@@ -1,0 +1,44 @@
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#ifndef _FILETOOLS_FILEPROPERTIESFORM_H_
+#define _FILETOOLS_FILEPROPERTIESFORM_H_
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/*
+    What there is to know about a file or a directory, or about several together: the type, where it is, how large it is and when it was changed. For
+        a shortcut also what it opens.
+
+        FilePropertiesForm::Show(this, &Selected);
+
+    A thread counts what is in the directories. The form displays how far it is, and can be closed meanwhile.
+*/
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+#include "../Forms/Forms.h"
+#include "FilePaths.h"
+#include "PropertyList.h"
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+struct FILEFACTS;
+
+class FilePropertiesForm : public Form {
+public:
+	static void Show(Form *pOwner, const PathList *pPaths);	//Returns when the user closes it.
+
+private:
+	FilePropertiesForm(const PathList *pPaths);
+	virtual ~FilePropertiesForm(void);
+
+	void AddFile(const char *sPath, const SYSFILEINFO *pInfo);	//What is only known about one.
+	void AddShortcut(const char *sPath);
+	void Update(void);						//What the thread knows by now.
+	void OnTimer(Component *pSender);
+	void OnClose(Component *pSender);
+
+	FILEFACTS *pFacts;						//NULL without memory.
+	PropertyList Facts;
+	Button CloseButton;
+	Timer Clock;
+};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#endif

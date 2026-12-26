@@ -20,7 +20,10 @@
 #define CHECK_WIDTH		(CHECKBOX_SIZE + 6)		//What a check box takes from the first cell.
 #define ICON_WIDTH		(ICON_SIZE + 4)			//And an icon.
 #define MIN_COLUMN		24
+#define MIN_REST_COLUMN	120						//Of the column that gets the room that the others leave, but at most half of the list.
 #define BORDER_GRAB		3						//Pixels beside a line of the head that take it too.
+
+#define BOX_SCROLL_TIME	40						//Milliseconds for each row.
 
 #define SELECT_ONLY			0		//Only this row.
 #define SELECT_RANGE		1		//From the anchor to this row, and nothing else.
@@ -47,6 +50,10 @@ ListView::ListView(void)
 	this->iAnchor = -1;
 	this->bClickPending = false;
 	this->bClickDeselects = false;
+	this->iBoxX = 0;
+	this->iBoxY = 0;
+	this->BoxTimer.SetInterval(BOX_SCROLL_TIME);
+	this->BoxTimer.Tick.Add(this, &ListView::OnBoxTimer);
 	this->iDropRow = -1;
 	this->iHotBorder = -1;
 	this->iSizing = -1;
@@ -419,6 +426,7 @@ void ListView::Layout(void)
 }
 
 //The first one with a width of 0 gets what the others leave.
+//The columns after it can be off the list at the right when it is narrow.
 int ListView::ColumnWidth(int iColumn)
 {
 	if(this->Columns[iColumn].iWidth)
@@ -430,7 +438,8 @@ int ListView::ColumnWidth(int iColumn)
 	{
 		iLeft -= this->Columns[iOther].iWidth;
 	}
-	return (iLeft > 40) ? iLeft : 40;
+	const int iLeast = (this->iWidth / 2 < MIN_REST_COLUMN) ? this->iWidth / 2 : MIN_REST_COLUMN;
+	return (iLeft > iLeast) ? iLeft : iLeast;
 }
 
 void ListView::OnScroll(Component *pSender)
@@ -526,6 +535,7 @@ void ListView::OnPaint(Painter *pPainter)
 			iX += this->ColumnWidth(iColumn);
 		}
 	}
+	this->Box.Paint(pPainter, this->iTop * Painter::RowHeight() - 1 - HEAD_HEIGHT);
 	this->PaintHead(pPainter);
 	pPainter->DrawRect(0, 0, this->iWidth, this->iHeight, bFocused ? COLOR_SELECT : COLOR_BORDER);
 }
@@ -537,6 +547,90 @@ int ListView::RowAt(int iY)
 	const int iRow = this->iTop + (iY - 1 - HEAD_HEIGHT) / Painter::RowHeight();
 	return (iY > HEAD_HEIGHT && iRow < this->iRows) ? iRow : -1;
 }
+
+bool ListView::IsOnText(int iRow, int iX)
+{
+	const int iBefore = (this->bCheckBoxes ? CHECK_WIDTH : 0) + (this->bIcons ? ICON_WIDTH : 0);
+	const int iEnd = 2 * CELL_LEFT + iBefore + Painter::TextWidth(this->Cell(iRow, 0));
+	return iX <= iEnd && iX <= this->ColumnWidth(0);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//The box around rows:
+
+void ListView::StartBox(const MOUSEEVENT *pMouse)
+{
+	for(int iRow = 0; iRow < this->iRows; iRow++)
+	{
+		this->pRows[iRow].bBefore = this->pRows[iRow].bSelected;
+	}
+	this->iBoxX = pMouse->iX;
+	this->iBoxY = pMouse->iY;
+	this->Box.Press(this->iBoxX, this->iBoxY - 1 - HEAD_HEIGHT + this->iTop * Painter::RowHeight(), (pMouse->uModifiers & (KEYMOD_CTRL | KEYMOD_SHIFT)) != 0);
+}
+
+void ListView::MoveBox(void)
+{
+	//Not further than what can be seen: the timer scrolls to the rest.
+	const int iFirst = 1 + HEAD_HEIGHT;
+	const int iLast = this->iHeight - 2;
+	const int iY = (this->iBoxY < iFirst) ? iFirst : (this->iBoxY > iLast) ? iLast : this->iBoxY;
+	const int iX = (this->iBoxX < 1) ? 1 : (this->iBoxX > this->iWidth - 2) ? this->iWidth - 2 : this->iBoxX;
+	const int iHigh = Painter::RowHeight();
+	if(!this->Box.Move(iX, iY - iFirst + this->iTop * iHigh))
+	{
+		return;
+	}
+	bool bChanged = false;
+	for(int iRow = 0; iRow < this->iRows; iRow++)
+	{
+		const bool bNew = this->Box.Selects(Rect(0, iRow * iHigh, this->iWidth, iHigh), this->pRows[iRow].bBefore);
+		bChanged = bChanged || bNew != this->pRows[iRow].bSelected;
+		this->pRows[iRow].bSelected = bNew;
+	}
+	const int iUnder = this->RowAt(iY);
+	if(iUnder >= 0)
+	{
+		this->iSelected = iUnder;
+		this->iAnchor = iUnder;
+	}
+	this->bOnRow = false;	//It is no click.
+	this->bClickPending = false;
+	this->Invalidate();
+	if(bChanged)
+	{
+		this->SelectedRowChanged.Raise(this);
+	}
+	if(this->iBoxY < iFirst || this->iBoxY > iLast)
+	{
+		this->BoxTimer.Start();
+	}
+	else{
+		this->BoxTimer.Stop();
+	}
+}
+
+void ListView::OnBoxTimer(Component *pSender)
+{
+	const int iRow = (this->iBoxY <= HEAD_HEIGHT) ? this->iTop - 1 : this->iTop + this->VisibleRows();
+	if(iRow >= 0 && iRow < this->iRows)
+	{
+		this->EnsureVisible(iRow);
+		this->MoveBox();
+	}
+}
+
+void ListView::EndBox(void)
+{
+	if(this->Box.IsBox())
+	{
+		this->Invalidate();
+	}
+	this->Box.End();
+	this->BoxTimer.Stop();
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 int ListView::BorderAt(int iX, int iY)
 {
@@ -565,7 +659,13 @@ void ListView::OnMouseDown(const MOUSEEVENT *pMouse)
 	if(pMouse->iY > HEAD_HEIGHT)
 	{
 		const int iRow = this->RowAt(pMouse->iY);
+		const bool bOnCheck = this->bCheckBoxes && iRow >= 0 && pMouse->iX < 1 + CELL_LEFT + CHECK_WIDTH;
+		const bool bBox = this->bMultiSelect && bLeft && !bOnCheck && !(iRow >= 0 && (this->pRows[iRow].bSelected || this->IsOnText(iRow, pMouse->iX)));
 		this->bOnRow = iRow >= 0;
+		if(bBox)
+		{
+			this->StartBox(pMouse); //Before the click changes the selection.
+		}
 		if(!this->bMultiSelect)
 		{
 			this->SetSelectedRow(iRow);
@@ -597,8 +697,8 @@ void ListView::OnMouseDown(const MOUSEEVENT *pMouse)
 		else{
 			this->Select(iRow, SELECT_ONLY);
 		}
-		this->bItemPressed = this->IsSelected(iRow);
-		if(this->bCheckBoxes && this->bOnRow && bLeft && pMouse->iX < 1 + CELL_LEFT + CHECK_WIDTH)
+		this->bItemPressed = this->IsSelected(iRow) && !bBox;
+		if(bOnCheck && bLeft)
 		{
 			this->bOnRow = false;	//Two quick clicks change it twice, and do not open the row.
 			this->ToggleCheck();
@@ -630,6 +730,13 @@ void ListView::OnMouseDown(const MOUSEEVENT *pMouse)
 
 void ListView::OnMouseMove(const MOUSEEVENT *pMouse)
 {
+	if(this->Box.IsPressed())
+	{
+		this->iBoxX = pMouse->iX;
+		this->iBoxY = pMouse->iY;
+		this->MoveBox();
+		return;
+	}
 	if(this->iSizing < 0)
 	{
 		const int iBorder = pMouse->uButtons ? -1 : this->BorderAt(pMouse->iX, pMouse->iY);
@@ -654,6 +761,10 @@ void ListView::OnMouseMove(const MOUSEEVENT *pMouse)
 
 void ListView::OnMouseUp(const MOUSEEVENT *pMouse)
 {
+	if(pMouse->uChanged & MOUSEBUTTON_LEFT)
+	{
+		this->EndBox();
+	}
 	//bItemPressed is cleared when the row is dragged.
 	if(this->bClickPending && this->bItemPressed && (pMouse->uChanged & MOUSEBUTTON_LEFT))
 	{

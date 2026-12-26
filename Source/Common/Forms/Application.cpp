@@ -295,13 +295,14 @@ bool ApplicationLoop::HandleOne(void)
 		}
 		return true;
 	}
-	if(Event.uType == FORMEVENT_MENUKEY)
+	if(Event.uType == FORMEVENT_SYSTEMKEY)
 	{
 		for(Form *pForm = gForms; pForm; pForm = pForm->pNextForm)
 		{
-			if(pForm->IsOpen() && !(pForm->pModal && pForm->pModal->IsOpen())) //A dialog has to be answered first.
+			//For the Windows key alone, which opens a menu, a dialog has to be answered first.
+			if(pForm->IsOpen() && !(Event.Key.uKey == KEY_LWIN && pForm->pModal && pForm->pModal->IsOpen()))
 			{
-				pForm->OnMenuKey();
+				pForm->OnSystemKey(&Event.Key);
 			}
 		}
 		return true;

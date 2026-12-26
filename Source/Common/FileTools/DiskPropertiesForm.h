@@ -13,6 +13,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "../Forms/Forms.h"
+#include "PropertyList.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -43,9 +44,6 @@ private:
 	virtual ~DiskPropertiesForm(void);
 
 	void AddDrive(void);							//What the drive says about itself.
-	void Set(const char *sName, const char *sValue);	//Changes the row with this name, or adds it.
-	void SetCount(const char *sName, ui64 uCount, const char *sEnd = "");
-	void SetBytes(const char *sName, ui64 uBytes);
 	void Update(void);								//What the thread knows by now.
 	void OnTimer(Component *pSender);
 	void OnClose(Component *pSender);
@@ -53,7 +51,7 @@ private:
 	SYSDISKINFO Disk;
 	DISKFACTS *pFacts;								//NULL when nothing is counted.
 	UsageChart Usage;
-	ListView Facts;
+	PropertyList Facts;
 	Button CloseButton;
 	Timer Clock;
 };

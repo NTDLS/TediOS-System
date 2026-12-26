@@ -15,6 +15,7 @@
 #include "FileJob.h"
 #include "Shortcut.h"
 #include "DiskPropertiesForm.h"
+#include "FilePropertiesForm.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -39,8 +40,9 @@ static const COMMANDTEXT gCommands[] = {
 	{ FILECOMMAND_DELETE, 3, "&Delete", KEY_DELETE, 0 },
 	{ FILECOMMAND_EXTRACT, 4, "&Extract here", 0, 0 },
 	{ FILECOMMAND_ADD_TO_ZIP, 4, "Add to &zip...", 0, 0 },
-	{ FILECOMMAND_NEW_DIRECTORY, 5, "&New directory...", 0, 0 },
-	{ FILECOMMAND_DISK_PROPERTIES, 6, "D&isk properties...", 0, 0 }
+	{ FILECOMMAND_NEW_DIRECTORY, 5, "&New directory...", KEY_N, KEYMOD_CTRL | KEYMOD_SHIFT },
+	{ FILECOMMAND_DISK_PROPERTIES, 6, "D&isk properties...", 0, 0 },
+	{ FILECOMMAND_PROPERTIES, 6, "Propert&ies...", KEY_RETURN, KEYMOD_ALT }
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -124,7 +126,7 @@ uint FileCommands::Usable(void)
 	this->pView->SelectedFiles(&Selected);
 	this->pView->CurrentDirectory(sDirectory);
 	const uint uCount = Selected.Count();
-	uint uUsable = FILECOMMAND_COPY_NAME | FILECOMMAND_COPY_PATH | FILECOMMAND_DISK_PROPERTIES;
+	uint uUsable = FILECOMMAND_COPY_NAME | FILECOMMAND_COPY_PATH | FILECOMMAND_DISK_PROPERTIES | FILECOMMAND_PROPERTIES;
 	uUsable |= this->pView->CanOpen(uCount) ? FILECOMMAND_OPEN : 0;
 	uUsable |= (uCount == 1 && !FilePaths::IsDirectory(Selected.Get(0))) ? FILECOMMAND_OPEN_WITH : 0;
 	uUsable |= uCount ? FILECOMMAND_COPY : 0;
@@ -201,6 +203,7 @@ void FileCommands::Choose(uint uCommand)
 			DiskPropertiesForm::Show(this->pView->OwnerForm(), sDirectory[0]);
 			break;
 		}
+		case FILECOMMAND_PROPERTIES: this->Properties(); break;
 	}
 }
 
@@ -211,6 +214,24 @@ void FileCommands::Fail(const char *sWhat, const char *sPath)
 	char sText[APPLICATION_MAX_PATH + 128];
 	snprintf(sText, sizeof(sText), "%s %s:\n%s.", sWhat, sPath, FileSystem::LastErrorText());
 	MessageBox::Show(this->pView->OwnerForm(), sText, "Files", MB_OK, ICON_ERROR);
+}
+
+void FileCommands::Properties(void)
+{
+	PathList Selected;
+	this->pView->SelectedFiles(&Selected);
+	if(!Selected.Count())
+	{
+		char sDirectory[APPLICATION_MAX_PATH];
+		this->pView->CurrentDirectory(sDirectory);
+		if(FilePaths::IsRoot(sDirectory))
+		{
+			DiskPropertiesForm::Show(this->pView->OwnerForm(), sDirectory[0]);
+			return;
+		}
+		(void)Selected.Add(sDirectory);
+	}
+	FilePropertiesForm::Show(this->pView->OwnerForm(), &Selected);
 }
 
 static bool IsValidName(const char *sName)
