@@ -3,11 +3,11 @@
 #define _INSTALLSCREEN_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
-#include "../../../Common/Application/API.h"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/Application/API.h"
 
-#include "../../../Common/DiskTools/Installer.h"
+#include "Common/DiskTools/Installer.h"
 
 #include "InstallScreen.h"
 

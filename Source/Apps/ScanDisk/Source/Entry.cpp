@@ -10,11 +10,11 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
-#include "../../../Common/Application/API.h"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/Application/API.h"
 
-#include "../../../Common/DiskTools/DiskChecker.h"
+#include "Common/DiskTools/DiskChecker.h"
 #include "RepairRun.h"
 #include "ScanScreen.h"
 #include "SurfaceScan.h"

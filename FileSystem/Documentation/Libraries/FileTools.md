@@ -16,7 +16,7 @@
 A form or control that displays files is a `FileView`: it says what is selected, and is told what has changed.
 
 ```cpp
-#include "../../../Common/FileTools/FileCommands.h"
+#include "Common/FileTools/FileCommands.h"
 
 class FilesForm : public Form, private FileView {
 public:

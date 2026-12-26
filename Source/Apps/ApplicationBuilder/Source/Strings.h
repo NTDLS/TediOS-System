@@ -8,8 +8,8 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/Types.H"
-#include "../../../Common/Application/API.h"
+#include "Common/Types.H"
+#include "Common/Application/API.h"
 
 //Displays why the build can not go on, and ends the application. Entry.cpp has it.
 void FailBuild(const char *sFormat, ...) __attribute__((format(printf, 1, 2), noreturn));

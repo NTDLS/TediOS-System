@@ -6,8 +6,8 @@
 ## Example
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
-#include "../../../Common/STDLib.H"
+#include "Common/Forms/Forms.h"
+#include "Common/STDLib.H"
 
 class LoginForm : public Form {
 public:

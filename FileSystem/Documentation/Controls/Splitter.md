@@ -6,7 +6,7 @@ on it. It does not move anything itself, not even the bar: the form does that wh
 ## Example
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
+#include "Common/Forms/Forms.h"
 
 class SplitForm : public Form {
 public:

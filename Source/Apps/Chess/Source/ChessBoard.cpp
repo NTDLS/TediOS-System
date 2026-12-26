@@ -9,8 +9,8 @@
 
 #pragma GCC optimize ("O2") //The computer player calls these millions of times.
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/Game/GameMath.h"
+#include "Common/STDLib.H"
+#include "Common/Game/GameMath.h"
 #include "ChessBoard.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

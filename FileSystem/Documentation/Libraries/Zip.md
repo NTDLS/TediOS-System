@@ -48,10 +48,10 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" BACKUP Zip Zlib
 ```
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/Zip/ZipReader.h"
-#include "../../../Common/Zip/ZipWriter.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/Zip/ZipReader.h"
+#include "Common/Zip/ZipWriter.h"
+#include "Common/sprintf.H"
 
 static bool Progress(void *pUser, const char *sName, uint uDone, uint uTotal)
 {

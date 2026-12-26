@@ -17,9 +17,9 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../../Common/Forms/Forms.h"
-#include "../../../../Common/Text/Text.h"
-#include "../../../../Common/Text/TextBuffer.h"
+#include "Common/Forms/Forms.h"
+#include "Common/Text/Text.h"
+#include "Common/Text/TextBuffer.h"
 
 #include "../../Project/Project.h"
 

@@ -5,7 +5,7 @@
 Draw in memory of your own, and display it with `Draw()`. Pixels are `0x00RRGGBB`, whatever the screen has.
 
 ```cpp
-#include "../../../Common/Application/API.h"
+#include "Common/Application/API.h"
 
 extern "C" int ApplicationMain(void)
 {

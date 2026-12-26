@@ -18,7 +18,7 @@
 #include "Command.h"
 #include "Completion.h"
 #include "FileCommands.h"
-#include "../../../Common/StartupFile/StartupFile.h"
+#include "Common/StartupFile/StartupFile.h"
 
 //What runs after a command.
 enum FLOW {

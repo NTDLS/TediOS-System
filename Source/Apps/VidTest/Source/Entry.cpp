@@ -11,12 +11,12 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
-#include "../../../Common/Application/API.h"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/Application/API.h"
 
-#include "../../../Common/UI/Canvas.h"
-#include "../../../Common/UI/Dialogs.h"
+#include "Common/UI/Canvas.h"
+#include "Common/UI/Dialogs.h"
 #include "TOSVersion.H"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

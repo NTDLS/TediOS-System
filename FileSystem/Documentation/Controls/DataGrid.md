@@ -9,8 +9,8 @@ where the application sets each cell, [ListView](ListView.md) is less work.
 ## Example
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Forms/Forms.h"
+#include "Common/sprintf.H"
 
 class Squares : public GridSource {
 public:

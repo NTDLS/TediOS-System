@@ -3,8 +3,8 @@
 #define _SURFACESCAN_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/Application/API.h"
+#include "Common/STDLib.H"
+#include "Common/Application/API.h"
 
 #include "SurfaceScan.h"
 

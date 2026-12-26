@@ -29,14 +29,14 @@ An application with a form displays them with *About*, the last item of its *Hel
 
 | Header | What it has |
 |---|---|
-| `../../../Common/Forms/Forms.h` | Forms and controls, with the whole API |
-| `../../../Common/Application/API.h` | The API: files, keyboard, network, ... |
-| `../../../Common/sprintf.H` | `printf()` and `snprintf()` |
-| `../../../Common/STDLib.H` | `strlen()`, `strcpy()`, `atoi()`, `memset()`, ... |
-| `../../../Common/String.H` | `IndexOf()`, `Trim()`, `LCase()`, ... |
-| `../../../Common/Float.H` | `floor()`, `fabs()`, ... |
+| `Common/Forms/Forms.h` | Forms and controls, with the whole API |
+| `Common/Application/API.h` | The API: files, keyboard, network, ... |
+| `Common/sprintf.H` | `printf()` and `snprintf()` |
+| `Common/STDLib.H` | `strlen()`, `strcpy()`, `atoi()`, `memset()`, ... |
+| `Common/String.H` | `IndexOf()`, `Trim()`, `LCase()`, ... |
+| `Common/Float.H` | `floor()`, `fabs()`, ... |
 
-Paths are from a file in `Source\Apps\<Name>\Source`. In TediOS, with [the SDK](SDK.md), they are `<TediOS/API.h>` and `<TediOS/Forms/Forms.h>`.
+Paths start in the directory `Source`. In TediOS, with [the SDK](SDK.md), they are `<TediOS/API.h>` and `<TediOS/Forms/Forms.h>`.
 
 ## The compiler
 

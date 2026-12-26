@@ -8,7 +8,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/ServiceLogin/ServicePassword.h"
+#include "Common/ServiceLogin/ServicePassword.h"
 #include "RdpNames.h"
 #include "RdpTransport.h"
 

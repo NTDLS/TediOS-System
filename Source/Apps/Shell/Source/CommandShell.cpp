@@ -12,11 +12,11 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/OS.H"
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
+#include "Common/OS.H"
+#include "Common/STDLib.H"
+#include "Common/String.H"
 
-#include "../../../Common/Application/API.h"
+#include "Common/Application/API.h"
 #include "FileCommands.h"
 
 #include "CommandShell.h"

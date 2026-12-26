@@ -7,8 +7,8 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/sprintf.H"
+#include "Common/STDLib.H"
+#include "Common/sprintf.H"
 
 #include "EntryForm.h"
 #include "MainForm.h"

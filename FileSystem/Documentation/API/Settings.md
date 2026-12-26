@@ -4,8 +4,8 @@
 `AppData\<application>\Settings.yaml` on the disk that the application is on.
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/sprintf.H"
 
 extern "C" int ApplicationMain(void)
 {
@@ -35,7 +35,7 @@ Every application has a directory of its own, also when two of them need the sam
 `AppSettings` writes the file again from what it knows, so comments in it are lost. For a file that a person edits too, `SettingsFile` changes only the values:
 
 ```cpp
-#include "../../../Common/Application/API.h"
+#include "Common/Application/API.h"
 
 extern "C" int ApplicationMain(void)
 {

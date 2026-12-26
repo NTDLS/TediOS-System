@@ -7,9 +7,9 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
-#include "../../../Common/SFSFormat.H"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/SFSFormat.H"
 
 #include "../../ApplicationBuilder/Source/Files.h"
 #include "FatImage.h"

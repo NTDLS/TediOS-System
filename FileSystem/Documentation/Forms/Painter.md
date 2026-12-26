@@ -6,8 +6,8 @@ the part that is being drawn again changes. Colors are `0x00RRGGBB`: `RGB(255, 1
 ## Example
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
-#include "../../../Common/Imaging/Icons.h"
+#include "Common/Forms/Forms.h"
+#include "Common/Imaging/Icons.h"
 
 class Drawing : public Control {
 protected:

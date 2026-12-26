@@ -6,8 +6,8 @@ tag. Everything of [Control](Control.md) works on it.
 ## Example
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Forms/Forms.h"
+#include "Common/sprintf.H"
 
 class ListForm : public Form {
 public:

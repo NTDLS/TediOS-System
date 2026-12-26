@@ -10,9 +10,9 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/sprintf.H"
-#include "../../../Common/Game/Game.h"
+#include "Common/STDLib.H"
+#include "Common/sprintf.H"
+#include "Common/Game/Game.h"
 #include "MinesView.h"
 #include "TOSVersion.H"
 

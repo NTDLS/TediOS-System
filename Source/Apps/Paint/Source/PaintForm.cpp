@@ -7,11 +7,11 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
-#include "../../../Common/sprintf.H"
-#include "../../../Common/Application/API.h"
-#include "../../../Common/ImageWriter/ImageWriter.h"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/ImageWriter/ImageWriter.h"
 
 #include "PaintForm.h"
 #include "TOSVersion.H"

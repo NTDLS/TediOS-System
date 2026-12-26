@@ -8,8 +8,8 @@ mouse, the keys and the focus. All of them are in [Control](../Controls/Control.
 It draws itself, follows the mouse, takes the keys, and has an event:
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Forms/Forms.h"
+#include "Common/sprintf.H"
 
 #define STAR_COUNT	5
 #define STAR_SIZE	24

@@ -6,9 +6,9 @@ runs from the shell, and not on the desktop. **For a new application, [Forms](..
 Name `UI` in the `Build.bat`.
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/UI/Canvas.h"
-#include "../../../Common/UI/Dialogs.h"
+#include "Common/Application/API.h"
+#include "Common/UI/Canvas.h"
+#include "Common/UI/Dialogs.h"
 
 extern "C" int ApplicationMain(void)
 {

@@ -7,8 +7,8 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/sprintf.H"
+#include "Common/STDLib.H"
+#include "Common/sprintf.H"
 #include "SshServer.h"
 #include "SshSession.h"
 

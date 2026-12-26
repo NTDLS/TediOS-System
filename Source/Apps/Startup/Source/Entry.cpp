@@ -8,8 +8,8 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/Forms/Forms.h"
+#include "Common/STDLib.H"
+#include "Common/Forms/Forms.h"
 
 #include "MainForm.h"
 

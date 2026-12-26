@@ -11,8 +11,8 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
+#include "Common/STDLib.H"
+#include "Common/String.H"
 
 #include "TOSVersion.H"
 #include "SelfTest.h"

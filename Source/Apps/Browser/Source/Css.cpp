@@ -7,9 +7,9 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
-#include "../../../Common/Forms/Painter.h"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/Forms/Painter.h"
 
 #include "Css.h"
 

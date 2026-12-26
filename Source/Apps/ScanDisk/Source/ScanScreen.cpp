@@ -3,9 +3,9 @@
 #define _SCANSCREEN_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
-#include "../../../Common/Application/API.h"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/Application/API.h"
 
 #include "ScanScreen.h"
 

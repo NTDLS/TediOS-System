@@ -10,8 +10,8 @@ It knows nothing about source: only addresses. `Source\Apps\VisualDev\Debugger` 
 It prints the addresses of the first 20 steps of an application, and lets it go on:
 
 ```cpp
-#include "../../../Common/STDLib.H"
-#include "../../../Common/Application/API.h"
+#include "Common/STDLib.H"
+#include "Common/Application/API.h"
 
 extern "C" int ApplicationMain(void)
 {

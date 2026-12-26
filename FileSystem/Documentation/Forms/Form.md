@@ -6,7 +6,7 @@ works on it too: `SetText()` is the title, and `Add()` puts controls on it.
 ## Example
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
+#include "Common/Forms/Forms.h"
 
 class NotesForm : public Form {
 public:

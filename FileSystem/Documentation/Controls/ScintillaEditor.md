@@ -10,9 +10,9 @@ Name `Forms Imaging Scintilla` in `Build.bat`. Add `Fonts` to use `SetFont()`.
 ## Example
 
 ```cpp
-#include "../../../Common/STDLib.H"
-#include "../../../Common/Forms/Forms.h"
-#include "../../../Common/Scintilla/ScintillaEditor.h"
+#include "Common/STDLib.H"
+#include "Common/Forms/Forms.h"
+#include "Common/Scintilla/ScintillaEditor.h"
 
 class CodeForm : public Form {
 public:

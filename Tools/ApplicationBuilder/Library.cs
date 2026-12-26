@@ -1,7 +1,7 @@
 namespace ApplicationBuilder
 {
     /// <summary>
-    /// A library that applications share: a directory in Source\Common, like Forms. The files in Common itself and the application library
+    /// A library that applications share: a directory in a Source\Common, like Forms. The files in Common itself and the application library
     /// are together, as TEDIOS: every application uses that one.
     /// </summary>
     internal sealed class Library
@@ -12,10 +12,13 @@ namespace ApplicationBuilder
         /// <summary>The name of its file without the extension, in upper case.</summary>
         public required string Name { get; init; }
 
-        /// <summary>In Source\Common. Empty for Common itself.</summary>
+        /// <summary>Source\Common of TediOS, or that of the applications that bring it.</summary>
+        public required string CommonDirectory { get; init; }
+
+        /// <summary>In CommonDirectory. Empty for Common itself.</summary>
         public required SourceDirectory[] Directories { get; init; }
 
-        /// <summary>What applications include from it.</summary>
+        /// <summary>What applications include from it, in CommonDirectory.</summary>
         public required string[] HeaderDirectories { get; init; }
 
         /// <summary>More options for the compiler, from Library.txt.</summary>

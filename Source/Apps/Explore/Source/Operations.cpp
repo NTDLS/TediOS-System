@@ -8,12 +8,12 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
-#include "../../../Common/Application/API.h"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/Application/API.h"
 
-#include "../../../Common/sprintf.H"
-#include "../../../Common/FileTools/Shortcut.h"
+#include "Common/sprintf.H"
+#include "Common/FileTools/Shortcut.h"
 #include "ExploreForm.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

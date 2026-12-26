@@ -8,8 +8,8 @@ It is played by the sound card, if there is a [driver](../Kernel/Drivers.md#soun
 To play a WAV file, use the [Sound library](../Libraries/Sound.md).
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/STDLib.H"
+#include "Common/Application/API.h"
+#include "Common/STDLib.H"
 
 //One second of a low buzz.
 extern "C" int ApplicationMain(void)

@@ -12,7 +12,7 @@ The kernel keeps the forms, puts them on the screen, and sends the events. The a
 `Source/Apps/DesktopTest` is a complete application that has forms without the Forms library. This is the least that one needs:
 
 ```cpp
-#include "../../../Common/Application/API.h"
+#include "Common/Application/API.h"
 
 extern "C" int ApplicationMain(void)
 {

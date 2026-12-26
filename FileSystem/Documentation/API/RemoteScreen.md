@@ -7,9 +7,9 @@ It is the screen as it is, whichever application has it: the desktop, a game tha
 can do this.
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/STDLib.H"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/STDLib.H"
+#include "Common/sprintf.H"
 
 //Types an "a" for whoever has the screen, and displays how large that is.
 extern "C" int ApplicationMain(void)

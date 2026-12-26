@@ -7,8 +7,8 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
+#include "Common/STDLib.H"
+#include "Common/String.H"
 
 #include "Files.h"
 #include "Library.h"
@@ -51,6 +51,24 @@ BuildTarget::BuildTarget(const String &Line)
 	{
 		FailBuild("This is not an application: %s", Line.Text());
 	}
+}
+
+String BuildTarget::SourceRoot(void) const
+{
+	const char *sText = this->Directory.Text();
+	for(uint uEnd = this->Directory.Length(); uEnd > 0; uEnd--)
+	{
+		if(sText[uEnd - 1] == '\\' && Files::Name(this->Directory.Start(uEnd - 1)).IsSameName("Apps"))
+		{
+			const String Root = Files::Directory(this->Directory.Start(uEnd - 1));
+			if(Files::Name(Root).IsSameName("Source"))
+			{
+				return Root;
+			}
+		}
+	}
+	FailBuild("%s is not in a directory Source\\Apps.", sText);
+	return String();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

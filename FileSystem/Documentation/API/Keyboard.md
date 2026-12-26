@@ -3,8 +3,8 @@
 `API/Keyboard.h`. For applications without forms. A control gets the same `KEYPRESS` in `OnKeyDown()`.
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/sprintf.H"
 
 extern "C" int ApplicationMain(void)
 {

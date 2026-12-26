@@ -6,8 +6,8 @@
 ## Example
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Forms/Forms.h"
+#include "Common/sprintf.H"
 
 class TimerForm : public Form {
 public:

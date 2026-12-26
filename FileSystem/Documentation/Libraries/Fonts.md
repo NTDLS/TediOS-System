@@ -5,7 +5,7 @@ draw with. Without one, text has the font of all forms, which the user chooses i
 [Preferences](../API/Preferences.md).
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
+#include "Common/Forms/Forms.h"
 
 class HelloView : public Control {
 protected:

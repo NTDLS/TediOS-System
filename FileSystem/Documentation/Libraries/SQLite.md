@@ -48,8 +48,8 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" SHOP SQLite
 ```
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/SQLite/sqlite3.h"
+#include "Common/Application/API.h"
+#include "Common/SQLite/sqlite3.h"
 
 extern "C" int ApplicationMain(void)
 {
@@ -91,7 +91,7 @@ current directory. `":memory:"` is a database in memory.
 
 ### SQLite.h: the classes
 
-`#include "../../../Common/SQLite/SQLite.h"` (after `STDLib.H` and `API.h`) gives three classes over the C functions, all in the header. The C
+`#include "Common/SQLite/SQLite.h"` (after `STDLib.H` and `API.h`) gives three classes over the C functions, all in the header. The C
 functions stay available: `Db.Handle()` is the `sqlite3 *`.
 
 ```cpp

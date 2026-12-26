@@ -11,11 +11,11 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
-#include "../../../Common/sprintf.H"
-#include "../../../Common/Application/API.h"
-#include "../../../Common/Ssh/SshLogin.h"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/Ssh/SshLogin.h"
 #include "Copier.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

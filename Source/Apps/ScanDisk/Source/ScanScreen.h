@@ -8,10 +8,10 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/Types.H"
+#include "Common/Types.H"
 
-#include "../../../Common/DiskTools/DiskChecker.h"
-#include "../../../Common/TextUI/TextScreen.h"
+#include "Common/DiskTools/DiskChecker.h"
+#include "Common/TextUI/TextScreen.h"
 
 #include "RepairRun.h"
 #include "SurfaceScan.h"

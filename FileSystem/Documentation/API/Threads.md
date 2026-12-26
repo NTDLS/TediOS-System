@@ -4,8 +4,8 @@
 share its memory, files and console.
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/sprintf.H"
 
 static Mutex gLock;					//These two work as globals.
 static uint guTotal;

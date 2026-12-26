@@ -14,9 +14,9 @@
 | `Debug()` | Prints what the driver knows about the controller |
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/String.H"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/String.H"
+#include "Common/sprintf.H"
 
 extern "C" int ApplicationMain(void)
 {

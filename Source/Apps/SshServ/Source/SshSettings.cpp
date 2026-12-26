@@ -7,11 +7,11 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
-#include "../../../Common/sprintf.H"
-#include "../../../Common/Text/Text.h"
-#include "../../../Common/Ssh/SshKeys.h"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/sprintf.H"
+#include "Common/Text/Text.h"
+#include "Common/Ssh/SshKeys.h"
 #include "SshSettings.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

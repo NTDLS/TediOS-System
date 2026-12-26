@@ -8,9 +8,9 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
-#include "../../../Common/sprintf.H"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/sprintf.H"
 
 #include "../../ApplicationBuilder/Source/Files.h"
 #include "CdImage.h"

@@ -7,9 +7,9 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/sprintf.H"
-#include "../../../Common/Forms/Forms.h"
+#include "Common/STDLib.H"
+#include "Common/sprintf.H"
+#include "Common/Forms/Forms.h"
 #include "Tasks.h"
 #include "TOSVersion.H"
 

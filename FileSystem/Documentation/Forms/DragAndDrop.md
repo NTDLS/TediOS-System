@@ -5,7 +5,7 @@ Things can be dragged from one control to another inside a form, and [files](#fi
 ## Example: from one list to another
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
+#include "Common/Forms/Forms.h"
 
 class DragForm : public Form {
 public:

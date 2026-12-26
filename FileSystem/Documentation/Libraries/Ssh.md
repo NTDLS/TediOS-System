@@ -16,10 +16,10 @@ What [`ssh`](../Guide/Applications.md#ssh), [`scp`](../Guide/Applications.md#scp
 ## Files of a server
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/Ssh/SftpClient.h"
-#include "../../../Common/Ssh/SshLogin.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/Ssh/SftpClient.h"
+#include "Common/Ssh/SshLogin.h"
+#include "Common/sprintf.H"
 
 static bool OnEntry(void *, const char *sName, const SFTPINFO *pInfo)
 {

@@ -43,7 +43,7 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" MyApp Forms Imaging Text
 | [Base64](Crypto.md#base64) | Bytes as text | Nothing | `Base64.h` |
 | [CRC-32](Hashes.md#crc-32) | Checksums | Nothing | `Crc32.h` |
 
-An application can name seven at most. Paths for `#include` start with `../../../Common/`.
+An application can name seven at most. Paths for `#include` start with `Common/`.
 
 Each is a file in `System\Libraries`, like `FORMS.BXL`, which all processes share: see [how libraries work](../Kernel/Libraries.md). A library can
 use another one, that is found by itself. Still name all of them, as in the table: the build only links with those that are named.

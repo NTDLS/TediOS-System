@@ -20,10 +20,10 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" MyApp Forms Imaging
 multiplied by the alpha, like in a PNG file.
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/Imaging/Imaging.h"
-#include "../../../Common/ImageWriter/ImageWriter.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/Imaging/Imaging.h"
+#include "Common/ImageWriter/ImageWriter.h"
+#include "Common/sprintf.H"
 
 //Makes a picture gray, and saves it under another name.
 extern "C" int ApplicationMain(void)

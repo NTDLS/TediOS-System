@@ -7,10 +7,10 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
-#include "../../../Common/sprintf.H"
-#include "../../../Common/Web/WebRequest.h"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/sprintf.H"
+#include "Common/Web/WebRequest.h"
 #include "WebServer.h"
 #include "WebPages.h"
 

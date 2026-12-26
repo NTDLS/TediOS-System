@@ -9,7 +9,7 @@ with a pointer to the first one.
 ## Example
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
+#include "Common/Forms/Forms.h"
 
 class FolderForm : public Form {
 public:

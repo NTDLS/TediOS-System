@@ -9,8 +9,8 @@
 
 #pragma GCC optimize ("O2")
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/Forms/Forms.h"
+#include "Common/STDLib.H"
+#include "Common/Forms/Forms.h"
 #include "RacerArt.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

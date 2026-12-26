@@ -7,8 +7,8 @@ on it.
 ## Example
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
-#include "../../../Common/Imaging/Icons.h"
+#include "Common/Forms/Forms.h"
+#include "Common/Imaging/Icons.h"
 
 class PictureForm : public Form {
 public:

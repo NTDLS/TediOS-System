@@ -5,10 +5,10 @@
 `Source/Common/SHA1`. Name `SHA1` in the `Build.bat`.
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/SHA1/SHA1.h"
-#include "../../../Common/STDLib.H"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/SHA1/SHA1.h"
+#include "Common/STDLib.H"
+#include "Common/sprintf.H"
 
 extern "C" int ApplicationMain(void)
 {

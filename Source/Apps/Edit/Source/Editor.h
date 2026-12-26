@@ -10,11 +10,11 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/Types.H"
-#include "../../../Common/SysCall.H"
-#include "../../../Common/Application/API/Preferences.h"
-#include "../../../Common/UI/Canvas.h"
-#include "../../../Common/UI/Dialogs.h"
+#include "Common/Types.H"
+#include "Common/SysCall.H"
+#include "Common/Application/API/Preferences.h"
+#include "Common/UI/Canvas.h"
+#include "Common/UI/Dialogs.h"
 
 #include "Document.h"
 

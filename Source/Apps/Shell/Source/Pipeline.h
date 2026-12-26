@@ -11,9 +11,9 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/Types.H"
-#include "../../../Common/Application/API/File.h"
-#include "../../../Common/Application/API/PipedProcess.h"
+#include "Common/Types.H"
+#include "Common/Application/API/File.h"
+#include "Common/Application/API/PipedProcess.h"
 #include "Command.h"
 #include "FileCommands.h"
 

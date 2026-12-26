@@ -32,9 +32,9 @@ with Poly1305 too.
 ## Example
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/TweetNaCl/NaCl.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/TweetNaCl/NaCl.h"
+#include "Common/sprintf.H"
 
 extern "C" int ApplicationMain(void)
 {

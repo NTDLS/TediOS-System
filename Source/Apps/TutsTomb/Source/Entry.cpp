@@ -10,9 +10,9 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/sprintf.H"
-#include "../../../Common/Cards/Cards.h"
+#include "Common/STDLib.H"
+#include "Common/sprintf.H"
+#include "Common/Cards/Cards.h"
 #include "PyramidGame.h"
 #include "TOSVersion.H"
 

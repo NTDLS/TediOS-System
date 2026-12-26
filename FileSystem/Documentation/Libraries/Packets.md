@@ -7,7 +7,7 @@ begins. It is opt-in: an application names it in its `Build.bat`, and `SHA1` too
 CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" FileServ Packets SHA1
 ```
 
-and includes `../../../Common/Packets/Packets.h`. FILESERV is the application that uses it, see
+and includes `Common/Packets/Packets.h`. FILESERV is the application that uses it, see
 [FileServ-Protocol.md](../Protocols/FileServ-Protocol.md).
 
 | Class | What it does |
@@ -84,8 +84,8 @@ application use all of its memory. Every wait also ends with Ctrl+C.
 An application derives a session class with `OnPacket()`, and a server class that makes them:
 
 ```cpp
-#include "../../../Common/Packets/Packets.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Packets/Packets.h"
+#include "Common/sprintf.H"
 
 class EchoSession : public PacketSession {
 protected:

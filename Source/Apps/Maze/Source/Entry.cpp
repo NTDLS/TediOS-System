@@ -11,9 +11,9 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/sprintf.H"
-#include "../../../Common/Game/Game.h"
+#include "Common/STDLib.H"
+#include "Common/sprintf.H"
+#include "Common/Game/Game.h"
 #include "MazeView.h"
 #include "TOSVersion.H"
 

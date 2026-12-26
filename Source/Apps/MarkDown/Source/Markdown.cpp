@@ -11,9 +11,9 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
-#include "../../../Common/sprintf.H"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/sprintf.H"
 
 #include "Markdown.h"
 

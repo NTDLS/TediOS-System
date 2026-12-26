@@ -6,7 +6,7 @@ many rows there is [DataGrid](DataGrid.md), and for rows that open to others [Tr
 ## Example
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
+#include "Common/Forms/Forms.h"
 
 class FruitForm : public Form {
 public:

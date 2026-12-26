@@ -63,7 +63,7 @@ The pages of this documentation are for both. These are the differences:
 | | `Source\Apps` | With the SDK |
 |---|---|---|
 | It starts in | `extern "C" int ApplicationMain(void)` | `int main()`, also with arguments |
-| Headers | `"../../../Common/Forms/Forms.h"` | `<TediOS/Forms/Forms.h>` |
+| Headers | `"Common/Forms/Forms.h"` | `<TediOS/Forms/Forms.h>` |
 | `printf()`, `malloc()`, `strlen()` | Those of TediOS | Those of the C library. `new` and `delete` use the same heap |
 | Global objects with a constructor | Not possible | Work |
 | C++ | C++98, without the C++ library | C++17 if there is no `-std`, with the C++ library |

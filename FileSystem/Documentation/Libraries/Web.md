@@ -5,9 +5,9 @@
 This one says hello to the name in `http://10.0.0.5/hello?name=Ted`:
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/sprintf.H"
-#include "../../../Common/Web/WebRequest.h"
+#include "Common/Application/API.h"
+#include "Common/sprintf.H"
+#include "Common/Web/WebRequest.h"
 
 extern "C" int ApplicationMain(void)
 {

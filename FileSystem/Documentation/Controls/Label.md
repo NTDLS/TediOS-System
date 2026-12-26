@@ -5,7 +5,7 @@
 ## Example
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
+#include "Common/Forms/Forms.h"
 
 class LabelForm : public Form {
 public:

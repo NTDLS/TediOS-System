@@ -8,9 +8,9 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/Types.H"
-#include "../../../Common/SysCall.H"
-#include "../../../Common/Text/TextBuffer.h"
+#include "Common/Types.H"
+#include "Common/SysCall.H"
+#include "Common/Text/TextBuffer.h"
 
 #define BATCH_MAX_SIZE		(16 * 1024 * 1024)
 #define BATCH_MAX_CALLS		200		//A file that calls itself.

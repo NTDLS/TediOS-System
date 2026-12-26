@@ -11,15 +11,16 @@
 
 #define SYSTEM_LIBRARY	"TEDIOS"	//The files in Common itself and the application library: every application uses that one.
 
-//A library that applications share: a directory in Source\Common, like Forms.
+//A library that applications share: a directory in a Source\Common, like Forms.
 class Library {
 public:
 	Library(void) : bArchive(false), bSeparate(false), bConstructors(false), bLinked(false), ExcludedFiles(NULL) { }
 	~Library(void) { delete this->ExcludedFiles; }
 
 	String Name;						//The name of its file without the extension, in upper case.
-	List<SOURCEPATH> Directories;		//In Source\Common. An empty path is Common itself.
-	List<String> HeaderDirectories;		//What applications include from it.
+	String CommonDirectory;				//Source\Common of TediOS, or that of the applications that bring it.
+	List<SOURCEPATH> Directories;		//In CommonDirectory. An empty path is Common itself.
+	List<String> HeaderDirectories;		//What applications include from it, in CommonDirectory.
 	String CompilerOptions;
 	COMPILEROPTIONS LastOptions;		//After those of the libraries that it uses.
 	List<SOURCEPATH> SourceFiles;		//Single files with their options.
@@ -51,6 +52,8 @@ public:
 	BuildTarget(const String &Line);	//Like: "C:\TediOS\Source\Apps\Notepad\" Notepad Forms Imaging
 	bool IsKernel(void) const { return this->Name.IsSameName("Kernel"); }
 	String SourceDirectory(void) const { return this->Directory + "\\Source"; }
+	//The directory Source with Apps and Common that it belongs to. An application outside of TediOS has another one than TediOS.
+	String SourceRoot(void) const;
 
 	String Directory;
 	String Name;					//Of its file, without the extension.

@@ -8,9 +8,9 @@ Paths are complete, like `C:\Folder\File.txt`. [FullPath()](Applications.md#path
 ## Example
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/STDLib.H"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/STDLib.H"
+#include "Common/sprintf.H"
 
 //Lists a directory, the current one if none is given.
 static void List(const char *sDirectory)

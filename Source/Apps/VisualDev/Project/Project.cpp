@@ -7,11 +7,11 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
-#include "../../../Common/sprintf.H"
-#include "../../../Common/Application/API.h"
-#include "../../../Common/Text/Text.h"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/Text/Text.h"
 
 #include "../../ApplicationBuilder/Source/Files.h"
 #include "Project.h"

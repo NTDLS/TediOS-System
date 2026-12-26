@@ -62,8 +62,8 @@ value can be in quotes, and lines that start with `#` are comments. `install` do
 ## In an application
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/sprintf.H"
 
 extern "C" int ApplicationMain(void)
 {

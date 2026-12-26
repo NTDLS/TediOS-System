@@ -7,11 +7,11 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../../Common/STDLib.H"
-#include "../../../../Common/String.H"
-#include "../../../../Common/Application/API.h"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/Application/API.h"
 
-#include "../../../../Common/Forms/Menu.h"
+#include "Common/Forms/Menu.h"
 #include "../../../ApplicationBuilder/Source/Files.h"
 #include "ProjectPane.h"
 

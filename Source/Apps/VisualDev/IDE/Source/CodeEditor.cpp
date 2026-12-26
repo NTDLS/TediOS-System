@@ -7,10 +7,10 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../../Common/STDLib.H"
-#include "../../../../Common/String.H"
-#include "../../../../Common/Application/API.h"
-#include "../../../../Common/Scintilla/Original/lexilla/include/SciLexer.h"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/Application/API.h"
+#include "Common/Scintilla/Original/lexilla/include/SciLexer.h"
 
 #include "CodeEditor.h"
 

@@ -4,9 +4,9 @@
 same on the desktop and in the shell.
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/STDLib.H"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/STDLib.H"
+#include "Common/sprintf.H"
 
 extern "C" int ApplicationMain(void)
 {

@@ -4,8 +4,8 @@
 `Forms Imaging Game Game3D` in the `Build.bat`. This is nearly the application `cube`, and `demo3d` is a larger example.
 
 ```cpp
-#include "../../../Common/STDLib.H"
-#include "../../../Common/Game3D/Game3D.h"
+#include "Common/STDLib.H"
+#include "Common/Game3D/Game3D.h"
 
 class CubeView : public GameView {
 public:

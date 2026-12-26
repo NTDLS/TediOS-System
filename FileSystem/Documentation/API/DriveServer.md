@@ -6,10 +6,10 @@ come from anywhere. [`rdpserv`](../Guide/Applications.md#rdpserv) makes the driv
 The kernel asks, and the application answers. This one has a single file, `M:\Time.txt`, with the number of milliseconds since the start. Ctrl+C ends it:
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/sprintf.H"
 
 extern "C" int ApplicationMain(void)
 {

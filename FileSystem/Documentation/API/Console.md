@@ -3,8 +3,8 @@
 `API/Console.h`. The text screen of the application. Every application has one, also when it runs in *Cmd* or in the background.
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/sprintf.H"
 
 extern "C" int ApplicationMain(void)
 {

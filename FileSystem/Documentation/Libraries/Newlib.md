@@ -103,7 +103,7 @@ The headers of TediOS and those of the C library work together, in any order:
 
 ```cpp
 #include <stdio.h>
-#include "../../../Common/Application/API.h"
+#include "Common/Application/API.h"
 ```
 
 What both have, like `printf()` and `malloc()`, comes from the C library then: `HAS_C_LIBRARY` in `Source/Common/Types.h` does that. In TediOS, the header is

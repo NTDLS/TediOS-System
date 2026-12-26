@@ -104,7 +104,7 @@ An application does nothing for a theme but use the names. `COLOR_CONTENT` is no
 too. The Forms library reads the theme, and draws all forms again when the user chooses another one.
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
+#include "Common/Forms/Forms.h"
 
 class Note : public Control {
 protected:

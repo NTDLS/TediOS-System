@@ -16,6 +16,18 @@ namespace ApplicationBuilder
 
         public string SourceDirectory => Path.Combine(Directory, "Source");
 
+        /// <summary>The directory Source with Apps and Common that it belongs to. An application outside of TediOS has another one than TediOS.</summary>
+        public string SourceRoot
+        {
+            get
+            {
+                const string apps = @"\Apps\";
+                int index = Directory.LastIndexOf(@"\Source" + apps, StringComparison.OrdinalIgnoreCase);
+                return index >= 0 ? Directory[..(index + @"\Source".Length)]
+                    : throw new BuildException($@"{Directory} is not in a directory Source\Apps.");
+            }
+        }
+
         /// <summary>From Application.txt: where it goes, from FileSystem.</summary>
         public string OutputDirectory { get; set; } = "Apps";
 
@@ -36,7 +48,7 @@ namespace ApplicationBuilder
             }
             return new BuildTarget
             {
-                Directory = Path.TrimEndingDirectorySeparator(line[1..quote]),
+                Directory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(line[1..quote])),
                 Name = words[0],
                 Libraries = words[1..]
             };

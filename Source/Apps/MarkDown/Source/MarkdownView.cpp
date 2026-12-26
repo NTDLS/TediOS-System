@@ -10,8 +10,8 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
+#include "Common/STDLib.H"
+#include "Common/String.H"
 
 #include "MarkdownView.h"
 

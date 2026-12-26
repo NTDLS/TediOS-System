@@ -7,9 +7,9 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
-#include "../../../Common/SHA1/SHA1.h"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/SHA1/SHA1.h"
 
 #include "UsbImage.h"
 

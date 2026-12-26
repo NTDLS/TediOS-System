@@ -19,8 +19,8 @@ Text is bytes that end with a 0. On the screen it is code page 437.
 ## printf() and snprintf()
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/sprintf.H"
 
 extern "C" int ApplicationMain(void)
 {

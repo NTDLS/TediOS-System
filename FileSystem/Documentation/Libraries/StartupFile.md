@@ -10,9 +10,9 @@ In `Build.bat`: `Text StartupFile`.
 Adds an application that runs at each start:
 
 ```cpp
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
-#include "../../../Common/StartupFile/StartupFile.h"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/StartupFile/StartupFile.h"
 
 extern "C" int ApplicationMain(void)
 {

@@ -5,11 +5,11 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
+#include "Common/STDLib.H"
+#include "Common/String.H"
 
-#include "../../../Common/Application/API.h"
-#include "../../../Common/DiskTools/PhysicalDisks.h"
+#include "Common/Application/API.h"
+#include "Common/DiskTools/PhysicalDisks.h"
 #include "Window.h"
 #include "DiskManager.h"
 

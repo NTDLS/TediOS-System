@@ -13,7 +13,8 @@ namespace ApplicationBuilder
 
             The list is a text file with a line for each application: "directory" NAME [directories in Common that it also uses].
             Kernel is the kernel, together with all drivers in Source\Drivers. The list is deleted.
-            Every directory in Common with sources is a library, all of them are always built.
+            Every directory in Source\Common with sources is a library, all of them are always built.
+            An application can also be in the Source\Apps of another directory. Those in the Source\Common there are libraries too.
 
               --all      The list has every application. Others in FileSystem do not exist anymore, and are deleted.
               --clean    Compiles everything again.

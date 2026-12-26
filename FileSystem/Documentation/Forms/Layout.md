@@ -19,7 +19,7 @@ The distance is the one at the moment that the parent changes size. So set the s
 for that size, and set their anchors. A control that is placed for a size that the form does not have yet ends up in the wrong place.
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
+#include "Common/Forms/Forms.h"
 
 #define MARGIN	12
 

@@ -7,10 +7,10 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
-#include "../../../Common/sprintf.H"
-#include "../../../Common/Crypto/Sha256.h"
+#include "Common/STDLib.H"
+#include "Common/String.H"
+#include "Common/sprintf.H"
+#include "Common/Crypto/Sha256.h"
 
 #include "Builder.h"
 #include "ElfFile.h"
@@ -35,7 +35,8 @@ static const char *const KernelAssemblies[] = { "Start", "BIOS", "ApStart" };	//
 Builder::Builder(const String &Root)
 	: ApplicationTools("CFLAGS"), KernelTools("KERNEL_CFLAGS"), DriverTools("DRIVER_CFLAGS"), CompileOutputs(true)
 {
-	this->CommonDirectory = Root + "\\Source\\Common";
+	this->SourceDirectory = Root + "\\Source";
+	this->CommonDirectory = this->SourceDirectory + "\\Common";
 	this->ObjectsDirectory = Root + "\\Obj";
 	this->SystemDirectory = Root + "\\FileSystem";
 	this->AppsDirectory = this->SystemDirectory + "\\Apps";
@@ -80,6 +81,7 @@ void Builder::Build(List<BuildTarget *> &AllTargets, bool bAll, bool bClean)
 {
 	const uint uStart = GetTickCount();
 	bool bApplications = false;
+	this->FindCommonDirectories(AllTargets);
 	List<BuildTarget *> Targets, OnDemand;
 	for(uint uTarget = 0; uTarget < AllTargets.Count(); uTarget++)
 	{
@@ -161,12 +163,51 @@ void Builder::Build(List<BuildTarget *> &AllTargets, bool bAll, bool bClean)
 	}
 }
 
+//Applications outside of TediOS can bring libraries of their own, in the Source\Common next to their Source\Apps.
+void Builder::FindCommonDirectories(const List<BuildTarget *> &Targets)
+{
+	List<String> Others;
+	for(uint uTarget = 0; uTarget < Targets.Count(); uTarget++)
+	{
+		const String Common = Targets[uTarget]->SourceRoot() + "\\Common";
+		bool bKnown = Common.IsSameName(this->CommonDirectory.Text()) || !Files::DirectoryExists(Common);
+		for(uint uOther = 0; uOther < Others.Count() && !bKnown; uOther++)
+		{
+			bKnown = Common.IsSameName(Others[uOther].Text());
+		}
+		if(!bKnown)
+		{
+			Others.Add(Common);
+		}
+	}
+	Others.Sort(ComparePaths);
+	this->CommonDirectories.Add(this->CommonDirectory);
+	this->CommonDirectories.Add(Others);
+}
+
+//Where an application finds "Common/STDLib.H": first in its own Source, then in that of TediOS. Outside of TediOS, a header in Common can also use one of
+//	TediOS as if they were next to each other: "../Forms/Forms.h". For that, any directory in Common of TediOS will do.
+String Builder::GetSourceOptions(const String &SourceRoot)
+{
+	const String System = String(" -I") + Quoted(this->SourceDirectory);
+	return SourceRoot.IsSameName(this->SourceDirectory.Text()) ? System : String(" -I") + Quoted(SourceRoot) + System + this->GetNeighborOption();
+}
+
+String Builder::GetNeighborOption(void)
+{
+	return String(" -I") + Quoted(this->CommonDirectory + "\\Application");
+}
+
 //The name of a library that only the Build.bat of an application that uses it builds, see SourcesFile.
 bool Builder::IsOnDemand(const String &Name)
 {
-	SourcesFile *pFile = new SourcesFile(this->CommonDirectory, Name, "Library.txt");
-	const bool bOnDemand = pFile->bOnDemand;
-	delete pFile;
+	bool bOnDemand = false;
+	for(uint uCommon = 0; uCommon < this->CommonDirectories.Count(); uCommon++)
+	{
+		SourcesFile *pFile = new SourcesFile(this->CommonDirectories[uCommon], Name, "Library.txt");
+		bOnDemand = bOnDemand || pFile->bOnDemand;
+		delete pFile;
+	}
 	return bOnDemand;
 }
 
@@ -216,8 +257,8 @@ void Builder::CheckOnDemand(const BuildTarget *pTarget)
 	free(pData);
 	if(!bCurrent)
 	{
-		printf("%s was built with other versions of the libraries, and can not start. Build it again: Source\\Apps\\%s\\Build.bat\n", Files::Name(Output).Text(),
-			Files::Name(pTarget->Directory).Text());
+		printf("%s was built with other versions of the libraries, and can not start. Build it again: %s\\Build.bat\n", Files::Name(Output).Text(),
+			pTarget->Directory.Text());
 	}
 }
 
@@ -312,11 +353,13 @@ static SOURCEPATH NewSourcePath(const char *sPath)
 }
 
 //Each directory in Common with sources is a library. The files in Common itself and the application library are one. Library.txt in the directory can add
-//	more, see SourcesFile. One that is on demand is only added when one of the targets names it.
+//	more, see SourcesFile. One that is on demand is only added when one of the targets names it. Applications outside of TediOS can bring more
+//	libraries.
 void Builder::AddLibraries(const List<BuildTarget *> &Targets)
 {
 	Library *pSystem = new Library();
 	pSystem->Name = SYSTEM_LIBRARY;
+	pSystem->CommonDirectory = this->CommonDirectory;
 	pSystem->Directories.Add(NewSourcePath(""));
 	pSystem->Directories.Add(NewSourcePath("Application\\API"));
 	pSystem->HeaderDirectories.Add("");
@@ -324,10 +367,13 @@ void Builder::AddLibraries(const List<BuildTarget *> &Targets)
 	pSystem->HeaderDirectories.Add("Application\\API");
 	this->Libraries.Add(pSystem);
 
-	const List<String> Directories = Files::InDirectory(this->CommonDirectory, true);
-	for(uint uDirectory = 0; uDirectory < Directories.Count(); uDirectory++)
+	for(uint uCommon = 0; uCommon < this->CommonDirectories.Count(); uCommon++)
 	{
-		this->AddLibrary(Files::Name(Directories[uDirectory]), Targets);
+		const List<String> Directories = Files::InDirectory(this->CommonDirectories[uCommon], true);
+		for(uint uDirectory = 0; uDirectory < Directories.Count(); uDirectory++)
+		{
+			this->AddLibrary(this->CommonDirectories[uCommon], Files::Name(Directories[uDirectory]), Targets);
+		}
 	}
 	for(uint uLibrary = 0; uLibrary < this->Libraries.Count(); uLibrary++)
 	{
@@ -336,9 +382,9 @@ void Builder::AddLibraries(const List<BuildTarget *> &Targets)
 }
 
 //Nothing if the directory has no sources.
-void Builder::AddLibrary(const String &Name, const List<BuildTarget *> &Targets)
+void Builder::AddLibrary(const String &Common, const String &Name, const List<BuildTarget *> &Targets)
 {
-	SourcesFile *pFile = new SourcesFile(this->CommonDirectory, Name, "Library.txt");
+	SourcesFile *pFile = new SourcesFile(Common, Name, "Library.txt");
 	bool bWanted = !pFile->bOnDemand;
 	for(uint uTarget = 0; uTarget < Targets.Count() && !bWanted; uTarget++)
 	{
@@ -353,7 +399,7 @@ void Builder::AddLibrary(const String &Name, const List<BuildTarget *> &Targets)
 		return;
 	}
 	this->CopiedDirectories.Add(pFile->CopiedDirectories);
-	const List<String> Own = Files::InDirectory(this->CommonDirectory + "\\" + Name);
+	const List<String> Own = Files::InDirectory(Common + "\\" + Name);
 	bool bSources = pFile->SourceDirectories.Count() != 0;
 	for(uint uFile = 0; uFile < Own.Count(); uFile++)
 	{
@@ -365,7 +411,13 @@ void Builder::AddLibrary(const String &Name, const List<BuildTarget *> &Targets)
 		return;
 	}
 
+	const Library *pOther = this->FindLibrary(Name);
+	if(pOther)
+	{
+		FailBuild("There are two libraries with the name %s, in %s and in %s", pOther->Name.Text(), pOther->CommonDirectory.Text(), Common.Text());
+	}
 	Library *pLibrary = new Library();
+	pLibrary->CommonDirectory = Common;
 	for(const char *sChar = Name.Text(); *sChar; sChar++)
 	{
 		pLibrary->Name += ToUpper(*sChar);
@@ -377,10 +429,10 @@ void Builder::AddLibrary(const String &Name, const List<BuildTarget *> &Targets)
 	{
 		const String &Include = pFile->UserIncludeDirectories[uInclude];
 		pLibrary->HeaderDirectories.Add(Include);
-		const List<String> Inner = Files::InTree(Files::Combine(this->CommonDirectory, Include), true);
+		const List<String> Inner = Files::InTree(Files::Combine(Common, Include), true);
 		for(uint uInner = 0; uInner < Inner.Count(); uInner++)
 		{
-			pLibrary->HeaderDirectories.Add(Files::Relative(this->CommonDirectory, Inner[uInner]));
+			pLibrary->HeaderDirectories.Add(Files::Relative(Common, Inner[uInner]));
 		}
 	}
 	pLibrary->CompilerOptions = pFile->CompilerOptions;
@@ -409,22 +461,26 @@ void Builder::AddLibrarySources(Library *pLibrary)
 	Options.All = pLibrary->CompilerOptions;
 	Options.Add(this->GetCLibraryOptions(pLibrary->NamedLibraries, pLibrary->bSeparate));
 	Options.Add(pLibrary->LastOptions);
+	const String &Common = pLibrary->CommonDirectory;
+	Options.All += Common.Is(this->CommonDirectory.Text()) ? String() : this->GetNeighborOption();
 	for(uint uDirectory = 0; uDirectory < pLibrary->Directories.Count(); uDirectory++)
 	{
 		const SOURCEPATH &Directory = pLibrary->Directories[uDirectory];
-		pLibrary->Objects.Add(this->AddCommon(this->ApplicationTools, "Common", Directory.Path, Options, Directory.Options, pLibrary->ExcludedFiles));
+		pLibrary->Objects.Add(this->AddSources(this->ApplicationTools, Common, Directory.Path, this->GetCommonObjects("Common", Directory.Path), Options,
+			Directory.Options, pLibrary->ExcludedFiles));
 	}
 	for(uint uFile = 0; uFile < pLibrary->SourceFiles.Count(); uFile++)
 	{
 		const SOURCEPATH &File = pLibrary->SourceFiles[uFile];
-		pLibrary->Objects.Add(this->AddSource(this->ApplicationTools, this->CommonDirectory, File.Path,
+		pLibrary->Objects.Add(this->AddSource(this->ApplicationTools, Common, File.Path,
 			this->GetCommonObjects("Common", Files::Directory(File.Path)), Options, File.Options));
 	}
 	pLibrary->Objects.Sort(CompareFileNames);
 	for(uint uDirectory = 0; uDirectory < pLibrary->UserDirectories.Count(); uDirectory++)
 	{
 		const SOURCEPATH &Directory = pLibrary->UserDirectories[uDirectory];
-		pLibrary->UserObjects.Add(this->AddCommon(this->ApplicationTools, "Common", Directory.Path, pLibrary->UserOptions, Directory.Options));
+		pLibrary->UserObjects.Add(this->AddSources(this->ApplicationTools, Common, Directory.Path, this->GetCommonObjects("Common", Directory.Path),
+			pLibrary->UserOptions, Directory.Options));
 	}
 	pLibrary->UserObjects.Sort(CompareFileNames);
 }
@@ -574,6 +630,7 @@ void Builder::AddApplication(BuildTarget *pTarget, const String &ObjectDirectory
 	Options.All = pFile->CompilerOptions;
 	Options.Add(this->GetCLibraryOptions(pTarget->Libraries, false));
 	Options.Add(pFile->LastOptions);
+	Options.All += this->GetSourceOptions(pTarget->SourceRoot());
 
 	List<String> Objects;
 	if(Files::DirectoryExists(pTarget->SourceDirectory()))
@@ -621,7 +678,7 @@ void Builder::AddAssembly(const Toolchain &Tools, const String &Output, const St
 	this->AssembleJobs.Add(pJob);
 }
 
-//A directory in Common, or Common itself without a name. The kernel has objects of its own, which do not use the registers of the FPU and SSE.
+//A directory in Common of TediOS, or Common itself without a name. The kernel has objects of its own, which do not use the registers of the FPU and SSE.
 List<String> Builder::AddCommon(const Toolchain &Tools, const char *sObjectDirectory, const String &Name, const COMPILEROPTIONS &Options,
 	const String &LastOptions, const StringSet *pExcluded)
 {
@@ -677,9 +734,10 @@ String Builder::AddSource(const Toolchain &Tools, const String &Base, const Stri
 		this->CompileJobs.Add(pJob);
 		return Output;
 	}
-	if(!this->CompileJobs[*puIndex]->Name.Is(Source.Text()))
+	const Job *pOther = this->CompileJobs[*puIndex];
+	if(!pOther->Name.Is(Source.Text()) || !pOther->Directory.IsSameName(Base.Text()))
 	{
-		FailBuild("Two files make the same object: %s and %s", this->CompileJobs[*puIndex]->Name.Text(), Source.Text());
+		FailBuild("Two files make the same object: %s and %s", Files::Combine(pOther->Directory, pOther->Name).Text(), Files::Combine(Base, Source).Text());
 	}
 	delete this->CompileJobs[*puIndex];
 	this->CompileJobs[*puIndex] = pJob;
@@ -893,7 +951,7 @@ String Builder::GetInterface(const Library *pLibrary)
 	List<String> Directories;
 	for(uint uDirectory = 0; uDirectory < pLibrary->HeaderDirectories.Count(); uDirectory++)
 	{
-		Directories.Add(Files::Combine(this->CommonDirectory, pLibrary->HeaderDirectories[uDirectory]));
+		Directories.Add(Files::Combine(pLibrary->CommonDirectory, pLibrary->HeaderDirectories[uDirectory]));
 	}
 	return pLibrary->Name + "_" + HashHeaders(Directories, pLibrary->Libraries);
 }
@@ -1106,7 +1164,7 @@ Job *Builder::GetLinkJob(const BuildTarget *pTarget)
 		Library *pLibrary = this->FindLibrary(Names[uName]);
 		if(!pLibrary)
 		{
-			FailBuild("%s uses the library %s, which is not in Source\\Common.", pTarget->Name.Text(), Names[uName].Text());
+			FailBuild("%s uses the library %s, which is not in Source\\Common of TediOS or next to it.", pTarget->Name.Text(), Names[uName].Text());
 		}
 		Used.Add(pLibrary);
 	}
@@ -1277,7 +1335,8 @@ void Builder::CopyDirectories(void)
 			}
 		}
 	}
-	const List<String> Headers = Files::InTree(Files::Combine(this->SystemDirectory, HEADERS_DIRECTORY));
+	const String HeadersDirectory = Files::Combine(this->SystemDirectory, HEADERS_DIRECTORY);
+	const List<String> Headers = Files::DirectoryExists(HeadersDirectory) ? Files::InTree(HeadersDirectory) : List<String>();
 	for(uint uPath = 0; uPath < Headers.Count(); uPath++)
 	{
 		if(Copied.Add(Headers[uPath].Text()))

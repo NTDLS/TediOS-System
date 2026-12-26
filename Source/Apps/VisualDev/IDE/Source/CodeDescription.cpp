@@ -24,8 +24,8 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../../Common/STDLib.H"
-#include "../../../../Common/String.H"
+#include "Common/STDLib.H"
+#include "Common/String.H"
 
 #include "CodeDescription.h"
 

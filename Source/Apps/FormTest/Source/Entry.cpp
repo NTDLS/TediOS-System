@@ -11,9 +11,9 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/sprintf.H"
-#include "../../../Common/Forms/Forms.h"
+#include "Common/STDLib.H"
+#include "Common/sprintf.H"
+#include "Common/Forms/Forms.h"
 #include "Controls.h"
 #include "Pictures.h"
 #include "TOSVersion.H"

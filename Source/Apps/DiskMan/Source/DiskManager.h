@@ -2,9 +2,9 @@
 #ifndef _DISKMANAGER_H
 #define _DISKMANAGER_H
 
-#include "../../../Common/Types.H"
-#include "../../../Common/SysCall.H"
-#include "../../../Common/DiskTools/PhysicalDisks.h"
+#include "Common/Types.H"
+#include "Common/SysCall.H"
+#include "Common/DiskTools/PhysicalDisks.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

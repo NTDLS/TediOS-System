@@ -8,13 +8,13 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/Application/API.h"
+#include "Common/STDLib.H"
+#include "Common/Application/API.h"
 
-#include "../../../Common/Crypto/ChaCha20.h"
-#include "../../../Common/Crypto/Sha256.h"
-#include "../../../Common/TweetNaCl/NaCl.h"
-#include "../../../Common/TweetNaCl/Pbkdf2.h"
+#include "Common/Crypto/ChaCha20.h"
+#include "Common/Crypto/Sha256.h"
+#include "Common/TweetNaCl/NaCl.h"
+#include "Common/TweetNaCl/Pbkdf2.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

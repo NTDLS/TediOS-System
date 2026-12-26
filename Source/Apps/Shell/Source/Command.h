@@ -10,8 +10,8 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/Types.H"
-#include "../../../Common/Text/TextBuffer.h"
+#include "Common/Types.H"
+#include "Common/Text/TextBuffer.h"
 
 #define PIPELINE_STAGES		8
 

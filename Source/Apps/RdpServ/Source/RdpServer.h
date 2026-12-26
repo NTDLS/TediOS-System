@@ -8,11 +8,11 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/Application/API.h"
-#include "../../../Common/Fonts/Font.h"
-#include "../../../Common/ServiceLog/ServiceLog.h"
-#include "../../../Common/ServiceLogin/ServicePassword.h"
-#include "../../../Common/Tls/TlsCertificate.h"
+#include "Common/Application/API.h"
+#include "Common/Fonts/Font.h"
+#include "Common/ServiceLog/ServiceLog.h"
+#include "Common/ServiceLogin/ServicePassword.h"
+#include "Common/Tls/TlsCertificate.h"
 #include "RdpSession.h"
 #include "RdpSettings.h"
 

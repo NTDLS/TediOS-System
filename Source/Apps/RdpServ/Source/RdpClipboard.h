@@ -12,8 +12,8 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/Application/API.h"
-#include "../../../Common/Text/TextBuffer.h"
+#include "Common/Application/API.h"
+#include "Common/Text/TextBuffer.h"
 #include "RdpChannel.h"
 #include "RdpFilesIn.h"
 #include "RdpFilesOut.h"

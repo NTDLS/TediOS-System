@@ -56,9 +56,9 @@ interrupts and from the `rdrand` of the processor. For a game, `rand()` is enoug
 The bytes are `ui64`: a PC can have more than 4 GB.
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/String.H"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/String.H"
+#include "Common/sprintf.H"
 
 extern "C" int ApplicationMain(void)
 {

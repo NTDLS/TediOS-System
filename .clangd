@@ -1,4 +1,5 @@
 # Editor code intelligence only; the real build is Build.bat.
+# compile_flags.txt has the directory for "Common/...", because paths in there are from the directory that it is in.
 # Approximates GCC with the options of Source/Common/Toolchain.bat: 32-bit x86, freestanding, GNU C++98.
 If:
   PathMatch: Source/(Apps|Common)/.*\.([Cc][Pp][Pp]|[Hh])

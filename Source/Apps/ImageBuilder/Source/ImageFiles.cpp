@@ -7,8 +7,8 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/String.H"
+#include "Common/STDLib.H"
+#include "Common/String.H"
 
 #include "../../ApplicationBuilder/Source/Files.h"
 #include "ImageFiles.h"

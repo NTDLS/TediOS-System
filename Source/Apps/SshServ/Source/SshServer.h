@@ -8,9 +8,9 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/Application/API.h"
-#include "../../../Common/ServiceLog/ServiceLog.h"
-#include "../../../Common/ServiceLogin/ServicePassword.h"
+#include "Common/Application/API.h"
+#include "Common/ServiceLog/ServiceLog.h"
+#include "Common/ServiceLogin/ServicePassword.h"
 #include "SshSession.h"
 #include "SshSettings.h"
 

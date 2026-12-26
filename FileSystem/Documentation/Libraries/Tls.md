@@ -14,9 +14,9 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" MyApp Tls
 ```
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/Tls/TlsConnection.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/Tls/TlsConnection.h"
+#include "Common/sprintf.H"
 
 extern "C" int ApplicationMain(void)
 {
@@ -63,7 +63,7 @@ It needs a certificate with its key, for all connections together. `TlsCertifica
 has to be told that it is the right one.
 
 ```cpp
-#include "../../../Common/Tls/TlsCertificate.h"
+#include "Common/Tls/TlsCertificate.h"
 
 TlsCertificate Certificate;
 if(!Certificate.Load(sCertificateFile, sKeyFile) && !(Certificate.Make("TediOS") && Certificate.Save(sCertificateFile, sKeyFile)))

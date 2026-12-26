@@ -3,10 +3,10 @@
 #define _EDITORTEST_SELFTEST_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/Imaging/Icons.h"
-#include "../../../Common/Text/TextBuffer.h"
-#include "../../../Common/Scintilla/Original/lexilla/include/SciLexer.h"
+#include "Common/STDLib.H"
+#include "Common/Imaging/Icons.h"
+#include "Common/Text/TextBuffer.h"
+#include "Common/Scintilla/Original/lexilla/include/SciLexer.h"
 
 #include "SelfTest.h"
 

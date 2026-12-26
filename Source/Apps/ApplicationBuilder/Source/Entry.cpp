@@ -8,8 +8,8 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/sprintf.H"
+#include "Common/STDLib.H"
+#include "Common/sprintf.H"
 
 #include "Builder.h"
 #include "Files.h"

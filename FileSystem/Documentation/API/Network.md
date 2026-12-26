@@ -16,8 +16,8 @@ also stops after Ctrl+C. To send whole messages, and to serve several clients, s
 ## Example: a page over HTTP
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/sprintf.H"
 
 extern "C" int ApplicationMain(void)
 {
@@ -51,8 +51,8 @@ extern "C" int ApplicationMain(void)
 ## Example: a server
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/sprintf.H"
 
 extern "C" int ApplicationMain(void)
 {

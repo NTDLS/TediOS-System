@@ -9,7 +9,7 @@
 
 #pragma GCC optimize ("O2") //The computer tries thousands of generations for a turn.
 
-#include "../../../Common/STDLib.H"
+#include "Common/STDLib.H"
 #include "LifeGrid.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

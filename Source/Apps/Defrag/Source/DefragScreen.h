@@ -8,8 +8,8 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/Types.H"
-#include "../../../Common/TextUI/TextScreen.h"
+#include "Common/Types.H"
+#include "Common/TextUI/TextScreen.h"
 
 #include "DefragRun.h"
 

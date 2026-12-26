@@ -4,8 +4,8 @@
 all CPUs, and high scores. Name `Forms Imaging Game` in the `Build.bat`. [Game3D](Game3D.md) adds objects in three dimensions.
 
 ```cpp
-#include "../../../Common/STDLib.H"
-#include "../../../Common/Game/Game.h"
+#include "Common/STDLib.H"
+#include "Common/Game/Game.h"
 
 class BallView : public GameView {
 public:

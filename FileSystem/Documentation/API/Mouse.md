@@ -4,7 +4,7 @@
 `OnMouseDown()` and the others.
 
 ```cpp
-#include "../../../Common/Application/API.h"
+#include "Common/Application/API.h"
 
 extern "C" int ApplicationMain(void)
 {

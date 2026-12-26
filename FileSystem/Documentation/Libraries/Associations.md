@@ -61,9 +61,9 @@ mistake is not replaced, and nothing can be saved on a CD. The box is gray for f
 Name `Forms Imaging Text Associations` in the `Build.bat`. This opens a file like Explore does, and has the two items in a menu:
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
-#include "../../../Common/Associations/OpenWith.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Forms/Forms.h"
+#include "Common/Associations/OpenWith.h"
+#include "Common/sprintf.H"
 
 class FilesForm : public Form {
 public:

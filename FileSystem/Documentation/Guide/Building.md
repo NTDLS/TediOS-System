@@ -133,6 +133,34 @@ The application only has its own code. The libraries are [shared](../Kernel/Libr
 
 The shell does not wait for an application that uses `Forms` when it is on the desktop.
 
+## Applications in another directory
+
+An application does not have to be in the directory of TediOS. It can be in any other one, for example in a git repository of its own, as long as that has the
+same directories:
+
+| In the other directory | What it is |
+|---|---|
+| `Source\Apps\<Name>` | The applications, each with a [Build.bat](#the-buildbat-of-an-application) that is no different |
+| `Source\Common\<Name>` | Libraries of its own, if there are any. The applications name them like the others. The name must be a new one |
+| `Source\Common\BuildApplication.bat` | Passes everything on to TediOS, see below |
+
+```bat
+@ECHO OFF
+REM Passes an application on to TediOS, which builds it. TediOS is where TEDIOS_SYSTEM says, or else in the directory System next to this one.
+SETLOCAL
+IF NOT DEFINED TEDIOS_SYSTEM SET TEDIOS_SYSTEM=%~dp0..\..\..\System
+IF NOT EXIST "%TEDIOS_SYSTEM%\Source\Common\BuildApplication.bat" (
+	ECHO TediOS is not in %TEDIOS_SYSTEM%. Set TEDIOS_SYSTEM to its directory.
+	EXIT /B 1
+)
+CALL "%TEDIOS_SYSTEM%\Source\Common\BuildApplication.bat" %*
+```
+
+`"Common/Forms/Forms.h"` is found in its own `Source` first, and then in that of TediOS. A header in its `Source\Common` can use one of TediOS as if they were next to
+each other, with `"../Forms/Forms.h"`.
+
+The application goes to the `FileSystem` of TediOS. `Build.bat` in the root of TediOS deletes it there, because it only knows its own applications: build it again after that.
+
 ## How it works
 
 `BuildApplication.bat` gives the application to `Tools\Bin\ApplicationBuilder.exe`. In a full build, each `Build.bat` only adds its application to a list
@@ -141,7 +169,7 @@ The shell does not wait for an application that uses `Forms` when it is on the d
 The objects are in the directory `Obj`, which can always be deleted. Next to each object is a list of the headers it was made from and the
 command that made it. It is compiled again when one of them has changed, or when a new header takes the place of one because its directory is searched earlier.
 
-Every directory of `Source\Common` with sources is a library, and the build always makes all of them, except those that are
+Every directory of `Source\Common` with sources is a library, also in [another directory](#applications-in-another-directory), and the build always makes all of them, except those that are
 [on demand](../Libraries/README.md#sources-in-several-directories). Which library uses which comes from what
 their objects need and have, so they are linked in the right order. Two libraries that use each other are an error.
 

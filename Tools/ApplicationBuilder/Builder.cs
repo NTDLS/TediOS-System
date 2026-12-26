@@ -20,7 +20,9 @@ namespace ApplicationBuilder
         private readonly Toolchain _applicationTools;
         private readonly Toolchain _kernelTools;
         private readonly Toolchain _driverTools;
+        private readonly string _sourceDirectory;
         private readonly string _commonDirectory;
+        private readonly List<string> _commonDirectories = [];  //That of TediOS, and those of applications outside of it.
         private readonly string _objectsDirectory;
         private readonly string _systemDirectory;
         private readonly string _appsDirectory;
@@ -42,7 +44,8 @@ namespace ApplicationBuilder
             _applicationTools = applicationTools;
             _kernelTools = kernelTools;
             _driverTools = driverTools;
-            _commonDirectory = Path.Combine(root, @"Source\Common");
+            _sourceDirectory = Path.Combine(root, "Source");
+            _commonDirectory = Path.Combine(_sourceDirectory, "Common");
             _objectsDirectory = Path.Combine(root, "Obj");
             _systemDirectory = Path.Combine(root, "FileSystem");
             _appsDirectory = Path.Combine(_systemDirectory, "Apps");
@@ -58,6 +61,7 @@ namespace ApplicationBuilder
         public void Build(List<BuildTarget> targets, bool all, bool clean)
         {
             var timer = Stopwatch.StartNew();
+            FindCommonDirectories(targets);
             foreach (var target in targets.Where(target => !target.IsKernel))
             {
                 var file = GetSourcesFile(target);
@@ -111,10 +115,37 @@ namespace ApplicationBuilder
             onDemand.ForEach(CheckOnDemand);
         }
 
+        /// <summary>Applications outside of TediOS can bring libraries of their own, in the Source\Common next to their Source\Apps.</summary>
+        private void FindCommonDirectories(List<BuildTarget> targets)
+        {
+            var others = targets.Select(target => Path.Combine(target.SourceRoot, "Common")).Where(Directory.Exists).Order(StringComparer.OrdinalIgnoreCase);
+            _commonDirectories.AddRange(others.Prepend(_commonDirectory).Distinct(StringComparer.OrdinalIgnoreCase));
+        }
+
+        /// <summary>
+        /// Where an application finds "Common/STDLib.H": first in its own Source, then in that of TediOS. Outside of TediOS, a header in Common can also
+        /// use one of TediOS as if they were next to each other: "../Forms/Forms.h". For that, any directory in Common of TediOS will do.
+        /// </summary>
+        private CompilerOptions GetSourceOptions(string sourceRoot)
+        {
+            string system = $" -I\"{_sourceDirectory}\"";
+            return new CompilerOptions(IsOfSystem(sourceRoot) ? system : $" -I\"{sourceRoot}\"{system}{GetNeighborOption()}");
+        }
+
+        private string GetNeighborOption()
+        {
+            return $" -I\"{Path.Combine(_commonDirectory, "Application")}\"";
+        }
+
+        private bool IsOfSystem(string sourceRoot)
+        {
+            return sourceRoot.Equals(_sourceDirectory, StringComparison.OrdinalIgnoreCase);
+        }
+
         /// <summary>The name of a library that only the Build.bat of an application that uses it builds, see SourcesFile.</summary>
         private bool IsOnDemand(string name)
         {
-            return SourcesFile.ForLibrary(_commonDirectory, name).IsOnDemand;
+            return _commonDirectories.Any(common => SourcesFile.ForLibrary(common, name).IsOnDemand);
         }
 
         /// <summary>The kernel does not start an application that was linked with another version of a library.</summary>
@@ -131,7 +162,7 @@ namespace ApplicationBuilder
             if (interfaces.Any(text => data.AsSpan().IndexOf(Encoding.ASCII.GetBytes(text)) < 0))
             {
                 Console.WriteLine($"{Path.GetFileName(output)} was built with other versions of the libraries, and can not start. Build it again: "
-                    + Path.Combine("Source", "Apps", Path.GetFileName(target.Directory), "Build.bat"));
+                    + Path.Combine(target.Directory, "Build.bat"));
             }
         }
 
@@ -277,17 +308,18 @@ namespace ApplicationBuilder
 
         /// <summary>
         /// Each directory in Common with sources is a library. The files in Common itself and the application library are one.
-        /// Library.txt in the directory can add more, see SourcesFile.
+        /// Library.txt in the directory can add more, see SourcesFile. Applications outside of TediOS can bring more libraries.
         /// </summary>
         /// <param name="targets">One that is on demand is only added when one of these names it.</param>
         private void AddLibraries(List<BuildTarget> targets)
         {
             const string api = @"Application\API";
-            AddLibrary(new Library { Name = Library.SystemName, Directories = [new(""), new(api)], HeaderDirectories = ["", "Application", api] });
-            foreach (string path in Directory.GetDirectories(_commonDirectory).Order(StringComparer.OrdinalIgnoreCase))
+            AddLibrary(new Library { Name = Library.SystemName, CommonDirectory = _commonDirectory, Directories = [new(""), new(api)], HeaderDirectories = ["", "Application", api] });
+            foreach (string path in _commonDirectories.SelectMany(common => Directory.GetDirectories(common).Order(StringComparer.OrdinalIgnoreCase)))
             {
+                string common = Path.GetDirectoryName(path)!;
                 string name = Path.GetFileName(path);
-                var file = SourcesFile.ForLibrary(_commonDirectory, name);
+                var file = SourcesFile.ForLibrary(common, name);
                 if (file.IsOnDemand && !targets.Any(target => target.Libraries.Contains(name, StringComparer.OrdinalIgnoreCase)))
                 {
                     continue;
@@ -296,8 +328,9 @@ namespace ApplicationBuilder
                 var library = new Library
                 {
                     Name = name.ToUpperInvariant(),
+                    CommonDirectory = common,
                     Directories = [new(name), .. file.SourceDirectories],
-                    HeaderDirectories = [name, .. file.UserIncludeDirectories.SelectMany(GetWithSubdirectories)],
+                    HeaderDirectories = [name, .. file.UserIncludeDirectories.SelectMany(directory => GetWithSubdirectories(common, directory))],
                     CompilerOptions = file.CompilerOptions,
                     LastOptions = new CompilerOptions(file.LastOptions, file.LastCppOptions),
                     SourceFiles = file.SourceFiles,
@@ -320,28 +353,39 @@ namespace ApplicationBuilder
 
         private void AddLibrary(Library library)
         {
+            if (FindLibrary(library.Name) is { } other)
+            {
+                throw new BuildException($"There are two libraries with the name {library.Name}, in {other.CommonDirectory} and in {library.CommonDirectory}");
+            }
             _libraries.Add(library);
         }
 
         /// <summary>Once all libraries are known: the options can come from another one.</summary>
         private void AddLibrarySources(Library library)
         {
-            var options = new CompilerOptions(library.CompilerOptions) + GetCLibraryOptions(library.NamedLibraries, library.IsSeparate) + library.LastOptions;
+            var options = new CompilerOptions(library.CompilerOptions) + GetCLibraryOptions(library.NamedLibraries, library.IsSeparate) + library.LastOptions
+                + new CompilerOptions(library.CommonDirectory == _commonDirectory ? "" : GetNeighborOption());
             library.ExcludedFiles.UnionWith(library.SourceFiles.Keys);
             var objects = library.Directories.SelectMany(directory =>
-                AddCommon(_applicationTools, "Common", directory.Path, options, directory.Options, library.ExcludedFiles));
+                AddCommon(library, directory, options, library.ExcludedFiles));
             var files = library.SourceFiles.Select(file =>
-                AddSource(_applicationTools, _commonDirectory, file.Key, GetCommonObjects("Common", Path.GetDirectoryName(file.Key)!), options, file.Value));
+                AddSource(_applicationTools, library.CommonDirectory, file.Key, GetCommonObjects("Common", Path.GetDirectoryName(file.Key)!), options, file.Value));
             library.Objects.AddRange(SortByName(objects.Concat(files)));
             library.UserObjects.AddRange(SortByName(library.UserDirectories.SelectMany(directory =>
-                AddCommon(_applicationTools, "Common", directory.Path, library.UserOptions, directory.Options))));
+                AddCommon(library, directory, library.UserOptions))));
+        }
+
+        /// <summary>A directory of a library, from its Source\Common.</summary>
+        private List<string> AddCommon(Library library, SourceDirectory directory, CompilerOptions options, HashSet<string>? excluded = null)
+        {
+            return AddSources(_applicationTools, library.CommonDirectory, directory.Path, GetCommonObjects("Common", directory.Path), options, directory.Options, excluded);
         }
 
         /// <summary>The path of a directory in Common, and those of all in it.</summary>
-        private IEnumerable<string> GetWithSubdirectories(string name)
+        private static IEnumerable<string> GetWithSubdirectories(string common, string name)
         {
-            return Directory.GetDirectories(Path.Combine(_commonDirectory, name), "*", SearchOption.AllDirectories)
-                .Select(path => Path.GetRelativePath(_commonDirectory, path)).Prepend(name);
+            return Directory.GetDirectories(Path.Combine(common, name), "*", SearchOption.AllDirectories)
+                .Select(path => Path.GetRelativePath(common, path)).Prepend(name);
         }
 
         /// <summary>
@@ -450,7 +494,7 @@ namespace ApplicationBuilder
         /// <summary>See Library.Interface.</summary>
         private string GetInterface(Library library)
         {
-            return $"{library.Name}_{HashHeaders(library.HeaderDirectories.Select(name => Path.Combine(_commonDirectory, name)), library.Libraries)}";
+            return $"{library.Name}_{HashHeaders(library.HeaderDirectories.Select(name => Path.Combine(library.CommonDirectory, name)), library.Libraries)}";
         }
 
         /// <param name="libraries">Their interfaces count too.</param>
@@ -472,7 +516,7 @@ namespace ApplicationBuilder
         {
             return target.Libraries.Append(Library.SystemName)
                 .Select(name => FindLibrary(name)
-                    ?? throw new BuildException($"{target.Name} uses the library {name}, which is not in Source\\Common."))
+                    ?? throw new BuildException($"{target.Name} uses the library {name}, which is in none of these: {string.Join(", ", _commonDirectories)}"))
                 .ToList();
         }
 
@@ -518,7 +562,7 @@ namespace ApplicationBuilder
                 var file = GetSourcesFile(target);
                 _copiedDirectories.AddRange(file.CopiedDirectories);
                 var options = new CompilerOptions(file.CompilerOptions) + GetCLibraryOptions(target.Libraries)
-                    + new CompilerOptions(file.LastOptions, file.LastCppOptions);
+                    + new CompilerOptions(file.LastOptions, file.LastCppOptions) + GetSourceOptions(target.SourceRoot);
                 file.ExcludedFiles.UnionWith(file.SourceFiles.Keys);
                 var objects = new List<string>();
                 if (Directory.Exists(target.SourceDirectory))
@@ -586,7 +630,7 @@ namespace ApplicationBuilder
         }
 
         /// <summary>
-        /// A directory in Common, or Common itself without a name. The kernel has objects of its own, which do not use the registers of the
+        /// A directory in Common of TediOS, or Common itself without a name. The kernel has objects of its own, which do not use the registers of the
         /// FPU and SSE.
         /// </summary>
         private IEnumerable<string> AddCommon(Toolchain tools, string objectDirectory, string name, CompilerOptions? options = null, string lastOptions = "",
@@ -632,9 +676,9 @@ namespace ApplicationBuilder
             bool isC = Path.GetExtension(source) == ".c";
             string allOptions = $"{(isC ? tools.CCompilerOptions : tools.CompilerOptions)}{options.All}{(isC ? "" : options.Cpp)}{lastOptions}";
             string output = Path.Combine(objectDirectory, Path.GetFileNameWithoutExtension(source) + ".o");
-            if (_compile.TryGetValue(output, out var existing) && existing.Name != source)
+            if (_compile.TryGetValue(output, out var existing) && (existing.Name != source || !existing.Directory.Equals(baseDirectory, StringComparison.OrdinalIgnoreCase)))
             {
-                throw new BuildException($"Two files make the same object: {existing.Name} and {source}");
+                throw new BuildException($"Two files make the same object: {Path.Combine(existing.Directory, existing.Name)} and {Path.Combine(baseDirectory, source)}");
             }
             _compile[output] = new Job
             {

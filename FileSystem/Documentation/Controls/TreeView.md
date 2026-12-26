@@ -8,8 +8,8 @@
 Directories that are only read when they are opened:
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
-#include "../../../Common/STDLib.H"
+#include "Common/Forms/Forms.h"
+#include "Common/STDLib.H"
 
 class TreeForm : public Form {
 public:

@@ -15,9 +15,9 @@ users:
 ```
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/Text/Text.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/Text/Text.h"
+#include "Common/sprintf.H"
 
 extern "C" int ApplicationMain(void)
 {

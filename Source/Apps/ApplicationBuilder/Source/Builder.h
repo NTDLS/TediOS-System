@@ -24,11 +24,14 @@ private:
 	void DeleteApplications(const List<BuildTarget *> &Targets, bool bAll);
 	void Compile(bool bClean);
 
+	void FindCommonDirectories(const List<BuildTarget *> &Targets);
+	String GetSourceOptions(const String &SourceRoot);
+	String GetNeighborOption(void);
 	bool IsOnDemand(const String &Name);
 	bool UsesOnDemand(const BuildTarget *pTarget);
 	void CheckOnDemand(const BuildTarget *pTarget);
 	void AddLibraries(const List<BuildTarget *> &Targets);
-	void AddLibrary(const String &Name, const List<BuildTarget *> &Targets);
+	void AddLibrary(const String &Common, const String &Name, const List<BuildTarget *> &Targets);
 	void AddLibrarySources(Library *pLibrary);
 	COMPILEROPTIONS GetCLibraryOptions(const List<String> &Names, bool bCLibrary);
 	Library *FindLibrary(const String &Name);
@@ -79,7 +82,9 @@ private:
 	const Toolchain ApplicationTools;
 	const Toolchain KernelTools;
 	const Toolchain DriverTools;
+	String SourceDirectory;
 	String CommonDirectory;
+	List<String> CommonDirectories;	//That of TediOS, and those of applications outside of it.
 	String ObjectsDirectory;
 	String SystemDirectory;
 	String AppsDirectory;

@@ -7,8 +7,8 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/Application/API.h"
+#include "Common/STDLib.H"
+#include "Common/Application/API.h"
 
 #include "FileManager.h"
 

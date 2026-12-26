@@ -18,7 +18,7 @@ The Forms library, `Source/Common/Forms`, is how an application displays forms o
 ## The smallest Forms application
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
+#include "Common/Forms/Forms.h"
 
 class MainForm : public Form {
 public:

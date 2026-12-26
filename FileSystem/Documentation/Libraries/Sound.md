@@ -7,8 +7,8 @@ WAV files, on top of [`SoundStream`](../API/Sound.md). Name `Sound` in the `Buil
 `Sound/SoundEffect.h`. A short sound that is read once and played often, like in a game. `Play()` does not wait, and the same sound can play several times at once.
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/Sound/SoundEffect.h"
+#include "Common/Application/API.h"
+#include "Common/Sound/SoundEffect.h"
 
 extern "C" int ApplicationMain(void)
 {
@@ -34,8 +34,8 @@ A game does not have to check anything: without its files it is silent.
 one channel becomes two.
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/Sound/WaveFile.h"
+#include "Common/Application/API.h"
+#include "Common/Sound/WaveFile.h"
 
 extern "C" int ApplicationMain(void)
 {

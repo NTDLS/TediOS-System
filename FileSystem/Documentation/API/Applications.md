@@ -14,9 +14,9 @@
 | `JoinArguments(uCount, psWords)` | Makes one text of all these words. Release it with `free()` |
 
 ```cpp
-#include "../../../Common/Application/API.h"
-#include "../../../Common/STDLib.H"
-#include "../../../Common/sprintf.H"
+#include "Common/Application/API.h"
+#include "Common/STDLib.H"
+#include "Common/sprintf.H"
 
 extern "C" int ApplicationMain(void)
 {

@@ -7,9 +7,9 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/sprintf.H"
-#include "../../../Common/TweetNaCl/NaCl.h"
+#include "Common/STDLib.H"
+#include "Common/sprintf.H"
+#include "Common/TweetNaCl/NaCl.h"
 #include "PlanarCodec.h"
 #include "RdpServer.h"
 #include "RdpSession.h"

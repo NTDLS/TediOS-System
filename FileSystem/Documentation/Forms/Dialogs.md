@@ -128,7 +128,7 @@ Name `Fonts` in the `Build.bat` if the application also uses the font itself, li
 ## A dialog of your own
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
+#include "Common/Forms/Forms.h"
 
 class PersonDialog : public Form {
 public:

@@ -7,8 +7,8 @@ the text is not `Text()`: use `LoadText()` and `Document()`. For source code, wi
 ## Example
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
-#include "../../../Common/STDLib.H"
+#include "Common/Forms/Forms.h"
+#include "Common/STDLib.H"
 
 class EditorForm : public Form {
 public:

@@ -7,10 +7,10 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../../Common/Types.H"
-#include "../../../Common/SysCall.H"
-#include "../../../Common/Application/API/File.h"
-#include "../../../Common/Application/API/FileSystem.h"
+#include "Common/Types.H"
+#include "Common/SysCall.H"
+#include "Common/Application/API/File.h"
+#include "Common/Application/API/FileSystem.h"
 
 #define MAX_PATH_SIZE APPLICATION_MAX_PATH
 #define EXIT_FAILED		126		//The exit code for an application that could not start, crashed or was killed.

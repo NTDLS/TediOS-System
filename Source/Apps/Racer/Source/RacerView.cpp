@@ -9,8 +9,8 @@
 
 #pragma GCC optimize ("O2")
 
-#include "../../../Common/STDLib.H"
-#include "../../../Common/sprintf.H"
+#include "Common/STDLib.H"
+#include "Common/sprintf.H"
 #include "RacerView.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

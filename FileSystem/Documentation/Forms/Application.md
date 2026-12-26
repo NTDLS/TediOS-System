@@ -59,7 +59,7 @@ meanwhile. `Keyboard::KillCommand()` tells if Ctrl+C was pressed.
 controls. It leaves its result in a variable, and a `Timer` looks at it:
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
+#include "Common/Forms/Forms.h"
 
 class ThreadForm : public Form {
 public:

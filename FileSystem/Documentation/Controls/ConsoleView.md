@@ -6,7 +6,7 @@ own, and gets the keys. Everything of [Control](Control.md) works on it.
 ## Example
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
+#include "Common/Forms/Forms.h"
 
 class ConsoleForm : public Form {
 public:

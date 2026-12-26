@@ -6,8 +6,8 @@ the left, and panels of a fixed width are at the right. Everything of [Control](
 ## Example
 
 ```cpp
-#include "../../../Common/Forms/Forms.h"
-#include "../../../Common/sprintf.H"
+#include "Common/Forms/Forms.h"
+#include "Common/sprintf.H"
 
 class StatusForm : public Form {
 public:
