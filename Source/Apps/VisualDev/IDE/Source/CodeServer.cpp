@@ -292,6 +292,9 @@ CodeServer::CodeServer(void)
 	this->uQuestion = FIRST_QUESTION;
 	this->uAsked = 0;
 	this->uParametersAsked = 0;
+	this->uSymbolAsked = 0;
+	this->uLocateAsked = 0;
+	this->bOnlyDeclared = false;
 	this->iParameter = 0;
 	this->uAnswered = 0;
 	this->uCrashes = 0;
@@ -324,6 +327,8 @@ void CodeServer::Stop(void)
 	this->Files.Clear();
 	this->uAsked = 0;
 	this->uParametersAsked = 0;
+	this->uSymbolAsked = 0;
+	this->uLocateAsked = 0;
 	this->uCrashes = 0;
 }
 
@@ -502,6 +507,23 @@ uint CodeServer::AskParameters(const String &Path, int iLine, int iColumn)
 	return this->uParametersAsked;
 }
 
+uint CodeServer::Locate(const String &Path, int iLine, int iColumn, bool bDeclaration)
+{
+	this->CancelLocate();
+	this->Symbol = "";
+	this->Container = "";
+	this->bOnlyDeclared = false;
+	this->uSymbolAsked = this->Ask("textDocument/symbolInfo", Path, iLine, iColumn, '\0');
+	this->uLocateAsked = this->Ask(bDeclaration ? "textDocument/declaration" : "textDocument/definition", Path, iLine, iColumn, '\0');
+	return this->uLocateAsked;
+}
+
+void CodeServer::CancelLocate(void)
+{
+	this->CancelQuestion(&this->uSymbolAsked);
+	this->CancelQuestion(&this->uLocateAsked);
+}
+
 uint CodeServer::Ask(const char *sMethod, const String &Path, int iLine, int iColumn, char cTyped)
 {
 	TextBuffer Message;
@@ -576,7 +598,7 @@ void CodeServer::OnPoll(Component *pSender)
 	while(this->pProcess && this->ReadMessage())
 	{
 	}
-	if(this->pProcess && this->bReady && !this->uAsked && !this->uParametersAsked)
+	if(this->pProcess && this->bReady && !this->uAsked && !this->uParametersAsked && !this->uLocateAsked)
 	{
 		this->Poll.SetInterval(POLL_IDLE);
 	}
@@ -666,6 +688,29 @@ void CodeServer::Handle(const char *pText, uint uLength)
 		this->ReadSignatures(Message.Find("result.signatures"));
 		this->ParametersFound.Raise(NULL);
 	}
+	else if(uId && uId == this->uSymbolAsked)
+	{
+		this->uSymbolAsked = 0;
+		const DataNode *pSymbols = Message.Find("result");
+		this->ReadSymbol(pSymbols ? pSymbols->First() : NULL);
+	}
+	else if(uId && uId == this->uLocateAsked)
+	{
+		this->uLocateAsked = 0;
+		this->uAnswered = uId;
+		this->uCrashes = 0;
+		this->Located.Clear();
+		const DataNode *pPlaces = Message.Find("result");
+		for(const DataNode *pPlace = pPlaces ? pPlaces->First() : NULL; pPlace; pPlace = pPlace->Next())
+		{
+			CodePlace New;
+			if(ReadPlace(pPlace, &New))
+			{
+				this->Located.Add(New);
+			}
+		}
+		this->PlacesFound.Raise(NULL);
+	}
 	else if(!uId && StartsWith(TextOf(Message.Find("method")), "textDocument/publishDiagnostics"))
 	{
 		//It has the address as it was sent.
@@ -728,6 +773,53 @@ void CodeServer::ReadItems(const DataNode *pItems)
 			this->Found.Add(New);
 		}
 	}
+}
+
+static int HexDigit(char cChar)
+{
+	const char cLower = ToLower(cChar);
+	return (cLower >= '0' && cLower <= '9') ? cLower - '0' : (cLower >= 'a' && cLower <= 'f') ? cLower - 'a' + 10 : -1;
+}
+
+//The opposite of AddAddress(). Empty if it is not one of a file.
+static String PathOf(const char *sAddress)
+{
+	String Name;
+	if(!StartsWith(sAddress, "file:///"))
+	{
+		return Name;
+	}
+	for(const char *sText = sAddress + strlen("file:///"); *sText; sText++)
+	{
+		const int iHigh = (*sText == '%') ? HexDigit(sText[1]) : -1;
+		const int iLow = (iHigh >= 0) ? HexDigit(sText[2]) : -1;
+		Name += (iLow >= 0) ? (char)(iHigh * 16 + iLow) : (*sText == '/') ? '\\' : *sText;
+		sText += (iLow >= 0) ? 2 : 0;
+	}
+	return FromUTF8(Name.Text());
+}
+
+bool CodeServer::ReadPlace(const DataNode *pPlace, CodePlace *pOut)
+{
+	const DataNode *pAddress = pPlace->Child("uri");
+	pOut->Path = PathOf(TextOf(pAddress));
+	pOut->iLine = atoi(TextOf(pPlace->Find("range.start.line")));
+	pOut->iColumn = atoi(TextOf(pPlace->Find("range.start.character")));
+	return !pOut->Path.IsEmpty();
+}
+
+void CodeServer::ReadSymbol(const DataNode *pSymbol)
+{
+	const DataNode *pDeclared = pSymbol ? pSymbol->Child("declarationRange") : NULL;
+	if(!pDeclared)
+	{
+		return; //A macro has none.
+	}
+	this->Symbol = FromUTF8(TextOf(pSymbol->Child("name")));
+	const String In = FromUTF8(TextOf(pSymbol->Child("containerName")));
+	const bool bColons = In.Length() > 2 && In.From(In.Length() - 2).Is("::");
+	this->Container = bColons ? In.Start(In.Length() - 2) : In;
+	this->bOnlyDeclared = ReadPlace(pDeclared, &this->Declared) && !pSymbol->Child("definitionRange");
 }
 
 //The first line of the text says what is wrong. The notes are after it, with empty lines between them.

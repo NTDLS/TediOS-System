@@ -46,6 +46,7 @@ MainForm::MainForm(void) : OutputBar(false), Values(&Target)
 	this->bOutput = true;
 	this->bLineNumbers = true;
 	this->Completion.SetProject(&this->Work);
+	this->Completion.PlacesFound.Add(this, &MainForm::OnPlacesFound);
 	this->LoadSettings();
 	this->ReadRecent();
 
@@ -182,6 +183,16 @@ void MainForm::AddMenus(void)
 	pItem = pEdit->Add("&Go to line...", this, &MainForm::OnGoToLine);
 	pItem->SetShortcut(KEY_G, KEYMOD_CTRL);
 	this->CodeItems.Add(pItem);
+	pItem = pEdit->Add("Go to defi&nition", this, &MainForm::OnDefinition);
+	pItem->SetShortcut(KEY_F12, 0);
+	this->CodeItems.Add(pItem);
+	pItem = pEdit->Add("Go to dec&laration", this, &MainForm::OnDeclaration);
+	pItem->SetShortcut(KEY_F12, KEYMOD_CTRL);
+	this->CodeItems.Add(pItem);
+	this->pBackItem = pEdit->Add("Go bac&k", this, &MainForm::OnBack);
+	this->pBackItem->SetShortcut(KEY_MINUS, KEYMOD_CTRL);
+	this->pForwardItem = pEdit->Add("Go for&ward", this, &MainForm::OnForward);
+	this->pForwardItem->SetShortcut(KEY_MINUS, KEYMOD_CTRL | KEYMOD_SHIFT);
 	pItem = pEdit->Add("Go to matching &brace", this, &MainForm::OnBrace);
 	pItem->SetShortcut(KEY_BRACKET_RIGHT, KEYMOD_CTRL);
 	this->CodeItems.Add(pItem);
@@ -318,6 +329,8 @@ void MainForm::AddMenus(void)
 	this->pCodeCopyItem = this->CodeMenu.Add("&Copy", this, &MainForm::OnCopy);
 	this->pCodePasteItem = this->CodeMenu.Add("&Paste", this, &MainForm::OnPaste);
 	this->CodeMenu.AddSeparator();
+	this->CodeMenu.Add("Go to &definition", this, &MainForm::OnDefinition);
+	this->CodeMenu.Add("Go to dec&laration", this, &MainForm::OnDeclaration);
 	this->pOpenHeaderItem = this->CodeMenu.Add("&Open the header", this, &MainForm::OnOpenHeader);
 	this->CodeMenu.Add("Toggle &bookmark", this, &MainForm::OnBookmark);
 	this->CodeMenu.Add("Toggle b&reakpoint", this, &MainForm::OnBreakpoint);
@@ -583,6 +596,8 @@ void MainForm::UpdateState(void)
 	this->pBreakpointButton->SetEnabled(pDocument != NULL);
 	this->pStopButton->SetEnabled(this->IsRunning());
 	this->pSettingsButton->SetEnabled(bProject);
+	this->pBackItem->SetEnabled(this->History.CanGoBack());
+	this->pForwardItem->SetEnabled(this->History.CanGoForward());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -692,6 +707,8 @@ void MainForm::OnKeyHelp(Component *pSender)
 		"Ctrl+F3:  Find the word at the cursor\n"
 		"Ctrl+H:  Replace\n"
 		"Ctrl+G:  Go to line\n"
+		"F12, Ctrl+F12:  Go to definition, declaration\n"
+		"Ctrl+-, Ctrl+Shift+-:  Go back, forward\n"
 		"Ctrl+]:  Matching brace\n"
 		"Ctrl+Space:  Complete the word\n"
 		"Ctrl+Shift+Space:  Display the parameters of a call\n"

@@ -8,7 +8,7 @@ Visual Dev writes, builds, runs and debugs applications for TediOS, in TediOS. I
 | `\Apps\VisualDev\Compiler\VdBuild.bxe` | [`vdbuild`](#vdbuild): builds a project. Visual Dev starts it, and a batch file can too |
 
 The compilers are [`gcc` and `g++`](../Libraries/GCC.md), and [`nasm`](../Libraries/Nasm.md) for assembly. The headers and libraries are those of [the SDK](SDK.md), in `\Development`, without any settings.
-[`clangd`](../Libraries/Clangd.md) knows what can come [next in the code](#completing-code), and [what is wrong](#errors-while-typing) in it.
+[`clangd`](../Libraries/Clangd.md) knows what can come [next in the code](#completing-code), [what is wrong](#errors-while-typing) in it, and where a name is [defined](#going-to-a-definition).
 Compiling C++ needs memory: give a virtual machine 1 GB or more.
 
 ## The first application
@@ -54,6 +54,9 @@ They are those of Visual C++ 6.0. F1 displays them.
 | Ctrl+Shift+F | Find in Files: all files of the project, and the headers of the SDK if you want |
 | Ctrl+G | Go to a line |
 | Ctrl+] | The matching brace |
+| F12, or Ctrl and a click | Goes to where the name is [defined](#going-to-a-definition) |
+| Ctrl+F12 | Goes to where it is declared |
+| Ctrl+-, Ctrl+Shift+- | Back to where you jumped from, and forward again |
 | Ctrl+F2 | Sets or removes a bookmark, a blue mark |
 | F2, Shift+F2, Ctrl+Shift+F2 | The next bookmark, the previous one, remove all |
 | Ctrl+Shift+G | Opens the header of the `#include` in this line |
@@ -102,6 +105,16 @@ The options are those of the [project](#the-settings), also the warnings that yo
 one of them does not like what is fine for the other. The bars at the left of the lines, F4 and the output are always from the last build.
 
 *View*, *Errors while typing* turns it off. When *Complete while typing* is off too, `clangd` does not run until you press Ctrl+Space.
+
+## Going to a definition
+
+F12 goes to the definition of the name at the cursor: a function, a class, a variable, a macro, or the file of an `#include`. With Ctrl down, a name under the mouse is underlined, and a
+click goes there. On the definition itself, F12 goes to the declaration in the header, and back. Ctrl+F12 always goes to the declaration.
+
+The function can be in any file of the project, also in one that is not open. The first time in another file takes a moment longer: `clangd` reads up to 8 files that have the name in
+them. The functions of TediOS are only declared in the SDK, so F12 goes to their header. When there is more than one place, all of them are in *Find in Files*, and F4 goes to the next one.
+
+Ctrl+- goes back to where you were, also after F4, a line number or the header of an `#include`. Ctrl+Shift+- goes forward again.
 
 ## Debugging
 
@@ -262,6 +275,6 @@ that is `$name$` in the `layout`, and `_name_` on the disk.
 | `Project` | `Project`: reads and writes the `.vdproj` file. Both applications compile it |
 | `Compiler` | `ProjectBuilder`. It uses the classes of `Source\Apps\ApplicationBuilder` that run compilers and know what has changed |
 | `Debugger` | `Debugger`: breakpoints and steps, with [ProcessDebugger](../API/Debugging.md). `DebugFile` reads the debug information (DWARF 2 to 5) of an ELF file, and `ValueReader` calculates expressions |
-| `IDE` | `CodeServer` talks to `clangd`, and `CodeCompletion` decides when to ask it and what a choice does. The parameters are in `CodeParameters.cpp`, and the errors in `CodeProblems.cpp`. `MainForm`, in five files, `CodeEditor` (a [ScintillaEditor](../Controls/ScintillaEditor.md)), `OutputPane`, `DebugPane`, `ValueList`, `ProjectPane`, and the dialogs |
+| `IDE` | `CodeServer` talks to `clangd`, and `CodeCompletion` decides when to ask it and what a choice does. The parameters are in `CodeParameters.cpp`, the errors in `CodeProblems.cpp`, and the definitions in `CodeDefinition.cpp`. `MainForm`, in five files, `CodeEditor` (a [ScintillaEditor](../Controls/ScintillaEditor.md)), `OutputPane`, `DebugPane`, `ValueList`, `ProjectPane`, and the dialogs |
 
 Its settings and the list of recent projects are in `\AppData\VisualDev`. The tabs that were open, the breakpoints and the watches are in the directory for the objects.

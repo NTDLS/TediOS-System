@@ -23,7 +23,7 @@ class CodeCompletion {
 public:
 	CodeCompletion(void);
 
-	void SetProject(const Project *pProject) { this->Server.SetProject(pProject); }
+	void SetProject(const Project *pProject) { this->pProject = pProject; this->Server.SetProject(pProject); }
 	void Add(Document *pDocument);
 	void Remove(Document *pDocument);
 	void Show(Document *pDocument);		//NULL for none. clangd reads it soon after that, so that the first list does not have to wait.
@@ -38,6 +38,15 @@ public:
 	bool Ask(String *pWhy);
 	//Displays the parameters of the function that is called at the cursor, in a hint. That also happens while they are typed.
 	bool AskParameters(String *pWhy);
+
+	//Looks for the definition of the name at the cursor, or its declaration. Then PlacesFound comes, with Places(). There are none if there is no such
+	//	name. False with the reason if it can not look.
+	bool Locate(bool bDeclaration, String *pWhy);
+	EventHandler PlacesFound;
+	const List<CodePlace> &Places(void) const { return this->FoundPlaces; }
+	bool WentOn(void) const { return this->bWentOn; }		//The cursor or the text is not the same any more: there is nowhere to go.
+	const String &PlaceName(void) const { return this->FoundName; }			//What was at the cursor. It can be empty.
+	String LineOf(const CodePlace &Place);		//Its text, also when the file is not open.
 
 private:
 	CodeCompletion(const CodeCompletion &);
@@ -68,6 +77,16 @@ private:
 	void OnHintClicked(Component *pSender);
 	void SelectSignature(int iDirection);
 
+	//The definitions, in CodeDefinition.cpp:
+	void AskPlaces(void);
+	void OnPlacesFound(Component *pSender);
+	bool SearchFiles(void);
+	bool TellFile(const String &Path);
+	void SearchedFile(const String &Path);
+	void EndSearch(void);
+	bool IsAt(const CodePlace &Place, const String &Name);
+	Document *DocumentOf(const String &Path);
+
 	//The problems, in CodeProblems.cpp:
 	void OnProblemsFound(Component *pSender);
 	static void DisplayProblem(CodeEditor *pEditor, const CodeProblem &Problem);
@@ -96,6 +115,18 @@ private:
 	int iSignature;						//The one in the hint.
 	int iParameter;
 	String Selected;					//The text of the one that the user selected with the arrow keys.
+	uint uPlaceQuestion;				//The same as uQuestion, for the places.
+	bool bDeclaration;
+	bool bWentOn;
+	bool bSearched;						//The other files have been told for this one.
+	Document *pAskedIn;
+	long iPlaceAskedAt;
+	uint uPlaceChanges;					//Changes() of the document at that time.
+	List<String> SearchedFiles;			//That clangd was only told to find the definition.
+	uint uFilesToRead;					//How many of them it still reads.
+	List<CodePlace> FoundPlaces;
+	String FoundName;
+	const Project *pProject;
 	Timer Idle;							//When it gets the text, if nobody asks before that.
 };
 

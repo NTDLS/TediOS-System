@@ -40,6 +40,7 @@ void CodeCompletion::Recheck(void)
 
 void CodeCompletion::OnProblemsFound(Component *pSender)
 {
+	this->SearchedFile(String(this->Server.ProblemPath()));
 	for(uint uDocument = 0; uDocument < this->Documents.Count() && this->bChecking; uDocument++)
 	{
 		Document *pDocument = this->Documents[uDocument];

@@ -120,6 +120,12 @@ A wavy line under a part of the text, with a reason. Visual Dev displays [errors
 The text is displayed when the mouse rests on it, and closes with the next key or when the mouse leaves it. A squiggle moves with its text, and `LoadText()` and `LoadFile()` remove
 all of them. Where two of the same kind overlap, only the later one is there. They are the indicators 30 and 31 of Scintilla, so use others for your own.
 
+## A link
+
+`SetLink(iStart, iLength)` makes a part of the text look like a link, until `SetLink(0, 0)`. `HasLink()` says if there is one. `PositionAt(iX, iY)` returns the character at a place
+of the control, like that of a `MOUSEEVENT`, or -1. An application that overrides `OnMouseMove()` and `OnMouseDown()` can decide with these what is a link, and what a click
+does. Visual Dev goes to [definitions](../Guide/VisualDev.md#going-to-a-definition) that way. It is the indicator 29 of Scintilla.
+
 ## Choices
 
 A list under the cursor to choose from, while the user still types:

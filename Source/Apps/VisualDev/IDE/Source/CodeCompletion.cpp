@@ -104,10 +104,20 @@ CodeCompletion::CodeCompletion(void)
 	this->cHintTyped = '\0';
 	this->iSignature = 0;
 	this->iParameter = 0;
+	this->uPlaceQuestion = 0;
+	this->bDeclaration = false;
+	this->bWentOn = false;
+	this->bSearched = false;
+	this->pAskedIn = NULL;
+	this->iPlaceAskedAt = 0;
+	this->uPlaceChanges = 0;
+	this->uFilesToRead = 0;
+	this->pProject = NULL;
 	this->Idle.SetInterval(IDLE_TIME);
 	this->Idle.Tick.Add(this, &CodeCompletion::OnIdle);
 	this->Server.Completed.Add(this, &CodeCompletion::OnCompleted);
 	this->Server.ParametersFound.Add(this, &CodeCompletion::OnParametersFound);
+	this->Server.PlacesFound.Add(this, &CodeCompletion::OnPlacesFound);
 	this->Server.ProblemsFound.Add(this, &CodeCompletion::OnProblemsFound);
 }
 
@@ -128,6 +138,7 @@ void CodeCompletion::Remove(Document *pDocument)
 	{
 		this->Show(NULL);
 	}
+	this->pAskedIn = (pDocument == this->pAskedIn) ? NULL : this->pAskedIn;
 	List<Document *> Rest;
 	for(uint uDocument = 0; uDocument < this->Documents.Count(); uDocument++)
 	{
@@ -169,6 +180,8 @@ void CodeCompletion::Restart(void)
 {
 	this->Forget();
 	this->HideHint();
+	this->pAskedIn = NULL;
+	this->EndSearch();
 	this->Server.Stop();
 	this->Show(this->pCurrent);
 }
@@ -358,12 +371,12 @@ bool CodeCompletion::CanAsk(String *pWhy) const
 {
 	if(!this->pCurrent || !IsCode(this->pCurrent))
 	{
-		*pWhy = "Only C and C++ can be completed.";
+		*pWhy = "This only works in C and C++.";
 		return false;
 	}
 	if(!CodeServer::IsInstalled())
 	{
-		*pWhy = "\\Development\\Compilers\\clang is not there: code can not be completed without it.";
+		*pWhy = "\\Development\\Compilers\\clang is not there: this does not work without it.";
 		return false;
 	}
 	return true;

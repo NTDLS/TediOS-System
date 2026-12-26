@@ -30,6 +30,7 @@
 #define HINT_WIDTH		640				//It wraps after that, or at the width of the form.
 #define HINT_NOTE_LINES	4
 #define REST_TIME		400				//Milliseconds that the mouse is still before it displays the text of a squiggle.
+#define LINK_INDICATOR	29
 #define FIRST_SQUIGGLE	30				//The indicator of SQUIGGLE_WARNING.
 #define CHOICE_ROWS		10
 #define CHOICE_SEPARATOR	'\n'	//Between the texts of ShowChoices(), and what no text has.
@@ -585,6 +586,7 @@ ScintillaEditor::ScintillaEditor(void)
 	this->iSquiggleRoom = 0;
 	this->iMouseX = -1;
 	this->iMouseY = -1;
+	this->bLink = false;
 	this->iShownSquiggle = -1;
 	this->Rest.SetInterval(REST_TIME);
 	this->Rest.Tick.Add(this, &ScintillaEditor::OnMouseRests);
@@ -620,6 +622,7 @@ ScintillaEditor::ScintillaEditor(void)
 	{
 		this->Send(SCI_MARKERDEFINE, MARK_LINE + iMark, SC_MARK_BACKGROUND);
 	}
+	this->Send(SCI_INDICSETSTYLE, LINK_INDICATOR, INDIC_PLAIN);
 	for(int iKind = 0; iKind < SQUIGGLE_COUNT; iKind++)
 	{
 		this->Send(SCI_INDICSETSTYLE, FIRST_SQUIGGLE + iKind, INDIC_SQUIGGLE);
@@ -1110,6 +1113,23 @@ void ScintillaEditor::ClearSquiggles(void)
 	}
 }
 
+void ScintillaEditor::SetLink(long iStart, long iLength)
+{
+	if(this->bLink || iLength > 0)
+	{
+		this->Send(SCI_SETINDICATORCURRENT, LINK_INDICATOR);
+		this->Send(SCI_INDICATORCLEARRANGE, 0, this->Length());
+		this->Send(SCI_SETINDICATORVALUE, 1);
+		this->Send(SCI_INDICATORFILLRANGE, iStart, iLength);
+		this->bLink = iLength > 0;
+	}
+}
+
+long ScintillaEditor::PositionAt(int iX, int iY)
+{
+	return this->Send(SCI_CHARPOSITIONFROMPOINTCLOSE, iX - BORDER, iY - BORDER);
+}
+
 int ScintillaEditor::SquiggleAt(long iPosition, SQUIGGLE *peKind)
 {
 	for(int iKind = SQUIGGLE_COUNT - 1; iKind >= 0 && this->iSquiggles && iPosition >= 0; iKind--)
@@ -1349,6 +1369,7 @@ void ScintillaEditor::ApplyStyles(void)
 	{
 		this->Send(SCI_MARKERSETBACK, MARK_LINE + iMark, ScintillaColor(gLineMarks[iMark].uColor));
 	}
+	this->Send(SCI_INDICSETFORE, LINK_INDICATOR, ScintillaColor(COLOR_LINK));
 	this->Send(SCI_INDICSETFORE, FIRST_SQUIGGLE + SQUIGGLE_WARNING, ScintillaColor(COLOR_MARK_WARNING));
 	this->Send(SCI_INDICSETFORE, FIRST_SQUIGGLE + SQUIGGLE_ERROR, ScintillaColor(COLOR_MARK_ERROR));
 	//SCI_STYLECLEARALL gave the call tip its own colors.

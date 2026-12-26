@@ -94,6 +94,16 @@ public:
 	int iEndColumn;
 };
 
+//Where something is.
+class CodePlace {
+public:
+	CodePlace(void) : iLine(0), iColumn(0) { }
+
+	String Path;		//Complete.
+	int iLine;
+	int iColumn;
+};
+
 class CodeServer {
 public:
 	CodeServer(void);
@@ -124,6 +134,17 @@ public:
 	const List<CodeSignature> &Signatures(void) const { return this->Calls; }
 	int Parameter(void) const { return this->iParameter; }			//The one that the place is in, from 0.
 
+	//Where the name at a place is defined, or with bDeclaration declared. The definition of a definition is its declaration.
+	//	clangd only knows what is in the files that it was told, and in their headers.
+	uint Locate(const String &Path, int iLine, int iColumn, bool bDeclaration);
+	void CancelLocate(void);
+	EventHandler PlacesFound;			//Answered(), with these:
+	const List<CodePlace> &Places(void) const { return this->Located; }
+	const String &SymbolName(void) const { return this->Symbol; }		//Empty if it is something else, like an #include.
+	const String &SymbolContainer(void) const { return this->Container; }	//The class that it is in: "MainForm", or "Namespace::MainForm".
+	bool IsOnlyDeclared(void) const { return this->bOnlyDeclared; }		//The file and its headers do not have the definition.
+	const CodePlace &Declaration(void) const { return this->Declared; }
+
 	//What is wrong in a file, some time after each Tell(). It comes without a question, and also when nothing is wrong any more.
 	EventHandler ProblemsFound;
 	const String &ProblemPath(void) const { return this->WrongPath; }	//As it was in Tell().
@@ -153,6 +174,8 @@ private:
 	void ReadItems(const DataNode *pItems);
 	void ReadSignatures(const DataNode *pSignatures);
 	void ReadProblems(const DataNode *pProblems);
+	void ReadSymbol(const DataNode *pSymbol);
+	static bool ReadPlace(const DataNode *pPlace, CodePlace *pOut);
 	uint Ask(const char *sMethod, const String &Path, int iLine, int iColumn, char cTyped);
 	void CancelQuestion(uint *puAsked);
 
@@ -167,11 +190,18 @@ private:
 	uint uQuestion;					//The last number that was used.
 	uint uAsked;					//The question that waits for an answer, 0 for none.
 	uint uParametersAsked;			//The same, of AskParameters().
+	uint uSymbolAsked;				//Locate() asks two: this one is about the name, and is answered first.
+	uint uLocateAsked;
 	uint uAnswered;
 	uint uCrashes;					//Since the last answer.
 	List<CodeItem> Found;
 	List<CodeSignature> Calls;
 	int iParameter;
+	List<CodePlace> Located;
+	String Symbol;
+	String Container;
+	bool bOnlyDeclared;
+	CodePlace Declared;
 	List<CodeProblem> Wrong;
 	String WrongPath;
 	uint uWrongVersion;

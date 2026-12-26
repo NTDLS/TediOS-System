@@ -15,6 +15,7 @@
 
 #include "../../Project/Project.h"
 #include "CodeCompletion.h"
+#include "PlaceHistory.h"
 #include "DebugPane.h"
 #include "Document.h"
 #include "Dialogs.h"
@@ -128,6 +129,15 @@ private:
 	void OnNextBookmark(Component *pSender);
 	void OnPreviousBookmark(Component *pSender);
 	void OnClearBookmarks(Component *pSender);
+	void OnDefinition(Component *pSender);
+	void OnDeclaration(Component *pSender);
+	void Locate(bool bDeclaration);
+	void OnPlacesFound(Component *pSender);
+	HistoryPlace Here(void);
+	void Leave(void);						//Before a jump: OnBack() comes back here.
+	bool Return(const HistoryPlace &Place);
+	void OnBack(Component *pSender);
+	void OnForward(Component *pSender);
 	void OnOpenHeader(Component *pSender);
 	void OnCodeMenu(Component *pSender);
 	void CheckDisk(void);					//Files that another application has changed.
@@ -211,6 +221,7 @@ private:
 	void OnQuickWatch(Component *pSender);
 
 	Project Work;
+	PlaceHistory History;					//Where the cursor was before a jump.
 	String CursorProblem;			//In the status bar, because the cursor is in it.
 	CodeCompletion Completion;
 	List<String> Recent;
@@ -286,6 +297,8 @@ private:
 	MenuItem *pOpenItemItem;
 	MenuItem *pRenameItem;
 	MenuItem *pRemoveItem;
+	MenuItem *pBackItem;
+	MenuItem *pForwardItem;
 	MenuItem *pOpenHeaderItem;
 	MenuItem *pCodeCutItem;
 	MenuItem *pCodeCopyItem;

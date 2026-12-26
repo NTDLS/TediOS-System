@@ -10,6 +10,7 @@
 #include "../../../../Common/STDLib.H"
 #include "../../../../Common/String.H"
 #include "../../../../Common/Application/API.h"
+#include "../../../../Common/Scintilla/Original/lexilla/include/SciLexer.h"
 
 #include "CodeEditor.h"
 
@@ -25,6 +26,7 @@ CodeEditor::CodeEditor(void)
 	this->SetMarks(true);
 	this->bHintKeys = false;
 	this->iHintDirection = 1;
+	this->iPressedLink = -1;
 }
 
 String CodeEditor::LineText(ScintillaEditor *pEditor, int iLine)
@@ -146,6 +148,7 @@ bool CodeEditor::IsChoiceTyped(void)
 
 bool CodeEditor::OnKeyDown(const KEYPRESS *pKey)
 {
+	this->SetLink(0, 0);
 	if(pKey->cCharacter == '}' && !(pKey->uModifiers & (KEYMOD_CTRL | KEYMOD_ALT)) && this->TypeClosingBrace())
 	{
 		return true;
@@ -162,6 +165,78 @@ bool CodeEditor::OnKeyDown(const KEYPRESS *pKey)
 		return true;
 	}
 	return ScintillaEditor::OnKeyDown(pKey);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Links: a word of the code, while Ctrl is down.
+
+bool CodeEditor::LinkAt(const MOUSEEVENT *pMouse, long *pStart, long *pLength)
+{
+	if((pMouse->uModifiers & (KEYMOD_CTRL | KEYMOD_ALT | KEYMOD_SHIFT)) != KEYMOD_CTRL || this->Send(SCI_GETLEXER) != SCLEX_CPP)
+	{
+		return false;
+	}
+	const long iPosition = this->PositionAt(pMouse->iX, pMouse->iY);
+	if(iPosition < 0 || !TextDocument::IsWordChar((char)this->Send(SCI_GETCHARAT, iPosition)))
+	{
+		return false;
+	}
+	*pStart = this->Send(SCI_WORDSTARTPOSITION, iPosition, true);
+	*pLength = this->Send(SCI_WORDENDPOSITION, iPosition, true) - *pStart;
+	const char cFirst = (char)this->Send(SCI_GETCHARAT, *pStart);
+	return *pLength > 0 && !(cFirst >= '0' && cFirst <= '9');
+}
+
+void CodeEditor::OnMouseDown(const MOUSEEVENT *pMouse)
+{
+	long iStart;
+	long iLength;
+	this->iPressedLink = ((pMouse->uChanged & MOUSEBUTTON_LEFT) && this->LinkAt(pMouse, &iStart, &iLength)) ? iStart : -1;
+	if(this->iPressedLink < 0)
+	{
+		ScintillaEditor::OnMouseDown(pMouse); //With Ctrl it would start a selection.
+	}
+}
+
+void CodeEditor::OnMouseMove(const MOUSEEVENT *pMouse)
+{
+	long iStart = 0;
+	long iLength = 0;
+	if(pMouse->uButtons || !this->LinkAt(pMouse, &iStart, &iLength))
+	{
+		iLength = 0;
+	}
+	this->SetLink(iStart, iLength);
+	if(this->iPressedLink < 0)
+	{
+		ScintillaEditor::OnMouseMove(pMouse);
+	}
+}
+
+void CodeEditor::OnMouseUp(const MOUSEEVENT *pMouse)
+{
+	const long iPressed = this->iPressedLink;
+	if(iPressed < 0 || !(pMouse->uChanged & MOUSEBUTTON_LEFT))
+	{
+		ScintillaEditor::OnMouseUp(pMouse);
+		return;
+	}
+	long iStart;
+	long iLength;
+	this->iPressedLink = -1;
+	this->SetLink(0, 0);
+	if(this->LinkAt(pMouse, &iStart, &iLength) && iStart == iPressed)
+	{
+		(void)this->Focus();
+		this->Send(SCI_GOTOPOS, this->PositionAt(pMouse->iX, pMouse->iY));
+		this->LinkClicked.Raise(this);
+	}
+}
+
+void CodeEditor::OnMouseLeave(void)
+{
+	this->SetLink(0, 0);
+	ScintillaEditor::OnMouseLeave();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

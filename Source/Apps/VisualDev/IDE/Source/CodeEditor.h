@@ -32,10 +32,17 @@ public:
 	EventHandler HintStep;
 	int HintDirection(void) { return this->iHintDirection; }
 
+	//A click on a word while Ctrl is down. The cursor is there then. The word is underlined before that, if the text is code.
+	EventHandler LinkClicked;
+
 	static String LineText(ScintillaEditor *pEditor, int iLine);	//Without the line break.
 
 protected:
 	virtual bool OnKeyDown(const KEYPRESS *pKey);
+	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
+	virtual void OnMouseMove(const MOUSEEVENT *pMouse);
+	virtual void OnMouseUp(const MOUSEEVENT *pMouse);
+	virtual void OnMouseLeave(void);
 	virtual void IndentLine(long iPosition, char *sText, int *pLength, int iSize);
 
 private:
@@ -43,8 +50,11 @@ private:
 	bool TypeClosingBrace(void);
 	bool IsChoiceTyped(void);				//The selected item of the list is what is before the cursor.
 
+	bool LinkAt(const MOUSEEVENT *pMouse, long *pStart, long *pLength);
+
 	bool bHintKeys;
 	int iHintDirection;
+	long iPressedLink;		//Where the word starts that the button went down on, -1 for none.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

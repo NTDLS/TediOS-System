@@ -140,6 +140,12 @@ public:
 	const char *SquiggleText(long iPosition);	//Of the character there. NULL if it has none. An error comes before a warning.
 	Rect SquiggleTextArea(void);				//Where the text is displayed now, in the form. Empty if it is not.
 
+	//A part of the text that looks like a link, for what a click does there. There only is one, and it moves with the text. 0 for iLength removes it.
+	//	It uses the indicator 29 of Scintilla.
+	void SetLink(long iStart, long iLength);
+	bool HasLink(void) { return this->bLink; }
+	long PositionAt(int iX, int iY);			//The character at this place of the control, or -1. A MOUSEEVENT has it.
+
 	//A list under the cursor to choose from, while the user still types. The first one is selected. The arrow keys select another one, and Enter, Tab or
 	//	a double click chooses it: then Chosen is raised, and its handler changes the text. Any key that is not a letter, a digit or a "_" closes it.
 	//	iEntered: the characters before the cursor that the choice will replace. The list starts under the first one. The texts are copied.
@@ -254,6 +260,7 @@ private:
 	Timer Rest;						//Until the mouse has been still for long enough.
 	int iMouseX;					//In the text.
 	int iMouseY;
+	bool bLink;
 	int iShownSquiggle;				//The one whose text is displayed, or -1.
 };
 

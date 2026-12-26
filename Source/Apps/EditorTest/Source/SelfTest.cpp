@@ -490,6 +490,29 @@ static void TestSquiggles(Form *pForm)
 	delete pEditor;	//With a squiggle.
 }
 
+static void TestLink(Form *pForm)
+{
+	ScintillaEditor *pEditor = new ScintillaEditor();
+	pEditor->SetBounds(0, 0, 400, 300);
+	pForm->Add(pEditor);
+	CHECK(Load(pEditor, "one two three\nfour") && !pEditor->HasLink());
+	pEditor->SetLink(4, 3);
+	CHECK(pEditor->HasLink() && !pEditor->IsModified() && !pEditor->SquiggleText(5));
+	pEditor->SetLink(0, 3);
+	CHECK(pEditor->HasLink());
+	pEditor->SetLink(0, 0);
+	CHECK(!pEditor->HasLink());
+
+	//What is at the middle of a character, and next to the text.
+	const int iWidth = (int)pEditor->Send(SCI_TEXTWIDTH, STYLE_DEFAULT, "o");
+	const int iRow = (int)pEditor->Send(SCI_TEXTHEIGHT, 0);
+	const int iX = (int)pEditor->Send(SCI_POINTXFROMPOSITION, 0, 5) + iWidth / 2 + 1; //With the border.
+	CHECK(pEditor->PositionAt(iX, iRow / 2 + 1) == 5 && pEditor->PositionAt(iX, iRow * 3 / 2 + 1) < 0);
+	CHECK(pEditor->PositionAt(iX + 20 * iWidth, iRow / 2 + 1) < 0 && pEditor->PositionAt(iX, iRow * 5) < 0);
+	pForm->Remove(pEditor);
+	delete pEditor;
+}
+
 //A large text, with the time that it takes.
 static void TestLarge(ScintillaEditor *pEditor)
 {
@@ -556,6 +579,7 @@ int RunSelfTest(Form *pForm, ScintillaEditor *pEditor)
 	TestChoices(pForm);
 	TestHint(pForm);
 	TestSquiggles(pForm);
+	TestLink(pForm);
 	TestLarge(pEditor);
 	TestMany(pForm);
 	snprintf(sText, sizeof(sText), "%d passed, %d failed.\n", iPassed, iFailed);
