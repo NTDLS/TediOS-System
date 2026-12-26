@@ -12,7 +12,8 @@
                 row: 0
 
     A file of Contents that is not in it gets the first free cell, from the top of the first column, or the one where it was dropped or
-        pasted. A dragged icon goes to the cell under its middle; an icon that was there gets the cell that the dragged one came from.
+        pasted. A dragged icon goes to the cell under its middle; an icon that was there gets the cell that the dragged one came from. Several
+        that are dragged together keep their places to each other.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -45,13 +46,17 @@ IconView::IconView(Taskbar *pTaskbar)
 	this->pTaskbar = pTaskbar;
 	this->pEntries = NULL;
 	this->uCount = 0;
-	this->iSelected = -1;
+	this->iCurrent = -1;
 	this->uSignature = 0;
 	this->uChanges = 0;
 	this->bPressed = false;
 	this->bDropping = false;
 	this->iDropX = this->iDropY = 0;
 	this->iGrabX = this->iGrabY = 0;
+	this->iGrabbed = -1;
+	this->bMovesGroup = false;
+	this->bClickPending = false;
+	this->bClickDeselects = false;
 	this->iNewColumn = this->iNewRow = -1;
 	this->iPressedEntry = -1;
 	this->uSettingsSize = 0;
@@ -142,6 +147,60 @@ int IconView::EntryAt(int iX, int iY)
 	const Rect rCell = this->CellRect(iColumn, iRow);
 	const int iInX = iX - rCell.iX;
 	return (iInX >= 4 && iInX < CELL_WIDTH - 4) ? iEntry : -1;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+Rect IconView::EntryRect(const DesktopEntry *pEntry)
+{
+	const Rect rCell = this->CellRect(pEntry->iColumn, pEntry->iRow);
+	return Rect(rCell.iX + 6, rCell.iY + ICON_TOP, CELL_WIDTH - 12, CELL_HEIGHT - ICON_TOP - 6);
+}
+
+bool IconView::IsInGrid(int iColumn, int iRow)
+{
+	return iColumn >= 0 && iRow >= 0 && iColumn < this->Columns() && iRow < this->Rows();
+}
+
+void IconView::SelectOnly(int iEntry)
+{
+	for(uint i = 0; i < this->uCount; i++)
+	{
+		this->pEntries[i].bSelected = (int)i == iEntry;
+	}
+	this->iCurrent = iEntry;
+	this->Invalidate();
+}
+
+void IconView::SelectBetween(int iFrom, int iTo)
+{
+	const DesktopEntry *pFrom = &this->pEntries[iFrom];
+	const DesktopEntry *pTo = &this->pEntries[iTo];
+	const Rect rArea = this->CellRect(pFrom->iColumn, pFrom->iRow).Union(this->CellRect(pTo->iColumn, pTo->iRow));
+	for(uint i = 0; i < this->uCount; i++)
+	{
+		this->pEntries[i].bSelected = !this->EntryRect(&this->pEntries[i]).Intersect(rArea).IsEmpty();
+	}
+	this->Invalidate();
+}
+
+void IconView::SelectAll(void)
+{
+	for(uint i = 0; i < this->uCount; i++)
+	{
+		this->pEntries[i].bSelected = true;
+	}
+	this->Invalidate();
+}
+
+uint IconView::SelectedCount(void)
+{
+	uint uSelected = 0;
+	for(uint i = 0; i < this->uCount; i++)
+	{
+		uSelected += this->pEntries[i].bSelected ? 1 : 0;
+	}
+	return uSelected;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -268,12 +327,20 @@ bool IconView::SaveLayout(void)
 
 void IconView::Reload(bool bSave)
 {
-	//The selection stays on the same file.
-	char sSelected[FILE_MAX_NAME];
-	sSelected[0] = '\0';
-	if(this->iSelected >= 0)
+	//The selection stays on the same files.
+	PathList Selected;
+	char sCurrent[FILE_MAX_NAME];
+	sCurrent[0] = '\0';
+	if(this->iCurrent >= 0)
 	{
-		strcpy(sSelected, this->pEntries[this->iSelected].sFile);
+		strcpy(sCurrent, this->pEntries[this->iCurrent].sFile);
+	}
+	for(uint i = 0; i < this->uCount; i++)
+	{
+		if(this->pEntries[i].bSelected)
+		{
+			(void)Selected.Add(this->pEntries[i].sFile);
+		}
 	}
 
 	DesktopFiles::FreeEntries(this->pEntries, this->uCount);
@@ -285,13 +352,18 @@ void IconView::Reload(bool bSave)
 	this->LoadLayout();
 
 	bool bNew = false;
-	this->iSelected = -1;
+	this->iCurrent = sCurrent[0] ? this->EntryOf(sCurrent) : -1;
 	for(uint i = 0; i < this->uCount; i++)
 	{
 		bNew = bNew || this->pEntries[i].iColumn < 0;
-		if(sSelected[0] && strcmpi(this->pEntries[i].sFile, sSelected) == 0)
+		this->pEntries[i].bSelected = false;
+	}
+	for(uint uFile = 0; uFile < Selected.Count(); uFile++)
+	{
+		const int iEntry = this->EntryOf(Selected.Get(uFile));
+		if(iEntry >= 0)
 		{
-			this->iSelected = (int)i;
+			this->pEntries[iEntry].bSelected = true;
 		}
 	}
 	this->Place();
@@ -304,6 +376,9 @@ void IconView::Reload(bool bSave)
 		this->SaveLayout(); //So they stay where they are when others come or go.
 	}
 	this->bPressed = false;
+	this->Box.End();
+	this->bClickPending = false;
+	this->iGrabbed = -1;
 	this->iPressedEntry = -1;
 	this->Invalidate();
 }
@@ -454,7 +529,7 @@ void IconView::OnPaint(Painter *pPainter)
 	pPainter->DrawText(this->iWidth - Painter::TextWidth(sName) - 12, this->iHeight - Painter::LineHeight() - 8, sName,
 		NameColor(this->BackColor()));
 
-	const bool bOwn = this->IsOwnDrag();
+	const bool bOwn = this->IsOwnDrag() && this->iGrabbed >= 0;
 	const bool bDrop = this->bDropping && this->DropShown();
 	int iColumn, iRow;
 	this->DropCell(this->iDropX, this->iDropY, &iColumn, &iRow);
@@ -464,19 +539,42 @@ void IconView::OnPaint(Painter *pPainter)
 	{
 		const DesktopEntry *pEntry = &this->pEntries[i];
 		const Rect rCell = this->CellRect(pEntry->iColumn, pEntry->iRow);
-		const bool bDragged = bOwn && (int)i == this->iSelected;
-		this->DrawEntry(pPainter, pEntry, rCell.iX, rCell.iY, (int)i == iInto || ((int)i == this->iSelected && !bDragged), bDragged ? 96 : 255);
+		const bool bDragged = bOwn && pEntry->bSelected;
+		this->DrawEntry(pPainter, pEntry, rCell.iX, rCell.iY, (int)i == iInto || (pEntry->bSelected && !bDragged), bDragged ? 96 : 255);
 	}
-	if(bDrop && iInto < 0)
+	if(bDrop && iInto < 0 && !bOwn)
 	{
 		const Rect rTarget = this->CellRect(iColumn, iRow);
 		pPainter->DrawRect(rTarget.iX + 2, rTarget.iY + 2, CELL_WIDTH - 4, CELL_HEIGHT - 4, COLOR_DROP_CELL);
 	}
-	if(this->bDropping && bOwn && this->iSelected >= 0)
+	if(this->bDropping && bOwn)
 	{
-		//The icon itself, under the mouse.
-		this->DrawEntry(pPainter, &this->pEntries[this->iSelected], this->iDropX - this->iGrabX, this->iDropY - this->iGrabY, false, DRAG_OPACITY);
+		//The icons themselves, under the mouse, and where they go.
+		const DesktopEntry *pGrabbed = &this->pEntries[this->iGrabbed];
+		const Rect rFrom = this->CellRect(pGrabbed->iColumn, pGrabbed->iRow);
+		for(uint i = 0; i < this->uCount; i++)
+		{
+			const DesktopEntry *pEntry = &this->pEntries[i];
+			const int iToColumn = pEntry->iColumn + iColumn - pGrabbed->iColumn;
+			const int iToRow = pEntry->iRow + iRow - pGrabbed->iRow;
+			if(pEntry->bSelected && bDrop && iInto < 0 && this->IsInGrid(iToColumn, iToRow))
+			{
+				const Rect rTarget = this->CellRect(iToColumn, iToRow);
+				pPainter->DrawRect(rTarget.iX + 2, rTarget.iY + 2, CELL_WIDTH - 4, CELL_HEIGHT - 4, COLOR_DROP_CELL);
+			}
+		}
+		for(uint i = 0; i < this->uCount; i++)
+		{
+			const DesktopEntry *pEntry = &this->pEntries[i];
+			const Rect rCell = this->CellRect(pEntry->iColumn, pEntry->iRow);
+			if(pEntry->bSelected)
+			{
+				this->DrawEntry(pPainter, pEntry, rCell.iX - rFrom.iX + this->iDropX - this->iGrabX, rCell.iY - rFrom.iY + this->iDropY - this->iGrabY, false,
+					DRAG_OPACITY);
+			}
+		}
 	}
+	this->Box.Paint(pPainter);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -488,15 +586,50 @@ void IconView::OnMouseDown(const MOUSEEVENT *pMouse)
 	{
 		return;
 	}
+	const bool bLeft = (pMouse->uChanged & MOUSEBUTTON_LEFT) != 0;
+	const bool bCtrl = (pMouse->uModifiers & KEYMOD_CTRL) != 0;
+	const bool bShift = (pMouse->uModifiers & KEYMOD_SHIFT) != 0;
 	const int iEntry = this->EntryAt(pMouse->iX, pMouse->iY);
-	if(iEntry != this->iSelected)
+	this->bClickPending = false;
+	if(iEntry < 0)
 	{
-		this->iSelected = iEntry;
+		if(!bCtrl && !bShift)
+		{
+			this->SelectOnly(-1);
+		}
+		if(bLeft)
+		{
+			for(uint i = 0; i < this->uCount; i++)
+			{
+				this->pEntries[i].bBefore = this->pEntries[i].bSelected;
+			}
+			this->Box.Press(pMouse->iX, pMouse->iY, bCtrl || bShift);
+		}
+	}
+	else if(bLeft && bShift && this->iCurrent >= 0)
+	{
+		this->SelectBetween(this->iCurrent, iEntry);	//The first one stays the current one, for another Shift+click.
+	}
+	else if(this->pEntries[iEntry].bSelected)
+	{
+		//All of them stay selected, so that they can be dragged.
+		this->iCurrent = iEntry;
+		this->bClickPending = bLeft;
+		this->bClickDeselects = bCtrl;
+	}
+	else if(bLeft && bCtrl)
+	{
+		this->pEntries[iEntry].bSelected = true;
+		this->iCurrent = iEntry;
 		this->Invalidate();
+	}
+	else{
+		this->SelectOnly(iEntry);
 	}
 	this->bPressed = true;
 	this->bItemPressed = (iEntry >= 0);
-	this->iPressedEntry = (pMouse->uChanged & MOUSEBUTTON_LEFT) ? iEntry : -1;
+	this->iGrabbed = iEntry;
+	this->iPressedEntry = (bLeft && !bCtrl && !bShift) ? iEntry : -1;
 	this->iNewColumn = -1;
 	if(iEntry >= 0)
 	{
@@ -510,14 +643,50 @@ void IconView::OnMouseDown(const MOUSEEVENT *pMouse)
 	}
 }
 
+void IconView::OnMouseMove(const MOUSEEVENT *pMouse)
+{
+	const Rect rBefore = this->Box.Area();
+	if(!this->Box.IsPressed() || !this->Box.Move(pMouse->iX, pMouse->iY))
+	{
+		return;
+	}
+	for(uint i = 0; i < this->uCount; i++)
+	{
+		DesktopEntry *pEntry = &this->pEntries[i];
+		pEntry->bSelected = this->Box.Selects(this->EntryRect(pEntry), pEntry->bBefore);
+		this->iCurrent = (pEntry->bSelected && (this->iCurrent < 0 || !this->pEntries[this->iCurrent].bSelected)) ? (int)i : this->iCurrent;
+	}
+	//An icon that the box touches is drawn again as a whole.
+	const Rect rChanged = this->Box.Area().Union(rBefore);
+	this->Invalidate(Rect(rChanged.iX - CELL_WIDTH, rChanged.iY - CELL_HEIGHT, rChanged.iWidth + 2 * CELL_WIDTH, rChanged.iHeight + 2 * CELL_HEIGHT));
+}
+
 void IconView::OnMouseUp(const MOUSEEVENT *pMouse)
 {
 	this->bPressed = false;
+	if(this->Box.IsBox())
+	{
+		this->Invalidate();
+	}
+	this->Box.End();
+	//bItemPressed is cleared when the icon is dragged.
+	if(this->bClickPending && this->bItemPressed && this->iCurrent >= 0)
+	{
+		if(this->bClickDeselects)
+		{
+			this->pEntries[this->iCurrent].bSelected = false;
+			this->Invalidate();
+		}
+		else{
+			this->SelectOnly(this->iCurrent);
+		}
+	}
+	this->bClickPending = false;
 }
 
 ContextMenu *IconView::ClickMenu(void)
 {
-	return (this->iSelected >= 0) ? &this->Menu : &this->EmptyMenu;
+	return this->SelectedCount() ? &this->Menu : &this->EmptyMenu;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -546,7 +715,7 @@ void IconView::DropCell(int iX, int iY, int *pColumn, int *pRow)
 bool IconView::DropDirectory(char *sOut)
 {
 	const int iEntry = this->EntryAt(this->iDropX, this->iDropY);
-	if(iEntry >= 0 && this->pEntries[iEntry].uKind == ENTRY_DIRECTORY && !(this->IsOwnDrag() && iEntry == this->iSelected))
+	if(iEntry >= 0 && this->pEntries[iEntry].uKind == ENTRY_DIRECTORY && !(this->IsOwnDrag() && this->pEntries[iEntry].bSelected))
 	{
 		strcpy(sOut, this->pEntries[iEntry].sPath);
 		return true;
@@ -588,6 +757,7 @@ void IconView::OnIconDrop(Component *pSender)
 	this->iDropX = pForm->DragX();
 	this->iDropY = pForm->DragY();
 	this->iNewColumn = -1;
+	this->bMovesGroup = this->IsOwnDrag();
 	if(!this->DropDirectory(sDirectory))
 	{
 		this->DropCell(this->iDropX, this->iDropY, &this->iNewColumn, &this->iNewRow);
@@ -595,35 +765,63 @@ void IconView::OnIconDrop(Component *pSender)
 	this->Files.Drop(this, sDirectory);
 }
 
-//To the cell where they were dropped. An icon that was there takes the place of the dragged one, others go to the next free cells.
+//To the cell where they were dropped. Icons of the desktop move together: each as far as the one under the mouse, and icons that were there get the
+//	places that they came from. Others go to that cell and the next free ones.
 void IconView::Arrange(const char *const *sPaths, uint uPaths)
 {
-	const int iColumn = this->iNewColumn;
-	const int iRow = this->iNewRow;
-	for(uint uPath = 0; uPath < uPaths && iColumn >= 0; uPath++)
+	const bool bGroup = this->bMovesGroup && this->iGrabbed >= 0 && this->iGrabbed < (int)this->uCount;
+	const int iMoveColumns = bGroup ? this->iNewColumn - this->pEntries[this->iGrabbed].iColumn : 0;
+	const int iMoveRows = bGroup ? this->iNewRow - this->pEntries[this->iGrabbed].iRow : 0;
+	int *pCells = (this->iNewColumn >= 0 && this->uCount) ? (int *)malloc(this->uCount * 2 * sizeof(int)) : NULL;
+	if(!pCells)
+	{
+		return;
+	}
+	//Where each of them was. The ones that stay have -1.
+	for(uint i = 0; i < this->uCount; i++)
+	{
+		pCells[2 * i] = -1;
+	}
+	for(uint uPath = 0; uPath < uPaths; uPath++)
 	{
 		const int iEntry = this->EntryOf(FilePaths::NameOf(sPaths[uPath]));
-		if(iEntry < 0)
+		if(iEntry >= 0 && this->pEntries[iEntry].iColumn >= 0)
 		{
-			continue;
-		}
-		DesktopEntry *pEntry = &this->pEntries[iEntry];
-		const int iOther = this->EntryInCell(iColumn, iRow);
-		if(uPath == 0)
-		{
-			if(iOther >= 0)
-			{
-				this->pEntries[iOther].iColumn = pEntry->iColumn;
-				this->pEntries[iOther].iRow = pEntry->iRow;
-			}
-			pEntry->iColumn = iColumn;
-			pEntry->iRow = iRow;
-		}
-		else{
-			pEntry->iColumn = -1;
-			this->Place();
+			pCells[2 * iEntry] = this->pEntries[iEntry].iColumn;
+			pCells[2 * iEntry + 1] = this->pEntries[iEntry].iRow;
+			this->pEntries[iEntry].iColumn = -1;
 		}
 	}
+	for(uint i = 0; i < this->uCount && bGroup; i++)
+	{
+		const int iColumn = pCells[2 * i] + iMoveColumns;
+		const int iRow = pCells[2 * i + 1] + iMoveRows;
+		if(pCells[2 * i] < 0 || !this->IsInGrid(iColumn, iRow))
+		{
+			continue;	//Off the screen: Place() finds another cell.
+		}
+		const int iOther = this->EntryInCell(iColumn, iRow);
+		this->pEntries[i].iColumn = iColumn;
+		this->pEntries[i].iRow = iRow;
+		if(iOther >= 0)
+		{
+			this->pEntries[iOther].iColumn = -1;
+		}
+	}
+	//The ones that were in the way: to a place that is free now.
+	for(uint i = 0; i < this->uCount && bGroup; i++)
+	{
+		for(uint uFrom = 0; uFrom < this->uCount && pCells[2 * i] < 0 && this->pEntries[i].iColumn < 0; uFrom++)
+		{
+			if(pCells[2 * uFrom] >= 0 && this->EntryInCell(pCells[2 * uFrom], pCells[2 * uFrom + 1]) < 0)
+			{
+				this->pEntries[i].iColumn = pCells[2 * uFrom];
+				this->pEntries[i].iRow = pCells[2 * uFrom + 1];
+			}
+		}
+	}
+	free(pCells);
+	this->Place();
 	this->iNewColumn = -1;
 	this->SaveLayout();
 	this->Invalidate();
@@ -634,9 +832,12 @@ void IconView::Arrange(const char *const *sPaths, uint uPaths)
 
 void IconView::SelectedFiles(PathList *pOut)
 {
-	if(this->iSelected >= 0)
+	for(uint i = 0; i < this->uCount; i++)
 	{
-		(void)pOut->Add(this->pEntries[this->iSelected].sPath);
+		if(this->pEntries[i].bSelected)
+		{
+			(void)pOut->Add(this->pEntries[i].sPath);
+		}
 	}
 }
 
@@ -647,9 +848,12 @@ void IconView::CurrentDirectory(char *sOut)
 
 void IconView::OpenSelected(void)
 {
-	if(this->iSelected >= 0)
+	for(uint i = 0; i < this->uCount; i++)
 	{
-		DesktopFiles::Open(&this->pEntries[this->iSelected], this->FindForm(), this->pTaskbar);
+		if(this->pEntries[i].bSelected)
+		{
+			DesktopFiles::Open(&this->pEntries[i], this->FindForm(), this->pTaskbar);
+		}
 	}
 }
 
@@ -684,7 +888,7 @@ void IconView::FilesChanged(const char *sSelect)
 	const int iEntry = sSelect ? this->EntryOf(sSelect) : -1;
 	if(iEntry >= 0)
 	{
-		this->iSelected = iEntry;
+		this->SelectOnly(iEntry);
 	}
 }
 
@@ -694,7 +898,7 @@ void IconView::OnDoubleClick(void)
 {
 	const int iEntry = this->iPressedEntry;
 	this->iPressedEntry = -1;
-	if(iEntry >= 0 && iEntry == this->iSelected)
+	if(iEntry >= 0 && iEntry == this->iCurrent)
 	{
 		this->OpenSelected();
 	}
@@ -703,9 +907,15 @@ void IconView::OnDoubleClick(void)
 
 bool IconView::OnKeyDown(const KEYPRESS *pKey)
 {
-	if(pKey->uKey == KEY_RETURN)
+	const uint uModifiers = pKey->uModifiers & (KEYMOD_CTRL | KEYMOD_ALT | KEYMOD_SHIFT);
+	if(pKey->uKey == KEY_RETURN && !uModifiers)
 	{
 		this->OpenSelected();
+		return true;
+	}
+	if(pKey->uKey == KEY_A && uModifiers == KEYMOD_CTRL)
+	{
+		this->SelectAll();
 		return true;
 	}
 	return this->Menu.HandleShortcut(pKey) || this->EmptyMenu.HandleShortcut(pKey);

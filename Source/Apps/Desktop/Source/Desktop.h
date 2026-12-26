@@ -20,6 +20,7 @@
     RunForm     Asks for the name of an application, and starts it.
     EndSessionForm  Exits Desktop, or restarts or shuts down the system, after a question. See EndSession.cpp.
     PreferencesForm  The settings of the user, see PreferencesForm.h.
+    SwitcherForm  Alt+Tab, see SwitcherForm.h. HotKeys.cpp has the other keys of the desktop, which work in every form.
     Shortcut.cpp  The files that Desktop displays, and its settings. Shortcuts (*.lnk) are in the FileTools library.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -29,12 +30,14 @@
 #include "Common/FileTools/FileCommands.h"
 #include "Common/FileTools/Shortcut.h"
 #include "PreferencesForm.h"
+#include "SwitcherForm.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define TASKBAR_HEIGHT		34
 #define MAX_PROCESSES		32		//Started by Desktop and still running.
 #define MAX_TASK_BUTTONS	32
+#define MAX_FORMS			64		//That it looks at.
 #define MAX_MENU_DEPTH		8		//Directories in directories of Menu.
 #define MAX_SHORTCUTS		16		//Beside the clock.
 
@@ -65,6 +68,8 @@ struct DesktopEntry {
 	Image *pOwnIcon;				//A PNG file that a shortcut names, freed with the entry.
 	int iColumn;					//The place on the desktop, -1 when it has none yet.
 	int iRow;
+	bool bSelected;					//On the desktop.
+	bool bBefore;					//It was selected when the button was pressed, for the box around icons.
 };
 
 namespace DesktopFiles {
@@ -237,7 +242,7 @@ public:
 protected:
 	virtual void OnPaint(Painter *pPainter);
 	virtual void OnDesktopChanged(uint uForm);
-	virtual void OnMenuKey(void);	//The Windows key opens the menu, or closes it.
+	virtual void OnSystemKey(const KEYPRESS *pKey);	//Alt+Tab, Print Screen, and the ones with the Windows key.
 	virtual void OnScreenSize(void);
 	virtual void OnFontChanged(void);
 
@@ -263,6 +268,16 @@ private:
 	void AddDirectory(ContextMenu *pMenu, const char *sDirectory, uint uDepth);
 	void FreeMenuEntries(void);
 
+	//The keys of the desktop, see HotKeys.cpp.
+	void ToggleMenu(void);
+	void StartNamed(const char *sName);		//An application, like Run... does.
+	void OpenTaskManager(void);
+	void Screenshot(bool bActiveForm);		//To the clipboard.
+	void PlaceActive(uint uState);			//FORMSTATE_* for the form that has the keys, if it can have another size.
+	void LowerActive(void);					//One that is maximized or docked gets its own size back, any other one is minimized.
+	uint MinimizeAll(uint *pForms);			//How many, the highest one first. Room for MAX_FORMS.
+	void ShowDesktop(void);					//Minimizes all, or displays those again.
+
 	void OpenMenu(bool bSelectFirst);
 	void OnTask(Component *pSender);
 	void OnMenuEntry(Component *pSender);
@@ -286,6 +301,9 @@ private:
 	RunForm Run;
 	EndSessionForm EndSession;
 	PreferencesForm Prefs;
+	SwitcherForm Switcher;
+	uint uHidden[MAX_FORMS];				//What ShowDesktop() has minimized.
+	uint uHiddenCount;
 
 	TaskButton *pButtons[MAX_TASK_BUTTONS];
 	uint uButtonCount;
@@ -311,7 +329,8 @@ private:
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//The icons of the desktop, on a grid of cells. Drawn on the color of the desktop.
+//The icons of the desktop, on a grid of cells. Drawn on the color of the desktop. Several can be selected: with Ctrl or Shift, or with a box that is
+//	dragged around them, and then they are moved, copied or deleted together.
 class IconView : public Control, private FileView {
 public:
 	IconView(Taskbar *pTaskbar);
@@ -323,6 +342,7 @@ public:
 protected:
 	virtual void OnPaint(Painter *pPainter);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
+	virtual void OnMouseMove(const MOUSEEVENT *pMouse);
 	virtual void OnMouseUp(const MOUSEEVENT *pMouse);
 	virtual void OnDoubleClick(void);
 	virtual void OnDragOver(int iX, int iY);
@@ -346,9 +366,15 @@ private:
 	int Rows(void);
 	Rect CellRect(int iColumn, int iRow);
 	int EntryAt(int iX, int iY);				//-1 if there is none.
+	Rect EntryRect(const DesktopEntry *pEntry);	//The icon and its label.
+	void SelectOnly(int iEntry);				//-1 for none.
+	void SelectBetween(int iFrom, int iTo);		//All in the rectangle with these two in its corners.
+	void SelectAll(void);
+	uint SelectedCount(void);
 	int EntryInCell(int iColumn, int iRow);		//-1 if the cell is free.
 	int EntryOf(const char *sFile);				//-1 if there is none.
-	bool IsOwnDrag(void);						//One of its icons is dragged, to any form.
+	bool IsOwnDrag(void);						//Icons of it are dragged, to any form.
+	bool IsInGrid(int iColumn, int iRow);
 	void DropCell(int iX, int iY, int *pColumn, int *pRow);	//Where something goes that is dropped there.
 	bool DropDirectory(char *sOut);				//The directory that a drop goes into. False if it is the one of the desktop.
 	void Place(void);							//Gives the entries without a place the first free cells.
@@ -367,13 +393,13 @@ private:
 	Taskbar *pTaskbar;
 	DesktopEntry *pEntries;
 	uint uCount;
-	int iSelected;			//-1 for none.
+	int iCurrent;			//The one that was clicked last, -1 for none.
 	uint uSignature;
 	uint uChanges;			//Of the disk when Contents was read, 0 if it does not tell.
 	ui64 uSettingsSize;		//Of Settings.yaml when it was read, 0 without the file.
 	SYSFILETIME SettingsTime;
 	Timer Checker;			//Looks for new files in Contents, and at Settings.yaml.
-	ContextMenu Menu;		//Of the icon that is selected.
+	ContextMenu Menu;		//Of the icons that are selected.
 	ContextMenu EmptyMenu;	//Where there is no icon.
 	FileCommands Files;
 
@@ -384,6 +410,11 @@ private:
 	int iDropY;
 	int iGrabX;				//Where the icon was taken, in its cell.
 	int iGrabY;
+	int iGrabbed;			//That icon. The other selected ones move with it.
+	bool bMovesGroup;		//Icons of the desktop were dropped on it, for Arrange().
+	SelectionBox Box;
+	bool bClickPending;		//A selected icon was pressed: when it is released only it is selected, if it was not dragged.
+	bool bClickDeselects;	//Ctrl was down with it.
 	int iPressedEntry;		//Of the last press, for the double click.
 	int iNewColumn;			//Where new icons go, -1 for the first free cell.
 	int iNewRow;
