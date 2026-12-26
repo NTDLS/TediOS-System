@@ -7,6 +7,7 @@ member, and gives it the mouse. [ListView](ListView.md) has it already.
 
 ```cpp
 #include "Common/Forms/Forms.h"
+#include "Common/STDLib.H"
 
 #define ITEMS 5
 
