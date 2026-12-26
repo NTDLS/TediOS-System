@@ -841,6 +841,7 @@ bool MainForm::Return(const HistoryPlace &Place)
 	{
 		pDocument->Editor.GoToPlace(Place.iLine, Place.iColumn);
 		(void)pDocument->Editor.Focus();
+		this->ShowMessage("");
 	}
 	return pDocument != NULL;
 }

@@ -68,6 +68,7 @@ Use `cCharacter` for text, and `uKey` for everything else. A shortcut like Ctrl+
 | Function keys | `KEY_F1` to `KEY_F12` |
 | Arrows | `KEY_ARROWUP`, `KEY_ARROWDOWN`, `KEY_ARROWLEFT`, `KEY_ARROWRIGHT` |
 | Around them | `KEY_HOME`, `KEY_END`, `KEY_PAGEUP`, `KEY_PAGEDOWN`, `KEY_INSERT`, `KEY_DELETE` |
+| Signs | `KEY_MINUS`, `KEY_BRACKET_LEFT`, `KEY_BRACKET_RIGHT` |
 | Others | `KEY_ESCAPE`, `KEY_BACKSPACE`, `KEY_TAB`, `KEY_RETURN`, `KEY_SPACE` |
 | Windows keys | `KEY_LWIN` for both. Only `GetState()` has `KEY_RWIN` |
 
