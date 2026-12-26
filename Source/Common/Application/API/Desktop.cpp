@@ -72,6 +72,11 @@ bool Desktop::SetState(uint uForm, uint uState)
 	return SysCall(SYS_FORM_SETSTATE, uForm, uState) != 0;
 }
 
+bool Desktop::Capture(uint uForm, uint *pOut, uint uWidth, uint uHeight)
+{
+	return SysCall(SYS_DESKTOP_CAPTURE, uForm, (uintptr_t)pOut, uWidth, uHeight) != 0;
+}
+
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 bool Desktop::StartDrag(uint uForm, const char *const *sPaths, uint uCount, uint uButton)

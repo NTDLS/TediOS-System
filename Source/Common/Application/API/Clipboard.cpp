@@ -153,4 +153,54 @@ bool Clipboard::HasFiles(void)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+bool Clipboard::SetPicture(const uint *pPixels, int iWidth, int iHeight, uint *pChange)
+{
+	if(iWidth <= 0 || iHeight <= 0 || (ui64)iWidth * iHeight > (CLIPBOARD_MAX_SIZE - sizeof(CLIPPICTURE)) / sizeof(uint))
+	{
+		return false;
+	}
+	const uint uBytes = (uint)iWidth * iHeight * sizeof(uint);
+	CLIPPICTURE *pData = (CLIPPICTURE *)malloc(sizeof(CLIPPICTURE) + uBytes);
+	if(!pData)
+	{
+		return false;
+	}
+	pData->uWidth = iWidth;
+	pData->uHeight = iHeight;
+	memcpy(pData + 1, pPixels, uBytes);
+	const bool bResult = Set((const char *)pData, sizeof(CLIPPICTURE) + uBytes, CLIPBOARD_PICTURE, pChange);
+	free(pData);
+	return bResult;
+}
+
+uint *Clipboard::GetPicture(int *pWidth, int *pHeight)
+{
+	uint uBytes;
+	char *pData = Get(CLIPBOARD_PICTURE, &uBytes);
+	CLIPPICTURE Size;
+	if(!pData || uBytes < sizeof(Size))
+	{
+		free(pData);
+		return NULL;
+	}
+	memcpy(&Size, pData, sizeof(Size));
+	const uint uLeft = uBytes - sizeof(Size);
+	if(!Size.uWidth || !Size.uHeight || (ui64)Size.uWidth * Size.uHeight * sizeof(uint) != uLeft)
+	{
+		free(pData);
+		return NULL;
+	}
+	memmove(pData, pData + sizeof(Size), uLeft); //So that it is one block, for free().
+	*pWidth = (int)Size.uWidth;
+	*pHeight = (int)Size.uHeight;
+	return (uint *)pData;
+}
+
+bool Clipboard::HasPicture(void)
+{
+	return SysCall(SYS_CLIPBOARD_GET, 0, 0, CLIPBOARD_PICTURE) != 0;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

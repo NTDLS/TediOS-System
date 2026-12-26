@@ -29,6 +29,7 @@ public:
 	bool SetState(uint uState);	//FORMSTATE_*
 	bool SetTitle(const char *sTitle);
 	bool Activate(void);		//To the top, it gets the keys.
+	bool SetPreview(const FORMPREVIEW *pPreview);	//Where it would go if it was dropped now, NULL for nowhere. See SYS_FORM_SETPREVIEW.
 
 	//The pixels of the whole form, Width() * Height() of 0x00RRGGBB. Change them, and then display that part with Draw().
 	//	The kernel uses the same memory, so another form that moves can display them before that. They move when the

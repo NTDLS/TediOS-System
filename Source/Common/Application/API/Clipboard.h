@@ -3,7 +3,7 @@
 #define _API_CLIPBOARD_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The clipboard: one text that all applications share, or the paths of files. It stays when the application that copied it has exited.
+    The clipboard: one text that all applications share, the paths of files, or a picture. It stays when the application that copied it has exited.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -21,6 +21,11 @@ namespace Clipboard {
 	bool SetFiles(const char *const *sPaths, uint uCount, bool bMove, uint *pChange = NULL);
 	char **GetFiles(uint *pCount, bool *pMove);		//Release it with one free(), the paths too. NULL if it has none, or without memory.
 	bool HasFiles(void);
+
+	//A picture, iWidth * iHeight pixels of 0xAARRGGBB: for an Image, use its Width(), Height() and Pixels().
+	bool SetPicture(const uint *pPixels, int iWidth, int iHeight, uint *pChange = NULL);
+	uint *GetPicture(int *pWidth, int *pHeight);	//Its pixels. Release them with free(). NULL if it has none, or without memory.
+	bool HasPicture(void);
 
 	void Clear(void);
 	uint Changes(void);								//Another number after each change by any application, never 0.
