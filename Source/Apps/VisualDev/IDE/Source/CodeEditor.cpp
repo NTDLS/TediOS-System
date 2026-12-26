@@ -126,11 +126,31 @@ bool CodeEditor::TypeClosingBrace(void)
 	return true;
 }
 
+bool CodeEditor::IsChoiceTyped(void)
+{
+	const long iCursor = this->CursorPosition();
+	const long iStart = this->Send(SCI_WORDSTARTPOSITION, iCursor, true);
+	const long iLength = this->Send(SCI_AUTOCGETCURRENTTEXT);
+	const char *pWord = (iStart < iCursor) ? (const char *)this->Send(SCI_GETRANGEPOINTER, iStart, iCursor - iStart) : NULL;
+	char *sChoice = (char *)malloc(iLength + 1);
+	if(sChoice)
+	{
+		this->Send(SCI_AUTOCGETCURRENTTEXT, 0, (long)sChoice);
+	}
+	const bool bSame = pWord && sChoice && iLength == iCursor - iStart && strncmp(pWord, sChoice, iLength) == 0;
+	free(sChoice);
+	return bSame;
+}
+
 bool CodeEditor::OnKeyDown(const KEYPRESS *pKey)
 {
 	if(pKey->cCharacter == '}' && !(pKey->uModifiers & (KEYMOD_CTRL | KEYMOD_ALT)) && this->TypeClosingBrace())
 	{
 		return true;
+	}
+	if(pKey->uKey == KEY_RETURN && this->HasChoices() && this->IsChoiceTyped())
+	{
+		this->HideChoices(); //There is nothing left to choose, so it is for a new line.
 	}
 	return ScintillaEditor::OnKeyDown(pKey);
 }

@@ -1,0 +1,72 @@
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#ifndef _VISUALDEV_CODECOMPLETION_H_
+#define _VISUALDEV_CODECOMPLETION_H_
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/*
+    CodeCompletion: the list of what can be at the cursor, while the user types. It asks clangd (see CodeServer.h), and the editor displays the answer:
+
+        this->Completion.SetProject(&this->Work);
+        this->Completion.Add(pDocument);		//When it gets a tab.
+        this->Completion.Show(pDocument);		//The tab is the current one, or it has another file now.
+        this->Completion.Remove(pDocument);
+
+    Typing never waits for it. An answer that comes when the cursor has moved on is not used.
+*/
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+#include "CodeServer.h"
+#include "Document.h"
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+class CodeCompletion {
+public:
+	CodeCompletion(void);
+
+	void SetProject(const Project *pProject) { this->Server.SetProject(pProject); }
+	void Add(Document *pDocument);
+	void Remove(Document *pDocument);
+	void Show(Document *pDocument);		//NULL for none. clangd reads it soon after that, so that the first list does not have to wait.
+	void Restart(void);					//The project has other settings, or is another one.
+
+	void SetAutomatic(bool bOn);		//Without it, there only is a list after Ask(), and clangd does not run before that.
+	bool Automatic(void) const { return this->bAutomatic; }
+	//Now, at the cursor. If only one thing fits, it is put in without a list. False with the reason if that is not possible.
+	bool Ask(String *pWhy);
+
+private:
+	CodeCompletion(const CodeCompletion &);
+	CodeCompletion &operator=(const CodeCompletion &);
+
+	bool Tell(void);					//clangd gets the text as it is now, and what is not saved in the other tabs.
+	bool Tell(Document *pDocument);
+	bool AskServer(char cTyped);
+	void Forget(void);					//The question, not the list.
+	void DisplayItems(void);
+	bool PutIn(const CodeItem &Item);	//False if it does not fit what was typed.
+	String Entered(void);				//The part of a word before the cursor.
+	bool IsInInclude(void);				//The line is an #include.
+	bool IsInText(void);				//The cursor is in a comment, a string or a number.
+	bool IsAfterMember(void);			//A "." or "->" or "::" is before the word.
+	static bool IsCode(Document *pDocument);
+
+	void OnCompleted(Component *pSender);
+	void OnTyped(Component *pSender);
+	void OnChanged(Component *pSender);
+	void OnChosen(Component *pSender);
+	void OnIdle(Component *pSender);
+
+	CodeServer Server;
+	Document *pCurrent;
+	List<Document *> Documents;
+	bool bAutomatic;
+	uint uQuestion;						//The one whose answer is wanted, 0 for none.
+	long iAskedAt;						//Where the cursor was.
+	bool bAskedByUser;					//With Ask().
+	bool bNothingFits;					//The list was closed because of the last letter: Backspace opens it again.
+	List<CodeItem> Items;				//In the list.
+	Timer Idle;							//When it gets the text, if nobody asks before that.
+};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#endif

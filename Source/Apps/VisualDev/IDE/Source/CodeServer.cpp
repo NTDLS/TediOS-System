@@ -1,0 +1,648 @@
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#ifndef _VISUALDEV_CODESERVER_CPP_
+#define _VISUALDEV_CODESERVER_CPP_
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/*
+    CodeServer, see CodeServer.h.
+*/
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+#include "../../../../Common/STDLib.H"
+#include "../../../../Common/String.H"
+#include "../../../../Common/sprintf.H"
+#include "../../../../Common/Application/API.h"
+
+#include "../../../ApplicationBuilder/Source/Files.h"
+#include "CodeServer.h"
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+#define CLANGD				"Development\\Compilers\\clang\\bin\\Clangd" APPLICATION_EXTENSION
+#define INPUT_SIZE			(1024 * 1024)
+#define READ_SIZE			16384
+#define POLL_WAITING		10		//Milliseconds, while somebody waits for an answer.
+#define POLL_IDLE			100
+#define MAX_CRASHES			3		//After that many without an answer, it is not started again until Stop().
+#define FIRST_QUESTION		1		//The number of the first message.
+#define MEMORY_FOR_HEADERS	((ui64)1024 * 1024 * 1024)	//With this much free, it keeps what it knows of the headers in memory. That is faster.
+#define SIZE_TEXT			"Content-Length: "
+#define SIZE_END			"\r\n\r\n"
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Writing JSON.
+
+//The text between quotes. Code page 437 becomes Unicode.
+static void AddText(TextBuffer *pOut, const char *pText, uint uLength)
+{
+	pOut->Reserve(uLength + 2);
+	pOut->Add('"');
+	for(uint uAt = 0; uAt < uLength; uAt++)
+	{
+		const byte uChar = (byte)pText[uAt];
+		char sCode[8];
+		switch(uChar)
+		{
+			case '"':	pOut->Add("\\\""); break;
+			case '\\':	pOut->Add("\\\\"); break;
+			case '\n':	pOut->Add("\\n"); break;
+			case '\r':	pOut->Add("\\r"); break;
+			case '\t':	pOut->Add("\\t"); break;
+			default:
+				if(uChar >= ' ' && uChar < 127)
+				{
+					pOut->Add((char)uChar);
+					break;
+				}
+				snprintf(sCode, sizeof(sCode), "\\u%04x", (uChar < 128) ? uChar : Charset::FromFont(uChar));
+				pOut->Add(sCode);
+				break;
+		}
+	}
+	pOut->Add('"');
+}
+
+static void AddText(TextBuffer *pOut, const String &Text)
+{
+	AddText(pOut, Text.Text(), Text.Length());
+}
+
+//C:\My files\A.cpp is file:///C:/My%20files/A.cpp.
+static void AddAddress(TextBuffer *pOut, const String &Path)
+{
+	TextBuffer Name;
+	Charset::FontToUTF8(&Name, Path.Text());
+	pOut->Add("\"file:///");
+	for(uint uAt = 0; uAt < Name.Length(); uAt++)
+	{
+		const char cChar = Name.Text()[uAt];
+		if(IsLetterOrDigit(cChar) || IndexOf("-._~/:", cChar) >= 0)
+		{
+			pOut->Add(cChar);
+		}
+		else if(cChar == '\\')
+		{
+			pOut->Add('/');
+		}
+		else{
+			char sCode[4];
+			snprintf(sCode, sizeof(sCode), "%%%02X", (byte)cChar);
+			pOut->Add(sCode);
+		}
+	}
+	pOut->Add('"');
+}
+
+static void AddList(TextBuffer *pOut, const List<String> &Texts)
+{
+	pOut->Add('[');
+	for(uint uText = 0; uText < Texts.Count(); uText++)
+	{
+		if(uText)
+		{
+			pOut->Add(',');
+		}
+		AddText(pOut, Texts[uText]);
+	}
+	pOut->Add(']');
+}
+
+static void StartMessage(TextBuffer *pOut, const char *sMethod, uint uId = 0)
+{
+	pOut->Add("{\"jsonrpc\":\"2.0\",");
+	if(uId)
+	{
+		pOut->Add("\"id\":");
+		pOut->AddNumber(uId);
+		pOut->Add(',');
+	}
+	pOut->Add("\"method\":\"");
+	pOut->Add(sMethod);
+	pOut->Add("\",\"params\":{");
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//What the compiler would get.
+
+static bool StartsWith(const char *sText, const char *sStart)
+{
+	return strncmp(sText, sStart, strlen(sStart)) == 0;
+}
+
+static String WithSlashes(const String &Path)
+{
+	String Out;
+	for(const char *sText = Path.Text(); *sText; sText++)
+	{
+		Out += (*sText == '\\') ? '/' : *sText;
+	}
+	return Out;
+}
+
+//What gcc has inside: the SDK is there without any option.
+static void AddSDK(List<String> *pOut, const String &Development, bool bCpp)
+{
+	static const char * const gDirectories[] = { "/Includes/c++", "/Includes/c++/x86_64-tedios", "/Includes/Newlib", "/Includes" };
+	const String Start = String("-isystem") + WithSlashes(Development);
+	pOut->Add("--target=x86_64-elf");
+	pOut->Add("-D__TediOS__");
+	if(bCpp)
+	{
+		pOut->Add("-D_GNU_SOURCE");
+		pOut->Add("-nostdinc++");
+	}
+	for(uint uDirectory = bCpp ? 0 : 2; uDirectory < sizeof(gDirectories) / sizeof(gDirectories[0]); uDirectory++)
+	{
+		pOut->Add(Start + gDirectories[uDirectory]);
+	}
+}
+
+//The options that were typed for gcc, as far as they change what the source means. The others are different for clang.
+static void AddTypedOptions(List<String> *pOut, const char *sText)
+{
+	static const char * const gUseful[] = { "-I", "-D", "-U", "-std=", "-isystem", "-iquote", "-idirafter", "-include", "-fexceptions", "-fno-exceptions", "-frtti",
+		"-fno-rtti", "-funsigned-char", "-fsigned-char", "-ffreestanding" };
+	static const char * const gWithNext[] = { "-I", "-D", "-U", "-isystem", "-iquote", "-idirafter", "-include" };
+	bool bNext = false;
+	while(*sText)
+	{
+		while(IsSpace(*sText))
+		{
+			sText++;
+		}
+		String Word;
+		for(bool bQuoted = false; *sText && (bQuoted || !IsSpace(*sText)); sText++)
+		{
+			if(*sText == '"')
+			{
+				bQuoted = !bQuoted;
+				continue;
+			}
+			sText += (sText[0] == '\\' && sText[1] == '"') ? 1 : 0;
+			Word += *sText;
+		}
+		bool bUse = bNext;
+		for(uint uOption = 0; uOption < sizeof(gUseful) / sizeof(gUseful[0]) && !bUse; uOption++)
+		{
+			bUse = StartsWith(Word.Text(), gUseful[uOption]);
+		}
+		if(bUse && !Word.IsEmpty())
+		{
+			pOut->Add(Word);
+		}
+		bool bAlone = false;	//Its value is the next word.
+		for(uint uOption = 0; uOption < sizeof(gWithNext) / sizeof(gWithNext[0]) && !bNext; uOption++)
+		{
+			bAlone = bAlone || Word.Is(gWithNext[uOption]);
+		}
+		bNext = bAlone;
+	}
+}
+
+//A header is C if the project has nothing else.
+static bool IsCpp(const Project *pProject, FILEKIND eKind)
+{
+	bool bC = false;
+	for(uint uFolder = 0; uFolder < pProject->Folders.Count() && eKind != FILEKIND_C; uFolder++)
+	{
+		const List<String> &Names = pProject->Folders[uFolder].Files;
+		for(uint uFile = 0; uFile < Names.Count(); uFile++)
+		{
+			const FILEKIND eOther = Project::KindOf(Names[uFile]);
+			if(eOther == FILEKIND_CPP)
+			{
+				return true;
+			}
+			bC = bC || eOther == FILEKIND_C;
+		}
+	}
+	return eKind != FILEKIND_C && !bC;
+}
+
+//For "compilationDatabaseChanges". The same as ProjectBuilder::CompilerOptions(), without what does not matter here.
+void CodeServer::AddCommand(TextBuffer *pOut, const String &Path, FILEKIND eKind) const
+{
+	const Project *pFrom = this->pProject;
+	const bool bCpp = eKind == FILEKIND_CPP || IsCpp(pFrom, eKind);
+	List<String> Words;
+	Words.Add(bCpp ? "clang++" : "clang");
+	AddSDK(&Words, this->Development, bCpp);
+	Words.Add(!bCpp ? String("-std=gnu23") : String("-std=") + (pFrom->Standard.IsEmpty() ? "gnu++17" : pFrom->Standard.Text()));
+	if(bCpp)
+	{
+		Words.Add("-fno-rtti");
+	}
+	if(pFrom->bWarnings)
+	{
+		Words.Add("-Wall");
+	}
+	for(uint uDefine = 0; uDefine < pFrom->Defines.Count(); uDefine++)
+	{
+		Words.Add(String("-D") + pFrom->Defines[uDefine]);
+	}
+	for(uint uHeaders = 0; uHeaders < pFrom->Headers.Count(); uHeaders++)
+	{
+		Words.Add(String("-I") + WithSlashes(pFrom->Headers[uHeaders]));
+	}
+	AddTypedOptions(&Words, pFrom->CompilerOptions.Text());
+	if(eKind != FILEKIND_CPP && eKind != FILEKIND_C)
+	{
+		Words.Add(bCpp ? "-xc++-header" : "-xc-header");
+	}
+	Words.Add(WithSlashes(Path));
+
+	AddText(pOut, WithSlashes(Path));
+	pOut->Add(":{\"workingDirectory\":");
+	AddText(pOut, WithSlashes(pFrom->Directory()));
+	pOut->Add(",\"compilationCommand\":");
+	AddList(pOut, Words);
+	pOut->Add('}');
+}
+
+bool CodeServer::IsInProject(const String &Path) const
+{
+	if(!this->pProject || !this->pProject->IsOpen())
+	{
+		return false;
+	}
+	const String Start = this->pProject->Directory() + "\\";
+	return Path.Start((Path.Length() < Start.Length()) ? Path.Length() : Start.Length()).IsSameName(Start.Text())
+		|| this->pProject->FindFile(this->pProject->RelativePath(Path));
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+CodeServer::CodeServer(void)
+{
+	this->pProject = NULL;
+	this->pProcess = NULL;
+	this->pInput = NULL;
+	this->bReady = false;
+	this->uQuestion = FIRST_QUESTION;
+	this->uAsked = 0;
+	this->uAnswered = 0;
+	this->uCrashes = 0;
+	this->Poll.SetInterval(POLL_IDLE);
+	this->Poll.Tick.Add(this, &CodeServer::OnPoll);
+}
+
+CodeServer::~CodeServer(void)
+{
+	this->Stop();
+}
+
+bool CodeServer::IsInstalled(void)
+{
+	char sPath[APPLICATION_MAX_PATH];
+	return FindSystemFile(CLANGD, sPath);
+}
+
+void CodeServer::Stop(void)
+{
+	this->Poll.Stop();
+	delete this->pProcess; //Terminates it. It has nothing to save.
+	delete this->pInput;
+	this->pProcess = NULL;
+	this->pInput = NULL;
+	this->bReady = false;
+	this->Waiting.Clear();
+	this->Received.Clear();
+	this->Files.Clear();
+	this->uAsked = 0;
+	this->uCrashes = 0;
+}
+
+bool CodeServer::Start(void)
+{
+	char sPath[APPLICATION_MAX_PATH];
+	if(this->uCrashes >= MAX_CRASHES || !FindSystemFile(CLANGD, sPath))
+	{
+		return false;
+	}
+	this->Development = ::Files::Directory(::Files::Directory(::Files::Directory(::Files::Directory(sPath))));
+
+	SYSMEMORYINFO Info;
+	GetMemoryInfo(&Info);
+	//Without its index: that would read all of the project, and write files into it.
+	String Options("--log=error --background-index=0 --header-insertion=never --completion-style=bundled --completion-parse=always --use-dirty-headers --pch-storage=");
+	Options += (Info.Status.uBytesFree >= MEMORY_FOR_HEADERS) ? "memory" : "disk";
+	this->pInput = new ProcessInput();
+	this->pProcess = new PipedProcess();
+	if(!this->pInput->Create(INPUT_SIZE) || this->pProcess->StartWithInput(sPath, Options.Text(), this->pInput->Id()) != PROCESS_EXITED)
+	{
+		this->HasEnded();
+		return false;
+	}
+
+	TextBuffer Message;
+	List<String> Default;	//For a file that is in no project.
+	AddSDK(&Default, this->Development, true);
+	Default.Add("-fno-rtti");
+	StartMessage(&Message, "initialize", FIRST_QUESTION);
+	Message.Add("\"processId\":null,\"rootUri\":null,\"capabilities\":{\"textDocument\":{\"completion\":{\"editsNearCursor\":true,"
+		"\"completionItem\":{\"labelDetailsSupport\":true}}}},\"initializationOptions\":{\"fallbackFlags\":");
+	AddList(&Message, Default);
+	Message.Add("}}}");
+	this->bReady = true;	//Only for this one.
+	this->Send(Message);
+	this->bReady = false;
+	this->Poll.SetInterval(POLL_WAITING);
+	this->Poll.Start();
+	return true;
+}
+
+//It has crashed, or did not start. What it was told is gone, so the next Tell() does it again.
+void CodeServer::HasEnded(void)
+{
+	const uint uBefore = this->uCrashes;
+	this->Stop();
+	this->uCrashes = uBefore + 1;
+}
+
+void CodeServer::Send(const TextBuffer &Message)
+{
+	TextBuffer Out;
+	Out.Add(SIZE_TEXT);
+	Out.AddNumber(Message.Length());
+	Out.Add(SIZE_END);
+	Out.Add(Message.Text(), Message.Length());
+	if(!this->bReady)
+	{
+		this->Waiting.Add(Out.Text(), Out.Length());
+	}
+	else if(this->pInput)
+	{
+		(void)this->pInput->Write(Out.Text(), Out.Length()); //If it has ended, OnPoll() finds out.
+	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+int CodeServer::IndexOfFile(const String &Path) const
+{
+	for(uint uFile = 0; uFile < this->Files.Count(); uFile++)
+	{
+		if(this->Files[uFile].Path.IsSameName(Path.Text()))
+		{
+			return (int)uFile;
+		}
+	}
+	return -1;
+}
+
+bool CodeServer::Tell(const String &Path, FILEKIND eKind, uint uVersion, const char *pText, uint uLength)
+{
+	if(!this->pProcess && !this->Start())
+	{
+		return false;
+	}
+	const int iFile = this->IndexOfFile(Path);
+	if(iFile >= 0 && this->Files[iFile].uVersion == uVersion)
+	{
+		return true;
+	}
+	if(iFile < 0 && this->IsInProject(Path))
+	{
+		TextBuffer Command;
+		StartMessage(&Command, "workspace/didChangeConfiguration");
+		Command.Add("\"settings\":{\"compilationDatabaseChanges\":{");
+		this->AddCommand(&Command, Path, eKind);
+		Command.Add("}}}}");
+		this->Send(Command);
+	}
+	TextBuffer Message;
+	StartMessage(&Message, (iFile < 0) ? "textDocument/didOpen" : "textDocument/didChange");
+	Message.Add("\"textDocument\":{\"uri\":");
+	AddAddress(&Message, Path);
+	Message.Add(",\"version\":");
+	Message.AddNumber(uVersion);
+	if(iFile < 0)
+	{
+		Message.Add((eKind == FILEKIND_C) ? ",\"languageId\":\"c\",\"text\":" : ",\"languageId\":\"cpp\",\"text\":");
+		AddText(&Message, pText, uLength);
+		Message.Add("}}}");
+		OpenFile New;
+		New.Path = Path;
+		New.uVersion = uVersion;
+		this->Files.Add(New);
+	}
+	else{
+		//All of it: it only takes longer than a part when the file is very large, and it can not go wrong.
+		Message.Add("},\"contentChanges\":[{\"text\":");
+		AddText(&Message, pText, uLength);
+		Message.Add("}]}}");
+		this->Files[iFile].uVersion = uVersion;
+	}
+	this->Send(Message);
+	return true;
+}
+
+void CodeServer::Forget(const String &Path)
+{
+	const int iFile = this->IndexOfFile(Path);
+	if(iFile < 0)
+	{
+		return;
+	}
+	List<OpenFile> Rest;
+	for(uint uFile = 0; uFile < this->Files.Count(); uFile++)
+	{
+		if((int)uFile != iFile)
+		{
+			Rest.Add(this->Files[uFile]);
+		}
+	}
+	this->Files = Rest;
+	TextBuffer Message;
+	StartMessage(&Message, "textDocument/didClose");
+	Message.Add("\"textDocument\":{\"uri\":");
+	AddAddress(&Message, Path);
+	Message.Add("}}}");
+	this->Send(Message);
+}
+
+uint CodeServer::Complete(const String &Path, int iLine, int iColumn, char cTyped)
+{
+	this->Cancel();
+	TextBuffer Message;
+	StartMessage(&Message, "textDocument/completion", ++this->uQuestion);
+	Message.Add("\"textDocument\":{\"uri\":");
+	AddAddress(&Message, Path);
+	Message.Add("},\"position\":{\"line\":");
+	Message.AddNumber(iLine);
+	Message.Add(",\"character\":");
+	Message.AddNumber(iColumn);
+	Message.Add('}');
+	if(cTyped)
+	{
+		Message.Add(",\"context\":{\"triggerKind\":2,\"triggerCharacter\":");
+		AddText(&Message, &cTyped, 1);
+		Message.Add('}');
+	}
+	Message.Add("}}");
+	this->Send(Message);
+	this->uAsked = this->uQuestion;
+	this->Poll.SetInterval(POLL_WAITING);
+	return this->uAsked;
+}
+
+void CodeServer::Cancel(void)
+{
+	if(this->uAsked)
+	{
+		TextBuffer Message;
+		StartMessage(&Message, "$/cancelRequest");
+		Message.Add("\"id\":");
+		Message.AddNumber(this->uAsked);
+		Message.Add("}}");
+		this->Send(Message);
+		this->uAsked = 0;
+	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//The answers.
+
+void CodeServer::OnPoll(Component *pSender)
+{
+	while(this->pProcess)
+	{
+		if(!this->Received.Reserve(READ_SIZE))
+		{
+			this->HasEnded();
+			return;
+		}
+		const uint uBytes = this->pProcess->Read(this->Received.Data() + this->Received.Length(), READ_SIZE, 0);
+		if(uBytes == PIPE_TIMEOUT)
+		{
+			break;
+		}
+		if(uBytes == 0 || uBytes == PIPE_ERROR)
+		{
+			this->HasEnded();
+			return;
+		}
+		this->Received.SetLength(this->Received.Length() + uBytes);
+	}
+	while(this->pProcess && this->ReadMessage())
+	{
+	}
+	if(this->pProcess && this->bReady && !this->uAsked)
+	{
+		this->Poll.SetInterval(POLL_IDLE);
+	}
+}
+
+//Where sFind is, or uLength if it is not there.
+static uint FindText(const char *pText, uint uLength, uint uFrom, const char *sFind)
+{
+	const uint uFind = strlen(sFind);
+	for(uint uAt = uFrom; uAt + uFind <= uLength; uAt++)
+	{
+		if(pText[uAt] == sFind[0] && strncmp(pText + uAt, sFind, uFind) == 0)
+		{
+			return uAt;
+		}
+	}
+	return uLength;
+}
+
+//Takes one out of Received. What clangd writes to its log is between them.
+bool CodeServer::ReadMessage(void)
+{
+	const char *pText = this->Received.Text();
+	const uint uLength = this->Received.Length();
+	const uint uSize = FindText(pText, uLength, 0, SIZE_TEXT);
+	const uint uEnd = FindText(pText, uLength, uSize, SIZE_END);
+	if(uEnd == uLength)
+	{
+		return false;
+	}
+	const uint uStart = uEnd + strlen(SIZE_END);
+	const uint uBytes = (uint)atoi(pText + uSize + strlen(SIZE_TEXT));
+	if(uBytes > uLength - uStart)
+	{
+		return false;
+	}
+	//A copy: the handlers of the event can ask again, or stop it.
+	TextBuffer Message;
+	Message.Add(pText + uStart, uBytes);
+	const uint uRest = uLength - uStart - uBytes;
+	memmove(this->Received.Data(), pText + uStart + uBytes, uRest);
+	this->Received.SetLength(uRest);
+	this->Handle(Message.Text(), Message.Length());
+	return true;
+}
+
+void CodeServer::Handle(const char *pText, uint uLength)
+{
+	DataDocument Message;
+	if(!Message.Parse(pText, uLength, DATA_FORMAT_JSON))
+	{
+		return;
+	}
+	const uint uId = (uint)Message.GetInt("id", 0);
+	if(uId == FIRST_QUESTION && !this->bReady)
+	{
+		this->bReady = true;
+		TextBuffer Initialized;
+		StartMessage(&Initialized, "initialized");
+		Initialized.Add("}}");
+		this->Send(Initialized);
+		if(this->Waiting.Length())
+		{
+			(void)this->pInput->Write(this->Waiting.Text(), this->Waiting.Length());
+			this->Waiting.Clear();
+		}
+	}
+	else if(uId && uId == this->uAsked)
+	{
+		this->uAsked = 0;
+		this->uAnswered = uId;
+		this->uCrashes = 0;
+		this->ReadItems(Message.Find("result.items")); //After an error there is none.
+		this->Completed.Raise(NULL);
+	}
+}
+
+static String FromUTF8(const char *sText)
+{
+	TextBuffer Out;
+	Charset::UTF8ToFont(&Out, sText ? sText : "");
+	return String(Out.Text());
+}
+
+static const char *TextOf(const DataNode *pNode)
+{
+	return (pNode && pNode->Text()) ? pNode->Text() : "";
+}
+
+void CodeServer::ReadItems(const DataNode *pItems)
+{
+	this->Found.Clear();
+	for(const DataNode *pItem = pItems ? pItems->First() : NULL; pItem; pItem = pItem->Next())
+	{
+		CodeItem New;
+		const char *sLabel = TextOf(pItem->Child("label"));
+		while(*sLabel == ' ')
+		{
+			sLabel++;
+		}
+		New.Name = FromUTF8(sLabel);
+		New.NewText = FromUTF8(TextOf(pItem->Find("textEdit.newText")));
+		New.iLine = atoi(TextOf(pItem->Find("textEdit.range.start.line")));
+		New.iColumn = atoi(TextOf(pItem->Find("textEdit.range.start.character")));
+		New.iKind = atoi(TextOf(pItem->Child("kind")));
+		//"int" and "(const char *sText)", or "[3 overloads]" and "(...)", which says nothing more.
+		New.Detail = FromUTF8(TextOf(pItem->Child("detail")));
+		const String Parameters = (New.Detail.Text()[0] == '[') ? String() : FromUTF8(TextOf(pItem->Find("labelDetails.detail")));
+		New.Detail += (New.Detail.IsEmpty() || Parameters.IsEmpty()) ? "" : " ";
+		New.Detail += Parameters;
+		if(!New.Name.IsEmpty() && !New.NewText.IsEmpty())
+		{
+			this->Found.Add(New);
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#endif

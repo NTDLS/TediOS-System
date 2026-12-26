@@ -43,6 +43,13 @@
 #define LINEMARK_CURRENT		0x0020	//The same in yellow: where a debugger has stopped.
 #define LINEMARK_COUNT			6
 
+//For ShowChoices().
+typedef struct _tag_Editor_Choice {
+	const char *sText;
+	const char *sDetail;	//At the right, in gray. NULL for none.
+	const Image *pImage;	//At the left, ICONS_SMALL pixels. NULL for none. It must stay as long as the list.
+} EDITORCHOICE;
+
 class EditorEngine;
 class ControlHost;
 
@@ -109,6 +116,17 @@ public:
 	int FindMark(int iLine, uint uMarks, bool bForward = true);	//The first line with one of these, from this line on. -1 if there is none.
 	int ClickedLine(void) { return this->iClickedLine; }		//During MarkClicked.
 
+	//A list under the cursor to choose from, while the user still types. The first one is selected. The arrow keys select another one, and Enter, Tab or
+	//	a double click chooses it: then Chosen is raised, and its handler changes the text. Any key that is not a letter, a digit or a "_" closes it.
+	//	iEntered: the characters before the cursor that the choice will replace. The list starts under the first one. The texts are copied.
+	//	These use SCI_AUTOC*, and change its settings.
+	void ShowChoices(const EDITORCHOICE *pChoices, int iCount, int iEntered);
+	void HideChoices(void) { this->Send(SCI_AUTOCCANCEL); }
+	bool HasChoices(void) { return this->Send(SCI_AUTOCACTIVE) != 0; }
+	void SetChoiceKeys(const char *sKeys) { this->Send(SCI_AUTOCSETFILLUPS, 0, sKeys); }	//These choose too, and are typed after it: "(.;".
+	int Choice(void);						//The selected one, -1 if there is none. During Chosen: that one.
+	char ChoiceKey(void) { return this->cChoiceKey; }		//During Chosen: the one of SetChoiceKeys(), or 0.
+
 	//One of Languages.cpp, with its keywords: "cpp", "csharp", "java", "javascript", "json", "sql", "markdown", "yaml", "html", "xml", "css", "python", "lua",
 	//	"rust", "bash", "batch", "asm", "makefile", "diff" and "ini". Or the name of any lexer of Lexilla, which has no keywords until SetKeywords().
 	//	NULL for none. False if there is no such language.
@@ -122,6 +140,9 @@ public:
 	void SetStyleColors(int iStyle, uint uFore, uint uBack = COLOR_CONTENT);
 	void SetStyleBold(int iStyle, bool bBold);
 
+	EventHandler Typed;			//A character, after Changed. During both, TypedCharacter() has it. It is 0 when the text was changed in another way.
+	char TypedCharacter(void) { return this->cTyped; }
+	EventHandler Chosen;		//Choice() of ShowChoices().
 	EventHandler MarkClicked;	//A click at the left of a line, where the marks are.
 	EventHandler CursorMoved;	//Or the selection, or whether it overwrites.
 	EventHandler Changed;		//The text, or whether it is modified.
@@ -176,6 +197,10 @@ private:
 	bool bTextChanged;				//For the events, see Settled().
 	bool bMarkClicked;
 	int iClickedLine;
+	char cTyping;					//For Settled().
+	char cTyped;
+	char cChoiceKey;
+	int iChosen;					//During Chosen, -1 otherwise.
 	bool bAsking;					//Nothing changes, so there are no events.
 	long iLastCursor;
 	long iLastAnchor;

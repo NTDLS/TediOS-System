@@ -36,6 +36,7 @@ protected:
 private:
 	long FindMatchingBrace(long iBrace);	//-1 if it has none, or if there is no brace.
 	bool TypeClosingBrace(void);
+	bool IsChoiceTyped(void);				//The selected item of the list is what is before the cursor.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

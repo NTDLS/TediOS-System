@@ -23,6 +23,11 @@
 #define MARK_LINE		LINEMARK_COUNT	//The first of the marks that color a line, one for each of gLineMarks.
 #define MAX_INDENT		256		//Of a new line, in bytes.
 #define CURSOR_WIDTH	2
+#define LIST_TEXT_LEFT		6		//Where a ListBox starts its texts, with the border.
+#define LIST_PICTURE_WIDTH	(ICON_SIZE + 4)
+#define CHOICE_ROWS		10
+#define CHOICE_SEPARATOR	'\n'	//Between the texts of ShowChoices(), and what no text has.
+#define CHOICE_TYPE		'\1'
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //The marks, in the order of LINEMARK_*. The later ones are drawn over the others.
@@ -79,15 +84,20 @@ public:
 	virtual void SetArea(const Rect &rArea);
 	virtual void Display(bool bShow);
 	virtual void Refresh(const Rect *pArea) { this->Invalidate(); }
-	virtual void ClearItems(void) { this->Clear(); }
-	virtual void AddItem(const char *sText) { ListBox::Add(sText); }
+	virtual void ClearItems(void);
+	virtual void AddItem(const char *sText);
 	virtual int ItemCount(void) { return this->Count(); }
 	virtual const char *Item(int iIndex) { return this->ItemText(iIndex); }
 	virtual void SelectItem(int iIndex);
 	virtual int SelectedItem(void) { return this->SelectedIndex(); }
 	virtual int ItemHeight(void) { return this->RowHeight(); }
+	virtual int TextLeft(void) { return LIST_TEXT_LEFT + (this->bPictures ? LIST_PICTURE_WIDTH : 0); }
+	virtual int WidthOfItem(int iIndex) { return this->ItemWidth(iIndex); }
 
 	Control *pEditor;
+	const EDITORCHOICE *pChoices;	//During ShowChoices().
+	bool bChoices;					//The items are from there, not from SCI_AUTOCSHOW.
+	bool bPictures;
 
 private:
 	void OnSelected(Component *pSender) { this->pEngine->ListChanged(false); }
@@ -114,6 +124,8 @@ public:
 	virtual void MoveBars(int iTopLine, int iLeft);
 	virtual void Notify(const void *pNotification);
 	virtual void Settled(void) { this->pEditor->Settled(); }
+
+	ListPane *Choices(void) { return this->pList; }	//NULL if there was none yet.
 
 private:
 	ScintillaEditor *pEditor;
@@ -171,6 +183,9 @@ void TipPane::Refresh(const Rect *pArea)
 ListPane::ListPane(EditorEngine *pEngine)
 {
 	this->pEngine = pEngine;
+	this->pChoices = NULL;
+	this->bChoices = false;
+	this->bPictures = false;
 	this->SetTabStop(false);
 	this->SelectedIndexChanged.Add(this, &ListPane::OnSelected);
 	this->ItemActivated.Add(this, &ListPane::OnActivated);
@@ -184,6 +199,24 @@ void ListPane::SetArea(const Rect &rArea)
 void ListPane::Display(bool bShow)
 {
 	DisplayPane(this, this->pEditor, bShow);
+}
+
+void ListPane::ClearItems(void)
+{
+	this->bChoices = this->pChoices != NULL;
+	this->bPictures = false;
+	this->Clear();
+}
+
+void ListPane::AddItem(const char *sText)
+{
+	const int iItem = ListBox::Add(sText);
+	if(this->pChoices && iItem >= 0)
+	{
+		this->SetItemDetail(iItem, this->pChoices[iItem].sDetail);
+		this->SetItemImage(iItem, this->pChoices[iItem].pImage);
+		this->bPictures = this->bPictures || this->pChoices[iItem].pImage;
+	}
 }
 
 void ListPane::SelectItem(int iIndex)
@@ -289,6 +322,20 @@ void ControlHost::Notify(const void *pNotification)
 				this->pEditor->bMarkClicked = true;
 			}
 			break;
+		case SCN_CHARADDED:
+			this->pEditor->cTyping = (char)pWhat->ch;
+			break;
+		case SCN_AUTOCSELECTION:
+			if(this->pList && this->pList->bChoices)
+			{
+				//Without the list, Scintilla does not put the text of the item in itself.
+				this->pEditor->iChosen = this->pList->SelectedIndex();
+				this->pEditor->Send(SCI_AUTOCCANCEL);
+				this->pEditor->cChoiceKey = (pWhat->listCompletionMethod == SC_AC_FILLUP) ? (char)pWhat->ch : '\0';
+				this->pEditor->Chosen.Raise(this->pEditor);
+				this->pEditor->iChosen = -1;
+			}
+			break;
 		case SCN_ZOOM:
 			this->pEditor->iNumberDigits = 0; //The numbers have another size.
 			break;
@@ -318,6 +365,10 @@ ScintillaEditor::ScintillaEditor(void)
 	this->bTextChanged = false;
 	this->bMarkClicked = false;
 	this->iClickedLine = 0;
+	this->cTyping = '\0';
+	this->cTyped = '\0';
+	this->cChoiceKey = '\0';
+	this->iChosen = -1;
 	this->bAsking = false;
 	this->iLastCursor = 0;
 	this->iLastAnchor = 0;
@@ -652,6 +703,61 @@ int ScintillaEditor::ReplaceAll(const char *sFind, const char *sReplace, uint uF
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Choices:
+
+void ScintillaEditor::ShowChoices(const EDITORCHOICE *pChoices, int iCount, int iEntered)
+{
+	ListPane *pList = (iCount > 0 && this->pEngine) ? (ListPane *)this->pHost->List() : NULL;
+	int iLength = 1;
+	for(int iChoice = 0; iChoice < iCount; iChoice++)
+	{
+		iLength += strlen(pChoices[iChoice].sText) + 1;
+	}
+	char *sList = pList ? (char *)malloc(iLength) : NULL;
+	if(!sList)
+	{
+		this->HideChoices();
+		return;
+	}
+	int iUsed = 0;
+	for(int iChoice = 0; iChoice < iCount; iChoice++)
+	{
+		if(iChoice)
+		{
+			sList[iUsed++] = CHOICE_SEPARATOR;
+		}
+		strcpy(sList + iUsed, pChoices[iChoice].sText);
+		iUsed += strlen(pChoices[iChoice].sText);
+	}
+	sList[iUsed] = '\0';
+	const long iSeparator = this->Send(SCI_AUTOCGETSEPARATOR);
+	const long iType = this->Send(SCI_AUTOCGETTYPESEPARATOR);
+	this->Send(SCI_AUTOCSETSEPARATOR, CHOICE_SEPARATOR);
+	this->Send(SCI_AUTOCSETTYPESEPARATOR, CHOICE_TYPE);
+	this->Send(SCI_AUTOCSETORDER, SC_ORDER_CUSTOM);
+	this->Send(SCI_AUTOCSETOPTIONS, SC_AUTOCOMPLETE_SELECT_FIRST_ITEM);	//Not another one while the user types: the application has the next list soon.
+	this->Send(SCI_AUTOCSETCHOOSESINGLE, false);
+	this->Send(SCI_AUTOCSETCANCELATSTART, false);
+	this->Send(SCI_AUTOCSETMAXHEIGHT, CHOICE_ROWS);
+	this->Send(SCI_AUTOCSTOPS, 0, " \t!\"#$%&'()*+,-./:;<=>?@[\\]^`{|}~");
+	pList->pChoices = pChoices;
+	this->Send(SCI_AUTOCSHOW, iEntered, sList);
+	pList->pChoices = NULL;
+	this->Send(SCI_AUTOCSETSEPARATOR, iSeparator);
+	this->Send(SCI_AUTOCSETTYPESEPARATOR, iType);
+	free(sList);
+}
+
+int ScintillaEditor::Choice(void)
+{
+	if(this->iChosen >= 0)
+	{
+		return this->iChosen;
+	}
+	return (this->pHost && this->pHost->Choices()) ? this->pHost->Choices()->SelectedIndex() : -1;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Languages, colors and fonts:
 
 bool ScintillaEditor::SetLanguage(const char *sName)
@@ -927,11 +1033,13 @@ void ScintillaEditor::Settled(void)
 	const bool bMoved = iCursor != this->iLastCursor || iAnchor != this->iLastAnchor || bOverwrite != this->bLastOverwrite;
 	const bool bChanged = this->bTextChanged;
 	const bool bClicked = this->bMarkClicked;
+	const char cTyped = this->cTyping;
 	this->iLastCursor = iCursor;
 	this->iLastAnchor = iAnchor;
 	this->bLastOverwrite = bOverwrite;
 	this->bTextChanged = false;
 	this->bMarkClicked = false;
+	this->cTyping = '\0';
 	if(bChanged || this->iNumberDigits == 0)
 	{
 		this->UpdateNumberWidth();
@@ -940,10 +1048,17 @@ void ScintillaEditor::Settled(void)
 	{
 		this->UpdateCursorLine();
 	}
+	this->cTyped = cTyped;
 	if(bChanged)
 	{
 		this->Changed.Raise(this);
 	}
+	if(cTyped)
+	{
+		this->cTyped = cTyped; //The handler can have changed the text too.
+		this->Typed.Raise(this);
+	}
+	this->cTyped = '\0';
 	if(bChanged || bMoved)
 	{
 		this->CursorMoved.Raise(this);

@@ -25,19 +25,24 @@ public:
 	const String &Path(void) const { return this->sPath; }	//Empty when it was never saved.
 	const String &Name(void) const { return this->sName; }
 	bool IsModified(void) { return this->Editor.IsModified(); }
+	uint Changes(void) const { return this->uChanges; }		//Another number after each change of the text.
 	//No name, no text: it goes away when a file is opened.
 	bool IsUnused(void);
 
 	CodeEditor Editor;
+	String ServerPath;		//As CodeCompletion told it to clangd. Empty if it did not.
 
 private:
 	Document(const Document &);
 	Document &operator=(const Document &);
 
+	void OnChanged(Component *pSender) { this->uChanges++; }
+
 	String sPath;
 	String sName;
 	ui64 uTime;			//When it was changed, see Files::TimeNumber().
 	ui64 uSize;
+	uint uChanges;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

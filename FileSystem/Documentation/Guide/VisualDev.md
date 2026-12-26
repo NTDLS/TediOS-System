@@ -8,6 +8,7 @@ Visual Dev writes, builds, runs and debugs applications for TediOS, in TediOS. I
 | `\Apps\VisualDev\Compiler\VdBuild.bxe` | [`vdbuild`](#vdbuild): builds a project. Visual Dev starts it, and a batch file can too |
 
 The compilers are [`gcc` and `g++`](../Libraries/GCC.md), and [`nasm`](../Libraries/Nasm.md) for assembly. The headers and libraries are those of [the SDK](SDK.md), in `\Development`, without any settings.
+[`clangd`](../Libraries/Clangd.md) knows what can come [next in the code](#completing-code).
 Compiling C++ needs memory: give a virtual machine 1 GB or more.
 
 ## The first application
@@ -56,10 +57,32 @@ They are those of Visual C++ 6.0. F1 displays them.
 | Ctrl+F2 | Sets or removes a bookmark, a blue mark |
 | F2, Shift+F2, Ctrl+Shift+F2 | The next bookmark, the previous one, remove all |
 | Ctrl+Shift+G | Opens the header of the `#include` in this line |
+| Ctrl+Space | [Completes the word](#completing-code), or displays what can come here |
 | Ctrl+L, Ctrl+Shift+L | Cuts or deletes the line |
 | Ctrl+U, Ctrl+Shift+U | Lower or upper case, of what is selected |
 
 Enter keeps the indentation, with a tab more after a `{`. A `}` gets the indentation of the line with its `{`.
+
+## Completing code
+
+While you type C or C++, a list under the cursor has the names that fit: variables, members, functions, types, macros and keywords, with their type or parameters at the
+right. It comes after a letter, and after `.`, `->` and `::`. In an `#include` it has the headers. There is none in comments, texts and numbers.
+
+| Key | What it does |
+|---|---|
+| Up, Down, Page Up, Page Down | Selects another name |
+| Enter, Tab, a double click | Puts it in. When the word is there already, Enter makes a new line |
+| `(` `[` `.` `;` `,` `)` | After a `.`, `->` or `::` they put it in too, when it starts with what you typed |
+| Esc | Closes the list |
+| Ctrl+Space | Opens it at any place. When only one name fits, it is put in without a list |
+
+Capitals do not matter, and not all letters have to be there: `hl` finds `HelloLabel`. For a pointer, a `.` becomes `->` with the name that you choose.
+
+It knows the headers, defines and options of the project, also right after they are changed, and what is in other tabs and not saved yet. A file that is in no project,
+or has no name yet, is C++17 with the headers of the SDK.
+
+*View*, *Complete while typing* turns it off. Ctrl+Space still works then. The names come from `clangd`, which runs next to Visual Dev and takes more than 100 MB. It starts
+with the first file of C or C++. Reading the headers of a file for the first time takes up to half a second. Files of more than 4 MB are not completed.
 
 ## Debugging
 
@@ -220,6 +243,6 @@ that is `$name$` in the `layout`, and `_name_` on the disk.
 | `Project` | `Project`: reads and writes the `.vdproj` file. Both applications compile it |
 | `Compiler` | `ProjectBuilder`. It uses the classes of `Source\Apps\ApplicationBuilder` that run compilers and know what has changed |
 | `Debugger` | `Debugger`: breakpoints and steps, with [ProcessDebugger](../API/Debugging.md). `DebugFile` reads the debug information (DWARF 2 to 5) of an ELF file, and `ValueReader` calculates expressions |
-| `IDE` | `MainForm`, in five files, `CodeEditor` (a [ScintillaEditor](../Controls/ScintillaEditor.md)), `OutputPane`, `DebugPane`, `ValueList`, `ProjectPane`, and the dialogs |
+| `IDE` | `CodeServer` talks to `clangd`, and `CodeCompletion` decides when to ask it and what a choice does. `MainForm`, in five files, `CodeEditor` (a [ScintillaEditor](../Controls/ScintillaEditor.md)), `OutputPane`, `DebugPane`, `ValueList`, `ProjectPane`, and the dialogs |
 
 Its settings and the list of recent projects are in `\AppData\VisualDev`. The tabs that were open, the breakpoints and the watches are in the directory for the objects.

@@ -45,6 +45,7 @@ MainForm::MainForm(void) : OutputBar(false), Values(&Target)
 	this->bPane = true;
 	this->bOutput = true;
 	this->bLineNumbers = true;
+	this->Completion.SetProject(&this->Work);
 	this->LoadSettings();
 	this->ReadRecent();
 
@@ -107,6 +108,7 @@ void MainForm::LoadSettings(void)
 	this->bPane = Saved.Get("pane", 1) != 0;
 	this->bOutput = Saved.Get("output", 1) != 0;
 	this->bLineNumbers = Saved.Get("line_numbers", 1) != 0;
+	this->Completion.SetAutomatic(Saved.Get("completion", 1) != 0);
 }
 
 void MainForm::SaveSettings(void)
@@ -118,6 +120,7 @@ void MainForm::SaveSettings(void)
 	Saved.Set("pane", this->bPane);
 	Saved.Set("output", this->bOutput);
 	Saved.Set("line_numbers", this->bLineNumbers);
+	Saved.Set("completion", this->Completion.Automatic());
 	(void)Saved.Save(); //On a CD it is not possible.
 }
 
@@ -180,6 +183,9 @@ void MainForm::AddMenus(void)
 	pItem = pEdit->Add("Go to matching &brace", this, &MainForm::OnBrace);
 	pItem->SetShortcut(KEY_BRACKET_RIGHT, KEYMOD_CTRL);
 	this->CodeItems.Add(pItem);
+	pItem = pEdit->Add("C&omplete the word", this, &MainForm::OnComplete);
+	pItem->SetShortcut(KEY_SPACE, KEYMOD_CTRL);
+	this->CodeItems.Add(pItem);
 	pEdit->AddSeparator();
 
 	ContextMenu *pMarks = pEdit->AddSubMenu("Book&marks");
@@ -202,6 +208,7 @@ void MainForm::AddMenus(void)
 	this->pOutputItem->SetShortcut(KEY_2, KEYMOD_ALT);
 	pView->AddSeparator();
 	this->pNumbersItem = pView->Add("&Line numbers", this, &MainForm::OnLineNumbers);
+	this->pAutomaticItem = pView->Add("&Complete while typing", this, &MainForm::OnAutomatic);
 
 	ContextMenu *pProject = this->Menu.Add("&Project");
 	this->ProjectItems.Add(pProject->Add("Add &new file...", this, &MainForm::OnNewFile));
@@ -579,6 +586,7 @@ void MainForm::OnViewMenu(Component *pSender)
 	this->pPaneItem->SetChecked(this->bPane);
 	this->pOutputItem->SetChecked(this->bOutput);
 	this->pNumbersItem->SetChecked(this->bLineNumbers);
+	this->pAutomaticItem->SetChecked(this->Completion.Automatic());
 }
 
 //Displays it and goes there, or hides it when it has the focus already.
@@ -618,6 +626,11 @@ void MainForm::OnLineNumbers(Component *pSender)
 	{
 		this->Documents[uDocument]->Editor.SetLineNumbers(this->bLineNumbers);
 	}
+}
+
+void MainForm::OnAutomatic(Component *pSender)
+{
+	this->Completion.SetAutomatic(!this->Completion.Automatic());
 }
 
 void MainForm::OnActivated(Component *pSender)
@@ -667,6 +680,7 @@ void MainForm::OnKeyHelp(Component *pSender)
 		"Ctrl+H:  Replace\n"
 		"Ctrl+G:  Go to line\n"
 		"Ctrl+]:  Matching brace\n"
+		"Ctrl+Space:  Complete the word\n"
 		"Ctrl+F2, F2, Shift+F2:  Bookmark, next, previous\n"
 		"Ctrl+Shift+G:  Open the header of this #include\n"
 		"Ctrl+L, Ctrl+Shift+L:  Cut line, delete line\n"

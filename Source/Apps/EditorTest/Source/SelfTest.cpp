@@ -4,6 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "../../../Common/STDLib.H"
+#include "../../../Common/Imaging/Icons.h"
 #include "../../../Common/Text/TextBuffer.h"
 #include "../../../Common/Scintilla/Original/lexilla/include/SciLexer.h"
 
@@ -292,6 +293,96 @@ static void TestPopups(ScintillaEditor *pEditor)
 	CHECK(!pEditor->Send(SCI_CALLTIPACTIVE));
 }
 
+//Counts the events of the editor, and does what an application does with a choice.
+class ChoiceTester {
+public:
+	ChoiceTester(void) : iTyped(0), iChosen(0), iChoice(-1), cKey('\0'), cTyped('\0'), bInChanged(false) { }
+	void OnTyped(Component *pSender)
+	{
+		this->iTyped++;
+		this->cTyped = ((ScintillaEditor *)pSender)->TypedCharacter();
+	}
+	void OnChanged(Component *pSender) { this->bInChanged = ((ScintillaEditor *)pSender)->TypedCharacter() != '\0'; }
+	void OnChosen(Component *pSender)
+	{
+		ScintillaEditor *pEditor = (ScintillaEditor *)pSender;
+		this->iChosen++;
+		this->iChoice = pEditor->Choice();
+		this->cKey = pEditor->ChoiceKey();
+		pEditor->Send(SCI_SETTARGETRANGE, 0, pEditor->CursorPosition());
+		pEditor->Send(SCI_REPLACETARGET, 6, "chosen");
+		pEditor->Send(SCI_GOTOPOS, 6);
+	}
+
+	int iTyped;
+	int iChosen;
+	int iChoice;
+	char cKey;
+	char cTyped;
+	bool bInChanged;
+};
+
+static void TestChoices(Form *pForm)
+{
+	const EDITORCHOICE Choices[] = { { "zeta", "int (void)", NULL }, { "alpha", NULL, Icons::Get("Box") }, { "operator bool", "", NULL }, { "what?1", "x", NULL } };
+	KeyEditor *pEditor = new KeyEditor();
+	ChoiceTester Tester;
+	pForm->Add(pEditor);
+	pEditor->Typed.Add(&Tester, &ChoiceTester::OnTyped);
+	pEditor->Changed.Add(&Tester, &ChoiceTester::OnChanged);
+	pEditor->Chosen.Add(&Tester, &ChoiceTester::OnChosen);
+	CHECK(Load(pEditor, "") && pEditor->Press(KEY_Z, 'z') && Tester.iTyped == 1 && Tester.cTyped == 'z' && Tester.bInChanged);
+	CHECK(pEditor->TypedCharacter() == '\0');
+
+	//The order stays, the first one is selected, and typing does not close it or select another one.
+	pEditor->ShowChoices(Choices, 4, 1);
+	CHECK(pEditor->HasChoices() && pEditor->Choice() == 0);
+	pEditor->Press(KEY_A, 'a');
+	CHECK(pEditor->HasChoices() && pEditor->Choice() == 0);
+	pEditor->Press(KEY_ARROWDOWN, 0);
+	pEditor->Press(KEY_ARROWDOWN, 0);
+	CHECK(pEditor->Choice() == 2);
+	pEditor->Press(KEY_RETURN, '\r');
+	CHECK(Tester.iChosen == 1 && Tester.iChoice == 2 && Tester.cKey == '\0' && !pEditor->HasChoices() && TextIs(pEditor, "chosen"));
+	pEditor->Undo();
+	CHECK(TextIs(pEditor, "za"));
+
+	//A text can have the characters with which Scintilla separates its own lists.
+	pEditor->ShowChoices(Choices, 4, 1);
+	pEditor->Press(KEY_ARROWUP, 0);
+	pEditor->Press(KEY_END, 0);
+	char sText[16] = "";
+	CHECK(pEditor->Choice() == 3 && pEditor->Send(SCI_AUTOCGETCURRENTTEXT) == 6);
+	pEditor->Send(SCI_AUTOCGETCURRENTTEXT, 0, (long)sText);
+	CHECK(strcmp(sText, "what?1") == 0);
+	pEditor->Press(KEY_TAB, '\t');
+	CHECK(Tester.iChosen == 2 && Tester.iChoice == 3);
+
+	//The keys that choose are typed after it. Others close the list.
+	pEditor->LoadText("", 0);
+	pEditor->SetChoiceKeys("(.");
+	pEditor->ShowChoices(Choices, 2, 0);
+	pEditor->Press(52, '.');
+	CHECK(Tester.iChosen == 3 && Tester.cKey == '.' && Tester.cTyped == '.' && TextIs(pEditor, "chosen."));
+	pEditor->ShowChoices(Choices, 2, 0);
+	pEditor->Press(KEY_SPACE, ' ');
+	CHECK(Tester.iChosen == 3 && !pEditor->HasChoices() && TextIs(pEditor, "chosen. "));
+	pEditor->ShowChoices(Choices, 2, 0);
+	pEditor->HideChoices();
+	CHECK(!pEditor->HasChoices());
+	pEditor->ShowChoices(Choices, 2, 0);
+	pEditor->ShowChoices(Choices, 0, 0);
+	CHECK(!pEditor->HasChoices());
+
+	//A list of Scintilla itself still puts its text in.
+	pEditor->LoadText("", 0);
+	pEditor->Send(SCI_AUTOCSHOW, 0, "one two");
+	pEditor->Send(SCI_AUTOCCOMPLETE);
+	CHECK(Tester.iChosen == 3 && TextIs(pEditor, "one"));
+	pForm->Remove(pEditor);
+	delete pEditor;
+}
+
 //A large text, with the time that it takes.
 static void TestLarge(ScintillaEditor *pEditor)
 {
@@ -355,6 +446,7 @@ int RunSelfTest(Form *pForm, ScintillaEditor *pEditor)
 	TestCharacters(pEditor);
 	TestFolding(pEditor);
 	TestPopups(pEditor);
+	TestChoices(pForm);
 	TestLarge(pEditor);
 	TestMany(pForm);
 	snprintf(sText, sizeof(sText), "%d passed, %d failed.\n", iPassed, iFailed);

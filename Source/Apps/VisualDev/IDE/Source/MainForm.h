@@ -14,6 +14,7 @@
 #include "../../../../Common/Forms/Forms.h"
 
 #include "../../Project/Project.h"
+#include "CodeCompletion.h"
 #include "DebugPane.h"
 #include "Document.h"
 #include "Dialogs.h"
@@ -62,6 +63,7 @@ private:
 	void OnShowProject(Component *pSender);
 	void OnShowOutput(Component *pSender);
 	void OnLineNumbers(Component *pSender);
+	void OnAutomatic(Component *pSender);
 	void OnViewMenu(Component *pSender);
 	void OnActivated(Component *pSender);
 	void OnExit(Component *pSender);
@@ -119,6 +121,7 @@ private:
 	void OnFindInFiles(Component *pSender);
 	void OnGoToLine(Component *pSender);
 	void OnBrace(Component *pSender);
+	void OnComplete(Component *pSender);
 	void OnBookmark(Component *pSender);
 	void OnNextBookmark(Component *pSender);
 	void OnPreviousBookmark(Component *pSender);
@@ -206,6 +209,7 @@ private:
 	void OnQuickWatch(Component *pSender);
 
 	Project Work;
+	CodeCompletion Completion;
 	List<String> Recent;
 	List<Document *> Documents;				//In the order of the tabs.
 	uint uUntitled;							//For their names.
@@ -263,6 +267,7 @@ private:
 	MenuItem *pPaneItem;
 	MenuItem *pOutputItem;
 	MenuItem *pNumbersItem;
+	MenuItem *pAutomaticItem;
 	List<MenuItem *> ProjectItems;			//Those that need a project.
 	MenuItem *pCompileItem;
 	List<MenuItem *> BuildItems;			//Those that need a project, while nothing is built.

@@ -112,6 +112,7 @@ int ListBox::Insert(int iIndex, const char *sText, void *pTag, uint uIcon)
 	this->pItems[iIndex].sDetail = NULL;
 	this->pItems[iIndex].pTag = pTag;
 	this->pItems[iIndex].uIcon = uIcon;
+	this->pItems[iIndex].pImage = NULL;
 	this->pItems[iIndex].bSelected = false;
 	this->iCount++;
 	if(this->iSelected >= iIndex)
@@ -263,6 +264,26 @@ void ListBox::SetItemIcon(int iIndex, uint uIcon)
 		this->pItems[iIndex].uIcon = uIcon;
 		this->Invalidate();
 	}
+}
+
+void ListBox::SetItemImage(int iIndex, const Image *pImage)
+{
+	if(iIndex >= 0 && iIndex < this->iCount)
+	{
+		this->pItems[iIndex].pImage = pImage;
+		this->Invalidate();
+	}
+}
+
+int ListBox::ItemWidth(int iIndex)
+{
+	if(iIndex < 0 || iIndex >= this->iCount)
+	{
+		return 0;
+	}
+	const LISTITEM *pItem = &this->pItems[iIndex];
+	return 2 * TEXT_LEFT + Painter::TextWidth(pItem->sText) + ((pItem->uIcon || pItem->pImage) ? ICON_SIZE + ICON_GAP : 0)
+		+ (pItem->sDetail ? Painter::TextWidth(pItem->sDetail) + DETAIL_GAP : 0);
 }
 
 int ListBox::IndexOf(const char *sText)
@@ -549,7 +570,12 @@ void ListBox::OnPaint(Painter *pPainter)
 			pPainter->DrawRect(rInside.iX + 1, iY + 1, rInside.iWidth - 2, Painter::RowHeight() - 2, COLOR_SELECT);
 		}
 		int iTextX = rInside.iX + TEXT_LEFT;
-		if(pItem->uIcon)
+		if(pItem->pImage)
+		{
+			pPainter->DrawImage(iTextX, iY + (Painter::RowHeight() - ICON_SIZE) / 2, pItem->pImage);
+			iTextX += ICON_SIZE + ICON_GAP;
+		}
+		else if(pItem->uIcon)
 		{
 			pPainter->DrawIcon(iTextX, iY + (Painter::RowHeight() - ICON_SIZE) / 2, pItem->uIcon);
 			iTextX += ICON_SIZE + ICON_GAP;

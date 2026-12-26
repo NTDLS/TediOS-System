@@ -2,6 +2,7 @@
 
 [clangd](https://clangd.llvm.org) knows C and C++ like a compiler: an editor asks it for completions, errors and definitions. It is version 23.1.8, a part of LLVM. It is in
 `\Development\Compilers\clang\bin`, not in `\Apps`, because an editor starts it, not a person.
+[Visual Dev](../Guide/VisualDev.md#completing-code) does.
 
 It compiles nothing. The compilers of TediOS are [`gcc`](GCC.md) and [`tcc`](TinyCC.md).
 
@@ -42,12 +43,14 @@ Content-Length: 58
 ```
 
 Start it with a [`PipedProcess`](../API/Applications.md), and give it a `ProcessInput` for the questions. Not with `ssh`: `sshserv` does not send input to a command.
-Two options are useful:
+These options are useful:
 
 | Option | What it does |
 |---|---|
 | `--log=error` | Its log is in the same pipe as the answers. This leaves only the errors |
 | `--pch-storage=memory` | Keeps what it knows of the headers in memory instead of in `AppData\Clangd\Temp`. Completions then take about half the time |
+| `--completion-parse=always` | Waits until the headers of a file are read. Without it, the first answers are only words of the file itself |
+| `--use-dirty-headers` | A header that the editor has open is read as it is there, not from the disk |
 
 It finds its own headers, `stddef.h` and the others, in `..\lib\clang\23\include`, from the directory that it is in.
 
@@ -65,6 +68,9 @@ with a `main()`:
 -isystemC:/Development/Includes/Newlib
 -isystemC:/Development/Includes
 ```
+
+An editor can also send the command of each file, like Visual Dev does with those of its projects: `workspace/didChangeConfiguration`, with
+`compilationDatabaseChanges` in the `settings`. Its paths have `/`.
 
 For one of `Source\Apps`, use `-std=gnu++98` and `-ffreestanding` too, as in `Source\Common\Toolchain.bat`.
 

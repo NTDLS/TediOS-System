@@ -106,12 +106,33 @@ Bookmarks, errors and what a debugger needs, at the left of the lines:
 
 A mark moves with its line. `LoadText()` and `LoadFile()` remove all of them. They are the markers 0 to 7 of Scintilla, so use others for your own.
 
+## Choices
+
+A list under the cursor to choose from, while the user still types:
+
+| Member | What it does |
+|---|---|
+| `ShowChoices(pChoices, iCount, iEntered)` | Displays them, in this order, with the first one selected. `iEntered` characters before the cursor belong to the word. 0 for `iCount` closes the list |
+| `HideChoices()`, `HasChoices()` | Closes it, and whether it is there |
+| `SetChoiceKeys(sKeys)` | Characters that choose too, and are typed after it, like `"(.;"`. None by default |
+| `Choice()` | The index of the selected one, or -1. During `Chosen`: that one |
+| `ChoiceKey()` | During `Chosen`: the character of `SetChoiceKeys()`, or 0 |
+
+An `EDITORCHOICE` has `sText`, `sDetail`, a text at the right, and `pImage`, a picture like `Icons::Get("Box")`. The last two can be `NULL`. The list copies the texts.
+
+The arrow keys select, and Enter, Tab or a double click raises `Chosen`. **Its handler changes the text**: the editor does not. The list stays while the user types letters, digits and
+`_`, and does not change by itself: call `ShowChoices()` again, with what still fits. Other keys close it. Visual Dev [completes code](../Guide/VisualDev.md#completing-code) with it.
+
+For a list that needs none of this, `SCI_AUTOCSHOW` is [simpler](#everything-else). It uses the same settings, so use one of both in an editor.
+
 ## Events
 
 | Event | When |
 |---|---|
 | `CursorMoved` | The cursor or the selection, or whether typing overwrites |
 | `Changed` | The text, or whether it is modified |
+| `Typed` | A character, after `Changed`. During both, `TypedCharacter()` has it. It is 0 when the text was changed in another way |
+| `Chosen` | One of the [choices](#choices): `Choice()` |
 | `MarkClicked` | A click where the marks are, at the left of the line `ClickedLine()` |
 | `Notified` | Everything that Scintilla tells: `Notification()` has it, with the `SCN_*` in `nmhdr.code`. The text can not be changed in this one |
 

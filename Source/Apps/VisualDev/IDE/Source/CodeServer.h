@@ -1,0 +1,126 @@
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#ifndef _VISUALDEV_CODESERVER_H_
+#define _VISUALDEV_CODESERVER_H_
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/*
+    CodeServer: clangd, which knows C and C++ like a compiler. It runs next to Visual Dev, and gets the text of the files as they are in the editor:
+
+        this->Server.Completed.Add(this, &CodeCompletion::OnCompleted);
+        if(this->Server.Tell(Path, eKind, uVersion, pText, uLength))
+        {
+            this->uQuestion = this->Server.Complete(Path, iLine, iColumn, '.');
+        }
+
+    Nothing here waits for an answer: Completed is raised when it is there. It starts clangd when it is needed, and again when it has crashed.
+    A line and a column are from 0, and the column is a byte. That is the same for clangd: it counts in units of UTF-16, and each character of code page 437 is one.
+    See Documentation/Libraries/Clangd.md.
+*/
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+#include "../../../../Common/Forms/Forms.h"
+#include "../../../../Common/Text/Text.h"
+#include "../../../../Common/Text/TextBuffer.h"
+
+#include "../../Project/Project.h"
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//What an item is, as the Language Server Protocol numbers them.
+enum CODEKIND {
+	CODEKIND_TEXT = 1,
+	CODEKIND_METHOD = 2,
+	CODEKIND_FUNCTION = 3,
+	CODEKIND_CONSTRUCTOR = 4,
+	CODEKIND_FIELD = 5,
+	CODEKIND_VARIABLE = 6,
+	CODEKIND_CLASS = 7,
+	CODEKIND_INTERFACE = 8,
+	CODEKIND_MODULE = 9,
+	CODEKIND_PROPERTY = 10,
+	CODEKIND_VALUE = 12,
+	CODEKIND_ENUM = 13,
+	CODEKIND_KEYWORD = 14,
+	CODEKIND_FILE = 17,
+	CODEKIND_REFERENCE = 18,
+	CODEKIND_DIRECTORY = 19,
+	CODEKIND_ENUMMEMBER = 20,
+	CODEKIND_CONSTANT = 21,
+	CODEKIND_STRUCT = 22,
+	CODEKIND_TYPEPARAMETER = 25
+};
+
+//Something that can be at the cursor.
+class CodeItem {
+public:
+	CodeItem(void) : iKind(0), iLine(0), iColumn(0) { }
+
+	String Name;
+	String Detail;		//The type and the parameters.
+	String NewText;		//Replaces what is from the place below to the cursor. It can start with the "->" that a "." should have been.
+	int iKind;			//CODEKIND
+	int iLine;
+	int iColumn;
+};
+
+class CodeServer {
+public:
+	CodeServer(void);
+	~CodeServer(void);
+
+	static bool IsInstalled(void);
+	void SetProject(const Project *pProject) { this->pProject = pProject; }	//Its settings are for the files in it. It can change until Tell().
+	void Stop(void);		//Forgets everything. The next Tell() starts it again.
+
+	//The text of a file, which does not have to be on the disk. Nothing happens if it has this uVersion already. False if clangd is not there.
+	bool Tell(const String &Path, FILEKIND eKind, uint uVersion, const char *pText, uint uLength);
+	void Forget(const String &Path);	//It was closed.
+
+	//What can be at a place in a file that it was told. cTyped: the character that asks for it, like '.', or 0. Returns the number of the question. Only
+	//	the last one gets an answer.
+	uint Complete(const String &Path, int iLine, int iColumn, char cTyped);
+	void Cancel(void);					//The answer does not matter any more.
+
+	EventHandler Completed;				//Answered() has the number of the question, and Items() what clangd said.
+	uint Answered(void) const { return this->uAnswered; }
+	const List<CodeItem> &Items(void) const { return this->Found; }	//The best ones first.
+
+private:
+	CodeServer(const CodeServer &);
+	CodeServer &operator=(const CodeServer &);
+
+	class OpenFile {
+	public:
+		OpenFile(void) : uVersion(0) { }
+		String Path;
+		uint uVersion;
+	};
+
+	bool Start(void);
+	void HasEnded(void);
+	void Send(const TextBuffer &Message);
+	void AddCommand(TextBuffer *pOut, const String &Path, FILEKIND eKind) const;
+	bool IsInProject(const String &Path) const;
+	int IndexOfFile(const String &Path) const;	//-1 if it was not told.
+	void OnPoll(Component *pSender);
+	bool ReadMessage(void);						//False if there is no complete one.
+	void Handle(const char *pText, uint uLength);
+	void ReadItems(const DataNode *pItems);
+
+	const Project *pProject;
+	String Development;				//The directory with the SDK.
+	PipedProcess *pProcess;			//NULL if it does not run.
+	ProcessInput *pInput;
+	bool bReady;					//It has answered the first message. Before that it gets no other.
+	TextBuffer Waiting;				//What it gets then.
+	TextBuffer Received;
+	List<OpenFile> Files;
+	uint uQuestion;					//The last number that was used.
+	uint uAsked;					//The question that waits for an answer, 0 for none.
+	uint uAnswered;
+	uint uCrashes;					//Since the last answer.
+	List<CodeItem> Found;
+	Timer Poll;
+};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#endif

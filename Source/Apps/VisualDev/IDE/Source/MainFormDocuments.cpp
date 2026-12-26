@@ -53,6 +53,7 @@ Document *MainForm::AddDocument(void)
 	pDocument->Editor.CursorMoved.Add(this, &MainForm::OnCursor);
 	pDocument->Editor.Changed.Add(this, &MainForm::OnChanged);
 	pDocument->Editor.MarkClicked.Add(this, &MainForm::OnMarkClicked);
+	this->Completion.Add(pDocument);
 	pDocument->Editor.SetVisible(false);
 	this->Empty.Add(&pDocument->Editor);
 	this->Documents.Add(pDocument);
@@ -101,6 +102,7 @@ Document *MainForm::OpenDocument(const String &Path, bool bQuiet)
 		}
 		return NULL;
 	}
+	this->Completion.Show(pDocument);
 	this->MarkErrors(pDocument);
 	this->ShowBreakpoints(pDocument);
 	this->ShowTabText(this->Documents.Count() - 1);
@@ -130,6 +132,7 @@ void MainForm::OnTab(Component *pSender)
 		pCurrent->Editor.SetVisible(true);
 		(void)pCurrent->Editor.Focus();
 	}
+	this->Completion.Show(pCurrent);
 	this->OnCursor(this);
 	this->UpdateState();
 }
@@ -239,6 +242,7 @@ bool MainForm::CloseDocument(uint uDocument)
 	}
 	this->Documents = Rest;
 	this->Empty.Remove(&pDocument->Editor);
+	this->Completion.Remove(pDocument);
 	delete pDocument;
 	this->Tabs.Remove(uDocument); //Raises OnTab() when it was the current one.
 	if(!this->Documents.Count())
@@ -265,6 +269,7 @@ bool MainForm::CloseAll(void)
 	for(uint uDocument = 0; uDocument < this->Documents.Count(); uDocument++)
 	{
 		this->Empty.Remove(&this->Documents[uDocument]->Editor);
+		this->Completion.Remove(this->Documents[uDocument]);
 		delete this->Documents[uDocument];
 	}
 	this->Documents.Clear();
@@ -514,6 +519,15 @@ void MainForm::OnLowerCase(Component *pSender)
 	if(this->Current())
 	{
 		this->Current()->Editor.ChangeCase(false);
+	}
+}
+
+void MainForm::OnComplete(Component *pSender)
+{
+	String Why;
+	if(!this->Completion.Ask(&Why))
+	{
+		this->ShowMessage(Why.Text());
 	}
 }
 
