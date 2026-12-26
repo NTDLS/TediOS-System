@@ -8,6 +8,7 @@
 | `FileCommands.h` | The menu, its shortcuts, drag and drop |
 | `Shortcut.h` | `.lnk` files, and opening any file like a double click does |
 | `DiskPropertiesForm.h` | How full a disk is, and what there is to know about it |
+| `FilePropertiesForm.h` | The same for files and directories |
 | `FileJob.h` | Work on files in a thread, with a form that displays how far it is |
 | `FilePaths.h` | Parts of paths, and lists of them |
 
@@ -83,3 +84,13 @@ other forms of the application go on. The function calls `Progress()`, and stops
 ```cpp
 DiskPropertiesForm::Show(this, 'C');
 ```
+
+## Properties of files
+
+```cpp
+PathList Paths;
+Paths.Add("C:\\Files\\Notes.txt");
+FilePropertiesForm::Show(this, &Paths);
+```
+
+With several paths, or a directory, a thread counts what is in them while the form is open. `FILECOMMAND_PROPERTIES` of the menu does this for what is selected.

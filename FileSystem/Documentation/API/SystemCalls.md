@@ -30,7 +30,7 @@ A parameter and the result can be a number or an address, so they are `uintptr_t
 - Changing any number, parameter or structure raises `SYSCALL_VERSION`. The kernel only starts applications with its own version, so everything
   has to be built again. [Changing the kernel](../Kernel/Extending.md) has the steps.
 
-The version now is 59. `WAIT_FOREVER` (0xFFFFFFFF) is a timeout without a limit.
+The version now is 62. `WAIT_FOREVER` (0xFFFFFFFF) is a timeout without a limit.
 
 ## All calls
 
@@ -90,6 +90,8 @@ See [Desktop and forms](Desktop.md). A process belongs to the desktop of the pro
 | 29 | `SYS_FORM_WAITEVENT` | `(FORMEVENT *pOut, uint uTimeout)` -> bool, false if the time was up or CTRL+C came. For all forms of this process. |
 | 186 | `SYS_DRAG_START` | `(uint uForm, const void *pIn, uint uBytes, uint uButton)` -> bool. While this button is down on a form of this process: drags files, in the format of `CLIPBOARD_FILES`. See [`StartDrag()`](Desktop.md) |
 | 187 | `SYS_DRAG_GET` | `(uint uId, void *pOut, uint uBytes)` -> how many bytes were dragged, also if they did not fit. 0 if something else is dragged since then |
+| 188 | `SYS_FORM_SETPREVIEW` | `(uint uForm, const FORMPREVIEW *pIn)` -> bool. Displays where a form that is dragged would go, below it and over all other forms. `NULL` or the end of the form removes it. A desktop has one |
+| 189 | `SYS_DESKTOP_CAPTURE` | `(uint uForm, uint *pOut, uint uWidth, uint uHeight)` -> bool. The pixels of any form of the desktop, also when others cover it or when it is minimized. 0 for the whole screen, without the pointer. False if it has another size than that |
 | 149 | `SYS_DESKTOP_SETSIZE` | `(uint uWidth, uint uHeight)` -> bool. For the owner of the desktop: another size of `SYS_GRAPHICS_GETMODE`. The forms stay, and get a `FORMEVENT_SCREENSIZE`. False if it could not be set: it keeps the size that it had. |
 | 152 | `SYS_DESKTOP_PREFERENCES` | `()` -> bool, false if this process is on no desktop. Each process with a form on it gets a `FORMEVENT_PREFERENCES`. |
 | 136 | `SYS_DESKTOP_JOIN` | `(bool bJoin)` -> bool, false if no desktop runs. With `bJoin`, a process that is on no desktop gets on the one that runs, else it only looks. |
@@ -258,7 +260,7 @@ See [A disk of your own](DriveServer.md).
 
 | Number | Call | Parameters, result and notes |
 |---|---|---|
-| 150 | `SYS_CLIPBOARD_SET` | `(const void *pIn, uint uBytes, uint uKind)` -> what `SYS_CLIPBOARD_GETCHANGES` is with this, or 0 if it failed. One for all processes. The kind is `CLIPBOARD_TEXT` or `CLIPBOARD_FILES`: `"C\n"` for copying or `"M\n"` for moving, and then each path with a `"\n"`. 0 bytes make it empty. At most `CLIPBOARD_MAX_SIZE`. |
+| 150 | `SYS_CLIPBOARD_SET` | `(const void *pIn, uint uBytes, uint uKind)` -> what `SYS_CLIPBOARD_GETCHANGES` is with this, or 0 if it failed. One for all processes. The kind is `CLIPBOARD_TEXT`, `CLIPBOARD_FILES`: `"C\n"` for copying or `"M\n"` for moving, and then each path with a `"\n"`, or `CLIPBOARD_PICTURE`: a `CLIPPICTURE` and then the pixels. 0 bytes make it empty. At most `CLIPBOARD_MAX_SIZE`. |
 | 151 | `SYS_CLIPBOARD_GET` | `(void *pOut, uint uBytes, uint uKind)` -> how many bytes it has, also if they did not fit. 0 if it has another kind. |
 | 157 | `SYS_CLIPBOARD_GETCHANGES` | `()` -> a number that is another one after each `SYS_CLIPBOARD_SET`, never 0. |
 
@@ -359,7 +361,7 @@ TCP/IP over the first network card that is found. An IP address is a `uint` with
 | 133 | `SYS_REBOOT` | `()` At once, without asking the forms. Does not return. |
 | 134 | `SYS_EXIT` | `(int iExitCode)` Terminates the process, does not return. |
 | 135 | `SYS_ABORT` | `(const char *sReason)` Terminates the process as crashed, does not return. |
-| 188 | `SYS_SHUTDOWN` | `(bool bRestart)` Returns at once. Every form is asked to close, and the processes are terminated after at most 15 seconds. Then the system turns off, or restarts. |
+| 190 | `SYS_SHUTDOWN` | `(bool bRestart)` Returns at once. Every form is asked to close, and the processes are terminated after at most 15 seconds. Then the system turns off, or restarts. |
 
 ### Debugging
 

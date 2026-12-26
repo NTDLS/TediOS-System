@@ -113,9 +113,11 @@ Without a place, forms are put a little further to the right and below for each 
 | `IsBusy()` | A dialog or a menu of it is open, or something is dragged. A timer should not change what is displayed then |
 | `Activate()`, `IsActive()` | To the top, with the keys |
 | `Minimize()`, `Maximize()`, `Restore()` | Its state |
-| `FormState()` | `FORMSTATE_HIDDEN` (0), `FORMSTATE_NORMAL` (1), `FORMSTATE_MINIMIZED` (2) or `FORMSTATE_MAXIMIZED` (3) |
+| `FormState()` | `FORMSTATE_HIDDEN` (0), `FORMSTATE_NORMAL` (1), `FORMSTATE_MINIMIZED` (2), `FORMSTATE_MAXIMIZED` (3), or a side of `Dock()` |
+| `Dock(uState)` | A part of the desktop: `FORMSTATE_LEFT`, `FORMSTATE_RIGHT`, `FORMSTATE_TOPLEFT`, `FORMSTATE_TOPRIGHT`, `FORMSTATE_BOTTOMLEFT` or `FORMSTATE_BOTTOMRIGHT` |
+| `CanDock()` | Its size can be changed, and it can be maximized |
 
-Only an open form can be minimized and maximized: do it after `Show()`.
+Only an open form can be minimized, maximized and docked: do it after `Show()`. The user [docks](../Guide/Desktop.md#docking) a form by dragging its title to an edge of the screen.
 
 ## Menu bar and status bar
 
@@ -147,7 +149,7 @@ There is no event for the first `Show()`. Do it in the constructor, or in a publ
 | `OnResize()` | Place controls that anchors can not handle. Call `Form::OnResize()` as well |
 | `OnTextChanged()` | Also changes the title of the form |
 | `OnDesktopChanged(uForm)` | Only for the owner of the desktop, like a taskbar: a form was created, closed, activated, or changed its title or state |
-| `OnMenuKey()` | Only for the owner of the desktop: the Windows key was pressed, in any form |
+| `OnSystemKey(pKey)` | Only for the owner of the desktop: a key that is not for the active form, like Alt+Tab. See `FORMEVENT_SYSTEMKEY` in [Desktop and forms](../API/Desktop.md#formevent) |
 | `OnScreenSize()` | The desktop has another size. `Form::OnScreenSize()` moves the form back onto the screen, makes it smaller if it has to, and gives a maximized one the new work area |
 | `OnConsoleChanged(uProcessId)` | A console that the application hosts changed. Give it to [ConsoleView::ConsoleChanged()](../Controls/ConsoleView.md) |
 

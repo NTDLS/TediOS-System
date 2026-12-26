@@ -57,7 +57,7 @@ extern "C" int ApplicationMain(void)
 |---|---|
 | `cCharacter` | What the key types, with Shift and Caps Lock in it. 0 if it types nothing, and always 0 while Ctrl or Alt is down |
 | `uKey` | Which key it is, see below |
-| `uModifiers` | `KEYMOD_SHIFT` (1), `KEYMOD_CTRL` (2) and `KEYMOD_ALT` (4) that were down |
+| `uModifiers` | `KEYMOD_SHIFT` (1), `KEYMOD_CTRL` (2), `KEYMOD_ALT` (4) and `KEYMOD_WIN` (8) that were down |
 
 Use `cCharacter` for text, and `uKey` for everything else. A shortcut like Ctrl+S is
 `Key.uKey == KEY_S && (Key.uModifiers & KEYMOD_CTRL)`.
@@ -71,6 +71,7 @@ Use `cCharacter` for text, and `uKey` for everything else. A shortcut like Ctrl+
 | Signs | `KEY_MINUS`, `KEY_BRACKET_LEFT`, `KEY_BRACKET_RIGHT` |
 | Others | `KEY_ESCAPE`, `KEY_BACKSPACE`, `KEY_TAB`, `KEY_RETURN`, `KEY_SPACE` |
 | Windows keys | `KEY_LWIN` for both. Only `GetState()` has `KEY_RWIN` |
+| Print Screen | `KEY_PRINTSCREEN` |
 
 Digits and other signs have no name: use `cCharacter`. The values are the scan codes of the keyboard, so `KEY_A` is 30 and not `'A'`.
 Home, the arrows and the other keys of that block have 128 added to theirs.
@@ -79,7 +80,8 @@ The numeric keypad types numbers. Without Num Lock, or with Shift, it has the ar
 `KEY_RETURN`.
 
 An application does not get Shift, Ctrl, Alt and the lock keys by themselves, nor Alt+F1, which goes to the shell.
-The Windows key comes when it is released without another key in between, and on a desktop it opens the Task menu instead. The layout is US English.
+The Windows key comes when it is released without another key in between, and on a desktop it opens the Task menu instead.
+There, Print Screen, Alt+Tab, Ctrl+Shift+Esc and all keys with a Windows key are [keys of the desktop](../Guide/Desktop.md#keys), which the application does not get. The layout is US English.
 
 ## Held keys
 

@@ -59,7 +59,7 @@ Everything about the kernel can be skipped when writing an application.
 [Control](../Controls/Control.md), [Button](../Controls/Button.md), [CheckBox](../Controls/CheckBox.md),
 [ComboBox](../Controls/ComboBox.md), [ConsoleView](../Controls/ConsoleView.md), [ImageBox](../Controls/ImageBox.md),
 [Label](../Controls/Label.md), [ListBox](../Controls/ListBox.md), [Menus](../Controls/Menu.md), [Panel](../Controls/Panel.md),
-[Picture](../Controls/Picture.md), [ProgressBar](../Controls/ProgressBar.md), [ScrollBar](../Controls/ScrollBar.md),
+[Picture](../Controls/Picture.md), [ProgressBar](../Controls/ProgressBar.md), [ScrollBar](../Controls/ScrollBar.md), [SelectionBox](../Controls/SelectionBox.md),
 [Slider](../Controls/Slider.md), [StatusBar](../Controls/StatusBar.md), [TextBox](../Controls/TextBox.md), [TextEditor](../Controls/TextEditor.md),
 [Timer](../Controls/Timer.md), [ToolBar](../Controls/ToolBar.md), [TreeList](../Controls/TreeList.md), [TreeView](../Controls/TreeView.md)
 

@@ -57,7 +57,7 @@ extern "C" int ApplicationMain(void)
 | `SetCheckBoxes(bCheckBoxes)` | Each row starts with a check box |
 | `SetRowChecked(iRow, bChecked)`, `RowChecked(iRow)` | The check box of a row. Raises no event |
 | `SetSelectedRow(iRow)`, `SelectedRow()` | -1 for none |
-| `SetMultiSelect(bMulti)` | More than one row can be selected, like in a [ListBox](ListBox.md). `SelectedRow()` is then the current row |
+| `SetMultiSelect(bMulti)` | More than one row can be selected, like in a [ListBox](ListBox.md), and with a [box](SelectionBox.md) that is dragged beside the text of the first column. `SelectedRow()` is then the current row |
 | `IsSelected(iRow)`, `SelectedCount()`, `SelectAll()` | |
 | `SetRowSelected(iRow, bSelected)`, `SetCurrentRow(iRow)` | With more than one, for rows that were sorted again. Raise no event |
 | `DropRow()` | During `DragOver` and `DragDrop`: the row under the mouse, or -1. See [Drag and drop](../Forms/DragAndDrop.md) |

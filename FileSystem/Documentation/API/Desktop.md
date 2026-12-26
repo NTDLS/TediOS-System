@@ -70,6 +70,7 @@ extern "C" int ApplicationMain(void)
 | `StartDrag(uForm, sPaths, uCount, uButton)` | Drags files, while this button is down on the form. Until it is released, or Esc, the forms get the drag events below instead of the mouse. [Forms](../Forms/DragAndDrop.md) do this with `DoDragFiles()` |
 | `GetDrag(uId, &uCount)` | The paths that are dragged, `uId` is the `uData` of the event. Release them with one `free()`. `NULL` when something else is dragged since then |
 | `Activate(uForm)`, `SetState(uForm, uState)` | Any form, for the owner of the desktop, like a taskbar |
+| `Capture(uForm, pOut, uWidth, uHeight)` | The pixels of any form, 0x00RRGGBB, also when others cover it or when it is minimized. With 0 instead of a form: the whole screen, without the pointer. `false` if it has another size than this |
 
 | Member of `SYSDESKTOPINFO` | Meaning |
 |---|---|
@@ -86,6 +87,7 @@ extern "C" int ApplicationMain(void)
 | `Handle()` | `uForm` of the events. 0 when closed |
 | `SetBounds(iX, iY, uWidth, uHeight)` | Place and size. After a new size, draw all of it |
 | `SetState(uState)`, `SetTitle(sTitle)`, `Activate()` | |
+| `SetPreview(&Preview)` | Displays a colored area below this form and over all others, a `FORMPREVIEW`: where the form will go. `NULL` removes it |
 | `Pixels()` | The pixels of the whole form, 0x00RRGGBB. The kernel uses the same memory. They move when the form gets a new size. `NULL` when closed |
 | `Draw(uX, uY, uWidth, uHeight)` | Displays a part of the form, after its pixels were changed |
 | `X()`, `Y()`, `Width()`, `Height()` | As they were set last |
@@ -97,6 +99,7 @@ extern "C" int ApplicationMain(void)
 | `FORM_NOTASKBAR` | 4 | Not on the taskbar |
 | `FORM_NOACTIVATE` | 8 | A click does not take the keys from the active form |
 | `FORM_NOMOUSE` | 16 | The mouse goes to what is below it |
+| `FORM_NOMAXIMIZE` | 32 | Its size can not be changed, so it can not be maximized or docked |
 
 | State | Value | Meaning |
 |---|---|---|
@@ -104,6 +107,8 @@ extern "C" int ApplicationMain(void)
 | `FORMSTATE_NORMAL` | 1 | |
 | `FORMSTATE_MINIMIZED` | 2 | Not on the screen, but on the taskbar |
 | `FORMSTATE_MAXIMIZED` | 3 | The application sets its bounds to the work area itself |
+| `FORMSTATE_LEFT`, `FORMSTATE_RIGHT` | 4, 5 | Docked: a half of the work area. The application sets these bounds too |
+| `FORMSTATE_TOPLEFT`, `FORMSTATE_TOPRIGHT`, `FORMSTATE_BOTTOMLEFT`, `FORMSTATE_BOTTOMRIGHT` | 6 to 9 | A quarter |
 
 `FORMCREATE` is what `Create()` gives the kernel. `SYSFORMINFO` has `uForm`, `uProcessId`, `iX`, `iY`, `uWidth`, `uHeight`, `uFlags`,
 `uState`, `bActive` and `sTitle`, which is `FORM_TITLE_SIZE` (64) with the 0.
@@ -122,7 +127,7 @@ extern "C" int ApplicationMain(void)
 | `FORMEVENT_STATE` | 6 | The owner of the desktop changed its state to `uData` |
 | `FORMEVENT_DESKTOP` | 7 | Only for the owner of the desktop: something about the form `uForm` changed, see `List()` |
 | `FORMEVENT_CONSOLE` | 8 | The console of the process `uData`, which this one hosts, changed |
-| `FORMEVENT_MENUKEY` | 9 | Only for the owner of the desktop: the Windows key was pressed, in any form |
+| `FORMEVENT_SYSTEMKEY` | 9 | Only for the owner of the desktop: `Key`, one that is not for the active form. These are `KEY_LWIN` for the Windows key alone, all keys with `KEYMOD_WIN`, `KEY_PRINTSCREEN`, Ctrl+Shift+Esc and Alt+Tab. After Alt+Tab it gets all keys until Alt is released, which is a `KEY_ALT` |
 | `FORMEVENT_CLOSE` | 10 | The system [shuts down](../Kernel/HyperV.md#shutting-down): close the form. If it is still open after 15 seconds, the process is terminated |
 | `FORMEVENT_SCREENSIZE` | 11 | The desktop has another size, see `GetInfo()`. The form is where it was, which can be off the screen. [Forms](../Forms/Form.md) move themselves |
 | `FORMEVENT_PREFERENCES` | 12 | The user changed the preferences or the theme. Once for each process, for any form of it. [Forms](../Guide/Themes.md) read them and draw everything again |
