@@ -4,7 +4,7 @@ SETLOCAL
 CD /D "%~dp0"
 SET PATH=%PATH%;C:\Program Files\Bochs-3.1
 
-CALL "%~dp0Build.bat" || GOTO Failed
+CALL "%~dp0BuildEverything.bat" || GOTO Failed
 
 REM Empty disks, not formatted. The cylinders, heads and sectors must be the same as in Bochs.bxrc.
 CD Emulators\BOCHS

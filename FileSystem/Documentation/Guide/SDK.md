@@ -13,6 +13,7 @@ An application with forms can be written and compiled in TediOS, without the sou
 | `\Development\Compilers` | The parts of [`gcc`](../Libraries/GCC.md) and [`tcc`](../Libraries/TinyCC.md) that they start and read themselves, and [clangd](../Libraries/Clangd.md) for editors |
 | `\Development\Examples` | Applications to start with |
 | `\Development\SDK.rsp` | The options for `g++`, with all libraries of TediOS |
+| `\Development\Games.rsp` | The same, with [Game](../Libraries/Game.md), [Game3D](../Libraries/Game3D.md) and [Cards](../Libraries/Cards.md) too. Only there with the games |
 
 **Do not put your own files in it.** [`install`](Installing.md#on-a-hard-disk) writes all files of it again, also the ones that you
 changed, like the examples. The build makes this directory, it is not in git.
@@ -77,6 +78,6 @@ An application only starts with the version of a library that it was linked with
 ## In the source
 
 `Source\Common\SDK`: `Library.txt` lists the headers that the build copies, `Include` has `API.h`, and `Options` has `SDK.rsp`. A new library belongs in both
-lists. A header that is deleted in the source also goes in `\Development\Includes`.
+lists. One in [another repository](Building.md#the-repositories) has a `Library.txt` of its own that copies its headers, like `Game`, which also has `Games.rsp`. A header that is deleted in the source also goes in `\Development\Includes`.
 
 `HAS_C_LIBRARY`, in `Source\Common\Types.h`, is what lets the headers work together with a C library: what both have only comes from the C library then.

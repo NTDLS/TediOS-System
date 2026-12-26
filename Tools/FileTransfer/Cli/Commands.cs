@@ -2,7 +2,7 @@ using FileTransfer.Protocol;
 
 namespace FileTransfer.Cli
 {
-    /// <summary>Runs the commands of tft on one connection. Transfers.cs has get and put.</summary>
+    /// <summary>Runs the commands of tft on one connection. Transfers.cs has get and put, Updates.cs has update.</summary>
     internal sealed partial class Commands
     {
         private static readonly Dictionary<string, string> Usages = new()
@@ -12,6 +12,7 @@ namespace FileTransfer.Cli
             ["info"] = "info <path>",
             ["get"] = "get [-r] [-y|-n] [--verify] <remote...> [local]",
             ["put"] = "put [-r] [-y|-n] [--verify] <local...> <remote>",
+            ["update"] = "update [-y] [-f] [--verify] <local directory> [disk]",
             ["mkdir"] = "mkdir <directory...>",
             ["rm"] = "rm [-r] [-f] <path...>",
             ["mv"] = "mv [-y|-n] <from...> <to>",
@@ -102,6 +103,10 @@ namespace FileTransfer.Cli
                 case "put":
                     Need(line, 2);
                     await PutAsync(line);
+                    break;
+                case "update":
+                    Need(line, 1, 2);
+                    await UpdateAsync(line);
                     break;
                 case "mkdir":
                     Need(line, 1);

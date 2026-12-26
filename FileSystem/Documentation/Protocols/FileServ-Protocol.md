@@ -99,7 +99,7 @@ In `Source/Apps/FileServ/Source/Protocol.h`:
   so browsing goes on meanwhile. `FileTransfer [address[:port] [directory]]` connects at the start. It remembers the
   addresses, never the password. Dragging files out of it into Explorer is not possible yet: use Download.
 - `Cli` is `tft.exe`, for scripts and builds: `tft [options] <command> [arguments]`, one command per run, or
-  `tft script <file>` for many on one connection. The commands are `disks`, `ls`, `info`, `get`, `put`, `mkdir`, `rm`,
+  `tft script <file>` for many on one connection. The commands are `disks`, `ls`, `info`, `get`, `put`, `update`, `mkdir`, `rm`,
   `mv`, `cp`, `hash`, `sysinfo` and `script`; `tft help` explains them. The system comes from `--server host[:port]`
   or `TEDIOS_SERVER`, the password from `--password` or `TEDIOS_PASSWORD`.
   - `-r` takes directories with everything in them.
@@ -108,6 +108,8 @@ In `Source/Apps/FileServ/Source/Protocol.h`:
   - `*` and `?` work in the last part of a path, on TediOS and on Windows.
   - A target that is a directory, or ends with `\`, gets what is copied into it, and missing directories are created.
   - A download goes to `name.tft-part` first, so a broken one never replaces a file.
+  - `update` copies what is not the same from the `FileSystem` of a repository, but only if its applications can start there, see
+    [Running](../Guide/Running.md#a-new-application-in-a-running-tedios).
   - Exit codes: 0 done, 1 wrong usage, 2 failed, 3 could not connect, 130 Ctrl+C. Example:
     `tft -s 192.168.1.50 -p secret put -r -y FileSystem\Apps\*.bxe C:\Apps`.
 - `Test` tries every message against a TediOS that runs `fileserv`:

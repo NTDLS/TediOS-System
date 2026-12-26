@@ -117,7 +117,7 @@ void Builder::Build(List<BuildTarget *> &AllTargets, bool bAll, bool bClean)
 	{
 		this->AddTarget(Targets[uTarget]);
 	}
-	this->Compile(bClean);
+	this->Compile(bClean ? AllTargets : List<BuildTarget *>());
 
 	printf("Linking...\n");
 	this->LinkLibraries();
@@ -274,13 +274,33 @@ void Builder::CheckOnDemand(const BuildTarget *pTarget)
 	}
 }
 
-void Builder::Compile(bool bClean)
+//Roots: directories, with the "\" at the end.
+static bool IsInOneOf(const StringSet &Roots, const String &Directory)
+{
+	for(uint uRoot = 0; uRoot < Roots.Count(); uRoot++)
+	{
+		const uint uLength = strlen(Roots.Text(uRoot));
+		if(Directory.Length() >= uLength && Directory.Start(uLength).IsSameName(Roots.Text(uRoot)))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+//Cleaned: everything in their repositories is compiled again.
+void Builder::Compile(const List<BuildTarget *> &Cleaned)
 {
 	ObjectState State;
+	StringSet Roots(true);
+	for(uint uTarget = 0; uTarget < Cleaned.Count(); uTarget++)
+	{
+		(void)Roots.Add((Cleaned[uTarget]->SourceRoot() + "\\").Text());
+	}
 	List<Job *> Changed;
 	for(uint uJob = 0; uJob < this->CompileJobs.Count(); uJob++)
 	{
-		if(bClean || !State.IsCurrent(this->CompileJobs[uJob]))
+		if(IsInOneOf(Roots, this->CompileJobs[uJob]->Directory) || !State.IsCurrent(this->CompileJobs[uJob]))
 		{
 			Changed.Add(this->CompileJobs[uJob]);
 		}

@@ -17,12 +17,12 @@
 class Builder {
 public:
 	Builder(const String &Root);	//The directory of TediOS.
-	//bAll: the targets are all applications that exist, others in FileSystem are deleted. bClean: compiles everything again.
+	//bAll: the targets are all applications that exist, others in FileSystem are deleted. bClean: compiles everything in the repositories of the targets again.
 	void Build(List<BuildTarget *> &Targets, bool bAll, bool bClean);
 
 private:
 	void DeleteApplications(const List<BuildTarget *> &Targets, const List<BuildTarget *> &Complete);
-	void Compile(bool bClean);
+	void Compile(const List<BuildTarget *> &Cleaned);
 
 	void FindCommonDirectories(const List<BuildTarget *> &Targets);
 	String GetSourceOptions(const String &SourceRoot);

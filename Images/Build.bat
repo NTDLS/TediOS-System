@@ -1,6 +1,6 @@
 @ECHO OFF
 REM Creates the bootable CD image TediOS.iso and the image for a USB stick TediOS.img:
-REM   Build.bat [directories of repositories with other applications, like ..\..\Games]
+REM   Build.bat [directories of repositories with other applications, like ..\..\TediOS-Games]
 REM Both get everything in the directory FileSystem, at the same place: put a file there, and it is on the disks. Each of the others has
 REM a FileSystem too, with its own part. All are combined, and no file can be in two of them. This one has at least:
 REM   KERNEL.BIN     The kernel, from its Build.bat. The boot loader loads it, it is not an application.

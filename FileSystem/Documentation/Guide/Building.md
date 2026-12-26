@@ -23,13 +23,37 @@ images. It needs `dotnet` in the `PATH`.
 - Hyper-V, in "Turn Windows features on or off".
 - [Bochs 3.1](https://bochs.sourceforge.io/), in `C:\Program Files\Bochs-3.1`.
 
+## The repositories
+
+TediOS is in four directories next to each other, and each can be built without the others, except that all of them need `TediOS-System`:
+
+| Directory | What is in it |
+|---|---|
+| `TediOS-System` | The kernel, the drivers, the libraries with the C and C++ runtime, the desktop, the shell, the everyday applications and the tests |
+| `TediOS-Compilers` | [GCC](../Libraries/GCC.md), [clangd](../Libraries/Clangd.md), [binutils](../Libraries/Binutils.md), [NASM](../Libraries/Nasm.md) and [TinyCC](../Libraries/TinyCC.md) |
+| `TediOS-VisualDev` | [Visual Dev](VisualDev.md) and its project builder |
+| `TediOS-Games` | The games, `demo3d` and `modelview`, with the libraries [Game](../Libraries/Game.md), [Game3D](../Libraries/Game3D.md) and [Cards](../Libraries/Cards.md) |
+
+Get all of them into one directory:
+
+```bat
+git clone https://github.com/NTDLS/TediOS-System.git
+git clone https://github.com/NTDLS/TediOS-Compilers.git
+git clone https://github.com/NTDLS/TediOS-VisualDev.git
+git clone https://github.com/NTDLS/TediOS-Games.git
+```
+
+Paths on these pages are those in `TediOS-System`, when they do not say another one. How the others find it is in
+[Applications in another directory](#applications-in-another-directory).
+
 ## Build everything
 
 ```bat
-Build.bat
+BuildEverything.bat
 ```
 
-That compiles the kernel and every application, and makes the images:
+That compiles the kernel and every application of `TediOS-System` and of the repositories next to it, and makes the images with all of them. `Build.bat` does the
+same with `TediOS-System` alone:
 
 | File | What it is |
 |---|---|
@@ -40,9 +64,10 @@ That compiles the kernel and every application, and makes the images:
 | `Images\TediOS.img` | The image for a USB stick, also a hard disk for a virtual machine |
 
 It compiles several files at the same time, each shared file only once, and only what has changed since the last build, also when that
-is a header. `Build.bat clean` compiles everything again.
+is a header. With `clean`, both compile everything again. `Build.bat` of another repository builds only that one, with the libraries, and does not make
+images.
 
-[clangd](../Libraries/Clangd.md) is not built with the rest, because it is larger than all of it. `Source\Apps\Clangd\Build.bat` builds it.
+[clangd](../Libraries/Clangd.md) is not built with the rest, because it is larger than all of it. `Source\Apps\Clangd\Build.bat` in `TediOS-Compilers` builds it.
 
 The first time, it also builds the tools for Windows. These get a library from nuget.org.
 
@@ -50,7 +75,8 @@ The first time, it also builds the tools for Windows. These get a library from n
 
 | File | What it does |
 |---|---|
-| `Build.bat [clean]` | Builds everything but the tools |
+| `Build.bat [clean]` | Builds `TediOS-System`, but not the tools, and makes the images with it alone |
+| `BuildEverything.bat [clean]` | The same with all repositories next to it |
 | `BuildTools.bat` | Builds the [tools for Windows](#the-tools) into `Tools\Bin`. The others only do this when a tool is missing: run it again after changing one |
 | `BuildAndRunHyperV.bat` | Builds everything and starts it in Hyper-V |
 | `BuildAndChangeCD.bat` | Builds everything and puts the new CD in the running Hyper-V machine |
@@ -143,13 +169,14 @@ same directories:
 | `Source\Apps\<Name>` | The applications, each with a [Build.bat](#the-buildbat-of-an-application) that is no different |
 | `Source\Common\<Name>` | Libraries of its own, if there are any. The applications name them like the others. The name must be a new one |
 | `Source\Common\BuildApplication.bat` | Passes everything on to TediOS, see below |
+| `Build.bat` | Builds all of it, like the one of `TediOS-Games`. `BuildEverything.bat` includes the directories that have it, and a name that starts with `TediOS-` |
 | `FileSystem` | Its part of the disk, see below |
 
 ```bat
 @ECHO OFF
-REM Passes an application on to TediOS, which builds it. TediOS is where TEDIOS_SYSTEM says, or else in the directory System next to this one.
+REM Passes an application on to TediOS, which builds it. TediOS is where TEDIOS_SYSTEM says, or else in the directory TediOS-System next to this one.
 SETLOCAL
-IF NOT DEFINED TEDIOS_SYSTEM SET TEDIOS_SYSTEM=%~dp0..\..\..\System
+IF NOT DEFINED TEDIOS_SYSTEM SET TEDIOS_SYSTEM=%~dp0..\..\..\TediOS-System
 IF NOT EXIST "%TEDIOS_SYSTEM%\Source\Common\BuildApplication.bat" (
 	ECHO TediOS is not in %TEDIOS_SYSTEM%. Set TEDIOS_SYSTEM to its directory.
 	EXIT /B 1
@@ -177,11 +204,11 @@ The same goes for what `copy` in a `Library.txt` or `Application.txt` copies. Th
 `Images\Build.bat` combines the `FileSystem` of TediOS with those of the directories that it gets:
 
 ```bat
-Images\Build.bat ..\Games ..\VisualDev
+Images\Build.bat ..\TediOS-Games ..\TediOS-VisualDev
 ```
 
 Directories that are in several of them become one, like `Apps`. A file can only be in one of them: the build fails and says which two there are. It also fails when an
-application of any of them has not been built. Without directories, the images have TediOS alone. So do those that `Build.bat` in the root makes.
+application of any of them has not been built. Without directories, the images have TediOS alone. So do those that `Build.bat` makes. `BuildEverything.bat` names all repositories next to it.
 
 ## How it works
 
@@ -239,12 +266,12 @@ TediOS builds itself: the kernel, all applications and libraries, the boot loade
 [batch files](BatchFiles.md), and everything they need is on the disk already: `gcc`, `ld`, `nasm`, `applicationbuilder` and `imagebuilder`.
 
 1. [Install](Installing.md#on-a-hard-disk) TediOS on a hard disk with 2.5 GB or more. The USB image has no room for the source.
-2. Get the source, with [`git clone`](Applications.md#git), or with [`tft`](Applications.md#the-network) from the PC.
+2. Get the source of all repositories, next to each other, with [`git clone`](Applications.md#git), or with [`tft`](Applications.md#the-network) from the PC.
 3. Build it:
 
 ```bat
-cd \TediOS
-Build.bat
+cd \TediOS\TediOS-System
+BuildEverything.bat
 ```
 
 `Source\Apps\<Name>\Build.bat` builds one application here too. The results are in the `FileSystem` of the source, not on the disk that TediOS runs from.

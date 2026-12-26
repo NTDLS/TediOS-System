@@ -187,6 +187,12 @@ namespace FileTransfer.Cli
                 }
             }
 
+            await UploadAsync(local, remote, existing != null, line.Verify);
+        }
+
+        /// <param name="replace">The file is there already.</param>
+        private async Task UploadAsync(string local, string remote, bool replace, bool verify)
+        {
             var watch = Stopwatch.StartNew();
             long size;
             await using (var file = new FileStream(local, FileMode.Open, FileAccess.Read, FileShare.Read))
@@ -197,13 +203,13 @@ namespace FileTransfer.Cli
                     throw new IOException($"{local} is larger than TediOS takes (4 GB).");
                 }
                 var progress = _output.Progress(Path.GetFileName(local), size);
-                await WithPath(remote, () => _connection.UploadAsync(file, remote, existing != null, progress, _cancel));
+                await WithPath(remote, () => _connection.UploadAsync(file, remote, replace, progress, _cancel));
             }
-            if (line.Verify)
+            if (verify)
             {
                 await VerifyAsync(remote, local);
             }
-            _output.Done("Uploaded", local, remote, size, watch.Elapsed, line.Verify);
+            _output.Done("Uploaded", local, remote, size, watch.Elapsed, verify);
         }
 
         /// <summary>The SHA1 that TediOS works out against the one of the local file.</summary>

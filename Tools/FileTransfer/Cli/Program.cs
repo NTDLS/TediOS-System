@@ -19,6 +19,9 @@ namespace FileTransfer.Cli
               info <path>                  About one file, directory or disk.
               get <remote...> [local]      Downloads, to the current directory without a local path. -r for directories.
               put <local...> <remote>      Uploads. -r for directories.
+              update <local> [disk]        Uploads what is not the same, from a FileSystem directory of the source to C:\, or
+                                           the disk. Nothing, if an application was built with other libraries than those there.
+                                           Files outside of Apps, System, Development and Documentation are kept, but for -y.
               mkdir <directory...>            Creates directories, and the directories they are in. Also: md.
               rm <path...>                 Deletes. -r for directories. Also: del.
               mv <from...> <to>            Moves or renames on TediOS. Also: move, ren.
@@ -37,7 +40,7 @@ namespace FileTransfer.Cli
               -y, --replace                Replaces what is there already.
               -n, --skip-existing          Skips what is there already.
                   --verify                 Compares the SHA1 on both sides after each file.
-              -f, --force                  rm: no error for what is not there.
+              -f, --force                  rm: no error for what is not there. update: also with other libraries.
               -q, --quiet                  Only errors, and what was asked for (lists, hashes).
               --                           Everything after it is a name, even if it starts with -.
 
@@ -50,6 +53,7 @@ namespace FileTransfer.Cli
             Examples:
               tft -s 192.168.1.50 put -r -y Build\Apps C:\APPS
               tft -s tedios:2424 -p secret get --verify C:\LOGS\*.TXT logs\
+              tft -s 192.168.1.50 update ..\TediOS-VisualDev\FileSystem
               tft -s 192.168.1.50 script deploy.txt
             """;
 

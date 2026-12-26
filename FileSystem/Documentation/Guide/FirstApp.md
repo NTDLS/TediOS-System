@@ -22,7 +22,7 @@ Source\Apps\Todo
 CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" Todo Forms Imaging
 ```
 
-There is no list of applications to change: `Build.bat` in the root builds every directory that has a `Build.bat`.
+There is no list of applications to change: `Build.bat` in the root builds every directory of `Source\Apps` that has a `Build.bat`.
 
 Every application has a `TOSVersion.H`, with who made it, its name, version and description:
 

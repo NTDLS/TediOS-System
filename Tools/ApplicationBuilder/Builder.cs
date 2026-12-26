@@ -55,7 +55,7 @@ namespace ApplicationBuilder
         }
 
         /// <param name="all">The targets are all applications that exist, others in FileSystem are deleted.</param>
-        /// <param name="clean">Compiles everything again.</param>
+        /// <param name="clean">Compiles everything in the repositories of the targets again.</param>
         public void Build(List<BuildTarget> targets, bool all, bool clean)
         {
             var timer = Stopwatch.StartNew();
@@ -83,7 +83,8 @@ namespace ApplicationBuilder
             }
 
             var state = new ObjectState();
-            var changed = _compile.Values.Where(job => clean || !state.IsCurrent(job)).OrderBy(job => job.Name).ToList();
+            List<string> cleaned = clean ? [.. targets.Concat(onDemand).Select(target => target.SourceRoot + '\\').Distinct(StringComparer.OrdinalIgnoreCase)] : [];
+            var changed = _compile.Values.Where(job => cleaned.Any(root => job.Directory.StartsWith(root, StringComparison.OrdinalIgnoreCase)) || !state.IsCurrent(job)).OrderBy(job => job.Name).ToList();
             if (changed.Count > 0)
             {
                 Console.WriteLine($"Compiling {changed.Count} of {_compile.Count} files...");

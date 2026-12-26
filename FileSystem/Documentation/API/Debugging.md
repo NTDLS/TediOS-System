@@ -3,7 +3,7 @@
 `API/ProcessDebugger.h`. `ProcessDebugger` stops another process, looks at its memory and registers, and lets it go on. The debugger of
 [Visual Dev](../Guide/VisualDev.md#debugging) is made with it.
 
-It knows nothing about source: only addresses. `Source\Apps\VisualDev\Debugger` has what finds the lines and variables.
+It knows nothing about source: only addresses. `Source\Apps\VisualDev\Debugger`, in the repository `TediOS-VisualDev`, has what finds the lines and variables.
 
 ## Example
 

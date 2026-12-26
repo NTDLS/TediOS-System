@@ -3,7 +3,7 @@ REM Builds everything, then gives the running Hyper-V virtual machine "TediOS" t
 REM can then be used without starting again, like "d:\apps\sha1", or copied to the disk with "install".
 SETLOCAL
 
-CALL "%~dp0Build.bat" || GOTO Failed
+CALL "%~dp0BuildEverything.bat" || GOTO Failed
 
 CALL "%~dp0Emulators\HyperV\Run.bat" --change-cd || GOTO Failed
 EXIT /B 0

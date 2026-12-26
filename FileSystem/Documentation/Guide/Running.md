@@ -131,7 +131,17 @@ Starting again after every change is not needed.
 Tools\Bin\tft -s 192.168.1.50 put -y FileSystem\Apps\MyApp.bxe C:\Apps
 ```
 
-`Tools\Bin\FileTransfer.exe` does the same with windows. On the desktop, start *Cmd* from the Task menu and run `fileserv` there. See
+For all of a repository, `tft update` copies what is not the same there, from its `FileSystem`:
+
+```bat
+Tools\Bin\tft -s 192.168.1.50 update ..\TediOS-Games\FileSystem
+```
+
+First it compares the [versions of the libraries](../Kernel/Libraries.md): if an application could not start there, it says why and copies nothing. Install TediOS
+from the new image then. Like `install`, it keeps files in `AppData` that are there already, unless `-y` replaces them. `BuildAndCopy.bat` of
+[Visual Dev](VisualDev.md#in-the-source) builds it and then does this.
+
+`Tools\Bin\FileTransfer.exe` copies files too, with forms. On the desktop, start *Cmd* from the Task menu and run `fileserv` there. See
 [FileServ protocol](../Protocols/FileServ-Protocol.md).
 
 When [`sshserv`](Applications.md#sshserv) runs, the `scp` of Windows does it too, encrypted:

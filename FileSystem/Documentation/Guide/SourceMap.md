@@ -1,5 +1,7 @@
 # Source map
 
+This is the directory `TediOS-System`. `TediOS-Compilers`, `TediOS-VisualDev` and `TediOS-Games` are [next to it](Building.md#the-repositories), with a `FileSystem` and a `Source` like it.
+
 ```
 Build.bat, BuildTools.bat, ...   See Building
 Emulators                        The settings and logs of Bochs and Hyper-V
@@ -11,7 +13,6 @@ Source
     Apps                         A directory for each application
         Kernel                   The operating system itself
         Shell                    The command line
-        VisualDev                Two applications: the IDE, and vdbuild in Compiler
         ...
     Common                       What applications share
         Application              The library for applications: the start, and API
@@ -75,15 +76,8 @@ Libraries, which an application names in its `Build.bat`. Each is a file in `Sys
 | `SQLite` | Databases. `Original` is [SQLite](https://sqlite.org) from others, unchanged, `SQLite.c` has the settings and `SQLiteFiles.cpp` the files of TediOS | [SQLite](../Libraries/SQLite.md) |
 | `CRuntime` | The C functions and headers that `.c` files from others need | [CRuntime](../Libraries/CRuntime.md) |
 | `Newlib` | The whole C library, for applications from others. `Original` is newlib, the rest connects it with TediOS | [Newlib](../Libraries/Newlib.md) |
-| `Binutils` | What the GNU assembler and linker share. `Original` is from others | [Binutils](../Libraries/Binutils.md) |
-| `Gcc`, `Gmp` | The compiler, and what it calculates with. `Original` is from others, `Generated` was made by GCC. Not files of their own in TediOS | [GCC](../Libraries/GCC.md) |
-| `Llvm` | What `clangd` consists of. `Original` is from others, `Generated` was made by LLVM. Only built with `Source\Apps\Clangd` | [clangd](../Libraries/Clangd.md) |
 | `Scintilla` | The editor for source code, from others, and its control | [ScintillaEditor](../Controls/ScintillaEditor.md) |
 | `LibStdCxx` | The C++ library, from others | [GCC](../Libraries/GCC.md) |
-| `TccRuntime` | The functions that code of `tcc` calls. `Original` is from others, unchanged | [TinyCC](../Libraries/TinyCC.md) |
-| `Game` | What games need | [Game](../Libraries/Game.md) |
-| `Game3D` | 3D objects | [Game3D](../Libraries/Game3D.md) |
-| `Cards` | Card games for one player | [Cards](../Libraries/Cards.md) |
 | `Packets` | Messages over TCP | [Packets](../Libraries/Packets.md) |
 | `SHA1` | SHA1 hashes | [Hashes](../Libraries/Hashes.md) |
 | `TweetNaCl` | Keys, signatures and passwords. [TweetNaCl](https://tweetnacl.cr.yp.to/) is from others, unchanged | [Crypto](../Libraries/Crypto.md) |
@@ -98,6 +92,18 @@ Libraries, which an application names in its `Build.bat`. Each is a file in `Sys
 | `StartupFile` | What runs when TediOS starts | [StartupFile](../Libraries/StartupFile.md) |
 | `UI` | The whole screen, without forms | [UI](../Libraries/UI.md) |
 | `SDK` | Not a library: what goes in `\Development` of TediOS, for applications that are made there | [The SDK](SDK.md) |
+
+Those of the other repositories, in their `Source\Common`:
+
+| Directory | What is in it | Page |
+|---|---|---|
+| `TediOS-Compilers`: `Binutils` | What the GNU assembler and linker share. `Original` is from others | [Binutils](../Libraries/Binutils.md) |
+| `TediOS-Compilers`: `Gcc`, `Gmp` | The compiler, and what it calculates with. `Original` is from others, `Generated` was made by GCC. Not files of their own in TediOS | [GCC](../Libraries/GCC.md) |
+| `TediOS-Compilers`: `Llvm` | What `clangd` consists of. `Original` is from others, `Generated` was made by LLVM. Only built with `Source\Apps\Clangd` there | [clangd](../Libraries/Clangd.md) |
+| `TediOS-Compilers`: `TccRuntime` | The functions that code of `tcc` calls. `Original` is from others, unchanged | [TinyCC](../Libraries/TinyCC.md) |
+| `TediOS-Games`: `Game` | What games need | [Game](../Libraries/Game.md) |
+| `TediOS-Games`: `Game3D` | 3D objects | [Game3D](../Libraries/Game3D.md) |
+| `TediOS-Games`: `Cards` | Card games for one player | [Cards](../Libraries/Cards.md) |
 
 Each library is compiled in a directory of its own, so the names of its files never get in the way of those of an application.
 

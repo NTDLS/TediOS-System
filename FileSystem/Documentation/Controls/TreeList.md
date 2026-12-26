@@ -84,4 +84,4 @@ The rows are counted from 0, in the order in which they are displayed. A row bel
 | Right, Left | Opens and closes a row, or goes to the first row below it and to the one that it belongs to |
 | F2, a letter, or a double click | Edits. Enter takes the text, Escape does not |
 
-*Variables* and *Watch* of [Visual Dev](../Guide/VisualDev.md#debugging) are made with it, see `Source\Apps\VisualDev\IDE\Source\ValueList.cpp`.
+*Variables* and *Watch* of [Visual Dev](../Guide/VisualDev.md#debugging) are made with it, see `Source\Apps\VisualDev\IDE\Source\ValueList.cpp` in the repository `TediOS-VisualDev`.
