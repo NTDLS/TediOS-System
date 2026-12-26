@@ -80,6 +80,20 @@ public:
 	CodeSignature(void) : iName(0) { }
 };
 
+//Something that is wrong in a file.
+class CodeProblem {
+public:
+	CodeProblem(void) : bError(false), iLine(0), iColumn(0), iEndLine(0), iEndColumn(0) { }
+
+	bool bError;		//A warning otherwise.
+	String Text;
+	String Note;		//More about it, like where something else with this name is. It can have several lines, or be empty.
+	int iLine;
+	int iColumn;
+	int iEndLine;		//The place after it. It can be the same as the start.
+	int iEndColumn;
+};
+
 class CodeServer {
 public:
 	CodeServer(void);
@@ -92,6 +106,7 @@ public:
 	//The text of a file, which does not have to be on the disk. Nothing happens if it has this uVersion already. False if clangd is not there.
 	bool Tell(const String &Path, FILEKIND eKind, uint uVersion, const char *pText, uint uLength);
 	void Forget(const String &Path);	//It was closed.
+	void Recheck(const String &Path);	//Other files have changed: looks for problems again, in all files that need it.
 
 	//What can be at a place in a file that it was told. cTyped: the character that asks for it, like '.', or 0. Returns the number of the question. Only
 	//	the last one gets an answer.
@@ -108,6 +123,12 @@ public:
 	EventHandler ParametersFound;		//The same, with Signatures(). There are none if the place is in no call.
 	const List<CodeSignature> &Signatures(void) const { return this->Calls; }
 	int Parameter(void) const { return this->iParameter; }			//The one that the place is in, from 0.
+
+	//What is wrong in a file, some time after each Tell(). It comes without a question, and also when nothing is wrong any more.
+	EventHandler ProblemsFound;
+	const String &ProblemPath(void) const { return this->WrongPath; }	//As it was in Tell().
+	uint ProblemVersion(void) const { return this->uWrongVersion; }		//The uVersion of the text.
+	const List<CodeProblem> &Problems(void) const { return this->Wrong; }
 
 private:
 	CodeServer(const CodeServer &);
@@ -131,6 +152,7 @@ private:
 	void Handle(const char *pText, uint uLength);
 	void ReadItems(const DataNode *pItems);
 	void ReadSignatures(const DataNode *pSignatures);
+	void ReadProblems(const DataNode *pProblems);
 	uint Ask(const char *sMethod, const String &Path, int iLine, int iColumn, char cTyped);
 	void CancelQuestion(uint *puAsked);
 
@@ -150,6 +172,9 @@ private:
 	List<CodeItem> Found;
 	List<CodeSignature> Calls;
 	int iParameter;
+	List<CodeProblem> Wrong;
+	String WrongPath;
+	uint uWrongVersion;
 	Timer Poll;
 };
 

@@ -8,7 +8,7 @@ Visual Dev writes, builds, runs and debugs applications for TediOS, in TediOS. I
 | `\Apps\VisualDev\Compiler\VdBuild.bxe` | [`vdbuild`](#vdbuild): builds a project. Visual Dev starts it, and a batch file can too |
 
 The compilers are [`gcc` and `g++`](../Libraries/GCC.md), and [`nasm`](../Libraries/Nasm.md) for assembly. The headers and libraries are those of [the SDK](SDK.md), in `\Development`, without any settings.
-[`clangd`](../Libraries/Clangd.md) knows what can come [next in the code](#completing-code).
+[`clangd`](../Libraries/Clangd.md) knows what can come [next in the code](#completing-code), and [what is wrong](#errors-while-typing) in it.
 Compiling C++ needs memory: give a virtual machine 1 GB or more.
 
 ## The first application
@@ -92,6 +92,16 @@ before it. It is there until the cursor leaves the call, and can be there togeth
 
 When there are more functions with the same name, it says *1 of 3*. Down and Up select another one, and so does a click on it. Only those that fit what is typed already are there.
 When none does, for example with too many parameters, there is no hint. Esc closes it, and Ctrl+Shift+Space opens it again.
+
+### Errors while typing
+
+Half a second after the last key, what is wrong gets a wavy line: red for an error, yellow for a warning. Rest the mouse on it to read why. With the cursor in it, the reason is in the
+status bar too. No build is needed for that, and nothing has to be saved: a change in a header counts for the other tabs at once.
+
+The options are those of the [project](#the-settings), also the warnings that you turn on or off with `-W`. It is `clang` that reads the code here, and `gcc` that builds it, so in rare cases
+one of them does not like what is fine for the other. The bars at the left of the lines, F4 and the output are always from the last build.
+
+*View*, *Errors while typing* turns it off. When *Complete while typing* is off too, `clangd` does not run until you press Ctrl+Space.
 
 ## Debugging
 
@@ -252,6 +262,6 @@ that is `$name$` in the `layout`, and `_name_` on the disk.
 | `Project` | `Project`: reads and writes the `.vdproj` file. Both applications compile it |
 | `Compiler` | `ProjectBuilder`. It uses the classes of `Source\Apps\ApplicationBuilder` that run compilers and know what has changed |
 | `Debugger` | `Debugger`: breakpoints and steps, with [ProcessDebugger](../API/Debugging.md). `DebugFile` reads the debug information (DWARF 2 to 5) of an ELF file, and `ValueReader` calculates expressions |
-| `IDE` | `CodeServer` talks to `clangd`, and `CodeCompletion` decides when to ask it and what a choice does. The parameters are in `CodeParameters.cpp`. `MainForm`, in five files, `CodeEditor` (a [ScintillaEditor](../Controls/ScintillaEditor.md)), `OutputPane`, `DebugPane`, `ValueList`, `ProjectPane`, and the dialogs |
+| `IDE` | `CodeServer` talks to `clangd`, and `CodeCompletion` decides when to ask it and what a choice does. The parameters are in `CodeParameters.cpp`, and the errors in `CodeProblems.cpp`. `MainForm`, in five files, `CodeEditor` (a [ScintillaEditor](../Controls/ScintillaEditor.md)), `OutputPane`, `DebugPane`, `ValueList`, `ProjectPane`, and the dialogs |
 
 Its settings and the list of recent projects are in `\AppData\VisualDev`. The tabs that were open, the breakpoints and the watches are in the directory for the objects.

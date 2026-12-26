@@ -145,6 +145,11 @@ static void AddSDK(List<String> *pOut, const String &Development, bool bCpp)
 	const String Start = String("-isystem") + WithSlashes(Development);
 	pOut->Add("--target=x86_64-elf");
 	pOut->Add("-D__TediOS__");
+	//What only gcc knows is not wrong: that is what builds it.
+	pOut->Add("-Wno-unknown-warning-option");
+	pOut->Add("-Wno-unknown-attributes");
+	pOut->Add("-Wno-ignored-attributes");
+	pOut->Add("-ferror-limit=0"); //It would stop after 20, and say so in the first line.
 	if(bCpp)
 	{
 		pOut->Add("-D_GNU_SOURCE");
@@ -160,7 +165,8 @@ static void AddSDK(List<String> *pOut, const String &Development, bool bCpp)
 static void AddTypedOptions(List<String> *pOut, const char *sText)
 {
 	static const char * const gUseful[] = { "-I", "-D", "-U", "-std=", "-isystem", "-iquote", "-idirafter", "-include", "-fexceptions", "-fno-exceptions", "-frtti",
-		"-fno-rtti", "-funsigned-char", "-fsigned-char", "-ffreestanding" };
+		"-fno-rtti", "-funsigned-char", "-fsigned-char", "-ffreestanding", "-W", "-w" };
+	static const char * const gOther[] = { "-Wl,", "-Wa,", "-Wp," };	//For the linker and the others, not warnings.
 	static const char * const gWithNext[] = { "-I", "-D", "-U", "-isystem", "-iquote", "-idirafter", "-include" };
 	bool bNext = false;
 	while(*sText)
@@ -184,6 +190,10 @@ static void AddTypedOptions(List<String> *pOut, const char *sText)
 		for(uint uOption = 0; uOption < sizeof(gUseful) / sizeof(gUseful[0]) && !bUse; uOption++)
 		{
 			bUse = StartsWith(Word.Text(), gUseful[uOption]);
+		}
+		for(uint uOption = 0; uOption < sizeof(gOther) / sizeof(gOther[0]); uOption++)
+		{
+			bUse = bUse && !StartsWith(Word.Text(), gOther[uOption]);
 		}
 		if(bUse && !Word.IsEmpty())
 		{
@@ -247,6 +257,8 @@ void CodeServer::AddCommand(TextBuffer *pOut, const String &Path, FILEKIND eKind
 	if(eKind != FILEKIND_CPP && eKind != FILEKIND_C)
 	{
 		Words.Add(bCpp ? "-xc++-header" : "-xc-header");
+		Words.Add("-Wno-unused-function"); //They are for the files that include it.
+		Words.Add("-Wno-unused-const-variable");
 	}
 	Words.Add(WithSlashes(Path));
 
@@ -283,6 +295,7 @@ CodeServer::CodeServer(void)
 	this->iParameter = 0;
 	this->uAnswered = 0;
 	this->uCrashes = 0;
+	this->uWrongVersion = 0;
 	this->Poll.SetInterval(POLL_IDLE);
 	this->Poll.Tick.Add(this, &CodeServer::OnPoll);
 }
@@ -464,6 +477,17 @@ void CodeServer::Forget(const String &Path)
 	this->Send(Message);
 }
 
+//For clangd, one of its files was saved.
+void CodeServer::Recheck(const String &Path)
+{
+	TextBuffer Message;
+	StartMessage(&Message, "textDocument/didSave");
+	Message.Add("\"textDocument\":{\"uri\":");
+	AddAddress(&Message, Path);
+	Message.Add("}}}");
+	this->Send(Message);
+}
+
 uint CodeServer::Complete(const String &Path, int iLine, int iColumn, char cTyped)
 {
 	this->Cancel();
@@ -599,6 +623,11 @@ bool CodeServer::ReadMessage(void)
 	return true;
 }
 
+static const char *TextOf(const DataNode *pNode)
+{
+	return (pNode && pNode->Text()) ? pNode->Text() : "";
+}
+
 void CodeServer::Handle(const char *pText, uint uLength)
 {
 	DataDocument Message;
@@ -637,18 +666,40 @@ void CodeServer::Handle(const char *pText, uint uLength)
 		this->ReadSignatures(Message.Find("result.signatures"));
 		this->ParametersFound.Raise(NULL);
 	}
+	else if(!uId && StartsWith(TextOf(Message.Find("method")), "textDocument/publishDiagnostics"))
+	{
+		//It has the address as it was sent.
+		const char *sAddress = TextOf(Message.Find("params.uri"));
+		for(uint uFile = 0; uFile < this->Files.Count(); uFile++)
+		{
+			TextBuffer Address;
+			AddAddress(&Address, this->Files[uFile].Path);
+			if(String(Address.Text() + 1, Address.Length() - 2).IsSameName(sAddress)) //Without the quotes.
+			{
+				this->WrongPath = this->Files[uFile].Path;
+				this->uWrongVersion = (uint)Message.GetInt("params.version", 0);
+				this->ReadProblems(Message.Find("params.diagnostics"));
+				this->ProblemsFound.Raise(NULL);
+				return;
+			}
+		}
+	}
 }
 
+//Line by line: a line break would become a space.
 static String FromUTF8(const char *sText)
 {
-	TextBuffer Out;
-	Charset::UTF8ToFont(&Out, sText ? sText : "");
-	return String(Out.Text());
-}
-
-static const char *TextOf(const DataNode *pNode)
-{
-	return (pNode && pNode->Text()) ? pNode->Text() : "";
+	String Out;
+	while(*sText)
+	{
+		const int iBreak = IndexOf(sText, '\n');
+		TextBuffer Line;
+		Charset::UTF8ToFont(&Line, ((iBreak < 0) ? String(sText) : String(sText, iBreak)).Text());
+		Out += Line.Text();
+		sText += (iBreak < 0) ? strlen(sText) : iBreak + 1;
+		Out += (iBreak < 0) ? "" : "\n";
+	}
+	return Out;
 }
 
 void CodeServer::ReadItems(const DataNode *pItems)
@@ -675,6 +726,52 @@ void CodeServer::ReadItems(const DataNode *pItems)
 		if(!New.Name.IsEmpty() && !New.NewText.IsEmpty())
 		{
 			this->Found.Add(New);
+		}
+	}
+}
+
+//The first line of the text says what is wrong. The notes are after it, with empty lines between them.
+void CodeServer::ReadProblems(const DataNode *pProblems)
+{
+	static const char * const gFixes[] = { " (fix available)", " (fixes available)" };
+	this->Wrong.Clear();
+	for(const DataNode *pProblem = pProblems ? pProblems->First() : NULL; pProblem; pProblem = pProblem->Next())
+	{
+		const int iSeverity = atoi(TextOf(pProblem->Child("severity")));	//1 is an error, 2 a warning. The others are only ideas.
+		const char *sCode = TextOf(pProblem->Child("code"));
+		//A header that only includes others, like Forms.h, would be one that is not used.
+		if(iSeverity < 1 || iSeverity > 2 || StartsWith(sCode, "unused-includes") || StartsWith(sCode, "missing-includes"))
+		{
+			continue;
+		}
+		CodeProblem New;
+		const String All = FromUTF8(TextOf(pProblem->Child("message")));
+		const uint uEnd = FindText(All.Text(), All.Length(), 0, "\n");
+		New.Text = All.Start(uEnd);
+		for(uint uFix = 0; uFix < sizeof(gFixes) / sizeof(gFixes[0]); uFix++)
+		{
+			const uint uFixLength = strlen(gFixes[uFix]);
+			if(New.Text.Length() > uFixLength && New.Text.From(New.Text.Length() - uFixLength).Is(gFixes[uFix]))
+			{
+				New.Text = New.Text.Start(New.Text.Length() - uFixLength);
+			}
+		}
+		for(uint uAt = uEnd; uAt < All.Length(); uAt++)
+		{
+			const char cChar = All.Text()[uAt];
+			if(cChar != '\n' || (!New.Note.IsEmpty() && New.Note.Last() != '\n'))
+			{
+				New.Note += cChar;
+			}
+		}
+		New.bError = iSeverity == 1;
+		New.iLine = atoi(TextOf(pProblem->Find("range.start.line")));
+		New.iColumn = atoi(TextOf(pProblem->Find("range.start.character")));
+		New.iEndLine = atoi(TextOf(pProblem->Find("range.end.line")));
+		New.iEndColumn = atoi(TextOf(pProblem->Find("range.end.character")));
+		if(!New.Text.IsEmpty())
+		{
+			this->Wrong.Add(New);
 		}
 	}
 }

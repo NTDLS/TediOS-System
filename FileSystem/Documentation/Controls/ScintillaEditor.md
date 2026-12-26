@@ -106,6 +106,20 @@ Bookmarks, errors and what a debugger needs, at the left of the lines:
 
 A mark moves with its line. `LoadText()` and `LoadFile()` remove all of them. They are the markers 0 to 7 of Scintilla, so use others for your own.
 
+## Squiggles
+
+A wavy line under a part of the text, with a reason. Visual Dev displays [errors](../Guide/VisualDev.md#errors-while-typing) with it:
+
+| Member | What it does |
+|---|---|
+| `AddSquiggle(eKind, iStart, iLength, sText, sNote = NULL)` | `SQUIGGLE_ERROR` is red, `SQUIGGLE_WARNING` yellow. `sNote` is displayed under the text, in gray. The editor copies both |
+| `ClearSquiggles()` | Removes all of them |
+| `SquiggleText(iPosition)` | The text of the one at this character, or `NULL`. An error comes before a warning |
+| `SquiggleTextArea()` | Where the text is displayed now, in the form. Empty if it is not |
+
+The text is displayed when the mouse rests on it, and closes with the next key or when the mouse leaves it. A squiggle moves with its text, and `LoadText()` and `LoadFile()` remove
+all of them. Where two of the same kind overlap, only the later one is there. They are the indicators 30 and 31 of Scintilla, so use others for your own.
+
 ## Choices
 
 A list under the cursor to choose from, while the user still types:
@@ -168,7 +182,7 @@ this->Editor.Send(SCI_AUTOCSHOW, 3, "print printf private");	//A list of words. 
 this->Editor.Send(SCI_CALLTIPSHOW, this->Editor.CursorPosition(), "int abs(int iValue)");
 ```
 
-`Source\Apps\EditorTest` has examples of folding, a list of words, a call tip and a wavy line under a word. SQL Studio, MarkDown and Visual Dev use the control too.
+`Source\Apps\EditorTest` has examples of folding, a list of words, a call tip and an indicator of its own. SQL Studio, MarkDown and Visual Dev use the control too.
 
 What differs from other systems:
 

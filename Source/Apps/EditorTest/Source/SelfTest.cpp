@@ -441,6 +441,55 @@ static void TestHint(Form *pForm)
 	delete pEditor;	//With the hint open.
 }
 
+static bool HasText(ScintillaEditor *pEditor, long iPosition, const char *sText)
+{
+	const char *sFound = pEditor->SquiggleText(iPosition);
+	return sText ? sFound && strcmp(sFound, sText) == 0 : !sFound;
+}
+
+//The mouse is tested by hand: it needs the time to rest.
+static void TestSquiggles(Form *pForm)
+{
+	ScintillaEditor *pEditor = new ScintillaEditor();
+	pEditor->SetBounds(0, 0, 400, 300);
+	pForm->Add(pEditor);
+	CHECK(Load(pEditor, "one two three\nfour") && HasText(pEditor, 0, NULL));
+	pEditor->ClearSquiggles();
+
+	pEditor->AddSquiggle(SQUIGGLE_ERROR, 4, 3, "wrong", "More.");
+	pEditor->AddSquiggle(SQUIGGLE_WARNING, 8, 5, "strange");
+	CHECK(HasText(pEditor, 3, NULL) && HasText(pEditor, 4, "wrong") && HasText(pEditor, 6, "wrong") && HasText(pEditor, 7, NULL));
+	CHECK(HasText(pEditor, 8, "strange") && HasText(pEditor, 12, "strange") && HasText(pEditor, 13, NULL));
+	CHECK(HasText(pEditor, -1, NULL) && HasText(pEditor, 1000, NULL));
+	CHECK(!pEditor->IsModified() && !pEditor->CanUndo() && pEditor->SquiggleTextArea().IsEmpty());
+
+	//An error comes first, and of the same kind the later one.
+	pEditor->AddSquiggle(SQUIGGLE_WARNING, 0, 13, "all");
+	CHECK(HasText(pEditor, 0, "all") && HasText(pEditor, 5, "wrong") && HasText(pEditor, 9, "all"));
+
+	//They move with the text, and one is gone with its text.
+	pEditor->Send(SCI_INSERTTEXT, 0, "//");
+	CHECK(HasText(pEditor, 5, "all") && HasText(pEditor, 6, "wrong") && HasText(pEditor, 8, "wrong") && HasText(pEditor, 9, "all"));
+	pEditor->Send(SCI_DELETERANGE, 6, 3);
+	CHECK(HasText(pEditor, 6, "all"));
+
+	pEditor->ClearSquiggles();
+	CHECK(HasText(pEditor, 6, NULL));
+	for(int iSquiggle = 0; iSquiggle < 100; iSquiggle++)
+	{
+		pEditor->AddSquiggle(SQUIGGLE_ERROR, iSquiggle % 10, 1, (iSquiggle % 2) ? "odd" : "even");
+	}
+	CHECK(HasText(pEditor, 0, "even") && HasText(pEditor, 9, "odd"));
+	CHECK(Load(pEditor, "one two three\nfour") && HasText(pEditor, 0, NULL));
+
+	//Also in a text that can not be changed.
+	pEditor->SetReadOnly(true);
+	pEditor->AddSquiggle(SQUIGGLE_ERROR, 0, 3, "wrong");
+	CHECK(HasText(pEditor, 0, "wrong"));
+	pForm->Remove(pEditor);
+	delete pEditor;	//With a squiggle.
+}
+
 //A large text, with the time that it takes.
 static void TestLarge(ScintillaEditor *pEditor)
 {
@@ -506,6 +555,7 @@ int RunSelfTest(Form *pForm, ScintillaEditor *pEditor)
 	TestPopups(pEditor);
 	TestChoices(pForm);
 	TestHint(pForm);
+	TestSquiggles(pForm);
 	TestLarge(pEditor);
 	TestMany(pForm);
 	snprintf(sText, sizeof(sText), "%d passed, %d failed.\n", iPassed, iFailed);

@@ -94,6 +94,8 @@ CodeCompletion::CodeCompletion(void)
 {
 	this->pCurrent = NULL;
 	this->bAutomatic = true;
+	this->bChecking = true;
+	this->bRecheck = false;
 	this->uQuestion = 0;
 	this->iAskedAt = 0;
 	this->bAskedByUser = false;
@@ -106,6 +108,7 @@ CodeCompletion::CodeCompletion(void)
 	this->Idle.Tick.Add(this, &CodeCompletion::OnIdle);
 	this->Server.Completed.Add(this, &CodeCompletion::OnCompleted);
 	this->Server.ParametersFound.Add(this, &CodeCompletion::OnParametersFound);
+	this->Server.ProblemsFound.Add(this, &CodeCompletion::OnProblemsFound);
 }
 
 void CodeCompletion::Add(Document *pDocument)
@@ -146,10 +149,17 @@ void CodeCompletion::Show(Document *pDocument)
 	{
 		this->Forget();
 		this->HideHint();
+		this->bRecheck = true; //A header of it can have been changed in the other tab.
 	}
 	this->pCurrent = pDocument;
+	this->WaitForIdle();
+}
+
+//clangd gets the text when no key was pressed for some time.
+void CodeCompletion::WaitForIdle(void)
+{
 	this->Idle.Stop();
-	if(pDocument && this->bAutomatic)
+	if(this->pCurrent && (this->bAutomatic || this->bChecking))
 	{
 		this->Idle.Start();
 	}
@@ -166,7 +176,7 @@ void CodeCompletion::Restart(void)
 void CodeCompletion::SetAutomatic(bool bOn)
 {
 	this->bAutomatic = bOn;
-	if(!bOn)
+	if(!bOn && !this->bChecking)
 	{
 		this->Restart();
 	}
@@ -279,15 +289,26 @@ bool CodeCompletion::Tell(void)
 		return false;
 	}
 	//The headers come first: clangd reads them for this one.
+	bool bOthers = this->bRecheck;
+	this->bRecheck = false;
 	for(uint uDocument = 0; uDocument < this->Documents.Count(); uDocument++)
 	{
 		Document *pOther = this->Documents[uDocument];
 		if(pOther != this->pCurrent && !pOther->Path().IsEmpty() && (pOther->Editor.IsModified() || !pOther->ServerPath.IsEmpty()))
 		{
+			bOthers = bOthers || pOther->uToldChanges != pOther->Changes();
 			(void)this->Tell(pOther);
 		}
 	}
-	return this->Tell(this->pCurrent);
+	if(!this->Tell(this->pCurrent))
+	{
+		return false;
+	}
+	if(bOthers && this->bChecking)
+	{
+		this->Server.Recheck(this->pCurrent->ServerPath);
+	}
+	return true;
 }
 
 bool CodeCompletion::Tell(Document *pDocument)
@@ -313,6 +334,7 @@ bool CodeCompletion::Tell(Document *pDocument)
 		this->Server.Forget(pDocument->ServerPath); //It was saved with another name.
 	}
 	pDocument->ServerPath = Path;
+	pDocument->uToldChanges = pDocument->Changes();
 	const char *pText = (const char *)pEditor->Send(SCI_GETCHARACTERPOINTER);
 	return pText && this->Server.Tell(Path, Project::KindOf(Path), pDocument->Changes(), pText, (uint)pEditor->Length());
 }
@@ -430,11 +452,7 @@ void CodeCompletion::OnChanged(Component *pSender)
 			pEditor->HideChoices();
 		}
 	}
-	if(this->bAutomatic)
-	{
-		this->Idle.Stop();
-		this->Idle.Start();
-	}
+	this->WaitForIdle();
 }
 
 void CodeCompletion::OnIdle(Component *pSender)

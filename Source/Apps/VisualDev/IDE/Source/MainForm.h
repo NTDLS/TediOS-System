@@ -64,6 +64,7 @@ private:
 	void OnShowOutput(Component *pSender);
 	void OnLineNumbers(Component *pSender);
 	void OnAutomatic(Component *pSender);
+	void OnChecking(Component *pSender);
 	void OnViewMenu(Component *pSender);
 	void OnActivated(Component *pSender);
 	void OnExit(Component *pSender);
@@ -210,6 +211,7 @@ private:
 	void OnQuickWatch(Component *pSender);
 
 	Project Work;
+	String CursorProblem;			//In the status bar, because the cursor is in it.
 	CodeCompletion Completion;
 	List<String> Recent;
 	List<Document *> Documents;				//In the order of the tabs.
@@ -269,6 +271,7 @@ private:
 	MenuItem *pOutputItem;
 	MenuItem *pNumbersItem;
 	MenuItem *pAutomaticItem;
+	MenuItem *pCheckingItem;
 	List<MenuItem *> ProjectItems;			//Those that need a project.
 	MenuItem *pCompileItem;
 	List<MenuItem *> BuildItems;			//Those that need a project, while nothing is built.

@@ -143,6 +143,13 @@ void MainForm::OnCursor(Component *pSender)
 	char sPlace[64] = "";
 	if(pDocument)
 	{
+		//What is wrong there. Something else that was displayed since then stays.
+		const char *sProblem = pDocument->Editor.SquiggleText(pDocument->Editor.CursorPosition());
+		if(sProblem || (!this->CursorProblem.IsEmpty() && this->CursorProblem.Is(this->Status.Text())))
+		{
+			this->ShowMessage(sProblem ? sProblem : "");
+		}
+		this->CursorProblem = sProblem ? sProblem : "";
 		snprintf(sPlace, sizeof(sPlace), "Ln %d, Col %d", pDocument->Editor.CursorLine() + 1, pDocument->Editor.CursorColumn() + 1);
 	}
 	this->Status.SetPanelText(this->iPlacePanel, sPlace);

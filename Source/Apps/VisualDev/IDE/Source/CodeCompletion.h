@@ -29,8 +29,11 @@ public:
 	void Show(Document *pDocument);		//NULL for none. clangd reads it soon after that, so that the first list does not have to wait.
 	void Restart(void);					//The project has other settings, or is another one.
 
-	void SetAutomatic(bool bOn);		//Without it, there only is a list after Ask(), and clangd does not run before that.
+	void SetAutomatic(bool bOn);		//Without it, there only is a list after Ask(). Without both, clangd does not run before that.
 	bool Automatic(void) const { return this->bAutomatic; }
+	void SetChecking(bool bOn);			//Squiggles under what is wrong, in all files that clangd knows.
+	bool Checking(void) const { return this->bChecking; }
+	void Recheck(void);					//Files that are not open can have changed.
 	//Now, at the cursor. If only one thing fits, it is put in without a list. False with the reason if that is not possible.
 	bool Ask(String *pWhy);
 	//Displays the parameters of the function that is called at the cursor, in a hint. That also happens while they are typed.
@@ -65,6 +68,11 @@ private:
 	void OnHintClicked(Component *pSender);
 	void SelectSignature(int iDirection);
 
+	//The problems, in CodeProblems.cpp:
+	void OnProblemsFound(Component *pSender);
+	static void DisplayProblem(CodeEditor *pEditor, const CodeProblem &Problem);
+
+	void WaitForIdle(void);
 	void OnCompleted(Component *pSender);
 	void OnTyped(Component *pSender);
 	void OnChanged(Component *pSender);
@@ -75,6 +83,8 @@ private:
 	Document *pCurrent;
 	List<Document *> Documents;
 	bool bAutomatic;
+	bool bChecking;
+	bool bRecheck;						//With the next Tell().
 	uint uQuestion;						//The one whose answer is wanted, 0 for none.
 	long iAskedAt;						//Where the cursor was.
 	bool bAskedByUser;					//With Ask().

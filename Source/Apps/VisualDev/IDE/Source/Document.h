@@ -31,6 +31,7 @@ public:
 
 	CodeEditor Editor;
 	String ServerPath;		//As CodeCompletion told it to clangd. Empty if it did not.
+	uint uToldChanges;		//Changes() at that time.
 
 private:
 	Document(const Document &);

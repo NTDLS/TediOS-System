@@ -58,8 +58,16 @@ typedef struct _tag_Editor_Hint {
 	const char *sNote;		//Under it, in gray. NULL for none.
 } EDITORHINT;
 
+//For AddSquiggle().
+enum SQUIGGLE {
+	SQUIGGLE_WARNING = 0,	//Yellow, like the marks above.
+	SQUIGGLE_ERROR,			//Red. It is drawn over a yellow one.
+	SQUIGGLE_COUNT
+};
+
 class EditorEngine;
 class ControlHost;
+class HintPane;
 
 class ScintillaEditor : public Control, public EditTarget {
 public:
@@ -124,6 +132,14 @@ public:
 	int FindMark(int iLine, uint uMarks, bool bForward = true);	//The first line with one of these, from this line on. -1 if there is none.
 	int ClickedLine(void) { return this->iClickedLine; }		//During MarkClicked.
 
+	//A wavy line under a part of the text, like that of an error. sText is displayed when the mouse rests on it, with sNote under it in gray, or NULL.
+	//	They move with their text, and LoadText() removes them. Where two of a kind overlap, there only is the later one. The texts are copied.
+	//	These use the indicators 30 and 31 of Scintilla.
+	void AddSquiggle(SQUIGGLE eKind, long iStart, long iLength, const char *sText, const char *sNote = NULL);
+	void ClearSquiggles(void);
+	const char *SquiggleText(long iPosition);	//Of the character there. NULL if it has none. An error comes before a warning.
+	Rect SquiggleTextArea(void);				//Where the text is displayed now, in the form. Empty if it is not.
+
 	//A list under the cursor to choose from, while the user still types. The first one is selected. The arrow keys select another one, and Enter, Tab or
 	//	a double click chooses it: then Chosen is raised, and its handler changes the text. Any key that is not a letter, a digit or a "_" closes it.
 	//	iEntered: the characters before the cursor that the choice will replace. The list starts under the first one. The texts are copied.
@@ -186,6 +202,11 @@ protected:
 private:
 	friend class ControlHost;
 
+	struct SQUIGGLETEXT {
+		char *sText;
+		char *sNote;
+	};
+
 	void Layout(void);
 	void ApplyStyles(void);			//The font and the colors of all styles.
 	void UpdateNumberWidth(void);
@@ -197,6 +218,10 @@ private:
 	void OnHorizontalScroll(Component *pSender);
 	void Settled(void);
 	void PlaceHint(void);
+	int SquiggleAt(long iPosition, SQUIGGLE *peKind = NULL);	//Its index in pSquiggles, or -1.
+	void OnMouseRests(Component *pSender);
+	void ShowSquiggleText(int iX, int iY);
+	void HideSquiggleText(void);
 
 	EditorEngine *pEngine;			//NULL without memory: then it stays empty.
 	ControlHost *pHost;
@@ -223,6 +248,13 @@ private:
 	long iLastCursor;
 	long iLastAnchor;
 	bool bLastOverwrite;
+	SQUIGGLETEXT *pSquiggles;
+	int iSquiggles;
+	int iSquiggleRoom;				//How many fit in pSquiggles.
+	Timer Rest;						//Until the mouse has been still for long enough.
+	int iMouseX;					//In the text.
+	int iMouseY;
+	int iShownSquiggle;				//The one whose text is displayed, or -1.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

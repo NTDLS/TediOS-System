@@ -109,6 +109,7 @@ void MainForm::LoadSettings(void)
 	this->bOutput = Saved.Get("output", 1) != 0;
 	this->bLineNumbers = Saved.Get("line_numbers", 1) != 0;
 	this->Completion.SetAutomatic(Saved.Get("completion", 1) != 0);
+	this->Completion.SetChecking(Saved.Get("checking", 1) != 0);
 }
 
 void MainForm::SaveSettings(void)
@@ -121,6 +122,7 @@ void MainForm::SaveSettings(void)
 	Saved.Set("output", this->bOutput);
 	Saved.Set("line_numbers", this->bLineNumbers);
 	Saved.Set("completion", this->Completion.Automatic());
+	Saved.Set("checking", this->Completion.Checking());
 	(void)Saved.Save(); //On a CD it is not possible.
 }
 
@@ -212,6 +214,7 @@ void MainForm::AddMenus(void)
 	pView->AddSeparator();
 	this->pNumbersItem = pView->Add("&Line numbers", this, &MainForm::OnLineNumbers);
 	this->pAutomaticItem = pView->Add("&Complete while typing", this, &MainForm::OnAutomatic);
+	this->pCheckingItem = pView->Add("&Errors while typing", this, &MainForm::OnChecking);
 
 	ContextMenu *pProject = this->Menu.Add("&Project");
 	this->ProjectItems.Add(pProject->Add("Add &new file...", this, &MainForm::OnNewFile));
@@ -590,6 +593,7 @@ void MainForm::OnViewMenu(Component *pSender)
 	this->pOutputItem->SetChecked(this->bOutput);
 	this->pNumbersItem->SetChecked(this->bLineNumbers);
 	this->pAutomaticItem->SetChecked(this->Completion.Automatic());
+	this->pCheckingItem->SetChecked(this->Completion.Checking());
 }
 
 //Displays it and goes there, or hides it when it has the focus already.
@@ -636,9 +640,15 @@ void MainForm::OnAutomatic(Component *pSender)
 	this->Completion.SetAutomatic(!this->Completion.Automatic());
 }
 
+void MainForm::OnChecking(Component *pSender)
+{
+	this->Completion.SetChecking(!this->Completion.Checking());
+}
+
 void MainForm::OnActivated(Component *pSender)
 {
 	this->CheckDisk();
+	this->Completion.Recheck();
 }
 
 void MainForm::OnExit(Component *pSender)
