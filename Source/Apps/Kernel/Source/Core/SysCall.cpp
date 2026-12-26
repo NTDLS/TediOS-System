@@ -848,6 +848,26 @@ static uintptr_t Dispatch(struct regs *r)
 			}
 			uResult = Desktops::GetDrag(uP1, (void *)uP2, uP3);
 			break;
+		case SYS_FORM_SETPREVIEW:
+			if(!uP2)
+			{
+				uResult = Desktops::SetPreview(uP1, NULL);
+				break;
+			}
+			RequireInput(r, uP2, sizeof(FORMPREVIEW));
+			{
+				const FORMPREVIEW Preview = *(const FORMPREVIEW *)uP2; //Another thread can change it meanwhile.
+				uResult = Desktops::SetPreview(uP1, &Preview);
+			}
+			break;
+		case SYS_DESKTOP_CAPTURE:
+			if(!uP3 || !uP4 || uP3 > SCREEN_MAX_SIZE || uP4 > SCREEN_MAX_SIZE)
+			{
+				break;
+			}
+			RequireOutput(r, uP2, uP3 * uP4 * sizeof(uint));
+			uResult = Desktops::Capture(uP1, (uint *)uP2, uP3, uP4);
+			break;
 
 		//Keyboard:
 		case SYS_KBD_GETTEXT:

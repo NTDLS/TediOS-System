@@ -231,6 +231,12 @@ void Keyboard::HandleScanCode(byte uScanCode)
     ushort uKey = uScanCode & ~SCAN_RELEASED;
     this->bExtended = false;
 
+    if(uKey == SCAN_ALT_PRINTSCREEN && !bExtended)
+    {
+        this->HandleKeyChange(KEY_PRINTSCREEN, bDown);
+        return;
+    }
+
     if(bExtended && (uKey == KEY_LSHIFT || uKey == KEY_RSHIFT))
     {
         return; //Not a real shift. The keyboard simulates it around the arrow keys, for very old software.
@@ -258,7 +264,7 @@ void Keyboard::HandleKeyChange(ushort uKey, bool bDown)
 
     if(uKey == KEY_LWIN || uKey == KEY_RWIN)
     {
-        this->HandleWindowsKey(bDown, bWasDown);
+        this->HandleWindowsKey(uKey, bDown, bWasDown);
         return;
     }
     if(bDown)
@@ -273,9 +279,11 @@ void Keyboard::HandleKeyChange(ushort uKey, bool bDown)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//It counts when it is released: holding it down does not repeat it, and together with another key it does nothing.
-void Keyboard::HandleWindowsKey(bool bDown, bool bRepeated)
+//Alone it counts when it is released: holding it down does not repeat it, and together with another key it is KEYMOD_WIN.
+void Keyboard::HandleWindowsKey(ushort uKey, bool bDown, bool bRepeated)
 {
+    ushort *pModifiers = (uKey == KEY_RWIN) ? &this->uRightModifiers : &this->uModifiers;
+    *pModifiers = bDown ? (*pModifiers | KEYMOD_WIN) : (*pModifiers & ~KEYMOD_WIN);
     if(bDown)
     {
         this->bWindowsAlone = this->bWindowsAlone || !bRepeated;
@@ -315,6 +323,15 @@ bool Keyboard::HandleModifier(ushort uKey, bool bDown)
     else{
         *pModifiers &= ~uModifier;
     }
+    if(this->bAltTab && !(this->Modifiers() & KEYMOD_ALT))
+    {
+        this->bAltTab = false;
+        if(Desktops::IsFront())
+        {
+            const KEYPRESS Released = { 0, KEY_ALT, this->Modifiers() };
+            this->StoreKey(&Released);
+        }
+    }
     return true;
 }
 
@@ -325,7 +342,7 @@ uchar Keyboard::GetCharacter(ushort uKey)
 {
     const ushort uModifiers = this->uModifiers | this->uRightModifiers;
 
-    if(uModifiers & (KEYMOD_CTRL | KEYMOD_ALT))
+    if(uModifiers & (KEYMOD_CTRL | KEYMOD_ALT | KEYMOD_WIN))
     {
         return 0;
     }
@@ -382,6 +399,8 @@ void Keyboard::HandleKey(ushort uKey)
         Consoles::RequestSwitch(0); //Back to the shell. "Switch Id" in the shell displays another process.
         return;
     }
+
+    this->bAltTab = this->bAltTab || (uKey == KEY_TAB && (uModifiers & KEYMOD_ALT));
 
     KEYPRESS NewKey;
     NewKey.cCharacter = this->GetCharacter(uKey);

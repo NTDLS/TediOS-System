@@ -42,6 +42,8 @@
 #define INPUT_STACK_SIZE	16384
 #define MAX_EVENTS			64		//In the queue of one process. Then the oldest ones are dropped.
 #define MAX_FORM_SIZE		4096	//Width and height, in pixels.
+#define PREVIEW_OPACITY		80		//Of 256.
+#define PREVIEW_BORDER		2
 
 //Each form above replaces one part by at most four, so this is always enough.
 #define PARTS_FOR(uForms)	((uForms) * 3 + 1)
@@ -93,6 +95,9 @@ typedef struct _tag_Desktop {
 	KFORM *pDragSource;			//Files are dragged from it, see SYS_DRAG_START. NULL if there are none.
 	KFORM *pDragTarget;			//The form that they are over.
 	uint uDragButton;
+	bool bSwitching;			//Since Alt+Tab: its owner gets all keys until Alt is released.
+	KFORM *pPreviewForm;		//The one that is dragged, NULL without a preview. See SYS_FORM_SETPREVIEW.
+	FORMPREVIEW Preview;
 	struct _tag_Desktop *pNext;
 } DESKTOP;
 
@@ -190,7 +195,7 @@ static KFORM *GetForm(uint uId, bool bOwner)
 
 static bool IsVisible(const KFORM *pForm)
 {
-	return pForm->uState == FORMSTATE_NORMAL || pForm->uState == FORMSTATE_MAXIMIZED;
+	return pForm->uState != FORMSTATE_HIDDEN && pForm->uState != FORMSTATE_MINIMIZED;
 }
 
 static uint LayerOf(const KFORM *pForm)
@@ -329,6 +334,34 @@ static bool Clip(SCREENPART *pPart, int iX, int iY, uint uWidth, uint uHeight)
 	return pPart->iLeft < pPart->iRight && pPart->iTop < pPart->iBottom;
 }
 
+//Mixes its color with what was just copied to this part of the image of the desktop. Each pixel is copied once, so it is mixed once.
+static void DrawPreview(DESKTOP *pDesktop, const SCREENPART *pPart)
+{
+	const FORMPREVIEW *pPreview = &pDesktop->Preview;
+	SCREENPART Area = *pPart;
+	if(!Clip(&Area, pPreview->iX, pPreview->iY, pPreview->uWidth, pPreview->uHeight))
+	{
+		return;
+	}
+	const int iRight = pPreview->iX + (int)pPreview->uWidth - PREVIEW_BORDER;
+	const int iBottom = pPreview->iY + (int)pPreview->uHeight - PREVIEW_BORDER;
+	const uint uOddParts = (pPreview->uColor & 0x00FF00FF) * PREVIEW_OPACITY;	//Red and blue, and green, each with room for a product.
+	const uint uGreen = (pPreview->uColor & 0x0000FF00) * PREVIEW_OPACITY;
+	for(int iLine = Area.iTop; iLine < Area.iBottom; iLine++)
+	{
+		uint *pOut = pDesktop->pScreen + iLine * pDesktop->uWidth;
+		const bool bBorderLine = iLine < pPreview->iY + PREVIEW_BORDER || iLine >= iBottom;
+		for(int iColumn = Area.iLeft; iColumn < Area.iRight; iColumn++)
+		{
+			const uint uOld = pOut[iColumn];
+			const bool bBorder = bBorderLine || iColumn < pPreview->iX + PREVIEW_BORDER || iColumn >= iRight;
+			pOut[iColumn] = bBorder ? pPreview->uColor
+				: ((((uOld & 0x00FF00FF) * (256 - PREVIEW_OPACITY) + uOddParts) >> 8) & 0x00FF00FF)
+				| ((((uOld & 0x0000FF00) * (256 - PREVIEW_OPACITY) + uGreen) >> 8) & 0x0000FF00);
+		}
+	}
+}
+
 //Copies the pixels of the form to the image of the desktop, or the background color if pForm is NULL.
 static void CopyPart(DESKTOP *pDesktop, const KFORM *pForm, const SCREENPART *pPart)
 {
@@ -346,6 +379,10 @@ static void CopyPart(DESKTOP *pDesktop, const KFORM *pForm, const SCREENPART *pP
 		{
 			pOut[uPixel] = pDesktop->uColor;
 		}
+	}
+	if(pDesktop->pPreviewForm && pDesktop->pPreviewForm != pForm)
+	{
+		DrawPreview(pDesktop, pPart);
 	}
 }
 
@@ -562,6 +599,27 @@ static void EndDrag(DESKTOP *pDesktop, bool bDropped)
 	pDesktop->pDragTarget = NULL;
 }
 
+//Displays the preview, or removes it with NULL.
+static void ChangePreview(DESKTOP *pDesktop, KFORM *pForm, const FORMPREVIEW *pPreview)
+{
+	const bool bBefore = pDesktop->pPreviewForm != NULL;
+	const FORMPREVIEW Before = pDesktop->Preview;
+	pDesktop->pPreviewForm = pPreview ? pForm : NULL;
+	if(pPreview)
+	{
+		pDesktop->Preview = *pPreview;
+		pDesktop->Preview.uColor &= 0x00FFFFFF;
+	}
+	if(bBefore)
+	{
+		Compose(pDesktop, Before.iX, Before.iY, Before.uWidth, Before.uHeight);
+	}
+	if(pPreview)
+	{
+		Compose(pDesktop, pPreview->iX, pPreview->iY, pPreview->uWidth, pPreview->uHeight);
+	}
+}
+
 //It goes away: its desktop forgets it. Does not free it.
 static void Forget(KFORM *pForm)
 {
@@ -582,6 +640,10 @@ static void Forget(KFORM *pForm)
 	if(pDesktop->pHover == pForm)
 	{
 		pDesktop->pHover = NULL;
+	}
+	if(pDesktop->pPreviewForm == pForm)
+	{
+		ChangePreview(pDesktop, NULL, NULL);
 	}
 	if(pDesktop->pActive == pForm)
 	{
@@ -732,9 +794,40 @@ static void RouteMouse(DESKTOP *pDesktop, const MOUSEEVENT *pMouse)
 	}
 }
 
-//For the active form, except the Windows key: that is for the owner of the desktop.
+//Is it for the owner of the desktop, whichever form is active?
+static bool IsSystemKey(const DESKTOP *pDesktop, const KEYPRESS *pKey)
+{
+	const uint uModifiers = pKey->uModifiers;
+	return pDesktop->bSwitching || pKey->uKey == KEY_LWIN || pKey->uKey == KEY_PRINTSCREEN || (uModifiers & KEYMOD_WIN)
+		|| (pKey->uKey == KEY_TAB && (uModifiers & (KEYMOD_ALT | KEYMOD_CTRL)) == KEYMOD_ALT)
+		|| (pKey->uKey == KEY_ESCAPE && (uModifiers & (KEYMOD_ALT | KEYMOD_CTRL | KEYMOD_SHIFT)) == (KEYMOD_CTRL | KEYMOD_SHIFT));
+}
+
+static void PostKey(uint uProcessId, uint uType, uint uForm, const KEYPRESS *pKey)
+{
+	FORMEVENT Event;
+	memset(&Event, 0, sizeof(Event));
+	Event.uType = uType;
+	Event.uForm = uForm;
+	memcpy(&Event.Key, pKey, sizeof(KEYPRESS));
+	Post(uProcessId, &Event);
+}
+
+//For the active form, or for the owner of the desktop.
 static void RouteKey(DESKTOP *pDesktop, const KEYPRESS *pKey)
 {
+	const bool bReleased = pKey->uKey == KEY_ALT;
+	if(pDesktop->bSwitching && (bReleased || !(pKey->uModifiers & KEYMOD_ALT)))
+	{
+		//Alt can also be released while another console is in front: then any key without it says so.
+		const KEYPRESS Released = { 0, KEY_ALT, pKey->uModifiers };
+		pDesktop->bSwitching = false;
+		PostKey(pDesktop->uOwnerId, FORMEVENT_SYSTEMKEY, 0, &Released);
+	}
+	if(bReleased)
+	{
+		return;
+	}
 	if(pDesktop->pDragSource)
 	{
 		if(pKey->uKey == KEY_ESCAPE)
@@ -743,22 +836,14 @@ static void RouteKey(DESKTOP *pDesktop, const KEYPRESS *pKey)
 		}
 		return; //No keys while dragging.
 	}
-	if(pKey->uKey == KEY_LWIN)
+	if(IsSystemKey(pDesktop, pKey))
 	{
-		FORMEVENT Event;
-		memset(&Event, 0, sizeof(Event));
-		Event.uType = FORMEVENT_MENUKEY;
-		Post(pDesktop->uOwnerId, &Event);
-		return;
+		pDesktop->bSwitching = pDesktop->bSwitching || (pKey->uKey == KEY_TAB && !(pKey->uModifiers & KEYMOD_WIN));
+		PostKey(pDesktop->uOwnerId, FORMEVENT_SYSTEMKEY, 0, pKey);
 	}
-	if(pDesktop->pActive)
+	else if(pDesktop->pActive)
 	{
-		FORMEVENT Event;
-		memset(&Event, 0, sizeof(Event));
-		Event.uType = FORMEVENT_KEY;
-		Event.uForm = pDesktop->pActive->uId;
-		memcpy(&Event.Key, pKey, sizeof(KEYPRESS));
-		Post(pDesktop->pActive->uProcessId, &Event);
+		PostKey(pDesktop->pActive->uProcessId, FORMEVENT_KEY, pDesktop->pActive->uId, pKey);
 	}
 }
 
@@ -1341,7 +1426,7 @@ uint Desktops::CreateForm(const FORMCREATE *pIn)
 	pForm->iY = pIn->iY;
 	pForm->uWidth = pIn->uWidth;
 	pForm->uHeight = pIn->uHeight;
-	pForm->uFlags = pIn->uFlags & (FORM_BOTTOM | FORM_TOPMOST | FORM_NOTASKBAR | FORM_NOACTIVATE | FORM_NOMOUSE);
+	pForm->uFlags = pIn->uFlags & (FORM_BOTTOM | FORM_TOPMOST | FORM_NOTASKBAR | FORM_NOACTIVATE | FORM_NOMOUSE | FORM_NOMAXIMIZE);
 	pForm->uState = FORMSTATE_HIDDEN;
 	pForm->pPixels = pPixels;
 	pForm->uProcessPixels = uProcessPixels;
@@ -1453,7 +1538,7 @@ bool Desktops::SetState(uint uForm, uint uState)
 {
 	MutexGuard Guard(&gDisplayLock);
 	KFORM *pForm = GetForm(uForm, true);
-	if(!pForm || uState > FORMSTATE_MAXIMIZED)
+	if(!pForm || uState > FORMSTATE_BOTTOMRIGHT)
 	{
 		return false;
 	}
@@ -1537,6 +1622,38 @@ uint Desktops::GetDrag(uint uId, void *pOut, uint uBytes)
 	}
 	memcpy(pOut, gDragData, (uBytes < gDragBytes) ? uBytes : gDragBytes);
 	return gDragBytes;
+}
+
+bool Desktops::SetPreview(uint uForm, const FORMPREVIEW *pPreview)
+{
+	MutexGuard Guard(&gDisplayLock);
+	KFORM *pForm = GetForm(uForm, false);
+	if(!pForm || (pPreview && (pPreview->uWidth > MAX_FORM_SIZE || pPreview->uHeight > MAX_FORM_SIZE)))
+	{
+		return false;
+	}
+	if(pPreview || pForm->pDesktop->pPreviewForm == pForm)
+	{
+		ChangePreview(pForm->pDesktop, pForm, pPreview);
+	}
+	return true;
+}
+
+bool Desktops::Capture(uint uForm, uint *pOut, uint uWidth, uint uHeight)
+{
+	MutexGuard Guard(&gDisplayLock);
+	const DESKTOP *pDesktop = CurrentDesktop();
+	const KFORM *pForm = uForm ? FindForm(uForm) : NULL;
+	if(!pDesktop || (uForm && (!pForm || pForm->pDesktop != pDesktop)))
+	{
+		return false;
+	}
+	if(uWidth != (pForm ? pForm->uWidth : pDesktop->uWidth) || uHeight != (pForm ? pForm->uHeight : pDesktop->uHeight))
+	{
+		return false;
+	}
+	memcpy(pOut, pForm ? pForm->pPixels : pDesktop->pScreen, uWidth * uHeight * sizeof(uint));
+	return true;
 }
 
 uintptr_t Desktops::GetPixels(uint uForm)
