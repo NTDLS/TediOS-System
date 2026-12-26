@@ -58,7 +58,7 @@ The first time, it also builds the tools for Windows. These get a library from n
 | `BuildAndRunBOCHS.bat` | Builds everything and starts it in Bochs |
 | `SendFile.bat <file> [port]` | Sends a file to TediOS over a serial port |
 | `Source\Apps\<Name>\Build.bat` | Builds only that application, or the kernel. Not the images |
-| `Images\Build.bat` | Makes only the images, from the directory `FileSystem` |
+| `Images\Build.bat` | Makes only the images, from the directory `FileSystem`. Also with [other repositories](#images-with-several-repositories) |
 | `Emulators\HyperV\Run.bat` | Starts Hyper-V without building |
 | `Emulators\VirtualBox\Run.bat` | Starts VirtualBox without building |
 
@@ -143,6 +143,7 @@ same directories:
 | `Source\Apps\<Name>` | The applications, each with a [Build.bat](#the-buildbat-of-an-application) that is no different |
 | `Source\Common\<Name>` | Libraries of its own, if there are any. The applications name them like the others. The name must be a new one |
 | `Source\Common\BuildApplication.bat` | Passes everything on to TediOS, see below |
+| `FileSystem` | Its part of the disk, see below |
 
 ```bat
 @ECHO OFF
@@ -159,7 +160,28 @@ CALL "%TEDIOS_SYSTEM%\Source\Common\BuildApplication.bat" %*
 `"Common/Forms/Forms.h"` is found in its own `Source` first, and then in that of TediOS. A header in its `Source\Common` can use one of TediOS as if they were next to
 each other, with `"../Forms/Forms.h"`.
 
-The application goes to the `FileSystem` of TediOS. `Build.bat` in the root of TediOS deletes it there, because it only knows its own applications: build it again after that.
+What is built goes to the `FileSystem` of the other directory, and nothing changes in that of TediOS. It is made if it is not there, and it is
+[like that of TediOS](#the-directory-filesystem), but only with its own part. For a game:
+
+| In its `FileSystem` | What it is |
+|---|---|
+| `Apps\Chess.bxe` | The application. Built |
+| `System\Libraries\CARDS.BXL` | A library of its own. Built |
+| `AppData\Chess\Pieces.png` | What the application starts with |
+| `AppData\Desktop\Menu\Games\Chess.lnk` | Its shortcut in the menu |
+
+The same goes for what `copy` in a `Library.txt` or `Application.txt` copies. The objects are in `Obj` of TediOS.
+
+### Images with several repositories
+
+`Images\Build.bat` combines the `FileSystem` of TediOS with those of the directories that it gets:
+
+```bat
+Images\Build.bat ..\Games ..\VisualDev
+```
+
+Directories that are in several of them become one, like `Apps`. A file can only be in one of them: the build fails and says which two there are. It also fails when an
+application of any of them has not been built. Without directories, the images have TediOS alone. So do those that `Build.bat` in the root makes.
 
 ## How it works
 
@@ -268,6 +290,7 @@ are the same two tools for TediOS, in C++. **A change of one belongs in the othe
 | `*** BUILD FAILED *** Close the tool first if it is running` | FileTransfer, or another tool, is open |
 | `<Name> has not been built yet` | The name in `Build.bat` of the application is not the name of its directory |
 | `Warning: the CD does not have this file` | Its name has a space or another character that is not a letter, a digit, `_`, `-`, `+` or a dot. The CD is made without it, or without the whole directory. The USB image has it |
+| `The image can only have one ...` | Two [repositories](#images-with-several-repositories) have the same file in `FileSystem` |
 | `The name is not valid on the USB stick` | A name in `FileSystem` has characters that are not ASCII. Spaces are fine, up to 95 characters |
 | `Two files make the same object` | Two sources in one directory only differ in their extension |
 | `undefined reference to ...` for something of a library | Its directory is not in the `Build.bat` |

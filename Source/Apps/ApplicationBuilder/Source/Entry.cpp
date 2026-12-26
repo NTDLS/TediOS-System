@@ -25,7 +25,7 @@ static const char HelpText[] =
 	"Kernel is the kernel. The list is deleted.\n"
 	"Every directory in Common with sources is a library, all of them are always built.\n"
 	"\n"
-	"  --all      The list has every application. Others in FileSystem do not exist anymore, and are deleted.\n"
+	"  --all      The list has every application of its repositories. Others in their FileSystem do not exist anymore, and are deleted.\n"
 	"  --clean    Compiles everything again.\n"
 	"\n"
 	"The compilers come from the variables that Source\\Common\\Toolchain.bat sets.\n"

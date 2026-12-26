@@ -16,7 +16,7 @@ namespace ImageBuilder
               ImageBuilder efi <file> <loader>
               ImageBuilder bochs <image> <cylinders> <heads> <sectors>
 
-            For cd and usb, the contents of the directories are combined into the root of the image. They must have:
+            For cd and usb, the contents of the directories are combined into the root of the image. A file can only be in one of them. Together they must have:
               kernel.bin           The kernel, which the boot loader starts.
               apps\shell.bxe       The shell, which the boot loader puts on disk X:.
               system\libraries\tedios.bxl   The library that the shell uses, also for disk X:.

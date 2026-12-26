@@ -31,7 +31,7 @@ associations:
 ```
 
 - `extensions` are the ends of the names, without the dot. Capitals do not matter.
-- `applications` are names found like the shell finds them (`PATH`, `.bxe` added), or complete paths. The first one opens the file, so another
+- `applications` are names found like the shell finds them (`PATH`, `.bxe` added), or complete paths. The first one that is there opens the file, so another
   order makes another one the default. They get the path of the file, in double quotes.
 - One extension or one application can be without a list: `extensions: png`.
 
@@ -49,7 +49,7 @@ The menu of the right button of Desktop and Explore, and the File menu of Explor
   there are none.
 - *Open with...* displays a form with the apps of all associations, those for this kind of file first. *Search for app* finds any other `.bxe` file.
 
-A double click on a file that has no application displays the same form. So does one on a file whose application is not there, or when
+A double click on a file that has no application displays the same form. So does one on a file when none of its applications are there, or when
 `Associations.yaml` has a mistake, after a message that says what is wrong and on which line.
 
 With *Always use this app* the choice goes into `Associations.yaml`: the app becomes the first one for the extension, and the applications that it

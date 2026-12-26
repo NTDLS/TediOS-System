@@ -16,7 +16,7 @@ namespace ApplicationBuilder
             Every directory in Source\Common with sources is a library, all of them are always built.
             An application can also be in the Source\Apps of another directory. Those in the Source\Common there are libraries too.
 
-              --all      The list has every application. Others in FileSystem do not exist anymore, and are deleted.
+              --all      The list has every application of its repositories. Others in their FileSystem do not exist anymore, and are deleted.
               --clean    Compiles everything again.
 
             The compilers come from the variables that Source\Common\Toolchain.bat sets.

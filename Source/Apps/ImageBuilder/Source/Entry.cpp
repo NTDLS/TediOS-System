@@ -25,7 +25,7 @@ static const char HelpText[] =
 	"  ImageBuilder usb <image> <size in MB> <directory...>\n"
 	"  ImageBuilder efi <file> <loader>\n"
 	"\n"
-	"For cd and usb, the contents of the directories are combined into the root of the image. They must have the kernel, the shell, its library and\n"
+	"For cd and usb, the contents of the directories are combined into the root of the image, without two of the same file. They must have the kernel, the shell, its library and\n"
 	"the boot loaders, see Images\\Build.bat.\n"
 	"efi makes the partition for UEFI from bootx64.efi. Install also writes it to a disk.\n"
 	"\n"
