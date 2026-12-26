@@ -53,7 +53,7 @@ ExploreForm::ExploreForm(void)
 	this->Files.SetView(this);
 	ContextMenu *pFile = this->Menu.Add("&File");
 	this->Files.AddTo(pFile, FILECOMMAND_OPEN | FILECOMMAND_OPEN_WITH | FILECOMMAND_NEW_DIRECTORY | FILECOMMAND_RENAME | FILECOMMAND_DELETE
-		| FILECOMMAND_EXTRACT | FILECOMMAND_ADD_TO_ZIP | FILECOMMAND_DISK_PROPERTIES, true);
+		| FILECOMMAND_EXTRACT | FILECOMMAND_ADD_TO_ZIP | FILECOMMAND_DISK_PROPERTIES | FILECOMMAND_PROPERTIES, true);
 	pFile->AddSeparator();
 	pFile->Add("E&xit", this, &ExploreForm::OnExit);
 
@@ -687,7 +687,7 @@ void ExploreForm::OnRefresh(Component *pSender)
 
 void ExploreForm::OnKeys(Component *pSender)
 {
-	MessageBox::Show(this, "Enter opens, Backspace goes up, F2 renames, Del deletes, F5 refreshes. Ctrl+X, Ctrl+C and "
+	MessageBox::Show(this, "Enter opens, Backspace goes up, F2 renames, Del deletes, F5 refreshes. Alt+Enter displays the properties, Ctrl+Shift+N makes a directory. Ctrl+X, Ctrl+C and "
 		"Ctrl+V cut, copy and paste files, Ctrl+Shift+C copies their paths. Ctrl+L goes to the path at the top, where you can type another one.", "Keys", MB_OK, ICON_INFORMATION);
 }
 
