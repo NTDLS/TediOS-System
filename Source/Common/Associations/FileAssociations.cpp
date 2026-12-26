@@ -114,13 +114,16 @@ bool FileAssociations::Find(const char *sFile, char *sOut, char *sWhy)
 	{
 		return false;
 	}
-	const char *sApplication = FirstValue(pApplications)->Text();
-	if(!FindInstalledApplication(sApplication, sOut))
+	//Not every disk has every application, so the next one can open it too.
+	for(const DataNode *pValue = FirstValue(pApplications); pValue; pValue = NextValue(pApplications, pValue))
 	{
-		snprintf(sWhy, ASSOCIATIONS_WHY_SIZE, "The app for %s, \"%s\", is not there.", NameOf(sFile), sApplication);
-		return false;
+		if(pValue->Text() && FindInstalledApplication(pValue->Text(), sOut))
+		{
+			return true;
+		}
 	}
-	return true;
+	snprintf(sWhy, ASSOCIATIONS_WHY_SIZE, "The app for %s, \"%s\", is not there.", NameOf(sFile), FirstValue(pApplications)->Text());
+	return false;
 }
 
 bool FileAssociations::SameApplication(const char *sOne, const char *sOther)

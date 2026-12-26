@@ -1,6 +1,8 @@
 @ECHO OFF
-REM Creates the bootable CD image TediOS.iso and the image for a USB stick TediOS.img. Both get everything in the directory
-REM FileSystem, at the same place: put a file there, and it is on the disks.
+REM Creates the bootable CD image TediOS.iso and the image for a USB stick TediOS.img:
+REM   Build.bat [directories of repositories with other applications, like ..\..\Games]
+REM Both get everything in the directory FileSystem, at the same place: put a file there, and it is on the disks. Each of the others has
+REM a FileSystem too, with its own part. All are combined, and no file can be in two of them. This one has at least:
 REM   KERNEL.BIN     The kernel, from its Build.bat. The boot loader loads it, it is not an application.
 REM   Apps           The applications, from the Build.bat of each.
 REM   System         The icons, where applications find them (Source\Common\Imaging\Icons.h), Startup.yaml, and in Libraries the
@@ -17,28 +19,34 @@ SETLOCAL
 
 CALL "%~dp0..\Source\Common\Toolchain.bat"
 
-CD /D "%~dp0" || EXIT /B 1
+SET IMAGES=%~dp0
+SET REPOSITORIES=".."
+SET PARTS="..\FileSystem"
+:NextRepository
+IF "%~1"=="" GOTO HaveRepositories
+IF NOT EXIST "%~f1\FileSystem" (
+	Echo There is no directory %~f1\FileSystem.
+	EXIT /B 1
+)
+SET REPOSITORIES=%REPOSITORIES% "%~f1"
+SET PARTS=%PARTS% "%~f1\FileSystem"
+SHIFT
+GOTO NextRepository
+:HaveRepositories
+
+CD /D "%IMAGES%" || EXIT /B 1
 SET FILES=..\FileSystem
 IF "%USB_SIZE%"=="" SET USB_SIZE=288
 SET EFI_FLAGS=-m64 -std=gnu++98 -O2 -Wall -ffreestanding -nostdlib -fno-builtin -fno-rtti -fno-exceptions -fno-stack-protector -fpie -fvisibility=hidden -mno-red-zone -mgeneral-regs-only
 SET IMAGEBUILDER=..\Tools\Bin\ImageBuilder.exe
 IF NOT EXIST "%IMAGEBUILDER%" CALL ..\BuildTools.bat || GOTO Failed
 
-REM Each application that can be built must be there. The other way around, Build.bat removes applications that are gone.
 IF NOT EXIST "%FILES%\KERNEL.BIN" (
 	Echo The kernel has not been built yet.
 	GOTO Failed
 )
-FOR /D %%A IN (..\Source\Apps\*) DO (
-	IF /I NOT "%%~nxA"=="Kernel" IF /I NOT "%%~nxA"=="VisualDev" IF /I NOT "%%~nxA"=="Clangd" IF EXIST "%%A\Build.bat" CALL :CheckApplication "%%A" || GOTO Failed
-)
-REM Visual Dev is made of several.
-FOR /D %%A IN (..\Source\Apps\VisualDev\*) DO (
-	IF EXIST "%%A\Build.bat" CALL :CheckApplication "%%A" || GOTO Failed
-)
-
-REM It takes long, so only its own Build.bat builds it.
-IF NOT EXIST "%FILES%\Development\Compilers\clang\bin\Clangd.bxe" Echo The images are without clangd: Source\Apps\Clangd\Build.bat has not built it yet.
+REM Each application that can be built must be there. The other way around, Build.bat removes applications that are gone.
+FOR %%R IN (%REPOSITORIES%) DO CALL :CheckApplications "%%~R" "%%~R\Source\Apps" || GOTO Failed
 
 REM Temp\CD has the files that only the CD needs: its boot loaders.
 IF EXIST Temp RD /S /Q Temp
@@ -58,10 +66,10 @@ x86_64-elf-objcopy.exe -O binary Temp\EfiLoader.elf Temp\CD\boot\bootx64.efi || 
 "%IMAGEBUILDER%" efi "%FILES%\boot\efiboot.bin" Temp\CD\boot\bootx64.efi || GOTO Failed
 
 Echo Creating the USB image...
-"%IMAGEBUILDER%" usb TediOS.img %USB_SIZE% "%FILES%" || GOTO Failed
+"%IMAGEBUILDER%" usb TediOS.img %USB_SIZE% %PARTS% || GOTO Failed
 
 Echo Creating the CD image...
-"%IMAGEBUILDER%" cd TediOS.iso Temp\CD "%FILES%" || GOTO Failed
+"%IMAGEBUILDER%" cd TediOS.iso Temp\CD %PARTS% || GOTO Failed
 
 Echo Cleaning...
 RD /S /Q Temp
@@ -76,13 +84,26 @@ Echo *** BUILD FAILED ***
 EXIT /B 1
 
 REM ----------------------------------------------------------------------------------------------------------------------
-REM Fails if the application in that directory of Source\Apps is not there. It has the name that Build.bat gives it, the word after "%~dp0". It is in
-REM Apps, or where "output" in its Application.txt says.
+REM Fails if an application of the repository %1 is not there. %2 is the directory with their directories. The kernel is not an application, and clangd
+REM takes long, so only its own Build.bat builds it.
+:CheckApplications
+FOR /D %%A IN ("%~2\*") DO (
+	IF /I NOT "%%~nxA"=="Kernel" IF /I NOT "%%~nxA"=="Clangd" IF EXIST "%%A\Build.bat" CALL :CheckApplication "%%A" "%~1" || EXIT /B 1
+	IF /I "%%~nxA"=="Clangd" IF NOT EXIST "%~1\FileSystem\Development\Compilers\clang\bin\Clangd.bxe" Echo The images are without clangd: %%A\Build.bat has not built it yet.
+)
+EXIT /B 0
+
+REM The application in the directory %1 has the name that Build.bat gives it, the word after "%~dp0". It is in Apps of the repository %2, or where "output"
+REM in its Application.txt says. The Build.bat of several that belong together, like Visual Dev, only calls those in the directories below it.
 :CheckApplication
 SET OUTPUT=Apps
 SET NAME=
-FOR /F "usebackq tokens=1,4" %%B IN ("%~1\Build.bat") DO IF /I "%%B"=="CALL" SET NAME=%%C
+FOR /F "usebackq tokens=1,3,4" %%B IN ("%~1\Build.bat") DO IF /I "%%B"=="CALL" IF NOT "%%C"=="||" SET NAME=%%D
+IF NOT DEFINED NAME (
+	CALL :CheckApplications "%~2" "%~1"
+	EXIT /B
+)
 IF EXIST "%~1\Application.txt" FOR /F "usebackq tokens=1,2" %%B IN ("%~1\Application.txt") DO IF "%%B"=="output" SET OUTPUT=%%C
-IF EXIST "%FILES%\%OUTPUT%\%NAME%.bxe" EXIT /B 0
+IF EXIST "%~2\FileSystem\%OUTPUT%\%NAME%.bxe" EXIT /B 0
 Echo %NAME% has not been built yet.
 EXIT /B 1

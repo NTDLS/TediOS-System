@@ -145,7 +145,8 @@ void ImageFiles::AddItem(ImageItem *pDirectory, const String &Source, bool bDire
 		{
 			if(!bDirectory || !pItem->bDirectory)
 			{
-				FailBuild("There are two files with this name: %s", Path.Text());
+				FailBuild("The image can only have one %s, but there are two: %s and %s", Path.Text(),
+					Files::Full((pItem->bDirectory ? pItem->Sources[0] : pItem->Source).Text()).Text(), Files::Full(Source.Text()).Text());
 			}
 			pItem->Sources.Add(Source);
 			return;

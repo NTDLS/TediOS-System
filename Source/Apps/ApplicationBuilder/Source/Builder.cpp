@@ -23,6 +23,11 @@ static const char *const KernelAssemblies[] = { "Start", "BIOS", "ApStart" };	//
 
 #define COUNT(List)	(sizeof(List) / sizeof(List[0]))
 
+//From FileSystem:
+#define APPS_DIRECTORY		"Apps"
+#define LIBRARIES_DIRECTORY	"System\\Libraries"
+#define HEADERS_DIRECTORY	"Development\\Includes"
+
 //For the linker. The kernel only has to put addresses in tables and data (-z text). The file gets the names of the libraries that it really uses
 //	(--as-needed).
 #define LOAD_OPTIONS	"-z text -z now -z nocopyreloc -z noexecstack --as-needed --no-dynamic-linker --hash-style=sysv --build-id=sha1"
@@ -39,8 +44,6 @@ Builder::Builder(const String &Root)
 	this->CommonDirectory = this->SourceDirectory + "\\Common";
 	this->ObjectsDirectory = Root + "\\Obj";
 	this->SystemDirectory = Root + "\\FileSystem";
-	this->AppsDirectory = this->SystemDirectory + "\\Apps";
-	this->LibrariesDirectory = this->SystemDirectory + "\\System\\Libraries";
 	this->DriverSourcesDirectory = Root + "\\Source\\Drivers";
 	this->DriversDirectory = this->SystemDirectory + "\\" DRIVER_DIRECTORY;
 	this->VersionsDirectory = this->ObjectsDirectory + "\\Libraries";
@@ -102,7 +105,7 @@ void Builder::Build(List<BuildTarget *> &AllTargets, bool bAll, bool bClean)
 			delete pFile;
 		}
 	}
-	this->DeleteApplications(Targets, bAll);
+	this->DeleteApplications(Targets, bAll ? AllTargets : List<BuildTarget *>());
 
 	if(bApplications)
 	{
@@ -154,8 +157,17 @@ void Builder::Build(List<BuildTarget *> &AllTargets, bool bAll, bool bClean)
 		printf("Build succeeded: %s, %u.%u seconds\n", Files::Name(this->GetOutput(Targets[0])).Text(), uTenths / 10, uTenths % 10);
 	}
 	else{
-		printf("Build succeeded: the kernel, %u drivers, %u applications and %u libraries, %u.%u seconds\n", this->Drivers.Count(), Targets.Count() - 1,
-			this->Libraries.Count(), uTenths / 10, uTenths % 10);
+		uint uApplications = Targets.Count();
+		printf("Build succeeded: ");
+		for(uint uTarget = 0; uTarget < Targets.Count(); uTarget++)
+		{
+			if(Targets[uTarget]->IsKernel())
+			{
+				printf("the kernel, %u drivers, ", this->Drivers.Count());
+				uApplications--;
+			}
+		}
+		printf("%u applications and %u libraries, %u.%u seconds\n", uApplications, this->Libraries.Count(), uTenths / 10, uTenths % 10);
 	}
 	for(uint uTarget = 0; uTarget < OnDemand.Count(); uTarget++)
 	{
@@ -285,23 +297,42 @@ void Builder::Compile(bool bClean)
 	Job::RunAll(this->AssembleJobs);
 }
 
-//Never leaves a stale application behind to be mistaken for a good build.
-void Builder::DeleteApplications(const List<BuildTarget *> &Targets, bool bAll)
+//The part of the disk that a repository brings, which gets what is built from its Source: TediOS has one, and so have applications outside of it.
+//	Images\Build.bat combines them.
+static String GetFileSystem(const String &SourceDirectory)
 {
-	Files::MakeDirectory(this->AppsDirectory);
-	Files::MakeDirectory(this->LibrariesDirectory);
-	Files::MakeDirectory(this->VersionsDirectory);
-	if(bAll)
+	return Files::Directory(SourceDirectory) + "\\FileSystem";
+}
+
+static String GetFileSystem(const Library *pLibrary)
+{
+	return GetFileSystem(Files::Directory(pLibrary->CommonDirectory));
+}
+
+static void DeleteFiles(const String &Directory, const char *sExtension)
+{
+	const List<String> Old = Files::DirectoryExists(Directory) ? Files::InDirectory(Directory) : List<String>();
+	for(uint uFile = 0; uFile < Old.Count(); uFile++)
 	{
-		List<String> Old = Files::InDirectory(this->AppsDirectory);
-		Old.Add(Files::InDirectory(this->LibrariesDirectory));
-		for(uint uFile = 0; uFile < Old.Count(); uFile++)
+		if(Files::Extension(Old[uFile]).IsSameName(sExtension))
 		{
-			const String Extension = Files::Extension(Old[uFile]);
-			if(Extension.IsSameName(APPLICATION_EXTENSION) || Extension.IsSameName(LIBRARY_EXTENSION))
-			{
-				Files::Delete(Old[uFile]);
-			}
+			Files::Delete(Old[uFile]);
+		}
+	}
+}
+
+//Never leaves a stale application behind to be mistaken for a good build. Complete: all applications of their repositories. Others there do not exist any more.
+void Builder::DeleteApplications(const List<BuildTarget *> &Targets, const List<BuildTarget *> &Complete)
+{
+	Files::MakeDirectory(this->VersionsDirectory);
+	StringSet Done(true);
+	for(uint uTarget = 0; uTarget < Complete.Count(); uTarget++)
+	{
+		const String FileSystem = GetFileSystem(Complete[uTarget]->SourceRoot());
+		if(Done.Add(FileSystem.Text()))
+		{
+			DeleteFiles(FileSystem + "\\" APPS_DIRECTORY, APPLICATION_EXTENSION);
+			DeleteFiles(FileSystem + "\\" LIBRARIES_DIRECTORY, LIBRARY_EXTENSION);
 		}
 	}
 	for(uint uTarget = 0; uTarget < Targets.Count(); uTarget++)
@@ -309,14 +340,7 @@ void Builder::DeleteApplications(const List<BuildTarget *> &Targets, bool bAll)
 		if(Targets[uTarget]->IsKernel())
 		{
 			Files::MakeDirectory(this->DriversDirectory);
-			const List<String> Old = Files::InDirectory(this->DriversDirectory);
-			for(uint uFile = 0; uFile < Old.Count(); uFile++)
-			{
-				if(Files::Extension(Old[uFile]).IsSameName(DRIVER_EXTENSION))
-				{
-					Files::Delete(Old[uFile]);
-				}
-			}
+			DeleteFiles(this->DriversDirectory, DRIVER_EXTENSION);
 		}
 		const String Output = this->GetOutput(Targets[uTarget]);
 		Files::MakeDirectory(Files::Directory(Output));
@@ -327,14 +351,14 @@ void Builder::DeleteApplications(const List<BuildTarget *> &Targets, bool bAll)
 String Builder::GetOutput(const BuildTarget *pTarget)
 {
 	return pTarget->IsKernel() ? this->SystemDirectory + "\\KERNEL.BIN"
-		: this->SystemDirectory + "\\" + pTarget->OutputDirectory + "\\" + pTarget->Name + APPLICATION_EXTENSION;
+		: GetFileSystem(pTarget->SourceRoot()) + "\\" + pTarget->OutputDirectory + "\\" + pTarget->Name + APPLICATION_EXTENSION;
 }
 
 //The file for the kernel, and also for the linker, when something uses the library.
 String Builder::GetOutput(const Library *pLibrary)
 {
 	return pLibrary->bArchive ? this->VersionsDirectory + "\\" + pLibrary->Name + ".a"
-		: this->LibrariesDirectory + "\\" + pLibrary->Name + LIBRARY_EXTENSION;
+		: GetFileSystem(pLibrary) + "\\" LIBRARIES_DIRECTORY "\\" + pLibrary->Name + LIBRARY_EXTENSION;
 }
 
 String Builder::GetOutput(const Driver *pDriver)
@@ -398,7 +422,7 @@ void Builder::AddLibrary(const String &Common, const String &Name, const List<Bu
 		delete pFile;
 		return;
 	}
-	this->CopiedDirectories.Add(pFile->CopiedDirectories);
+	this->AddCopiedDirectories(pFile->CopiedDirectories, GetFileSystem(Files::Directory(Common)));
 	const List<String> Own = Files::InDirectory(Common + "\\" + Name);
 	bool bSources = pFile->SourceDirectories.Count() != 0;
 	for(uint uFile = 0; uFile < Own.Count(); uFile++)
@@ -625,7 +649,7 @@ void Builder::AddApplication(BuildTarget *pTarget, const String &ObjectDirectory
 	//From the directory Apps, so that errors say which application they are in.
 	const String Apps = Files::Directory(pTarget->Directory);
 	SourcesFile *pFile = GetSourcesFile(pTarget);
-	this->CopiedDirectories.Add(pFile->CopiedDirectories);
+	this->AddCopiedDirectories(pFile->CopiedDirectories, GetFileSystem(pTarget->SourceRoot()));
 	COMPILEROPTIONS Options;
 	Options.All = pFile->CompilerOptions;
 	Options.Add(this->GetCLibraryOptions(pTarget->Libraries, false));
@@ -1143,6 +1167,7 @@ Job *Builder::GetLinkJob(const Library *pLibrary)
 	const String VersionPath = this->VersionsDirectory + "\\" + pLibrary->Name + ".ver";
 	Files::WriteText(VersionPath, pLibrary->Interface + " { global: *; };\r\n");
 	const String Output = this->GetOutput(pLibrary);
+	Files::MakeDirectory(Files::Directory(Output));
 	return this->GetSharedLinkJob(pLibrary->Name, Output, String("-shared -Bsymbolic -Ttext-segment=0 -soname ") + Files::Name(Output)
 		+ " --version-script " + Quoted(VersionPath) + " --exclude-libs ALL", pLibrary->Objects, pLibrary->Libraries,
 		pLibrary->bSeparate || pLibrary->NamedLibraries.Count() != 0);
@@ -1194,8 +1219,13 @@ Job *Builder::GetSharedLinkJob(const String &Name, const String &Output, const S
 	}
 	List<String> AllObjects = Objects;
 	AllObjects.Add(this->NoteObjects);
-	return this->GetLinkJob(Name, Output, this->LinkerScript, Options + " " SHARED_OPTIONS " -rpath-link " + Quoted(this->LibrariesDirectory) + " ",
-		AllObjects, Last);
+	String AllOptions = Options + " " SHARED_OPTIONS " ";
+	for(uint uCommon = 0; uCommon < this->CommonDirectories.Count(); uCommon++)
+	{
+		const String FileSystem = GetFileSystem(Files::Directory(this->CommonDirectories[uCommon]));
+		AllOptions += String("-rpath-link ") + Quoted(FileSystem + "\\" LIBRARIES_DIRECTORY) + " ";
+	}
+	return this->GetLinkJob(Name, Output, this->LinkerScript, AllOptions, AllObjects, Last);
 }
 
 //Last: after the objects.
@@ -1229,7 +1259,6 @@ void Builder::CheckConstructors(const String &Name, const String &Path)
 
 #define DEVELOPMENT	"/Development/Libraries/"
 #define LIBRARIES	"/System/Libraries"
-#define HEADERS_DIRECTORY	"Development\\Includes"	//From FileSystem.
 
 //Its start, the linker script, and the options. Main.rsp is for an application with a main(), which uses Newlib, and Application.rsp for one with an
 //	ApplicationMain(). The paths in them are on the current disk. The start of those with a main() is Start.o, like that of all: here it is Main.o.
@@ -1283,7 +1312,7 @@ void Builder::WriteDevelopmentFiles(void)
 	{
 		if(!this->Libraries[uLibrary]->ArchivePath.IsEmpty())
 		{
-			const String Target = Files::Combine(this->SystemDirectory, this->Libraries[uLibrary]->ArchivePath);
+			const String Target = Files::Combine(GetFileSystem(this->Libraries[uLibrary]), this->Libraries[uLibrary]->ArchivePath);
 			Files::MakeDirectory(Files::Directory(Target));
 			Files::CopyIfChanged(this->GetOutput(this->Libraries[uLibrary]), Target);
 		}
@@ -1315,18 +1344,17 @@ static List<String> GetCopiedFiles(const COPIEDDIRECTORY &Directory)
 }
 
 //What Library.txt and Application.txt copy, like the headers for a compiler in TediOS. The first of two files with the same name counts. All headers for
-//	it come from here, so others are of files that do not exist any more.
+//	it come from here, so others are of files that do not exist any more. Only those of repositories with libraries: all of these are always built.
 void Builder::CopyDirectories(void)
 {
 	StringSet Copied(true);
 	for(uint uDirectory = 0; uDirectory < this->CopiedDirectories.Count(); uDirectory++)
 	{
 		const COPIEDDIRECTORY &Directory = this->CopiedDirectories[uDirectory];
-		const String TargetDirectory = Files::Combine(this->SystemDirectory, Directory.Target);
 		const List<String> Paths = GetCopiedFiles(Directory);
 		for(uint uPath = 0; uPath < Paths.Count(); uPath++)
 		{
-			const String Target = Files::Combine(TargetDirectory, Paths[uPath].IsSameName(Directory.Source.Text()) ? Files::Name(Paths[uPath])
+			const String Target = Files::Combine(Directory.Target, Paths[uPath].IsSameName(Directory.Source.Text()) ? Files::Name(Paths[uPath])
 				: Files::Relative(Directory.Source, Paths[uPath]));
 			if(Copied.Add(Target.Text()))
 			{
@@ -1335,14 +1363,28 @@ void Builder::CopyDirectories(void)
 			}
 		}
 	}
-	const String HeadersDirectory = Files::Combine(this->SystemDirectory, HEADERS_DIRECTORY);
-	const List<String> Headers = Files::DirectoryExists(HeadersDirectory) ? Files::InTree(HeadersDirectory) : List<String>();
-	for(uint uPath = 0; uPath < Headers.Count(); uPath++)
+	for(uint uCommon = 0; uCommon < this->CommonDirectories.Count(); uCommon++)
 	{
-		if(Copied.Add(Headers[uPath].Text()))
+		const String HeadersDirectory = GetFileSystem(Files::Directory(this->CommonDirectories[uCommon])) + "\\" HEADERS_DIRECTORY;
+		const List<String> Headers = Files::DirectoryExists(HeadersDirectory) ? Files::InTree(HeadersDirectory) : List<String>();
+		for(uint uPath = 0; uPath < Headers.Count(); uPath++)
 		{
-			Files::Delete(Headers[uPath]);
+			if(Copied.Add(Headers[uPath].Text()))
+			{
+				Files::Delete(Headers[uPath]);
+			}
 		}
+	}
+}
+
+//FileSystem: where the copies go, that of the library or of the application.
+void Builder::AddCopiedDirectories(const List<COPIEDDIRECTORY> &Directories, const String &FileSystem)
+{
+	for(uint uDirectory = 0; uDirectory < Directories.Count(); uDirectory++)
+	{
+		COPIEDDIRECTORY Directory = Directories[uDirectory];
+		Directory.Target = Files::Combine(FileSystem, Directory.Target);
+		this->CopiedDirectories.Add(Directory);
 	}
 }
 

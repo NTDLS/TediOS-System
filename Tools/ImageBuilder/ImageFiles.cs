@@ -79,7 +79,8 @@ namespace ImageBuilder
                         //The same directory in two places becomes one directory.
                         if (!isDirectory || existing is not ImageDirectory same)
                         {
-                            throw new ImageException($"There are two files with this name: {path}");
+                            string other = existing is ImageFile file ? file.Source : ((ImageDirectory)existing).Sources[0];
+                            throw new ImageException($"The image can only have one {path}, but there are two: {other} and {info.FullName}");
                         }
                         same.Sources.Add(info.FullName);
                     }
@@ -92,7 +93,7 @@ namespace ImageBuilder
                     else
                     {
                         byte[] data = File.ReadAllBytes(info.FullName);
-                        items.Add(name, new ImageFile { Name = name, DisplayName = info.Name, Path = path, Data = data });
+                        items.Add(name, new ImageFile { Name = name, DisplayName = info.Name, Path = path, Source = info.FullName, Data = data });
                     }
                 }
             }

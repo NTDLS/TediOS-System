@@ -18,6 +18,9 @@ namespace ImageBuilder
 
     internal sealed class ImageFile : ImageItem
     {
+        /// <summary>Where it is on this PC.</summary>
+        public required string Source { get; init; }
+
         public required byte[] Data { get; init; }
     }
 

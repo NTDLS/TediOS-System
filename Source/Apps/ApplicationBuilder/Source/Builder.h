@@ -21,7 +21,7 @@ public:
 	void Build(List<BuildTarget *> &Targets, bool bAll, bool bClean);
 
 private:
-	void DeleteApplications(const List<BuildTarget *> &Targets, bool bAll);
+	void DeleteApplications(const List<BuildTarget *> &Targets, const List<BuildTarget *> &Complete);
 	void Compile(bool bClean);
 
 	void FindCommonDirectories(const List<BuildTarget *> &Targets);
@@ -74,6 +74,7 @@ private:
 
 	void WriteDevelopmentFiles(void);
 	void CopyDirectories(void);
+	void AddCopiedDirectories(const List<COPIEDDIRECTORY> &Directories, const String &FileSystem);
 
 	String GetOutput(const BuildTarget *pTarget);
 	String GetOutput(const Library *pLibrary);
@@ -87,8 +88,6 @@ private:
 	List<String> CommonDirectories;	//That of TediOS, and those of applications outside of it.
 	String ObjectsDirectory;
 	String SystemDirectory;
-	String AppsDirectory;
-	String LibrariesDirectory;
 	String DriverSourcesDirectory;
 	String DriversDirectory;
 	String VersionsDirectory;

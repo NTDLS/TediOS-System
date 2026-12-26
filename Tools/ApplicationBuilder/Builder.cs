@@ -15,7 +15,9 @@ namespace ApplicationBuilder
         private static readonly string[] KernelLibraries = ["", "Crypto"];
         private static readonly string[] KernelAssemblies = ["Start", "BIOS", "ApStart"];   //The start comes first: it has the header.
 
-        private const string HeadersDirectory = @"Development\Includes";                    //From FileSystem.
+        private const string AppsDirectory = "Apps";                                         //These are from FileSystem.
+        private const string LibrariesDirectory = @"System\Libraries";
+        private const string HeadersDirectory = @"Development\Includes";
 
         private readonly Toolchain _applicationTools;
         private readonly Toolchain _kernelTools;
@@ -25,8 +27,6 @@ namespace ApplicationBuilder
         private readonly List<string> _commonDirectories = [];  //That of TediOS, and those of applications outside of it.
         private readonly string _objectsDirectory;
         private readonly string _systemDirectory;
-        private readonly string _appsDirectory;
-        private readonly string _librariesDirectory;
         private readonly string _driverSourcesDirectory;
         private readonly string _driversDirectory;
         private readonly string _versionsDirectory;
@@ -48,8 +48,6 @@ namespace ApplicationBuilder
             _commonDirectory = Path.Combine(_sourceDirectory, "Common");
             _objectsDirectory = Path.Combine(root, "Obj");
             _systemDirectory = Path.Combine(root, "FileSystem");
-            _appsDirectory = Path.Combine(_systemDirectory, "Apps");
-            _librariesDirectory = Path.Combine(_systemDirectory, @"System\Libraries");
             _driverSourcesDirectory = Path.Combine(root, @"Source\Drivers");
             _driversDirectory = Path.Combine(_systemDirectory, @"System\Drivers");
             _versionsDirectory = Path.Combine(_objectsDirectory, "Libraries");
@@ -70,7 +68,7 @@ namespace ApplicationBuilder
             }
             var onDemand = all ? targets.Where(target => target.Libraries.Any(IsOnDemand)).ToList() : [];
             targets.RemoveAll(onDemand.Contains);
-            DeleteApplications(targets, all);
+            DeleteApplications(targets, all ? targets.Concat(onDemand).Select(GetFileSystem) : []);
 
             bool hasApplications = targets.Any(target => !target.IsKernel);
             if (hasApplications)
@@ -109,8 +107,9 @@ namespace ApplicationBuilder
                 WriteDevelopmentFiles();
             }
 
+            string kernelText = targets.Any(target => target.IsKernel) ? $"the kernel, {_drivers.Count} drivers, " : "";
             string what = targets.Count == 1 ? Path.GetFileName(GetOutput(targets[0]))
-                : $"the kernel, {_drivers.Count} drivers, {targets.Count - 1} applications and {_libraries.Count} libraries";
+                : $"{kernelText}{targets.Count(target => !target.IsKernel)} applications and {_libraries.Count} libraries";
             Console.WriteLine($"Build succeeded: {what}, {timer.Elapsed.TotalSeconds:0.0} seconds");
             onDemand.ForEach(CheckOnDemand);
         }
@@ -166,31 +165,52 @@ namespace ApplicationBuilder
             }
         }
 
-        /// <summary>Never leave a stale application behind to be mistaken for a good build.</summary>
-        private void DeleteApplications(List<BuildTarget> targets, bool all)
+        /// <summary>
+        /// The part of the disk that a repository brings, which gets what is built from its Source: TediOS has one, and so have applications outside of it.
+        /// Images\Build.bat combines them.
+        /// </summary>
+        private static string GetFileSystem(string sourceDirectory)
         {
-            Directory.CreateDirectory(_appsDirectory);
-            Directory.CreateDirectory(_librariesDirectory);
+            return Path.Combine(Path.GetDirectoryName(sourceDirectory)!, "FileSystem");
+        }
+
+        private static string GetFileSystem(BuildTarget target)
+        {
+            return GetFileSystem(target.SourceRoot);
+        }
+
+        private static string GetFileSystem(Library library)
+        {
+            return GetFileSystem(Path.GetDirectoryName(library.CommonDirectory)!);
+        }
+
+        /// <summary>Never leave a stale application behind to be mistaken for a good build.</summary>
+        /// <param name="complete">Those of which all applications are built. Others in them do not exist any more.</param>
+        private void DeleteApplications(List<BuildTarget> targets, IEnumerable<string> complete)
+        {
             Directory.CreateDirectory(_versionsDirectory);
-            if (all)
+            foreach (string fileSystem in complete.Distinct(StringComparer.OrdinalIgnoreCase))
             {
-                foreach (string file in Directory.GetFiles(_appsDirectory, "*.bxe").Concat(Directory.GetFiles(_librariesDirectory, "*" + Library.Extension)))
-                {
-                    File.Delete(file);
-                }
+                DeleteFiles(Path.Combine(fileSystem, AppsDirectory), "*.bxe");
+                DeleteFiles(Path.Combine(fileSystem, LibrariesDirectory), "*" + Library.Extension);
             }
             if (targets.Any(target => target.IsKernel))
             {
                 Directory.CreateDirectory(_driversDirectory);
-                foreach (string file in Directory.GetFiles(_driversDirectory, "*" + Driver.Extension))
-                {
-                    File.Delete(file);
-                }
+                DeleteFiles(_driversDirectory, "*" + Driver.Extension);
             }
             foreach (var target in targets)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(GetOutput(target))!);
                 File.Delete(GetOutput(target));
+            }
+        }
+
+        private static void DeleteFiles(string directory, string pattern)
+        {
+            foreach (string file in Directory.Exists(directory) ? Directory.GetFiles(directory, pattern) : [])
+            {
+                File.Delete(file);
             }
         }
 
@@ -213,7 +233,7 @@ namespace ApplicationBuilder
             Job.RunAll([GetStripJob()]);
             foreach (var archive in _libraries.Where(library => library.ArchivePath != null))
             {
-                string target = Path.Combine(_systemDirectory, archive.ArchivePath!);
+                string target = Path.Combine(GetFileSystem(archive), archive.ArchivePath!);
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 File.Copy(GetOutput(archive), target, true);
             }
@@ -245,7 +265,7 @@ namespace ApplicationBuilder
 
         /// <summary>
         /// What Library.txt and Application.txt copy, like the headers for a compiler in TediOS. All headers for it come from here, so others
-        /// are of files that do not exist any more.
+        /// are of files that do not exist any more. Only those of repositories with libraries: all of these are always built.
         /// </summary>
         private void CopyDirectories()
         {
@@ -255,7 +275,7 @@ namespace ApplicationBuilder
                 foreach (string path in GetCopiedFiles(directory))
                 {
                     string name = path == directory.Source ? Path.GetFileName(path) : Path.GetRelativePath(directory.Source, path);
-                    string target = Path.Combine(_systemDirectory, directory.Target, name);
+                    string target = Path.Combine(directory.Target, name);
                     if (copied.Add(target))
                     {
                         Directory.CreateDirectory(Path.GetDirectoryName(target)!);
@@ -263,8 +283,7 @@ namespace ApplicationBuilder
                     }
                 }
             }
-            string headers = Path.Combine(_systemDirectory, HeadersDirectory);
-            if (Directory.Exists(headers))
+            foreach (string headers in _commonDirectories.Select(common => Path.Combine(GetFileSystem(Path.GetDirectoryName(common)!), HeadersDirectory)).Where(Directory.Exists))
             {
                 foreach (string path in Directory.GetFiles(headers, "*", SearchOption.AllDirectories).Where(path => !copied.Contains(path)))
                 {
@@ -290,7 +309,7 @@ namespace ApplicationBuilder
 
         private string GetOutput(BuildTarget target)
         {
-            return target.IsKernel ? Path.Combine(_systemDirectory, "KERNEL.BIN") : Path.Combine(_systemDirectory, target.OutputDirectory, target.Name + ".bxe");
+            return target.IsKernel ? Path.Combine(_systemDirectory, "KERNEL.BIN") : Path.Combine(GetFileSystem(target), target.OutputDirectory, target.Name + ".bxe");
         }
 
         /// <summary>The same for every application, and linked first.</summary>
@@ -303,7 +322,7 @@ namespace ApplicationBuilder
         private string GetOutput(Library library)
         {
             return library.IsArchive ? Path.Combine(_versionsDirectory, library.Name + ".a")
-                : Path.Combine(_librariesDirectory, library.Name + Library.Extension);
+                : Path.Combine(GetFileSystem(library), LibrariesDirectory, library.Name + Library.Extension);
         }
 
         /// <summary>
@@ -324,7 +343,7 @@ namespace ApplicationBuilder
                 {
                     continue;
                 }
-                _copiedDirectories.AddRange(file.CopiedDirectories);
+                AddCopiedDirectories(file, GetFileSystem(Path.GetDirectoryName(common)!));
                 var library = new Library
                 {
                     Name = name.ToUpperInvariant(),
@@ -560,7 +579,7 @@ namespace ApplicationBuilder
                 string apps = Path.GetDirectoryName(target.Directory)!;
                 target.Objects.AddRange(GetUserObjects(target));
                 var file = GetSourcesFile(target);
-                _copiedDirectories.AddRange(file.CopiedDirectories);
+                AddCopiedDirectories(file, GetFileSystem(target));
                 var options = new CompilerOptions(file.CompilerOptions) + GetCLibraryOptions(target.Libraries)
                     + new CompilerOptions(file.LastOptions, file.LastCppOptions) + GetSourceOptions(target.SourceRoot);
                 file.ExcludedFiles.UnionWith(file.SourceFiles.Keys);
@@ -790,10 +809,12 @@ namespace ApplicationBuilder
         /// </summary>
         private Job GetLinkJob(Library library)
         {
+            string output = GetOutput(library);
+            Directory.CreateDirectory(Path.GetDirectoryName(output)!);
             string versionPath = Path.Combine(_versionsDirectory, library.Name + ".ver");
             File.WriteAllText(versionPath, $"{library.Interface} {{ global: *; }};{Environment.NewLine}");
-            string options = $"-shared -Bsymbolic -Ttext-segment=0 -soname {Path.GetFileName(GetOutput(library))} --version-script \"{versionPath}\" --exclude-libs ALL";
-            return GetSharedLinkJob(library.Name, GetOutput(library), options, library.Objects, library.Libraries,
+            string options = $"-shared -Bsymbolic -Ttext-segment=0 -soname {Path.GetFileName(output)} --version-script \"{versionPath}\" --exclude-libs ALL";
+            return GetSharedLinkJob(library.Name, output, options, library.Objects, library.Libraries,
                 library.IsSeparate || library.NamedLibraries.Count > 0);
         }
 
@@ -803,6 +824,12 @@ namespace ApplicationBuilder
         /// </summary>
         private const string LoadOptions = "-z text -z now -z nocopyreloc -z noexecstack --as-needed --no-dynamic-linker --hash-style=sysv --build-id=sha1";
 
+        /// <param name="fileSystem">Where the copies go: that of the library or of the application.</param>
+        private void AddCopiedDirectories(SourcesFile file, string fileSystem)
+        {
+            _copiedDirectories.AddRange(file.CopiedDirectories.Select(directory => directory with { Target = Path.Combine(fileSystem, directory.Target) }));
+        }
+
         /// <summary>Everything that a file needs must be in it or in its libraries (-z defs).</summary>
         private const string SharedOptions = "-z defs " + LoadOptions;
 
@@ -810,7 +837,11 @@ namespace ApplicationBuilder
         /// <param name="forOthers">It has code from others, which can need functions of the compiler. The linker only takes those that it uses.</param>
         private Job GetSharedLinkJob(string name, string output, string options, List<string> objects, List<Library> libraries, bool forOthers)
         {
-            options += $" {SharedOptions} -rpath-link \"{_librariesDirectory}\" ";
+            options += $" {SharedOptions} ";
+            foreach (string common in _commonDirectories)
+            {
+                options += $"-rpath-link \"{Path.Combine(GetFileSystem(Path.GetDirectoryName(common)!), LibrariesDirectory)}\" ";
+            }
             //Archives can need each other, so the linker looks in all of them until it finds nothing new.
             string archives = string.Concat(libraries.Where(library => library.IsArchive).Select(library => $" \"{GetOutput(library)}\""));
             string last = (archives.Length > 0 ? $" --start-group{archives} --end-group" : "")
