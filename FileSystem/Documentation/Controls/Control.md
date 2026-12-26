@@ -77,6 +77,7 @@ All in pixels, relative to the client area of the parent. For a form they are on
 | `Focused()` | It has the focus of its form |
 | `SetContextMenu(pMenu)`, `GetContextMenu()` | The [ContextMenu](Menu.md) for a right click |
 | `PerformClick()` | Does what a click does. Nothing if it is disabled |
+| `SetMouseThrough(bThrough)`, `MouseThrough()` | The mouse goes to what is under the control, as if it was not there. For a tip |
 | `SetAllowDrop(bAllow)`, `AllowDrop()` | Things of the same form can be dropped on it. See [Drag and drop](../Forms/DragAndDrop.md) |
 | `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` | [Files](../Forms/DragAndDrop.md#files) can be dropped on it, from any form |
 

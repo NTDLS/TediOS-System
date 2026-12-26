@@ -66,6 +66,7 @@ private:
 	void OnLineNumbers(Component *pSender);
 	void OnAutomatic(Component *pSender);
 	void OnChecking(Component *pSender);
+	void OnDescribing(Component *pSender);
 	void OnViewMenu(Component *pSender);
 	void OnActivated(Component *pSender);
 	void OnExit(Component *pSender);
@@ -219,6 +220,8 @@ private:
 	void OnRestart(Component *pSender);
 	void OnShowPlace(Component *pSender);
 	void OnQuickWatch(Component *pSender);
+	void OnMouseRested(Component *pSender);
+	bool ShowValueAtMouse(void);		//False if there is none.
 
 	Project Work;
 	PlaceHistory History;					//Where the cursor was before a jump.
@@ -283,6 +286,7 @@ private:
 	MenuItem *pNumbersItem;
 	MenuItem *pAutomaticItem;
 	MenuItem *pCheckingItem;
+	MenuItem *pDescribingItem;
 	List<MenuItem *> ProjectItems;			//Those that need a project.
 	MenuItem *pCompileItem;
 	List<MenuItem *> BuildItems;			//Those that need a project, while nothing is built.

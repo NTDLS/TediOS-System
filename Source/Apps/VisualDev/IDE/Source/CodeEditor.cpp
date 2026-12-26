@@ -316,19 +316,9 @@ bool CodeEditor::IncludeAtCursor(String *pName, bool *pSystem)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-String CodeEditor::ExpressionAtCursor(void)
+//Where the expression starts that ends with the word at iStart: with what is before a member.
+static int FindExpression(const char *pText, int iStart)
 {
-	const String Word = this->WordAtCursor();
-	if(Word.IsEmpty() || this->HasSelection())
-	{
-		return Word;
-	}
-	const int iLine = this->CursorLine();
-	const String Line = LineText(this, iLine);
-	const char *pText = Line.Text();
-	int iStart;
-	int iEnd;
-	FindWord(pText, (int)(this->CursorPosition() - this->Send(SCI_POSITIONFROMLINE, iLine)), &iStart, &iEnd);
 	for(;;)
 	{
 		int iAt = iStart;
@@ -364,7 +354,63 @@ String CodeEditor::ExpressionAtCursor(void)
 		}
 		iStart = iWord;
 	}
+	return iStart;
+}
+
+String CodeEditor::ExpressionAtCursor(void)
+{
+	const String Word = this->WordAtCursor();
+	if(Word.IsEmpty() || this->HasSelection())
+	{
+		return Word;
+	}
+	const int iLine = this->CursorLine();
+	const String Line = LineText(this, iLine);
+	const char *pText = Line.Text();
+	int iStart;
+	int iEnd;
+	FindWord(pText, (int)(this->CursorPosition() - this->Send(SCI_POSITIONFROMLINE, iLine)), &iStart, &iEnd);
+	iStart = FindExpression(pText, iStart);
 	return String(pText + iStart, iEnd - iStart);
+}
+
+String CodeEditor::ExpressionAtMouse(long *pStart, long *pLength)
+{
+	const long iPosition = this->RestPosition();
+	const long iFrom = this->Send(SCI_GETSELECTIONSTART);
+	const long iTo = this->Send(SCI_GETSELECTIONEND);
+	*pStart = iFrom;
+	*pLength = iTo - iFrom;
+	if(iPosition < 0)
+	{
+		return String();
+	}
+	if(iPosition >= iFrom && iPosition < iTo)
+	{
+		return this->WordAtCursor();
+	}
+	const int iLine = (int)this->Send(SCI_LINEFROMPOSITION, iPosition);
+	const long iLineStart = this->Send(SCI_POSITIONFROMLINE, iLine);
+	const String Line = LineText(this, iLine);
+	int iStart;
+	int iEnd;
+	FindWord(Line.Text(), (int)(iPosition - iLineStart), &iStart, &iEnd);
+	*pStart = iLineStart + iStart;
+	*pLength = iEnd - iStart;
+	iStart = FindExpression(Line.Text(), iStart);
+	//What the member belongs to can be in the line before.
+	long iBefore = iLineStart + iStart - 1;
+	while(iBefore >= 0 && (IsBlank((char)this->Send(SCI_GETCHARAT, iBefore)) || IndexOf("\r\n", (char)this->Send(SCI_GETCHARAT, iBefore)) >= 0))
+	{
+		iBefore--;
+	}
+	const char cBefore = (iBefore >= 0) ? (char)this->Send(SCI_GETCHARAT, iBefore) : '\0';
+	const char cFirst = (iBefore > 0) ? (char)this->Send(SCI_GETCHARAT, iBefore - 1) : '\0';
+	if(cBefore == '.' || (cBefore == '>' && cFirst == '-') || (cBefore == ':' && cFirst == ':'))
+	{
+		return String();
+	}
+	return String(Line.Text() + iStart, (uint)(iEnd - iStart));
 }
 
 void CodeEditor::ToggleBookmark(void)

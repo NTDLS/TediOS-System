@@ -29,10 +29,15 @@ public:
 	void Show(Document *pDocument);		//NULL for none. clangd reads it soon after that, so that the first list does not have to wait.
 	void Restart(void);					//The project has other settings, or is another one.
 
-	void SetAutomatic(bool bOn);		//Without it, there only is a list after Ask(). Without both, clangd does not run before that.
+	void SetAutomatic(bool bOn);		//Without it, there only is a list after Ask(). Without all three, clangd does not run before that.
 	bool Automatic(void) const { return this->bAutomatic; }
 	void SetChecking(bool bOn);			//Squiggles under what is wrong, in all files that clangd knows.
 	bool Checking(void) const { return this->bChecking; }
+	void SetDescribing(bool bOn);		//What a name is, while the mouse rests on it.
+	bool Describing(void) const { return this->bDescribing; }
+	bool IsNameAtMouse(void);			//The mouse rests on a word of the code, and not of a comment or a string.
+	void DescribeAtMouse(void);			//Displays that, after MouseRested of the editor.
+	void CancelDescribe(void);			//Something else is displayed there.
 	void Recheck(void);					//Files that are not open can have changed.
 	//Now, at the cursor. If only one thing fits, it is put in without a list. False with the reason if that is not possible.
 	bool Ask(String *pWhy);
@@ -87,6 +92,9 @@ private:
 	bool IsAt(const CodePlace &Place, const String &Name);
 	Document *DocumentOf(const String &Path);
 
+	//The descriptions, in CodeHover.cpp:
+	void OnDescribed(Component *pSender);
+
 	//The problems, in CodeProblems.cpp:
 	void OnProblemsFound(Component *pSender);
 	static void DisplayProblem(CodeEditor *pEditor, const CodeProblem &Problem);
@@ -103,6 +111,7 @@ private:
 	List<Document *> Documents;
 	bool bAutomatic;
 	bool bChecking;
+	bool bDescribing;
 	bool bRecheck;						//With the next Tell().
 	uint uQuestion;						//The one whose answer is wanted, 0 for none.
 	long iAskedAt;						//Where the cursor was.
@@ -115,6 +124,7 @@ private:
 	int iSignature;						//The one in the hint.
 	int iParameter;
 	String Selected;					//The text of the one that the user selected with the arrow keys.
+	uint uDescribeQuestion;				//The same as uQuestion, for the description.
 	uint uPlaceQuestion;				//The same as uQuestion, for the places.
 	bool bDeclaration;
 	bool bWentOn;

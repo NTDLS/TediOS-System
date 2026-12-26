@@ -1,6 +1,6 @@
 # clangd
 
-[clangd](https://clangd.llvm.org) knows C and C++ like a compiler: an editor asks it for completions, errors and definitions. It is version 23.1.8, a part of LLVM. It is in
+[clangd](https://clangd.llvm.org) knows C and C++ like a compiler: an editor asks it for completions, errors, definitions and descriptions. It is version 23.1.8, a part of LLVM. It is in
 `\Development\Compilers\clang\bin`, not in `\Apps`, because an editor starts it, not a person.
 [Visual Dev](../Guide/VisualDev.md#completing-code) does.
 

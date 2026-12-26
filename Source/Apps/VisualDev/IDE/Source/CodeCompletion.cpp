@@ -95,6 +95,7 @@ CodeCompletion::CodeCompletion(void)
 	this->pCurrent = NULL;
 	this->bAutomatic = true;
 	this->bChecking = true;
+	this->bDescribing = true;
 	this->bRecheck = false;
 	this->uQuestion = 0;
 	this->iAskedAt = 0;
@@ -104,6 +105,7 @@ CodeCompletion::CodeCompletion(void)
 	this->cHintTyped = '\0';
 	this->iSignature = 0;
 	this->iParameter = 0;
+	this->uDescribeQuestion = 0;
 	this->uPlaceQuestion = 0;
 	this->bDeclaration = false;
 	this->bWentOn = false;
@@ -118,6 +120,7 @@ CodeCompletion::CodeCompletion(void)
 	this->Server.Completed.Add(this, &CodeCompletion::OnCompleted);
 	this->Server.ParametersFound.Add(this, &CodeCompletion::OnParametersFound);
 	this->Server.PlacesFound.Add(this, &CodeCompletion::OnPlacesFound);
+	this->Server.Described.Add(this, &CodeCompletion::OnDescribed);
 	this->Server.ProblemsFound.Add(this, &CodeCompletion::OnProblemsFound);
 }
 
@@ -160,6 +163,7 @@ void CodeCompletion::Show(Document *pDocument)
 	{
 		this->Forget();
 		this->HideHint();
+		this->CancelDescribe();
 		this->bRecheck = true; //A header of it can have been changed in the other tab.
 	}
 	this->pCurrent = pDocument;
@@ -170,7 +174,7 @@ void CodeCompletion::Show(Document *pDocument)
 void CodeCompletion::WaitForIdle(void)
 {
 	this->Idle.Stop();
-	if(this->pCurrent && (this->bAutomatic || this->bChecking))
+	if(this->pCurrent && (this->bAutomatic || this->bChecking || this->bDescribing))
 	{
 		this->Idle.Start();
 	}
@@ -189,7 +193,7 @@ void CodeCompletion::Restart(void)
 void CodeCompletion::SetAutomatic(bool bOn)
 {
 	this->bAutomatic = bOn;
-	if(!bOn && !this->bChecking)
+	if(!bOn && !this->bChecking && !this->bDescribing)
 	{
 		this->Restart();
 	}

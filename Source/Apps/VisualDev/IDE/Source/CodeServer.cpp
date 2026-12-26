@@ -294,6 +294,7 @@ CodeServer::CodeServer(void)
 	this->uParametersAsked = 0;
 	this->uSymbolAsked = 0;
 	this->uLocateAsked = 0;
+	this->uDescribeAsked = 0;
 	this->bOnlyDeclared = false;
 	this->iParameter = 0;
 	this->uAnswered = 0;
@@ -329,6 +330,7 @@ void CodeServer::Stop(void)
 	this->uParametersAsked = 0;
 	this->uSymbolAsked = 0;
 	this->uLocateAsked = 0;
+	this->uDescribeAsked = 0;
 	this->uCrashes = 0;
 }
 
@@ -361,6 +363,7 @@ bool CodeServer::Start(void)
 	StartMessage(&Message, "initialize", FIRST_QUESTION);
 	Message.Add("\"processId\":null,\"rootUri\":null,\"capabilities\":{\"textDocument\":{\"completion\":{\"editsNearCursor\":true,"
 		"\"completionItem\":{\"labelDetailsSupport\":true}},"
+		"\"hover\":{\"contentFormat\":[\"markdown\"]},"
 		"\"signatureHelp\":{\"signatureInformation\":{\"parameterInformation\":{\"labelOffsetSupport\":true}}}}},\"initializationOptions\":{\"fallbackFlags\":");
 	AddList(&Message, Default);
 	Message.Add("}}}");
@@ -518,6 +521,13 @@ uint CodeServer::Locate(const String &Path, int iLine, int iColumn, bool bDeclar
 	return this->uLocateAsked;
 }
 
+uint CodeServer::Describe(const String &Path, int iLine, int iColumn)
+{
+	this->CancelDescribe();
+	this->uDescribeAsked = this->Ask("textDocument/hover", Path, iLine, iColumn, '\0');
+	return this->uDescribeAsked;
+}
+
 void CodeServer::CancelLocate(void)
 {
 	this->CancelQuestion(&this->uSymbolAsked);
@@ -598,7 +608,7 @@ void CodeServer::OnPoll(Component *pSender)
 	while(this->pProcess && this->ReadMessage())
 	{
 	}
-	if(this->pProcess && this->bReady && !this->uAsked && !this->uParametersAsked && !this->uLocateAsked)
+	if(this->pProcess && this->bReady && !this->uAsked && !this->uParametersAsked && !this->uLocateAsked && !this->uDescribeAsked)
 	{
 		this->Poll.SetInterval(POLL_IDLE);
 	}
@@ -648,6 +658,22 @@ bool CodeServer::ReadMessage(void)
 static const char *TextOf(const DataNode *pNode)
 {
 	return (pNode && pNode->Text()) ? pNode->Text() : "";
+}
+
+//Line by line: a line break would become a space.
+static String FromUTF8(const char *sText)
+{
+	String Out;
+	while(*sText)
+	{
+		const int iBreak = IndexOf(sText, '\n');
+		TextBuffer Line;
+		Charset::UTF8ToFont(&Line, ((iBreak < 0) ? String(sText) : String(sText, iBreak)).Text());
+		Out += Line.Text();
+		sText += (iBreak < 0) ? strlen(sText) : iBreak + 1;
+		Out += (iBreak < 0) ? "" : "\n";
+	}
+	return Out;
 }
 
 void CodeServer::Handle(const char *pText, uint uLength)
@@ -711,6 +737,20 @@ void CodeServer::Handle(const char *pText, uint uLength)
 		}
 		this->PlacesFound.Raise(NULL);
 	}
+	else if(uId && uId == this->uDescribeAsked)
+	{
+		this->uDescribeAsked = 0;
+		this->uAnswered = uId;
+		this->uCrashes = 0;
+		(void)this->About.Read(TextOf(Message.Find("result.contents.value")));
+		this->About.Text = FromUTF8(this->About.Text.Text());
+		this->About.Note = FromUTF8(this->About.Note.Text());
+		this->About.iLine = Message.GetInt("result.range.start.line", 0);
+		this->About.iColumn = Message.GetInt("result.range.start.character", 0);
+		this->About.iEndLine = Message.GetInt("result.range.end.line", 0);
+		this->About.iEndColumn = Message.GetInt("result.range.end.character", 0);
+		this->Described.Raise(NULL);
+	}
 	else if(!uId && StartsWith(TextOf(Message.Find("method")), "textDocument/publishDiagnostics"))
 	{
 		//It has the address as it was sent.
@@ -729,22 +769,6 @@ void CodeServer::Handle(const char *pText, uint uLength)
 			}
 		}
 	}
-}
-
-//Line by line: a line break would become a space.
-static String FromUTF8(const char *sText)
-{
-	String Out;
-	while(*sText)
-	{
-		const int iBreak = IndexOf(sText, '\n');
-		TextBuffer Line;
-		Charset::UTF8ToFont(&Line, ((iBreak < 0) ? String(sText) : String(sText, iBreak)).Text());
-		Out += Line.Text();
-		sText += (iBreak < 0) ? strlen(sText) : iBreak + 1;
-		Out += (iBreak < 0) ? "" : "\n";
-	}
-	return Out;
 }
 
 void CodeServer::ReadItems(const DataNode *pItems)

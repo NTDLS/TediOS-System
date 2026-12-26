@@ -29,7 +29,8 @@
 #define HINT_GAP		2				//To the line.
 #define HINT_WIDTH		640				//It wraps after that, or at the width of the form.
 #define HINT_NOTE_LINES	4
-#define REST_TIME		400				//Milliseconds that the mouse is still before it displays the text of a squiggle.
+#define TIP_NOTE_LINES	12				//The same for ShowTip().
+#define REST_TIME		400				//Milliseconds that the mouse is still before it displays the text of a squiggle, or raises MouseRested.
 #define LINK_INDICATOR	29
 #define FIRST_SQUIGGLE	30				//The indicator of SQUIGGLE_WARNING.
 #define CHOICE_ROWS		10
@@ -125,6 +126,7 @@ public:
 	long iPosition;
 	bool bOpen;		//Also when the line can not be seen now, and nothing is displayed.
 	bool bClicks;	//It raises HintClicked.
+	int iNoteLines;	//The most that it displays.
 
 protected:
 	virtual void OnPaint(Painter *pPainter);
@@ -168,14 +170,14 @@ public:
 
 	ListPane *Choices(void) { return this->pList; }	//NULL if there was none yet.
 	HintPane *Hint(bool bMake);						//The same, or without memory.
-	HintPane *Squiggle(bool bMake);					//For the text of a squiggle.
+	HintPane *MouseTip(bool bMake);					//For ShowTip(), and the text of a squiggle.
 
 private:
 	ScintillaEditor *pEditor;
 	TipPane *pTip;
 	ListPane *pList;
 	HintPane *pHint;
-	HintPane *pSquiggle;
+	HintPane *pMouseTip;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -283,6 +285,7 @@ HintPane::HintPane(ScintillaEditor *pEditor)
 	this->iPosition = 0;
 	this->bOpen = false;
 	this->bClicks = true;
+	this->iNoteLines = HINT_NOTE_LINES;
 }
 
 HintPane::~HintPane(void)
@@ -357,7 +360,7 @@ void HintPane::DrawLines(Painter *pPainter, int iMaxWidth, int *pWidth, int *pHe
 	{
 		const char *sLines = iPart ? this->sNote : this->sText;
 		const char *sLine = sLines;
-		for(int iLine = 0; sLine && *sLine && (!iPart || iLine < HINT_NOTE_LINES); iLine++)
+		for(int iLine = 0; sLine && *sLine && (!iPart || iLine < this->iNoteLines); iLine++)
 		{
 			const int iLength = FitsInLine(sLine, iMaxWidth);
 			//Before what is marked, that, and after it.
@@ -415,7 +418,7 @@ ControlHost::ControlHost(ScintillaEditor *pEditor)
 	this->pTip = NULL;
 	this->pList = NULL;
 	this->pHint = NULL;
-	this->pSquiggle = NULL;
+	this->pMouseTip = NULL;
 }
 
 ControlHost::~ControlHost(void)
@@ -423,7 +426,7 @@ ControlHost::~ControlHost(void)
 	delete this->pTip;
 	delete this->pList;
 	delete this->pHint;
-	delete this->pSquiggle;
+	delete this->pMouseTip;
 }
 
 Rect ControlHost::Area(void)
@@ -478,17 +481,19 @@ HintPane *ControlHost::Hint(bool bMake)
 	return this->pHint;
 }
 
-HintPane *ControlHost::Squiggle(bool bMake)
+HintPane *ControlHost::MouseTip(bool bMake)
 {
-	if(!this->pSquiggle && bMake)
+	if(!this->pMouseTip && bMake)
 	{
-		this->pSquiggle = new(std::nothrow) HintPane(this->pEditor);
-		if(this->pSquiggle)
+		this->pMouseTip = new(std::nothrow) HintPane(this->pEditor);
+		if(this->pMouseTip)
 		{
-			this->pSquiggle->bClicks = false;
+			this->pMouseTip->bClicks = false;
+			this->pMouseTip->SetMouseThrough(true);
+			this->pMouseTip->iNoteLines = TIP_NOTE_LINES;
 		}
 	}
-	return this->pSquiggle;
+	return this->pMouseTip;
 }
 
 //Scintilla lays the text out again when something changed, so only say so when it did.
@@ -588,6 +593,9 @@ ScintillaEditor::ScintillaEditor(void)
 	this->iMouseY = -1;
 	this->bLink = false;
 	this->iShownSquiggle = -1;
+	this->iRestPosition = -1;
+	this->iTipStart = 0;
+	this->iTipLength = 0;
 	this->Rest.SetInterval(REST_TIME);
 	this->Rest.Tick.Add(this, &ScintillaEditor::OnMouseRests);
 	this->iWidth = 200;
@@ -662,6 +670,7 @@ bool ScintillaEditor::LoadText(const char *pText, long iLength)
 
 	this->Send(SCI_SETREADONLY, false);
 	this->Send(SCI_CANCEL);
+	this->HideTip();
 	this->ClearSquiggles();
 	this->Send(SCI_SETUNDOCOLLECTION, false);
 	this->Send(SCI_CLEARALL);
@@ -1099,7 +1108,10 @@ void ScintillaEditor::AddSquiggle(SQUIGGLE eKind, long iStart, long iLength, con
 
 void ScintillaEditor::ClearSquiggles(void)
 {
-	this->HideSquiggleText();
+	if(this->iShownSquiggle >= 0)
+	{
+		this->HideTip();
+	}
 	for(int iKind = 0; iKind < SQUIGGLE_COUNT && this->iSquiggles; iKind++)
 	{
 		this->Send(SCI_SETINDICATORCURRENT, FIRST_SQUIGGLE + iKind);
@@ -1153,40 +1165,59 @@ const char *ScintillaEditor::SquiggleText(long iPosition)
 	return (iSquiggle >= 0) ? this->pSquiggles[iSquiggle].sText : NULL;
 }
 
-Rect ScintillaEditor::SquiggleTextArea(void)
+Rect ScintillaEditor::TipArea(void)
 {
-	HintPane *pPane = (this->iShownSquiggle >= 0) ? this->pHost->Squiggle(false) : NULL;
+	HintPane *pPane = (this->iShownSquiggle >= 0 || this->iTipLength) ? this->pHost->MouseTip(false) : NULL;
 	return (pPane && pPane->Parent()) ? Rect(pPane->FormX(), pPane->FormY(), pPane->Width(), pPane->Height()) : Rect();
 }
 
 void ScintillaEditor::OnMouseRests(Component *pSender)
 {
 	this->Rest.Stop();
-	if(!this->HasChoices())
+	this->iRestPosition = this->HasChoices() ? -1 : this->Send(SCI_CHARPOSITIONFROMPOINTCLOSE, this->iMouseX, this->iMouseY);
+	if(this->iRestPosition >= 0)
 	{
-		this->ShowSquiggleText(this->iMouseX, this->iMouseY);
+		this->ShowSquiggleText(this->iRestPosition);
+		if(this->iShownSquiggle < 0)
+		{
+			this->MouseRested.Raise(this);
+		}
 	}
 }
 
-//Under the line of this place, or over it if there is no room.
-void ScintillaEditor::ShowSquiggleText(int iX, int iY)
+void ScintillaEditor::ShowSquiggleText(long iPosition)
 {
-	Form *pForm = this->FindForm();
-	const long iPosition = this->Send(SCI_CHARPOSITIONFROMPOINTCLOSE, iX, iY);
 	SQUIGGLE eKind;
 	const int iSquiggle = this->SquiggleAt(iPosition, &eKind);
-	HintPane *pPane = (iSquiggle >= 0 && pForm) ? this->pHost->Squiggle(true) : NULL;
-	if(!pPane)
+	if(iSquiggle >= 0)
 	{
-		return;
+		const EDITORHINT Tip = { this->pSquiggles[iSquiggle].sText, 0, 0, this->pSquiggles[iSquiggle].sNote };
+		this->iShownSquiggle = this->PlaceTip(&Tip, iPosition, this->Send(SCI_INDICATORSTART, FIRST_SQUIGGLE + eKind, iPosition)) ? iSquiggle : -1;
 	}
-	EDITORHINT Hint = { this->pSquiggles[iSquiggle].sText, 0, 0, this->pSquiggles[iSquiggle].sNote };
-	if(!pPane->Set(&Hint, iPosition))
+}
+
+void ScintillaEditor::ShowTip(const EDITORHINT *pTip, long iStart, long iLength)
+{
+	const long iRest = this->iRestPosition;
+	this->HideTip();
+	this->iRestPosition = iRest;
+	if(iLength > 0 && this->PlaceTip(pTip, (iRest >= iStart && iRest < iStart + iLength) ? iRest : iStart, iStart))
 	{
-		return;
+		this->iTipStart = iStart;
+		this->iTipLength = iLength;
+	}
+}
+
+//Under the line of iPosition, or over it if there is no room. False without memory.
+bool ScintillaEditor::PlaceTip(const EDITORHINT *pTip, long iPosition, long iStart)
+{
+	Form *pForm = this->FindForm();
+	HintPane *pPane = (this->pHost && pForm) ? this->pHost->MouseTip(true) : NULL;
+	if(!pPane || !pPane->Set(pTip, iPosition))
+	{
+		return false;
 	}
 	//It can have started in a line before this one.
-	const long iStart = this->Send(SCI_INDICATORSTART, FIRST_SQUIGGLE + eKind, iPosition);
 	const long iLine = this->Send(SCI_LINEFROMPOSITION, iPosition);
 	const long iFrom = (this->Send(SCI_LINEFROMPOSITION, iStart) == iLine) ? iStart : iPosition;
 	const int iLeft = (int)this->Send(SCI_POINTXFROMPOSITION, 0, iFrom);
@@ -1203,18 +1234,27 @@ void ScintillaEditor::ShowSquiggleText(int iX, int iY)
 	{
 		rPane.iY = iOver;
 	}
-	this->iShownSquiggle = iSquiggle;
 	PlacePane(pPane, this, rPane);
 	DisplayPane(pPane, this, true);
+	return true;
 }
 
-void ScintillaEditor::HideSquiggleText(void)
+bool ScintillaEditor::IsOnTip(void)
+{
+	const long iPosition = (this->iShownSquiggle >= 0 || this->iTipLength) ? this->Send(SCI_CHARPOSITIONFROMPOINTCLOSE, this->iMouseX, this->iMouseY) : -1;
+	return iPosition >= 0 && ((this->iShownSquiggle >= 0) ? this->SquiggleAt(iPosition) == this->iShownSquiggle
+		: iPosition >= this->iTipStart && iPosition < this->iTipStart + this->iTipLength);
+}
+
+void ScintillaEditor::HideTip(void)
 {
 	this->Rest.Stop();
-	if(this->iShownSquiggle >= 0)
+	this->iRestPosition = -1;
+	if(this->iShownSquiggle >= 0 || this->iTipLength)
 	{
 		this->iShownSquiggle = -1;
-		DisplayPane(this->pHost->Squiggle(false), this, false);
+		this->iTipLength = 0;
+		DisplayPane(this->pHost->MouseTip(false), this, false);
 	}
 }
 
@@ -1471,7 +1511,7 @@ void ScintillaEditor::OnFontChanged(void)
 
 void ScintillaEditor::OnVerticalScroll(Component *pSender)
 {
-	this->HideSquiggleText();
+	this->HideTip();
 	if(this->pEngine)
 	{
 		this->pEngine->ScrollToLine(this->VBar.Value());
@@ -1480,7 +1520,7 @@ void ScintillaEditor::OnVerticalScroll(Component *pSender)
 
 void ScintillaEditor::OnHorizontalScroll(Component *pSender)
 {
-	this->HideSquiggleText();
+	this->HideTip();
 	this->Send(SCI_SETXOFFSET, this->HBar.Value());
 }
 
@@ -1508,7 +1548,7 @@ void ScintillaEditor::Settled(void)
 	this->cTyping = '\0';
 	if(bChanged)
 	{
-		this->HideSquiggleText();
+		this->HideTip();
 	}
 	if(bChanged || this->iNumberDigits == 0)
 	{
@@ -1591,7 +1631,7 @@ ContextMenu *ScintillaEditor::ClickMenu(void)
 
 void ScintillaEditor::OnMouseDown(const MOUSEEVENT *pMouse)
 {
-	this->HideSquiggleText();
+	this->HideTip();
 	if(this->pEngine && (pMouse->uChanged & (MOUSEBUTTON_LEFT | MOUSEBUTTON_RIGHT)))
 	{
 		this->pEngine->Mouse((pMouse->uChanged & MOUSEBUTTON_LEFT) ? MOUSEACTION_DOWN : MOUSEACTION_RIGHT, pMouse->iX - BORDER, pMouse->iY - BORDER, pMouse->uModifiers);
@@ -1608,10 +1648,10 @@ void ScintillaEditor::OnMouseMove(const MOUSEEVENT *pMouse)
 	{
 		this->iMouseX = pMouse->iX - BORDER;
 		this->iMouseY = pMouse->iY - BORDER;
-		if(this->iShownSquiggle < 0 || this->SquiggleAt(this->Send(SCI_CHARPOSITIONFROMPOINTCLOSE, this->iMouseX, this->iMouseY)) != this->iShownSquiggle)
+		if(!this->IsOnTip())
 		{
-			this->HideSquiggleText();
-			if(this->iSquiggles && !pMouse->uButtons)
+			this->HideTip();
+			if(!pMouse->uButtons)
 			{
 				this->Rest.Start();
 			}
@@ -1629,7 +1669,7 @@ void ScintillaEditor::OnMouseUp(const MOUSEEVENT *pMouse)
 
 void ScintillaEditor::OnMouseLeave(void)
 {
-	this->HideSquiggleText();
+	this->HideTip();
 	this->iMouseX = -1;
 	if(this->pEngine)
 	{
@@ -1639,7 +1679,7 @@ void ScintillaEditor::OnMouseLeave(void)
 
 bool ScintillaEditor::OnMouseWheel(const MOUSEEVENT *pMouse)
 {
-	this->HideSquiggleText();
+	this->HideTip();
 	if(pMouse->uModifiers & KEYMOD_CTRL)
 	{
 		this->Send((pMouse->iWheel < 0) ? SCI_ZOOMIN : SCI_ZOOMOUT);
@@ -1653,7 +1693,7 @@ bool ScintillaEditor::OnMouseWheel(const MOUSEEVENT *pMouse)
 
 bool ScintillaEditor::OnKeyDown(const KEYPRESS *pKey)
 {
-	this->HideSquiggleText();
+	this->HideTip();
 	if(pKey->uKey == KEY_RETURN && !(pKey->uModifiers & (KEYMOD_CTRL | KEYMOD_ALT)) && this->NewLine())
 	{
 		return true;

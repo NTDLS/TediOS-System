@@ -23,7 +23,7 @@ void CodeCompletion::SetChecking(bool bOn)
 		this->Documents[uDocument]->Editor.ClearSquiggles();
 	}
 	//What clangd found before does not come again, unless it starts again.
-	if(bOn || !this->bAutomatic)
+	if(bOn || (!this->bAutomatic && !this->bDescribing))
 	{
 		this->Restart();
 	}

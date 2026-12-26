@@ -138,7 +138,15 @@ public:
 	void AddSquiggle(SQUIGGLE eKind, long iStart, long iLength, const char *sText, const char *sNote = NULL);
 	void ClearSquiggles(void);
 	const char *SquiggleText(long iPosition);	//Of the character there. NULL if it has none. An error comes before a warning.
-	Rect SquiggleTextArea(void);				//Where the text is displayed now, in the form. Empty if it is not.
+
+	//Raised when the mouse rests on a character that has no squiggle, but not while there is a list to choose from. RestPosition() is that character. It is
+	//	-1 again when the mouse has moved on, or with the next key: an answer that comes later is not wanted any more then.
+	EventHandler MouseRested;
+	long RestPosition(void) { return this->iRestPosition; }
+	//A text under these characters, until the mouse leaves them, or the next key. Like that of a squiggle. The texts are copied.
+	void ShowTip(const EDITORHINT *pTip, long iStart, long iLength);
+	void HideTip(void);							//Also the text of a squiggle.
+	Rect TipArea(void);							//Where one of both is, in the form. Empty without one.
 
 	//A part of the text that looks like a link, for what a click does there. There only is one, and it moves with the text. 0 for iLength removes it.
 	//	It uses the indicator 29 of Scintilla.
@@ -226,8 +234,9 @@ private:
 	void PlaceHint(void);
 	int SquiggleAt(long iPosition, SQUIGGLE *peKind = NULL);	//Its index in pSquiggles, or -1.
 	void OnMouseRests(Component *pSender);
-	void ShowSquiggleText(int iX, int iY);
-	void HideSquiggleText(void);
+	void ShowSquiggleText(long iPosition);
+	bool PlaceTip(const EDITORHINT *pTip, long iPosition, long iStart);
+	bool IsOnTip(void);				//The mouse is on what the tip is about.
 
 	EditorEngine *pEngine;			//NULL without memory: then it stays empty.
 	ControlHost *pHost;
@@ -262,6 +271,9 @@ private:
 	int iMouseY;
 	bool bLink;
 	int iShownSquiggle;				//The one whose text is displayed, or -1.
+	long iRestPosition;
+	long iTipStart;					//Of ShowTip().
+	long iTipLength;				//0 without one.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

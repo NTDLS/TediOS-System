@@ -20,6 +20,7 @@ TediOS.patch has all changes in Original: "patch -p1 < TediOS.patch" in the dire
   Support/raw_socket_stream.cpp     Not there: there are no sockets with a path.
   clangd/support/Path               Capitals do not matter in the names of files.
   clang/lib/Lex, clang/lib/Frontend Drive letters.
+  clang/lib/AST/ASTContext.cpp      A comment behind a function, in the same line, is its comment, as in the headers of TediOS.
   Two CMakeLists.txt                The compiler on the PC is a 32-bit application. It has too little memory for these files without the options.
                                     Library.txt has the same files.
 

@@ -53,6 +53,7 @@ Document *MainForm::AddDocument(void)
 	pDocument->Editor.CursorMoved.Add(this, &MainForm::OnCursor);
 	pDocument->Editor.Changed.Add(this, &MainForm::OnChanged);
 	pDocument->Editor.LinkClicked.Add(this, &MainForm::OnDefinition);
+	pDocument->Editor.MouseRested.Add(this, &MainForm::OnMouseRested);
 	pDocument->Editor.MarkClicked.Add(this, &MainForm::OnMarkClicked);
 	this->Completion.Add(pDocument);
 	pDocument->Editor.SetVisible(false);

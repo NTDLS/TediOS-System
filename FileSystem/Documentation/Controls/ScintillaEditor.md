@@ -115,10 +115,23 @@ A wavy line under a part of the text, with a reason. Visual Dev displays [errors
 | `AddSquiggle(eKind, iStart, iLength, sText, sNote = NULL)` | `SQUIGGLE_ERROR` is red, `SQUIGGLE_WARNING` yellow. `sNote` is displayed under the text, in gray. The editor copies both |
 | `ClearSquiggles()` | Removes all of them |
 | `SquiggleText(iPosition)` | The text of the one at this character, or `NULL`. An error comes before a warning |
-| `SquiggleTextArea()` | Where the text is displayed now, in the form. Empty if it is not |
 
 The text is displayed when the mouse rests on it, and closes with the next key or when the mouse leaves it. A squiggle moves with its text, and `LoadText()` and `LoadFile()` remove
 all of them. Where two of the same kind overlap, only the later one is there. They are the indicators 30 and 31 of Scintilla, so use others for your own.
+
+## A tip
+
+A text under the mouse, about what is there. The editor says when the mouse rests on something, and the application decides what to display:
+
+| Member | What it does |
+|---|---|
+| `MouseRested` | Raised when the mouse rests on a character without a squiggle. Not while there is a list to choose from |
+| `RestPosition()` | That character, or -1 when the mouse has moved on or a key was pressed. Look at it again when the answer took some time |
+| `ShowTip(pTip, iStart, iLength)` | Displays an `EDITORHINT` under these characters, until the mouse leaves them or the next key. The editor copies the texts |
+| `HideTip()` | Closes it, also the text of a squiggle |
+| `TipArea()` | Where a tip or the text of a squiggle is, in the form. Empty without one |
+
+Visual Dev displays [what a name is](../Guide/VisualDev.md#descriptions-at-the-mouse) that way.
 
 ## A link
 

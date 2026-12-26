@@ -97,8 +97,14 @@ class ValueReader {
 public:
 	ValueReader(DebugProcess *pProcess, const STACKFRAME *pFrame);
 
+	//The expression is in this line of the source. When that is not in the function of the frame, only global and static
+	//	variables have a value: others can have the same names as those of the frame.
+	void SetPlace(const char *sPath, uint uLine);
+
 	//bChange: "iCount = 5" is possible, and changes it. False with pOut->Error.
 	bool Evaluate(const char *sExpression, bool bChange, DEBUGVALUE *pOut);
+	//What Evaluate() has read is a variable or a part of one, and not a number, a register, a function or the name of an enumeration. Also one without a value.
+	static bool IsVariable(const DEBUGVALUE &Value);
 	List<DEBUGVALUE> Locals(void);		//The parameters and variables of the function.
 
 	String Format(const DEBUGVALUE &Value, uint uDepth = 0);
@@ -163,6 +169,8 @@ private:
 	DebugProcess *pProcess;
 	const STACKFRAME *pFrame;
 	const DebugFile *pFile;					//Of the frame, or the application.
+	const DEBUGFUNCTION *pScope;			//The function that the expression is in, NULL for none. It is that of the frame,
+	bool bLocals;							//	unless this is false. Then its variables have no registers and no place on the stack.
 	ui64 uCodeAddress;						//In the file, in the instruction that is being executed.
 	const char *sNext;
 	bool bChange;

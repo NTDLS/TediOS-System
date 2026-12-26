@@ -23,6 +23,8 @@
 
 #include "../../Project/Project.h"
 
+#include "CodeDescription.h"
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //What an item is, as the Language Server Protocol numbers them.
@@ -145,6 +147,12 @@ public:
 	bool IsOnlyDeclared(void) const { return this->bOnlyDeclared; }		//The file and its headers do not have the definition.
 	const CodePlace &Declaration(void) const { return this->Declared; }
 
+	//What the name at a place is.
+	uint Describe(const String &Path, int iLine, int iColumn);
+	void CancelDescribe(void) { this->CancelQuestion(&this->uDescribeAsked); }
+	EventHandler Described;				//Answered(), with Description(). Its Text is empty if there is nothing.
+	const CodeDescription &Description(void) const { return this->About; }
+
 	//What is wrong in a file, some time after each Tell(). It comes without a question, and also when nothing is wrong any more.
 	EventHandler ProblemsFound;
 	const String &ProblemPath(void) const { return this->WrongPath; }	//As it was in Tell().
@@ -192,6 +200,7 @@ private:
 	uint uParametersAsked;			//The same, of AskParameters().
 	uint uSymbolAsked;				//Locate() asks two: this one is about the name, and is answered first.
 	uint uLocateAsked;
+	uint uDescribeAsked;
 	uint uAnswered;
 	uint uCrashes;					//Since the last answer.
 	List<CodeItem> Found;
@@ -202,6 +211,7 @@ private:
 	String Container;
 	bool bOnlyDeclared;
 	CodePlace Declared;
+	CodeDescription About;
 	List<CodeProblem> Wrong;
 	String WrongPath;
 	uint uWrongVersion;

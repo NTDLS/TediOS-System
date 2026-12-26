@@ -461,7 +461,7 @@ static void TestSquiggles(Form *pForm)
 	CHECK(HasText(pEditor, 3, NULL) && HasText(pEditor, 4, "wrong") && HasText(pEditor, 6, "wrong") && HasText(pEditor, 7, NULL));
 	CHECK(HasText(pEditor, 8, "strange") && HasText(pEditor, 12, "strange") && HasText(pEditor, 13, NULL));
 	CHECK(HasText(pEditor, -1, NULL) && HasText(pEditor, 1000, NULL));
-	CHECK(!pEditor->IsModified() && !pEditor->CanUndo() && pEditor->SquiggleTextArea().IsEmpty());
+	CHECK(!pEditor->IsModified() && !pEditor->CanUndo() && pEditor->TipArea().IsEmpty());
 
 	//An error comes first, and of the same kind the later one.
 	pEditor->AddSquiggle(SQUIGGLE_WARNING, 0, 13, "all");
@@ -511,6 +511,39 @@ static void TestLink(Form *pForm)
 	CHECK(pEditor->PositionAt(iX + 20 * iWidth, iRow / 2 + 1) < 0 && pEditor->PositionAt(iX, iRow * 5) < 0);
 	pForm->Remove(pEditor);
 	delete pEditor;
+}
+
+static void TestTip(Form *pForm)
+{
+	ScintillaEditor *pEditor = new ScintillaEditor();
+	pEditor->SetBounds(0, 0, 400, 300);
+	pForm->Add(pEditor);
+	const EDITORHINT Tip = { "void two(void)", 0, 0, "In one\nWhat it does." };
+	const EDITORHINT Short = { "x", 0, 0, NULL };
+	CHECK(Load(pEditor, "one two three\nfour") && pEditor->TipArea().IsEmpty() && pEditor->RestPosition() == -1);
+	pEditor->HideTip();
+	pEditor->ShowTip(&Tip, 4, 3);
+	const Rect rTip = pEditor->TipArea();
+	const int iRow = (int)pEditor->Send(SCI_TEXTHEIGHT, 0);
+	//Under its line, with three lines of text.
+	CHECK(rTip.iY >= pForm->ClientRect().iY + iRow && rTip.iHeight >= 3 * Painter::LineHeight() && rTip.iX > pForm->ClientRect().iX);
+	CHECK(!pEditor->IsModified() && !pEditor->HasHint());
+
+	//Another one takes its place. New squiggles do not close it, another text does.
+	pEditor->ShowTip(&Short, 0, 3);
+	CHECK(pEditor->TipArea().iHeight < rTip.iHeight && pEditor->TipArea().iX < rTip.iX);
+	pEditor->ClearSquiggles();
+	pEditor->AddSquiggle(SQUIGGLE_ERROR, 0, 3, "wrong");
+	CHECK(!pEditor->TipArea().IsEmpty());
+	CHECK(Load(pEditor, "one two") && pEditor->TipArea().IsEmpty());
+	pEditor->ShowTip(&Short, 0, 0);
+	CHECK(pEditor->TipArea().IsEmpty());
+	pEditor->ShowTip(&Short, 4, 3);
+	pEditor->HideTip();
+	CHECK(pEditor->TipArea().IsEmpty());
+	pEditor->ShowTip(&Short, 4, 3);
+	pForm->Remove(pEditor);
+	delete pEditor;	//With a tip.
 }
 
 //A large text, with the time that it takes.
@@ -580,6 +613,7 @@ int RunSelfTest(Form *pForm, ScintillaEditor *pEditor)
 	TestHint(pForm);
 	TestSquiggles(pForm);
 	TestLink(pForm);
+	TestTip(pForm);
 	TestLarge(pEditor);
 	TestMany(pForm);
 	snprintf(sText, sizeof(sText), "%d passed, %d failed.\n", iPassed, iFailed);

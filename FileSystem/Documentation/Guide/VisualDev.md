@@ -104,7 +104,15 @@ status bar too. No build is needed for that, and nothing has to be saved: a chan
 The options are those of the [project](#the-settings), also the warnings that you turn on or off with `-W`. It is `clang` that reads the code here, and `gcc` that builds it, so in rare cases
 one of them does not like what is fine for the other. The bars at the left of the lines, F4 and the output are always from the last build.
 
-*View*, *Errors while typing* turns it off. When *Complete while typing* is off too, `clangd` does not run until you press Ctrl+Space.
+*View*, *Errors while typing* turns it off. When *Complete while typing* and *Descriptions at the mouse* are off too, `clangd` does not run until you press
+Ctrl+Space or F12.
+
+### Descriptions at the mouse
+
+Rest the mouse on a name to see what it is: how it is declared, the class that it is in, and its comment: the one before it, or behind it in the same line. There is more when `clangd` knows it: the value of a constant
+or a macro, the size of a class, where a member is in its class, and the real type of an `auto` or a `typedef`. Where there is a wavy line, you see what is wrong instead.
+
+*View*, *Descriptions at the mouse* turns it off. While something is debugged, variables have their [values](#values) there, also without it.
 
 ## Going to a definition
 
@@ -142,6 +150,10 @@ variables that are only in registers often have no value. *Debug information* ha
 A console application runs in a form of its own, with its input and output. The text of an application with forms is in *Debug*.
 
 ### Values
+
+While the application is stopped, rest the mouse on a variable to see its value and its type. On a member it is that of the whole `pForm->Items[iItem].iWidth` before
+it. A calculation has a value when it is selected and the mouse rests on it. The variables are those of the function that the arrow is in: choose another one in *Call Stack*
+to see its variables. In other functions only global and static variables have a value. Everything else still has its [description](#descriptions-at-the-mouse).
 
 A `+` opens what is in an object, an array, or what a pointer points to. A value that has changed since the last stop is red. A double click on a value changes it.
 
@@ -275,6 +287,6 @@ that is `$name$` in the `layout`, and `_name_` on the disk.
 | `Project` | `Project`: reads and writes the `.vdproj` file. Both applications compile it |
 | `Compiler` | `ProjectBuilder`. It uses the classes of `Source\Apps\ApplicationBuilder` that run compilers and know what has changed |
 | `Debugger` | `Debugger`: breakpoints and steps, with [ProcessDebugger](../API/Debugging.md). `DebugFile` reads the debug information (DWARF 2 to 5) of an ELF file, and `ValueReader` calculates expressions |
-| `IDE` | `CodeServer` talks to `clangd`, and `CodeCompletion` decides when to ask it and what a choice does. The parameters are in `CodeParameters.cpp`, the errors in `CodeProblems.cpp`, and the definitions in `CodeDefinition.cpp`. `MainForm`, in five files, `CodeEditor` (a [ScintillaEditor](../Controls/ScintillaEditor.md)), `OutputPane`, `DebugPane`, `ValueList`, `ProjectPane`, and the dialogs |
+| `IDE` | `CodeServer` talks to `clangd`, and `CodeCompletion` decides when to ask it and what a choice does. The parameters are in `CodeParameters.cpp`, the errors in `CodeProblems.cpp`, the definitions in `CodeDefinition.cpp`, and the descriptions in `CodeHover.cpp`. `MainForm`, in five files, `CodeEditor` (a [ScintillaEditor](../Controls/ScintillaEditor.md)), `OutputPane`, `DebugPane`, `ValueList`, `ProjectPane`, and the dialogs |
 
 Its settings and the list of recent projects are in `\AppData\VisualDev`. The tabs that were open, the breakpoints and the watches are in the directory for the objects.

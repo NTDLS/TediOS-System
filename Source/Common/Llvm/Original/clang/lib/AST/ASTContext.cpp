@@ -242,6 +242,15 @@ getLocsForCommentSearch(ASTContext::RawCommentLookupKey Key,
   return Locations;
 }
 
+// TediOS: its headers have the comments of functions behind them. Text is from
+// the name of the function to the comment. Not in a list of parameters or in a
+// body that goes on.
+static bool isFunctionComplete(StringRef Text) {
+  Text = Text.rtrim();
+  return (Text.ends_with(";") || Text.ends_with("}")) &&
+         Text.count('{') == Text.count('}');
+}
+
 RawComment *ASTContext::getRawCommentNoCacheImpl(
     RawCommentLookupKey Key, const SourceLocation RepresentativeLoc,
     const std::map<unsigned, RawComment *> &CommentsInTheFile) const {
@@ -274,14 +283,21 @@ RawComment *ASTContext::getRawCommentNoCacheImpl(
         CommentBehindDecl->isTrailingComment() &&
         (IsMacro || (D && (isa<FieldDecl>(D) || isa<EnumConstantDecl>(D) ||
                            isa<VarDecl>(D) || isa<ObjCMethodDecl>(D) ||
-                           isa<ObjCPropertyDecl>(D))))) {
+                           isa<ObjCPropertyDecl>(D) || isa<FunctionDecl>(D))))) {
 
       // Check that Doxygen trailing comment comes after the declaration, starts
       // on the same line and in the same file as the declaration.
       if (SourceMgr.getLineNumber(LocDecomp.first, LocDecomp.second) ==
           Comments.getCommentBeginLine(CommentBehindDecl, LocDecomp.first,
                                        OffsetCommentBehindDecl->first)) {
-        return CommentBehindDecl;
+        bool Invalid = false;
+        const char *Buffer =
+            SourceMgr.getBufferData(LocDecomp.first, &Invalid).data();
+        if (!D || !isa<FunctionDecl>(D) ||
+            (!Invalid && isFunctionComplete(StringRef(
+                             Buffer + LocDecomp.second,
+                             OffsetCommentBehindDecl->first - LocDecomp.second))))
+          return CommentBehindDecl;
       }
     }
   }

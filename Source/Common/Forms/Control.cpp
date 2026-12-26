@@ -29,6 +29,7 @@ Control::Control(void)
 	this->bTabStop = false;
 	this->bForm = false;
 	this->bAllowDrop = false;
+	this->bMouseThrough = false;
 	this->bAllowDropFiles = false;
 	this->bItemPressed = false;
 	this->uAnchor = ANCHOR_LEFT | ANCHOR_TOP;
@@ -398,7 +399,7 @@ Control *Control::ChildAt(int iFormX, int iFormY)
 	}
 	for(Control *pChild = this->pLastChild; pChild; pChild = pChild->pPrevious)
 	{
-		if(pChild->bVisible && Rect(pChild->FormX(), pChild->FormY(), pChild->iWidth, pChild->iHeight).Contains(iFormX, iFormY))
+		if(pChild->bVisible && !pChild->bMouseThrough && Rect(pChild->FormX(), pChild->FormY(), pChild->iWidth, pChild->iHeight).Contains(iFormX, iFormY))
 		{
 			return pChild->ChildAt(iFormX, iFormY);
 		}

@@ -23,6 +23,9 @@ public:
 	void GoToPlace(int iLine, int iColumn);	//The column is a byte. The cursor stays in the line.
 	String WordAtCursor(void);			//The selection if it is in one line, or the word there.
 	String ExpressionAtCursor(void);	//Like WordAtCursor(), but with what is before a member: pForm->Items.
+	//The same for the mouse, after MouseRested. Empty if a part of it is missing, like in "Find()->iCount": what is there is not iCount.
+	//	*pStart and *pLength are the word, or the selection.
+	String ExpressionAtMouse(long *pStart, long *pLength);
 	void ToggleBookmark(void);
 	bool GoToBookmark(bool bForward);	//Wraps. False if there is none.
 	bool IncludeAtCursor(String *pName, bool *pSystem);	//The file of an #include in this line. *pSystem: with "<".
