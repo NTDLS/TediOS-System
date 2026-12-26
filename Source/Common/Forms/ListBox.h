@@ -3,7 +3,7 @@
 #define _FORMS_LISTBOX_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    ListBox: a list of lines to choose one from. Each item has a text, and can have an icon (ICON_*, see Painter.h), a
+    ListBox: a list of lines to choose one from. Each item has a text, and can have an icon (ICON_*, see Painter.h) or a picture, a
         detail that is displayed at the right, like the size of a file, and a tag for the application.
 
             int iItem = this->List.Add("Readme.txt");
@@ -26,11 +26,14 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+class Image;
+
 typedef struct _tag_List_Item {
 	char *sText;
 	char *sDetail;		//NULL if it has none.
 	void *pTag;
 	uint uIcon;			//ICON_*
+	const Image *pImage;	//In place of the icon. NULL if it has none.
 	bool bSelected;		//With MultiSelect().
 } LISTITEM;
 
@@ -52,6 +55,8 @@ public:
 	void *ItemTag(int iIndex);
 	void SetItemTag(int iIndex, void *pTag);
 	void SetItemIcon(int iIndex, uint uIcon);
+	void SetItemImage(int iIndex, const Image *pImage);	//ICON_SIZE pixels, like Icons::Get("Folder"). It must stay as long as the item.
+	int ItemWidth(int iIndex);				//That the row needs, with the picture and the detail.
 	int IndexOf(const char *sText);			//-1 if it is not there. Upper and lower case are the same.
 
 	void SetSelectedIndex(int iIndex);		//-1 for none. Selects only that one.

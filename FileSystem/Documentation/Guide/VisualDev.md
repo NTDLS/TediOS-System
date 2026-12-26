@@ -8,6 +8,7 @@ Visual Dev writes, builds, runs and debugs applications for TediOS, in TediOS. I
 | `\Apps\VisualDev\Compiler\VdBuild.bxe` | [`vdbuild`](#vdbuild): builds a project. Visual Dev starts it, and a batch file can too |
 
 The compilers are [`gcc` and `g++`](../Libraries/GCC.md), and [`nasm`](../Libraries/Nasm.md) for assembly. The headers and libraries are those of [the SDK](SDK.md), in `\Development`, without any settings.
+[`clangd`](../Libraries/Clangd.md) knows what can come [next in the code](#completing-code), [what is wrong](#errors-while-typing) in it, and where a name is [defined](#going-to-a-definition).
 Compiling C++ needs memory: give a virtual machine 1 GB or more.
 
 ## The first application
@@ -53,13 +54,75 @@ They are those of Visual C++ 6.0. F1 displays them.
 | Ctrl+Shift+F | Find in Files: all files of the project, and the headers of the SDK if you want |
 | Ctrl+G | Go to a line |
 | Ctrl+] | The matching brace |
+| F12, or Ctrl and a click | Goes to where the name is [defined](#going-to-a-definition) |
+| Ctrl+F12 | Goes to where it is declared |
+| Ctrl+-, Ctrl+Shift+- | Back to where you jumped from, and forward again |
 | Ctrl+F2 | Sets or removes a bookmark, a blue mark |
 | F2, Shift+F2, Ctrl+Shift+F2 | The next bookmark, the previous one, remove all |
 | Ctrl+Shift+G | Opens the header of the `#include` in this line |
+| Ctrl+Space | [Completes the word](#completing-code), or displays what can come here |
+| Ctrl+Shift+Space | Displays the [parameters](#parameters) of the call that the cursor is in |
 | Ctrl+L, Ctrl+Shift+L | Cuts or deletes the line |
 | Ctrl+U, Ctrl+Shift+U | Lower or upper case, of what is selected |
 
 Enter keeps the indentation, with a tab more after a `{`. A `}` gets the indentation of the line with its `{`.
+
+## Completing code
+
+While you type C or C++, a list under the cursor has the names that fit: variables, members, functions, types, macros and keywords, with their type or parameters at the
+right. It comes after a letter, and after `.`, `->` and `::`. In an `#include` it has the headers. There is none in comments, texts and numbers.
+
+| Key | What it does |
+|---|---|
+| Up, Down, Page Up, Page Down | Selects another name |
+| Enter, Tab, a double click | Puts it in. When the word is there already, Enter makes a new line |
+| `(` `[` `.` `;` `,` `)` | After a `.`, `->` or `::` they put it in too, when it starts with what you typed |
+| Esc | Closes the list |
+| Ctrl+Space | Opens it at any place. When only one name fits, it is put in without a list |
+
+Capitals do not matter, and not all letters have to be there: `hl` finds `HelloLabel`. For a pointer, a `.` becomes `->` with the name that you choose.
+
+It knows the headers, defines and options of the project, also right after they are changed, and what is in other tabs and not saved yet. A file that is in no project,
+or has no name yet, is C++17 with the headers of the SDK.
+
+*View*, *Complete while typing* turns it off, also for the [parameters](#parameters). Ctrl+Space and Ctrl+Shift+Space still work then. The names come from `clangd`, which runs next to Visual Dev and takes more than 100 MB. It starts
+with the first file of C or C++. Reading the headers of a file for the first time takes up to half a second. Files of more than 4 MB are not completed.
+
+### Parameters
+
+After the `(` of a call, its parameters are over the line, and the one that you are typing has a color. Under them is the comment of the function, if it has one directly
+before it. It is there until the cursor leaves the call, and can be there together with the list. It also comes for the `{` of a constructor and the `<` of a template.
+
+When there are more functions with the same name, it says *1 of 3*. Down and Up select another one, and so does a click on it. Only those that fit what is typed already are there.
+When none does, for example with too many parameters, there is no hint. Esc closes it, and Ctrl+Shift+Space opens it again.
+
+### Errors while typing
+
+Half a second after the last key, what is wrong gets a wavy line: red for an error, yellow for a warning. Rest the mouse on it to read why. With the cursor in it, the reason is in the
+status bar too. No build is needed for that, and nothing has to be saved: a change in a header counts for the other tabs at once.
+
+The options are those of the [project](#the-settings), also the warnings that you turn on or off with `-W`. It is `clang` that reads the code here, and `gcc` that builds it, so in rare cases
+one of them does not like what is fine for the other. The bars at the left of the lines, F4 and the output are always from the last build.
+
+*View*, *Errors while typing* turns it off. When *Complete while typing* and *Descriptions at the mouse* are off too, `clangd` does not run until you press
+Ctrl+Space or F12.
+
+### Descriptions at the mouse
+
+Rest the mouse on a name to see what it is: how it is declared, the class that it is in, and its comment: the one before it, or behind it in the same line. There is more when `clangd` knows it: the value of a constant
+or a macro, the size of a class, where a member is in its class, and the real type of an `auto` or a `typedef`. Where there is a wavy line, you see what is wrong instead.
+
+*View*, *Descriptions at the mouse* turns it off. While something is debugged, variables have their [values](#values) there, also without it.
+
+## Going to a definition
+
+F12 goes to the definition of the name at the cursor: a function, a class, a variable, a macro, or the file of an `#include`. With Ctrl down, a name under the mouse is underlined, and a
+click goes there. On the definition itself, F12 goes to the declaration in the header, and back. Ctrl+F12 always goes to the declaration.
+
+The function can be in any file of the project, also in one that is not open. The first time in another file takes a moment longer: `clangd` reads up to 8 files that have the name in
+them. The functions of TediOS are only declared in the SDK, so F12 goes to their header. When there is more than one place, all of them are in *Find in Files*, and F4 goes to the next one.
+
+Ctrl+- goes back to where you were, also after F4, a line number or the header of an `#include`. Ctrl+Shift+- goes forward again.
 
 ## Debugging
 
@@ -87,6 +150,10 @@ variables that are only in registers often have no value. *Debug information* ha
 A console application runs in a form of its own, with its input and output. The text of an application with forms is in *Debug*.
 
 ### Values
+
+While the application is stopped, rest the mouse on a variable to see its value and its type. On a member it is that of the whole `pForm->Items[iItem].iWidth` before
+it. A calculation has a value when it is selected and the mouse rests on it. The variables are those of the function that the arrow is in: choose another one in *Call Stack*
+to see its variables. In other functions only global and static variables have a value. Everything else still has its [description](#descriptions-at-the-mouse).
 
 A `+` opens what is in an object, an array, or what a pointer points to. A value that has changed since the last stop is red. A double click on a value changes it.
 
@@ -220,6 +287,6 @@ that is `$name$` in the `layout`, and `_name_` on the disk.
 | `Project` | `Project`: reads and writes the `.vdproj` file. Both applications compile it |
 | `Compiler` | `ProjectBuilder`. It uses the classes of `Source\Apps\ApplicationBuilder` that run compilers and know what has changed |
 | `Debugger` | `Debugger`: breakpoints and steps, with [ProcessDebugger](../API/Debugging.md). `DebugFile` reads the debug information (DWARF 2 to 5) of an ELF file, and `ValueReader` calculates expressions |
-| `IDE` | `MainForm`, in five files, `CodeEditor` (a [ScintillaEditor](../Controls/ScintillaEditor.md)), `OutputPane`, `DebugPane`, `ValueList`, `ProjectPane`, and the dialogs |
+| `IDE` | `CodeServer` talks to `clangd`, and `CodeCompletion` decides when to ask it and what a choice does. The parameters are in `CodeParameters.cpp`, the errors in `CodeProblems.cpp`, the definitions in `CodeDefinition.cpp`, and the descriptions in `CodeHover.cpp`. `MainForm`, in five files, `CodeEditor` (a [ScintillaEditor](../Controls/ScintillaEditor.md)), `OutputPane`, `DebugPane`, `ValueList`, `ProjectPane`, and the dialogs |
 
 Its settings and the list of recent projects are in `\AppData\VisualDev`. The tabs that were open, the breakpoints and the watches are in the directory for the objects.

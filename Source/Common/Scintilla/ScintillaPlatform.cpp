@@ -9,8 +9,7 @@
 
 #include "ScintillaPlatform.h"
 
-#define LIST_WIDTH_MORE		28	//For the border, the margins and the scroll bar of the list.
-#define LIST_TEXT_LEFT		6	//Where the text of the list starts.
+#define LIST_WIDTH_MORE		20	//For the border and the scroll bar of the list.
 #define MIN_LIST_WIDTH		80
 #define BOLD_WEIGHT			600	//The fonts of TediOS are normal or bold.
 
@@ -620,7 +619,7 @@ public:
 	void SetAverageCharWidth(int width) override { }
 	void SetVisibleRows(int rows) override { this->iRows = rows; }
 	int GetVisibleRows(void) const override { return this->iRows; }
-	int CaretFromEdge(void) override { return LIST_TEXT_LEFT; }
+	int CaretFromEdge(void) override { return this->Host() ? this->Host()->TextLeft() : 0; }
 	void RegisterImage(int type, const char *xpm_data) override { }
 	void RegisterRGBAImage(int type, int width, int height, const unsigned char *pixelsImage) override { }
 	void ClearRegisteredImages(void) override { }
@@ -642,7 +641,7 @@ public:
 		int iWidth = MIN_LIST_WIDTH;
 		for(int iItem = 0; iItem < this->Length(); iItem++)
 		{
-			iWidth = std::max(iWidth, Painter::TextWidth(this->Host()->Item(iItem)) + LIST_WIDTH_MORE);
+			iWidth = std::max(iWidth, this->Host()->WidthOfItem(iItem) + LIST_WIDTH_MORE);
 		}
 		const int iHeight = this->Host() ? std::clamp(this->Length(), 1, this->iRows) * this->Host()->ItemHeight() + 2 : 0;
 		return SI::PRectangle(0, 0, iWidth, iHeight);

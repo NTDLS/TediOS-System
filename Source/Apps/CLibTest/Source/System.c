@@ -10,6 +10,7 @@
 #include <getopt.h>
 #include <limits.h>
 #include <process.h>
+#include <pwd.h>
 #include <setjmp.h>
 #include <signal.h>
 #include <stdio.h>
@@ -17,8 +18,14 @@
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
+#include <fcntl.h>
+#include <sys/ioctl.h>
+#include <sys/mman.h>
 #include <sys/resource.h>
+#include <sys/stat.h>
+#include <sys/statvfs.h>
 #include <sys/time.h>
+#include <sys/utsname.h>
 #include <sys/wait.h>
 #include "Tests.h"
 
@@ -30,6 +37,11 @@ static volatile int giSignals;
 static void OnSignal(int iSignal)
 {
 	giSignals += iSignal;
+}
+
+static void OnDetailedSignal(int iSignal, siginfo_t *pInfo, void *pContext)
+{
+	giSignals += (pInfo->si_signo == iSignal && pInfo->si_pid == getpid() && !pContext) ? iSignal : 1000;
 }
 
 static void JumpBack(int iDepth)
@@ -121,6 +133,77 @@ static void TestSignals(void)
 	CHECK(sigaction(SIGTERM, &Action, NULL) == 0 && raise(SIGTERM) == 0 && raise(SIGTERM) == 0 && giSignals == 2 * SIGTERM);
 	Action.sa_handler = SIG_IGN;
 	CHECK(sigaction(SIGTERM, &Action, &Old) == 0 && Old.sa_handler == OnSignal && raise(SIGTERM) == 0 && giSignals == 2 * SIGTERM);
+	Action.sa_sigaction = OnDetailedSignal;
+	Action.sa_flags = SA_SIGINFO | SA_RESETHAND;
+	giSignals = 0;
+	CHECK(sigaction(SIGTERM, &Action, NULL) == 0 && raise(SIGTERM) == 0 && giSignals == SIGTERM);
+	CHECK(sigaction(SIGTERM, NULL, &Old) == 0 && Old.sa_handler == SIG_DFL);
+
+	//The handler runs in another thread. The second alarm replaces the first one, and the third never comes.
+	signal(SIGALRM, OnSignal);
+	giSignals = 0;
+	CHECK(alarm(60) == 0 && alarm(1) == 60);
+	usleep(500000);
+	CHECK(giSignals == 0);
+	usleep(1000000);
+	CHECK(giSignals == SIGALRM);
+	CHECK(alarm(1) == 0 && alarm(0) == 1);
+	usleep(1200000);
+	CHECK(giSignals == SIGALRM);
+}
+
+//Files as memory, the disk, and what the system says about itself.
+static void TestUnix(void)
+{
+	const char *sPath = "clibtest_map.txt";
+	const int iPage = getpagesize();
+	char sText[16] = "";
+	int iFile = open(sPath, O_RDWR | O_CREAT | O_TRUNC, 0644);
+	CHECK(iFile >= 0 && ftruncate(iFile, iPage + 5) == 0 && pwrite(iFile, "Hello", 5, iPage) == 5);
+	char *pRead = (char *)mmap(NULL, 5, PROT_READ, MAP_PRIVATE, iFile, iPage);
+	CHECK(pRead != MAP_FAILED && memcmp(pRead, "Hello", 5) == 0 && (uintptr_t)pRead % iPage == 0);
+	CHECK(munmap(pRead, 5) == 0 && munmap(pRead, 5) == -1 && errno == EINVAL);
+
+	//What is after the end of the file is zero, and the file does not get larger. It is written after its own number was closed.
+	char *pWrite = (char *)mmap(NULL, 2 * iPage, PROT_READ | PROT_WRITE, MAP_SHARED, iFile, 0);
+	CHECK(pWrite != MAP_FAILED && pWrite[iPage + 5] == 0 && pWrite[2 * iPage - 1] == 0);
+	pWrite[iPage] = 'J';
+	CHECK(msync(pWrite, 2 * iPage, MS_SYNC) == 0 && pread(iFile, sText, 5, iPage) == 5);
+	CHECK_TEXT(sText, "Jello");
+	pWrite[iPage] = 'C';
+	close(iFile);
+	CHECK(munmap(pWrite, 2 * iPage) == 0);
+	struct stat Info;
+	iFile = open(sPath, O_RDONLY);
+	CHECK(pread(iFile, sText, 5, iPage) == 5 && fstat(iFile, &Info) == 0 && Info.st_size == iPage + 5);
+	CHECK_TEXT(sText, "Cello");
+
+	CHECK(sizeof(Info.st_ino) == 8 && Info.st_ino > 0xFFFFFFFF);
+
+	struct statvfs Disk;
+	struct statvfs Same;
+	CHECK(statvfs(sPath, &Disk) == 0 && Disk.f_blocks > Disk.f_bfree && Disk.f_bfree > 0);
+	CHECK(fstatvfs(iFile, &Same) == 0 && Same.f_blocks == Disk.f_blocks && Same.f_fsid == Disk.f_fsid);
+	CHECK(statvfs("no such file", &Disk) == -1 && errno == ENOENT);
+	close(iFile);
+	unlink(sPath);
+	CHECK(mmap(NULL, 5, PROT_READ, MAP_PRIVATE, -1, 0) == MAP_FAILED && errno == EBADF);
+	char *pMemory = (char *)mmap(NULL, 100000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+	CHECK(pMemory != MAP_FAILED && pMemory[99999] == 0 && munmap(pMemory, 100000) == 0);
+
+	CHECK(link("a", "b") == -1 && errno == EPERM && symlink("a", "b") == -1 && errno == EPERM);
+	struct passwd User;
+	struct passwd *pUser;
+	CHECK(getpwuid_r(getuid(), &User, sText, sizeof(sText), &pUser) == 0 && pUser == &User && User.pw_dir);
+	CHECK(getpwnam_r("nobody", &User, sText, sizeof(sText), &pUser) == 0 && !pUser);
+
+	struct utsname Name;
+	CHECK(uname(&Name) == 0 && strcmp(Name.machine, "x86_64") == 0);
+	CHECK_TEXT(Name.sysname, "TediOS");
+	struct rlimit Limit;
+	CHECK(getrlimit(RLIMIT_STACK, &Limit) == 0 && Limit.rlim_cur >= 65536 && getrlimit(99, &Limit) == -1);
+	struct winsize Size;
+	CHECK(isatty(1) ? (ioctl(1, TIOCGWINSZ, &Size) == 0 && Size.ws_col >= 40 && Size.ws_row >= 10) : ioctl(1, TIOCGWINSZ, &Size) == -1);
 }
 
 static void TestProcesses(void)
@@ -267,6 +350,7 @@ void TestSystem(void)
 	TestTime();
 	TestEnvironment();
 	TestSignals();
+	TestUnix();
 	TestProcesses();
 	TestArguments();
 	TestOptions();

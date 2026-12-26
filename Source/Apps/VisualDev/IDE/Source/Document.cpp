@@ -45,6 +45,9 @@ Document::Document(void)
 {
 	this->uTime = 0;
 	this->uSize = 0;
+	this->uChanges = 1;
+	this->uToldChanges = 0;
+	this->Editor.Changed.Add(this, &Document::OnChanged);
 }
 
 void Document::Remember(void)

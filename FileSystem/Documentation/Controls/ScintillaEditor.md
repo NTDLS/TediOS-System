@@ -106,12 +106,82 @@ Bookmarks, errors and what a debugger needs, at the left of the lines:
 
 A mark moves with its line. `LoadText()` and `LoadFile()` remove all of them. They are the markers 0 to 7 of Scintilla, so use others for your own.
 
+## Squiggles
+
+A wavy line under a part of the text, with a reason. Visual Dev displays [errors](../Guide/VisualDev.md#errors-while-typing) with it:
+
+| Member | What it does |
+|---|---|
+| `AddSquiggle(eKind, iStart, iLength, sText, sNote = NULL)` | `SQUIGGLE_ERROR` is red, `SQUIGGLE_WARNING` yellow. `sNote` is displayed under the text, in gray. The editor copies both |
+| `ClearSquiggles()` | Removes all of them |
+| `SquiggleText(iPosition)` | The text of the one at this character, or `NULL`. An error comes before a warning |
+
+The text is displayed when the mouse rests on it, and closes with the next key or when the mouse leaves it. A squiggle moves with its text, and `LoadText()` and `LoadFile()` remove
+all of them. Where two of the same kind overlap, only the later one is there. They are the indicators 30 and 31 of Scintilla, so use others for your own.
+
+## A tip
+
+A text under the mouse, about what is there. The editor says when the mouse rests on something, and the application decides what to display:
+
+| Member | What it does |
+|---|---|
+| `MouseRested` | Raised when the mouse rests on a character without a squiggle. Not while there is a list to choose from |
+| `RestPosition()` | That character, or -1 when the mouse has moved on or a key was pressed. Look at it again when the answer took some time |
+| `ShowTip(pTip, iStart, iLength)` | Displays an `EDITORHINT` under these characters, until the mouse leaves them or the next key. The editor copies the texts |
+| `HideTip()` | Closes it, also the text of a squiggle |
+| `TipArea()` | Where a tip or the text of a squiggle is, in the form. Empty without one |
+
+Visual Dev displays [what a name is](../Guide/VisualDev.md#descriptions-at-the-mouse) that way.
+
+## A link
+
+`SetLink(iStart, iLength)` makes a part of the text look like a link, until `SetLink(0, 0)`. `HasLink()` says if there is one. `PositionAt(iX, iY)` returns the character at a place
+of the control, like that of a `MOUSEEVENT`, or -1. An application that overrides `OnMouseMove()` and `OnMouseDown()` can decide with these what is a link, and what a click
+does. Visual Dev goes to [definitions](../Guide/VisualDev.md#going-to-a-definition) that way. It is the indicator 29 of Scintilla.
+
+## Choices
+
+A list under the cursor to choose from, while the user still types:
+
+| Member | What it does |
+|---|---|
+| `ShowChoices(pChoices, iCount, iEntered)` | Displays them, in this order, with the first one selected. `iEntered` characters before the cursor belong to the word. 0 for `iCount` closes the list |
+| `HideChoices()`, `HasChoices()` | Closes it, and whether it is there |
+| `SetChoiceKeys(sKeys)` | Characters that choose too, and are typed after it, like `"(.;"`. None by default |
+| `Choice()` | The index of the selected one, or -1. During `Chosen`: that one |
+| `ChoiceKey()` | During `Chosen`: the character of `SetChoiceKeys()`, or 0 |
+
+An `EDITORCHOICE` has `sText`, `sDetail`, a text at the right, and `pImage`, a picture like `Icons::Get("Box")`. The last two can be `NULL`. The list copies the texts.
+
+The arrow keys select, and Enter, Tab or a double click raises `Chosen`. **Its handler changes the text**: the editor does not. The list stays while the user types letters, digits and
+`_`, and does not change by itself: call `ShowChoices()` again, with what still fits. Other keys close it. Visual Dev [completes code](../Guide/VisualDev.md#completing-code) with it.
+
+For a list that needs none of this, `SCI_AUTOCSHOW` is [simpler](#everything-else). It uses the same settings, so use one of both in an editor.
+
+## Hint
+
+A text over a line, while the user types there. Visual Dev displays the [parameters](../Guide/VisualDev.md#parameters) of a function with it:
+
+| Member | What it does |
+|---|---|
+| `ShowHint(pHint, iPosition)` | Displays it over the line with this position, starting there. Again for another text |
+| `HideHint()`, `HasHint()` | Closes it, and whether it is there |
+| `HintArea()` | Where it is in the form. Empty without one, or when its place can not be seen |
+
+An `EDITORHINT` has `sText`, `iMarked` and `iMarkedLength` for a part of it with a color, and `sNote`, a text under it in gray, or `NULL`. The editor copies the texts.
+
+It wraps, moves with the text, and is under the line with the cursor when there is no room over it. Esc closes it, and so does another control that gets the focus.
+[Choices](#choices) can be there at the same time. The call tip of Scintilla, `SCI_CALLTIPSHOW`, can not: it closes them.
+
 ## Events
 
 | Event | When |
 |---|---|
 | `CursorMoved` | The cursor or the selection, or whether typing overwrites |
 | `Changed` | The text, or whether it is modified |
+| `Typed` | A character, after `Changed`. During both, `TypedCharacter()` has it. It is 0 when the text was changed in another way |
+| `Chosen` | One of the [choices](#choices): `Choice()` |
+| `HintClicked` | A click on the [hint](#hint) |
 | `MarkClicked` | A click where the marks are, at the left of the line `ClickedLine()` |
 | `Notified` | Everything that Scintilla tells: `Notification()` has it, with the `SCN_*` in `nmhdr.code`. The text can not be changed in this one |
 
@@ -131,7 +201,7 @@ this->Editor.Send(SCI_AUTOCSHOW, 3, "print printf private");	//A list of words. 
 this->Editor.Send(SCI_CALLTIPSHOW, this->Editor.CursorPosition(), "int abs(int iValue)");
 ```
 
-`Source\Apps\EditorTest` has examples of folding, a list of words, a call tip and a wavy line under a word. SQL Studio, MarkDown and Visual Dev use the control too.
+`Source\Apps\EditorTest` has examples of folding, a list of words, a call tip and an indicator of its own. SQL Studio, MarkDown and Visual Dev use the control too.
 
 What differs from other systems:
 

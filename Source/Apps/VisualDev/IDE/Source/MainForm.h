@@ -14,6 +14,8 @@
 #include "../../../../Common/Forms/Forms.h"
 
 #include "../../Project/Project.h"
+#include "CodeCompletion.h"
+#include "PlaceHistory.h"
 #include "DebugPane.h"
 #include "Document.h"
 #include "Dialogs.h"
@@ -62,6 +64,9 @@ private:
 	void OnShowProject(Component *pSender);
 	void OnShowOutput(Component *pSender);
 	void OnLineNumbers(Component *pSender);
+	void OnAutomatic(Component *pSender);
+	void OnChecking(Component *pSender);
+	void OnDescribing(Component *pSender);
 	void OnViewMenu(Component *pSender);
 	void OnActivated(Component *pSender);
 	void OnExit(Component *pSender);
@@ -119,10 +124,21 @@ private:
 	void OnFindInFiles(Component *pSender);
 	void OnGoToLine(Component *pSender);
 	void OnBrace(Component *pSender);
+	void OnComplete(Component *pSender);
+	void OnParameters(Component *pSender);
 	void OnBookmark(Component *pSender);
 	void OnNextBookmark(Component *pSender);
 	void OnPreviousBookmark(Component *pSender);
 	void OnClearBookmarks(Component *pSender);
+	void OnDefinition(Component *pSender);
+	void OnDeclaration(Component *pSender);
+	void Locate(bool bDeclaration);
+	void OnPlacesFound(Component *pSender);
+	HistoryPlace Here(void);
+	void Leave(void);						//Before a jump: OnBack() comes back here.
+	bool Return(const HistoryPlace &Place);
+	void OnBack(Component *pSender);
+	void OnForward(Component *pSender);
 	void OnOpenHeader(Component *pSender);
 	void OnCodeMenu(Component *pSender);
 	void CheckDisk(void);					//Files that another application has changed.
@@ -204,8 +220,13 @@ private:
 	void OnRestart(Component *pSender);
 	void OnShowPlace(Component *pSender);
 	void OnQuickWatch(Component *pSender);
+	void OnMouseRested(Component *pSender);
+	bool ShowValueAtMouse(void);		//False if there is none.
 
 	Project Work;
+	PlaceHistory History;					//Where the cursor was before a jump.
+	String CursorProblem;			//In the status bar, because the cursor is in it.
+	CodeCompletion Completion;
 	List<String> Recent;
 	List<Document *> Documents;				//In the order of the tabs.
 	uint uUntitled;							//For their names.
@@ -263,6 +284,9 @@ private:
 	MenuItem *pPaneItem;
 	MenuItem *pOutputItem;
 	MenuItem *pNumbersItem;
+	MenuItem *pAutomaticItem;
+	MenuItem *pCheckingItem;
+	MenuItem *pDescribingItem;
 	List<MenuItem *> ProjectItems;			//Those that need a project.
 	MenuItem *pCompileItem;
 	List<MenuItem *> BuildItems;			//Those that need a project, while nothing is built.
@@ -277,6 +301,8 @@ private:
 	MenuItem *pOpenItemItem;
 	MenuItem *pRenameItem;
 	MenuItem *pRemoveItem;
+	MenuItem *pBackItem;
+	MenuItem *pForwardItem;
 	MenuItem *pOpenHeaderItem;
 	MenuItem *pCodeCutItem;
 	MenuItem *pCodeCopyItem;

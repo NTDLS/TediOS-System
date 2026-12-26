@@ -48,7 +48,7 @@ static bool SplitWord(const String &Text, String *pFirst, String *pRest)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 SourcesFile::SourcesFile(const String &Base, const String &Name, const char *sFileName)
-	: ExcludedFiles(true), bArchive(false), bSeparate(false), Base(Base), Name(Name), Path(Base + "\\" + Name + "\\" + sFileName)
+	: ExcludedFiles(true), bArchive(false), bOnDemand(false), bSeparate(false), bConstructors(false), Base(Base), Name(Name), Path(Base + "\\" + Name + "\\" + sFileName)
 {
 	if(!Files::Exists(this->Path))
 	{
@@ -65,6 +65,16 @@ SourcesFile::SourcesFile(const String &Base, const String &Name, const char *sFi
 		if(Line.Is("separate"))
 		{
 			this->bSeparate = true;
+			continue;
+		}
+		if(Line.Is("constructors"))
+		{
+			this->bConstructors = true;
+			continue;
+		}
+		if(Line.Is("on-demand"))
+		{
+			this->bOnDemand = true;
 			continue;
 		}
 		if(Line.Is("archive"))
@@ -116,6 +126,10 @@ void SourcesFile::Add(const String &Keyword, const String &Value)
 	else if(Keyword.Is("cpp-option"))
 	{
 		this->LastOptions.Cpp += String(" ") + Value;
+	}
+	else if(Keyword.Is("link-option"))
+	{
+		this->LinkerOptions += String(" ") + Value;
 	}
 	else if(Keyword.Is("output"))
 	{

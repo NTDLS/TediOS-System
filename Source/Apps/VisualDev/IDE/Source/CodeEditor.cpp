@@ -10,6 +10,7 @@
 #include "../../../../Common/STDLib.H"
 #include "../../../../Common/String.H"
 #include "../../../../Common/Application/API.h"
+#include "../../../../Common/Scintilla/Original/lexilla/include/SciLexer.h"
 
 #include "CodeEditor.h"
 
@@ -23,6 +24,9 @@ static bool IsBlank(char cChar)
 CodeEditor::CodeEditor(void)
 {
 	this->SetMarks(true);
+	this->bHintKeys = false;
+	this->iHintDirection = 1;
+	this->iPressedLink = -1;
 }
 
 String CodeEditor::LineText(ScintillaEditor *pEditor, int iLine)
@@ -126,13 +130,113 @@ bool CodeEditor::TypeClosingBrace(void)
 	return true;
 }
 
+bool CodeEditor::IsChoiceTyped(void)
+{
+	const long iCursor = this->CursorPosition();
+	const long iStart = this->Send(SCI_WORDSTARTPOSITION, iCursor, true);
+	const long iLength = this->Send(SCI_AUTOCGETCURRENTTEXT);
+	const char *pWord = (iStart < iCursor) ? (const char *)this->Send(SCI_GETRANGEPOINTER, iStart, iCursor - iStart) : NULL;
+	char *sChoice = (char *)malloc(iLength + 1);
+	if(sChoice)
+	{
+		this->Send(SCI_AUTOCGETCURRENTTEXT, 0, (long)sChoice);
+	}
+	const bool bSame = pWord && sChoice && iLength == iCursor - iStart && strncmp(pWord, sChoice, iLength) == 0;
+	free(sChoice);
+	return bSame;
+}
+
 bool CodeEditor::OnKeyDown(const KEYPRESS *pKey)
 {
+	this->SetLink(0, 0);
 	if(pKey->cCharacter == '}' && !(pKey->uModifiers & (KEYMOD_CTRL | KEYMOD_ALT)) && this->TypeClosingBrace())
 	{
 		return true;
 	}
+	if(pKey->uKey == KEY_RETURN && this->HasChoices() && this->IsChoiceTyped())
+	{
+		this->HideChoices(); //There is nothing left to choose, so it is for a new line.
+	}
+	if((pKey->uKey == KEY_ARROWUP || pKey->uKey == KEY_ARROWDOWN) && !(pKey->uModifiers & (KEYMOD_CTRL | KEYMOD_ALT | KEYMOD_SHIFT))
+		&& this->bHintKeys && this->HasHint() && !this->HasChoices())
+	{
+		this->iHintDirection = (pKey->uKey == KEY_ARROWDOWN) ? 1 : -1;
+		this->HintStep.Raise(this);
+		return true;
+	}
 	return ScintillaEditor::OnKeyDown(pKey);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Links: a word of the code, while Ctrl is down.
+
+bool CodeEditor::LinkAt(const MOUSEEVENT *pMouse, long *pStart, long *pLength)
+{
+	if((pMouse->uModifiers & (KEYMOD_CTRL | KEYMOD_ALT | KEYMOD_SHIFT)) != KEYMOD_CTRL || this->Send(SCI_GETLEXER) != SCLEX_CPP)
+	{
+		return false;
+	}
+	const long iPosition = this->PositionAt(pMouse->iX, pMouse->iY);
+	if(iPosition < 0 || !TextDocument::IsWordChar((char)this->Send(SCI_GETCHARAT, iPosition)))
+	{
+		return false;
+	}
+	*pStart = this->Send(SCI_WORDSTARTPOSITION, iPosition, true);
+	*pLength = this->Send(SCI_WORDENDPOSITION, iPosition, true) - *pStart;
+	const char cFirst = (char)this->Send(SCI_GETCHARAT, *pStart);
+	return *pLength > 0 && !(cFirst >= '0' && cFirst <= '9');
+}
+
+void CodeEditor::OnMouseDown(const MOUSEEVENT *pMouse)
+{
+	long iStart;
+	long iLength;
+	this->iPressedLink = ((pMouse->uChanged & MOUSEBUTTON_LEFT) && this->LinkAt(pMouse, &iStart, &iLength)) ? iStart : -1;
+	if(this->iPressedLink < 0)
+	{
+		ScintillaEditor::OnMouseDown(pMouse); //With Ctrl it would start a selection.
+	}
+}
+
+void CodeEditor::OnMouseMove(const MOUSEEVENT *pMouse)
+{
+	long iStart = 0;
+	long iLength = 0;
+	if(pMouse->uButtons || !this->LinkAt(pMouse, &iStart, &iLength))
+	{
+		iLength = 0;
+	}
+	this->SetLink(iStart, iLength);
+	if(this->iPressedLink < 0)
+	{
+		ScintillaEditor::OnMouseMove(pMouse);
+	}
+}
+
+void CodeEditor::OnMouseUp(const MOUSEEVENT *pMouse)
+{
+	const long iPressed = this->iPressedLink;
+	if(iPressed < 0 || !(pMouse->uChanged & MOUSEBUTTON_LEFT))
+	{
+		ScintillaEditor::OnMouseUp(pMouse);
+		return;
+	}
+	long iStart;
+	long iLength;
+	this->iPressedLink = -1;
+	this->SetLink(0, 0);
+	if(this->LinkAt(pMouse, &iStart, &iLength) && iStart == iPressed)
+	{
+		(void)this->Focus();
+		this->Send(SCI_GOTOPOS, this->PositionAt(pMouse->iX, pMouse->iY));
+		this->LinkClicked.Raise(this);
+	}
+}
+
+void CodeEditor::OnMouseLeave(void)
+{
+	this->SetLink(0, 0);
+	ScintillaEditor::OnMouseLeave();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -212,19 +316,9 @@ bool CodeEditor::IncludeAtCursor(String *pName, bool *pSystem)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-String CodeEditor::ExpressionAtCursor(void)
+//Where the expression starts that ends with the word at iStart: with what is before a member.
+static int FindExpression(const char *pText, int iStart)
 {
-	const String Word = this->WordAtCursor();
-	if(Word.IsEmpty() || this->HasSelection())
-	{
-		return Word;
-	}
-	const int iLine = this->CursorLine();
-	const String Line = LineText(this, iLine);
-	const char *pText = Line.Text();
-	int iStart;
-	int iEnd;
-	FindWord(pText, (int)(this->CursorPosition() - this->Send(SCI_POSITIONFROMLINE, iLine)), &iStart, &iEnd);
 	for(;;)
 	{
 		int iAt = iStart;
@@ -260,7 +354,63 @@ String CodeEditor::ExpressionAtCursor(void)
 		}
 		iStart = iWord;
 	}
+	return iStart;
+}
+
+String CodeEditor::ExpressionAtCursor(void)
+{
+	const String Word = this->WordAtCursor();
+	if(Word.IsEmpty() || this->HasSelection())
+	{
+		return Word;
+	}
+	const int iLine = this->CursorLine();
+	const String Line = LineText(this, iLine);
+	const char *pText = Line.Text();
+	int iStart;
+	int iEnd;
+	FindWord(pText, (int)(this->CursorPosition() - this->Send(SCI_POSITIONFROMLINE, iLine)), &iStart, &iEnd);
+	iStart = FindExpression(pText, iStart);
 	return String(pText + iStart, iEnd - iStart);
+}
+
+String CodeEditor::ExpressionAtMouse(long *pStart, long *pLength)
+{
+	const long iPosition = this->RestPosition();
+	const long iFrom = this->Send(SCI_GETSELECTIONSTART);
+	const long iTo = this->Send(SCI_GETSELECTIONEND);
+	*pStart = iFrom;
+	*pLength = iTo - iFrom;
+	if(iPosition < 0)
+	{
+		return String();
+	}
+	if(iPosition >= iFrom && iPosition < iTo)
+	{
+		return this->WordAtCursor();
+	}
+	const int iLine = (int)this->Send(SCI_LINEFROMPOSITION, iPosition);
+	const long iLineStart = this->Send(SCI_POSITIONFROMLINE, iLine);
+	const String Line = LineText(this, iLine);
+	int iStart;
+	int iEnd;
+	FindWord(Line.Text(), (int)(iPosition - iLineStart), &iStart, &iEnd);
+	*pStart = iLineStart + iStart;
+	*pLength = iEnd - iStart;
+	iStart = FindExpression(Line.Text(), iStart);
+	//What the member belongs to can be in the line before.
+	long iBefore = iLineStart + iStart - 1;
+	while(iBefore >= 0 && (IsBlank((char)this->Send(SCI_GETCHARAT, iBefore)) || IndexOf("\r\n", (char)this->Send(SCI_GETCHARAT, iBefore)) >= 0))
+	{
+		iBefore--;
+	}
+	const char cBefore = (iBefore >= 0) ? (char)this->Send(SCI_GETCHARAT, iBefore) : '\0';
+	const char cFirst = (iBefore > 0) ? (char)this->Send(SCI_GETCHARAT, iBefore - 1) : '\0';
+	if(cBefore == '.' || (cBefore == '>' && cFirst == '-') || (cBefore == ':' && cFirst == ':'))
+	{
+		return String();
+	}
+	return String(Line.Text() + iStart, (uint)(iEnd - iStart));
 }
 
 void CodeEditor::ToggleBookmark(void)

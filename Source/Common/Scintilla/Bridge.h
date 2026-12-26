@@ -37,6 +37,8 @@ public:
 	virtual void SelectItem(int iIndex) = 0;
 	virtual int SelectedItem(void) = 0;
 	virtual int ItemHeight(void) = 0;
+	virtual int TextLeft(void) = 0;				//Where the texts start.
+	virtual int WidthOfItem(int iIndex) = 0;		//Of all that is displayed.
 
 protected:
 	~ListHost(void) { }

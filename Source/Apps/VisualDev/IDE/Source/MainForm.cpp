@@ -45,6 +45,8 @@ MainForm::MainForm(void) : OutputBar(false), Values(&Target)
 	this->bPane = true;
 	this->bOutput = true;
 	this->bLineNumbers = true;
+	this->Completion.SetProject(&this->Work);
+	this->Completion.PlacesFound.Add(this, &MainForm::OnPlacesFound);
 	this->LoadSettings();
 	this->ReadRecent();
 
@@ -107,6 +109,9 @@ void MainForm::LoadSettings(void)
 	this->bPane = Saved.Get("pane", 1) != 0;
 	this->bOutput = Saved.Get("output", 1) != 0;
 	this->bLineNumbers = Saved.Get("line_numbers", 1) != 0;
+	this->Completion.SetAutomatic(Saved.Get("completion", 1) != 0);
+	this->Completion.SetChecking(Saved.Get("checking", 1) != 0);
+	this->Completion.SetDescribing(Saved.Get("describing", 1) != 0);
 }
 
 void MainForm::SaveSettings(void)
@@ -118,6 +123,9 @@ void MainForm::SaveSettings(void)
 	Saved.Set("pane", this->bPane);
 	Saved.Set("output", this->bOutput);
 	Saved.Set("line_numbers", this->bLineNumbers);
+	Saved.Set("completion", this->Completion.Automatic());
+	Saved.Set("checking", this->Completion.Checking());
+	Saved.Set("describing", this->Completion.Describing());
 	(void)Saved.Save(); //On a CD it is not possible.
 }
 
@@ -177,8 +185,24 @@ void MainForm::AddMenus(void)
 	pItem = pEdit->Add("&Go to line...", this, &MainForm::OnGoToLine);
 	pItem->SetShortcut(KEY_G, KEYMOD_CTRL);
 	this->CodeItems.Add(pItem);
+	pItem = pEdit->Add("Go to defi&nition", this, &MainForm::OnDefinition);
+	pItem->SetShortcut(KEY_F12, 0);
+	this->CodeItems.Add(pItem);
+	pItem = pEdit->Add("Go to dec&laration", this, &MainForm::OnDeclaration);
+	pItem->SetShortcut(KEY_F12, KEYMOD_CTRL);
+	this->CodeItems.Add(pItem);
+	this->pBackItem = pEdit->Add("Go bac&k", this, &MainForm::OnBack);
+	this->pBackItem->SetShortcut(KEY_MINUS, KEYMOD_CTRL);
+	this->pForwardItem = pEdit->Add("Go for&ward", this, &MainForm::OnForward);
+	this->pForwardItem->SetShortcut(KEY_MINUS, KEYMOD_CTRL | KEYMOD_SHIFT);
 	pItem = pEdit->Add("Go to matching &brace", this, &MainForm::OnBrace);
 	pItem->SetShortcut(KEY_BRACKET_RIGHT, KEYMOD_CTRL);
+	this->CodeItems.Add(pItem);
+	pItem = pEdit->Add("C&omplete the word", this, &MainForm::OnComplete);
+	pItem->SetShortcut(KEY_SPACE, KEYMOD_CTRL);
+	this->CodeItems.Add(pItem);
+	pItem = pEdit->Add("Display parameter&s", this, &MainForm::OnParameters);
+	pItem->SetShortcut(KEY_SPACE, KEYMOD_CTRL | KEYMOD_SHIFT);
 	this->CodeItems.Add(pItem);
 	pEdit->AddSeparator();
 
@@ -202,6 +226,9 @@ void MainForm::AddMenus(void)
 	this->pOutputItem->SetShortcut(KEY_2, KEYMOD_ALT);
 	pView->AddSeparator();
 	this->pNumbersItem = pView->Add("&Line numbers", this, &MainForm::OnLineNumbers);
+	this->pAutomaticItem = pView->Add("&Complete while typing", this, &MainForm::OnAutomatic);
+	this->pCheckingItem = pView->Add("&Errors while typing", this, &MainForm::OnChecking);
+	this->pDescribingItem = pView->Add("&Descriptions at the mouse", this, &MainForm::OnDescribing);
 
 	ContextMenu *pProject = this->Menu.Add("&Project");
 	this->ProjectItems.Add(pProject->Add("Add &new file...", this, &MainForm::OnNewFile));
@@ -305,6 +332,8 @@ void MainForm::AddMenus(void)
 	this->pCodeCopyItem = this->CodeMenu.Add("&Copy", this, &MainForm::OnCopy);
 	this->pCodePasteItem = this->CodeMenu.Add("&Paste", this, &MainForm::OnPaste);
 	this->CodeMenu.AddSeparator();
+	this->CodeMenu.Add("Go to &definition", this, &MainForm::OnDefinition);
+	this->CodeMenu.Add("Go to dec&laration", this, &MainForm::OnDeclaration);
 	this->pOpenHeaderItem = this->CodeMenu.Add("&Open the header", this, &MainForm::OnOpenHeader);
 	this->CodeMenu.Add("Toggle &bookmark", this, &MainForm::OnBookmark);
 	this->CodeMenu.Add("Toggle b&reakpoint", this, &MainForm::OnBreakpoint);
@@ -570,6 +599,8 @@ void MainForm::UpdateState(void)
 	this->pBreakpointButton->SetEnabled(pDocument != NULL);
 	this->pStopButton->SetEnabled(this->IsRunning());
 	this->pSettingsButton->SetEnabled(bProject);
+	this->pBackItem->SetEnabled(this->History.CanGoBack());
+	this->pForwardItem->SetEnabled(this->History.CanGoForward());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -579,6 +610,9 @@ void MainForm::OnViewMenu(Component *pSender)
 	this->pPaneItem->SetChecked(this->bPane);
 	this->pOutputItem->SetChecked(this->bOutput);
 	this->pNumbersItem->SetChecked(this->bLineNumbers);
+	this->pAutomaticItem->SetChecked(this->Completion.Automatic());
+	this->pCheckingItem->SetChecked(this->Completion.Checking());
+	this->pDescribingItem->SetChecked(this->Completion.Describing());
 }
 
 //Displays it and goes there, or hides it when it has the focus already.
@@ -620,9 +654,25 @@ void MainForm::OnLineNumbers(Component *pSender)
 	}
 }
 
+void MainForm::OnAutomatic(Component *pSender)
+{
+	this->Completion.SetAutomatic(!this->Completion.Automatic());
+}
+
+void MainForm::OnChecking(Component *pSender)
+{
+	this->Completion.SetChecking(!this->Completion.Checking());
+}
+
+void MainForm::OnDescribing(Component *pSender)
+{
+	this->Completion.SetDescribing(!this->Completion.Describing());
+}
+
 void MainForm::OnActivated(Component *pSender)
 {
 	this->CheckDisk();
+	this->Completion.Recheck();
 }
 
 void MainForm::OnExit(Component *pSender)
@@ -666,7 +716,11 @@ void MainForm::OnKeyHelp(Component *pSender)
 		"Ctrl+F3:  Find the word at the cursor\n"
 		"Ctrl+H:  Replace\n"
 		"Ctrl+G:  Go to line\n"
+		"F12, Ctrl+F12:  Go to definition, declaration\n"
+		"Ctrl+-, Ctrl+Shift+-:  Go back, forward\n"
 		"Ctrl+]:  Matching brace\n"
+		"Ctrl+Space:  Complete the word\n"
+		"Ctrl+Shift+Space:  Display the parameters of a call\n"
 		"Ctrl+F2, F2, Shift+F2:  Bookmark, next, previous\n"
 		"Ctrl+Shift+G:  Open the header of this #include\n"
 		"Ctrl+L, Ctrl+Shift+L:  Cut line, delete line\n"

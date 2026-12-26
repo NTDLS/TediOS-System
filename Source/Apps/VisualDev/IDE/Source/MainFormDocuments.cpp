@@ -52,7 +52,10 @@ Document *MainForm::AddDocument(void)
 	pDocument->Editor.SetContextMenu(&this->CodeMenu);
 	pDocument->Editor.CursorMoved.Add(this, &MainForm::OnCursor);
 	pDocument->Editor.Changed.Add(this, &MainForm::OnChanged);
+	pDocument->Editor.LinkClicked.Add(this, &MainForm::OnDefinition);
+	pDocument->Editor.MouseRested.Add(this, &MainForm::OnMouseRested);
 	pDocument->Editor.MarkClicked.Add(this, &MainForm::OnMarkClicked);
+	this->Completion.Add(pDocument);
 	pDocument->Editor.SetVisible(false);
 	this->Empty.Add(&pDocument->Editor);
 	this->Documents.Add(pDocument);
@@ -101,6 +104,7 @@ Document *MainForm::OpenDocument(const String &Path, bool bQuiet)
 		}
 		return NULL;
 	}
+	this->Completion.Show(pDocument);
 	this->MarkErrors(pDocument);
 	this->ShowBreakpoints(pDocument);
 	this->ShowTabText(this->Documents.Count() - 1);
@@ -130,6 +134,7 @@ void MainForm::OnTab(Component *pSender)
 		pCurrent->Editor.SetVisible(true);
 		(void)pCurrent->Editor.Focus();
 	}
+	this->Completion.Show(pCurrent);
 	this->OnCursor(this);
 	this->UpdateState();
 }
@@ -140,6 +145,13 @@ void MainForm::OnCursor(Component *pSender)
 	char sPlace[64] = "";
 	if(pDocument)
 	{
+		//What is wrong there. Something else that was displayed since then stays.
+		const char *sProblem = pDocument->Editor.SquiggleText(pDocument->Editor.CursorPosition());
+		if(sProblem || (!this->CursorProblem.IsEmpty() && this->CursorProblem.Is(this->Status.Text())))
+		{
+			this->ShowMessage(sProblem ? sProblem : "");
+		}
+		this->CursorProblem = sProblem ? sProblem : "";
 		snprintf(sPlace, sizeof(sPlace), "Ln %d, Col %d", pDocument->Editor.CursorLine() + 1, pDocument->Editor.CursorColumn() + 1);
 	}
 	this->Status.SetPanelText(this->iPlacePanel, sPlace);
@@ -239,6 +251,7 @@ bool MainForm::CloseDocument(uint uDocument)
 	}
 	this->Documents = Rest;
 	this->Empty.Remove(&pDocument->Editor);
+	this->Completion.Remove(pDocument);
 	delete pDocument;
 	this->Tabs.Remove(uDocument); //Raises OnTab() when it was the current one.
 	if(!this->Documents.Count())
@@ -265,6 +278,7 @@ bool MainForm::CloseAll(void)
 	for(uint uDocument = 0; uDocument < this->Documents.Count(); uDocument++)
 	{
 		this->Empty.Remove(&this->Documents[uDocument]->Editor);
+		this->Completion.Remove(this->Documents[uDocument]);
 		delete this->Documents[uDocument];
 	}
 	this->Documents.Clear();
@@ -517,6 +531,24 @@ void MainForm::OnLowerCase(Component *pSender)
 	}
 }
 
+void MainForm::OnComplete(Component *pSender)
+{
+	String Why;
+	if(!this->Completion.Ask(&Why))
+	{
+		this->ShowMessage(Why.Text());
+	}
+}
+
+void MainForm::OnParameters(Component *pSender)
+{
+	String Why;
+	if(!this->Completion.AskParameters(&Why))
+	{
+		this->ShowMessage(Why.Text());
+	}
+}
+
 void MainForm::OnBrace(Component *pSender)
 {
 	if(this->Current() && !this->Current()->Editor.GoToMatchingBrace())
@@ -568,6 +600,7 @@ void MainForm::OnGoToLine(Component *pSender)
 	snprintf(sLine, sizeof(sLine), "%d", pDocument->Editor.CursorLine() + 1);
 	if(InputBox::Show(this, "Go to line", "Line:", sLine, sizeof(sLine)) && atoi(sLine) > 0)
 	{
+		this->Leave();
 		pDocument->Editor.GoToLine(atoi(sLine) - 1);
 	}
 }
@@ -575,13 +608,16 @@ void MainForm::OnGoToLine(Component *pSender)
 //Both are from 1, or iColumn is 0 for the start of the line.
 void MainForm::GoTo(const String &Path, int iLine, int iColumn)
 {
+	const HistoryPlace From = this->Here();
 	Document *pDocument = this->OpenDocument(Path);
 	if(!pDocument)
 	{
 		return;
 	}
+	this->History.Leave(From);
 	pDocument->Editor.GoToPlace(iLine - 1, (iColumn > 0) ? iColumn - 1 : 0);
 	(void)pDocument->Editor.Focus();
+	this->UpdateState();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -708,6 +744,130 @@ void MainForm::OnFindInFiles(Component *pSender)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Where a name is defined, and the way back.
+
+void MainForm::Locate(bool bDeclaration)
+{
+	String Why("Looking for it...");
+	(void)this->Completion.Locate(bDeclaration, &Why);
+	this->ShowMessage(Why.Text());
+}
+
+void MainForm::OnDefinition(Component *pSender)
+{
+	this->Locate(false);
+}
+
+void MainForm::OnDeclaration(Component *pSender)
+{
+	this->Locate(true);
+}
+
+void MainForm::OnPlacesFound(Component *pSender)
+{
+	const List<CodePlace> Places = this->Completion.Places(); //A copy: it can ask again when a file is opened.
+	const String Name = this->Completion.PlaceName();
+	if(this->Completion.WentOn())
+	{
+		this->ShowMessage("");
+		return;
+	}
+	if(!Places.Count())
+	{
+		this->ShowMessage(Name.IsEmpty() ? "There is no name here." : (String("\"") + Name + "\" was not found.").Text());
+		return;
+	}
+	this->ShowMessage("");
+	if(Places.Count() > 1)
+	{
+		//All of them, like what Find in Files finds: F4 goes to the next one.
+		String Lines;
+		for(uint uPlace = 0; uPlace < Places.Count(); uPlace++)
+		{
+			char sPlace[32];
+			snprintf(sPlace, sizeof(sPlace), ":%d:%d: ", Places[uPlace].iLine + 1, Places[uPlace].iColumn + 1);
+			const String Line = this->Completion.LineOf(Places[uPlace]);
+			const char *sText = Line.Text();
+			while(IsSpace(*sText))
+			{
+				sText++;
+			}
+			Lines += Places[uPlace].Path + sPlace + sText + "\n";
+		}
+		this->Search.Stop();
+		this->bOutput = true;
+		this->PlaceControls();
+		this->Output.Show(OUTPUT_FIND);
+		this->Output.ClearText(OUTPUT_FIND);
+		this->Output.Append(OUTPUT_FIND, Lines.Text());
+		this->Output.SelectLine(OUTPUT_FIND, 0);
+		this->iErrorLine = 0;
+	}
+	this->GoTo(Places[0].Path, Places[0].iLine + 1, Places[0].iColumn + 1);
+}
+
+HistoryPlace MainForm::Here(void)
+{
+	HistoryPlace Place;
+	Document *pDocument = this->Current();
+	if(pDocument)
+	{
+		Place.Path = pDocument->Path().IsEmpty() ? pDocument->Name() : pDocument->Path();
+		Place.iLine = pDocument->Editor.CursorLine();
+		Place.iColumn = (int)(pDocument->Editor.CursorPosition() - pDocument->Editor.Send(SCI_POSITIONFROMLINE, Place.iLine));
+	}
+	return Place;
+}
+
+void MainForm::Leave(void)
+{
+	this->History.Leave(this->Here());
+	this->UpdateState();
+}
+
+//False if the file is not there any more.
+bool MainForm::Return(const HistoryPlace &Place)
+{
+	Document *pDocument = NULL;
+	for(uint uDocument = 0; uDocument < this->Documents.Count() && !pDocument; uDocument++)
+	{
+		if(this->Documents[uDocument]->Path().IsEmpty() && this->Documents[uDocument]->Name().Is(Place.Path.Text()))
+		{
+			pDocument = this->Documents[uDocument];
+			this->Tabs.SetSelectedIndex(uDocument);
+		}
+	}
+	pDocument = pDocument ? pDocument : this->OpenDocument(Place.Path, true);
+	if(pDocument)
+	{
+		pDocument->Editor.GoToPlace(Place.iLine, Place.iColumn);
+		(void)pDocument->Editor.Focus();
+		this->ShowMessage("");
+	}
+	return pDocument != NULL;
+}
+
+void MainForm::OnBack(Component *pSender)
+{
+	HistoryPlace Place;
+	const HistoryPlace From = this->Here();
+	while(this->History.Back(From, &Place) && !this->Return(Place))
+	{
+	}
+	this->UpdateState();
+}
+
+void MainForm::OnForward(Component *pSender)
+{
+	HistoryPlace Place;
+	const HistoryPlace From = this->Here();
+	while(this->History.Forward(From, &Place) && !this->Return(Place))
+	{
+	}
+	this->UpdateState();
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //The header of an #include.
 
 String MainForm::FindHeader(const String &Name, bool bSystem)
@@ -757,7 +917,12 @@ void MainForm::OnOpenHeader(Component *pSender)
 		this->ShowError(Name + " was not found. The header directories are in the settings of the project.");
 		return;
 	}
-	(void)this->OpenDocument(Path);
+	const HistoryPlace From = this->Here();
+	if(this->OpenDocument(Path))
+	{
+		this->History.Leave(From);
+		this->UpdateState();
+	}
 }
 
 void MainForm::OnCodeMenu(Component *pSender)

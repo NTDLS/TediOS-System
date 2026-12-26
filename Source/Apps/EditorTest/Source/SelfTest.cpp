@@ -4,6 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "../../../Common/STDLib.H"
+#include "../../../Common/Imaging/Icons.h"
 #include "../../../Common/Text/TextBuffer.h"
 #include "../../../Common/Scintilla/Original/lexilla/include/SciLexer.h"
 
@@ -292,6 +293,259 @@ static void TestPopups(ScintillaEditor *pEditor)
 	CHECK(!pEditor->Send(SCI_CALLTIPACTIVE));
 }
 
+//Counts the events of the editor, and does what an application does with a choice.
+class ChoiceTester {
+public:
+	ChoiceTester(void) : iClicked(0), iTyped(0), iChosen(0), iChoice(-1), cKey('\0'), cTyped('\0'), bInChanged(false) { }
+	void OnTyped(Component *pSender)
+	{
+		this->iTyped++;
+		this->cTyped = ((ScintillaEditor *)pSender)->TypedCharacter();
+	}
+	void OnChanged(Component *pSender) { this->bInChanged = ((ScintillaEditor *)pSender)->TypedCharacter() != '\0'; }
+	void OnHintClicked(Component *pSender) { this->iClicked++; }
+	void OnChosen(Component *pSender)
+	{
+		ScintillaEditor *pEditor = (ScintillaEditor *)pSender;
+		this->iChosen++;
+		this->iChoice = pEditor->Choice();
+		this->cKey = pEditor->ChoiceKey();
+		pEditor->Send(SCI_SETTARGETRANGE, 0, pEditor->CursorPosition());
+		pEditor->Send(SCI_REPLACETARGET, 6, "chosen");
+		pEditor->Send(SCI_GOTOPOS, 6);
+	}
+
+	int iClicked;
+	int iTyped;
+	int iChosen;
+	int iChoice;
+	char cKey;
+	char cTyped;
+	bool bInChanged;
+};
+
+static void TestChoices(Form *pForm)
+{
+	const EDITORCHOICE Choices[] = { { "zeta", "int (void)", NULL }, { "alpha", NULL, Icons::Get("Box") }, { "operator bool", "", NULL }, { "what?1", "x", NULL } };
+	KeyEditor *pEditor = new KeyEditor();
+	ChoiceTester Tester;
+	pForm->Add(pEditor);
+	pEditor->Typed.Add(&Tester, &ChoiceTester::OnTyped);
+	pEditor->Changed.Add(&Tester, &ChoiceTester::OnChanged);
+	pEditor->Chosen.Add(&Tester, &ChoiceTester::OnChosen);
+	CHECK(Load(pEditor, "") && pEditor->Press(KEY_Z, 'z') && Tester.iTyped == 1 && Tester.cTyped == 'z' && Tester.bInChanged);
+	CHECK(pEditor->TypedCharacter() == '\0');
+
+	//The order stays, the first one is selected, and typing does not close it or select another one.
+	pEditor->ShowChoices(Choices, 4, 1);
+	CHECK(pEditor->HasChoices() && pEditor->Choice() == 0);
+	pEditor->Press(KEY_A, 'a');
+	CHECK(pEditor->HasChoices() && pEditor->Choice() == 0);
+	pEditor->Press(KEY_ARROWDOWN, 0);
+	pEditor->Press(KEY_ARROWDOWN, 0);
+	CHECK(pEditor->Choice() == 2);
+	pEditor->Press(KEY_RETURN, '\r');
+	CHECK(Tester.iChosen == 1 && Tester.iChoice == 2 && Tester.cKey == '\0' && !pEditor->HasChoices() && TextIs(pEditor, "chosen"));
+	pEditor->Undo();
+	CHECK(TextIs(pEditor, "za"));
+
+	//A text can have the characters with which Scintilla separates its own lists.
+	pEditor->ShowChoices(Choices, 4, 1);
+	pEditor->Press(KEY_ARROWUP, 0);
+	pEditor->Press(KEY_END, 0);
+	char sText[16] = "";
+	CHECK(pEditor->Choice() == 3 && pEditor->Send(SCI_AUTOCGETCURRENTTEXT) == 6);
+	pEditor->Send(SCI_AUTOCGETCURRENTTEXT, 0, (long)sText);
+	CHECK(strcmp(sText, "what?1") == 0);
+	pEditor->Press(KEY_TAB, '\t');
+	CHECK(Tester.iChosen == 2 && Tester.iChoice == 3);
+
+	//The keys that choose are typed after it. Others close the list.
+	pEditor->LoadText("", 0);
+	pEditor->SetChoiceKeys("(.");
+	pEditor->ShowChoices(Choices, 2, 0);
+	pEditor->Press(52, '.');
+	CHECK(Tester.iChosen == 3 && Tester.cKey == '.' && Tester.cTyped == '.' && TextIs(pEditor, "chosen."));
+	pEditor->ShowChoices(Choices, 2, 0);
+	pEditor->Press(KEY_SPACE, ' ');
+	CHECK(Tester.iChosen == 3 && !pEditor->HasChoices() && TextIs(pEditor, "chosen. "));
+	pEditor->ShowChoices(Choices, 2, 0);
+	pEditor->HideChoices();
+	CHECK(!pEditor->HasChoices());
+	pEditor->ShowChoices(Choices, 2, 0);
+	pEditor->ShowChoices(Choices, 0, 0);
+	CHECK(!pEditor->HasChoices());
+
+	//A list of Scintilla itself still puts its text in.
+	pEditor->LoadText("", 0);
+	pEditor->Send(SCI_AUTOCSHOW, 0, "one two");
+	pEditor->Send(SCI_AUTOCCOMPLETE);
+	CHECK(Tester.iChosen == 3 && TextIs(pEditor, "one"));
+	pForm->Remove(pEditor);
+	delete pEditor;
+}
+
+static void TestHint(Form *pForm)
+{
+	static const EDITORHINT gShort = { "void One(int iFirst, int iSecond)", 9, 10, NULL };
+	static const EDITORHINT gNote = { "void One(int iFirst, int iSecond)", 0, 0, "What it does." };
+	static const EDITORHINT gLong = { "void One(const char *sFirst, const char *sSecond, const char *sThird, const char *sFourth, const char *sFifth, const char *sSixth, "
+		"const char *sSeventh, const char *sEighth, const char *sNinth, const char *sTenth)", 0, 0, NULL };
+	const EDITORCHOICE Choices[] = { { "alpha", NULL, NULL }, { "beta", NULL, NULL } };
+	KeyEditor *pEditor = new KeyEditor();
+	ChoiceTester Tester;
+	pEditor->SetBounds(0, 100, pForm->ClientRect().iWidth, pForm->ClientRect().iHeight - 100);
+	pForm->Add(pEditor);
+	pEditor->HintClicked.Add(&Tester, &ChoiceTester::OnHintClicked);
+	CHECK(Load(pEditor, "one\ntwo\nOne(1, 2)") && !pEditor->HasHint());
+	pEditor->HideHint();
+
+	//Over its line, and it stays there while something is typed.
+	pEditor->Select(12, 12);
+	pEditor->ShowHint(&gShort, 8);
+	const int iRow = (int)pEditor->Send(SCI_TEXTHEIGHT, 0);
+	const int iBottom = pEditor->HintArea().Bottom();
+	const int iTop = pForm->ClientRect().iY;	//The areas are in the form, with its title.
+	const int iHeight = pEditor->HintArea().iHeight;
+	CHECK(iBottom <= iTop + 100 + 2 * iRow + 1 && iBottom > iTop + 100 + iRow && pEditor->HintArea().iWidth > 100);
+	pEditor->Press(KEY_Z, 'z');
+	CHECK(pEditor->HasHint() && pEditor->HintArea().Bottom() == iBottom);
+
+	//The list does not close it, and is not over it. Esc closes the list first.
+	pEditor->ShowChoices(Choices, 2, 1);
+	CHECK(pEditor->HasHint() && pEditor->HasChoices() && pEditor->HintArea().Bottom() == iBottom);
+	pEditor->Press(KEY_ESCAPE, 0);
+	CHECK(pEditor->HasHint() && !pEditor->HasChoices());
+	pEditor->Press(KEY_ESCAPE, 0);
+	CHECK(!pEditor->HasHint() && pEditor->HintArea().IsEmpty());
+
+	//More text needs more room, and goes up. It never is wider than the form.
+	pEditor->ShowHint(&gNote, 8);
+	CHECK(pEditor->HintArea().iHeight == iHeight + Painter::LineHeight() && pEditor->HintArea().Bottom() == iBottom);
+	pEditor->ShowHint(&gLong, 8);
+	CHECK(pEditor->HintArea().iHeight > iHeight && pEditor->HintArea().iX >= 0 && pEditor->HintArea().Right() <= pForm->ClientRect().iWidth);
+	CHECK(pEditor->HintArea().Bottom() == iBottom);
+
+	//Without room over it, it is under the line with the cursor.
+	pEditor->SetBounds(0, 0, pForm->ClientRect().iWidth, pForm->ClientRect().iHeight);
+	pEditor->Select(1, 1);
+	pEditor->ShowHint(&gShort, 0);
+	CHECK(pEditor->HintArea().iY > iTop + iRow && pEditor->HintArea().iY < iTop + 2 * iRow + 8);
+	const int iUnder = pEditor->HintArea().iY;
+	pEditor->ShowChoices(Choices, 2, 1);
+	CHECK(pEditor->HintArea().iY > iUnder + 2 * Painter::RowHeight());
+	pEditor->HideChoices();
+
+	CHECK(Tester.iClicked == 0);
+	pForm->Remove(pEditor);
+	delete pEditor;	//With the hint open.
+}
+
+static bool HasText(ScintillaEditor *pEditor, long iPosition, const char *sText)
+{
+	const char *sFound = pEditor->SquiggleText(iPosition);
+	return sText ? sFound && strcmp(sFound, sText) == 0 : !sFound;
+}
+
+//The mouse is tested by hand: it needs the time to rest.
+static void TestSquiggles(Form *pForm)
+{
+	ScintillaEditor *pEditor = new ScintillaEditor();
+	pEditor->SetBounds(0, 0, 400, 300);
+	pForm->Add(pEditor);
+	CHECK(Load(pEditor, "one two three\nfour") && HasText(pEditor, 0, NULL));
+	pEditor->ClearSquiggles();
+
+	pEditor->AddSquiggle(SQUIGGLE_ERROR, 4, 3, "wrong", "More.");
+	pEditor->AddSquiggle(SQUIGGLE_WARNING, 8, 5, "strange");
+	CHECK(HasText(pEditor, 3, NULL) && HasText(pEditor, 4, "wrong") && HasText(pEditor, 6, "wrong") && HasText(pEditor, 7, NULL));
+	CHECK(HasText(pEditor, 8, "strange") && HasText(pEditor, 12, "strange") && HasText(pEditor, 13, NULL));
+	CHECK(HasText(pEditor, -1, NULL) && HasText(pEditor, 1000, NULL));
+	CHECK(!pEditor->IsModified() && !pEditor->CanUndo() && pEditor->TipArea().IsEmpty());
+
+	//An error comes first, and of the same kind the later one.
+	pEditor->AddSquiggle(SQUIGGLE_WARNING, 0, 13, "all");
+	CHECK(HasText(pEditor, 0, "all") && HasText(pEditor, 5, "wrong") && HasText(pEditor, 9, "all"));
+
+	//They move with the text, and one is gone with its text.
+	pEditor->Send(SCI_INSERTTEXT, 0, "//");
+	CHECK(HasText(pEditor, 5, "all") && HasText(pEditor, 6, "wrong") && HasText(pEditor, 8, "wrong") && HasText(pEditor, 9, "all"));
+	pEditor->Send(SCI_DELETERANGE, 6, 3);
+	CHECK(HasText(pEditor, 6, "all"));
+
+	pEditor->ClearSquiggles();
+	CHECK(HasText(pEditor, 6, NULL));
+	for(int iSquiggle = 0; iSquiggle < 100; iSquiggle++)
+	{
+		pEditor->AddSquiggle(SQUIGGLE_ERROR, iSquiggle % 10, 1, (iSquiggle % 2) ? "odd" : "even");
+	}
+	CHECK(HasText(pEditor, 0, "even") && HasText(pEditor, 9, "odd"));
+	CHECK(Load(pEditor, "one two three\nfour") && HasText(pEditor, 0, NULL));
+
+	//Also in a text that can not be changed.
+	pEditor->SetReadOnly(true);
+	pEditor->AddSquiggle(SQUIGGLE_ERROR, 0, 3, "wrong");
+	CHECK(HasText(pEditor, 0, "wrong"));
+	pForm->Remove(pEditor);
+	delete pEditor;	//With a squiggle.
+}
+
+static void TestLink(Form *pForm)
+{
+	ScintillaEditor *pEditor = new ScintillaEditor();
+	pEditor->SetBounds(0, 0, 400, 300);
+	pForm->Add(pEditor);
+	CHECK(Load(pEditor, "one two three\nfour") && !pEditor->HasLink());
+	pEditor->SetLink(4, 3);
+	CHECK(pEditor->HasLink() && !pEditor->IsModified() && !pEditor->SquiggleText(5));
+	pEditor->SetLink(0, 3);
+	CHECK(pEditor->HasLink());
+	pEditor->SetLink(0, 0);
+	CHECK(!pEditor->HasLink());
+
+	//What is at the middle of a character, and next to the text.
+	const int iWidth = (int)pEditor->Send(SCI_TEXTWIDTH, STYLE_DEFAULT, "o");
+	const int iRow = (int)pEditor->Send(SCI_TEXTHEIGHT, 0);
+	const int iX = (int)pEditor->Send(SCI_POINTXFROMPOSITION, 0, 5) + iWidth / 2 + 1; //With the border.
+	CHECK(pEditor->PositionAt(iX, iRow / 2 + 1) == 5 && pEditor->PositionAt(iX, iRow * 3 / 2 + 1) < 0);
+	CHECK(pEditor->PositionAt(iX + 20 * iWidth, iRow / 2 + 1) < 0 && pEditor->PositionAt(iX, iRow * 5) < 0);
+	pForm->Remove(pEditor);
+	delete pEditor;
+}
+
+static void TestTip(Form *pForm)
+{
+	ScintillaEditor *pEditor = new ScintillaEditor();
+	pEditor->SetBounds(0, 0, 400, 300);
+	pForm->Add(pEditor);
+	const EDITORHINT Tip = { "void two(void)", 0, 0, "In one\nWhat it does." };
+	const EDITORHINT Short = { "x", 0, 0, NULL };
+	CHECK(Load(pEditor, "one two three\nfour") && pEditor->TipArea().IsEmpty() && pEditor->RestPosition() == -1);
+	pEditor->HideTip();
+	pEditor->ShowTip(&Tip, 4, 3);
+	const Rect rTip = pEditor->TipArea();
+	const int iRow = (int)pEditor->Send(SCI_TEXTHEIGHT, 0);
+	//Under its line, with three lines of text.
+	CHECK(rTip.iY >= pForm->ClientRect().iY + iRow && rTip.iHeight >= 3 * Painter::LineHeight() && rTip.iX > pForm->ClientRect().iX);
+	CHECK(!pEditor->IsModified() && !pEditor->HasHint());
+
+	//Another one takes its place. New squiggles do not close it, another text does.
+	pEditor->ShowTip(&Short, 0, 3);
+	CHECK(pEditor->TipArea().iHeight < rTip.iHeight && pEditor->TipArea().iX < rTip.iX);
+	pEditor->ClearSquiggles();
+	pEditor->AddSquiggle(SQUIGGLE_ERROR, 0, 3, "wrong");
+	CHECK(!pEditor->TipArea().IsEmpty());
+	CHECK(Load(pEditor, "one two") && pEditor->TipArea().IsEmpty());
+	pEditor->ShowTip(&Short, 0, 0);
+	CHECK(pEditor->TipArea().IsEmpty());
+	pEditor->ShowTip(&Short, 4, 3);
+	pEditor->HideTip();
+	CHECK(pEditor->TipArea().IsEmpty());
+	pEditor->ShowTip(&Short, 4, 3);
+	pForm->Remove(pEditor);
+	delete pEditor;	//With a tip.
+}
+
 //A large text, with the time that it takes.
 static void TestLarge(ScintillaEditor *pEditor)
 {
@@ -355,6 +609,11 @@ int RunSelfTest(Form *pForm, ScintillaEditor *pEditor)
 	TestCharacters(pEditor);
 	TestFolding(pEditor);
 	TestPopups(pEditor);
+	TestChoices(pForm);
+	TestHint(pForm);
+	TestSquiggles(pForm);
+	TestLink(pForm);
+	TestTip(pForm);
 	TestLarge(pEditor);
 	TestMany(pForm);
 	snprintf(sText, sizeof(sText), "%d passed, %d failed.\n", iPassed, iFailed);

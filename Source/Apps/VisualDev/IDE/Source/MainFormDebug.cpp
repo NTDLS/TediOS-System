@@ -177,6 +177,7 @@ void MainForm::ClearPlace(void)
 	for(uint uDocument = 0; uDocument < this->Documents.Count(); uDocument++)
 	{
 		this->Documents[uDocument]->Editor.ClearMarks(PLACE_MARKS);
+		this->Documents[uDocument]->Editor.HideTip(); //The value in it can be another one now.
 	}
 }
 
@@ -375,6 +376,55 @@ void MainForm::OnQuickWatch(Component *pSender)
 		this->Values.AddWatch(Form.ToAdd());
 		this->Values.Show(DEBUGTAB_WATCH);
 	}
+}
+
+//While the application is stopped, a variable has a value. Everything else has a description.
+void MainForm::OnMouseRested(Component *pSender)
+{
+	if(!this->Current() || pSender != &this->Current()->Editor)
+	{
+		return;
+	}
+	if(this->ShowValueAtMouse())
+	{
+		this->Completion.CancelDescribe();
+	}
+	else{
+		this->Completion.DescribeAtMouse();
+	}
+}
+
+bool MainForm::ShowValueAtMouse(void)
+{
+	const STACKFRAME *pFrame = (this->Target.State() == DEBUG_STOPPED) ? this->Values.Frame() : NULL;
+	if(!pFrame || !this->Completion.IsNameAtMouse())
+	{
+		return false;
+	}
+	CodeEditor *pEditor = &this->Current()->Editor;
+	long iStart;
+	long iLength;
+	const String Expression = pEditor->ExpressionAtMouse(&iStart, &iLength);
+	if(Expression.IsEmpty())
+	{
+		return false;
+	}
+	ValueReader Reader(&this->Target, pFrame);
+	Reader.SetPlace(this->Current()->Path().Text(), (uint)pEditor->Send(SCI_LINEFROMPOSITION, iStart) + 1);
+	DEBUGVALUE Value;
+	const bool bValue = Reader.Evaluate(Expression.Text(), false, &Value);
+	//The user has selected a calculation to see its result. A word can be something else than a variable, and then its description says more.
+	const bool bSelected = iStart == pEditor->Send(SCI_GETSELECTIONSTART) && iStart + iLength == pEditor->Send(SCI_GETSELECTIONEND);
+	//Without a value, the reason is only about this name when it is the whole expression.
+	const bool bName = IndexOf(Expression.Text(), '.') < 0 && IndexOf(Expression.Text(), '>') < 0 && IndexOf(Expression.Text(), '[') < 0;
+	if(!(bValue && bSelected) && !(ValueReader::IsVariable(Value) && (bValue || bName)))
+	{
+		return false;
+	}
+	const String Text = Expression + (bValue ? " = " : ": ") + Reader.Format(Value);
+	const EDITORHINT Tip = { Text.Text(), 0, 0, Value.TypeName.Text() };
+	pEditor->ShowTip(&Tip, iStart, iLength);
+	return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

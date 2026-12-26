@@ -99,6 +99,8 @@ public:
 	ContextMenu *GetContextMenu(void) { return this->pContextMenu; }
 	void SetAllowDrop(bool bAllow) { this->bAllowDrop = bAllow; }	//It gets DragOver and DragDrop, for Form::DoDragDrop().
 	bool AllowDrop(void) { return this->bAllowDrop; }
+	void SetMouseThrough(bool bThrough) { this->bMouseThrough = bThrough; }	//The mouse is for what is under it, like for a tip.
+	bool MouseThrough(void) { return this->bMouseThrough; }
 	void SetAllowDropFiles(bool bAllow) { this->bAllowDropFiles = bAllow; }	//The same for Form::DoDragFiles(), from any form.
 	bool AllowDropFiles(void) { return this->bAllowDropFiles; }
 	void SetTag(void *pTag) { this->pTag = pTag; }	//Anything, for the application.
@@ -186,6 +188,7 @@ private:
 	bool bTabStop;
 	bool bForm;			//This is a Form.
 	bool bAllowDrop;
+	bool bMouseThrough;
 	bool bAllowDropFiles;
 	uint uAnchor;
 	uint uBackColor;

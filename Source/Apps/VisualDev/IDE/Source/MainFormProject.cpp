@@ -263,6 +263,7 @@ bool MainForm::CloseProject(void)
 	this->SaveTabs();
 	(void)this->CloseAll();
 	this->Work.Clear();
+	this->Completion.Restart();
 	this->Target.RemoveBreakpoints();
 	this->Values.SetWatches(List<String>());
 	this->Pane.Fill(&this->Work);
@@ -330,6 +331,7 @@ void MainForm::OnSettings(Component *pSender)
 		if(Form.ShowDialog(this) == DIALOG_OK)
 		{
 			(void)this->SaveProject();
+			this->Completion.Restart(); //Another define can change everything.
 		}
 	}
 }

@@ -71,6 +71,7 @@ extern "C" int ApplicationMain(void)
 | `SetAlignUnits(bAlign)` | The details are numbers with a unit, like those of `FileSizeText()`: the units get a column of their own, and the numbers end at it. `false` by default |
 | `ItemTag(iIndex)`, `SetItemTag(iIndex, pTag)` | Any pointer, for the application |
 | `SetItemIcon(iIndex, uIcon)` | `ICON_NONE`, `ICON_DIRECTORY`, `ICON_FILE`, `ICON_APPLICATION`, `ICON_DISK` or `ICON_CD` |
+| `SetItemImage(iIndex, pImage)` | A picture in place of the icon, like `Icons::Get("Folder")`. It is not copied: it must stay as long as the item. `NULL` for none |
 | `IndexOf(sText)` | The index of the item with this text, -1 if there is none. Capitals do not matter |
 
 `LISTITEM` is how the list keeps an item. Applications use the functions above instead.
@@ -107,6 +108,7 @@ for(int iItem = 0; iItem < this->List.Count(); iItem++)
 | `EnsureVisible(iIndex)` | Scrolls so that this item can be seen |
 | `SetBorder(bBorder)` | The line around it. `true` by default |
 | `RowHeight()` | The height of an item, `UI_ROW_HEIGHT` (18) |
+| `ItemWidth(iIndex)` | The pixels that the row needs, with the picture and the detail |
 | `DropIndex()` | During `DragOver` and `DragDrop`: the item under the mouse, or -1. See [Drag and drop](../Forms/DragAndDrop.md) |
 
 ## Events

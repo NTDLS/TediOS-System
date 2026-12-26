@@ -14,7 +14,7 @@
 //A library that applications share: a directory in Source\Common, like Forms.
 class Library {
 public:
-	Library(void) : bArchive(false), bSeparate(false), bLinked(false), ExcludedFiles(NULL) { }
+	Library(void) : bArchive(false), bSeparate(false), bConstructors(false), bLinked(false), ExcludedFiles(NULL) { }
 	~Library(void) { delete this->ExcludedFiles; }
 
 	String Name;						//The name of its file without the extension, in upper case.
@@ -26,6 +26,7 @@ public:
 	bool bArchive;						//What uses it gets a copy of the parts that it needs, instead of sharing it. Its file is an archive, .a.
 	String ArchivePath;					//Where the archive goes for the linker in TediOS, from FileSystem. Empty when it does not.
 	bool bSeparate;						//Only used by what names it: a C library has the same names as CRuntime.
+	bool bConstructors;					//It calls the constructors of its global objects itself. In all others nothing would.
 	bool bLinked;
 	StringSet *ExcludedFiles;			//Can be NULL.
 	List<String> NamedLibraries;		//The separate libraries that it uses.
@@ -55,6 +56,7 @@ public:
 	String Name;					//Of its file, without the extension.
 	List<String> Libraries;			//The directories in Common that it uses besides the application library, like Forms.
 	String OutputDirectory;			//From FileSystem.
+	String LinkerOptions;			//From Application.txt. Starts with a space, unless there are none.
 	List<String> Objects;			//To link, in this order.
 };
 

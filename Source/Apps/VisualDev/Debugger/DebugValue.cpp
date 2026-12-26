@@ -51,6 +51,8 @@ ValueReader::ValueReader(DebugProcess *pProcess, const STACKFRAME *pFrame)
 	this->pFrame = pFrame;
 	this->pFile = pFrame->pFile ? pFrame->pFile : pProcess->FileCount() ? pProcess->FileAtIndex(0) : NULL;
 	this->uCodeAddress = pFrame->uAddress - (this->pFile ? this->pFile->Base() : 0) - (pFrame->bCall ? 1 : 0);
+	this->pScope = pFrame->pFunction;
+	this->bLocals = true;
 	this->sNext = "";
 	this->bChange = false;
 	this->uNesting = 0;
@@ -471,10 +473,13 @@ bool ValueReader::ReadVariable(const DebugFile *pFile, const DIE &Die, bool bLoc
 	PLACECONTEXT Context;
 	memset(&Context, 0, sizeof(Context));
 	Context.pMemory = this->pProcess;
-	Context.pRegisters = &this->pFrame->Registers;
-	Context.uCfa = this->pFrame->uCfa;
+	REGISTERSET Unknown;
+	memset(&Unknown, 0, sizeof(Unknown));
+	const REGISTERSET *pRegisters = this->bLocals ? &this->pFrame->Registers : &Unknown;
+	Context.pRegisters = pRegisters;
+	Context.uCfa = this->bLocals ? this->pFrame->uCfa : 0;
 	ATTRIBUTE Base;
-	if(bLocal && this->pFrame->pFunction && pFile->Get(this->pFrame->pFunction->Die, DW_AT_FRAMEBASE, &Base))
+	if(bLocal && this->bLocals && this->pFrame->pFunction && pFile->Get(this->pFrame->pFunction->Die, DW_AT_FRAMEBASE, &Base))
 	{
 		Context.pFrameBase = Base.pBlock;
 		Context.uFrameBaseBytes = Base.uBytes;
@@ -491,12 +496,12 @@ bool ValueReader::ReadVariable(const DebugFile *pFile, const DIE &Die, bool bLoc
 			pOut->uAddress = Place.uNumber;
 			break;
 		case PLACE_REGISTER:
-			if(!this->pFrame->Registers.bKnown[Place.uNumber])
+			if(!pRegisters->bKnown[Place.uNumber])
 			{
 				return this->Fail("It was in a register that a called function uses.");
 			}
 			pOut->uRegister = (uint)Place.uNumber;
-			memcpy(pOut->Data, &this->pFrame->Registers.uValue[Place.uNumber], sizeof(ui64));
+			memcpy(pOut->Data, &pRegisters->uValue[Place.uNumber], sizeof(ui64));
 			break;
 		case PLACE_VALUE:
 			memcpy(pOut->Data, &Place.uNumber, sizeof(Place.uNumber));

@@ -410,7 +410,7 @@ void MenuItem::ShortcutText(char *sOut)
 		{ KEY_ARROWLEFT, "Left" }, { KEY_ARROWRIGHT, "Right" }, { KEY_ARROWUP, "Up" }, { KEY_ARROWDOWN, "Down" },
 		{ KEY_HOME, "Home" }, { KEY_END, "End" }, { KEY_PAGEUP, "PgUp" }, { KEY_PAGEDOWN, "PgDn" },
 		{ KEY_DELETE, "Del" }, { KEY_INSERT, "Ins" }, { KEY_SPACE, "Space" }, { KEY_RETURN, "Enter" },
-		{ KEY_BREAK, "Break" }, { KEY_BRACKET_RIGHT, "]" }, { KEY_0, "0" }, { KEY_2, "2" }
+		{ KEY_BREAK, "Break" }, { KEY_BRACKET_RIGHT, "]" }, { KEY_MINUS, "-" }, { KEY_0, "0" }, { KEY_2, "2" }
 	};
 	for(uint uName = 0; uName < sizeof(gNames) / sizeof(gNames[0]); uName++)
 	{

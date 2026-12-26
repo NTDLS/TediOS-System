@@ -83,7 +83,7 @@ static ino_t GetNumber(const char *sFullPath)
 		const char c = (*sFullPath >= 'a' && *sFullPath <= 'z') ? *sFullPath - 'a' + 'A' : *sFullPath;
 		uHash = (uHash ^ (uchar)c) * 0x100000001B3ull;
 	}
-	const ino_t iNumber = (ino_t)(uHash ^ (uHash >> 32));
+	const ino_t iNumber = (ino_t)uHash;
 	return iNumber ? iNumber : 1;
 }
 
@@ -183,6 +183,17 @@ mode_t umask(mode_t iMask)
 }
 
 //There are no links to read.
+//TediOS has no links. This is the error of POSIX for that.
+int link(const char *, const char *)
+{
+	return Newlib::Fail(EPERM);
+}
+
+int symlink(const char *, const char *)
+{
+	return Newlib::Fail(EPERM);
+}
+
 ssize_t readlink(const char *__restrict sPath, char *__restrict, size_t)
 {
 	struct stat Info;

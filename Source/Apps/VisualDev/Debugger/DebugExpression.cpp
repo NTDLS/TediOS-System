@@ -55,6 +55,43 @@ bool ValueReader::Take(const char *sText)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+void ValueReader::SetPlace(const char *sPath, uint uLine)
+{
+	const DebugFile *pFound = NULL;
+	const DEBUGFUNCTION *pFunction = NULL;
+	ui64 uFound = 0;
+	for(uint uFile = 0; uFile < this->pProcess->FileCount(); uFile++)
+	{
+		//A line without code belongs to the function of the next one that has some. There are more functions than one for a template.
+		const DebugFile *pAt = this->pProcess->FileAtIndex(uFile);
+		uint uCodeLine = uLine;
+		const List<ui64> Addresses = pAt->AddressesOf(sPath, &uCodeLine);
+		for(uint uAddress = 0; uAddress < Addresses.Count(); uAddress++)
+		{
+			const DEBUGFUNCTION *pAtLine = pAt->FindFunction(Addresses[uAddress]);
+			if(pAtLine && pAtLine == this->pFrame->pFunction)
+			{
+				return;
+			}
+			if(pAtLine && !pFunction)
+			{
+				pFunction = pAtLine;
+				uFound = Addresses[uAddress];
+				pFound = pAt;
+			}
+		}
+	}
+	this->bLocals = false;
+	this->pScope = pFunction;
+	this->pFile = pFound ? pFound : this->pFile;
+	this->uCodeAddress = uFound;
+}
+
+bool ValueReader::IsVariable(const DEBUGVALUE &Value)
+{
+	return Value.Type.pFile && Value.Type.Die.uTag != DW_TAG_FUNCTION;
+}
+
 bool ValueReader::Evaluate(const char *sExpression, bool bChange, DEBUGVALUE *pOut)
 {
 	this->sNext = sExpression;
@@ -643,7 +680,7 @@ bool ValueReader::ParseType(DEBUGTYPE *pOut)
 	if(!pOut->uBasic && !Name.Is("void") && !this->FindType(Name.Text(), pOut))
 	{
 		//In the namespace or class of the function.
-		String Scope = (this->pFile && this->pFrame->pFunction) ? this->pFile->FullName(this->pFrame->pFunction->Die) : String();
+		String Scope = (this->pFile && this->pScope) ? this->pFile->FullName(this->pScope->Die) : String();
 		bool bFound = false;
 		while(!bFound && !Scope.IsEmpty())
 		{
@@ -817,7 +854,7 @@ bool ValueReader::FindName(const char *sName, DEBUGVALUE *pOut)
 		return this->FindRegister(sName, pOut);
 	}
 	DIE Die;
-	if(this->pFile && this->pFrame->pFunction)
+	if(this->bLocals && this->pFile && this->pFrame->pFunction)
 	{
 		if(this->FindLocal(this->pFrame->pFunction->Die, sName, &Die))
 		{
@@ -840,8 +877,37 @@ bool ValueReader::FindName(const char *sName, DEBUGVALUE *pOut)
 			this->Error = "";
 		}
 	}
-	String Scope = (this->pFile && this->pFrame->pFunction) ? this->pFile->FullName(this->pFrame->pFunction->Die) : String();
-	const uint uUnit = (this->pFile && this->pFrame->pFunction) ? this->pFrame->pFunction->Die.uUnit : 0;
+	if(!this->bLocals && this->pFile && this->pScope && this->FindLocal(this->pScope->Die, sName, &Die))
+	{
+		//A global one with this name is not meant either.
+		if(this->ReadVariable(this->pFile, Die, true, pOut))
+		{
+			return true;
+		}
+		memset(&pOut->Type, 0, sizeof(pOut->Type));
+		this->Error = "";
+		return this->Fail("The function of this variable is another one.");
+	}
+	if(!this->bLocals && this->pFile && this->pScope && this->FindLocal(this->pScope->Die, "this", &Die))
+	{
+		//Nor when it is a member there. Which object that is, is not known.
+		DEBUGTYPE Pointer;
+		DEBUGTYPE Class;
+		DEBUGVALUE Object;
+		if(this->TypeOfDie(this->pFile, Die, &Pointer) && this->TargetOf(Pointer, &Class))
+		{
+			(void)this->AtAddress(Class, 0, &Object);
+			if(this->FindMember(Object, Class, 0, sName, pOut, 0) && pOut->uAddress < this->SizeOf(Class))
+			{
+				memset(&pOut->Type, 0, sizeof(pOut->Type));
+				this->Error = "";
+				return this->Fail("This is a member of an object that is not known here.");
+			}
+		}
+		this->Error = "";
+	}
+	String Scope = (this->pFile && this->pScope) ? this->pFile->FullName(this->pScope->Die) : String();
+	const uint uUnit = (this->pFile && this->pScope) ? this->pScope->Die.uUnit : 0;
 	for(;;)
 	{
 		const int iEnd = LastIndexOf(Scope.Text(), ':');

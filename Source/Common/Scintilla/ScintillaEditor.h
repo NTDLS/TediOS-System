@@ -43,8 +43,31 @@
 #define LINEMARK_CURRENT		0x0020	//The same in yellow: where a debugger has stopped.
 #define LINEMARK_COUNT			6
 
+//For ShowChoices().
+typedef struct _tag_Editor_Choice {
+	const char *sText;
+	const char *sDetail;	//At the right, in gray. NULL for none.
+	const Image *pImage;	//At the left, ICONS_SMALL pixels. NULL for none. It must stay as long as the list.
+} EDITORCHOICE;
+
+//For ShowHint().
+typedef struct _tag_Editor_Hint {
+	const char *sText;
+	int iMarked;			//The characters of it that have a color, like the parameter that is typed. 0 for iMarkedLength is none.
+	int iMarkedLength;
+	const char *sNote;		//Under it, in gray. NULL for none.
+} EDITORHINT;
+
+//For AddSquiggle().
+enum SQUIGGLE {
+	SQUIGGLE_WARNING = 0,	//Yellow, like the marks above.
+	SQUIGGLE_ERROR,			//Red. It is drawn over a yellow one.
+	SQUIGGLE_COUNT
+};
+
 class EditorEngine;
 class ControlHost;
+class HintPane;
 
 class ScintillaEditor : public Control, public EditTarget {
 public:
@@ -109,6 +132,39 @@ public:
 	int FindMark(int iLine, uint uMarks, bool bForward = true);	//The first line with one of these, from this line on. -1 if there is none.
 	int ClickedLine(void) { return this->iClickedLine; }		//During MarkClicked.
 
+	//A wavy line under a part of the text, like that of an error. sText is displayed when the mouse rests on it, with sNote under it in gray, or NULL.
+	//	They move with their text, and LoadText() removes them. Where two of a kind overlap, there only is the later one. The texts are copied.
+	//	These use the indicators 30 and 31 of Scintilla.
+	void AddSquiggle(SQUIGGLE eKind, long iStart, long iLength, const char *sText, const char *sNote = NULL);
+	void ClearSquiggles(void);
+	const char *SquiggleText(long iPosition);	//Of the character there. NULL if it has none. An error comes before a warning.
+
+	//Raised when the mouse rests on a character that has no squiggle, but not while there is a list to choose from. RestPosition() is that character. It is
+	//	-1 again when the mouse has moved on, or with the next key: an answer that comes later is not wanted any more then.
+	EventHandler MouseRested;
+	long RestPosition(void) { return this->iRestPosition; }
+	//A text under these characters, until the mouse leaves them, or the next key. Like that of a squiggle. The texts are copied.
+	void ShowTip(const EDITORHINT *pTip, long iStart, long iLength);
+	void HideTip(void);							//Also the text of a squiggle.
+	Rect TipArea(void);							//Where one of both is, in the form. Empty without one.
+
+	//A part of the text that looks like a link, for what a click does there. There only is one, and it moves with the text. 0 for iLength removes it.
+	//	It uses the indicator 29 of Scintilla.
+	void SetLink(long iStart, long iLength);
+	bool HasLink(void) { return this->bLink; }
+	long PositionAt(int iX, int iY);			//The character at this place of the control, or -1. A MOUSEEVENT has it.
+
+	//A list under the cursor to choose from, while the user still types. The first one is selected. The arrow keys select another one, and Enter, Tab or
+	//	a double click chooses it: then Chosen is raised, and its handler changes the text. Any key that is not a letter, a digit or a "_" closes it.
+	//	iEntered: the characters before the cursor that the choice will replace. The list starts under the first one. The texts are copied.
+	//	These use SCI_AUTOC*, and change its settings.
+	void ShowChoices(const EDITORCHOICE *pChoices, int iCount, int iEntered);
+	void HideChoices(void) { this->Send(SCI_AUTOCCANCEL); }
+	bool HasChoices(void) { return this->Send(SCI_AUTOCACTIVE) != 0; }
+	void SetChoiceKeys(const char *sKeys) { this->Send(SCI_AUTOCSETFILLUPS, 0, sKeys); }	//These choose too, and are typed after it: "(.;".
+	int Choice(void);						//The selected one, -1 if there is none. During Chosen: that one.
+	char ChoiceKey(void) { return this->cChoiceKey; }		//During Chosen: the one of SetChoiceKeys(), or 0.
+
 	//One of Languages.cpp, with its keywords: "cpp", "csharp", "java", "javascript", "json", "sql", "markdown", "yaml", "html", "xml", "css", "python", "lua",
 	//	"rust", "bash", "batch", "asm", "makefile", "diff" and "ini". Or the name of any lexer of Lexilla, which has no keywords until SetKeywords().
 	//	NULL for none. False if there is no such language.
@@ -122,6 +178,18 @@ public:
 	void SetStyleColors(int iStyle, uint uFore, uint uBack = COLOR_CONTENT);
 	void SetStyleBold(int iStyle, bool bBold);
 
+	//A text over the line with iPosition, and starting there, while the user still types. It can be there together with the list of ShowChoices(), and the
+	//	list is not over it. It is as large as it needs to be, and wraps. It moves with the text. Esc closes it, and it is gone when the editor has
+	//	no focus. The texts are copied.
+	void ShowHint(const EDITORHINT *pHint, long iPosition);
+	void HideHint(void);
+	bool HasHint(void);
+	Rect HintArea(void);		//Where it is, in the form. Empty without one, or when the cursor can not be seen.
+	EventHandler HintClicked;
+
+	EventHandler Typed;			//A character, after Changed. During both, TypedCharacter() has it. It is 0 when the text was changed in another way.
+	char TypedCharacter(void) { return this->cTyped; }
+	EventHandler Chosen;		//Choice() of ShowChoices().
 	EventHandler MarkClicked;	//A click at the left of a line, where the marks are.
 	EventHandler CursorMoved;	//Or the selection, or whether it overwrites.
 	EventHandler Changed;		//The text, or whether it is modified.
@@ -148,6 +216,11 @@ protected:
 private:
 	friend class ControlHost;
 
+	struct SQUIGGLETEXT {
+		char *sText;
+		char *sNote;
+	};
+
 	void Layout(void);
 	void ApplyStyles(void);			//The font and the colors of all styles.
 	void UpdateNumberWidth(void);
@@ -158,6 +231,12 @@ private:
 	void OnVerticalScroll(Component *pSender);
 	void OnHorizontalScroll(Component *pSender);
 	void Settled(void);
+	void PlaceHint(void);
+	int SquiggleAt(long iPosition, SQUIGGLE *peKind = NULL);	//Its index in pSquiggles, or -1.
+	void OnMouseRests(Component *pSender);
+	void ShowSquiggleText(long iPosition);
+	bool PlaceTip(const EDITORHINT *pTip, long iPosition, long iStart);
+	bool IsOnTip(void);				//The mouse is on what the tip is about.
 
 	EditorEngine *pEngine;			//NULL without memory: then it stays empty.
 	ControlHost *pHost;
@@ -176,10 +255,25 @@ private:
 	bool bTextChanged;				//For the events, see Settled().
 	bool bMarkClicked;
 	int iClickedLine;
+	char cTyping;					//For Settled().
+	char cTyped;
+	char cChoiceKey;
+	int iChosen;					//During Chosen, -1 otherwise.
 	bool bAsking;					//Nothing changes, so there are no events.
 	long iLastCursor;
 	long iLastAnchor;
 	bool bLastOverwrite;
+	SQUIGGLETEXT *pSquiggles;
+	int iSquiggles;
+	int iSquiggleRoom;				//How many fit in pSquiggles.
+	Timer Rest;						//Until the mouse has been still for long enough.
+	int iMouseX;					//In the text.
+	int iMouseY;
+	bool bLink;
+	int iShownSquiggle;				//The one whose text is displayed, or -1.
+	long iRestPosition;
+	long iTipStart;					//Of ShowTip().
+	long iTipLength;				//0 without one.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
