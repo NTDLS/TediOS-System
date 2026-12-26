@@ -12,7 +12,7 @@
 #include "Common/sprintf.H"
 #include "Common/Application/API.h"
 
-#include "../../../ApplicationBuilder/Source/Files.h"
+#include "Common/BuildTools/Files.h"
 #include "ProjectBuilder.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -30,21 +30,11 @@ static const char HelpText[] =
 	"\n"
 	"Exit codes: 0 done, 1 there were errors.\n";
 
-static Mutex FailMutex;	//Stays locked: only the first of two that fail at the same time says why.
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void FailBuild(const char *sFormat, ...)
+static void OnFailure(const char *sReason)
 {
-	FailMutex.Lock();
-	char sReason[1024];
-	va_list Arguments;
-	va_start(Arguments, sFormat);
-	vsnprintf(sReason, sizeof(sReason), sFormat, Arguments);
-	va_end(Arguments);
 	printf("error: %s\n\nBuild stopped - 1 error(s), 0 warning(s)\n", sReason);
-	Exit(1);
-	for(;;) { }
 }
 
 //The project in the current directory, when there is exactly one.
@@ -72,6 +62,7 @@ static String FindProject(void)
 
 extern "C" int ApplicationMain(void)
 {
+	SetFailureHandler(OnFailure);
 	const char *sArguments = GetArguments();
 	char sWord[APPLICATION_MAX_PATH];
 	char sFile[APPLICATION_MAX_PATH] = "";

@@ -12,7 +12,7 @@
 #include "Common/String.H"
 #include "Common/sprintf.H"
 
-#include "../../ApplicationBuilder/Source/Files.h"
+#include "Common/BuildTools/Files.h"
 #include "CdImage.h"
 #include "FatImage.h"
 #include "UsbImage.h"
@@ -31,21 +31,13 @@ static const char HelpText[] =
 	"\n"
 	"Exit codes: 0 done, 1 failed.\n";
 
-static char sImagePath[APPLICATION_MAX_PATH];	//For FailBuild().
+static char sImagePath[APPLICATION_MAX_PATH];	//For OnFailure().
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//The classes of ApplicationBuilder call it too.
-void FailBuild(const char *sFormat, ...)
+static void OnFailure(const char *sReason)
 {
-	char sReason[1024];
-	va_list Arguments;
-	va_start(Arguments, sFormat);
-	vsnprintf(sReason, sizeof(sReason), sFormat, Arguments);
-	va_end(Arguments);
 	printf("Failed to create %s: %s\n", sImagePath, sReason);
-	Exit(1);
-	for(;;) { }
 }
 
 static void CreateEfi(const String &Output, const String &LoaderPath)
@@ -62,6 +54,7 @@ static void CreateEfi(const String &Output, const String &LoaderPath)
 
 extern "C" int ApplicationMain(void)
 {
+	SetFailureHandler(OnFailure);
 	const char *sArguments = GetArguments();
 	char sWord[APPLICATION_MAX_PATH];
 	List<String> Words;

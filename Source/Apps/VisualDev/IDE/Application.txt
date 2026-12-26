@@ -4,7 +4,5 @@ output Apps\VisualDev\IDE
 # What the compiler side also uses.
 sources ..\Project
 
-# The debugger, and the source and values that it needs.
+# The debugger.
 sources ..\Debugger
-source ..\..\ApplicationBuilder\Source\Files.cpp
-source ..\..\ApplicationBuilder\Source\Strings.cpp

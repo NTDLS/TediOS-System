@@ -11,7 +11,7 @@
 #include "Common/String.H"
 #include "Common/SFSFormat.H"
 
-#include "../../ApplicationBuilder/Source/Files.h"
+#include "Common/BuildTools/Files.h"
 #include "FatImage.h"
 
 #define SECTOR_SIZE			512u

@@ -16,21 +16,15 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//For the files of ApplicationBuilder that are used here: when there is no memory for a text.
-void FailBuild(const char *sFormat, ...)
+//When there is no memory for a text.
+static void OnFailure(const char *sReason)
 {
-	char sReason[256];
-	va_list Arguments;
-	va_start(Arguments, sFormat);
-	vsnprintf(sReason, sizeof(sReason), sFormat, Arguments);
-	va_end(Arguments);
 	printf("Visual Dev: %s\n", sReason);
-	Exit(1);
-	for(;;) { }
 }
 
 extern "C" int ApplicationMain(void)
 {
+	SetFailureHandler(OnFailure);
 	char sFile[APPLICATION_MAX_PATH];
 	(void)GetFileArgument(sFile); //Opening it fails if it is too long.
 

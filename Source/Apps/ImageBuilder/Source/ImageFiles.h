@@ -7,7 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../../ApplicationBuilder/Source/Strings.h"
+#include "Common/BuildTools/Strings.h"
 
 #define KERNEL_FILE		"kernel.bin"
 #define EFI_FILE		"boot\\efiboot.bin"	//The partition for UEFI on a disk, see FatImage.h. Install writes it too.

@@ -13,7 +13,7 @@
 #include "Common/STDLib.H"
 #include "Common/String.H"
 #include "Common/Forms/TextFile.h"
-#include "../../../ApplicationBuilder/Source/Files.h"
+#include "Common/BuildTools/Files.h"
 
 #include "CodeCompletion.h"
 

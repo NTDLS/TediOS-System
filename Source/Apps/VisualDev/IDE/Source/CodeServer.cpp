@@ -12,7 +12,7 @@
 #include "Common/sprintf.H"
 #include "Common/Application/API.h"
 
-#include "../../../ApplicationBuilder/Source/Files.h"
+#include "Common/BuildTools/Files.h"
 #include "CodeServer.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

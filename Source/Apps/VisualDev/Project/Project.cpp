@@ -13,7 +13,7 @@
 #include "Common/Application/API.h"
 #include "Common/Text/Text.h"
 
-#include "../../ApplicationBuilder/Source/Files.h"
+#include "Common/BuildTools/Files.h"
 #include "Project.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

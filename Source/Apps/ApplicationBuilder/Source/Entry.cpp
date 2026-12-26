@@ -12,7 +12,7 @@
 #include "Common/sprintf.H"
 
 #include "Builder.h"
-#include "Files.h"
+#include "Common/BuildTools/Files.h"
 
 #define WAIT_FOR_OTHER	500	//Milliseconds.
 
@@ -33,25 +33,16 @@ static const char HelpText[] =
 	"Exit codes: 0 done, 1 failed.\n";
 
 static char sListPath[APPLICATION_MAX_PATH];	//Deleted at the end. Empty until the arguments are known to be right.
-static Mutex FailMutex;							//Stays locked: only the first of two that fail at the same time says why.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void FailBuild(const char *sFormat, ...)
+static void OnFailure(const char *sReason)
 {
-	FailMutex.Lock();
-	char sReason[1024];
-	va_list Arguments;
-	va_start(Arguments, sFormat);
-	vsnprintf(sReason, sizeof(sReason), sFormat, Arguments);
-	va_end(Arguments);
 	printf("\n*** BUILD FAILED *** %s\n", sReason);
 	if(sListPath[0])
 	{
 		(void)FileSystem::DeleteFile(sListPath);
 	}
-	Exit(1);
-	for(;;) { }
 }
 
 //Two builds at the same time would delete each other's files. The file stays open until the application ends, and nothing else can open it.
@@ -80,6 +71,7 @@ static void WaitForOtherBuild(const String &Root, File *pLock)
 
 extern "C" int ApplicationMain(void)
 {
+	SetFailureHandler(OnFailure);
 	const char *sArguments = GetArguments();
 	char sRoot[APPLICATION_MAX_PATH];
 	char sList[APPLICATION_MAX_PATH];

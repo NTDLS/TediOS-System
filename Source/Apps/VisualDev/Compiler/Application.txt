@@ -3,9 +3,3 @@ output Apps\VisualDev\Compiler
 
 # What the IDE also uses.
 sources ..\Project
-
-# ApplicationBuilder runs compilers too, and knows what must be compiled again.
-source ..\..\ApplicationBuilder\Source\Files.cpp
-source ..\..\ApplicationBuilder\Source\Job.cpp
-source ..\..\ApplicationBuilder\Source\ObjectState.cpp
-source ..\..\ApplicationBuilder\Source\Strings.cpp

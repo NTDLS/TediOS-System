@@ -13,8 +13,8 @@
 #include "Common/sprintf.H"
 #include "Common/Application/API.h"
 
-#include "../../../ApplicationBuilder/Source/Files.h"
-#include "../../../ApplicationBuilder/Source/ObjectState.h"
+#include "Common/BuildTools/Files.h"
+#include "Common/BuildTools/ObjectState.h"
 #include "ProjectBuilder.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

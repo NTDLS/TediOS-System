@@ -9,7 +9,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Strings.h"
+#include "Common/BuildTools/Strings.h"
 
 //For the compiler. Each starts with a space, unless there are none.
 typedef struct _tag_Compiler_Options {

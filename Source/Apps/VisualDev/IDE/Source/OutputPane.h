@@ -10,7 +10,7 @@
 
 #include "Common/Forms/TabStrip.h"
 #include "Common/Scintilla/ScintillaEditor.h"
-#include "../../../ApplicationBuilder/Source/Strings.h"
+#include "Common/BuildTools/Strings.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

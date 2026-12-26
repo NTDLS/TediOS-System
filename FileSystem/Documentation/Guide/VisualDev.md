@@ -285,7 +285,7 @@ that is `$name$` in the `layout`, and `_name_` on the disk.
 | Directory | What is in it |
 |---|---|
 | `Project` | `Project`: reads and writes the `.vdproj` file. Both applications compile it |
-| `Compiler` | `ProjectBuilder`. It uses the classes of `Source\Apps\ApplicationBuilder` that run compilers and know what has changed |
+| `Compiler` | `ProjectBuilder`. It uses the library [BuildTools](../Libraries/BuildTools.md), which runs compilers and knows what has changed |
 | `Debugger` | `Debugger`: breakpoints and steps, with [ProcessDebugger](../API/Debugging.md). `DebugFile` reads the debug information (DWARF 2 to 5) of an ELF file, and `ValueReader` calculates expressions |
 | `IDE` | `CodeServer` talks to `clangd`, and `CodeCompletion` decides when to ask it and what a choice does. The parameters are in `CodeParameters.cpp`, the errors in `CodeProblems.cpp`, the definitions in `CodeDefinition.cpp`, and the descriptions in `CodeHover.cpp`. `MainForm`, in five files, `CodeEditor` (a [ScintillaEditor](../Controls/ScintillaEditor.md)), `OutputPane`, `DebugPane`, `ValueList`, `ProjectPane`, and the dialogs |
 

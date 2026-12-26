@@ -11,7 +11,7 @@
 #include "Common/String.H"
 #include "Common/Application/API.h"
 
-#include "../../../ApplicationBuilder/Source/Files.h"
+#include "Common/BuildTools/Files.h"
 #include "../../Project/Project.h"
 #include "Document.h"
 

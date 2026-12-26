@@ -10,7 +10,7 @@
 #include "Common/STDLib.H"
 #include "Common/String.H"
 #include "Common/ELF.h"
-#include "../../ApplicationBuilder/Source/Files.h"
+#include "Common/BuildTools/Files.h"
 
 #include "DebugFile.h"
 #include "DebugReader.h"

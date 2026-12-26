@@ -19,6 +19,7 @@ copy ..\VAList.H Development\Includes\TediOS
 copy-headers ..\Application Development\Includes\TediOS\Application
 copy-headers ..\Application\API Development\Includes\TediOS\Application\API
 copy-headers ..\Associations Development\Includes\TediOS\Associations
+copy-headers ..\BuildTools Development\Includes\TediOS\BuildTools
 copy-headers ..\Cards Development\Includes\TediOS\Cards
 copy-headers ..\Crypto Development\Includes\TediOS\Crypto
 copy-headers ..\DiskTools Development\Includes\TediOS\DiskTools

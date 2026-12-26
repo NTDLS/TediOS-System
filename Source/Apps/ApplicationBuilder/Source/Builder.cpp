@@ -14,8 +14,8 @@
 
 #include "Builder.h"
 #include "ElfFile.h"
-#include "Files.h"
-#include "ObjectState.h"
+#include "Common/BuildTools/Files.h"
+#include "Common/BuildTools/ObjectState.h"
 
 static const char *const KernelDirectories[] = { "Core", "Drivers", "FileSystems", "HyperV", "Network", "Desktop", "USB", "Sound" };
 static const char *const KernelLibraries[] = { "", "Crypto" };

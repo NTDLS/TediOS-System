@@ -270,7 +270,7 @@ The files are the same as those of the PC, byte for byte, with these exceptions:
 | These, `CLibTest.bxe`, `ThreadTest.bxe`, `Gcc.bxe` and `G++.bxe` | They have no debug information of `libgcc.a`, because the one in `\Development\Libraries` has none |
 
 The tools for Windows are in C#, so `Tools` and the batch files that start an emulator are only for Windows. `Source\Apps\ApplicationBuilder` and `Source\Apps\ImageBuilder`
-are the same two tools for TediOS, in C++. **A change of one belongs in the other too.**
+are the same two tools for TediOS, in C++, and share the library [BuildTools](../Libraries/BuildTools.md). **A change of one belongs in the other too.**
 
 ## Settings
 

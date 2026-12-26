@@ -10,7 +10,7 @@
 #include "Common/STDLib.H"
 #include "Common/String.H"
 
-#include "../../ApplicationBuilder/Source/Files.h"
+#include "Common/BuildTools/Files.h"
 #include "ImageFiles.h"
 
 #define CD_MAX_NAME		95	//FILE_MAX_NAME without the 0.
