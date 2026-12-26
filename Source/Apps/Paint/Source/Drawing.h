@@ -50,6 +50,9 @@ public:
 	void End(void);
 	void Cancel(void);
 
+	//A step of its own: iWidth x iHeight pixels of ARGB at the top left. What does not fit is cut off.
+	bool Paste(const uint *pPixels, int iWidth, int iHeight);
+
 	//A step of its own. The picture stays at the top left, new parts get uColor.
 	bool Resize(int iWidth, int iHeight, uint uColor);
 

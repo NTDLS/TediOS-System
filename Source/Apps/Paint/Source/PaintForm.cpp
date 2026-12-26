@@ -33,7 +33,7 @@ static const char *sKeysText =
 	"\n"
 	"P, E, L, R, S, F and K choose a tool. + and - zoom, 1 displays the actual size, and the wheel zooms with Ctrl. The arrows scroll.\n"
 	"\n"
-	"Ctrl+Z undoes, Ctrl+Y redoes. Ctrl+N, Ctrl+O and Ctrl+S: new, open and save.";
+	"Ctrl+Z undoes, Ctrl+Y redoes. Ctrl+C copies the picture, and Ctrl+V pastes one, like a screenshot. Ctrl+N, Ctrl+O and Ctrl+S: new, open and save.";
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -58,6 +58,10 @@ PaintForm::PaintForm(void)
 	this->UndoItem->SetShortcut(KEY_Z, KEYMOD_CTRL);
 	this->RedoItem = pEdit->Add("&Redo", this, &PaintForm::OnRedo);
 	this->RedoItem->SetShortcut(KEY_Y, KEYMOD_CTRL);
+	pEdit->AddSeparator();
+	pEdit->Add("&Copy the picture", this, &PaintForm::OnCopy)->SetShortcut(KEY_C, KEYMOD_CTRL);
+	this->PasteItem = pEdit->Add("&Paste a picture", this, &PaintForm::OnPaste);
+	this->PasteItem->SetShortcut(KEY_V, KEYMOD_CTRL);
 	pEdit->AddSeparator();
 	pEdit->Add("Picture &size...", this, &PaintForm::OnSize);
 
@@ -333,6 +337,43 @@ void PaintForm::OnEditOpening(Component *pSender)
 {
 	this->UndoItem->SetEnabled(this->Work.CanUndo());
 	this->RedoItem->SetEnabled(this->Work.CanRedo());
+	this->PasteItem->SetEnabled(Clipboard::HasPicture());
+}
+
+void PaintForm::OnCopy(Component *pSender)
+{
+	this->View.Stop();
+	Image *pPicture = this->Work.Picture();
+	if(!Clipboard::SetPicture(pPicture->Pixels(), pPicture->Width(), pPicture->Height()))
+	{
+		this->Error("Copy", "The picture is too large for the clipboard.");
+	}
+}
+
+//At the top left, and the picture gets larger when it does not fit. In a new picture that nothing was drawn on, the picture gets its size.
+void PaintForm::OnPaste(Component *pSender)
+{
+	int iWidth;
+	int iHeight;
+	uint *pPixels = Clipboard::GetPicture(&iWidth, &iHeight);
+	if(!pPixels)
+	{
+		return;
+	}
+	this->View.Stop();
+	const bool bEmpty = !this->sPath[0] && !this->Work.IsModified();
+	const int iOldWidth = this->Work.Picture()->Width();
+	const int iOldHeight = this->Work.Picture()->Height();
+	const int iNewWidth = (iWidth > iOldWidth) ? iWidth : iOldWidth;
+	const int iNewHeight = (iHeight > iOldHeight) ? iHeight : iOldHeight;
+	const bool bReady = bEmpty ? this->Work.New(iWidth, iHeight, NEW_COLOR) : this->Work.Resize(iNewWidth, iNewHeight, this->View.uColors[1]);
+	if(!bReady || !this->Work.Paste(pPixels, iWidth, iHeight))
+	{
+		this->Error("Paste", bReady ? "There is not enough memory." : this->Work.Error());
+	}
+	free(pPixels);
+	this->View.Refresh();
+	this->OnDrawn(this);
 }
 
 void PaintForm::OnUndo(Component *pSender)
