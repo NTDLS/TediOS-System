@@ -117,6 +117,11 @@ typedef uint_t uint;
 #define STATVFS_F_FLAG(vfs) (vfs).f_flags
 #endif
 
+#if defined(__TediOS__)
+// Of the API of TediOS: the whole path of this application.
+const char *GetApplicationPath(void);
+#endif
+
 using namespace llvm;
 
 namespace llvm {
@@ -288,8 +293,7 @@ std::string getMainExecutable(const char *argv0, void *MainAddr) {
   if (getprogpath(exe_path, argv0))
     return exe_path;
 #elif defined(__TediOS__)
-  // Newlib puts the whole path there, whatever the shell was given.
-  return argv0 ? argv0 : "";
+  return GetApplicationPath();
 #elif defined(__OpenBSD__) || defined(__HAIKU__)
   char exe_path[PATH_MAX];
   // argv[0] only
@@ -1622,6 +1626,15 @@ void system_temp_directory(bool ErasedOnReboot, SmallVectorImpl<char> &Result) {
 
   if (getDarwinConfDir(ErasedOnReboot, Result))
     return;
+
+#if defined(__TediOS__)
+  // Each application has its own /tmp, so the others need the whole path.
+  if (char *Full = ::realpath("/tmp", nullptr)) {
+    Result.append(Full, Full + strlen(Full));
+    free(Full);
+    return;
+  }
+#endif
 
   const char *RequestedDir = getDefaultTempDir(ErasedOnReboot);
   Result.append(RequestedDir, RequestedDir + strlen(RequestedDir));

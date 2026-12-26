@@ -16,9 +16,12 @@ namespace ApplicationBuilder
     ///     copy-headers ..\Forms Development\X  The same, but only the headers, and not those of the directories in it.
     /// Only for an application:
     ///     output Development\X           Goes to that directory of TediOS instead of Apps.
+    ///     link-option --gc-sections      An option for the linker.
     /// Only for a library:
     ///     archive                        What uses it gets its own copy of the parts that it needs. There is no file for it in TediOS.
     ///     archive Development\X\libx.a   The same, and the linker in TediOS finds it there.
+    ///     on-demand                      It takes very long: only the Build.bat of an application that names it builds it. The build of everything
+    ///                                    leaves it and those applications out, and keeps what is there of them.
     /// Only for a library that applications have to name, like a C library that they can use instead of CRuntime:
     ///     separate                       Only what names it uses it: its functions have the same names as those of CRuntime.
     ///     user-include Include           Where #include looks in the applications that use it. Also in the library itself.
@@ -58,7 +61,13 @@ namespace ApplicationBuilder
         /// <summary>Where the application goes, from FileSystem. Null for Apps.</summary>
         public string? OutputDirectory { get; private set; }
 
+        /// <summary>For the linker. Starts with a space, unless there are none.</summary>
+        public string LinkerOptions { get; private set; } = "";
+
         public bool IsArchive { get; private set; }
+
+        /// <summary>The build of everything leaves it out.</summary>
+        public bool IsOnDemand { get; private set; }
 
         /// <summary>Where the archive goes for the linker in TediOS, from FileSystem. Null when it does not.</summary>
         public string? ArchivePath { get; private set; }
@@ -125,6 +134,11 @@ namespace ApplicationBuilder
                     IsSeparate = true;
                     continue;
                 }
+                if (line == "on-demand")
+                {
+                    IsOnDemand = true;
+                    continue;
+                }
                 if (line == "constructors")
                 {
                     HasConstructors = true;
@@ -165,6 +179,9 @@ namespace ApplicationBuilder
                     break;
                 case "cpp-option":
                     LastCppOptions += $" {value}";
+                    break;
+                case "link-option":
+                    LinkerOptions += $" {value}";
                     break;
                 case "output":
                     OutputDirectory = value;

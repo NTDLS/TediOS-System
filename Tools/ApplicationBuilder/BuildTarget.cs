@@ -19,6 +19,9 @@ namespace ApplicationBuilder
         /// <summary>From Application.txt: where it goes, from FileSystem.</summary>
         public string OutputDirectory { get; set; } = "Apps";
 
+        /// <summary>From Application.txt. Starts with a space, unless there are none.</summary>
+        public string LinkerOptions { get; set; } = "";
+
         /// <summary>The objects to link, in this order.</summary>
         public List<string> Objects { get; } = [];
 

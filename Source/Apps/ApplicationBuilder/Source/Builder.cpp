@@ -66,7 +66,7 @@ static int ComparePaths(const String &First, const String &Second)
 static bool IsSource(const String &Path)
 {
 	const String Extension = Files::Extension(Path);
-	return Extension.IsSameName(".cpp") || Extension.Is(".cc") || Extension.Is(".S") || Extension.Is(".c");
+	return Extension.IsSameName(".cpp") || Extension.Is(".cc") || Extension.Is(".cxx") || Extension.Is(".S") || Extension.Is(".c");
 }
 
 static SourcesFile *GetSourcesFile(const BuildTarget *pTarget)
@@ -76,20 +76,27 @@ static SourcesFile *GetSourcesFile(const BuildTarget *pTarget)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void Builder::Build(List<BuildTarget *> &Targets, bool bAll, bool bClean)
+void Builder::Build(List<BuildTarget *> &AllTargets, bool bAll, bool bClean)
 {
 	const uint uStart = GetTickCount();
 	bool bApplications = false;
-	for(uint uTarget = 0; uTarget < Targets.Count(); uTarget++)
+	List<BuildTarget *> Targets, OnDemand;
+	for(uint uTarget = 0; uTarget < AllTargets.Count(); uTarget++)
 	{
-		if(!Targets[uTarget]->IsKernel())
+		List<BuildTarget *> &Part = (bAll && this->UsesOnDemand(AllTargets[uTarget])) ? OnDemand : Targets;
+		Part.Add(AllTargets[uTarget]);
+	}
+	for(uint uTarget = 0; uTarget < AllTargets.Count(); uTarget++)
+	{
+		if(!AllTargets[uTarget]->IsKernel())
 		{
 			bApplications = true;
-			SourcesFile *pFile = GetSourcesFile(Targets[uTarget]);
+			SourcesFile *pFile = GetSourcesFile(AllTargets[uTarget]);
 			if(!pFile->OutputDirectory.IsEmpty())
 			{
-				Targets[uTarget]->OutputDirectory = pFile->OutputDirectory;
+				AllTargets[uTarget]->OutputDirectory = pFile->OutputDirectory;
 			}
+			AllTargets[uTarget]->LinkerOptions = pFile->LinkerOptions;
 			delete pFile;
 		}
 	}
@@ -97,7 +104,7 @@ void Builder::Build(List<BuildTarget *> &Targets, bool bAll, bool bClean)
 
 	if(bApplications)
 	{
-		this->AddLibraries();
+		this->AddLibraries(Targets);
 		this->AddAssembly(this->ApplicationTools, this->StartObject, this->CommonDirectory + "\\Application\\Start.asm");
 		this->NoteObjects.Add(this->AddCommon(this->ApplicationTools, "Common", "Application", COMPILEROPTIONS()));
 	}
@@ -147,6 +154,70 @@ void Builder::Build(List<BuildTarget *> &Targets, bool bAll, bool bClean)
 	else{
 		printf("Build succeeded: the kernel, %u drivers, %u applications and %u libraries, %u.%u seconds\n", this->Drivers.Count(), Targets.Count() - 1,
 			this->Libraries.Count(), uTenths / 10, uTenths % 10);
+	}
+	for(uint uTarget = 0; uTarget < OnDemand.Count(); uTarget++)
+	{
+		this->CheckOnDemand(OnDemand[uTarget]);
+	}
+}
+
+//The name of a library that only the Build.bat of an application that uses it builds, see SourcesFile.
+bool Builder::IsOnDemand(const String &Name)
+{
+	SourcesFile *pFile = new SourcesFile(this->CommonDirectory, Name, "Library.txt");
+	const bool bOnDemand = pFile->bOnDemand;
+	delete pFile;
+	return bOnDemand;
+}
+
+bool Builder::UsesOnDemand(const BuildTarget *pTarget)
+{
+	for(uint uName = 0; uName < pTarget->Libraries.Count(); uName++)
+	{
+		if(this->IsOnDemand(pTarget->Libraries[uName]))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+static bool HasText(byte *pData, uint uBytes, const String &Text)
+{
+	const byte bFirst = (byte)Text.Text()[0];
+	for(uint uStart = 0; uStart + Text.Length() <= uBytes; uStart++)
+	{
+		if(pData[uStart] == bFirst && memcmp(pData + uStart, (void *)Text.Text(), Text.Length()) == 0)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+//The kernel does not start an application that was linked with another version of a library.
+void Builder::CheckOnDemand(const BuildTarget *pTarget)
+{
+	const String Output = this->GetOutput(pTarget);
+	if(!Files::Exists(Output))
+	{
+		return;
+	}
+	uint uBytes;
+	byte *pData = Files::ReadAll(Output, &uBytes);
+	List<String> Names = pTarget->Libraries;
+	Names.Add(SYSTEM_LIBRARY);
+	bool bCurrent = true;
+	for(uint uName = 0; uName < Names.Count(); uName++)
+	{
+		const Library *pLibrary = this->FindLibrary(Names[uName]);
+		bCurrent = bCurrent && (!pLibrary || pLibrary->bArchive || HasText(pData, uBytes, pLibrary->Interface));
+	}
+	free(pData);
+	if(!bCurrent)
+	{
+		printf("%s was built with other versions of the libraries, and can not start. Build it again: Source\\Apps\\%s\\Build.bat\n", Files::Name(Output).Text(),
+			Files::Name(pTarget->Directory).Text());
 	}
 }
 
@@ -241,8 +312,8 @@ static SOURCEPATH NewSourcePath(const char *sPath)
 }
 
 //Each directory in Common with sources is a library. The files in Common itself and the application library are one. Library.txt in the directory can add
-//	more, see SourcesFile.
-void Builder::AddLibraries(void)
+//	more, see SourcesFile. One that is on demand is only added when one of the targets names it.
+void Builder::AddLibraries(const List<BuildTarget *> &Targets)
 {
 	Library *pSystem = new Library();
 	pSystem->Name = SYSTEM_LIBRARY;
@@ -256,7 +327,7 @@ void Builder::AddLibraries(void)
 	const List<String> Directories = Files::InDirectory(this->CommonDirectory, true);
 	for(uint uDirectory = 0; uDirectory < Directories.Count(); uDirectory++)
 	{
-		this->AddLibrary(Files::Name(Directories[uDirectory]));
+		this->AddLibrary(Files::Name(Directories[uDirectory]), Targets);
 	}
 	for(uint uLibrary = 0; uLibrary < this->Libraries.Count(); uLibrary++)
 	{
@@ -265,9 +336,22 @@ void Builder::AddLibraries(void)
 }
 
 //Nothing if the directory has no sources.
-void Builder::AddLibrary(const String &Name)
+void Builder::AddLibrary(const String &Name, const List<BuildTarget *> &Targets)
 {
 	SourcesFile *pFile = new SourcesFile(this->CommonDirectory, Name, "Library.txt");
+	bool bWanted = !pFile->bOnDemand;
+	for(uint uTarget = 0; uTarget < Targets.Count() && !bWanted; uTarget++)
+	{
+		for(uint uName = 0; uName < Targets[uTarget]->Libraries.Count(); uName++)
+		{
+			bWanted = bWanted || Targets[uTarget]->Libraries[uName].IsSameName(Name.Text());
+		}
+	}
+	if(!bWanted)
+	{
+		delete pFile;
+		return;
+	}
 	this->CopiedDirectories.Add(pFile->CopiedDirectories);
 	const List<String> Own = Files::InDirectory(this->CommonDirectory + "\\" + Name);
 	bool bSources = pFile->SourceDirectories.Count() != 0;
@@ -305,6 +389,7 @@ void Builder::AddLibrary(const String &Name)
 	pLibrary->bArchive = pFile->bArchive;
 	pLibrary->ArchivePath = pFile->ArchivePath;
 	pLibrary->bSeparate = pFile->bSeparate;
+	pLibrary->bConstructors = pFile->bConstructors;
 	pLibrary->NamedLibraries = pFile->UsedLibraries;
 	pLibrary->UserOptions = pFile->UserOptions;
 	pLibrary->UserDirectories = pFile->UserSourceDirectories;
@@ -661,7 +746,7 @@ void Builder::LinkReady(const List<Library *> &Ready)
 	Job::RunAll(Jobs);
 	for(uint uLibrary = 0; uLibrary < Ready.Count(); uLibrary++)
 	{
-		if(!Ready[uLibrary]->bArchive)
+		if(!Ready[uLibrary]->bArchive && !Ready[uLibrary]->bConstructors)
 		{
 			this->CheckConstructors(Ready[uLibrary]->Name, this->GetOutput(Ready[uLibrary]));
 		}
@@ -975,7 +1060,8 @@ static void AddPaths(const String &Directory, const List<String> &Paths, String 
 	}
 }
 
-//Adds all to a new file, also those with the same name.
+//Adds all to a new file, also those with the same name. Without a place in TediOS it only has the paths of the objects (T): a copy of them can be hundreds
+//	of MB. Those are from the directory of the archive, so it is made there.
 Job *Builder::GetArchiveJob(const Library *pLibrary)
 {
 	const String Output = this->GetOutput(pLibrary);
@@ -984,22 +1070,23 @@ Job *Builder::GetArchiveJob(const Library *pLibrary)
 	Job *pJob = new Job();
 	pJob->Name = pLibrary->Name;
 	pJob->Executable = this->ApplicationTools.Archiver;
-	pJob->Arguments = String("qcsD ") + Quoted(Output) + " ";
-	AddPaths(this->ObjectsDirectory, pLibrary->Objects, &pJob->Arguments);
-	pJob->Directory = this->ObjectsDirectory;
+	pJob->Arguments = String(pLibrary->ArchivePath.IsEmpty() ? "qcsDT " : "qcsD ") + Quoted(Files::Name(Output)) + " ";
+	AddPaths(this->VersionsDirectory, pLibrary->Objects, &pJob->Arguments);
+	pJob->Directory = this->VersionsDirectory;
 	pJob->Output = Output;
 	return pJob;
 }
 
 //The library uses its own functions, also when an application has one with the same name (-Bsymbolic). Its version is in a script, which is the only way to
-//	give the linker one.
+//	give the linker one. What it takes from an archive, like the C++ library, stays inside (--exclude-libs): applications would otherwise use that instead of
+//	their own.
 Job *Builder::GetLinkJob(const Library *pLibrary)
 {
 	const String VersionPath = this->VersionsDirectory + "\\" + pLibrary->Name + ".ver";
 	Files::WriteText(VersionPath, pLibrary->Interface + " { global: *; };\r\n");
 	const String Output = this->GetOutput(pLibrary);
 	return this->GetSharedLinkJob(pLibrary->Name, Output, String("-shared -Bsymbolic -Ttext-segment=0 -soname ") + Files::Name(Output)
-		+ " --version-script " + Quoted(VersionPath), pLibrary->Objects, pLibrary->Libraries,
+		+ " --version-script " + Quoted(VersionPath) + " --exclude-libs ALL", pLibrary->Objects, pLibrary->Libraries,
 		pLibrary->bSeparate || pLibrary->NamedLibraries.Count() != 0);
 }
 
@@ -1023,7 +1110,7 @@ Job *Builder::GetLinkJob(const BuildTarget *pTarget)
 		}
 		Used.Add(pLibrary);
 	}
-	return this->GetSharedLinkJob(pTarget->Name, Output, "-e start", pTarget->Objects, Used, this->FindSeparate(pTarget->Libraries).Count() != 0);
+	return this->GetSharedLinkJob(pTarget->Name, Output, String("-e start") + pTarget->LinkerOptions, pTarget->Objects, Used, this->FindSeparate(pTarget->Libraries).Count() != 0);
 }
 
 //For an application or a library. bForOthers: it has code from others, which can need functions of the compiler. The linker only takes those that it uses.

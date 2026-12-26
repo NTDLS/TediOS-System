@@ -10,7 +10,7 @@ An application with forms can be written and compiled in TediOS, without the sou
 | `\Development\Includes\TediOS` | The headers of TediOS: the [API](../API/README.md), [Forms](../Forms/README.md) and the other [libraries](../Libraries/README.md) |
 | `\Development\Includes\Newlib` | Headers that add to those of the C library for TediOS. The compilers look here first |
 | `\Development\Libraries` | [What is linked into an application](../Libraries/Binutils.md#the-files-for-linking) |
-| `\Development\Compilers` | The parts of [`gcc`](../Libraries/GCC.md) and [`tcc`](../Libraries/TinyCC.md) that they start and read themselves |
+| `\Development\Compilers` | The parts of [`gcc`](../Libraries/GCC.md) and [`tcc`](../Libraries/TinyCC.md) that they start and read themselves, and [clangd](../Libraries/Clangd.md) for editors |
 | `\Development\Examples` | Applications to start with |
 | `\Development\SDK.rsp` | The options for `g++`, with all libraries of TediOS |
 

@@ -1,0 +1,204 @@
+# The parts of LLVM, clang and clang-tidy that clangd uses, and clangd itself without the files in Source/Apps/Clangd. See
+# Tools/ApplicationBuilder/SourcesFile.cs for what can be here.
+separate
+archive
+on-demand
+uses LibStdCxx
+uses Newlib
+
+# The headers that clang has itself. clangd looks for them there, from the directory that it is in.
+copy Include Development\Compilers\clang\lib\clang\23\include
+
+user-include Generated\llvm\include
+user-include Original\llvm\include
+user-include Original\clang\include
+user-include Generated\clang\include
+
+# For clangd.
+user-option -O3
+user-option -w
+user-option -funwind-tables
+user-option -ffunction-sections
+user-option -fdata-sections
+user-option -DNDEBUG
+user-option -D__STDC_CONSTANT_MACROS
+user-option -D__STDC_FORMAT_MACROS
+user-option -D__STDC_LIMIT_MACROS
+user-cpp-option -std=c++17
+user-cpp-option -fno-exceptions
+user-cpp-option -fno-rtti
+user-cpp-option -fvisibility-inlines-hidden
+
+# Without it, the linker on the PC fails with "failed to convert GOTPCREL relocation". That of TediOS does not, see Binutils/README.txt.
+option -Wa,-mrelax-relocations=no
+user-option -Wa,-mrelax-relocations=no
+
+option -O3
+option -w
+option -funwind-tables
+option -ffunction-sections
+option -fdata-sections
+option -DNDEBUG
+option -D__STDC_CONSTANT_MACROS
+option -D__STDC_FORMAT_MACROS
+option -D__STDC_LIMIT_MACROS
+cpp-option -std=c++17
+cpp-option -fno-exceptions
+cpp-option -fno-rtti
+cpp-option -fvisibility-inlines-hidden
+
+sources Generated\clang-tools-extra\clangd -ILlvm\Generated\clang-tools-extra\clangd -ILlvm\Original\clang-tools-extra\clangd -ILlvm\Original\clang-tools-extra\include-cleaner\include -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-query -ILlvm\Original\clang-tools-extra\clang-query
+sources Original\clang-tools-extra\clang-tidy -ILlvm\Generated\clang-tools-extra\clang-tidy -ILlvm\Original\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\abseil -ILlvm\Original\clang-tools-extra\clang-tidy\abseil -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\altera -ILlvm\Original\clang-tools-extra\clang-tidy\altera -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\android -ILlvm\Original\clang-tools-extra\clang-tidy\android -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\boost -ILlvm\Original\clang-tools-extra\clang-tidy\boost -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\bugprone -ILlvm\Original\clang-tools-extra\clang-tidy\bugprone -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\cert -ILlvm\Original\clang-tools-extra\clang-tidy\cert -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\concurrency -ILlvm\Original\clang-tools-extra\clang-tidy\concurrency -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\cppcoreguidelines -ILlvm\Original\clang-tools-extra\clang-tidy\cppcoreguidelines -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\custom -ILlvm\Original\clang-tools-extra\clang-tidy\custom -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\darwin -ILlvm\Original\clang-tools-extra\clang-tidy\darwin -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\fuchsia -ILlvm\Original\clang-tools-extra\clang-tidy\fuchsia -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\google -ILlvm\Original\clang-tools-extra\clang-tidy\google -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\linuxkernel -ILlvm\Original\clang-tools-extra\clang-tidy\linuxkernel -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\llvm -ILlvm\Original\clang-tools-extra\clang-tidy\llvm -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\llvmlibc -ILlvm\Original\clang-tools-extra\clang-tidy\llvmlibc -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\misc -ILlvm\Generated\clang-tools-extra\clang-tidy\misc -ILlvm\Original\clang-tools-extra\clang-tidy\misc -ILlvm\Original\clang-tools-extra\include-cleaner\include -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\modernize -ILlvm\Original\clang-tools-extra\clang-tidy\modernize -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\mpi -ILlvm\Original\clang-tools-extra\clang-tidy\mpi -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\objc -ILlvm\Original\clang-tools-extra\clang-tidy\objc -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\openmp -ILlvm\Original\clang-tools-extra\clang-tidy\openmp -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\performance -ILlvm\Original\clang-tools-extra\clang-tidy\performance -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\portability -ILlvm\Original\clang-tools-extra\clang-tidy\portability -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\readability -ILlvm\Original\clang-tools-extra\clang-tidy\readability -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\utils -ILlvm\Original\clang-tools-extra\clang-tidy\utils -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clang-tidy\zircon -ILlvm\Original\clang-tools-extra\clang-tidy\zircon -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clangd -ILlvm\Generated\clang-tools-extra\clangd -ILlvm\Original\clang-tools-extra\clangd -ILlvm\Original\clang-tools-extra\include-cleaner\include -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clangd\index -ILlvm\Generated\clang-tools-extra\clangd -ILlvm\Original\clang-tools-extra\clangd -ILlvm\Original\clang-tools-extra\include-cleaner\include -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clangd\index\dex -ILlvm\Generated\clang-tools-extra\clangd -ILlvm\Original\clang-tools-extra\clangd -ILlvm\Original\clang-tools-extra\include-cleaner\include -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clangd\index\remote\unimplemented -ILlvm\Original\clang-tools-extra\clangd\index\remote\unimplemented -ILlvm\Original\clang-tools-extra\include-cleaner\include -ILlvm\Generated\clang-tools-extra\clang-tidy -ILlvm\Original\clang-tools-extra\clangd -ILlvm\Generated\clang-tools-extra\clangd
+sources Original\clang-tools-extra\clangd\refactor -ILlvm\Generated\clang-tools-extra\clangd -ILlvm\Original\clang-tools-extra\clangd -ILlvm\Original\clang-tools-extra\include-cleaner\include -ILlvm\Generated\clang-tools-extra\clang-tidy
+sources Original\clang-tools-extra\clangd\support -ILlvm\Original\clang-tools-extra\clangd\support -ILlvm\Original\clang-tools-extra\clangd -ILlvm\Generated\clang-tools-extra\clangd
+sources Original\clang-tools-extra\include-cleaner\lib -ILlvm\Original\clang-tools-extra\include-cleaner\lib -ILlvm\Original\clang-tools-extra\include-cleaner\include
+sources Original\clang\lib\APINotes -ILlvm\Original\clang\lib\APINotes
+sources Original\clang\lib\AST -ILlvm\Generated\clang\lib\AST -ILlvm\Original\clang\lib\AST
+sources Original\clang\lib\AST\ByteCode -ILlvm\Generated\clang\lib\AST -ILlvm\Original\clang\lib\AST
+sources Original\clang\lib\ASTMatchers -ILlvm\Original\clang\lib\ASTMatchers
+sources Original\clang\lib\ASTMatchers\Dynamic -ILlvm\Original\clang\lib\ASTMatchers\Dynamic
+sources Original\clang\lib\Analysis -ILlvm\Generated\clang\lib\Analysis -ILlvm\Original\clang\lib\Analysis
+sources Original\clang\lib\Analysis\FlowSensitive -ILlvm\Generated\clang\lib\Analysis\FlowSensitive -ILlvm\Original\clang\lib\Analysis\FlowSensitive
+sources Original\clang\lib\Analysis\FlowSensitive\Models -ILlvm\Original\clang\lib\Analysis\FlowSensitive\Models
+sources Original\clang\lib\Analysis\LifetimeSafety -ILlvm\Original\clang\lib\Analysis\LifetimeSafety
+sources Original\clang\lib\Basic -ILlvm\Generated\clang\lib\Basic -ILlvm\Original\clang\lib\Basic
+sources Original\clang\lib\Basic\Targets -ILlvm\Generated\clang\lib\Basic -ILlvm\Original\clang\lib\Basic
+sources Original\clang\lib\CrossTU -ILlvm\Original\clang\lib\CrossTU
+sources Original\clang\lib\DependencyScanning -ILlvm\Original\clang\lib\DependencyScanning
+sources Original\clang\lib\Driver -ILlvm\Original\clang\lib\Driver
+sources Original\clang\lib\Driver\ToolChains -ILlvm\Original\clang\lib\Driver
+sources Original\clang\lib\Driver\ToolChains\Arch -ILlvm\Original\clang\lib\Driver
+sources Original\clang\lib\Edit -ILlvm\Original\clang\lib\Edit
+sources Original\clang\lib\Format -ILlvm\Original\clang\lib\Format
+sources Original\clang\lib\Frontend -ILlvm\Original\clang\lib\Frontend
+sources Original\clang\lib\Index -ILlvm\Original\clang\lib\Index
+sources Original\clang\lib\Lex -ILlvm\Original\clang\lib\Lex
+sources Original\clang\lib\Options -ILlvm\Original\clang\lib\Options
+sources Original\clang\lib\Parse -ILlvm\Original\clang\lib\Parse
+sources Original\clang\lib\Rewrite -ILlvm\Original\clang\lib\Rewrite
+sources Original\clang\lib\ScalableStaticAnalysis\Analyses -ILlvm\Original\clang\lib\ScalableStaticAnalysis\Analyses
+sources Original\clang\lib\ScalableStaticAnalysis\Analyses\CallGraph -ILlvm\Original\clang\lib\ScalableStaticAnalysis\Analyses
+sources Original\clang\lib\ScalableStaticAnalysis\Analyses\EntityPointerLevel -ILlvm\Original\clang\lib\ScalableStaticAnalysis\Analyses
+sources Original\clang\lib\ScalableStaticAnalysis\Analyses\PointerFlow -ILlvm\Original\clang\lib\ScalableStaticAnalysis\Analyses
+sources Original\clang\lib\ScalableStaticAnalysis\Analyses\TypeConstrainedPointers -ILlvm\Original\clang\lib\ScalableStaticAnalysis\Analyses
+sources Original\clang\lib\ScalableStaticAnalysis\Analyses\UnsafeBufferUsage -ILlvm\Original\clang\lib\ScalableStaticAnalysis\Analyses
+sources Original\clang\lib\ScalableStaticAnalysis\Core -ILlvm\Original\clang\lib\ScalableStaticAnalysis\Core
+sources Original\clang\lib\ScalableStaticAnalysis\Core\EntityLinker -ILlvm\Original\clang\lib\ScalableStaticAnalysis\Core
+sources Original\clang\lib\ScalableStaticAnalysis\Core\Model -ILlvm\Original\clang\lib\ScalableStaticAnalysis\Core
+sources Original\clang\lib\ScalableStaticAnalysis\Core\Serialization -ILlvm\Original\clang\lib\ScalableStaticAnalysis\Core
+sources Original\clang\lib\ScalableStaticAnalysis\Core\Serialization\JSONFormat -ILlvm\Original\clang\lib\ScalableStaticAnalysis\Core
+sources Original\clang\lib\ScalableStaticAnalysis\Core\SummaryData -ILlvm\Original\clang\lib\ScalableStaticAnalysis\Core
+sources Original\clang\lib\ScalableStaticAnalysis\Core\Support -ILlvm\Original\clang\lib\ScalableStaticAnalysis\Core
+sources Original\clang\lib\ScalableStaticAnalysis\Core\TUSummary -ILlvm\Original\clang\lib\ScalableStaticAnalysis\Core
+sources Original\clang\lib\ScalableStaticAnalysis\Core\WholeProgramAnalysis -ILlvm\Original\clang\lib\ScalableStaticAnalysis\Core
+sources Original\clang\lib\ScalableStaticAnalysis\Frontend -ILlvm\Original\clang\lib\ScalableStaticAnalysis\Frontend
+sources Original\clang\lib\ScalableStaticAnalysis\SourceTransformation -ILlvm\Original\clang\lib\ScalableStaticAnalysis\SourceTransformation
+sources Original\clang\lib\Sema -ILlvm\Generated\clang\lib\Sema -ILlvm\Original\clang\lib\Sema
+sources Original\clang\lib\Serialization -ILlvm\Original\clang\lib\Serialization
+sources Original\clang\lib\StaticAnalyzer\Checkers -ILlvm\Original\clang\lib\StaticAnalyzer\Checkers
+sources Original\clang\lib\StaticAnalyzer\Checkers\MPI-Checker -ILlvm\Original\clang\lib\StaticAnalyzer\Checkers
+sources Original\clang\lib\StaticAnalyzer\Checkers\RetainCountChecker -ILlvm\Original\clang\lib\StaticAnalyzer\Checkers
+sources Original\clang\lib\StaticAnalyzer\Checkers\UninitializedObject -ILlvm\Original\clang\lib\StaticAnalyzer\Checkers
+sources Original\clang\lib\StaticAnalyzer\Checkers\WebKit -ILlvm\Original\clang\lib\StaticAnalyzer\Checkers
+sources Original\clang\lib\StaticAnalyzer\Checkers\cert -ILlvm\Original\clang\lib\StaticAnalyzer\Checkers
+sources Original\clang\lib\StaticAnalyzer\Core -ILlvm\Original\clang\lib\StaticAnalyzer\Core
+sources Original\clang\lib\StaticAnalyzer\Frontend -ILlvm\Original\clang\lib\StaticAnalyzer\Frontend
+sources Original\clang\lib\Support -ILlvm\Original\clang\lib\Support
+sources Original\clang\lib\Tooling -ILlvm\Original\clang\lib\Tooling
+sources Original\clang\lib\Tooling\Core -ILlvm\Original\clang\lib\Tooling\Core
+sources Original\clang\lib\Tooling\Inclusions -ILlvm\Original\clang\lib\Tooling\Inclusions
+sources Original\clang\lib\Tooling\Inclusions\Stdlib -ILlvm\Original\clang\lib\Tooling\Inclusions\Stdlib
+sources Original\clang\lib\Tooling\Refactoring -ILlvm\Original\clang\lib\Tooling\Refactoring
+sources Original\clang\lib\Tooling\Refactoring\Extract -ILlvm\Original\clang\lib\Tooling\Refactoring
+sources Original\clang\lib\Tooling\Refactoring\Rename -ILlvm\Original\clang\lib\Tooling\Refactoring
+sources Original\clang\lib\Tooling\Syntax -ILlvm\Original\clang\lib\Tooling\Syntax
+sources Original\clang\lib\Tooling\Transformer -ILlvm\Original\clang\lib\Tooling\Transformer
+sources Original\clang\lib\UnifiedSymbolResolution -ILlvm\Original\clang\lib\UnifiedSymbolResolution
+sources Original\llvm\lib\Analysis -ILlvm\Original\llvm\lib\Analysis
+sources Original\llvm\lib\AsmParser -ILlvm\Original\llvm\lib\AsmParser
+sources Original\llvm\lib\BinaryFormat -ILlvm\Original\llvm\lib\BinaryFormat
+sources Original\llvm\lib\Bitcode\Reader -ILlvm\Original\llvm\lib\Bitcode\Reader
+sources Original\llvm\lib\Bitstream\Reader -ILlvm\Original\llvm\lib\Bitstream\Reader
+sources Original\llvm\lib\DebugInfo\BTF -ILlvm\Original\llvm\lib\DebugInfo\BTF
+sources Original\llvm\lib\DebugInfo\CodeView -ILlvm\Original\llvm\lib\DebugInfo\CodeView
+sources Original\llvm\lib\DebugInfo\DWARF -ILlvm\Original\llvm\lib\DebugInfo\DWARF
+sources Original\llvm\lib\DebugInfo\DWARF\LowLevel -ILlvm\Original\llvm\lib\DebugInfo\DWARF\LowLevel
+sources Original\llvm\lib\DebugInfo\GSYM -ILlvm\Original\llvm\lib\DebugInfo\GSYM
+sources Original\llvm\lib\DebugInfo\MSF -ILlvm\Original\llvm\lib\DebugInfo\MSF
+sources Original\llvm\lib\DebugInfo\PDB -ILlvm\Original\llvm\lib\DebugInfo\PDB
+sources Original\llvm\lib\DebugInfo\PDB\Native -ILlvm\Original\llvm\lib\DebugInfo\PDB
+sources Original\llvm\lib\DebugInfo\Symbolize -ILlvm\Original\llvm\lib\DebugInfo\Symbolize
+sources Original\llvm\lib\Demangle -ILlvm\Original\llvm\lib\Demangle
+sources Original\llvm\lib\Frontend\Atomic -ILlvm\Original\llvm\lib\Frontend\Atomic
+sources Original\llvm\lib\Frontend\Directive -ILlvm\Original\llvm\lib\Frontend\Directive
+sources Original\llvm\lib\Frontend\HLSL -ILlvm\Original\llvm\lib\Frontend\HLSL
+sources Original\llvm\lib\Frontend\Offloading -ILlvm\Original\llvm\lib\Frontend\Offloading
+sources Original\llvm\lib\Frontend\OpenMP -ILlvm\Original\llvm\lib\Frontend\OpenMP
+sources Original\llvm\lib\IR -ILlvm\Original\llvm\lib\IR
+sources Original\llvm\lib\IRReader -ILlvm\Original\llvm\lib\IRReader
+sources Original\llvm\lib\LineEditor -ILlvm\Original\llvm\lib\LineEditor
+sources Original\llvm\lib\MC -ILlvm\Original\llvm\lib\MC
+sources Original\llvm\lib\MC\MCParser -ILlvm\Original\llvm\lib\MC\MCParser
+sources Original\llvm\lib\Object -ILlvm\Original\llvm\lib\Object
+sources Original\llvm\lib\ObjectYAML -ILlvm\Original\llvm\lib\ObjectYAML
+sources Original\llvm\lib\Option -ILlvm\Original\llvm\lib\Option
+sources Original\llvm\lib\Plugins -ILlvm\Original\llvm\lib\Plugins
+sources Original\llvm\lib\ProfileData -ILlvm\Original\llvm\lib\ProfileData
+sources Original\llvm\lib\Remarks -ILlvm\Original\llvm\lib\Remarks
+sources Original\llvm\lib\Support -ILlvm\Original\llvm\lib\Support -ILlvm\Original\third-party\siphash\include -ILlvm\Original\libc
+sources Original\llvm\lib\Support\BLAKE3 -ILlvm\Original\llvm\lib\Support\BLAKE3
+sources Original\llvm\lib\Target\X86\TargetInfo -ILlvm\Original\llvm\lib\Target\X86\TargetInfo -ILlvm\Original\llvm\lib\Target\X86
+sources Original\llvm\lib\TargetParser -ILlvm\Original\llvm\lib\TargetParser
+sources Original\llvm\lib\TextAPI -ILlvm\Original\llvm\lib\TextAPI
+sources Original\llvm\lib\Transforms\AggressiveInstCombine -ILlvm\Original\llvm\lib\Transforms\AggressiveInstCombine
+sources Original\llvm\lib\Transforms\InstCombine -ILlvm\Original\llvm\lib\Transforms\InstCombine
+sources Original\llvm\lib\Transforms\Scalar -ILlvm\Original\llvm\lib\Transforms\Scalar
+sources Original\llvm\lib\Transforms\Utils -ILlvm\Original\llvm\lib\Transforms\Utils
+sources Original\llvm\lib\WindowsDriver -ILlvm\Original\llvm\lib\WindowsDriver
+
+# The compiler for the PC is a 32-bit application, and has too little memory for these without the --param. It frees memory more often with it.
+source Original\clang\lib\ASTMatchers\Dynamic\Registry.cpp -O2 --param=ggc-min-expand=10 --param=ggc-min-heapsize=32768
+source Original\clang\lib\Sema\SemaChecking.cpp -O2 --param=ggc-min-expand=10 --param=ggc-min-heapsize=32768
+source Original\clang\lib\Sema\SemaDecl.cpp -O2 --param=ggc-min-expand=10 --param=ggc-min-heapsize=32768
+source Original\clang\lib\Sema\SemaDeclAttr.cpp -O2 --param=ggc-min-expand=10 --param=ggc-min-heapsize=32768
+source Original\clang\lib\Sema\SemaDeclCXX.cpp -O2 --param=ggc-min-expand=10 --param=ggc-min-heapsize=32768
+source Original\clang\lib\Sema\SemaExpr.cpp -O2 --param=ggc-min-expand=10 --param=ggc-min-heapsize=32768
+source Original\clang\lib\Sema\SemaExprCXX.cpp -O2 --param=ggc-min-expand=10 --param=ggc-min-heapsize=32768
+source Original\clang\lib\Sema\SemaInit.cpp -O2 --param=ggc-min-expand=10 --param=ggc-min-heapsize=32768
+source Original\clang\lib\Sema\SemaOpenMP.cpp -O2 --param=ggc-min-expand=10 --param=ggc-min-heapsize=32768
+source Original\clang\lib\Sema\SemaOverload.cpp -O2 --param=ggc-min-expand=10 --param=ggc-min-heapsize=32768
+source Original\clang\lib\Sema\SemaTemplate.cpp -O2 --param=ggc-min-expand=10 --param=ggc-min-heapsize=32768
+source Original\clang\lib\Sema\SemaTemplateDeduction.cpp -O2 --param=ggc-min-expand=10 --param=ggc-min-heapsize=32768
+source Original\clang\lib\Sema\SemaTemplateInstantiate.cpp -O2 --param=ggc-min-expand=10 --param=ggc-min-heapsize=32768
+source Original\clang\lib\Sema\SemaTemplateInstantiateDecl.cpp -O2 --param=ggc-min-expand=10 --param=ggc-min-heapsize=32768
+source Original\clang\lib\Sema\SemaType.cpp -O2 --param=ggc-min-expand=10 --param=ggc-min-heapsize=32768

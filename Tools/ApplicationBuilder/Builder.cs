@@ -60,14 +60,18 @@ namespace ApplicationBuilder
             var timer = Stopwatch.StartNew();
             foreach (var target in targets.Where(target => !target.IsKernel))
             {
-                target.OutputDirectory = GetSourcesFile(target).OutputDirectory ?? target.OutputDirectory;
+                var file = GetSourcesFile(target);
+                target.OutputDirectory = file.OutputDirectory ?? target.OutputDirectory;
+                target.LinkerOptions = file.LinkerOptions;
             }
+            var onDemand = all ? targets.Where(target => target.Libraries.Any(IsOnDemand)).ToList() : [];
+            targets.RemoveAll(onDemand.Contains);
             DeleteApplications(targets, all);
 
             bool hasApplications = targets.Any(target => !target.IsKernel);
             if (hasApplications)
             {
-                AddLibraries();
+                AddLibraries(targets);
                 AddAssembly(_applicationTools, StartObject, Path.Combine(_commonDirectory, @"Application\Start.asm"));
                 _noteObjects.AddRange(AddCommon(_applicationTools, "Common", "Application"));
             }
@@ -104,6 +108,31 @@ namespace ApplicationBuilder
             string what = targets.Count == 1 ? Path.GetFileName(GetOutput(targets[0]))
                 : $"the kernel, {_drivers.Count} drivers, {targets.Count - 1} applications and {_libraries.Count} libraries";
             Console.WriteLine($"Build succeeded: {what}, {timer.Elapsed.TotalSeconds:0.0} seconds");
+            onDemand.ForEach(CheckOnDemand);
+        }
+
+        /// <summary>The name of a library that only the Build.bat of an application that uses it builds, see SourcesFile.</summary>
+        private bool IsOnDemand(string name)
+        {
+            return SourcesFile.ForLibrary(_commonDirectory, name).IsOnDemand;
+        }
+
+        /// <summary>The kernel does not start an application that was linked with another version of a library.</summary>
+        private void CheckOnDemand(BuildTarget target)
+        {
+            string output = GetOutput(target);
+            if (!File.Exists(output))
+            {
+                return;
+            }
+            byte[] data = File.ReadAllBytes(output);
+            var interfaces = target.Libraries.Append(Library.SystemName).Select(FindLibrary).OfType<Library>().Where(library => !library.IsArchive)
+                .Select(library => library.Interface);
+            if (interfaces.Any(text => data.AsSpan().IndexOf(Encoding.ASCII.GetBytes(text)) < 0))
+            {
+                Console.WriteLine($"{Path.GetFileName(output)} was built with other versions of the libraries, and can not start. Build it again: "
+                    + Path.Combine("Source", "Apps", Path.GetFileName(target.Directory), "Build.bat"));
+            }
         }
 
         /// <summary>Never leave a stale application behind to be mistaken for a good build.</summary>
@@ -250,7 +279,8 @@ namespace ApplicationBuilder
         /// Each directory in Common with sources is a library. The files in Common itself and the application library are one.
         /// Library.txt in the directory can add more, see SourcesFile.
         /// </summary>
-        private void AddLibraries()
+        /// <param name="targets">One that is on demand is only added when one of these names it.</param>
+        private void AddLibraries(List<BuildTarget> targets)
         {
             const string api = @"Application\API";
             AddLibrary(new Library { Name = Library.SystemName, Directories = [new(""), new(api)], HeaderDirectories = ["", "Application", api] });
@@ -258,6 +288,10 @@ namespace ApplicationBuilder
             {
                 string name = Path.GetFileName(path);
                 var file = SourcesFile.ForLibrary(_commonDirectory, name);
+                if (file.IsOnDemand && !targets.Any(target => target.Libraries.Contains(name, StringComparer.OrdinalIgnoreCase)))
+                {
+                    continue;
+                }
                 _copiedDirectories.AddRange(file.CopiedDirectories);
                 var library = new Library
                 {
@@ -368,7 +402,10 @@ namespace ApplicationBuilder
             return GetOutput(library) + ".objects";
         }
 
-        /// <summary>Adds all to a new file, also those with the same name.</summary>
+        /// <summary>
+        /// Adds all to a new file, also those with the same name. Without a place in TediOS it only has the paths of the objects (T): a copy of them can
+        /// be hundreds of MB. Those are from the directory of the archive, so it is made there.
+        /// </summary>
         private Job GetArchiveJob(Library library)
         {
             string output = GetOutput(library);
@@ -378,9 +415,9 @@ namespace ApplicationBuilder
             {
                 Name = library.Name,
                 Executable = _applicationTools.Archiver,
-                Arguments = $"qcsD \"{output}\" {string.Join(' ', library.Objects.Select(path => $"\"{Path.GetRelativePath(_objectsDirectory, path)}\""))}",
+                Arguments = $"qcsD{(library.ArchivePath == null ? "T" : "")} \"{Path.GetFileName(output)}\" {string.Join(' ', library.Objects.Select(path => $"\"{Path.GetRelativePath(_versionsDirectory, path)}\""))}",
                 ArgumentsFile = output + ".txt",
-                Directory = _objectsDirectory,
+                Directory = _versionsDirectory,
                 Output = output
             };
         }
@@ -388,22 +425,25 @@ namespace ApplicationBuilder
         /// <summary>A library uses another one when its objects need something that only the other one has.</summary>
         private void FindUsedLibraries()
         {
+            //What an archive needs is found when something is linked with it. Large ones take long to read.
+            var needed = _libraries.Where(library => !library.IsArchive).ToHashSet();
+            needed.UnionWith(needed.SelectMany(library => FindSeparate(library.NamedLibraries)).ToList());
             var symbols = _libraries.AsParallel().AsOrdered()
-                .Select(library => library.Objects.SelectMany(path => new ElfFile(path).Symbols).Where(symbol => symbol.IsGlobal).ToList()).ToList();
+                .Select(library => library.Objects.Where(_ => needed.Contains(library)).SelectMany(path => new ElfFile(path).Symbols).Where(symbol => symbol.IsGlobal).ToList()).ToList();
             var defined = symbols.Select(list => list.Where(symbol => symbol.IsDefined).Select(symbol => symbol.Name).ToHashSet()).ToList();
             for (int index = 0; index < _libraries.Count; index++)
             {
-                var needed = symbols[index].Where(symbol => !symbol.IsDefined).Select(symbol => symbol.Name).ToHashSet();
-                needed.ExceptWith(defined[index]);
+                var missing = symbols[index].Where(symbol => !symbol.IsDefined).Select(symbol => symbol.Name).ToHashSet();
+                missing.ExceptWith(defined[index]);
                 var library = _libraries[index];
                 if (library.IsArchive)
                 {
-                    continue;       //What it needs is found when something is linked with it.
+                    continue;
                 }
                 var named = FindSeparate(library.NamedLibraries).ToList();
                 library.Libraries.AddRange(named);
-                named.ForEach(used => needed.ExceptWith(defined[_libraries.IndexOf(used)]));
-                library.Libraries.AddRange(_libraries.Where((other, number) => number != index && !other.IsSeparate && !other.IsArchive && defined[number].Overlaps(needed)));
+                named.ForEach(used => missing.ExceptWith(defined[_libraries.IndexOf(used)]));
+                library.Libraries.AddRange(_libraries.Where((other, number) => number != index && !other.IsSeparate && !other.IsArchive && defined[number].Overlaps(missing)));
             }
         }
 
@@ -696,7 +736,7 @@ namespace ApplicationBuilder
             {
                 return GetLinkJob(target.Name, GetOutput(target), Path.Combine(target.SourceDirectory, "link.ld"), "", target.Objects, "");
             }
-            return GetSharedLinkJob(target.Name, GetOutput(target), "-e start", target.Objects, GetLibraries(target), FindSeparate(target.Libraries).Any());
+            return GetSharedLinkJob(target.Name, GetOutput(target), "-e start" + target.LinkerOptions, target.Objects, GetLibraries(target), FindSeparate(target.Libraries).Any());
         }
 
         /// <summary>

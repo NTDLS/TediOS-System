@@ -47,10 +47,13 @@ public:
 	String CompilerOptions;
 	COMPILEROPTIONS LastOptions;		//After those of the libraries that it uses.
 	String OutputDirectory;				//Where the application goes, from FileSystem. Empty for Apps.
+	String LinkerOptions;				//For the application. Starts with a space, unless there are none.
 	bool bArchive;
+	bool bOnDemand;						//The build of everything leaves it out.
 	String ArchivePath;					//Where the archive goes for the linker in TediOS, from FileSystem. Empty when it does not.
 	List<COPIEDDIRECTORY> CopiedDirectories;
 	bool bSeparate;
+	bool bConstructors;					//The library calls the constructors of its global objects.
 	List<String> UserIncludeDirectories;
 	COMPILEROPTIONS UserOptions;
 	List<SOURCEPATH> UserSourceDirectories;

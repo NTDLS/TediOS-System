@@ -124,4 +124,5 @@ Everything about the kernel can be skipped when writing an application.
 ## License
 
 MIT, see the file `LICENSE`. Code from others has its own license, in its directory. That of [`as`, `ld`, `ar`, `strip`, `objcopy`](../Libraries/Binutils.md) and [GCC](../Libraries/GCC.md) is GPL 3, that of
-[`tcc`](../Libraries/TinyCC.md) is LGPL 2.1, and that of [`nasm`](../Libraries/Nasm.md) is BSD.
+[`tcc`](../Libraries/TinyCC.md) is LGPL 2.1, that of [`nasm`](../Libraries/Nasm.md) is BSD,
+and that of [`clangd`](../Libraries/Clangd.md) is Apache 2.0.

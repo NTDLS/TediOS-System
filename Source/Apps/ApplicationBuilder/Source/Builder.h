@@ -24,8 +24,11 @@ private:
 	void DeleteApplications(const List<BuildTarget *> &Targets, bool bAll);
 	void Compile(bool bClean);
 
-	void AddLibraries(void);
-	void AddLibrary(const String &Name);
+	bool IsOnDemand(const String &Name);
+	bool UsesOnDemand(const BuildTarget *pTarget);
+	void CheckOnDemand(const BuildTarget *pTarget);
+	void AddLibraries(const List<BuildTarget *> &Targets);
+	void AddLibrary(const String &Name, const List<BuildTarget *> &Targets);
 	void AddLibrarySources(Library *pLibrary);
 	COMPILEROPTIONS GetCLibraryOptions(const List<String> &Names, bool bCLibrary);
 	Library *FindLibrary(const String &Name);

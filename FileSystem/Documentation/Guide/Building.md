@@ -42,6 +42,8 @@ That compiles the kernel and every application, and makes the images:
 It compiles several files at the same time, each shared file only once, and only what has changed since the last build, also when that
 is a header. `Build.bat clean` compiles everything again.
 
+[clangd](../Libraries/Clangd.md) is not built with the rest, because it is larger than all of it. `Source\Apps\Clangd\Build.bat` builds it.
+
 The first time, it also builds the tools for Windows. These get a library from nuget.org.
 
 ## The batch files
@@ -139,7 +141,8 @@ The shell does not wait for an application that uses `Forms` when it is on the d
 The objects are in the directory `Obj`, which can always be deleted. Next to each object is a list of the headers it was made from and the
 command that made it. It is compiled again when one of them has changed, or when a new header takes the place of one because its directory is searched earlier.
 
-Every directory of `Source\Common` with sources is a library, and the build always makes all of them. Which library uses which comes from what
+Every directory of `Source\Common` with sources is a library, and the build always makes all of them, except those that are
+[on demand](../Libraries/README.md#sources-in-several-directories). Which library uses which comes from what
 their objects need and have, so they are linked in the right order. Two libraries that use each other are an error.
 
 Applications and libraries are linked with `Source\Common\Application\link.ld`. The linker writes the finished ELF file, `.bxe` or `.BXL`: see
@@ -201,7 +204,7 @@ To use an application, copy it to `\Apps`. An application only starts with the v
 | Measured in a virtual machine with 12 CPUs and 8 GB | Time |
 |---|---|
 | Everything, for the first time | 8 minutes. Most of it is GCC |
-| Everything again, when nothing has changed: it links all files each time | 33 s |
+| Everything again, when nothing has changed: it links all files each time | 30 s |
 | The shell with the libraries, from a source without GCC, binutils and the C++ library | 65 s |
 | The shell again | 1.6 s |
 | The kernel | 2.4 s |
@@ -213,7 +216,8 @@ The files are the same as those of the PC, byte for byte, with these exceptions:
 | File | Difference |
 |---|---|
 | `NEWLIB.BXL`, `CLibTest.bxe` | The compiler in TediOS knows that all functions of C99 are there. It uses an instruction for `lrintl()` and `llrintl()`, and calculates `cargl()` of a constant itself. The results are the same |
-| These, `Gcc.bxe` and `G++.bxe` | They have no debug information of `libgcc.a`, because the one in `\Development\Libraries` has none |
+| `Clangd.bxe`, `Cc1.bxe`, `Cc1plus.bxe`, `NEWLIB.BXL`, `SCINTILLA.BXL` | In 8 of 6,000 files, the compiler has chosen other instructions for the same thing. That of the PC is a 32-bit application, and as a 64-bit one it makes the same as TediOS |
+| These, `CLibTest.bxe`, `ThreadTest.bxe`, `Gcc.bxe` and `G++.bxe` | They have no debug information of `libgcc.a`, because the one in `\Development\Libraries` has none |
 
 The tools for Windows are in C#, so `Tools` and the batch files that start an emulator are only for Windows. `Source\Apps\ApplicationBuilder` and `Source\Apps\ImageBuilder`
 are the same two tools for TediOS, in C++. **A change of one belongs in the other too.**
@@ -224,7 +228,7 @@ are the same two tools for TediOS, in C++. **A change of one belongs in the othe
 |---|---|---|
 | `GCC_HOME` | `Toolchain.bat` | Where the compiler is |
 | `NASM_EXE` | `Toolchain.bat` | The assembler |
-| `USB_SIZE` | `Images\Build.bat` | The size of the USB image in MB, 192 if not set |
+| `USB_SIZE` | `Images\Build.bat` | The size of the USB image in MB, 288 if not set |
 | `BUILD_LIST` | `Build.bat` | Only for itself. Do not set it |
 
 ## When it fails

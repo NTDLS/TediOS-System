@@ -23,6 +23,7 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" MyApp Forms Imaging Text
 | [Binutils](Binutils.md) | What `as`, `ld`, `ar`, `strip` and `objcopy` share | `Binutils Newlib` | `bfd.h` |
 | [LibStdCxx](GCC.md#the-c-library-in-the-build-on-the-pc) | The C++ library, for applications from others with a `main()` | `LibStdCxx Newlib` | `<string>` and the others |
 | [Gcc, Gmp](GCC.md) | What the parts of the compiler share | `LibStdCxx Gcc Gmp Newlib` | None |
+| [Llvm](Clangd.md) | What `clangd` consists of. Only built with it | `LibStdCxx Llvm Newlib` | None |
 | [TccRuntime](TinyCC.md) | What code of the C compiler `tcc` calls | Used by `tcc` | None |
 | [Game](Game.md) | Frames, held keys, sprites, math, several CPUs | `Forms Imaging Game` | `Game/Game.h` |
 | [Cards](Cards.md) | Card games for one player | `Forms Imaging Game Cards` | `Cards/Cards.h` |
@@ -111,7 +112,8 @@ define MBEDTLS_CONFIG_FILE="TlsConfig.h"
 | `copy-headers <directory> <directory of TediOS>` | Only the headers, and not those of the directories in it. `SDK` has these lines for [the SDK](../Guide/SDK.md) |
 
 Except for `copy`, they are only for the files of this library, `.cpp` files too. An application can have the same lines in `Application.txt`, next to its `Build.bat`, like
-[`as` and `ld`](Binutils.md) or [`tcc`](TinyCC.md). There, `output <directory of TediOS>` puts it somewhere else than in `Apps`.
+[`as` and `ld`](Binutils.md) or [`tcc`](TinyCC.md). There, `output <directory of TediOS>` puts it somewhere else than in `Apps`, and
+`link-option <option>` is an option for the linker.
 
 A library can also change how its applications are built, like [Newlib](Newlib.md) and [Binutils](Binutils.md):
 
@@ -124,3 +126,4 @@ A library can also change how its applications are built, like [Newlib](Newlib.m
 | `user-sources <directory>` | Linked into each application |
 | `uses <library>` | In another library: it needs this separate one |
 | `archive [file in TediOS]` | There is no `.BXL`: what uses it gets its own copy of the parts that it needs. The file is for `ld` in TediOS |
+| `on-demand` | Only the `Build.bat` of an application that names it builds it, like [clangd](Clangd.md). `Build.bat` in the root leaves the library and those applications out, and keeps what is there of them |

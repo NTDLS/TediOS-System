@@ -82,9 +82,12 @@ bool ObjectState::IsCurrent(const Job *pJob)
 			this->Earlier.Add(FindEarlier(Searched, Lines[uLine]));
 		}
 		const List<String> &Found = this->Earlier[*this->Headers.Find(Header.Text())];
-		for(uint uPath = 1; Found.Count() && !Known.Count() && uPath + 1 < Lines.Count(); uPath += 2)
+		if(Found.Count() && !Known.Count())
 		{
-			Known.Add(Lines[uPath].Text());
+			for(uint uPath = 1; uPath + 1 < Lines.Count(); uPath += 2)
+			{
+				Known.Add(Lines[uPath].Text());
+			}
 		}
 		for(uint uFound = 0; uFound < Found.Count(); uFound++)
 		{

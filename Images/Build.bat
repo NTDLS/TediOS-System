@@ -12,14 +12,14 @@ REM   boot           The boot loaders for hard disks, which install writes to a 
 REM                  They are made here.
 REM Tools\ImageBuilder writes the CD: ISO 9660, with names in lower case, and the USB stick: the Simple File System of TediOS,
 REM like a hard disk after install. The CD allows fewer names, without spaces for example: it is made without those files, with a warning.
-REM Set USB_SIZE to make the USB image larger, in MB. GCC needs most of it.
+REM Set USB_SIZE to make the USB image larger, in MB. GCC and clangd need most of it.
 SETLOCAL
 
 CALL "%~dp0..\Source\Common\Toolchain.bat"
 
 CD /D "%~dp0" || EXIT /B 1
 SET FILES=..\FileSystem
-IF "%USB_SIZE%"=="" SET USB_SIZE=192
+IF "%USB_SIZE%"=="" SET USB_SIZE=288
 SET EFI_FLAGS=-m64 -std=gnu++98 -O2 -Wall -ffreestanding -nostdlib -fno-builtin -fno-rtti -fno-exceptions -fno-stack-protector -fpie -fvisibility=hidden -mno-red-zone -mgeneral-regs-only
 SET IMAGEBUILDER=..\Tools\Bin\ImageBuilder.exe
 IF NOT EXIST "%IMAGEBUILDER%" CALL ..\BuildTools.bat || GOTO Failed
@@ -30,12 +30,15 @@ IF NOT EXIST "%FILES%\KERNEL.BIN" (
 	GOTO Failed
 )
 FOR /D %%A IN (..\Source\Apps\*) DO (
-	IF /I NOT "%%~nxA"=="Kernel" IF /I NOT "%%~nxA"=="VisualDev" IF EXIST "%%A\Build.bat" CALL :CheckApplication "%%A" || GOTO Failed
+	IF /I NOT "%%~nxA"=="Kernel" IF /I NOT "%%~nxA"=="VisualDev" IF /I NOT "%%~nxA"=="Clangd" IF EXIST "%%A\Build.bat" CALL :CheckApplication "%%A" || GOTO Failed
 )
 REM Visual Dev is made of several.
 FOR /D %%A IN (..\Source\Apps\VisualDev\*) DO (
 	IF EXIST "%%A\Build.bat" CALL :CheckApplication "%%A" || GOTO Failed
 )
+
+REM It takes long, so only its own Build.bat builds it.
+IF NOT EXIST "%FILES%\Development\Compilers\clang\bin\Clangd.bxe" Echo The images are without clangd: Source\Apps\Clangd\Build.bat has not built it yet.
 
 REM Temp\CD has the files that only the CD needs: its boot loaders.
 IF EXIST Temp RD /S /Q Temp

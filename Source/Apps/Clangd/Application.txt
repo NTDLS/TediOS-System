@@ -1,0 +1,15 @@
+# clangd, which finds the errors, completions and definitions in C and C++ for an editor. See Tools/ApplicationBuilder/SourcesFile.cs for what can be here.
+output Development\Compilers\clang\bin
+
+# Only what it uses, and without the names of its functions, which are most of the file.
+link-option --gc-sections
+link-option -s
+
+# Each of these adds itself to a list, so nothing uses it by name: the linker would leave it in the archive.
+sources ..\..\Common\Llvm\Original\clang-tools-extra\clangd\refactor\tweaks
+sources ..\..\Common\Llvm\Original\clang-tools-extra\clangd\tool
+
+include ..\..\Common\Llvm\Original\clang-tools-extra\clangd
+include ..\..\Common\Llvm\Original\clang-tools-extra\include-cleaner\include
+include ..\..\Common\Llvm\Generated\clang-tools-extra\clangd
+include ..\..\Common\Llvm\Generated\clang-tools-extra\clang-tidy
