@@ -33,6 +33,8 @@ public:
 	bool Automatic(void) const { return this->bAutomatic; }
 	//Now, at the cursor. If only one thing fits, it is put in without a list. False with the reason if that is not possible.
 	bool Ask(String *pWhy);
+	//Displays the parameters of the function that is called at the cursor, in a hint. That also happens while they are typed.
+	bool AskParameters(String *pWhy);
 
 private:
 	CodeCompletion(const CodeCompletion &);
@@ -47,8 +49,21 @@ private:
 	String Entered(void);				//The part of a word before the cursor.
 	bool IsInInclude(void);				//The line is an #include.
 	bool IsInText(void);				//The cursor is in a comment, a string or a number.
+	static bool IsTextStyle(long iStyle);
 	bool IsAfterMember(void);			//A "." or "->" or "::" is before the word.
 	static bool IsCode(Document *pDocument);
+	bool CanAsk(String *pWhy) const;
+
+	//The parameters, in CodeParameters.cpp:
+	bool AskForHint(void);
+	void HideHint(void);
+	void DisplayHint(void);
+	long FindCall(char cOpen);			//Where the name before the "(" is that the cursor is in. The cursor if there is none.
+	void OnParametersFound(Component *pSender);
+	void OnCursorMoved(Component *pSender);
+	void OnHintStep(Component *pSender);
+	void OnHintClicked(Component *pSender);
+	void SelectSignature(int iDirection);
 
 	void OnCompleted(Component *pSender);
 	void OnTyped(Component *pSender);
@@ -65,6 +80,12 @@ private:
 	bool bAskedByUser;					//With Ask().
 	bool bNothingFits;					//The list was closed because of the last letter: Backspace opens it again.
 	List<CodeItem> Items;				//In the list.
+	uint uHintQuestion;					//The same as uQuestion, for the parameters.
+	char cHintTyped;					//The last character, until the cursor has moved.
+	List<CodeSignature> Signatures;		//The functions with this name.
+	int iSignature;						//The one in the hint.
+	int iParameter;
+	String Selected;					//The text of the one that the user selected with the arrow keys.
 	Timer Idle;							//When it gets the text, if nobody asks before that.
 };
 

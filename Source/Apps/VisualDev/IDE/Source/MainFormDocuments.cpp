@@ -531,6 +531,15 @@ void MainForm::OnComplete(Component *pSender)
 	}
 }
 
+void MainForm::OnParameters(Component *pSender)
+{
+	String Why;
+	if(!this->Completion.AskParameters(&Why))
+	{
+		this->ShowMessage(Why.Text());
+	}
+}
+
 void MainForm::OnBrace(Component *pSender)
 {
 	if(this->Current() && !this->Current()->Editor.GoToMatchingBrace())

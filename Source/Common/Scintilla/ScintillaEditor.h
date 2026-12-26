@@ -50,6 +50,14 @@ typedef struct _tag_Editor_Choice {
 	const Image *pImage;	//At the left, ICONS_SMALL pixels. NULL for none. It must stay as long as the list.
 } EDITORCHOICE;
 
+//For ShowHint().
+typedef struct _tag_Editor_Hint {
+	const char *sText;
+	int iMarked;			//The characters of it that have a color, like the parameter that is typed. 0 for iMarkedLength is none.
+	int iMarkedLength;
+	const char *sNote;		//Under it, in gray. NULL for none.
+} EDITORHINT;
+
 class EditorEngine;
 class ControlHost;
 
@@ -140,6 +148,15 @@ public:
 	void SetStyleColors(int iStyle, uint uFore, uint uBack = COLOR_CONTENT);
 	void SetStyleBold(int iStyle, bool bBold);
 
+	//A text over the line with iPosition, and starting there, while the user still types. It can be there together with the list of ShowChoices(), and the
+	//	list is not over it. It is as large as it needs to be, and wraps. It moves with the text. Esc closes it, and it is gone when the editor has
+	//	no focus. The texts are copied.
+	void ShowHint(const EDITORHINT *pHint, long iPosition);
+	void HideHint(void);
+	bool HasHint(void);
+	Rect HintArea(void);		//Where it is, in the form. Empty without one, or when the cursor can not be seen.
+	EventHandler HintClicked;
+
 	EventHandler Typed;			//A character, after Changed. During both, TypedCharacter() has it. It is 0 when the text was changed in another way.
 	char TypedCharacter(void) { return this->cTyped; }
 	EventHandler Chosen;		//Choice() of ShowChoices().
@@ -179,6 +196,7 @@ private:
 	void OnVerticalScroll(Component *pSender);
 	void OnHorizontalScroll(Component *pSender);
 	void Settled(void);
+	void PlaceHint(void);
 
 	EditorEngine *pEngine;			//NULL without memory: then it stays empty.
 	ControlHost *pHost;

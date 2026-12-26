@@ -27,6 +27,11 @@ public:
 	bool GoToBookmark(bool bForward);	//Wraps. False if there is none.
 	bool IncludeAtCursor(String *pName, bool *pSystem);	//The file of an #include in this line. *pSystem: with "<".
 
+	//The Up and Down keys raise HintStep in place of moving the cursor, while there is a hint and no list. HintDirection() is then 1 or -1.
+	void SetHintKeys(bool bUse) { this->bHintKeys = bUse; }
+	EventHandler HintStep;
+	int HintDirection(void) { return this->iHintDirection; }
+
 	static String LineText(ScintillaEditor *pEditor, int iLine);	//Without the line break.
 
 protected:
@@ -37,6 +42,9 @@ private:
 	long FindMatchingBrace(long iBrace);	//-1 if it has none, or if there is no brace.
 	bool TypeClosingBrace(void);
 	bool IsChoiceTyped(void);				//The selected item of the list is what is before the cursor.
+
+	bool bHintKeys;
+	int iHintDirection;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

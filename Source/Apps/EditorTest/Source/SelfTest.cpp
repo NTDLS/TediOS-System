@@ -296,13 +296,14 @@ static void TestPopups(ScintillaEditor *pEditor)
 //Counts the events of the editor, and does what an application does with a choice.
 class ChoiceTester {
 public:
-	ChoiceTester(void) : iTyped(0), iChosen(0), iChoice(-1), cKey('\0'), cTyped('\0'), bInChanged(false) { }
+	ChoiceTester(void) : iClicked(0), iTyped(0), iChosen(0), iChoice(-1), cKey('\0'), cTyped('\0'), bInChanged(false) { }
 	void OnTyped(Component *pSender)
 	{
 		this->iTyped++;
 		this->cTyped = ((ScintillaEditor *)pSender)->TypedCharacter();
 	}
 	void OnChanged(Component *pSender) { this->bInChanged = ((ScintillaEditor *)pSender)->TypedCharacter() != '\0'; }
+	void OnHintClicked(Component *pSender) { this->iClicked++; }
 	void OnChosen(Component *pSender)
 	{
 		ScintillaEditor *pEditor = (ScintillaEditor *)pSender;
@@ -314,6 +315,7 @@ public:
 		pEditor->Send(SCI_GOTOPOS, 6);
 	}
 
+	int iClicked;
 	int iTyped;
 	int iChosen;
 	int iChoice;
@@ -383,6 +385,62 @@ static void TestChoices(Form *pForm)
 	delete pEditor;
 }
 
+static void TestHint(Form *pForm)
+{
+	static const EDITORHINT gShort = { "void One(int iFirst, int iSecond)", 9, 10, NULL };
+	static const EDITORHINT gNote = { "void One(int iFirst, int iSecond)", 0, 0, "What it does." };
+	static const EDITORHINT gLong = { "void One(const char *sFirst, const char *sSecond, const char *sThird, const char *sFourth, const char *sFifth, const char *sSixth, "
+		"const char *sSeventh, const char *sEighth, const char *sNinth, const char *sTenth)", 0, 0, NULL };
+	const EDITORCHOICE Choices[] = { { "alpha", NULL, NULL }, { "beta", NULL, NULL } };
+	KeyEditor *pEditor = new KeyEditor();
+	ChoiceTester Tester;
+	pEditor->SetBounds(0, 100, pForm->ClientRect().iWidth, pForm->ClientRect().iHeight - 100);
+	pForm->Add(pEditor);
+	pEditor->HintClicked.Add(&Tester, &ChoiceTester::OnHintClicked);
+	CHECK(Load(pEditor, "one\ntwo\nOne(1, 2)") && !pEditor->HasHint());
+	pEditor->HideHint();
+
+	//Over its line, and it stays there while something is typed.
+	pEditor->Select(12, 12);
+	pEditor->ShowHint(&gShort, 8);
+	const int iRow = (int)pEditor->Send(SCI_TEXTHEIGHT, 0);
+	const int iBottom = pEditor->HintArea().Bottom();
+	const int iTop = pForm->ClientRect().iY;	//The areas are in the form, with its title.
+	const int iHeight = pEditor->HintArea().iHeight;
+	CHECK(iBottom <= iTop + 100 + 2 * iRow + 1 && iBottom > iTop + 100 + iRow && pEditor->HintArea().iWidth > 100);
+	pEditor->Press(KEY_Z, 'z');
+	CHECK(pEditor->HasHint() && pEditor->HintArea().Bottom() == iBottom);
+
+	//The list does not close it, and is not over it. Esc closes the list first.
+	pEditor->ShowChoices(Choices, 2, 1);
+	CHECK(pEditor->HasHint() && pEditor->HasChoices() && pEditor->HintArea().Bottom() == iBottom);
+	pEditor->Press(KEY_ESCAPE, 0);
+	CHECK(pEditor->HasHint() && !pEditor->HasChoices());
+	pEditor->Press(KEY_ESCAPE, 0);
+	CHECK(!pEditor->HasHint() && pEditor->HintArea().IsEmpty());
+
+	//More text needs more room, and goes up. It never is wider than the form.
+	pEditor->ShowHint(&gNote, 8);
+	CHECK(pEditor->HintArea().iHeight == iHeight + Painter::LineHeight() && pEditor->HintArea().Bottom() == iBottom);
+	pEditor->ShowHint(&gLong, 8);
+	CHECK(pEditor->HintArea().iHeight > iHeight && pEditor->HintArea().iX >= 0 && pEditor->HintArea().Right() <= pForm->ClientRect().iWidth);
+	CHECK(pEditor->HintArea().Bottom() == iBottom);
+
+	//Without room over it, it is under the line with the cursor.
+	pEditor->SetBounds(0, 0, pForm->ClientRect().iWidth, pForm->ClientRect().iHeight);
+	pEditor->Select(1, 1);
+	pEditor->ShowHint(&gShort, 0);
+	CHECK(pEditor->HintArea().iY > iTop + iRow && pEditor->HintArea().iY < iTop + 2 * iRow + 8);
+	const int iUnder = pEditor->HintArea().iY;
+	pEditor->ShowChoices(Choices, 2, 1);
+	CHECK(pEditor->HintArea().iY > iUnder + 2 * Painter::RowHeight());
+	pEditor->HideChoices();
+
+	CHECK(Tester.iClicked == 0);
+	pForm->Remove(pEditor);
+	delete pEditor;	//With the hint open.
+}
+
 //A large text, with the time that it takes.
 static void TestLarge(ScintillaEditor *pEditor)
 {
@@ -447,6 +505,7 @@ int RunSelfTest(Form *pForm, ScintillaEditor *pEditor)
 	TestFolding(pEditor);
 	TestPopups(pEditor);
 	TestChoices(pForm);
+	TestHint(pForm);
 	TestLarge(pEditor);
 	TestMany(pForm);
 	snprintf(sText, sizeof(sText), "%d passed, %d failed.\n", iPassed, iFailed);

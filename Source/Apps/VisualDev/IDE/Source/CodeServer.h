@@ -62,6 +62,24 @@ public:
 	int iColumn;
 };
 
+//A function that is called at the cursor, with its parameters.
+class CodeSignature {
+public:
+	class Range {
+	public:
+		Range(void) : iStart(0), iLength(0) { }
+		int iStart;
+		int iLength;
+	};
+
+	String Text;				//"void SetText(const char *sText)"
+	int iName;					//Where the name starts in it.
+	String Note;				//The comment of the function, if it has one that clangd knows.
+	List<Range> Parameters;		//Where they are in Text.
+
+	CodeSignature(void) : iName(0) { }
+};
+
 class CodeServer {
 public:
 	CodeServer(void);
@@ -79,10 +97,17 @@ public:
 	//	the last one gets an answer.
 	uint Complete(const String &Path, int iLine, int iColumn, char cTyped);
 	void Cancel(void);					//The answer does not matter any more.
+	//The same for the parameters of the call that the place is in. Both can be asked at the same time.
+	uint AskParameters(const String &Path, int iLine, int iColumn);
+	void CancelParameters(void);
 
 	EventHandler Completed;				//Answered() has the number of the question, and Items() what clangd said.
 	uint Answered(void) const { return this->uAnswered; }
 	const List<CodeItem> &Items(void) const { return this->Found; }	//The best ones first.
+
+	EventHandler ParametersFound;		//The same, with Signatures(). There are none if the place is in no call.
+	const List<CodeSignature> &Signatures(void) const { return this->Calls; }
+	int Parameter(void) const { return this->iParameter; }			//The one that the place is in, from 0.
 
 private:
 	CodeServer(const CodeServer &);
@@ -105,6 +130,9 @@ private:
 	bool ReadMessage(void);						//False if there is no complete one.
 	void Handle(const char *pText, uint uLength);
 	void ReadItems(const DataNode *pItems);
+	void ReadSignatures(const DataNode *pSignatures);
+	uint Ask(const char *sMethod, const String &Path, int iLine, int iColumn, char cTyped);
+	void CancelQuestion(uint *puAsked);
 
 	const Project *pProject;
 	String Development;				//The directory with the SDK.
@@ -116,9 +144,12 @@ private:
 	List<OpenFile> Files;
 	uint uQuestion;					//The last number that was used.
 	uint uAsked;					//The question that waits for an answer, 0 for none.
+	uint uParametersAsked;			//The same, of AskParameters().
 	uint uAnswered;
 	uint uCrashes;					//Since the last answer.
 	List<CodeItem> Found;
+	List<CodeSignature> Calls;
+	int iParameter;
 	Timer Poll;
 };
 

@@ -125,6 +125,21 @@ The arrow keys select, and Enter, Tab or a double click raises `Chosen`. **Its h
 
 For a list that needs none of this, `SCI_AUTOCSHOW` is [simpler](#everything-else). It uses the same settings, so use one of both in an editor.
 
+## Hint
+
+A text over a line, while the user types there. Visual Dev displays the [parameters](../Guide/VisualDev.md#parameters) of a function with it:
+
+| Member | What it does |
+|---|---|
+| `ShowHint(pHint, iPosition)` | Displays it over the line with this position, starting there. Again for another text |
+| `HideHint()`, `HasHint()` | Closes it, and whether it is there |
+| `HintArea()` | Where it is in the form. Empty without one, or when its place can not be seen |
+
+An `EDITORHINT` has `sText`, `iMarked` and `iMarkedLength` for a part of it with a color, and `sNote`, a text under it in gray, or `NULL`. The editor copies the texts.
+
+It wraps, moves with the text, and is under the line with the cursor when there is no room over it. Esc closes it, and so does another control that gets the focus.
+[Choices](#choices) can be there at the same time. The call tip of Scintilla, `SCI_CALLTIPSHOW`, can not: it closes them.
+
 ## Events
 
 | Event | When |
@@ -133,6 +148,7 @@ For a list that needs none of this, `SCI_AUTOCSHOW` is [simpler](#everything-els
 | `Changed` | The text, or whether it is modified |
 | `Typed` | A character, after `Changed`. During both, `TypedCharacter()` has it. It is 0 when the text was changed in another way |
 | `Chosen` | One of the [choices](#choices): `Choice()` |
+| `HintClicked` | A click on the [hint](#hint) |
 | `MarkClicked` | A click where the marks are, at the left of the line `ClickedLine()` |
 | `Notified` | Everything that Scintilla tells: `Notification()` has it, with the `SCN_*` in `nmhdr.code`. The text can not be changed in this one |
 

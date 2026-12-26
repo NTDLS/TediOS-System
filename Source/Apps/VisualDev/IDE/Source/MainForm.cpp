@@ -186,6 +186,9 @@ void MainForm::AddMenus(void)
 	pItem = pEdit->Add("C&omplete the word", this, &MainForm::OnComplete);
 	pItem->SetShortcut(KEY_SPACE, KEYMOD_CTRL);
 	this->CodeItems.Add(pItem);
+	pItem = pEdit->Add("Display parameter&s", this, &MainForm::OnParameters);
+	pItem->SetShortcut(KEY_SPACE, KEYMOD_CTRL | KEYMOD_SHIFT);
+	this->CodeItems.Add(pItem);
 	pEdit->AddSeparator();
 
 	ContextMenu *pMarks = pEdit->AddSubMenu("Book&marks");
@@ -681,6 +684,7 @@ void MainForm::OnKeyHelp(Component *pSender)
 		"Ctrl+G:  Go to line\n"
 		"Ctrl+]:  Matching brace\n"
 		"Ctrl+Space:  Complete the word\n"
+		"Ctrl+Shift+Space:  Display the parameters of a call\n"
 		"Ctrl+F2, F2, Shift+F2:  Bookmark, next, previous\n"
 		"Ctrl+Shift+G:  Open the header of this #include\n"
 		"Ctrl+L, Ctrl+Shift+L:  Cut line, delete line\n"

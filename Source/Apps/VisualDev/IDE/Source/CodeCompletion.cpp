@@ -98,9 +98,14 @@ CodeCompletion::CodeCompletion(void)
 	this->iAskedAt = 0;
 	this->bAskedByUser = false;
 	this->bNothingFits = false;
+	this->uHintQuestion = 0;
+	this->cHintTyped = '\0';
+	this->iSignature = 0;
+	this->iParameter = 0;
 	this->Idle.SetInterval(IDLE_TIME);
 	this->Idle.Tick.Add(this, &CodeCompletion::OnIdle);
 	this->Server.Completed.Add(this, &CodeCompletion::OnCompleted);
+	this->Server.ParametersFound.Add(this, &CodeCompletion::OnParametersFound);
 }
 
 void CodeCompletion::Add(Document *pDocument)
@@ -109,6 +114,9 @@ void CodeCompletion::Add(Document *pDocument)
 	pDocument->Editor.Typed.Add(this, &CodeCompletion::OnTyped);
 	pDocument->Editor.Changed.Add(this, &CodeCompletion::OnChanged);
 	pDocument->Editor.Chosen.Add(this, &CodeCompletion::OnChosen);
+	pDocument->Editor.CursorMoved.Add(this, &CodeCompletion::OnCursorMoved);
+	pDocument->Editor.HintStep.Add(this, &CodeCompletion::OnHintStep);
+	pDocument->Editor.HintClicked.Add(this, &CodeCompletion::OnHintClicked);
 }
 
 void CodeCompletion::Remove(Document *pDocument)
@@ -137,6 +145,7 @@ void CodeCompletion::Show(Document *pDocument)
 	if(pDocument != this->pCurrent)
 	{
 		this->Forget();
+		this->HideHint();
 	}
 	this->pCurrent = pDocument;
 	this->Idle.Stop();
@@ -149,6 +158,7 @@ void CodeCompletion::Show(Document *pDocument)
 void CodeCompletion::Restart(void)
 {
 	this->Forget();
+	this->HideHint();
 	this->Server.Stop();
 	this->Show(this->pCurrent);
 }
@@ -224,7 +234,12 @@ bool CodeCompletion::IsInText(void)
 	{
 		pEditor->Send(SCI_COLOURISE, iStyled, iCursor);
 	}
-	switch(pEditor->Send(SCI_GETSTYLEAT, iCursor - 1))
+	return IsTextStyle(pEditor->Send(SCI_GETSTYLEAT, iCursor - 1));
+}
+
+bool CodeCompletion::IsTextStyle(long iStyle)
+{
+	switch(iStyle)
 	{
 		case SCE_C_COMMENT:
 		case SCE_C_COMMENTLINE:
@@ -317,7 +332,7 @@ bool CodeCompletion::AskServer(char cTyped)
 	return true;
 }
 
-bool CodeCompletion::Ask(String *pWhy)
+bool CodeCompletion::CanAsk(String *pWhy) const
 {
 	if(!this->pCurrent || !IsCode(this->pCurrent))
 	{
@@ -327,6 +342,15 @@ bool CodeCompletion::Ask(String *pWhy)
 	if(!CodeServer::IsInstalled())
 	{
 		*pWhy = "\\Development\\Compilers\\clang is not there: code can not be completed without it.";
+		return false;
+	}
+	return true;
+}
+
+bool CodeCompletion::Ask(String *pWhy)
+{
+	if(!this->CanAsk(pWhy))
+	{
 		return false;
 	}
 	if(this->pCurrent->Editor.ReadOnly() || this->pCurrent->Editor.Send(SCI_GETSELECTIONS) > 1)
@@ -352,6 +376,7 @@ void CodeCompletion::OnTyped(Component *pSender)
 	}
 	CodeEditor *pEditor = &this->pCurrent->Editor;
 	const char cTyped = pEditor->TypedCharacter();
+	this->cHintTyped = cTyped; //For OnCursorMoved(), which comes after this.
 	const bool bWord = TextDocument::IsWordChar(cTyped);
 	const bool bList = pEditor->HasChoices();
 	this->bAskedByUser = this->bAskedByUser && bWord;

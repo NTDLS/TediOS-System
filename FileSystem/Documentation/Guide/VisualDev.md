@@ -58,6 +58,7 @@ They are those of Visual C++ 6.0. F1 displays them.
 | F2, Shift+F2, Ctrl+Shift+F2 | The next bookmark, the previous one, remove all |
 | Ctrl+Shift+G | Opens the header of the `#include` in this line |
 | Ctrl+Space | [Completes the word](#completing-code), or displays what can come here |
+| Ctrl+Shift+Space | Displays the [parameters](#parameters) of the call that the cursor is in |
 | Ctrl+L, Ctrl+Shift+L | Cuts or deletes the line |
 | Ctrl+U, Ctrl+Shift+U | Lower or upper case, of what is selected |
 
@@ -81,8 +82,16 @@ Capitals do not matter, and not all letters have to be there: `hl` finds `HelloL
 It knows the headers, defines and options of the project, also right after they are changed, and what is in other tabs and not saved yet. A file that is in no project,
 or has no name yet, is C++17 with the headers of the SDK.
 
-*View*, *Complete while typing* turns it off. Ctrl+Space still works then. The names come from `clangd`, which runs next to Visual Dev and takes more than 100 MB. It starts
+*View*, *Complete while typing* turns it off, also for the [parameters](#parameters). Ctrl+Space and Ctrl+Shift+Space still work then. The names come from `clangd`, which runs next to Visual Dev and takes more than 100 MB. It starts
 with the first file of C or C++. Reading the headers of a file for the first time takes up to half a second. Files of more than 4 MB are not completed.
+
+### Parameters
+
+After the `(` of a call, its parameters are over the line, and the one that you are typing has a color. Under them is the comment of the function, if it has one directly
+before it. It is there until the cursor leaves the call, and can be there together with the list. It also comes for the `{` of a constructor and the `<` of a template.
+
+When there are more functions with the same name, it says *1 of 3*. Down and Up select another one, and so does a click on it. Only those that fit what is typed already are there.
+When none does, for example with too many parameters, there is no hint. Esc closes it, and Ctrl+Shift+Space opens it again.
 
 ## Debugging
 
@@ -243,6 +252,6 @@ that is `$name$` in the `layout`, and `_name_` on the disk.
 | `Project` | `Project`: reads and writes the `.vdproj` file. Both applications compile it |
 | `Compiler` | `ProjectBuilder`. It uses the classes of `Source\Apps\ApplicationBuilder` that run compilers and know what has changed |
 | `Debugger` | `Debugger`: breakpoints and steps, with [ProcessDebugger](../API/Debugging.md). `DebugFile` reads the debug information (DWARF 2 to 5) of an ELF file, and `ValueReader` calculates expressions |
-| `IDE` | `CodeServer` talks to `clangd`, and `CodeCompletion` decides when to ask it and what a choice does. `MainForm`, in five files, `CodeEditor` (a [ScintillaEditor](../Controls/ScintillaEditor.md)), `OutputPane`, `DebugPane`, `ValueList`, `ProjectPane`, and the dialogs |
+| `IDE` | `CodeServer` talks to `clangd`, and `CodeCompletion` decides when to ask it and what a choice does. The parameters are in `CodeParameters.cpp`. `MainForm`, in five files, `CodeEditor` (a [ScintillaEditor](../Controls/ScintillaEditor.md)), `OutputPane`, `DebugPane`, `ValueList`, `ProjectPane`, and the dialogs |
 
 Its settings and the list of recent projects are in `\AppData\VisualDev`. The tabs that were open, the breakpoints and the watches are in the directory for the objects.

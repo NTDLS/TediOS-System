@@ -122,6 +122,7 @@ private:
 	void OnGoToLine(Component *pSender);
 	void OnBrace(Component *pSender);
 	void OnComplete(Component *pSender);
+	void OnParameters(Component *pSender);
 	void OnBookmark(Component *pSender);
 	void OnNextBookmark(Component *pSender);
 	void OnPreviousBookmark(Component *pSender);

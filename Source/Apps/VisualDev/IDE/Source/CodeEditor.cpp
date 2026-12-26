@@ -23,6 +23,8 @@ static bool IsBlank(char cChar)
 CodeEditor::CodeEditor(void)
 {
 	this->SetMarks(true);
+	this->bHintKeys = false;
+	this->iHintDirection = 1;
 }
 
 String CodeEditor::LineText(ScintillaEditor *pEditor, int iLine)
@@ -151,6 +153,13 @@ bool CodeEditor::OnKeyDown(const KEYPRESS *pKey)
 	if(pKey->uKey == KEY_RETURN && this->HasChoices() && this->IsChoiceTyped())
 	{
 		this->HideChoices(); //There is nothing left to choose, so it is for a new line.
+	}
+	if((pKey->uKey == KEY_ARROWUP || pKey->uKey == KEY_ARROWDOWN) && !(pKey->uModifiers & (KEYMOD_CTRL | KEYMOD_ALT | KEYMOD_SHIFT))
+		&& this->bHintKeys && this->HasHint() && !this->HasChoices())
+	{
+		this->iHintDirection = (pKey->uKey == KEY_ARROWDOWN) ? 1 : -1;
+		this->HintStep.Raise(this);
+		return true;
 	}
 	return ScintillaEditor::OnKeyDown(pKey);
 }

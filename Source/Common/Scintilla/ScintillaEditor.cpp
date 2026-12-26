@@ -25,6 +25,10 @@
 #define CURSOR_WIDTH	2
 #define LIST_TEXT_LEFT		6		//Where a ListBox starts its texts, with the border.
 #define LIST_PICTURE_WIDTH	(ICON_SIZE + 4)
+#define HINT_MARGIN		5				//Around the text of ShowHint().
+#define HINT_GAP		2				//To the line.
+#define HINT_WIDTH		640				//It wraps after that, or at the width of the form.
+#define HINT_NOTE_LINES	4
 #define CHOICE_ROWS		10
 #define CHOICE_SEPARATOR	'\n'	//Between the texts of ShowChoices(), and what no text has.
 #define CHOICE_TYPE		'\1'
@@ -106,6 +110,33 @@ private:
 	EditorEngine *pEngine;
 };
 
+//The text of ShowHint(). Scintilla does not know it: its own call tip and its list close each other.
+class HintPane : public Control {
+public:
+	HintPane(ScintillaEditor *pEditor);
+	~HintPane(void);
+
+	bool Set(const EDITORHINT *pHint, long iPosition);	//False without memory.
+	void Measure(int iMaxWidth, int *pWidth, int *pHeight);
+
+	long iPosition;
+	bool bOpen;		//Also when the line can not be seen now, and nothing is displayed.
+
+protected:
+	virtual void OnPaint(Painter *pPainter);
+	virtual void OnMouseDown(const MOUSEEVENT *pMouse) { this->pEditor->HintClicked.Raise(this->pEditor); }
+
+private:
+	void DrawLines(Painter *pPainter, int iMaxWidth, int *pWidth, int *pHeight);
+
+	ScintillaEditor *pEditor;
+	char *sText;
+	char *sNote;
+	int iMarked;
+	int iMarkedEnd;
+	int iMaxWidth;		//Of the last Measure().
+};
+
 //The editor, for the engine.
 class ControlHost : public EditorHost {
 public:
@@ -126,11 +157,13 @@ public:
 	virtual void Settled(void) { this->pEditor->Settled(); }
 
 	ListPane *Choices(void) { return this->pList; }	//NULL if there was none yet.
+	HintPane *Hint(bool bMake);						//The same, or without memory.
 
 private:
 	ScintillaEditor *pEditor;
 	TipPane *pTip;
 	ListPane *pList;
+	HintPane *pHint;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -227,17 +260,155 @@ void ListPane::SelectItem(int iIndex)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+HintPane::HintPane(ScintillaEditor *pEditor)
+{
+	this->pEditor = pEditor;
+	this->sText = NULL;
+	this->sNote = NULL;
+	this->iMarked = 0;
+	this->iMarkedEnd = 0;
+	this->iMaxWidth = 0;
+	this->iPosition = 0;
+	this->bOpen = false;
+}
+
+HintPane::~HintPane(void)
+{
+	free(this->sText);
+	free(this->sNote);
+}
+
+//NULL without memory.
+static char *CopyOf(const char *sText)
+{
+	char *sCopy = (char *)malloc(strlen(sText) + 1);
+	return sCopy ? strcpy(sCopy, sText) : NULL;
+}
+
+bool HintPane::Set(const EDITORHINT *pHint, long iPosition)
+{
+	char *sNewText = CopyOf(pHint->sText);
+	char *sNewNote = CopyOf(pHint->sNote ? pHint->sNote : "");
+	if(!sNewText || !sNewNote)
+	{
+		free(sNewText);
+		free(sNewNote);
+		return false;
+	}
+	free(this->sText);
+	free(this->sNote);
+	this->sText = sNewText;
+	this->sNote = sNewNote;
+	this->iMarked = pHint->iMarked;
+	this->iMarkedEnd = pHint->iMarked + pHint->iMarkedLength;
+	this->iPosition = iPosition;
+	this->Invalidate();
+	return true;
+}
+
+//How many characters fit in a line, up to the last space if not all do. At least one.
+static int FitsInLine(const char *sText, int iMaxWidth)
+{
+	int iWidth = 0;
+	int iSpace = 0;
+	int iLength = 0;
+	for(; sText[iLength] && sText[iLength] != '\n'; iLength++)
+	{
+		iWidth += Painter::CharWidth(sText[iLength]);
+		if(iWidth > iMaxWidth && iLength > 0)
+		{
+			return iSpace ? iSpace : iLength;
+		}
+		iSpace = (sText[iLength] == ' ') ? iLength + 1 : iSpace;
+	}
+	return iLength;
+}
+
+static int WidthOf(const char *sText, int iLength)
+{
+	int iWidth = 0;
+	for(int iChar = 0; iChar < iLength; iChar++)
+	{
+		iWidth += Painter::CharWidth(sText[iChar]);
+	}
+	return iWidth;
+}
+
+//Only measures without a painter.
+void HintPane::DrawLines(Painter *pPainter, int iMaxWidth, int *pWidth, int *pHeight)
+{
+	const int iRow = Painter::LineHeight();
+	int iY = HINT_MARGIN;
+	int iWidest = 0;
+	for(int iPart = 0; iPart < 2; iPart++)
+	{
+		const char *sLines = iPart ? this->sNote : this->sText;
+		const char *sLine = sLines;
+		for(int iLine = 0; sLine && *sLine && (!iPart || iLine < HINT_NOTE_LINES); iLine++)
+		{
+			const int iLength = FitsInLine(sLine, iMaxWidth);
+			//Before what is marked, that, and after it.
+			const int iFirst = (int)(sLine - sLines);
+			int iEnds[3];
+			iEnds[0] = iPart ? iLength : this->iMarked - iFirst;
+			iEnds[1] = iPart ? iLength : this->iMarkedEnd - iFirst;
+			iEnds[2] = iLength;
+			int iFrom = 0;
+			int iX = HINT_MARGIN;
+			for(int iEnd = 0; iEnd < 3; iEnd++)
+			{
+				const int iUntil = (iEnds[iEnd] < iFrom) ? iFrom : (iEnds[iEnd] > iLength) ? iLength : iEnds[iEnd];
+				const int iWidth = WidthOf(sLine + iFrom, iUntil - iFrom);
+				if(pPainter && iUntil > iFrom)
+				{
+					if(iEnd == 1)
+					{
+						pPainter->FillRect(iX, iY, iWidth, iRow, COLOR_SELECT_DIM);
+					}
+					pPainter->DrawText(iX, iY, sLine + iFrom, iPart ? COLOR_GRAY_TEXT : (iEnd == 1) ? COLOR_SYNTAX_KEYWORD : COLOR_TEXT, iUntil - iFrom);
+				}
+				iX += iWidth;
+				iFrom = iUntil;
+			}
+			iWidest = (iX > iWidest) ? iX : iWidest;
+			iY += iRow;
+			sLine += iLength + (sLine[iLength] == '\n' ? 1 : 0);
+		}
+	}
+	*pWidth = iWidest + HINT_MARGIN;
+	*pHeight = iY + HINT_MARGIN;
+}
+
+void HintPane::Measure(int iMaxWidth, int *pWidth, int *pHeight)
+{
+	this->iMaxWidth = iMaxWidth - 2 * HINT_MARGIN;
+	this->DrawLines(NULL, this->iMaxWidth, pWidth, pHeight);
+}
+
+void HintPane::OnPaint(Painter *pPainter)
+{
+	int iTextWidth;
+	int iTextHeight;
+	pPainter->FillRect(0, 0, this->iWidth, this->iHeight, COLOR_FACE);
+	pPainter->DrawRect(0, 0, this->iWidth, this->iHeight, COLOR_BORDER);
+	this->DrawLines(pPainter, this->iMaxWidth, &iTextWidth, &iTextHeight);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 ControlHost::ControlHost(ScintillaEditor *pEditor)
 {
 	this->pEditor = pEditor;
 	this->pTip = NULL;
 	this->pList = NULL;
+	this->pHint = NULL;
 }
 
 ControlHost::~ControlHost(void)
 {
 	delete this->pTip;
 	delete this->pList;
+	delete this->pHint;
 }
 
 Rect ControlHost::Area(void)
@@ -281,6 +452,15 @@ ListHost *ControlHost::List(void)
 		}
 	}
 	return this->pList;
+}
+
+HintPane *ControlHost::Hint(bool bMake)
+{
+	if(!this->pHint && bMake)
+	{
+		this->pHint = new(std::nothrow) HintPane(this->pEditor);
+	}
+	return this->pHint;
 }
 
 //Scintilla lays the text out again when something changed, so only say so when it did.
@@ -743,6 +923,7 @@ void ScintillaEditor::ShowChoices(const EDITORCHOICE *pChoices, int iCount, int 
 	pList->pChoices = pChoices;
 	this->Send(SCI_AUTOCSHOW, iEntered, sList);
 	pList->pChoices = NULL;
+	this->PlaceHint(); //The list can be over it.
 	this->Send(SCI_AUTOCSETSEPARATOR, iSeparator);
 	this->Send(SCI_AUTOCSETTYPESEPARATOR, iType);
 	free(sList);
@@ -755,6 +936,89 @@ int ScintillaEditor::Choice(void)
 		return this->iChosen;
 	}
 	return (this->pHost && this->pHost->Choices()) ? this->pHost->Choices()->SelectedIndex() : -1;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//The hint:
+
+void ScintillaEditor::ShowHint(const EDITORHINT *pHint, long iPosition)
+{
+	HintPane *pPane = this->pHost ? this->pHost->Hint(true) : NULL;
+	if(pPane)
+	{
+		pPane->bOpen = pPane->Set(pHint, iPosition);
+		this->PlaceHint();
+	}
+}
+
+void ScintillaEditor::HideHint(void)
+{
+	HintPane *pPane = this->pHost ? this->pHost->Hint(false) : NULL;
+	if(pPane && pPane->bOpen)
+	{
+		pPane->bOpen = false;
+		DisplayPane(pPane, this, false);
+	}
+}
+
+bool ScintillaEditor::HasHint(void)
+{
+	return this->pHost && this->pHost->Hint(false) && this->pHost->Hint(false)->bOpen;
+}
+
+Rect ScintillaEditor::HintArea(void)
+{
+	HintPane *pPane = this->HasHint() ? this->pHost->Hint(false) : NULL;
+	return (pPane && pPane->Parent()) ? Rect(pPane->FormX(), pPane->FormY(), pPane->Width(), pPane->Height()) : Rect();
+}
+
+//Over its line. If there is no room, it is under the one with the cursor. The list keeps its place.
+void ScintillaEditor::PlaceHint(void)
+{
+	Form *pForm = this->FindForm();
+	if(!this->HasHint() || !pForm)
+	{
+		return;
+	}
+	HintPane *pPane = this->pHost->Hint(false);
+	const bool bBefore = this->bAsking;
+	this->bAsking = true;
+	const long iCursor = this->CursorPosition();
+	const int iRow = (int)this->Send(SCI_TEXTHEIGHT, 0);
+	const Rect rText = this->pHost->Area();
+	long iAt = pPane->iPosition;
+	int iLine = (int)this->Send(SCI_POINTYFROMPOSITION, 0, iAt);
+	const int iCursorLine = (int)this->Send(SCI_POINTYFROMPOSITION, 0, iCursor);
+	if(iLine < 0 || iLine >= rText.iHeight)
+	{
+		iLine = iCursorLine; //The call started in a line that can not be seen.
+		iAt = this->Send(SCI_POSITIONFROMLINE, this->Send(SCI_LINEFROMPOSITION, iCursor));
+	}
+	const int iLeft = (int)this->Send(SCI_POINTXFROMPOSITION, 0, iAt);
+	const bool bList = this->HasChoices() && this->pHost->Choices();
+	this->bAsking = bBefore;
+
+	const Rect rClient = pForm->ClientRect();
+	int iPaneWidth;
+	int iPaneHeight;
+	pPane->Measure((rClient.iWidth < HINT_WIDTH) ? rClient.iWidth : HINT_WIDTH, &iPaneWidth, &iPaneHeight);
+	Rect rPane(rText.iX + ((iLeft > 0) ? iLeft : 0), rText.iY + iLine - HINT_GAP - iPaneHeight, iPaneWidth, iPaneHeight);
+	const Rect rList = bList ? this->pHost->Choices()->Area() : Rect();
+	if(!rPane.Intersect(rList).IsEmpty())
+	{
+		rPane.iY = rList.iY - HINT_GAP - iPaneHeight;
+	}
+	if(rPane.iY < rClient.iY)
+	{
+		rPane.iY = rText.iY + iCursorLine + iRow + HINT_GAP;
+		rPane.iY = rPane.Intersect(rList).IsEmpty() ? rPane.iY : rList.Bottom() + HINT_GAP;
+	}
+	const bool bSeen = iLine >= 0 && iLine < rText.iHeight;
+	if(bSeen)
+	{
+		PlacePane(pPane, this, rPane);
+	}
+	DisplayPane(pPane, this, bSeen);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1048,6 +1312,7 @@ void ScintillaEditor::Settled(void)
 	{
 		this->UpdateCursorLine();
 	}
+	this->PlaceHint();
 	this->cTyped = cTyped;
 	if(bChanged)
 	{
@@ -1169,6 +1434,11 @@ bool ScintillaEditor::OnKeyDown(const KEYPRESS *pKey)
 	{
 		return true;
 	}
+	if(pKey->uKey == KEY_ESCAPE && this->HasHint() && !this->HasChoices())
+	{
+		this->HideHint();
+		return true;
+	}
 	return this->pEngine && this->pEngine->Key(pKey);
 }
 
@@ -1184,6 +1454,7 @@ void ScintillaEditor::OnLostFocus(void)
 	{
 		this->pEngine->SetFocused(false);
 	}
+	this->HideHint();
 	this->Invalidate();
 	Control::OnLostFocus();
 }

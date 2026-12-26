@@ -279,6 +279,8 @@ CodeServer::CodeServer(void)
 	this->bReady = false;
 	this->uQuestion = FIRST_QUESTION;
 	this->uAsked = 0;
+	this->uParametersAsked = 0;
+	this->iParameter = 0;
 	this->uAnswered = 0;
 	this->uCrashes = 0;
 	this->Poll.SetInterval(POLL_IDLE);
@@ -308,6 +310,7 @@ void CodeServer::Stop(void)
 	this->Received.Clear();
 	this->Files.Clear();
 	this->uAsked = 0;
+	this->uParametersAsked = 0;
 	this->uCrashes = 0;
 }
 
@@ -339,7 +342,8 @@ bool CodeServer::Start(void)
 	Default.Add("-fno-rtti");
 	StartMessage(&Message, "initialize", FIRST_QUESTION);
 	Message.Add("\"processId\":null,\"rootUri\":null,\"capabilities\":{\"textDocument\":{\"completion\":{\"editsNearCursor\":true,"
-		"\"completionItem\":{\"labelDetailsSupport\":true}}}},\"initializationOptions\":{\"fallbackFlags\":");
+		"\"completionItem\":{\"labelDetailsSupport\":true}},"
+		"\"signatureHelp\":{\"signatureInformation\":{\"parameterInformation\":{\"labelOffsetSupport\":true}}}}},\"initializationOptions\":{\"fallbackFlags\":");
 	AddList(&Message, Default);
 	Message.Add("}}}");
 	this->bReady = true;	//Only for this one.
@@ -463,8 +467,21 @@ void CodeServer::Forget(const String &Path)
 uint CodeServer::Complete(const String &Path, int iLine, int iColumn, char cTyped)
 {
 	this->Cancel();
+	this->uAsked = this->Ask("textDocument/completion", Path, iLine, iColumn, cTyped);
+	return this->uAsked;
+}
+
+uint CodeServer::AskParameters(const String &Path, int iLine, int iColumn)
+{
+	this->CancelParameters();
+	this->uParametersAsked = this->Ask("textDocument/signatureHelp", Path, iLine, iColumn, '\0');
+	return this->uParametersAsked;
+}
+
+uint CodeServer::Ask(const char *sMethod, const String &Path, int iLine, int iColumn, char cTyped)
+{
 	TextBuffer Message;
-	StartMessage(&Message, "textDocument/completion", ++this->uQuestion);
+	StartMessage(&Message, sMethod, ++this->uQuestion);
 	Message.Add("\"textDocument\":{\"uri\":");
 	AddAddress(&Message, Path);
 	Message.Add("},\"position\":{\"line\":");
@@ -480,22 +497,31 @@ uint CodeServer::Complete(const String &Path, int iLine, int iColumn, char cType
 	}
 	Message.Add("}}");
 	this->Send(Message);
-	this->uAsked = this->uQuestion;
 	this->Poll.SetInterval(POLL_WAITING);
-	return this->uAsked;
+	return this->uQuestion;
 }
 
 void CodeServer::Cancel(void)
 {
-	if(this->uAsked)
+	this->CancelQuestion(&this->uAsked);
+}
+
+void CodeServer::CancelParameters(void)
+{
+	this->CancelQuestion(&this->uParametersAsked);
+}
+
+void CodeServer::CancelQuestion(uint *puAsked)
+{
+	if(*puAsked)
 	{
 		TextBuffer Message;
 		StartMessage(&Message, "$/cancelRequest");
 		Message.Add("\"id\":");
-		Message.AddNumber(this->uAsked);
+		Message.AddNumber(*puAsked);
 		Message.Add("}}");
 		this->Send(Message);
-		this->uAsked = 0;
+		*puAsked = 0;
 	}
 }
 
@@ -526,7 +552,7 @@ void CodeServer::OnPoll(Component *pSender)
 	while(this->pProcess && this->ReadMessage())
 	{
 	}
-	if(this->pProcess && this->bReady && !this->uAsked)
+	if(this->pProcess && this->bReady && !this->uAsked && !this->uParametersAsked)
 	{
 		this->Poll.SetInterval(POLL_IDLE);
 	}
@@ -602,6 +628,15 @@ void CodeServer::Handle(const char *pText, uint uLength)
 		this->ReadItems(Message.Find("result.items")); //After an error there is none.
 		this->Completed.Raise(NULL);
 	}
+	else if(uId && uId == this->uParametersAsked)
+	{
+		this->uParametersAsked = 0;
+		this->uAnswered = uId;
+		this->uCrashes = 0;
+		this->iParameter = Message.GetInt("result.activeParameter", 0);
+		this->ReadSignatures(Message.Find("result.signatures"));
+		this->ParametersFound.Raise(NULL);
+	}
 }
 
 static String FromUTF8(const char *sText)
@@ -640,6 +675,50 @@ void CodeServer::ReadItems(const DataNode *pItems)
 		if(!New.Name.IsEmpty() && !New.NewText.IsEmpty())
 		{
 			this->Found.Add(New);
+		}
+	}
+}
+
+//clangd writes "SetText(const char *sText) -> void". This makes it "void SetText(const char *sText)", as it is in the code.
+void CodeServer::ReadSignatures(const DataNode *pSignatures)
+{
+	this->Calls.Clear();
+	for(const DataNode *pSignature = pSignatures ? pSignatures->First() : NULL; pSignature; pSignature = pSignature->Next())
+	{
+		CodeSignature New;
+		const String Label = FromUTF8(TextOf(pSignature->Child("label")));
+		New.Text = Label;
+		int iLastEnd = 0;
+		const DataNode *pParameters = pSignature->Child("parameters");
+		for(const DataNode *pParameter = pParameters ? pParameters->First() : NULL; pParameter; pParameter = pParameter->Next())
+		{
+			const DataNode *pPlace = pParameter->Child("label");
+			const DataNode *pStart = pPlace ? pPlace->First() : NULL;
+			const int iStart = atoi(TextOf(pStart));
+			const int iEnd = pStart ? atoi(TextOf(pStart->Next())) : 0;
+			CodeSignature::Range Place;
+			Place.iStart = (iStart < 0 || iEnd < iStart || iEnd > (int)Label.Length()) ? 0 : iStart;
+			Place.iLength = (iStart < 0 || iEnd < iStart || iEnd > (int)Label.Length()) ? 0 : iEnd - iStart;
+			New.Parameters.Add(Place);
+			iLastEnd = Place.iStart + Place.iLength;
+		}
+		const uint uArrow = FindText(Label.Text(), Label.Length(), iLastEnd, " -> ");
+		if(uArrow < Label.Length())
+		{
+			String Start = Label.From(uArrow + strlen(" -> "));
+			Start += (Start.Last() == '*' || Start.Last() == '&') ? "" : " ";
+			New.Text = Start + Label.Start(uArrow);
+			New.iName = (int)Start.Length();
+			for(uint uParameter = 0; uParameter < New.Parameters.Count(); uParameter++)
+			{
+				New.Parameters[uParameter].iStart += New.iName;
+			}
+		}
+		const DataNode *pNote = pSignature->Child("documentation");
+		New.Note = FromUTF8(TextOf((pNote && pNote->Child("value")) ? pNote->Child("value") : pNote));
+		if(!Label.IsEmpty())
+		{
+			this->Calls.Add(New);
 		}
 	}
 }
