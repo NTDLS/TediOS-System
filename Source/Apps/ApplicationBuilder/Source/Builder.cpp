@@ -715,12 +715,13 @@ List<String> Builder::GetUserObjects(const BuildTarget *pTarget)
 	return Objects;
 }
 
+//NASM writes the path of the source into the object as it gets it, so it only gets the name: the files are the same wherever the source is.
 void Builder::AddAssembly(const Toolchain &Tools, const String &Output, const String &Source)
 {
 	Job *pJob = new Job();
 	pJob->Name = Source;
 	pJob->Executable = Tools.Assembler;
-	pJob->Arguments = Tools.AssemblerOptions + " -o " + Quoted(Output) + " " + Quoted(Source);
+	pJob->Arguments = Tools.AssemblerOptions + " -o " + Quoted(Output) + " " + Quoted(Files::Name(Source));
 	pJob->Directory = Files::Directory(Source);
 	pJob->Output = Output;
 	this->AssembleJobs.Add(pJob);
