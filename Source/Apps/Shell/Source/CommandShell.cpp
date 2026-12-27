@@ -97,8 +97,8 @@ CommandShell::CommandShell(void)
 	memset(&this->Loops, 0, sizeof(this->Loops));
 }
 
-//Where Install puts the applications, then those on the CD and the boot disk, and Startup.yaml can put others before them. First those of the disk that TediOS
-//	started from, when that is not one of these.
+//The applications of the disk that TediOS started from, then where Install puts them, those on the CD and the memory disk. Startup.yaml can put others
+//	before them. A CD must not start the applications of an older TediOS that is installed on C:.
 void CommandShell::SetDefaultPath(void)
 {
 	char sPath[8];
@@ -108,12 +108,18 @@ void CommandShell::SetDefaultPath(void)
 	}
 	char sDisks[sizeof(DEFAULT_DISKS) + 1] = "";
 	const char cBoot = FileSystem::GetBootDisk();
-	if(cBoot && IndexOf(DEFAULT_DISKS, cBoot) < 0)
+	uint uDisks = 0;
+	if(cBoot)
 	{
-		sDisks[0] = cBoot;
-		sDisks[1] = '\0';
+		sDisks[uDisks++] = cBoot;
 	}
-	strcat(sDisks, DEFAULT_DISKS);
+	for(const char *sDisk = DEFAULT_DISKS; *sDisk; sDisk++)
+	{
+		if(*sDisk != cBoot)
+		{
+			sDisks[uDisks++] = *sDisk;
+		}
+	}
 	char sDefault[(sizeof(DEFAULT_PATH) + 1) * (sizeof(DEFAULT_DISKS) + 1)] = "";
 	for(const char *sDisk = sDisks; *sDisk; sDisk++)
 	{

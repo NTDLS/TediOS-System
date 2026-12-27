@@ -17,6 +17,7 @@
 #include "MemoryManager.h"
 
 #include "../Drivers/SerialPort.h"
+#include "../FileSystems/SimpleFileSystem.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -162,7 +163,7 @@ static bool FileExists(const char *sPath)
 }
 
 //Looks next to the application, then in System\Libraries next to its directory ("C:\Apps\Calc.bxe" gives "C:\System\Libraries"), and then
-//	in that of the disks that can have TediOS. All libraries of a process are looked for in the same way.
+//	in that of the disk that TediOS started from and of the others that can have TediOS. All libraries of a process are looked for in the same way.
 static bool FindFile(const char *sApplication, const char *sName, char *sOut)
 {
 	int iLength = (int)strlen(sApplication);
@@ -185,9 +186,13 @@ static bool FindFile(const char *sApplication, const char *sName, char *sOut)
 		iLength--;
 	}
 
-	const char cDisks[] = { 'C', CD_DISK_LETTER, BOOT_DISK_LETTER };
+	const char cDisks[] = { SFS->BootDisk(), 'C', CD_DISK_LETTER, BOOT_DISK_LETTER };
 	for(uint uDisk = 0; uDisk < sizeof(cDisks); uDisk++)
 	{
+		if(!cDisks[uDisk])
+		{
+			continue; //TediOS started from a disk that it can not read.
+		}
 		snprintf(sOut, APPLICATION_MAX_PATH, "%c:\\" LIBRARY_DIRECTORY "\\%s", cDisks[uDisk], sName);
 		if(FileExists(sOut))
 		{

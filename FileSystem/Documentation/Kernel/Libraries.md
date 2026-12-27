@@ -58,7 +58,7 @@ When a process starts, the kernel opens its application. If that is in memory al
 is left. Otherwise the kernel reads it, and finds each library that it uses, and those that they use:
 
 1. Next to the application, then in `System\Libraries` next to the directory of the application (`C:\Apps\Calc.bxe` gives
-   `C:\System\Libraries`), then in `\System\Libraries` of `C:`, the CD (`D:`) and `X:`.
+   `C:\System\Libraries`), then in `\System\Libraries` of the disk that TediOS started from, `C:`, the CD (`D:`) and `X:`.
 2. It must have the version that the application was linked with, or the process does not start: `PROCESS_WRONG_LIBRARY`. A missing one gives
    `PROCESS_NO_LIBRARY`, and `SYS_LIBRARY_GETFAILED` gives its name.
 3. A library that is already in memory, with the same build ID and the same libraries under it, is used again. Otherwise it is loaded: at the first

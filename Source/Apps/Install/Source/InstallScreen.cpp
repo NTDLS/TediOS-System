@@ -81,7 +81,7 @@ void InstallScreen::ShowMessage(const char *sTitle, const char *sText)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//Lets the user choose a disk from the hard disks that TediOS does not run from. Returns the number of the disk in the list,
+//Lets the user choose a disk from the hard disks that this application does not run from. Returns the number of the disk in the list,
 //	or BUTTON_CANCEL when the user goes back.
 uint InstallScreen::ChooseDisk(PHYSICALDISK *pOut)
 {
@@ -216,8 +216,15 @@ void InstallScreen::Run(void)
 			continue;
 		}
 		PHYSICALDISK Disk;
-		if(this->ChooseDisk(&Disk) == BUTTON_CANCEL || !this->Confirm(&Disk))
+		if(this->ChooseDisk(&Disk) == BUTTON_CANCEL)
 		{
+			continue;
+		}
+		if(!this->Confirm(&Disk))
+		{
+			//Enter alone is enough to get here, and the first screen again would look as if it was done.
+			this->DrawBackground(TITLE);
+			this->ShowMessage("TediOS was not installed", "You chose Cancel. Nothing on the disk was changed. To install, choose Install when it asks to erase the disk.");
 			continue;
 		}
 		if(this->Install(&Disk))

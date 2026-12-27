@@ -589,9 +589,13 @@ bool FindSystemFile(const char *sName, char *sOut)
 		}
 	}
 
-	const char cDisks[] = { 'C', CD_DISK_LETTER, BOOT_DISK_LETTER };
+	const char cDisks[] = { FileSystem::GetBootDisk(), 'C', CD_DISK_LETTER, BOOT_DISK_LETTER };
 	for(uint uDisk = 0; uDisk < sizeof(cDisks) && strlen(sName) + 3 < APPLICATION_MAX_PATH; uDisk++)
 	{
+		if(!cDisks[uDisk])
+		{
+			continue; //TediOS started from a disk that it can not read.
+		}
 		sOut[0] = cDisks[uDisk];
 		strcpy(sOut + 1, ":\\");
 		strcpy(sOut + 3, sName);
