@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     What Api.cpp needs of Windows. windows.h and the headers of TediOS have the same names for different things, so no file can include both: Host.cpp has
-        windows.h, and Api.cpp the headers of TediOS. Texts are UTF-8. A function that fails leaves the reason for HostErrorText().
+        windows.h, and Api.cpp the headers of TediOS. Texts are UTF-8. A function that fails leaves the reason for HostError().
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -18,8 +18,7 @@ typedef struct _tag_Host_File {
 } HOSTFILE;
 
 unsigned int HostError(void);						//Of this thread, a number of Windows.
-void HostSetError(unsigned int uError);
-void HostErrorText(char *sOut, unsigned int uSize);	//Without the dot at the end.
+void HostErrorText(unsigned int uError, char *sOut, unsigned int uSize);	//Without the dot at the end.
 bool HostIsInUse(unsigned int uError);				//Somebody else has the file.
 
 const char *HostArguments(void);					//After the name of the application, as they were typed.

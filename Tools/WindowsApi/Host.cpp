@@ -95,14 +95,8 @@ unsigned int HostError(void)
 	return GetLastError();
 }
 
-void HostSetError(unsigned int uError)
+void HostErrorText(unsigned int uError, char *sOut, unsigned int uSize)
 {
-	SetLastError(uError);
-}
-
-void HostErrorText(char *sOut, unsigned int uSize)
-{
-	const DWORD uError = GetLastError();
 	wchar_t sWide[512];
 	DWORD uLength = FormatMessageW(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, uError, 0, sWide, 512, NULL);
 	while(uLength && (sWide[uLength - 1] <= L' ' || sWide[uLength - 1] == L'.'))
@@ -111,9 +105,8 @@ void HostErrorText(char *sOut, unsigned int uSize)
 	}
 	if(!uLength || !CopyNarrow(sWide, sOut, uSize))
 	{
-		snprintf(sOut, uSize, "Error %lu", uError);
+		snprintf(sOut, uSize, "Error %u", uError);
 	}
-	SetLastError(uError);
 }
 
 bool HostIsInUse(unsigned int uError)

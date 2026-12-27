@@ -207,7 +207,7 @@ const char *StartErrorText(uint)
 {
 	static char sText[600]; //Only one starts at a time, see Job.cpp.
 	char sReason[512];
-	HostErrorText(sReason, sizeof(sReason));
+	HostErrorText(HostError(), sReason, sizeof(sReason));
 	snprintf(sText, sizeof(sText), "could not be started: %s", sReason);
 	return sText;
 }
@@ -400,21 +400,13 @@ uint FileSystem::LastError(void)
 	return HostIsInUse(HostError()) ? SFSERROR_IN_USE : SFSERROR_DISK_ERROR;
 }
 
-//Finding a variable of a thread (__thread) makes the error of Windows 0. So this is a function of its own, which gets the error before that.
-static const char *TextOfError(uint uError) __attribute__((noinline));
-static const char *TextOfError(uint uError)
-{
-	static __thread char sText[512];
-	char *sOut = sText;
-	HostSetError(uError);
-	HostErrorText(sOut, sizeof(sText));
-	return sOut;
-}
-
-//Says more than the texts of TediOS do.
+//Says more than the texts of TediOS do. Finding a variable of a thread (__thread) makes the error of Windows 0, so that comes after getting it.
 const char *FileSystem::LastErrorText(void)
 {
-	return TextOfError(HostError());
+	static __thread char sText[512];
+	const uint uError = HostError();
+	HostErrorText(uError, sText, sizeof(sText));
+	return sText;
 }
 
 //Of the last CopyFile() of this thread.
