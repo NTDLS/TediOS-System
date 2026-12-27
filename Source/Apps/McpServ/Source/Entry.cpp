@@ -66,7 +66,7 @@ static int Serve(void)
 	char sIp[IP_TEXT_SIZE];
 	Network::FormatIp(Info.uIp, sIp);
 	printf("\nMCPSERV on http://%s:%d/mcp. CTRL+C stops.\n", sIp, iPort);
-	printf("For Claude Code: claude mcp add --transport http tedios http://%s:%d/mcp\n\n", sIp, iPort);
+	printf("transport http tedios http://%s:%d/mcp\n\n", sIp, iPort);
 	Server.Run();
 	Diagnostics::SetCrashRestart(0);
 	printf("Stopped.\n");

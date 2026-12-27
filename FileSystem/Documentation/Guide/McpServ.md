@@ -1,6 +1,6 @@
 # McpServ: a language model works on TediOS
 
-`mcpserv` lets a language model like Claude debug TediOS and develop applications for it, over the network. It is a server for the
+`mcpserv` lets a language model debug TediOS and develop applications for it, over the network. It is a server for the
 [Model Context Protocol](https://modelcontextprotocol.io), directly in TediOS: nothing else has to run on the PC. It is a console application, and does not need the desktop.
 
 **There is no password and no encryption. Whoever can connect can do everything with the system**, also erase its disks. Only start it on a network that is yours.
@@ -13,15 +13,15 @@ Type this in the shell. It prints its address:
 start mcpserv
 ```
 
-Then, on the PC, once. For Claude Code:
+Then, on the PC, once.
 
 ```bat
-claude mcp add --transport http tedios http://192.168.1.50:8765/mcp
+mcp add --transport http tedios http://192.168.1.50:8765/mcp
 ```
 
 Other clients need the same address, and "Streamable HTTP" as the kind of connection.
 
-- **A client asks for the tools when it starts.** If TediOS was not running then, or has another address now, connect again: `/mcp` in Claude Code. [A fixed address](Network.md) helps.
+- **A client asks for the tools when it starts.** If TediOS was not running then, or has another address now, connect again: `/mcp` [A fixed address](Network.md) helps.
 - **It does not start by itself.** To have it always, check *MCP server* in [Startup](Applications.md#startup). That is also needed to have it again after a blue screen or a restart.
 - The PC and TediOS can be connected with one cable, without a router. Then both need [a fixed address](Network.md), like 10.0.0.1 and 10.0.0.2.
 - `mcpserv` in the console prints each call. Ctrl+C stops it.
