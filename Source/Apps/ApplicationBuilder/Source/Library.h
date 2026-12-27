@@ -78,7 +78,8 @@ private:
 	BuildTarget &operator=(const BuildTarget &);
 
 	static void ReadProjects(const String &Path, const char *sOptions, bool bDebug, List<BuildTarget *> *pOut);
-	void FindDebugOutput(void);
+	String PlaceOnDisk(const String &Output, bool bDebug);
+	void CheckOutputs(void);
 };
 
 //The part of the disk that a repository brings, which gets what is built from its Source: TediOS has one, and so have applications outside of it.

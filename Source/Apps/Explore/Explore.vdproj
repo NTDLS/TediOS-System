@@ -11,7 +11,7 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/Explore.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Explore/Explore.bxe",
       "optimize": "none",
       "debug": true
     },

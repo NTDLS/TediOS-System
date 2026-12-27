@@ -8,7 +8,7 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/Ping.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/Ping.bxe",
       "optimize": "none",
       "debug": true
     },

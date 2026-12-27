@@ -11,7 +11,7 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/EditorTest.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/EditorTest/EditorTest.bxe",
       "optimize": "none",
       "debug": true
     },

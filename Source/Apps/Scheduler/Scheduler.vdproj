@@ -11,7 +11,7 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/Scheduler.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/Scheduler.bxe",
       "optimize": "none",
       "debug": true
     },

@@ -11,7 +11,7 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/SQLStress.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/SQLStress.bxe",
       "optimize": "none",
       "debug": true
     },

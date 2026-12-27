@@ -11,7 +11,7 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/Play.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/Play.bxe",
       "optimize": "none",
       "debug": true
     },

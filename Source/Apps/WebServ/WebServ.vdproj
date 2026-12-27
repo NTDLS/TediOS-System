@@ -11,7 +11,7 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/WebServ.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/WebServ.bxe",
       "optimize": "none",
       "debug": true
     },

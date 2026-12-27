@@ -11,7 +11,7 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/CryptoTest.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/CryptoTest.bxe",
       "optimize": "none",
       "debug": true
     },

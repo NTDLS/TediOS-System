@@ -11,7 +11,7 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/Shell.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/Shell.bxe",
       "optimize": "none",
       "debug": true
     },

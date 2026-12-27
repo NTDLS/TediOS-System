@@ -11,7 +11,7 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/Calc.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Calc/Calc.bxe",
       "optimize": "none",
       "debug": true
     },

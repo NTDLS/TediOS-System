@@ -21,20 +21,30 @@ String FileSystemOf(const String &SourceDirectory, bool bDebug)
 	return Files::Directory(SourceDirectory) + (bDebug ? "\\Obj\\Debug\\FileSystem" : "\\FileSystem");
 }
 
-//The project says where Debug goes for vdbuild in TediOS: next to its source. Here, one that has its Release on the disk of TediOS has its Debug at the same
-//	place on the other disk.
-void BuildTarget::FindDebugOutput(void)
+//Where an output is on the disk of TediOS, like "Apps\Paint\Paint.bxe". Empty if it is not in the directory FileSystem of that build.
+String BuildTarget::PlaceOnDisk(const String &Output, bool bDebug)
+{
+	const String FileSystem = FileSystemOf(this->SourceRoot(), bDebug) + "\\";
+	const bool bInside = Output.Length() > FileSystem.Length() && Output.Start(FileSystem.Length()).IsSameName(FileSystem.Text());
+	return bInside ? Output.From(FileSystem.Length()) : String();
+}
+
+//The project says for each configuration where it goes. When one of them is changed and the other one is forgotten, the images of the other would have the
+//	application at the old place, or not at all.
+void BuildTarget::CheckOutputs(void)
 {
 	Project Release(*this->pProject);
-	if(!Release.SelectConfiguration("Release"))
+	Project Debug(*this->pProject);
+	if(!Release.SelectConfiguration("Release") || !Debug.SelectConfiguration("Debug"))
 	{
 		return;
 	}
-	const String Path = Release.OutputPath();
-	const String FileSystem = FileSystemOf(this->SourceRoot(), false) + "\\";
-	if(Path.Length() > FileSystem.Length() && Path.Start(FileSystem.Length()).IsSameName(FileSystem.Text()))
+	const String ReleasePlace = this->PlaceOnDisk(Release.OutputPath(), false);
+	const String DebugPlace = this->PlaceOnDisk(Debug.OutputPath(), true);
+	if(!ReleasePlace.IsSameName(DebugPlace.Text()))
 	{
-		this->Output = FileSystemOf(this->SourceRoot(), true) + "\\" + Path.From(FileSystem.Length());
+		FailBuild("%s: \"output\" has to be the same place for Release and Debug, in FileSystem and in Obj\\Debug\\FileSystem. It is:\n  Release  %s\n  Debug    %s",
+			this->pProject->Path.Text(), Release.OutputPath().Text(), Debug.OutputPath().Text());
 	}
 }
 
@@ -121,10 +131,7 @@ void BuildTarget::ReadProjects(const String &Path, const char *sOptions, bool bD
 		pTarget->Output = pProject->OutputPath();
 		pTarget->Name = Files::WithoutExtension(Files::Name(pTarget->Output));
 		pTarget->bDebug = Configuration.IsSameName("Debug");
-		if(pTarget->bDebug)
-		{
-			pTarget->FindDebugOutput();
-		}
+		pTarget->CheckOutputs();
 		pTarget->Libraries = pProject->Libraries;
 		pOut->Add(pTarget);
 	}

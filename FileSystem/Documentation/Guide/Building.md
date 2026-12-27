@@ -159,7 +159,7 @@ compiled and where it goes. The build on Windows, `Build.bat` in TediOS, Visual 
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/Notepad.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Notepad/Notepad.bxe",
       "optimize": "none",
       "debug": true
     },
@@ -176,10 +176,10 @@ compiled and where it goes. The build on Windows, `Build.bat` in TediOS, Visual 
 | Name | Meaning |
 |---|---|
 | `name` | The name of the application. The file and the directory have it too, with the same capitals |
-| `system` | Always `true` for what is built like TediOS |
+| `system` | Always `true` for what is built like TediOS: with the headers, the options and the libraries of its source, and with `ApplicationMain()`. A project without it uses the [SDK](SDK.md), and is built in TediOS |
 | `libraries` | The libraries that it uses: directories of `Source\Common` |
 | `optimize` | `speed` is `-O2`, and `none` is best for the debugger. Libraries follow the [build](#release-and-debug), not the project |
-| `output` | *Release* is what goes on the disk: `FileSystem\Apps\Notepad\Notepad.bxe`, or `FileSystem\Apps\Utility\Notepad.bxe` for an application without forms. The `output` of *Debug* is only for Visual Dev and `vdbuild` in TediOS. The build puts it in `Obj\Debug\FileSystem`, at the same place as *Release* |
+| `output` | *Release* is what goes on the disk: `FileSystem\Apps\Notepad\Notepad.bxe`, or `FileSystem\Apps\Utility\Notepad.bxe` for an application without forms. *Debug* goes to the same place in `Obj\Debug\FileSystem`. To move an application, change both: the build stops when they are not the same place |
 
 There is no list of source files. All that are in its directory are compiled, except what [`ignore` and `exclude`](VisualDev.md#the-project-file) say.
 

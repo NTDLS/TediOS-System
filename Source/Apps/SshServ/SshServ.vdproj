@@ -11,7 +11,7 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/SshServ.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/SshServ.bxe",
       "optimize": "none",
       "debug": true
     },

@@ -11,7 +11,7 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/Browser.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Browser/Browser.bxe",
       "optimize": "none",
       "debug": true
     },

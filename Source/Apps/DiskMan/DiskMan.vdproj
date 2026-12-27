@@ -11,7 +11,7 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/DiskMan.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/DiskMan.bxe",
       "optimize": "none",
       "debug": true
     },

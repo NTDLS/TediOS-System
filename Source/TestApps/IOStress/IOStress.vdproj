@@ -8,7 +8,7 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/IOStress.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/IOStress.bxe",
       "optimize": "none",
       "debug": true
     },

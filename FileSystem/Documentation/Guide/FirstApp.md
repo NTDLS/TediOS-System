@@ -26,7 +26,7 @@ Source\Apps\Todo
     "libraries": ["Forms", "Imaging"]
   },
   "configurations": [
-    { "name": "Debug", "output": "Bin/Debug/Todo.bxe", "optimize": "none", "debug": true },
+    { "name": "Debug", "output": "../../../Obj/Debug/FileSystem/Apps/Todo/Todo.bxe", "optimize": "none", "debug": true },
     { "name": "Release", "output": "../../../FileSystem/Apps/Todo/Todo.bxe", "optimize": "speed", "debug": false }
   ]
 }
@@ -327,7 +327,7 @@ Without forms it is even shorter. `Greet.vdproj` needs no libraries, and it goes
   "name": "Greet",
   "system": true,
   "configurations": [
-    { "name": "Debug", "output": "Bin/Debug/Greet.bxe", "optimize": "none", "debug": true },
+    { "name": "Debug", "output": "../../../Obj/Debug/FileSystem/Apps/Utility/Greet.bxe", "optimize": "none", "debug": true },
     { "name": "Release", "output": "../../../FileSystem/Apps/Utility/Greet.bxe", "optimize": "speed", "debug": false }
   ]
 }

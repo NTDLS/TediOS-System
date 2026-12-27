@@ -8,7 +8,7 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/IPConfig.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/IPConfig.bxe",
       "optimize": "none",
       "debug": true
     },

@@ -11,7 +11,7 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/FormTest.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/FormTest/FormTest.bxe",
       "optimize": "none",
       "debug": true
     },

@@ -8,7 +8,7 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/Find.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/Find.bxe",
       "optimize": "none",
       "debug": true
     },

@@ -8,7 +8,7 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/NetStress.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/NetStress.bxe",
       "optimize": "none",
       "debug": true
     },

@@ -11,7 +11,7 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "Bin/Debug/Desktop.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Desktop/Desktop.bxe",
       "optimize": "none",
       "debug": true
     },
