@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/Scheduler.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Services/Utility/Scheduler.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/Scheduler.bxe",
+      "output": "../../../FileSystem/Services/Utility/Scheduler.bxe",
       "optimize": "speed",
       "debug": false
     }

@@ -9,6 +9,9 @@
 
         cmd                 The prompt.
         cmd <command>       Only runs this command. The form stays until a key is pressed, so its text can be read.
+        cmd /RUN <application> [arguments]
+                            The same for one application, without the shell: no character in its path or its arguments has a meaning, like & and %
+                                in a command. FileOpener::StartOnDesktop() starts applications without forms like this.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -26,6 +29,7 @@
 #define FORM_BORDERS	60				//Pixels, more than the title, the borders and the scroll bar need.
 #define SHELL_ARGUMENTS	"NOSTARTUP"		//See CommandShell.h of the shell.
 #define SHELL_COMMAND	"/C "
+#define RUN_OPTION		"/RUN "			//Also in Common\FileTools\Shortcut.cpp.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -46,6 +50,10 @@ public:
 		this->View.SetScreenSize((iColumns < SCREEN_COLUMNS) ? iColumns : SCREEN_COLUMNS, (iLines < SCREEN_LINES) ? iLines : SCREEN_LINES);
 		const char *sCommand = GetArguments();
 		this->bCommand = sCommand[0] != '\0';
+		if(strncmp(sCommand, RUN_OPTION, sizeof(RUN_OPTION) - 1) == 0)
+		{
+			return this->StartOne(sCommand + sizeof(RUN_OPTION) - 1);
+		}
 		char *sArguments = (char *)malloc(strlen(sCommand) + sizeof(SHELL_ARGUMENTS) + sizeof(SHELL_COMMAND));
 		if(sArguments)
 		{
@@ -65,10 +73,7 @@ public:
 				: "The shell, " SHELL_NAME APPLICATION_EXTENSION ", could not be started. Is it in PATH?", "Cmd", MB_OK, ICON_ERROR);
 			return false;
 		}
-		this->SetClientSize(this->View.FullWidth(), MAINMENU_HEIGHT + this->View.FullHeight());
-		this->SetMinimumSize(240, 120);
-		this->View.SetBounds(0, MAINMENU_HEIGHT, this->ClientWidth(), this->ClientHeight() - MAINMENU_HEIGHT);
-		this->View.Focus();
+		this->Place();
 		return true;
 	}
 
@@ -89,6 +94,38 @@ protected:
 	}
 
 private:
+	//Starts the application at the start of the text, with the rest as its arguments. False, with a message, if it could not start.
+	bool StartOne(const char *sText)
+	{
+		char sName[APPLICATION_MAX_PATH] = "";
+		char sPath[APPLICATION_MAX_PATH];
+		(void)NextArgument(&sText, sName, sizeof(sName));
+		while(*sText == ' ')
+		{
+			sText++;
+		}
+		const uint uResult = FindInstalledApplication(sName, sPath) ? this->View.Start(sPath, sText) : (uint)PROCESS_FILE_ERROR;
+		if(uResult != PROCESS_EXITED)
+		{
+			char sError[APPLICATION_MAX_PATH + 96];
+			snprintf(sError, sizeof(sError), "%s %s.", sName, StartErrorText(uResult));
+			MessageBox::Show(NULL, sError, "Cmd", MB_OK, ICON_ERROR);
+			return false;
+		}
+		this->SetText(sPath);
+		this->Place();
+		return true;
+	}
+
+	//The form around the screen of what has started.
+	void Place(void)
+	{
+		this->SetClientSize(this->View.FullWidth(), MAINMENU_HEIGHT + this->View.FullHeight());
+		this->SetMinimumSize(240, 120);
+		this->View.SetBounds(0, MAINMENU_HEIGHT, this->ClientWidth(), this->ClientHeight() - MAINMENU_HEIGHT);
+		this->View.Focus();
+	}
+
 	void OnEditOpening(Component *pSender)
 	{
 		this->CopyItem->SetEnabled(this->View.CanCopy());

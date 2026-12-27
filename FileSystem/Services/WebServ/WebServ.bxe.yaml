@@ -8,7 +8,7 @@ port: 80
 allow: 0.0.0.0
 
 # The directory with the site: Site is WebServ.bxe.Site next to this file, or a complete path like C:\Site.
-root: Site
+root: ".\WWWRoot"
 
 # The page of a directory: the first of these that is in it.
 index: [index.html, index.htm]

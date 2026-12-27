@@ -78,7 +78,7 @@ void Taskbar::StartNamed(const char *sName)
 		MessageBox::Show(this, sError, "Desktop", MB_OK, ICON_ERROR);
 		return;
 	}
-	const uint uResult = StartApplication(sPath, "", &uId);
+	const uint uResult = FileOpener::StartOnDesktop(sPath, "", &uId);
 	if(uResult != PROCESS_EXITED)
 	{
 		snprintf(sError, sizeof(sError), "%s could not be started: it %s.", sPath, StartErrorText(uResult));

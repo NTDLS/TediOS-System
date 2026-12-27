@@ -47,7 +47,7 @@ The disks and directories in a tree, the selected directory in a list.
 
 | Input | What it does |
 |---|---|
-| Enter, a double click | Opens. Applications start next to it, other files open in the application that [Associations.yaml](../Libraries/Associations.md) has for them |
+| Enter, a double click | Opens. Applications start next to it, and one without forms in a form of [Cmd](#cmd). Other files open in the application that [Associations.yaml](../Libraries/Associations.md) has for them |
 | A click on a directory in the tree | Displays it in the list. The `+`, or a double click, opens it in the tree |
 | Backspace | Goes up |
 | Ctrl+L, a click on the path at the top | Another path can be typed or pasted there, also one that starts in the current directory. Enter goes to a directory, or opens a file. Esc puts the old path back |
@@ -70,7 +70,7 @@ The selection, the open directories and the scroll bars stay as they are. If the
 Nothing changes by itself while a dialog or a menu is open, or while you drag. A CD is only read again with F5.
 
 *Extract here* unpacks the selected zip files into the directory they are in, and *Add to zip* makes one of what is selected. *Open with* has
-the other applications for a file. What takes longer than a moment displays how far it is, with a button to cancel it.
+the other applications for a file. *Run* starts a batch file in [Cmd](#cmd), since opening one displays it in Notepad. What takes longer than a moment displays how far it is, with a button to cancel it.
 
 A shortcut (`.lnk`) opens what it is for. Its extension is only displayed with *Extensions of shortcuts* in the View menu, a setting that
 [Desktop](Desktop.md) has too. So is *Hidden files*, which displays [those](Desktop.md#hidden-files) in gray. The widths and the order of the list are kept in `Apps\Explore\Settings.yaml`.
@@ -293,11 +293,12 @@ Alt+F1 comes back before that, and Enter in Cmd displays the application again. 
 lines that scrolled off. `exit` closes the form.
 
 Select text with the mouse, and copy it with Ctrl+C, the menu *Edit* or a right click. Without a selection, Ctrl+C stops the application. Ctrl+V pastes, also
-several commands at once. `cmd <command>` only runs that command, and the form stays until a key is pressed. The screen has 100 x 30 characters, or fewer if the desktop is smaller. That is `SCREEN_COLUMNS` and `SCREEN_LINES` in its `Entry.cpp`.
+several commands at once. `cmd <command>` only runs that command, and the form stays until a key is pressed. `cmd /run <application> [arguments]` does that for one application without
+the shell, so characters like `&` and `%` mean nothing special. The desktop, Explore and *Run...* start applications without forms that way. Closing the form ends the application. The screen has 100 x 30 characters, or fewer if the desktop is smaller. That is `SCREEN_COLUMNS` and `SCREEN_LINES` in its `Entry.cpp`.
 
 ## The whole screen
 
-They draw the screen themselves, with the [UI library](../Libraries/UI.md), and run from the shell. On the desktop they run from *Cmd*.
+They draw the screen themselves, with the [UI library](../Libraries/UI.md), and run from the shell. On the desktop they run in *Cmd*.
 
 | Application | What it is | Its source displays |
 |---|---|---|

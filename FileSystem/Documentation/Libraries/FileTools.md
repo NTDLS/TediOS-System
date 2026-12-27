@@ -79,6 +79,7 @@ private:
 | Command | What it does |
 |---|---|
 | `FILECOMMAND_OPEN`, `FILECOMMAND_OPEN_WITH` | Opens it, or asks for the application first |
+| `FILECOMMAND_RUN` | Runs a batch file, which `FILECOMMAND_OPEN` displays in an editor |
 | `FILECOMMAND_CUT`, `FILECOMMAND_COPY`, `FILECOMMAND_PASTE` | With the clipboard |
 | `FILECOMMAND_COPY_NAME`, `FILECOMMAND_COPY_PATH` | Copies the name, or the complete path, as text |
 | `FILECOMMAND_RENAME` | Asks for another name |
@@ -134,6 +135,8 @@ An application starts, a shortcut does what it says, a directory opens in Explor
 |---|---|
 | `bool Open(const char *sPath, const char *sDirectory, Form *pOwner, uint *pId)` | Like a double click. `pId` gets the id of the process. `false` after displaying why not |
 | `bool OpenWith(const char *sApplication, const char *sFile, const char *sDirectory, Form *pOwner, uint *pId)` | Opens a file with this application, a name or a path. A shortcut is a file too: this opens the shortcut itself |
+| `bool RunBatchFile(const char *sPath, const char *sDirectory, Form *pOwner, uint *pId)` | Runs a batch file, which `Open()` displays in an editor |
+| `uint StartOnDesktop(const char *sPath, const char *sArguments, uint *pId)` | For everything on the desktop that starts an application. One with forms just starts. One without forms, or a batch file, gets a form of [Cmd](../Guide/Applications.md#cmd), and `pId` the process of that. Displays no message: `PROCESS_EXITED` means that it started, see [Applications](../API/Applications.md) |
 
 | Member | What it does |
 |---|---|

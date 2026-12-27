@@ -56,7 +56,7 @@ void RunForm::OnOk(Component *pSender)
 	}
 
 	uint uId = 0;
-	const uint uResult = StartApplication(sPath, sArguments, &uId);
+	const uint uResult = FileOpener::StartOnDesktop(sPath, sArguments, &uId);
 	if(uResult != PROCESS_EXITED)
 	{
 		char sError[128];

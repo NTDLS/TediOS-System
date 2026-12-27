@@ -55,7 +55,7 @@ ExploreForm::ExploreForm(void)
 
 	//The menus. The commands for files are the same ones on the menu bar and on the menus of the right button.
 	this->Files.SetView(this);
-	this->Files.AddTo(this->FileMenu, FILECOMMAND_OPEN | FILECOMMAND_OPEN_WITH | FILECOMMAND_NEW_DIRECTORY | FILECOMMAND_RESTORE | FILECOMMAND_RENAME
+	this->Files.AddTo(this->FileMenu, FILECOMMAND_OPEN | FILECOMMAND_RUN | FILECOMMAND_OPEN_WITH | FILECOMMAND_NEW_DIRECTORY | FILECOMMAND_RESTORE | FILECOMMAND_RENAME
 		| FILECOMMAND_DELETE | FILECOMMAND_DELETE_FOREVER | FILECOMMAND_EMPTY_TRASH | FILECOMMAND_EXTRACT | FILECOMMAND_ADD_TO_ZIP | FILECOMMAND_DISK_PROPERTIES | FILECOMMAND_PROPERTIES, true);
 	this->FileMenu->AddSeparator();
 	this->FileMenu->Add("E&xit", this, &ExploreForm::OnExit);

@@ -57,7 +57,7 @@ The arguments can have any length up to `PROCESS_MAX_ARGUMENTS`, 1 MB with the 0
 | Function | What it does |
 |---|---|
 | `uint RunApplication(const char *sPath, const char *sArguments, int *pExitCode = NULL, uint uInputId = INPUT_OWN)` | Runs it on the console of this process, and returns when it has ended, with a [result](#processresult). The exit code can be left out, and the input: then it has that of this process |
-| `uint StartApplication(const char *sPath, const char *sArguments, uint *pId)` | Starts it at the same time, on a console of its own. `PROCESS_EXITED` means that it started |
+| `uint StartApplication(const char *sPath, const char *sArguments, uint *pId)` | Starts it at the same time, on a console of its own. `PROCESS_EXITED` means that it started. On the desktop nobody sees that console: use [`FileOpener::StartOnDesktop()`](../Libraries/FileTools.md#opening-files-and-shortcuts) there |
 | `uint WaitProcess(uint uId, uint uTimeout, int *pExitCode)` | Waits until it has ended. `&iExitCode` can be `NULL`. `PROCESS_RUNNING` if the time was up, or after Ctrl+C |
 | `bool KillProcess(uint uId)` | Terminates it, and the applications that it runs |
 | `bool ShowProcess(uint uId)` | Brings its console to the front. Alt+F1 goes back to the shell |

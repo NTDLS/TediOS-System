@@ -20,6 +20,8 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define MAX_LINKS			8	//Shortcuts that open shortcuts.
+#define CONSOLE_APPLICATION	"Cmd"
+#define CONSOLE_RUN			"/RUN "	//See its Entry.cpp.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -207,18 +209,35 @@ static bool Refuse(Form *pOwner, const char *sText)
 	return false;
 }
 
-//Starts an application at the same time: one with forms opens them on this desktop, a text application gets a console of its own.
-static bool Start(const char *sApplication, const char *sArguments, const char *sDirectory, Form *pOwner, uint *pId)
+uint FileOpener::StartOnDesktop(const char *sPath, const char *sArguments, uint *pId)
 {
-	char sPath[APPLICATION_MAX_PATH];
+	if(IsFormApplication(sPath))
+	{
+		return StartApplication(sPath, sArguments, pId);
+	}
+	char sConsole[APPLICATION_MAX_PATH];
+	if(!FindInstalledApplication(CONSOLE_APPLICATION, sConsole))
+	{
+		return PROCESS_FILE_ERROR;
+	}
+	//A batch file needs the shell, which Cmd starts without the option.
+	const uint uSize = sizeof(CONSOLE_RUN) + strlen(sPath) + strlen(sArguments) + 4;
+	char *sCommand = (char *)malloc(uSize);
+	if(!sCommand)
+	{
+		return PROCESS_NO_MEMORY;
+	}
+	snprintf(sCommand, uSize, "%s\"%s\" %s", FilePaths::HasExtension(sPath, BATCH_EXTENSION) ? "" : CONSOLE_RUN, sPath, sArguments);
+	const uint uResult = StartApplication(sConsole, sCommand, pId);
+	free(sCommand);
+	return uResult;
+}
+
+//Starts what is at a path, next to this process and in a directory. False with a message.
+static bool StartPath(const char *sPath, const char *sArguments, const char *sDirectory, Form *pOwner, uint *pId)
+{
 	char sText[APPLICATION_MAX_PATH + 96];
 	*pId = 0;
-	if(!FindInstalledApplication(sApplication, sPath))
-	{
-		snprintf(sText, sizeof(sText), "There is no application \"%s\".", sApplication);
-		return Refuse(pOwner, sText);
-	}
-
 	char sKept[APPLICATION_MAX_PATH];
 	CopyText(sKept, sizeof(sKept), GetCurrentDirectory());
 	const bool bDirectory = sDirectory && sDirectory[0];
@@ -227,7 +246,7 @@ static bool Start(const char *sApplication, const char *sArguments, const char *
 		snprintf(sText, sizeof(sText), "The directory %s is not there.", sDirectory);
 		return Refuse(pOwner, sText);
 	}
-	const uint uResult = StartApplication(sPath, sArguments, pId);
+	const uint uResult = FileOpener::StartOnDesktop(sPath, sArguments, pId);
 	if(bDirectory && sKept[0])
 	{
 		SetCurrentDirectory(sKept);
@@ -238,6 +257,20 @@ static bool Start(const char *sApplication, const char *sArguments, const char *
 		return Refuse(pOwner, sText);
 	}
 	return true;
+}
+
+//The same for an application by its name, or its path.
+static bool Start(const char *sApplication, const char *sArguments, const char *sDirectory, Form *pOwner, uint *pId)
+{
+	char sPath[APPLICATION_MAX_PATH];
+	*pId = 0;
+	if(!FindInstalledApplication(sApplication, sPath))
+	{
+		char sText[APPLICATION_MAX_PATH + 32];
+		snprintf(sText, sizeof(sText), "There is no application \"%s\".", sApplication);
+		return Refuse(pOwner, sText);
+	}
+	return StartPath(sPath, sArguments, sDirectory, pOwner, pId);
 }
 
 //uLinks is how many shortcuts led to it.
@@ -290,6 +323,11 @@ static bool OpenPath(const char *sPath, const char *sDirectory, Form *pOwner, ui
 bool FileOpener::Open(const char *sPath, const char *sDirectory, Form *pOwner, uint *pId)
 {
 	return OpenPath(sPath, sDirectory, pOwner, pId, 0);
+}
+
+bool FileOpener::RunBatchFile(const char *sPath, const char *sDirectory, Form *pOwner, uint *pId)
+{
+	return StartPath(sPath, "", sDirectory, pOwner, pId);
 }
 
 bool FileOpener::OpenWith(const char *sApplication, const char *sFile, const char *sDirectory, Form *pOwner, uint *pId)

@@ -33,6 +33,7 @@ typedef struct _tag_Command_Text {
 //In the order of the menu.
 static const COMMANDTEXT gCommands[] = {
 	{ FILECOMMAND_OPEN, 0, "&Open", 0, 0 },
+	{ FILECOMMAND_RUN, 0, "R&un", 0, 0 },
 	{ FILECOMMAND_OPEN_WITH, 0, NULL, 0, 0 },
 	{ FILECOMMAND_RESTORE, 0, "Re&store", 0, 0 },
 	{ FILECOMMAND_CUT, 1, "Cu&t", KEY_X, KEYMOD_CTRL },
@@ -152,6 +153,7 @@ uint FileCommands::Usable(void)
 	uint uUsable = FILECOMMAND_COPY_NAME | FILECOMMAND_COPY_PATH | FILECOMMAND_DISK_PROPERTIES | FILECOMMAND_PROPERTIES;
 	uUsable |= this->pView->CanOpen(uCount) ? FILECOMMAND_OPEN : 0;
 	uUsable |= (uCount == 1 && !FilePaths::IsDirectory(Selected.Get(0))) ? FILECOMMAND_OPEN_WITH : 0;
+	uUsable |= (uCount == 1 && FilePaths::HasExtension(Selected.Get(0), BATCH_EXTENSION) && !FilePaths::IsDirectory(Selected.Get(0))) ? FILECOMMAND_RUN : 0;
 	uUsable |= uCount ? FILECOMMAND_COPY : 0;
 	if(!FilePaths::IsReadOnly(sDirectory) && !TrashBin::IsInside(sDirectory))
 	{
@@ -196,6 +198,19 @@ void FileCommands::OnOpenWith(Component *pSender)
 	}
 }
 
+void FileCommands::RunBatchFile(void)
+{
+	PathList Selected;
+	char sDirectory[APPLICATION_MAX_PATH];
+	uint uId;
+	this->pView->SelectedFiles(&Selected);
+	this->pView->CurrentDirectory(sDirectory);
+	if(Selected.Count() == 1 && FileOpener::RunBatchFile(Selected.Get(0), sDirectory, this->pView->OwnerForm(), &uId))
+	{
+		this->pView->ProcessStarted(uId);
+	}
+}
+
 void FileCommands::Run(uint uCommand)
 {
 	if(this->Usable() & uCommand)
@@ -209,6 +224,7 @@ void FileCommands::Choose(uint uCommand)
 	switch(uCommand)
 	{
 		case FILECOMMAND_OPEN: this->pView->OpenSelected(); break;
+		case FILECOMMAND_RUN: this->RunBatchFile(); break;
 		case FILECOMMAND_CUT: this->ToClipboard(true); break;
 		case FILECOMMAND_COPY: this->ToClipboard(false); break;
 		case FILECOMMAND_PASTE: this->Paste(); break;
