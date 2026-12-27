@@ -31,6 +31,7 @@ Everything about the kernel can be skipped when writing an application.
 | [The SDK](SDK.md) | Applications made in TediOS, in `C:\Development` |
 | [McpServ](McpServ.md) | A language model debugs TediOS and develops for it, over the network |
 | [Visual Dev](VisualDev.md) | Writes, builds and runs them, with projects and the keys of Visual C++ 6.0 |
+| [Forms](Forms.md) | A form as a file, from which Visual Dev makes the code |
 | [Resources](Resources.md) | Pictures, strings and other files in the application itself, and its icon |
 | [Programming for TediOS](Programming.md) | What every application has to know: the compiler, memory, limits, paths |
 | [Code style](CodeStyle.md) | Names, files and comments |
@@ -62,7 +63,7 @@ Everything about the kernel can be skipped when writing an application.
 [Control](../Controls/Control.md), [Button](../Controls/Button.md), [CheckBox](../Controls/CheckBox.md),
 [ColorPicker](../Controls/ColorPicker.md), [ComboBox](../Controls/ComboBox.md), [ConsoleView](../Controls/ConsoleView.md), [DataGrid](../Controls/DataGrid.md),
 [ImageBox](../Controls/ImageBox.md), [Label](../Controls/Label.md), [LineChart](../Controls/LineChart.md), [ListBox](../Controls/ListBox.md), [ListView](../Controls/ListView.md), [Menus](../Controls/Menu.md), [Panel](../Controls/Panel.md),
-[Picture](../Controls/Picture.md), [ProgressBar](../Controls/ProgressBar.md), [ScintillaEditor](../Controls/ScintillaEditor.md), [ScrollBar](../Controls/ScrollBar.md),
+[Picture](../Controls/Picture.md), [ProgressBar](../Controls/ProgressBar.md), [RadioButton](../Controls/RadioButton.md), [ScintillaEditor](../Controls/ScintillaEditor.md), [ScrollBar](../Controls/ScrollBar.md),
 [SelectionBox](../Controls/SelectionBox.md),
 [Slider](../Controls/Slider.md), [Splitter](../Controls/Splitter.md), [StatusBar](../Controls/StatusBar.md), [TabStrip](../Controls/TabStrip.md), [TextBox](../Controls/TextBox.md), [TextEditor](../Controls/TextEditor.md),
 [Timer](../Controls/Timer.md), [ToolBar](../Controls/ToolBar.md), [TreeList](../Controls/TreeList.md), [TreeView](../Controls/TreeView.md)

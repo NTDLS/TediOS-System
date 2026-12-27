@@ -22,6 +22,8 @@
             ContextMenu *pRecent = this->Menu.AddSubMenu("Recent");
             pRecent->Add("Notes.txt", this, &MainForm::OnRecent);
 
+        AddSubMenu() of an item does the same for one that is there already, like one that the forms designer has made.
+
     SetImage() displays a picture of 16 pixels at the left of an item, like Icons::Get("Directory"). The item does not own
         it: it must stay until the item is gone.
 */
@@ -56,6 +58,7 @@ public:
 	void SetImage(const Image *pImage) { this->pImage = pImage; }	//NULL for none.
 	const Image *GetImage(void) { return this->pImage; }
 	ContextMenu *SubMenu(void) { return this->pSubMenu; }		//NULL when it does not open one.
+	ContextMenu *AddSubMenu(void);								//It opens one from now on. The one that it has already, if it does.
 
 	EventHandler Click;
 
@@ -69,6 +72,7 @@ private:
 	bool bSeparator;
 	void *pTag;
 	const Image *pImage;
+	ContextMenu *pMenu;			//That it is in.
 	ContextMenu *pSubMenu;		//Owned.
 	uint uShortcutKey;
 	uint uShortcutModifiers;
@@ -105,6 +109,7 @@ public:
 	EventHandler Opening;	//Before it is displayed: the time to enable, disable or check items.
 
 private:
+	friend class MenuItem;
 	friend class MenuPopup;
 	friend class MainMenu;
 

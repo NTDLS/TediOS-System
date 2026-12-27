@@ -20,6 +20,7 @@
 #define PLUS_WIDTH		16		//The "+" or "-".
 #define MIN_COLUMN		30
 #define GRAB_WIDTH		4		//How close to the border of a column it can be dragged.
+#define BUTTON_WIDTH	18
 #define MAX_EDIT		1000
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -59,6 +60,7 @@ TreeList::TreeList(void)
 	this->iClickedColumn = -1;
 	this->iSizing = -1;
 	this->iToggled = -1;
+	this->iButtonRow = -1;
 	this->iEditRow = -1;
 	this->iEditColumn = 0;
 	this->iEditedRow = -1;
@@ -85,16 +87,23 @@ TreeList::~TreeList(void)
 	free(this->pRows);
 }
 
-void TreeList::AddColumn(const char *sText, int iWidth)
+int TreeList::AddColumn(const char *sText, int iWidth)
 {
-	if(this->iColumns < TREELIST_MAX_COLUMNS)
+	if(this->iColumns == TREELIST_MAX_COLUMNS)
 	{
-		COLUMN *pColumn = &this->Columns[this->iColumns++];
-		memset(pColumn, 0, sizeof(*pColumn));
-		strncpy(pColumn->sText, sText, sizeof(pColumn->sText) - 1);
-		pColumn->iWidth = iWidth;
-		this->Invalidate();
+		return -1;
 	}
+	COLUMN *pColumn = &this->Columns[this->iColumns];
+	memset(pColumn, 0, sizeof(*pColumn));
+	strncpy(pColumn->sText, sText, sizeof(pColumn->sText) - 1);
+	pColumn->iWidth = iWidth;
+	this->Invalidate();
+	return this->iColumns++;
+}
+
+Rect TreeList::ColumnArea(int iColumn)
+{
+	return (iColumn >= 0 && iColumn < this->iColumns) ? Rect(this->ColumnLeft(iColumn), 1, this->ColumnWidth(iColumn), HEAD_HEIGHT) : Rect();
 }
 
 int TreeList::InsertRow(int iBefore, int iLevel, void *pTag)
@@ -255,6 +264,26 @@ void TreeList::SetMarked(int iRow, int iColumn)
 	}
 }
 
+void TreeList::SetDim(int iRow, int iColumn, bool bDim)
+{
+	if(this->IsRow(iRow) && iColumn >= 0 && iColumn < this->iColumns)
+	{
+		const uint uBit = 1u << iColumn;
+		this->pRows[iRow].uDim = bDim ? (this->pRows[iRow].uDim | uBit) : (this->pRows[iRow].uDim & ~uBit);
+		this->Invalidate();
+	}
+}
+
+void TreeList::SetButton(int iRow, int iColumn, TREELISTBUTTON eButton)
+{
+	if(this->IsRow(iRow) && iColumn >= 0 && iColumn < this->iColumns)
+	{
+		this->pRows[iRow].iButton = iColumn;
+		this->pRows[iRow].eButton = eButton;
+		this->Invalidate();
+	}
+}
+
 void TreeList::SetSelectedRow(int iRow)
 {
 	iRow = this->IsRow(iRow) ? iRow : -1;
@@ -345,6 +374,25 @@ int TreeList::TextLeft(int iRow)
 	return 1 + CELL_LEFT + this->pRows[iRow].iLevel * LEVEL_INDENT + PLUS_WIDTH;
 }
 
+Rect TreeList::CellArea(int iRow, int iColumn)
+{
+	if(!this->IsRow(iRow) || iColumn < 0 || iColumn >= this->iColumns)
+	{
+		return Rect();
+	}
+	return Rect(this->ColumnLeft(iColumn), 1 + HEAD_HEIGHT + (iRow - this->iTop) * Painter::RowHeight(), this->ColumnWidth(iColumn), Painter::RowHeight());
+}
+
+Rect TreeList::ButtonArea(int iRow)
+{
+	if(!this->IsRow(iRow) || this->pRows[iRow].eButton == TREELISTBUTTON_NONE)
+	{
+		return Rect();
+	}
+	const Rect rCell = this->CellArea(iRow, this->pRows[iRow].iButton);
+	return Rect(rCell.Right() - BUTTON_WIDTH, rCell.iY, BUTTON_WIDTH, rCell.iHeight);
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Drawing.
 
@@ -383,7 +431,8 @@ void TreeList::PaintRow(Painter *pPainter, int iRow, int iY)
 	{
 		const int iEnd = this->ColumnLeft(iColumn) + this->ColumnWidth(iColumn);
 		const int iX = iColumn ? this->ColumnLeft(iColumn) + CELL_LEFT : this->TextLeft(iRow);
-		uint uColor = this->Enabled() ? ((iColumn == pRow->iMarked) ? COLOR_ERROR : this->ForeColor()) : COLOR_GRAY_TEXT;
+		uint uColor = (iColumn == pRow->iMarked) ? COLOR_ERROR : (pRow->uDim & (1u << iColumn)) ? COLOR_GRAY_TEXT : this->ForeColor();
+		uColor = this->Enabled() ? uColor : COLOR_GRAY_TEXT;
 		uColor = (bSelected && bFocused) ? COLOR_SELECT_TEXT : uColor;
 		if(iEnd - CELL_LEFT > iX)
 		{
@@ -392,6 +441,24 @@ void TreeList::PaintRow(Painter *pPainter, int iRow, int iY)
 		if(!bSelected)
 		{
 			pPainter->FillRect(iEnd - 1, iY, 1, Painter::RowHeight(), COLOR_HEADER);
+		}
+	}
+	const Rect rButton = bSelected ? this->ButtonArea(iRow) : Rect();
+	if(!rButton.IsEmpty())
+	{
+		pPainter->FillRect(rButton, COLOR_BUTTON);
+		pPainter->DrawRect(rButton, COLOR_BUTTON_BORDER);
+		const int iCenterX = rButton.iX + rButton.iWidth / 2;
+		const int iCenterY = rButton.iY + rButton.iHeight / 2;
+		if(pRow->eButton == TREELISTBUTTON_ARROW)
+		{
+			pPainter->FillTriangle(iCenterX - 4, iCenterY - 2, iCenterX + 4, iCenterY - 2, iCenterX, iCenterY + 2, COLOR_GLYPH);
+		}
+		else{
+			for(int iDot = -1; iDot <= 1; iDot++)
+			{
+				pPainter->FillRect(iCenterX - 1 + iDot * 4, iCenterY + 2, 2, 2, COLOR_GLYPH);
+			}
 		}
 	}
 	if(!bSelected)
@@ -448,6 +515,11 @@ void TreeList::OnMouseDown(const MOUSEEVENT *pMouse)
 		this->Toggle(iRow);
 		return;
 	}
+	if((pMouse->uChanged & MOUSEBUTTON_LEFT) && this->ButtonArea(iRow).Contains(pMouse->iX, pMouse->iY))
+	{
+		this->ClickButton(iRow);
+		return;
+	}
 	this->iClickedColumn = this->ColumnAt(pMouse->iX);
 }
 
@@ -496,7 +568,11 @@ void TreeList::OnDoubleClick(void)
 	{
 		return;
 	}
-	if(this->Columns[this->iClickedColumn].bEditable)
+	if(this->pRows[this->iSelected].eButton == TREELISTBUTTON_ARROW && this->pRows[this->iSelected].iButton == this->iClickedColumn)
+	{
+		this->ClickButton(this->iSelected);
+	}
+	else if(this->Columns[this->iClickedColumn].bEditable)
 	{
 		this->Edit(this->iSelected, this->iClickedColumn);
 	}
@@ -507,6 +583,11 @@ void TreeList::OnDoubleClick(void)
 
 bool TreeList::OnKeyDown(const KEYPRESS *pKey)
 {
+	if(pKey->uKey == KEY_ARROWDOWN && (pKey->uModifiers & KEYMOD_ALT) && !this->ButtonArea(this->iSelected).IsEmpty())
+	{
+		this->ClickButton(this->iSelected);
+		return true;
+	}
 	if(pKey->uModifiers & (KEYMOD_ALT | KEYMOD_CTRL))
 	{
 		return false;
@@ -551,6 +632,10 @@ bool TreeList::OnKeyDown(const KEYPRESS *pKey)
 		default:
 			if(pKey->cCharacter > ' ' && this->EditRow(this->iSelected))
 			{
+				if(this->iEditRow < 0)
+				{
+					return true; //Its button was clicked.
+				}
 				const char sText[2] = { (char)pKey->cCharacter, '\0' };
 				this->EditBox.SetText(sText);
 				this->EditBox.Select(1, 0);
@@ -576,6 +661,13 @@ void TreeList::SetEditable(int iColumn, bool bEditable)
 	}
 }
 
+void TreeList::ClickButton(int iRow)
+{
+	this->EnsureVisible(iRow);
+	this->iButtonRow = iRow;
+	this->ButtonClicked.Raise(this);
+}
+
 bool TreeList::EditRow(int iRow)
 {
 	for(int iColumn = 0; this->IsRow(iRow) && iColumn < this->iColumns; iColumn++)
@@ -596,9 +688,15 @@ void TreeList::Edit(int iRow, int iColumn)
 	{
 		return;
 	}
+	const TREELISTBUTTON eButton = (this->pRows[iRow].iButton == iColumn) ? this->pRows[iRow].eButton : TREELISTBUTTON_NONE;
+	if(eButton == TREELISTBUTTON_ONLY)
+	{
+		this->ClickButton(iRow);
+		return;
+	}
 	this->EnsureVisible(iRow);
 	const int iLeft = iColumn ? this->ColumnLeft(iColumn) : this->TextLeft(iRow) - CELL_LEFT;
-	const int iRight = this->ColumnLeft(iColumn) + this->ColumnWidth(iColumn);
+	const int iRight = this->ColumnLeft(iColumn) + this->ColumnWidth(iColumn) - ((eButton != TREELISTBUTTON_NONE) ? BUTTON_WIDTH : 0);
 	const int iBoxWidth = (iRight - iLeft > MIN_COLUMN) ? iRight - iLeft : MIN_COLUMN;
 	const int iBoxHeight = Painter::LineHeight() + 6;
 	this->EditBox.SetBounds(iLeft, 1 + HEAD_HEIGHT + (iRow - this->iTop) * Painter::RowHeight() + (Painter::RowHeight() - iBoxHeight) / 2, iBoxWidth, iBoxHeight);

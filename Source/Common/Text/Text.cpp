@@ -180,6 +180,7 @@ DataNode *DataParser::Add(DataNode *pParent, uint uKind, const char *sName, uint
 		return NULL;
 	}
 	pNode->uKind = uKind;
+	pNode->uLine = this->uLine;
 	pNode->pParent = pParent;
 	if(pParent->pLast)
 	{

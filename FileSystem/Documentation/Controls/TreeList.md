@@ -57,7 +57,7 @@ The rows are counted from 0, in the order in which they are displayed. A row bel
 
 | Member | What it does |
 |---|---|
-| `void AddColumn(const char *sText, int iWidth)` | At most `TREELIST_MAX_COLUMNS` (6). The user can drag their borders |
+| `int AddColumn(const char *sText, int iWidth)` | Returns its index. At most `TREELIST_MAX_COLUMNS` (6). The user can drag their borders |
 | `int InsertRow(int iBefore, int iLevel, void *pTag)` | Returns its index. `RowCount()` puts it at the end. Level 0 is the outermost |
 | `void RemoveRows(int iFrom, int iCount)`<br>`void Clear()` | The tags are for the application to free |
 | `int RowCount()`<br>`void *RowTag(int iRow)`<br>`int RowLevel(int iRow)` | |
@@ -66,15 +66,27 @@ The rows are counted from 0, in the order in which they are displayed. A row bel
 | `void Expand(int iRow)`<br>`void Collapse(int iRow)`<br>`bool IsExpanded(int iRow)` | The first two raise `RowToggled` |
 | `int RowsBelow(int iRow)` | How many rows are displayed below it, because it is open |
 | `void SetMarked(int iRow, int iColumn)` | The text of this column has the color of errors, for something that has changed. -1 for none |
+| `void SetDim(int iRow, int iColumn, bool bDim)` | The text of this cell is gray, for something that is not important |
+| `void SetButton(int iRow, int iColumn, TREELISTBUTTON eButton)` | A small button in this cell while the row is selected, for a choice or a dialog. A row has at most one, see below |
 | `void SetSelectedRow(int iRow)`<br>`int SelectedRow()` | -1 for none |
 | `void SetTopRow(int iRow)`<br>`int TopRow()`<br>`void EnsureVisible(int iRow)` | Scrolls |
 | `void SetEditable(int iColumn, bool bEditable)` | The user can type in this column |
 | `void Edit(int iRow, int iColumn)` | Displays the box to type in |
 | `EditTarget *Editor()` | The box as an `EditTarget`, for the items *Cut*, *Copy* and *Paste* of a menu. `NULL` when nothing is edited |
+| `Rect ColumnArea(int iColumn)` | Its part of the head, in the control. Empty if there is no such column |
+| `Rect CellArea(int iRow, int iColumn)` | Where a cell is in the control, for a menu under it |
+
+| `TREELISTBUTTON` | The button |
+|---|---|
+| `TREELISTBUTTON_NONE` | There is none |
+| `TREELISTBUTTON_ARROW` | An arrow down. A double click on the cell clicks it too, and the user can still type |
+| `TREELISTBUTTON_MORE` | `...`. A double click on the cell edits it |
+| `TREELISTBUTTON_ONLY` | `...`, and the user can not type in the cell |
 
 | Member | During which event |
 |---|---|
 | `int ToggledRow()` | `RowToggled`: the row that was opened or closed |
+| `int ButtonRow()` | `ButtonClicked`: the row of the button |
 | `int EditedRow()`<br>`int EditedColumn()`<br>`const char *EditedText()` | `CellEdited`: the cell, and what the user has typed. The text is only good until the event is over |
 
 | Event | When |
@@ -83,11 +95,13 @@ The rows are counted from 0, in the order in which they are displayed. A row bel
 | `SelectedRowChanged` | Another row was selected |
 | `RowActivated` | A double click or Enter, where nothing can be edited |
 | `CellEdited` | The user has typed `EditedText()` for `EditedRow()` and `EditedColumn()`. The cell stays as it is, unless the application changes it |
+| `ButtonClicked` | The button of `ButtonRow()` was clicked. Show the menu or the dialog, and change the cell |
 
 | Key | What it does |
 |---|---|
 | Right, Left | Opens and closes a row, or goes to the first row below it and to the one that it belongs to |
 | F2, a letter, or a double click | Edits. Enter takes the text, Escape does not |
+| Alt+Down | Clicks the button of the row |
 
 *Variables* and *Watch* of [Visual Dev](../Guide/VisualDev.md#debugging) are made with it, see `Source\Apps\VisualDev\IDE\Source\ValueList.cpp` in the repository `TediOS-VisualDev`.
 

@@ -90,10 +90,11 @@ extern "C" int ApplicationMain(void)
 | `void SetTag(void *pTag)`<br>`void *Tag()` | Anything, for the application |
 | `void SetImage(const Image *pImage)`<br>`const Image *GetImage()` | A picture of 16 x 16 pixels at the left, like `Icons::Get("Folder")`. The item does not own it, so it must stay until the item is gone. `NULL` for none. With an image, no check mark is drawn |
 | `ContextMenu *SubMenu()` | The menu that the item opens, `NULL` if it is a normal item |
+| `ContextMenu *AddSubMenu()` | The item opens a menu from now on, and this is it. The one that it has already, if it does |
 | `Click` | Event: the item was chosen. The sender is the `MenuItem` |
 
-A shortcut can be `Ctrl+`, `Alt+` and `Shift+` with a letter, `F1` to `F12`, an arrow, `Home`, `End`,
-`PgUp`, `PgDn`, `Ins`, `Del`, `Space` or `Enter`.
+A shortcut can be `Ctrl+`, `Alt+` and `Shift+` with a letter, a digit, `F1` to `F12`, an arrow, `Home`, `End`,
+`PgUp`, `PgDn`, `Ins`, `Del`, `Space`, `Enter`, `Backspace` or `Tab`.
 
 ## ContextMenu
 
@@ -148,6 +149,7 @@ void OnZoomItem(Component *pSender)
 | `ContextMenu *Add(const char *sText)` | Adds a menu to the bar and returns it. The bar owns it. `NULL` if there are `MAINMENU_MAX_MENUS` already |
 | `ContextMenu *Menu(int iIndex)` | A menu by its position |
 | `int Count()` | How many there are |
+| `Rect MenuArea(int iIndex)` | Where its text is, in the bar. Empty if there is no such menu |
 | `bool HandleKey(const KEYPRESS *pKey)` | For `Form`: Alt with a letter, F10 and the shortcuts. An application does not call it |
 | `void OpenNext(ContextMenu *pFrom, bool bForward)` | For the open menu: what Left and Right do. An application does not call it |
 

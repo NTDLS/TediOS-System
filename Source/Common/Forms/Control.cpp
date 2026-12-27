@@ -31,6 +31,7 @@ Control::Control(void)
 	this->bForm = false;
 	this->bAllowDrop = false;
 	this->bMouseThrough = false;
+	this->bPreview = false;
 	this->bAllowDropFiles = false;
 	this->bItemPressed = false;
 	this->uAnchor = ANCHOR_LEFT | ANCHOR_TOP;
@@ -332,6 +333,13 @@ uint Control::ForeColor(void)
 
 bool Control::CanFocus(void)
 {
+	for(Control *pOuter = this->pParent; pOuter; pOuter = pOuter->pParent)
+	{
+		if(pOuter->bPreview)
+		{
+			return false;
+		}
+	}
 	return this->bTabStop && this->IsShown() && this->Enabled();
 }
 
@@ -394,7 +402,7 @@ void Control::PerformClick(void)
 Control *Control::ChildAt(int iFormX, int iFormY)
 {
 	const Rect rClient = this->ClientRect().Offset(this->FormX(), this->FormY());
-	if(!rClient.Contains(iFormX, iFormY))
+	if(this->bPreview || !rClient.Contains(iFormX, iFormY))
 	{
 		return this;
 	}

@@ -102,6 +102,9 @@ public:
 	bool AllowDrop(void) { return this->bAllowDrop; }
 	void SetMouseThrough(bool bThrough) { this->bMouseThrough = bThrough; }	//The mouse is for what is under it, like for a tip.
 	bool MouseThrough(void) { return this->bMouseThrough; }
+	//Its children are only displayed: it gets the mouse for them, and they get no keys. For the forms designer of Visual Dev.
+	void SetPreview(bool bPreview) { this->bPreview = bPreview; }
+	bool Preview(void) { return this->bPreview; }
 	void SetAllowDropFiles(bool bAllow) { this->bAllowDropFiles = bAllow; }	//The same for Form::DoDragFiles(), from any form.
 	bool AllowDropFiles(void) { return this->bAllowDropFiles; }
 	virtual const char *TypeName(void) { return "Control"; }	//Like "Button", see FormDescription.h.
@@ -193,6 +196,7 @@ private:
 	bool bForm;			//This is a Form.
 	bool bAllowDrop;
 	bool bMouseThrough;
+	bool bPreview;
 	bool bAllowDropFiles;
 	uint uAnchor;
 	uint uBackColor;

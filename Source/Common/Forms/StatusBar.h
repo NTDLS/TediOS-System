@@ -28,6 +28,7 @@ public:
 	int AddPanel(int iWidth);		//Returns its index, -1 if there are too many.
 	void SetPanelText(int iPanel, const char *sText);
 	const char *PanelText(int iPanel);
+	Rect PanelArea(int iPanel);		//In the bar. Empty if there is no such panel.
 
 protected:
 	virtual void OnPaint(Painter *pPainter);

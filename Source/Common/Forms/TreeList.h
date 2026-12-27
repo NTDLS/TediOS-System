@@ -26,6 +26,9 @@
     The rows are in the order in which they are displayed. When the user closes a row, those below it are removed after RowToggled.
 
     SetEditable() is for cells that the user can type in, after F2, a double click or a letter. CellEdited gets the text, and decides what becomes of it.
+
+    SetButton() is for a cell with a choice, or with a dialog. The button is displayed while the row is selected, and ButtonClicked is the time to show a menu
+        below CellArea().
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -36,6 +39,14 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define TREELIST_MAX_COLUMNS	6
+
+//For SetButton().
+enum TREELISTBUTTON {
+	TREELISTBUTTON_NONE = 0,
+	TREELISTBUTTON_ARROW,		//A double click clicks it, but the user can type too.
+	TREELISTBUTTON_MORE,		//"..."
+	TREELISTBUTTON_ONLY			//The same, and the user can not type.
+};
 
 //The box for a cell that is being changed.
 class TreeListBox : public TextBox {
@@ -55,7 +66,8 @@ public:
 	TreeList(void);
 	virtual ~TreeList(void);
 
-	void AddColumn(const char *sText, int iWidth);	//0 for the one that gets what is left. The user can drag their borders.
+	int AddColumn(const char *sText, int iWidth);	//Returns its index. 0 for the one that gets what is left. The user can drag their borders.
+	Rect ColumnArea(int iColumn);					//Its part of the head, in the control. Empty if there is no such column.
 	int InsertRow(int iBefore, int iLevel, void *pTag);	//Returns its index. RowCount() for the end, level 0 for the outermost.
 	void RemoveRows(int iFrom, int iCount);
 	void Clear(void);
@@ -70,6 +82,8 @@ public:
 	void Expand(int iRow);				//Raises RowToggled, if it is not open.
 	void Collapse(int iRow);
 	void SetMarked(int iRow, int iColumn);	//The text of this column is in the color of errors, for something that has changed. -1 for none.
+	void SetDim(int iRow, int iColumn, bool bDim);	//Gray, for something that is not important.
+	void SetButton(int iRow, int iColumn, TREELISTBUTTON eButton);	//Only one in a row.
 	int RowsBelow(int iRow);			//How many are displayed below it, because it is open.
 
 	void SetSelectedRow(int iRow);		//-1 for none.
@@ -85,11 +99,14 @@ public:
 	int EditedColumn(void) { return this->iEditedColumn; }
 	const char *EditedText(void) { return this->EditBox.Text(); }
 	int ToggledRow(void) { return this->iToggled; }				//During RowToggled.
+	int ButtonRow(void) { return this->iButtonRow; }			//During ButtonClicked.
+	Rect CellArea(int iRow, int iColumn);						//In the control.
 
 	EventHandler SelectedRowChanged;
 	EventHandler RowActivated;			//A double click on a row, or Enter, where nothing can be edited.
 	EventHandler RowToggled;			//See IsExpanded().
 	EventHandler CellEdited;
+	EventHandler ButtonClicked;			//Also by Alt+Down.
 
 protected:
 	virtual void OnPaint(Painter *pPainter);
@@ -116,6 +133,9 @@ private:
 		bool bExpandable;
 		bool bExpanded;
 		int iMarked;
+		uint uDim;						//A bit for each column.
+		int iButton;					//The column with it.
+		TREELISTBUTTON eButton;
 		void *pTag;
 		char *sCells[TREELIST_MAX_COLUMNS];
 	} ROW;
@@ -132,6 +152,8 @@ private:
 	int TextLeft(int iRow);				//Of the first column, behind the "+".
 	void PaintRow(Painter *pPainter, int iRow, int iY);
 	void Toggle(int iRow);
+	Rect ButtonArea(int iRow);			//Empty without one.
+	void ClickButton(int iRow);
 	bool EditRow(int iRow);				//The first column that can be edited. False if there is none.
 	void EndEdit(void);
 	void OnScroll(Component *pSender);
@@ -148,6 +170,7 @@ private:
 	int iClickedColumn;					//-1 when the last click was on no row, or on a "+".
 	int iSizing;						//The column whose border is dragged, -1 for none.
 	int iToggled;
+	int iButtonRow;
 	int iEditRow;						//-1 when nothing is edited.
 	int iEditColumn;
 	int iEditedRow;

@@ -106,6 +106,20 @@ const char *ToolBar::Hint(void)
 	return (this->pHot && this->pHot->sHint) ? this->pHot->sHint : "";
 }
 
+Rect ToolBar::PartArea(int iIndex)
+{
+	int iLeft = BAR_MARGIN;
+	for(ToolBarButton *pButton = this->pFirst; pButton; pButton = pButton->pNext)
+	{
+		if(iIndex-- == 0)
+		{
+			return Rect(iLeft, (this->iHeight - BUTTON_SIZE) / 2, pButton->Width(), BUTTON_SIZE);
+		}
+		iLeft += pButton->Width();
+	}
+	return Rect();
+}
+
 ToolBarButton *ToolBar::ButtonAt(int iX, int iY)
 {
 	int iLeft = BAR_MARGIN;
@@ -168,7 +182,7 @@ void ToolBar::OnPaint(Painter *pPainter)
 			if(pButton->pImage)
 			{
 				const int iIn = (BUTTON_SIZE - ICON_SIZE) / 2;
-				pPainter->DrawImage(iX + iIn, iY + iIn, pButton->pImage, pButton->bEnabled ? 255 : DISABLED_OPACITY);
+				pPainter->DrawImage(Rect(iX + iIn, iY + iIn, ICON_SIZE, ICON_SIZE), pButton->pImage, pButton->bEnabled ? 255 : DISABLED_OPACITY);
 			}
 		}
 		iX += pButton->Width();

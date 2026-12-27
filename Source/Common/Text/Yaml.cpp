@@ -609,6 +609,7 @@ static bool ReadBlock(Yaml *y, DataNode *pNode, uint uDepth)
 			{
 				return y->Fail(DATA_ERROR_SYNTAX);
 			}
+			y->p->uLine = pLine->uLine;		//For Add().
 			const char *pRest = pLine->pStart + 1;
 			while(pRest < pLine->pEnd && IsSpace(*pRest)) pRest++;
 			if(pRest == pLine->pEnd)
@@ -647,6 +648,7 @@ static bool ReadBlock(Yaml *y, DataNode *pNode, uint uDepth)
 				return y->Fail(DATA_ERROR_SYNTAX);
 			}
 
+			y->p->uLine = pLine->uLine;
 			DataText Key;
 			Key.Init();
 			if(!ReadKey(y, pLine->pStart, pColon, &Key))

@@ -130,6 +130,7 @@ ends removed, and `""` when there is none.
 |---|---|
 | `const char *Name() const`<br>`const char *Text() const`<br>`uint Kind() const` | See [the tree](#the-tree). `DATA_VALUE` is 0, `DATA_OBJECT` 1 and `DATA_LIST` 2 |
 | `uint Count() const` | How many children it has |
+| `uint Line() const` | Its line in the file, from 1, for a message about a wrong value. 0 for the document |
 | `const DataNode *First() const`<br>`const DataNode *Next() const`<br>`const DataNode *Parent() const` | Around it in the tree, `NULL` if there is none |
 | `const DataNode *Item(uint uIndex) const`<br>`const DataNode *Child(const char *sName) const`<br>`const DataNode *Find(const char *sPath) const` | A child by its place or name, or anything below it by a path |
 

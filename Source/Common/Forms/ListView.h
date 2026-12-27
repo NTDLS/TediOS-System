@@ -50,6 +50,7 @@ public:
 	void SetCell(int iRow, int iColumn, const char *sText);
 	const char *Cell(int iRow, int iColumn);	//"" if there is none.
 	int ColumnWidth(int iColumn);			//In pixels, now.
+	Rect ColumnArea(int iColumn);			//Its part of the head, in the control. Empty if there is no such column.
 	void SetColumnWidth(int iColumn, int iWidth);
 	void SetColumnUnits(int iColumn);
 	void SetRowIcon(int iRow, uint uIcon);	//ICON_*, before the text of the first column.

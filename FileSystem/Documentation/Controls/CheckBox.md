@@ -71,6 +71,7 @@ A click anywhere on the control works, also on the text. `Click` is raised after
 | [Parent and children](Control.md#parent-and-children) | `Add(pChild)`, `Remove(pChild)`, `Parent()`, `FindForm()` |
 | [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
 | [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
+| `const char *TypeName()` | `"CheckBox"`, for the form [as text](../Forms/FormDescription.md) |
 
 ## Defaults
 
@@ -85,5 +86,4 @@ Private, in `CheckBox.cpp`:
 | `BOX_SIZE` | 14 | The width and height of the box |
 | `TEXT_GAP` | 6 | Pixels between the box and the text |
 
-There is no radio button. Use a [ComboBox](ComboBox.md) or a [ListBox](ListBox.md) to choose one of several things.
-| `const char *TypeName()` | `"CheckBox"`, for the form [as text](../Forms/FormDescription.md) |
+To choose one of several things there is [RadioButton](RadioButton.md).
