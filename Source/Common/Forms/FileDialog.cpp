@@ -61,6 +61,32 @@ static bool EndsWith(const char *sName, const char *sEnd)
 	return uName >= uEnd && strcmpi(sName + uName - uEnd, sEnd) == 0;
 }
 
+//In one of them, with ";" between them.
+static bool EndsWithOne(const char *sText, const char *sEnds)
+{
+	char sEnd[FILE_MAX_NAME];
+	uint uLength = 0;
+	for(;; sEnds++)
+	{
+		if(*sEnds && *sEnds != ';')
+		{
+			sEnd[uLength] = *sEnds;
+			uLength += (uLength + 1 < sizeof(sEnd)) ? 1 : 0;
+			continue;
+		}
+		sEnd[uLength] = '\0';
+		if(EndsWith(sText, sEnd))
+		{
+			return true;
+		}
+		if(!*sEnds)
+		{
+			return false;
+		}
+		uLength = 0;
+	}
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 FileDialog::FileDialog(bool bSave)
@@ -161,7 +187,7 @@ void FileDialog::Load(const char *sDirectory)
 		{
 			const SYSFILEINFO *pInfo = &Batch[uItem];
 			const bool bDirectory = (pInfo->uAttributes & FILEATTRIB_DIRECTORY) != 0;
-			if(!bDirectory && this->sExtension && !EndsWith(pInfo->sName, this->sExtension))
+			if(!bDirectory && this->sExtension && !EndsWithOne(pInfo->sName, this->sExtension))
 			{
 				continue;
 			}

@@ -109,6 +109,9 @@ extern "C" int ApplicationMain(void)
 | `void SetText(const char *sText)`<br>`const char *Text()` | The text |
 | `void SetTag(void *pTag)`<br>`void *Tag()` | Any pointer, for the application |
 | `void SetIcon(uint uIcon)` | An `ICON_*` of [Painter](../Forms/Painter.md#icons) |
+| `void SetImage(const Image *pImage)` | A picture of 16 pixels instead of the icon. The node does not own it, so it has to stay. `NULL` for the icon |
+| `void SetBold(bool bBold)` | Its text is bold, for one that is different from the others |
+| `void SetDim(bool bDim)` | Its text is gray, like that of a hidden file |
 | `void SetHasChildren(bool bHas)` | Displays the `+` before there are children. They are then added in `BeforeExpand` |
 | `bool HasChildren()` | It has children, or `SetHasChildren(true)` says so |
 | `TreeNode *Parent()` | The node that it is in, `NULL` at the top |
@@ -128,6 +131,7 @@ extern "C" int ApplicationMain(void)
 | `TreeNode *FirstNode()` | The first node at the top, `NULL` if there is none |
 | `void SetSelectedNode(TreeNode *pNode)`<br>`TreeNode *SelectedNode()` | Selects only this one, and opens its parents. `NULL` for none |
 | `void EnsureVisible(TreeNode *pNode)` | Scrolls so that it can be seen |
+| `int TopRow()`<br>`void SetTopRow(int iRow)` | The first row that is displayed. For scrolling back to the same place after the nodes were made again |
 | `TreeNode *ExpandingNode()` | During `BeforeExpand`: the node that opens |
 | `TreeNode *DropNode()` | During `DragOver` and `DragDrop`: the node under the mouse, or `NULL` |
 | `void SetMultiSelect(bool bMulti)`<br>`bool MultiSelect()` | More than one node can be selected. `SelectedNode()` is then the current node |

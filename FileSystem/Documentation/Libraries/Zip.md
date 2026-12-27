@@ -41,7 +41,7 @@ The status bar displays the progress, and Ctrl+C stops. They are gray on a disk 
 
 ## In an application
 
-`Source/Common/Zip` has `ZipReader` and `ZipWriter`. Name `Zip Zlib` in the `Build.bat` of the application:
+`Source/Common/Zip` has `ZipReader` and `ZipWriter`. Name `Zip Zlib` in [project](../Guide/Building.md#the-project-of-an-application):
 
 ```bat
 CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" BACKUP Zip Zlib

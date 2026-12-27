@@ -12,7 +12,7 @@ Obj                              Compiled objects, can be deleted
 Source
     Kernel                       The operating system itself
     Drivers                      What the kernel loads for devices
-    Apps                         A directory for each application
+    Apps                         A directory for each application, and Apps.vdsln with all of them
         Shell                    The command line
         ...
     TestApps                     The same for applications that test TediOS
@@ -69,7 +69,7 @@ Applications that only test TediOS, like `datatest`, `formtest` and `iostress`. 
 | `OS.h` | `OS_NAME` and `OS_VERSION` | |
 | `Toolchain.bat`, `BuildApplication.bat` | For the build | [Building](Building.md) |
 
-Libraries, which an application names in its `Build.bat`. Each is a file in `System\Libraries`, like `FORMS.BXL`:
+Libraries, which an application names in its [project](Building.md#the-project-of-an-application). Each is a file in `System\Libraries`, like `FORMS.BXL`:
 
 | Directory | What is in it | Page |
 |---|---|---|

@@ -1,0 +1,22 @@
+{
+  "name": "NetStress",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/NetStress.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/NetStress.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

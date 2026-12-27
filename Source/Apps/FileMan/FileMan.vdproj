@@ -1,0 +1,25 @@
+{
+  "name": "FileMan",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["UI"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/FileMan.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/FileMan.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

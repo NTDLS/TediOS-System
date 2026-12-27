@@ -370,8 +370,8 @@ static void TestXML(TESTS *pTests)
 //The tree under pNode, a line for each node.
 static jmp_buf gPlace;
 
-//Jumps back from a few functions deep.
-static void JumpBack(int iDepth, int iValue)
+//Jumps back from a few functions deep. The attribute: the compiler would make a loop of the calls.
+__attribute__((optimize("no-optimize-sibling-calls"))) static void JumpBack(int iDepth, int iValue)
 {
 	if(iDepth > 0)
 	{

@@ -1,0 +1,22 @@
+{
+  "name": "More",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/More.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/More.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

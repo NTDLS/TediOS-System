@@ -11,7 +11,7 @@ REM The first two are applications of TediOS, in Source\Apps. Tools\WindowsApi h
 REM The others are in C#, in Tools\TOSTools.slnx, and need the .NET 10 SDK.
 REM   BuildTools.bat            Builds all of them.
 REM   BuildTools.bat builders   Only the first two: nothing else is needed to build TediOS.
-REM Run it again after changing a tool, or one of the libraries BuildTools, FormFiles and Text. The other batch files only run it when their tool is missing.
+REM Run it again after changing a tool, or one of the libraries BuildTools, CodeTools, FormFiles and Text. The other batch files only run it when their tool is missing.
 SETLOCAL
 CD /D "%~dp0"
 CALL Source\Common\Toolchain.bat
@@ -29,7 +29,7 @@ SET FLAGS=-m64 -std=gnu++98 -O2 -Wno-write-strings -fno-rtti -fno-exceptions
 g++.exe %FLAGS% -c -o Tools/WindowsApi/obj/Host.o Tools/WindowsApi/Host.cpp || GOTO Failed
 SET FLAGS=%FLAGS% -Wno-format -ffreestanding -fno-builtin -static -s -ISource
 SET SHARED=Source/Common/BuildTools/*.cpp Source/Common/STDLib.cpp Source/Common/String.cpp Source/Common/float.cpp Source/Common/sprintf.cpp Tools/WindowsApi/Api.cpp Tools/WindowsApi/obj/Host.o
-CALL :BuildNative ApplicationBuilder Source/Common/FormFiles/*.cpp Source/Common/Text/*.cpp Source/Common/Crypto/Sha256.cpp || GOTO Failed
+CALL :BuildNative ApplicationBuilder Source/Common/FormFiles/*.cpp Source/Common/Text/*.cpp Source/Common/Crypto/Sha256.cpp "Source/Common/CodeTools/Project.cpp Source/Common/CodeTools/Solution.cpp Source/Common/CodeTools/Json.cpp Source/Common/Application/API/FilePatterns.cpp" || GOTO Failed
 CALL :BuildNative ImageBuilder Source/Common/SHA1/*.cpp || GOTO Failed
 IF /I "%~1"=="builders" EXIT /B 0
 
@@ -56,7 +56,7 @@ REM ----------------------------------------------------------------------------
 REM Builds the application %1 of Source\Apps for Windows, with the sources of the libraries that it uses.
 :BuildNative
 Echo Building %1...
-g++.exe %FLAGS% -o Tools/Bin/%1.exe Source/Apps/%1/Source/*.cpp %2 %3 %4 %SHARED%
+g++.exe %FLAGS% -o Tools/Bin/%1.exe Source/Apps/%1/Source/*.cpp %2 %3 %4 %~5 %SHARED%
 EXIT /B %ERRORLEVEL%
 
 REM ----------------------------------------------------------------------------------------------------------------------

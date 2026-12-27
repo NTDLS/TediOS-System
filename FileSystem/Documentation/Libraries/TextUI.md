@@ -2,7 +2,7 @@
 
 `TextUI/TextScreen.h`. A title, a row of buttons, boxes, lists and a progress bar in the style of the tools of MS-DOS. `scandisk`, `defrag` and `install` are made with it.
 
-In `Build.bat`: `TextUI`.
+In the [project](../Guide/Building.md#the-project-of-an-application): `TextUI`.
 
 ```cpp
 #include "Common/Application/API.h"

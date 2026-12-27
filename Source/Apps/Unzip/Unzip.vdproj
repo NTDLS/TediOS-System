@@ -1,0 +1,25 @@
+{
+  "name": "Unzip",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Zip", "Zlib"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/Unzip.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/Unzip.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

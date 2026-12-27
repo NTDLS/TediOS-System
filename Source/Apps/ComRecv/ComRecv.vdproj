@@ -1,0 +1,22 @@
+{
+  "name": "ComRecv",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/ComRecv.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/ComRecv.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

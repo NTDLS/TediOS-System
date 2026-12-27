@@ -1,0 +1,25 @@
+{
+  "name": "FileServ",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Packets", "SHA1"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/FileServ.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/FileServ.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

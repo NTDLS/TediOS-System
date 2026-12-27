@@ -1,0 +1,25 @@
+{
+  "name": "Defrag",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["DiskTools", "TextUI"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/Defrag.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/Defrag.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

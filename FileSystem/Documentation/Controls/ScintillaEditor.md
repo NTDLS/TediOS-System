@@ -5,7 +5,7 @@ other systems use too, as a control. It has colors for more than a hundred langu
 
 [TextEditor](TextEditor.md) is the small one, for plain text. An application that only needs that should not use this one: the library is almost 6 MB.
 
-Name `Forms Imaging Scintilla` in `Build.bat`. Add `Fonts` to use `SetFont()`.
+Name `Forms Imaging Scintilla` in the [project](../Guide/Building.md#the-project-of-an-application). Add `Fonts` to use `SetFont()`.
 
 ## Example
 

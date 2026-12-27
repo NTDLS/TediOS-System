@@ -43,11 +43,10 @@ extern "C" int ApplicationMain(void)
 }
 ```
 
-Its `Build.bat` names the library, and Imaging, which Forms draws pictures with:
+Its [project](../Guide/Building.md#the-project-of-an-application) names the library, and Imaging, which Forms draws pictures with:
 
-```bat
-@ECHO OFF
-CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" HELLO Forms Imaging
+```json
+"linker": { "libraries": ["Forms", "Imaging"] }
 ```
 
 [Your first app](../Guide/FirstApp.md) does this step by step.

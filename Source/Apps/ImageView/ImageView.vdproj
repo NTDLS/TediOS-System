@@ -1,0 +1,25 @@
+{
+  "name": "ImageView",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Forms", "Imaging"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/ImageView.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/ImageView/ImageView.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

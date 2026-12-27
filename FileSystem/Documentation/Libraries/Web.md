@@ -1,6 +1,6 @@
 # Web
 
-`Source/Common/Web` is for applications that make a page of [the web server](../Guide/Applications.md#webserv). Name `Web` in the `Build.bat`.
+`Source/Common/Web` is for applications that make a page of [the web server](../Guide/Applications.md#webserv). Name `Web` in the [project](../Guide/Building.md#the-project-of-an-application).
 
 This one says hello to the name in `http://10.0.0.5/hello?name=Ted`:
 

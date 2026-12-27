@@ -1,7 +1,7 @@
 # The Trash Bin
 
 `Source/Common/Trash`. Deleted files and directories that can be restored. [Explore](../Guide/Applications.md#explore), [Desktop](../Guide/Desktop.md#the-trash-bin) and
-Visual Dev put there what the user deletes, and any application can. It needs no forms. Name `Trash` in the [`Build.bat`](../Guide/Building.md).
+Visual Dev put there what the user deletes, and any application can. It needs no forms. Name `Trash` in the [project](../Guide/Building.md#the-project-of-an-application).
 
 ```cpp
 #include "Common/Application/API.h"

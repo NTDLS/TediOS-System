@@ -1587,20 +1587,38 @@ void Form::HandleMouse(const FORMEVENT *pEvent)
 		}
 		else if(bInside && !bLeft && (uReleased & MOUSEBUTTON_RIGHT))
 		{
-			for(Control *pOwner = pControl; pOwner; pOwner = pOwner->pParent)
-			{
-				ContextMenu *pMenu = pOwner->ClickMenu();
-				if(pMenu)
-				{
-					pMenu->Show(pOwner, pMouse->iX - pOwner->FormX(), pMouse->iY - pOwner->FormY());
-					break;
-				}
-			}
+			(void)this->ShowMenuOf(pControl, pMouse);
 		}
 	}
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//The menu for a right click on a control, or the one of what it is in. Without a mouse it is for Shift+F10. False if there is none.
+bool Form::ShowMenuOf(Control *pControl, const MOUSEEVENT *pMouse)
+{
+	for(Control *pOwner = pControl; pOwner; pOwner = pOwner->pParent)
+	{
+		ContextMenu *pMenu = pOwner->ClickMenu();
+		if(pMenu)
+		{
+			int iX = pMouse ? pMouse->iX - pOwner->FormX() : 0;
+			int iY = pMouse ? pMouse->iY - pOwner->FormY() : 0;
+			if(!pMouse)
+			{
+				pOwner->MenuPosition(&iX, &iY);
+			}
+			pMenu->Show(pOwner, iX, iY, !pMouse);
+			return true;
+		}
+	}
+	return false;
+}
+
+bool Form::OnPreviewKey(const KEYPRESS *pKey)
+{
+	return false;
+}
 
 void Form::HandleKey(const KEYPRESS *pKey)
 {
@@ -1612,6 +1630,10 @@ void Form::HandleKey(const KEYPRESS *pKey)
 			this->EndDrag(false);
 		}
 		return; //No keys while dragging.
+	}
+	if(this->OnPreviewKey(pKey))
+	{
+		return;
 	}
 	if((uModifiers & KEYMOD_ALT) && pKey->uKey == KEY_F4)
 	{
@@ -1636,6 +1658,10 @@ void Form::HandleKey(const KEYPRESS *pKey)
 	if(pKey->uKey == KEY_TAB && !(uModifiers & (KEYMOD_CTRL | KEYMOD_ALT)))
 	{
 		this->MoveFocus(!(uModifiers & KEYMOD_SHIFT));
+		return;
+	}
+	if(pKey->uKey == KEY_F10 && uModifiers == KEYMOD_SHIFT && this->pFocus && this->ShowMenuOf(this->pFocus, NULL))
+	{
 		return;
 	}
 	if(this->OnKeyDown(pKey))

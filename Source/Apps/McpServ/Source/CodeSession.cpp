@@ -254,17 +254,16 @@ bool CodeSession::Use(ToolCall *pCall, const char *sPath)
 		this->AddFiles(Given, bDirectory);
 		return true;
 	}
-	this->AddFiles(WithBackslash(New.Directory()), true);
-	const String Inside = New.Directory() + "\\";
-	for(uint uFolder = 0; uFolder < New.Folders.Count(); uFolder++)
+	if(::Files::Name(NewPath).IsSameName(COMPILE_FLAGS))
 	{
-		for(uint uFile = 0; uFile < New.Folders[uFolder].Files.Count(); uFile++)
+		this->AddFiles(WithBackslash(New.Directory()), true);
+		return true;
+	}
+	for(uint uFile = 0; uFile < New.Files().Count() && this->Sources.Count() < MAX_SOURCES; uFile++)
+	{
+		if(IsSource(New.Files()[uFile]))
 		{
-			const String Path = New.FullPath(New.Folders[uFolder].Files[uFile]);
-			if(IsSource(Path) && strnicmp(Path.Text(), Inside.Text(), Inside.Length()) != 0)
-			{
-				this->Sources.Add(Path);
-			}
+			this->Sources.Add(New.FullPath(New.Files()[uFile]));
 		}
 	}
 	return true;

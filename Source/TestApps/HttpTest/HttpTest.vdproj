@@ -1,0 +1,25 @@
+{
+  "name": "HttpTest",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Http", "Text", "Tls"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/HttpTest.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/HttpTest.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "Install",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["DiskTools", "TextUI"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/Install.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/Install.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

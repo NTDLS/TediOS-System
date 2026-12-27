@@ -1,0 +1,25 @@
+{
+  "name": "CLibTest",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Newlib"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/CLibTest.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/CLibTest.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

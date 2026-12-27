@@ -1,13 +1,13 @@
 # Libraries
 
 Directories of `Source/Common` that an application can use, next to the [API](../API/README.md) that it always has. An application names them in its
-`Build.bat`:
+[project](../Guide/Building.md#the-project-of-an-application), the `.vdproj` file:
 
-```bat
-CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" MyApp Forms Imaging Text
+```json
+"linker": { "libraries": ["Forms", "Imaging", "Text"] }
 ```
 
-| Library | What it does | Name in `Build.bat` | Include |
+| Library | What it does | Names in the project | Include |
 |---|---|---|---|
 | [Forms](../Forms/README.md) | Forms and controls | `Forms Imaging` | `Forms/Forms.h` |
 | [Scintilla](../Controls/ScintillaEditor.md) | An editor for source code | `Forms Imaging Scintilla` | `Scintilla/ScintillaEditor.h` |
@@ -35,7 +35,7 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" MyApp Forms Imaging Text
 | [FileTools](FileTools.md) | The menu for files, dragging them, shortcuts, the Trash Bin, the properties of a disk | `Forms Imaging Text Associations FileTools` | `FileTools/FileCommands.h`, `FileTools/Shortcut.h` |
 | [StartupFile](StartupFile.md) | What runs when TediOS starts | `Text StartupFile` | `StartupFile/StartupFile.h` |
 | [FormFiles](FormFiles.md) | Reads and writes `.form` files and `Resources.yaml`, and makes C++ from them | `Text BuildTools FormFiles` | `FormFiles/FormFile.h`, `FormFiles/ResourceFile.h` |
-| [CodeTools](CodeTools.md) | Asks `clangd` about C and C++, and reads `.vdproj` files | `Text BuildTools FormFiles CodeTools` | `CodeTools/CodeClient.h`, `CodeTools/Project.h` |
+| [CodeTools](CodeTools.md) | Asks `clangd` about C and C++, and reads `.vdproj` and `.vdsln` files | `Text BuildTools FormFiles CodeTools` | `CodeTools/CodeClient.h`, `CodeTools/Project.h`, `CodeTools/Solution.h` |
 | [BuildTools](BuildTools.md) | Runs compilers, and knows what has changed. Texts, lists and paths for that | `BuildTools` | `BuildTools/Job.h`, `BuildTools/ObjectState.h`, `BuildTools/Files.h` |
 | [Debugger](Debugger.md) | Breakpoints on lines, steps, call stacks and variables | `BuildTools Debugger` | `Debugger/Debugger.h` |
 | [Web](Web.md) | Applications that make a page of the web server | `Web` | `Web/WebRequest.h` |
@@ -103,7 +103,7 @@ A password has `SERVICE_MIN_PASSWORD` (8) to `SERVICE_MAX_PASSWORD` (128) charac
 
 ## A library of your own
 
-Make a directory in `Source/Common` with its `.h` and `.cpp` files, and name it in the `Build.bat` of the applications. Nothing else has to be changed:
+Make a directory in `Source/Common` with its `.h` and `.cpp` files, and name it in the projects of the applications. Nothing else has to be changed:
 the build compiles every source in it, and makes `System\Libraries\NAME.BXL` of it. Two files of one library can not have the same name with another
 extension.
 
@@ -138,7 +138,7 @@ define MBEDTLS_CONFIG_FILE="TlsConfig.h"
 | `copy <directory or file> <directory of TediOS>` | Copies all its files to TediOS, like headers for `tcc`. A file that an earlier line copied stays |
 | `copy-headers <directory> <directory of TediOS>` | Only the headers, and not those of the directories in it. `SDK` has these lines for [the SDK](../Guide/SDK.md) |
 
-Except for `copy`, they are only for the files of this library, `.cpp` files too. An application can have the same lines in `Application.txt`, next to its `Build.bat`, like
+Except for `copy`, they are only for the files of this library, `.cpp` files too. An application can have the same lines in `Application.txt`, next to its `Build.bat`, which names the libraries then, like
 [`as` and `ld`](Binutils.md) or [`tcc`](TinyCC.md). There, `output <directory of TediOS>` puts it somewhere else than in `Apps`, and
 `link-option <option>` is an option for the linker.
 
@@ -157,5 +157,5 @@ A library can also change how its applications are built, like [Newlib](Newlib.m
 
 ## Headers that are not described
 
-Some headers are only for the library that they are in. Applications do not include them, so they have no reference: `Imaging/Inflate.h` and the readers of the formats, `Text/TextParser.h`, `Zip/ZipFormat.h`,
+Some headers are only for the library that they are in. Applications do not include them, so they have no reference: `Imaging/Inflate.h` and the readers of the formats, `Text/TextParser.h`, `CodeTools/Json.h`, `Zip/ZipFormat.h`,
 `Ssh/SshTransport.h`, `Ssh/SshPacket.h`, `Ssh/SftpProtocol.h`, `FileTools/PropertyList.h` and `Scintilla/Bridge.h`. `*Design.h` and `Resources.h` are made by the build. The headers of others, like `sqlite3.h`, have their own documentation.

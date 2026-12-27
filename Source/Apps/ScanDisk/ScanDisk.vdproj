@@ -1,0 +1,25 @@
+{
+  "name": "ScanDisk",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["DiskTools", "TextUI"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/ScanDisk.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/ScanDisk.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

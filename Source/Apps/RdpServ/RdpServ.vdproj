@@ -1,0 +1,25 @@
+{
+  "name": "RdpServ",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["ServiceLog", "ServiceLogin", "Text", "TweetNaCl", "Tls", "Fonts"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/RdpServ.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/RdpServ.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

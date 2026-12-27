@@ -1,0 +1,25 @@
+{
+  "name": "ThreadTest",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++17",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["LibStdCxx", "Newlib"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/ThreadTest.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/ThreadTest.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

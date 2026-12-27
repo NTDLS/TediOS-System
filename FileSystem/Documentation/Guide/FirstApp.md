@@ -10,19 +10,37 @@ Every application is a directory in `Source\Apps`:
 ```
 Source\Apps\Todo
     Build.bat
+    Todo.vdproj
     Source
         Entry.cpp
         TOSVersion.H
 ```
 
-`Build.bat` has the name of the application, which is the name of the directory, and the libraries it uses:
+`Todo.vdproj` is [its project](Building.md#the-project-of-an-application), with the libraries that it uses and where it goes. The name is that of the directory:
+
+```json
+{
+  "name": "Todo",
+  "system": true,
+  "linker": {
+    "libraries": ["Forms", "Imaging"]
+  },
+  "configurations": [
+    { "name": "Debug", "output": "Bin/Debug/Todo.bxe", "optimize": "none", "debug": true },
+    { "name": "Release", "output": "../../../FileSystem/Apps/Todo/Todo.bxe", "optimize": "speed", "debug": false }
+  ]
+}
+```
+
+`Build.bat` builds it:
 
 ```bat
 @ECHO OFF
-CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" Todo Forms Imaging
+CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0Todo.vdproj" %*
 ```
 
-There is no list of applications to change: `Build.bat` in the root builds every directory of `Source\Apps` and `Source\TestApps` that has a `Build.bat`.
+There is no list of applications to change: `Build.bat` in the root builds every directory of `Source\Apps` and `Source\TestApps` that has a `Build.bat`. Add the project to
+`Source\Apps\Apps.vdsln` too, and [Visual Dev](VisualDev.md) displays it with the others.
 
 Every application has a `TOSVersion.H`, with who made it, its name, version and description:
 
@@ -251,7 +269,7 @@ What to see in it:
 Build.bat
 ```
 
-Or only this application, with `Source\Apps\Todo\Build.bat`. That makes `FileSystem\Apps\Todo.bxe`, but not the images.
+Or only this application, with `Source\Apps\Todo\Build.bat`. That makes `FileSystem\Apps\Todo\Todo.bxe`, but not the images.
 
 ## 4. Run it
 
@@ -302,12 +320,20 @@ Put each class in a file of its own in `Source\Apps\Todo\Source`. All `.cpp` fil
 
 ## An application for the command line
 
-Without forms it is even shorter. `Build.bat`:
+Without forms it is even shorter. `Greet.vdproj` needs no libraries, and it goes to `Utility`, where the shell finds it:
 
-```bat
-@ECHO OFF
-CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" GREET
+```json
+{
+  "name": "Greet",
+  "system": true,
+  "configurations": [
+    { "name": "Debug", "output": "Bin/Debug/Greet.bxe", "optimize": "none", "debug": true },
+    { "name": "Release", "output": "../../../FileSystem/Apps/Utility/Greet.bxe", "optimize": "speed", "debug": false }
+  ]
+}
 ```
+
+`Build.bat` is the same, with `Greet.vdproj`.
 
 `Source\Entry.cpp`:
 

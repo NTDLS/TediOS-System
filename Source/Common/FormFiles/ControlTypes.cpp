@@ -175,6 +175,7 @@ static const PROPERTYTYPE gTabStrip[] = {
 static const PROPERTYTYPE gTextBox[] = {
 	{ "MaxLength", PROPERTY_NUMBER, NULL, "255" },
 	{ "PasswordChar", PROPERTY_CHARACTER, NULL, NULL },
+	{ "Placeholder", PROPERTY_TEXT, NULL, NULL },
 	{ "ReadOnly", PROPERTY_BOOL, NULL, "false" },
 	LAST_PROPERTY
 };

@@ -1,0 +1,25 @@
+{
+  "name": "Notes",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["SQLite"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/Notes.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/Notes.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

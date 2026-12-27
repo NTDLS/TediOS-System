@@ -1,0 +1,25 @@
+{
+  "name": "ApplicationBuilder",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Crypto", "Text", "BuildTools", "FormFiles", "CodeTools"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/ApplicationBuilder.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/ApplicationBuilder.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

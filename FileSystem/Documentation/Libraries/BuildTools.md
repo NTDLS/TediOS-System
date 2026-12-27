@@ -2,7 +2,7 @@
 
 What the applications that build something share: `ApplicationBuilder`, `ImageBuilder` and [Visual Dev](../Guide/VisualDev.md).
 
-In `Build.bat`: `BuildTools`.
+In the [project](../Guide/Building.md#the-project-of-an-application): `BuildTools`.
 
 | Include | What it has |
 |---|---|

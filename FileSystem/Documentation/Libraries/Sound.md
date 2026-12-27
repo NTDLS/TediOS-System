@@ -1,6 +1,6 @@
 # Sound
 
-WAV files, on top of [`SoundStream`](../API/Sound.md). Name `Sound` in the `Build.bat`.
+WAV files, on top of [`SoundStream`](../API/Sound.md). Name `Sound` in the [project](../Guide/Building.md#the-project-of-an-application).
 
 ## SoundEffect
 

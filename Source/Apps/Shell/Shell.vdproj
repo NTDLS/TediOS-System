@@ -1,0 +1,25 @@
+{
+  "name": "Shell",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Text", "StartupFile"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/Shell.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/Shell.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

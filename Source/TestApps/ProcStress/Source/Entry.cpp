@@ -81,10 +81,11 @@ static int TextThread(void *pArgument)
 	{
 		YieldThread();
 	}
+	volatile char *pEnd = gText + uLength; //Without volatile, the compiler only writes the null.
 	for(;;)
 	{
-		gText[uLength] = 'x';
-		gText[uLength] = '\0';
+		*pEnd = 'x';
+		*pEnd = '\0';
 	}
 	return 0;
 }

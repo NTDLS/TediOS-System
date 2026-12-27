@@ -1,0 +1,25 @@
+{
+  "name": "Explore",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Forms", "Imaging", "Text", "Associations", "FileTools", "Trash"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/Explore.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Explore/Explore.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

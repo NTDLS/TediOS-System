@@ -1,0 +1,25 @@
+{
+  "name": "Scheduler",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Text"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/Scheduler.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/Scheduler.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

@@ -1,2 +1,2 @@
 @ECHO OFF
-CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" SHA1 SHA1
+CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0SHA1.vdproj" %*

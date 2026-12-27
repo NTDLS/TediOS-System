@@ -1,2 +1,2 @@
 @ECHO OFF
-CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" Shell Text StartupFile
+CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0Shell.vdproj" %*

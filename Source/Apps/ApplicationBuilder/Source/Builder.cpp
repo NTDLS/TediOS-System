@@ -18,6 +18,7 @@
 #include "Common/BuildTools/ObjectState.h"
 #include "Common/FormFiles/FormFile.h"
 #include "Common/FormFiles/ResourceFile.h"
+#include "Common/CodeTools/Project.h"
 
 static const char *const KernelDirectories[] = { "Core", "Drivers", "FileSystems", "HyperV", "Network", "Desktop", "USB", "Sound" };
 static const char *const KernelLibraries[] = { "", "Crypto" };
@@ -95,9 +96,14 @@ void Builder::Build(List<BuildTarget *> &AllTargets, bool bAll, bool bClean)
 	}
 	for(uint uTarget = 0; uTarget < AllTargets.Count(); uTarget++)
 	{
-		if(!AllTargets[uTarget]->IsKernel())
+		bApplications = bApplications || !AllTargets[uTarget]->IsKernel();
+		if(AllTargets[uTarget]->pProject)
 		{
-			bApplications = true;
+			const String Options = AllTargets[uTarget]->pProject->AllLinkerOptions();
+			AllTargets[uTarget]->LinkerOptions = Options.IsEmpty() ? Options : String(" ") + Options;
+		}
+		else if(!AllTargets[uTarget]->IsKernel())
+		{
 			SourcesFile *pFile = GetSourcesFile(AllTargets[uTarget]);
 			if(!pFile->OutputDirectory.IsEmpty())
 			{
@@ -386,7 +392,7 @@ void Builder::DeleteApplications(const List<BuildTarget *> &Targets, const List<
 
 String Builder::GetOutput(const BuildTarget *pTarget)
 {
-	return pTarget->IsKernel() ? this->SystemDirectory + "\\KERNEL.BIN"
+	return pTarget->pProject ? pTarget->Output : pTarget->IsKernel() ? this->SystemDirectory + "\\KERNEL.BIN"
 		: GetFileSystem(pTarget->SourceRoot()) + "\\" + pTarget->OutputDirectory + "\\" + pTarget->Name + APPLICATION_EXTENSION;
 }
 
@@ -596,9 +602,18 @@ List<Library *> Builder::FindSeparate(const List<String> &Names)
 //	application.
 void Builder::AddTarget(BuildTarget *pTarget)
 {
-	const String Directory = this->ObjectsDirectory + "\\" + pTarget->Name;
+	const bool bRelease = !pTarget->pProject || pTarget->pProject->Configuration().Name.IsSameName("Release");
+	const String Directory = this->ObjectsDirectory + "\\" + (bRelease ? String() : pTarget->pProject->Configuration().Name + "\\") + pTarget->Name;
 	Files::MakeDirectory(Directory);
-	if(pTarget->IsKernel())
+	if(pTarget->bRebuild)
+	{
+		DeleteFiles(Directory, ".o");
+	}
+	if(pTarget->pProject)
+	{
+		this->AddProject(pTarget, Directory);
+	}
+	else if(pTarget->IsKernel())
 	{
 		this->AddKernel(pTarget, Directory);
 	}
@@ -710,6 +725,65 @@ void Builder::AddApplication(BuildTarget *pTarget, const String &ObjectDirectory
 	Objects.Sort(CompareFileNames);
 	pTarget->Objects.Add(Objects);
 	delete pFile;
+}
+
+//The files are those in the directory of the project. What is made from its forms and resources is there too, once it was made.
+void Builder::AddProject(BuildTarget *pTarget, const String &ObjectDirectory)
+{
+	Project *pProject = pTarget->pProject;
+	const ProjectConfiguration &How = pProject->Configuration();
+	pTarget->Objects.Add(this->StartObject);
+	pTarget->Objects.Add(this->GetUserObjects(pTarget));
+
+	COMPILEROPTIONS Options = this->GetCLibraryOptions(pTarget->Libraries, false);
+	Options.All += this->GetSourceOptions(pTarget->SourceRoot());
+	Options.All += (How.eOptimize == OPTIMIZE_SPEED) ? " -O2" : (How.eOptimize == OPTIMIZE_SIZE) ? " -Os" : "";
+	Options.All += pProject->bWarnings ? " -Wall" : "";
+	Options.All += How.bDebug ? " -g" : "";
+	const List<String> Defines = pProject->AllDefines();
+	for(uint uDefine = 0; uDefine < Defines.Count(); uDefine++)
+	{
+		Options.All += String(" -D") + Quoted(Defines[uDefine]);
+	}
+	for(uint uHeaders = 0; uHeaders < pProject->Headers.Count(); uHeaders++)
+	{
+		Options.All += String(" -I") + Quoted(pProject->FullPath(pProject->Headers[uHeaders]));
+	}
+	const String More = pProject->AllCompilerOptions();
+	Options.All += More.IsEmpty() ? More : String(" ") + More;
+	Options.Cpp += pProject->Standard.Is("gnu++98") ? String() : String(" -std=") + pProject->Standard;
+
+	(void)pProject->ReadFiles();
+	StringSet Made(true);
+	const List<String> Before = pProject->Files();
+	for(uint uFile = 0; uFile < Before.Count(); uFile++)
+	{
+		const String Directory = Files::Directory(pProject->FullPath(Before[uFile]));
+		if((FormFile::IsFormFile(Before[uFile]) || ResourceFile::IsResourceFile(Before[uFile])) && !Made.Has(Directory.Text()))
+		{
+			(void)this->MakeCode(Directory);
+			(void)Made.Add(Directory.Text());
+		}
+	}
+	(void)pProject->ReadFiles();
+
+	//From the directory above, like Apps, so that errors say which application they are in.
+	const String Apps = Files::Directory(pTarget->Directory);
+	COMPILEROPTIONS MadeOptions = Options;
+	MadeOptions.All += this->GetMadeOptions();
+	List<String> Objects;
+	const List<String> &Paths = pProject->Files();
+	for(uint uFile = 0; uFile < Paths.Count(); uFile++)
+	{
+		if(IsSource(Paths[uFile]) && !pProject->IsExcluded(Paths[uFile]))
+		{
+			const String Path = pProject->FullPath(Paths[uFile]);
+			Objects.Add(this->AddSource(this->ApplicationTools, Apps, Files::Relative(Apps, Path), ObjectDirectory,
+				Made.Has(Files::Directory(Path).Text()) ? MadeOptions : Options, String()));
+		}
+	}
+	Objects.Sort(CompareFileNames);
+	pTarget->Objects.Add(Objects);
 }
 
 //What its libraries add to it, like the start of a C application.

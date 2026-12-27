@@ -94,12 +94,13 @@ FOR /D %%A IN ("%~2\*") DO (
 )
 EXIT /B 0
 
-REM The application in the directory %1 has the name that Build.bat gives it, the word after "%~dp0". It is in a directory with its name or in Utility, in Apps
+REM The application in the directory %1 has the name of its .vdproj file, or without one the name that Build.bat gives it, the word after "%~dp0". It is in a directory with its name or in Utility, in Apps
 REM of the repository %2, or where "output" in its Application.txt says. The Build.bat of several that belong together, like Visual Dev, only calls those in the directories below it.
 :CheckApplication
 SET OUTPUT=
 SET NAME=
-FOR /F "usebackq tokens=1,3,4" %%B IN ("%~1\Build.bat") DO IF /I "%%B"=="CALL" IF NOT "%%C"=="||" SET NAME=%%D
+FOR %%B IN ("%~1\*.vdproj") DO SET NAME=%%~nB
+IF NOT DEFINED NAME FOR /F "usebackq tokens=1,3,4" %%B IN ("%~1\Build.bat") DO IF /I "%%B"=="CALL" IF NOT "%%C"=="||" SET NAME=%%D
 IF NOT DEFINED NAME (
 	CALL :CheckApplications "%~2" "%~1"
 	EXIT /B

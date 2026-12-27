@@ -26,6 +26,8 @@ public:
 	void SetReadOnly(bool bReadOnly);
 	bool ReadOnly(void) { return this->bReadOnly; }
 	void SetPasswordChar(char cPassword);		//Displayed instead of every character, 0 for none.
+	void SetPlaceholder(const char *sText);		//Displayed in gray while there is no text, like what to type. "" for none.
+	const char *Placeholder(void) { return this->sPlaceholder ? this->sPlaceholder : ""; }
 
 	void Select(int iStart, int iLength);
 	virtual void SelectAll(void);
@@ -65,6 +67,7 @@ private:
 	bool bReadOnly;
 	bool bEditing;		//The text changes by typing, not by SetText().
 	char cPassword;
+	char *sPlaceholder;	//NULL for none.
 	EditMenu *pEditMenu;	//Made when it is needed.
 };
 

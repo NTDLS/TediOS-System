@@ -1,0 +1,25 @@
+{
+  "name": "Fetch",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Http", "Text", "Tls"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/Fetch.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/Fetch.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

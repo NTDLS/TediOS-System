@@ -1,2 +1,2 @@
 @ECHO OFF
-CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" ProcStress
+CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0ProcStress.vdproj" %*

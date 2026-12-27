@@ -46,21 +46,36 @@ private:
 	Library &operator=(const Library &);
 };
 
+class Project;
+
 //An application to build, or the kernel.
 class BuildTarget {
 public:
-	BuildTarget(const String &Line);	//Like: "C:\TediOS\Source\Apps\Notepad\" Notepad Forms Imaging
+	//Adds what a line of the list says: a project or all projects of a solution, with options after it, or else the kernel or an application that has no
+	//	project: "C:\TediOS\Source\Apps\Notepad\" Notepad Forms Imaging
+	static void Read(const String &Line, List<BuildTarget *> *pOut);
+	~BuildTarget(void);
 	bool IsKernel(void) const { return this->Name.IsSameName("Kernel"); }
 	String SourceDirectory(void) const { return this->Directory + "\\Source"; }
 	//The directory Source that it is in, with Apps and Common. An application outside of TediOS has another one than TediOS.
 	String SourceRoot(void) const;
 
+	Project *pProject;				//Its settings and files. NULL without one.
+	bool bRebuild;					//Everything of it is compiled again, but not the libraries.
+	String Output;					//The complete path, from the project. Empty without one.
 	String Directory;
 	String Name;					//Of its file, without the extension.
 	List<String> Libraries;			//The directories in Common that it uses besides the application library, like Forms.
-	String OutputDirectory;			//From FileSystem: Apps\<Name> with Forms, or Apps\Utility, or what Application.txt says.
-	String LinkerOptions;			//From Application.txt. Starts with a space, unless there are none.
+	String OutputDirectory;			//Without a project, from FileSystem: Apps\Utility, or what Application.txt says.
+	String LinkerOptions;			//From the project or Application.txt. Starts with a space, unless there are none.
 	List<String> Objects;			//To link, in this order.
+
+private:
+	BuildTarget(void) : pProject(NULL), bRebuild(false) { }
+	BuildTarget(const BuildTarget &);
+	BuildTarget &operator=(const BuildTarget &);
+
+	static void ReadProjects(const String &Path, const char *sOptions, List<BuildTarget *> *pOut);
 };
 
 //A driver that the kernel loads: a directory in Source\Drivers.

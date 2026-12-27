@@ -1,0 +1,22 @@
+{
+  "name": "Ping",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/Ping.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/Ping.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "HashCol",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["SHA1"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/HashCol.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/HashCol.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

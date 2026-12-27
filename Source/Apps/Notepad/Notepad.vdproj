@@ -1,0 +1,25 @@
+{
+  "name": "Notepad",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Forms", "Imaging", "Fonts"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/Notepad.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Notepad/Notepad.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

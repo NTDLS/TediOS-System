@@ -507,6 +507,27 @@ bool FileSystem::CopyFile(const char *sFrom, const char *sTo, FILEOPERATION *pOp
 	return false;
 }
 
+//Only ListMatches() needs these two, which is next to MatchesPattern(), and the tools do not call it.
+uint FileSystem::ListDisks(SYSDISKINFO *, uint)
+{
+	return 0;
+}
+
+const char *GetCurrentDirectory(void)
+{
+	return NULL;
+}
+
+bool FileSystem::MakeTemporary(const char *sPath, char *sOut)
+{
+	return snprintf(sOut, APPLICATION_MAX_PATH, "%s.new", sPath) < APPLICATION_MAX_PATH;
+}
+
+bool FileSystem::Replace(const char *sTemporary, const char *sPath)
+{
+	return FileSystem::CopyFile(sTemporary, sPath, NULL) && FileSystem::DeleteFile(sTemporary);
+}
+
 bool FileSystem::SetFileTime(const char *sPath, const SYSFILETIME *pModified)
 {
 	const ushort Time[6] = { pModified->uYear, pModified->uMonth, pModified->uDay, pModified->uHour, pModified->uMinute, pModified->uSecond };

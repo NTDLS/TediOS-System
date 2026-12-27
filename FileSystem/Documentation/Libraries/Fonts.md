@@ -1,6 +1,6 @@
 # Fonts
 
-`Fonts/Font.h`, with `Fonts` in the `Build.bat`. A `Font` is a TrueType font of `System\Fonts` at one size, which a [Painter](../Forms/Painter.md) can
+`Fonts/Font.h`, with `Fonts` in the [project](../Guide/Building.md#the-project-of-an-application). A `Font` is a TrueType font of `System\Fonts` at one size, which a [Painter](../Forms/Painter.md) can
 draw with. Without one, text has the font of all forms, which the user chooses in
 [Preferences](../API/Preferences.md).
 

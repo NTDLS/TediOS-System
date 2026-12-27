@@ -1,0 +1,25 @@
+{
+  "name": "SshServ",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Ssh", "ServiceLog", "ServiceLogin", "Text", "TweetNaCl", "Crypto"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/SshServ.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/SshServ.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

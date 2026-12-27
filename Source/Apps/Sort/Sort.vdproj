@@ -1,0 +1,22 @@
+{
+  "name": "Sort",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/Sort.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/Sort.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

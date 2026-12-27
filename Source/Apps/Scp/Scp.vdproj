@@ -1,0 +1,25 @@
+{
+  "name": "Scp",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Ssh", "Text", "TweetNaCl", "Crypto"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/Scp.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/Scp.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

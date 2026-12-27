@@ -29,6 +29,7 @@ TextBox::TextBox(void)
 	this->bReadOnly = false;
 	this->bEditing = false;
 	this->cPassword = 0;
+	this->sPlaceholder = NULL;
 	this->pEditMenu = NULL;
 	this->SetTabStop(true);
 	this->SetBackColor(COLOR_CONTENT);
@@ -37,6 +38,7 @@ TextBox::TextBox(void)
 TextBox::~TextBox(void)
 {
 	delete this->pEditMenu;
+	free(this->sPlaceholder);
 }
 
 ContextMenu *TextBox::ClickMenu(void)
@@ -50,6 +52,17 @@ ContextMenu *TextBox::ClickMenu(void)
 		this->pEditMenu = new EditMenu(this);
 	}
 	return this->pEditMenu;
+}
+
+void TextBox::SetPlaceholder(const char *sText)
+{
+	free(this->sPlaceholder);
+	this->sPlaceholder = (sText && sText[0]) ? (char *)malloc(strlen(sText) + 1) : NULL;
+	if(this->sPlaceholder)
+	{
+		strcpy(this->sPlaceholder, sText);
+	}
+	this->Invalidate();
 }
 
 void TextBox::SetMaxLength(uint uMaxLength)
@@ -311,6 +324,10 @@ void TextBox::OnPaint(Painter *pPainter)
 	const int iSelectEnd = iSelectStart + this->SelectionLength();
 	const int iLineHeight = Painter::LineHeight();
 	const int iY = (this->iHeight - iLineHeight) / 2;
+	if(!iTextLength && this->sPlaceholder)
+	{
+		pPainter->DrawTextFit(TEXT_MARGIN, iY, this->sPlaceholder, COLOR_GRAY_TEXT, this->iWidth - 2 * TEXT_MARGIN);
+	}
 	int iX = TEXT_MARGIN;
 	int iCaretX = TEXT_MARGIN;
 	for(int iChar = this->iScroll; iChar < iTextLength; iChar++)

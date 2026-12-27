@@ -1,0 +1,25 @@
+{
+  "name": "McpServ",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Http", "Text", "Tls", "ImageWriter", "Imaging", "Zip", "Zlib", "BuildTools", "FormFiles", "CodeTools", "Debugger"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/McpServ.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/McpServ.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

@@ -41,6 +41,7 @@ private:
 	void AddDrivers(void);
 	void AddDriver(const String &Name);
 	void AddApplication(BuildTarget *pTarget, const String &ObjectDirectory);
+	void AddProject(BuildTarget *pTarget, const String &ObjectDirectory);
 	List<String> GetUserObjects(const BuildTarget *pTarget);
 	void AddAssembly(const Toolchain &Tools, const String &Output, const String &Source);
 	List<String> AddCommon(const Toolchain &Tools, const char *sObjectDirectory, const String &Name, const COMPILEROPTIONS &Options,

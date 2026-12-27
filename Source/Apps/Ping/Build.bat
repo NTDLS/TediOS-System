@@ -1,2 +1,2 @@
 @ECHO OFF
-CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" Ping
+CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0Ping.vdproj" %*

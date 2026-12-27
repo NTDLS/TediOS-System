@@ -1,0 +1,22 @@
+{
+  "name": "CpuInfo",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/CpuInfo.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/CpuInfo.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

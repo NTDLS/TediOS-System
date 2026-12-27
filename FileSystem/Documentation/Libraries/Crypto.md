@@ -1,6 +1,6 @@
 # Cryptography
 
-What the [SSH library](Ssh.md) is built on. Two libraries: name `TweetNaCl Crypto` in the `Build.bat`.
+What the [SSH library](Ssh.md) is built on. Two libraries: name `TweetNaCl Crypto` in the [project](../Guide/Building.md#the-project-of-an-application).
 
 | Directory | What is in it |
 |---|---|

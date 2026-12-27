@@ -411,6 +411,19 @@ void ListView::SelectTag(uint uTag)
 	}
 }
 
+//Below the selected row, which has to be seen for it.
+void ListView::MenuPosition(int *piX, int *piY)
+{
+	Control::MenuPosition(piX, piY);
+	const int iRow = this->iSelected;
+	if(iRow >= 0)
+	{
+		this->EnsureVisible(iRow);
+		*piX += Painter::RowHeight();
+		*piY = 1 + HEAD_HEIGHT + (iRow - this->iTop + 1) * Painter::RowHeight();
+	}
+}
+
 void ListView::EnsureVisible(int iRow)
 {
 	if(iRow < 0)

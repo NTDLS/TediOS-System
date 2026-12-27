@@ -3,7 +3,7 @@
 `Source/Common/UI`. Drawing and dialogs for an application that has the whole screen to itself, like `edit`, `fileman` and `vidtest`. Such an application
 runs from the shell, and not on the desktop. **For a new application, [Forms](../Forms/README.md) is nearly always better.**
 
-Name `UI` in the `Build.bat`.
+Name `UI` in the [project](../Guide/Building.md#the-project-of-an-application).
 
 ```cpp
 #include "Common/Application/API.h"

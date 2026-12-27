@@ -1,0 +1,25 @@
+{
+  "name": "DiskMan",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["DiskTools"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/DiskMan.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/DiskMan.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

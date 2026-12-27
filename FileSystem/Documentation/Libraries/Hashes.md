@@ -2,7 +2,7 @@
 
 ## SHA1
 
-`Source/Common/SHA1`. Name `SHA1` in the `Build.bat`.
+`Source/Common/SHA1`. Name `SHA1` in the [project](../Guide/Building.md#the-project-of-an-application).
 
 ```cpp
 #include "Common/Application/API.h"

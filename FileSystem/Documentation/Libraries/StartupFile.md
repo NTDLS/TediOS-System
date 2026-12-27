@@ -3,7 +3,7 @@
 `StartupFile/StartupFile.h` reads and changes `System\Startup.yaml`. The shell uses it to start the applications, and the application
 [Startup](../Guide/Applications.md#startup) to display them. What the file can have is in [the shell](../Guide/Shell.md#startupyaml).
 
-In `Build.bat`: `Text StartupFile`.
+In the [project](../Guide/Building.md#the-project-of-an-application): `Text StartupFile`.
 
 ## Example
 

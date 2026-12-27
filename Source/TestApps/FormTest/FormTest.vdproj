@@ -1,0 +1,25 @@
+{
+  "name": "FormTest",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Forms", "Imaging"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/FormTest.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/FormTest/FormTest.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

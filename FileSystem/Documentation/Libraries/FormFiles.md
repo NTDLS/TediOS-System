@@ -3,7 +3,7 @@
 Reads and writes the files that [Visual Dev](../Guide/VisualDev.md) edits, and makes C++ from them: [`.form`](../Guide/Forms.md) files and [`Resources.yaml`](../Guide/Resources.md). `ApplicationBuilder`, Visual Dev and
 `vdbuild` use it. An application that only displays forms does not need it.
 
-In `Build.bat`: `Text BuildTools FormFiles`.
+In the [project](../Guide/Building.md#the-project-of-an-application): `Text BuildTools FormFiles`.
 
 | Include | What it has |
 |---|---|

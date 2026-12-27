@@ -1,0 +1,25 @@
+{
+  "name": "DataTest",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Text", "Trash"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/DataTest.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/DataTest.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

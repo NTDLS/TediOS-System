@@ -44,7 +44,8 @@ static void OnDetailedSignal(int iSignal, siginfo_t *pInfo, void *pContext)
 	giSignals += (pInfo->si_signo == iSignal && pInfo->si_pid == getpid() && !pContext) ? iSignal : 1000;
 }
 
-static void JumpBack(int iDepth)
+//The attribute: the compiler would make a loop of the calls.
+__attribute__((optimize("no-optimize-sibling-calls"))) static void JumpBack(int iDepth)
 {
 	if(iDepth == 0)
 	{

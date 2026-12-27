@@ -1,0 +1,22 @@
+{
+  "name": "IOCache",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/IOCache.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/IOCache.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

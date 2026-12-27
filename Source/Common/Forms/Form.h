@@ -123,6 +123,9 @@ public:
 protected:
 	virtual bool OnClosing(void);	//False keeps it open.
 	virtual void OnClosed(void);
+	//A key, before the control with the focus and the menus get it. True: nobody else gets it. For keys that need another one before them, like
+	//	Ctrl+K, Ctrl+C.
+	virtual bool OnPreviewKey(const KEYPRESS *pKey);
 	virtual void OnPaint(Painter *pPainter);
 	virtual void OnTextChanged(void);		//Also the title of the form.
 	virtual void OnFontChanged(void);		//Raises Resize: the application may place controls by the height of the text.
@@ -143,6 +146,7 @@ private:
 	void HandleEvent(const FORMEVENT *pEvent);
 	void HandleMouse(const FORMEVENT *pEvent);
 	void HandleKey(const KEYPRESS *pKey);
+	bool ShowMenuOf(Control *pControl, const MOUSEEVENT *pMouse);
 	void HandleState(uint uState);
 	void ChangeState(uint uNew);					//Also tells the kernel.
 	void EnterState(uint uNew);

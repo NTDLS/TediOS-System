@@ -42,6 +42,9 @@ public:
 	void SetTag(void *pTag) { this->pTag = pTag; }
 	void *Tag(void) { return this->pTag; }
 	void SetIcon(uint uIcon);
+	void SetImage(const Image *pImage);	//16 pixels, instead of the icon. Not owned: it has to stay. NULL for the icon.
+	void SetBold(bool bBold);			//For one that is different, like the project that starts.
+	void SetDim(bool bDim);				//Its text is gray, like that of a hidden file.
 	void SetHasChildren(bool bHas);		//Displays the "+" before children are added.
 
 	TreeNode *Parent(void);				//NULL at the top.
@@ -71,6 +74,9 @@ private:
 	char *sText;
 	void *pTag;
 	uint uIcon;
+	const Image *pImage;				//Instead of uIcon.
+	bool bBold;
+	bool bDim;
 	bool bExpanded;
 	bool bHasChildren;
 	bool bSelected;						//With MultiSelect().
@@ -102,6 +108,8 @@ public:
 	void ClearSelection(void);
 	TreeNode *ExpandingNode(void) { return this->pExpanding; }	//During BeforeExpand.
 	void EnsureVisible(TreeNode *pNode);
+	int TopRow(void) { return this->iTop; }	//The first row that is displayed.
+	void SetTopRow(int iRow);				//Like it was, after the nodes were made again.
 	TreeNode *DropNode(void) { return this->pDropNode; }	//During DragOver and DragDrop: the node under the mouse.
 
 	EventHandler AfterSelect;		//SelectedNode() or the selection changed.
@@ -109,6 +117,7 @@ public:
 	EventHandler NodeActivated;		//Enter, or a double click on a node.
 
 protected:
+	virtual void MenuPosition(int *piX, int *piY);
 	virtual void OnPaint(Painter *pPainter);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
 	virtual void OnMouseUp(const MOUSEEVENT *pMouse);

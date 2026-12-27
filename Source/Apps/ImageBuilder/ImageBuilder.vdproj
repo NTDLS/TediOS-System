@@ -1,0 +1,25 @@
+{
+  "name": "ImageBuilder",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["SHA1", "BuildTools"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/ImageBuilder.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/ImageBuilder.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

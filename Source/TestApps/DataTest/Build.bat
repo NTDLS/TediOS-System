@@ -1,2 +1,2 @@
 @ECHO OFF
-CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" DataTest Text Trash
+CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0DataTest.vdproj" %*

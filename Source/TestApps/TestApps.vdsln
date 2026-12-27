@@ -1,0 +1,19 @@
+{
+  "projects": [
+    "CLibTest/CLibTest.vdproj",
+    "CryptoTest/CryptoTest.vdproj",
+    "DataTest/DataTest.vdproj",
+    "DesktopTest/DesktopTest.vdproj",
+    "EditorTest/EditorTest.vdproj",
+    "FormTest/FormTest.vdproj",
+    "HashCol/HashCol.vdproj",
+    "HttpTest/HttpTest.vdproj",
+    "IOStress/IOStress.vdproj",
+    "NetStress/NetStress.vdproj",
+    "ProcStress/ProcStress.vdproj",
+    "SQLStress/SQLStress.vdproj",
+    "SQLTest/SQLTest.vdproj",
+    "ThreadTest/ThreadTest.vdproj",
+    "VidTest/VidTest.vdproj"
+  ]
+}

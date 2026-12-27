@@ -1,0 +1,25 @@
+{
+  "name": "MarkDown",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Forms", "Imaging", "Fonts", "Text", "Associations", "Scintilla"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/MarkDown.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/MarkDown/MarkDown.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

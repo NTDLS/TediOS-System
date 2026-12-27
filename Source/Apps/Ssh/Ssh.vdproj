@@ -1,0 +1,25 @@
+{
+  "name": "Ssh",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Ssh", "Text", "TweetNaCl", "Crypto"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/Ssh.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/Ssh.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

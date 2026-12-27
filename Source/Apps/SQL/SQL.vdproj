@@ -1,0 +1,25 @@
+{
+  "name": "SQL",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["SQLite"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/SQL.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/SQL.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

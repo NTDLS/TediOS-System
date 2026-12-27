@@ -148,6 +148,7 @@ There is no event for the first `Show()`. Do it in the constructor, or in a publ
 |---|---|
 | `bool OnClosing()` | Return `false` to stay open. Also called when the system shuts down, which terminates the process 15 seconds later. Not asked for the main form when Ctrl+C or `Application::Exit()` terminates the process |
 | `void OnClosed()` | Raises `Closed` |
+| `bool OnPreviewKey(const KEYPRESS *pKey)` | A key, before the control with the focus and the menus get it. Return `true` to keep it from them. For keys that need another one before them, like Ctrl+K, Ctrl+C |
 | `bool OnKeyDown(const KEYPRESS *pKey)` | Keys that no control used. Return `true` if you did |
 | `void OnPaint(Painter *pPainter)` | Fills the client area and draws the frame. Call `Form::OnPaint()` first, then draw. Positions are in the form, so add `ClientRect().iX` and `iY` |
 | `void OnResize()` | Place controls that anchors can not handle. Call `Form::OnResize()` as well |
@@ -168,14 +169,16 @@ There is no event for the first `Show()`. Do it in the constructor, or in a publ
 A key goes to the first of these that uses it:
 
 1. While something is dragged: Escape stops the drag, and all other keys are ignored.
-2. Alt+F4: closes the form, if it can be closed.
-3. The control with the focus, for its own keys that a menu item can have too: Ctrl+C in a [TextBox](../Controls/TextBox.md). See `TakesKey()` of [Control](../Controls/Control.md).
-4. The menu bar: Alt with a letter, F10, and the shortcuts of its items.
-5. The control with the focus, `OnKeyDown()`.
-6. Tab and Shift+Tab: the next or previous tab stop, in the order the controls were added.
-7. The form, `OnKeyDown()`.
-8. Alt with a letter: the [Button](../Controls/Button.md) with that `&` letter.
-9. Enter: the `AcceptButton`. Escape: the `CancelButton`.
+2. The form, `OnPreviewKey()`.
+3. Alt+F4: closes the form, if it can be closed.
+4. The control with the focus, for its own keys that a menu item can have too: Ctrl+C in a [TextBox](../Controls/TextBox.md). See `TakesKey()` of [Control](../Controls/Control.md).
+5. The menu bar: Alt with a letter, F10, and the shortcuts of its items.
+6. The control with the focus, `OnKeyDown()`.
+7. Tab and Shift+Tab: the next or previous tab stop, in the order the controls were added.
+8. Shift+F10: the menu for a right click on the control with the focus, or on what it is in.
+9. The form, `OnKeyDown()`.
+10. Alt with a letter: the [Button](../Controls/Button.md) with that `&` letter.
+11. Enter: the `AcceptButton`. Escape: the `CancelButton`.
 
 | Member | What it does |
 |---|---|

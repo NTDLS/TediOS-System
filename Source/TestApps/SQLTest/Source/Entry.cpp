@@ -956,8 +956,9 @@ static void TestStack(void)
 	Report(uResult == PROCESS_CRASHED, "9000 KB of stack", StartErrorText(uResult), "crashes");
 }
 
-//Each call has 1 KB on the stack. The sum is used, so that the compiler can not leave anything out.
-static uint UseStack(uint uKilobytes)
+//Each call has 1 KB on the stack. The sum is used, so that the compiler can not leave anything out. The
+//	attribute: it would make a loop of the calls, which needs the stack only once.
+__attribute__((optimize("no-optimize-sibling-calls"))) static uint UseStack(uint uKilobytes)
 {
 	volatile byte Block[1024];
 	for(uint u = 0; u < sizeof(Block); u++)

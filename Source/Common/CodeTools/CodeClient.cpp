@@ -213,48 +213,50 @@ static void AddTypedOptions(List<String> *pOut, const char *sText)
 static bool IsCpp(const Project *pProject, FILEKIND eKind)
 {
 	bool bC = false;
-	for(uint uFolder = 0; uFolder < pProject->Folders.Count() && eKind != FILEKIND_C; uFolder++)
+	const List<String> &Names = pProject->Files();
+	for(uint uFile = 0; uFile < Names.Count() && eKind != FILEKIND_C; uFile++)
 	{
-		const List<String> &Names = pProject->Folders[uFolder].Files;
-		for(uint uFile = 0; uFile < Names.Count(); uFile++)
+		const FILEKIND eOther = Project::KindOf(Names[uFile]);
+		if(eOther == FILEKIND_CPP)
 		{
-			const FILEKIND eOther = Project::KindOf(Names[uFile]);
-			if(eOther == FILEKIND_CPP)
-			{
-				return true;
-			}
-			bC = bC || eOther == FILEKIND_C;
+			return true;
 		}
+		bC = bC || eOther == FILEKIND_C;
 	}
 	return eKind != FILEKIND_C && !bC;
 }
 
 //For "compilationDatabaseChanges". The same as ProjectBuilder::CompilerOptions(), without what does not matter here.
-void CodeClient::AddCommand(TextBuffer *pOut, const String &Path, FILEKIND eKind) const
+void CodeClient::AddCommand(TextBuffer *pOut, const Project *pFrom, const String &Development, const String &Path, FILEKIND eKind)
 {
-	const Project *pFrom = this->pProject;
 	const bool bCpp = eKind == FILEKIND_CPP || IsCpp(pFrom, eKind);
 	List<String> Words;
 	Words.Add(bCpp ? "clang++" : "clang");
-	AddSDK(&Words, this->Development, bCpp);
+	AddSDK(&Words, Development, bCpp);
 	Words.Add(!bCpp ? String("-std=gnu23") : String("-std=") + (pFrom->Standard.IsEmpty() ? "gnu++17" : pFrom->Standard.Text()));
 	if(bCpp)
 	{
 		Words.Add("-fno-rtti");
 	}
+	if(pFrom->bSystem)
+	{
+		AddTypedOptions(&Words, "-ffreestanding -fno-exceptions -Wno-write-strings");
+	}
 	if(pFrom->bWarnings)
 	{
 		Words.Add("-Wall");
 	}
-	for(uint uDefine = 0; uDefine < pFrom->Defines.Count(); uDefine++)
+	const List<String> Defines = pFrom->AllDefines();
+	for(uint uDefine = 0; uDefine < Defines.Count(); uDefine++)
 	{
-		Words.Add(String("-D") + pFrom->Defines[uDefine]);
+		Words.Add(String("-D") + Defines[uDefine]);
 	}
-	for(uint uHeaders = 0; uHeaders < pFrom->Headers.Count(); uHeaders++)
+	const List<String> Headers = pFrom->AllHeaders();
+	for(uint uHeaders = 0; uHeaders < Headers.Count(); uHeaders++)
 	{
-		Words.Add(String("-I") + WithSlashes(pFrom->Headers[uHeaders]));
+		Words.Add(String("-I") + WithSlashes(Headers[uHeaders]));
 	}
-	AddTypedOptions(&Words, pFrom->CompilerOptions.Text());
+	AddTypedOptions(&Words, pFrom->AllCompilerOptions().Text());
 	if(eKind != FILEKIND_CPP && eKind != FILEKIND_C)
 	{
 		Words.Add(bCpp ? "-xc++-header" : "-xc-header");
@@ -271,15 +273,19 @@ void CodeClient::AddCommand(TextBuffer *pOut, const String &Path, FILEKIND eKind
 	pOut->Add('}');
 }
 
-bool CodeClient::IsInProject(const String &Path) const
+const Project *CodeClient::ProjectOf(const String &Path) const
 {
+	if(this->pSolution)
+	{
+		return this->pSolution->ProjectOf(Path);
+	}
 	if(!this->pProject || !this->pProject->IsOpen())
 	{
-		return false;
+		return NULL;
 	}
 	const String Start = this->pProject->Directory() + "\\";
-	return Path.Start((Path.Length() < Start.Length()) ? Path.Length() : Start.Length()).IsSameName(Start.Text())
-		|| this->pProject->FindFile(this->pProject->RelativePath(Path));
+	const bool bIn = Path.Start((Path.Length() < Start.Length()) ? Path.Length() : Start.Length()).IsSameName(Start.Text());
+	return (bIn || this->pProject->FindFile(this->pProject->RelativePath(Path))) ? this->pProject : NULL;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -287,6 +293,7 @@ bool CodeClient::IsInProject(const String &Path) const
 CodeClient::CodeClient(void)
 {
 	this->pProject = NULL;
+	this->pSolution = NULL;
 	this->pProcess = NULL;
 	this->pInput = NULL;
 	this->bReady = false;
@@ -408,12 +415,13 @@ bool CodeClient::Tell(const String &Path, FILEKIND eKind, uint uVersion, const c
 	{
 		return true;
 	}
-	if(iFile < 0 && this->IsInProject(Path))
+	const Project *pFrom = (iFile < 0) ? this->ProjectOf(Path) : NULL;
+	if(pFrom)
 	{
 		TextBuffer Command;
 		StartMessage(&Command, "workspace/didChangeConfiguration");
 		Command.Add("\"settings\":{\"compilationDatabaseChanges\":{");
-		this->AddCommand(&Command, Path, eKind);
+		AddCommand(&Command, pFrom, this->Development, Path, eKind);
 		Command.Add("}}}}");
 		this->Send(Command);
 	}

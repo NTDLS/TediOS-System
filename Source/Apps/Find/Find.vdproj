@@ -1,0 +1,22 @@
+{
+  "name": "Find",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/Find.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/Find.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

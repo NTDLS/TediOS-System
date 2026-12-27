@@ -1,2 +1,2 @@
 @ECHO OFF
-CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" WebServ Http ServiceLog Text Tls Web
+CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0WebServ.vdproj" %*

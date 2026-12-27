@@ -1,7 +1,7 @@
 # Http
 
 `Source/Common/Http` asks web servers for something, and is a web server itself. The [browser](../Guide/Applications.md#browser), [`git`](../Guide/Applications.md#git) and `fetch` use
-its client, and [`webserv`](../Guide/Applications.md#webserv) its server. Name `Http Text Tls` in the `Build.bat`.
+its client, and [`webserv`](../Guide/Applications.md#webserv) its server. Name `Http Text Tls` in the [project](../Guide/Building.md#the-project-of-an-application).
 
 | Header | What is in it |
 |---|---|
@@ -9,7 +9,7 @@ its client, and [`webserv`](../Guide/Applications.md#webserv) its server. Name `
 | `Http/HttpServer.h` | [HttpServer](#httpserver) and [HttpSession](#httpsession): answers requests |
 | `Http/Url.h` | [Url and WEBADDRESS](#url): addresses |
 | `Http/HttpConnections.h` | [HttpConnections](#httpconnections): those that stay open for the next request |
-| `HttpText.h` | [Reads headers and `%20`](#httptext). It is in `Common`, and needs no name in the `Build.bat` |
+| `HttpText.h` | [Reads headers and `%20`](#httptext). It is in `Common`, and needs no name in the project |
 
 An application that only makes a page of `webserv` does not need it: see [Web](Web.md).
 

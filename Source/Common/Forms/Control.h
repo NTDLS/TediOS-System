@@ -135,6 +135,7 @@ public:
 protected:
 	//The menu for a right click. A control can have one of its own for when SetContextMenu() was not called.
 	virtual ContextMenu *ClickMenu(void) { return this->pContextMenu; }
+	virtual void MenuPosition(int *piX, int *piY);			//Where that menu goes for Shift+F10: like below the selected item of a list.
 
 	//Mouse positions are relative to the control. The control that a button was pressed on gets everything until all
 	//buttons are released.

@@ -10,6 +10,7 @@
 #include "../../STDLib.H"
 #include "../../String.H"
 #include "../../sprintf.H"
+#include "Applications.h"
 #include "Time.h"
 #include "FileSystem.h"
 #include "Heap.h"
@@ -274,8 +275,10 @@ uint FileSystem::ReadDirectory(const char *sPath, uint *uPosition, SYSFILEINFO *
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//Two threads can ask at the same time, and so can two processes: the number is given only once, and the process is in the name.
 bool FileSystem::MakeTemporary(const char *sPath, char *sOut)
 {
+	static uint uNext = 0;
 	uint uDirectory = 0;
 	for(uint uPos = 0; sPath[uPos]; uPos++)
 	{
@@ -286,10 +289,10 @@ bool FileSystem::MakeTemporary(const char *sPath, char *sOut)
 	}
 
 	SYSFILEINFO Info;
-	uint uNumber = GetTickCount();
+	const uint uProcess = GetProcessId();
 	do {
-		char sName[24];
-		snprintf(sName, sizeof(sName), "NEW%u.TMP", uNumber++);
+		char sName[32];
+		snprintf(sName, sizeof(sName), "NEW%u-%u.TMP", uProcess, __atomic_fetch_add(&uNext, 1, __ATOMIC_RELAXED));
 		if(uDirectory + strlen(sName) >= APPLICATION_MAX_PATH)
 		{
 			return false;

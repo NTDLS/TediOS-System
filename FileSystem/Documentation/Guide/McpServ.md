@@ -79,7 +79,7 @@ with its line numbers, and nothing is changed.
 | `check_file` | The errors and warnings of a file, a directory or a project, without a build |
 
 The first two only look at the text, so they work with any file, and without the compiler. The other four ask [clangd](../Libraries/Clangd.md), for C and C++. It takes the settings from the `.vdproj` file in the directory
-of the file or above it, or from a `compile_flags.txt`: that is how the source of TediOS has it. The first question about a project can take some seconds. `clangd` ends when nobody has asked for 10 minutes.
+of the file or above it, like those of the applications of TediOS, or from a `compile_flags.txt`: that is how the libraries and the kernel of TediOS have it. The first question about a project can take some seconds. `clangd` ends when nobody has asked for 10 minutes.
 What [a form](Forms.md) or [`Resources.yaml`](Resources.md) makes has to be there, or `check_file` says that it is missing: `vdbuild` makes it.
 
 **The kernel and the hardware**

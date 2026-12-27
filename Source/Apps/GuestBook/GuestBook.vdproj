@@ -1,0 +1,25 @@
+{
+  "name": "GuestBook",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Web"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/GuestBook.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/GuestBook.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

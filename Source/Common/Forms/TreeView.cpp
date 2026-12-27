@@ -36,6 +36,9 @@ TreeNode::TreeNode(TreeView *pTree, TreeNode *pParent, const char *sText, void *
 	this->sText = NULL;
 	this->pTag = pTag;
 	this->uIcon = uIcon;
+	this->pImage = NULL;
+	this->bBold = false;
+	this->bDim = false;
 	this->bExpanded = (pParent == NULL); //The root.
 	this->bHasChildren = false;
 	this->bSelected = false;
@@ -144,6 +147,24 @@ void TreeNode::SetText(const char *sText)
 void TreeNode::SetIcon(uint uIcon)
 {
 	this->uIcon = uIcon;
+	this->pTree->Invalidate();
+}
+
+void TreeNode::SetImage(const Image *pImage)
+{
+	this->pImage = pImage;
+	this->pTree->Invalidate();
+}
+
+void TreeNode::SetBold(bool bBold)
+{
+	this->bBold = bBold;
+	this->pTree->Invalidate();
+}
+
+void TreeNode::SetDim(bool bDim)
+{
+	this->bDim = bDim;
 	this->pTree->Invalidate();
 }
 
@@ -606,6 +627,19 @@ void TreeView::Changed(void)
 	this->Invalidate();
 }
 
+//Below the selected node, which has to be seen for it.
+void TreeView::MenuPosition(int *piX, int *piY)
+{
+	Control::MenuPosition(piX, piY);
+	const int iRow = this->pSelected ? this->RowOf(this->pSelected) : -1;
+	if(iRow >= 0)
+	{
+		this->EnsureVisible(this->pSelected);
+		*piX += GLYPH_WIDTH;
+		*piY = this->Inside().iY + (iRow - this->iTop + 1) * Painter::RowHeight();
+	}
+}
+
 void TreeView::EnsureVisible(TreeNode *pNode)
 {
 	const int iRow = pNode ? this->RowOf(pNode) : -1;
@@ -638,6 +672,13 @@ void TreeView::OnScroll(Component *pSender)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void TreeView::SetTopRow(int iRow)
+{
+	this->Bar.SetValue(iRow);
+	this->iTop = this->Bar.Value();
+	this->Invalidate();
+}
 
 void TreeView::OnDragOver(int iX, int iY)
 {
@@ -689,13 +730,18 @@ void TreeView::OnPaint(Painter *pPainter)
 			}
 		}
 		iX += GLYPH_WIDTH;
-		if(pNode->uIcon)
+		if(pNode->pImage)
+		{
+			pPainter->DrawImage(Rect(iX, iY + (Painter::RowHeight() - ICON_SIZE) / 2, ICON_SIZE, ICON_SIZE), pNode->pImage);
+			iX += ICON_SIZE + ICON_GAP;
+		}
+		else if(pNode->uIcon)
 		{
 			pPainter->DrawIcon(iX, iY + (Painter::RowHeight() - ICON_SIZE) / 2, pNode->uIcon);
 			iX += ICON_SIZE + ICON_GAP;
 		}
 		const int iTextWidth = Painter::TextWidth(pNode->Text()) + 6;
-		uint uText = bEnabled ? this->ForeColor() : COLOR_GRAY_TEXT;
+		uint uText = (bEnabled && !pNode->bDim) ? this->ForeColor() : COLOR_GRAY_TEXT;
 		if(pNode->Selected())
 		{
 			pPainter->FillRect(iX - 3, iY, iTextWidth, Painter::RowHeight(), bFocused ? COLOR_SELECT : COLOR_SELECT_DIM);
@@ -711,6 +757,10 @@ void TreeView::OnPaint(Painter *pPainter)
 			pPainter->DrawRect(iX - 2, iY + 1, iTextWidth - 2, Painter::RowHeight() - 2, COLOR_SELECT);
 		}
 		pPainter->DrawText(iX, iY + (Painter::RowHeight() - Painter::LineHeight()) / 2, pNode->Text(), uText);
+		if(pNode->bBold)
+		{
+			pPainter->DrawText(iX + 1, iY + (Painter::RowHeight() - Painter::LineHeight()) / 2, pNode->Text(), uText); //Every font can be bold like this.
+		}
 	}
 	pPainter->DrawRect(0, 0, this->iWidth, this->iHeight, bFocused ? COLOR_SELECT : COLOR_BORDER); //Over a cut off row.
 }

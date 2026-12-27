@@ -11,6 +11,8 @@
 #include "Form.h"
 #include "FormDescription.h"
 
+#define MENU_DISTANCE	8	//Of a menu for Shift+F10, from the top left corner of the control.
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 Control::Control(void)
@@ -466,6 +468,12 @@ void Control::OnMouseMove(const MOUSEEVENT *pMouse)
 bool Control::OnMouseWheel(const MOUSEEVENT *pMouse)
 {
 	return false;
+}
+
+void Control::MenuPosition(int *piX, int *piY)
+{
+	*piX = MENU_DISTANCE;
+	*piY = MENU_DISTANCE;
 }
 
 void Control::OnMouseEnter(void)

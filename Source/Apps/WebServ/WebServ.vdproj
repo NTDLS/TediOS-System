@@ -1,0 +1,25 @@
+{
+  "name": "WebServ",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Http", "ServiceLog", "Text", "Tls", "Web"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/WebServ.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/WebServ.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

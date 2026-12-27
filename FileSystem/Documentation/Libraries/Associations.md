@@ -22,7 +22,7 @@ associations:
     applications: [MarkDown, Notepad]
 
   # Projects and source, for Visual Dev
-  - extensions: [vdproj, c, cc, cpp, cxx, h, hh, hpp, inl, asm, s]
+  - extensions: [vdsln, vdproj, c, cc, cpp, cxx, h, hh, hpp, inl, asm, s]
     applications: [VisualDev, Notepad]
 
   # Text files
@@ -58,7 +58,7 @@ mistake is not replaced, and nothing can be saved on a CD. The box is gray for f
 
 ## In an application
 
-Name `Forms Imaging Text Associations` in the `Build.bat`. This opens a file like Explore does, and has the two items in a menu:
+Name `Forms Imaging Text Associations` in the [project](../Guide/Building.md#the-project-of-an-application). This opens a file like Explore does, and has the two items in a menu:
 
 ```cpp
 #include "Common/Forms/Forms.h"

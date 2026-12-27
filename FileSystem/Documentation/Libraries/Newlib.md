@@ -23,10 +23,10 @@ int main(int argc, char **argv)
 }
 ```
 
-Its `Build.bat` names the library:
+Its [project](../Guide/Building.md#the-project-of-an-application) names the library:
 
-```bat
-CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" MyApp Newlib
+```json
+"linker": { "libraries": ["Newlib"] }
 ```
 
 `clibtest` tests it, and `threadtest` its threads together with those of C++, see [Applications](../Guide/Applications.md). In TediOS, [`tcc`](TinyCC.md) and [`gcc`](GCC.md) compile for it: its headers are in `\Development\Includes`.
@@ -38,7 +38,7 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" MyApp Newlib
 | For | Whole applications from others | Libraries from others, like SQLite, that are used by applications of TediOS |
 | Has | Everything of C, and much of POSIX | About 60 functions |
 | Starts at | `main()` | `ApplicationMain()`, like all of TediOS |
-| Used by | What names it in `Build.bat` | What needs it, by itself |
+| Used by | What names it | What needs it, by itself |
 
 An application or a library uses one of the two. That is why Newlib is never used by itself: the functions have the same names. A library of C code for
 applications with Newlib has the line `uses Newlib` in its [`Library.txt`](README.md#sources-in-several-directories).

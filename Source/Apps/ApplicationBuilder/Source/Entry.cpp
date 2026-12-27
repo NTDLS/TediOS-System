@@ -21,8 +21,13 @@ static const char HelpText[] =
 	"\n"
 	"Usage: ApplicationBuilder <directory of TediOS> <list> [--all] [--clean]\n"
 	"\n"
-	"The list is a text file with a line for each application: \"directory\" NAME [directories in Common that it also uses].\n"
-	"Kernel is the kernel. The list is deleted.\n"
+	"The list is a text file with a line for each project or solution of Visual Dev: \"file.vdproj\" [options].\n"
+	"Or, for the kernel and what has no project: \"directory\" NAME [directories in Common that it also uses]. Kernel is the kernel.\n"
+	"The list is deleted.\n"
+	"\n"
+	"Options of a project: /configuration <name>, which is Release without it, /rebuild, /optimize <none | speed | size>, /debug on,\n"
+	"/define <NAME=value> and /option <option for the compiler>.\n"
+	"\n"
 	"Every directory in Common with sources is a library, all of them are always built.\n"
 	"\n"
 	"  --all      The list has every application of its repositories. Others in their FileSystem do not exist anymore, and are deleted.\n"
@@ -107,7 +112,7 @@ extern "C" int ApplicationMain(void)
 	List<BuildTarget *> Targets;
 	for(uint uLine = 0; uLine < Lines.Count(); uLine++)
 	{
-		Targets.Add(new BuildTarget(Lines[uLine]));
+		BuildTarget::Read(Lines[uLine], &Targets);
 	}
 	if(!Targets.Count())
 	{

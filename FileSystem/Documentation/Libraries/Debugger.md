@@ -2,7 +2,7 @@
 
 Breakpoints on lines, steps, call stacks, and the value of variables. [Visual Dev](../Guide/VisualDev.md#debugging) and [`mcpserv`](../Guide/McpServ.md) use it.
 
-In `Build.bat`: `BuildTools Debugger`. It uses `String` and `List` of [BuildTools](BuildTools.md).
+In the [project](../Guide/Building.md#the-project-of-an-application): `BuildTools Debugger`. It uses `String` and `List` of [BuildTools](BuildTools.md).
 
 | Include | What it has |
 |---|---|

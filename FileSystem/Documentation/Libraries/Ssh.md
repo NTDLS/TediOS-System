@@ -1,7 +1,7 @@
 # SSH
 
 What [`ssh`](../Guide/Applications.md#ssh), [`scp`](../Guide/Applications.md#scp) and [`sshserv`](../Guide/Applications.md#sshserv) share: name
-`Ssh Text TweetNaCl Crypto` in the `Build.bat`. With it, an application can run commands on another system and copy files from and to it.
+`Ssh Text TweetNaCl Crypto` in the [project](../Guide/Building.md#the-project-of-an-application). With it, an application can run commands on another system and copy files from and to it.
 
 | Header | What is in it |
 |---|---|

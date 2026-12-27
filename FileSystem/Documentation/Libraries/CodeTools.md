@@ -3,12 +3,13 @@
 Asks [clangd](Clangd.md), which knows C and C++ like a compiler: what can be at the cursor, where something is defined and used, and what is wrong. And it reads and writes the projects of
 [Visual Dev](../Guide/VisualDev.md). Visual Dev, `vdbuild` and [McpServ](../Guide/McpServ.md) use it.
 
-In `Build.bat`: `Text BuildTools FormFiles CodeTools`.
+In the [project](../Guide/Building.md#the-project-of-an-application): `Text BuildTools FormFiles CodeTools`.
 
 | Include | What it has |
 |---|---|
 | `CodeTools/CodeClient.h` | `CodeClient`: talks to `clangd` |
 | `CodeTools/Project.h` | `Project`: a `.vdproj` file |
+| `CodeTools/Solution.h` | `Solution`: a `.vdsln` file, with several projects |
 
 ## Example
 
@@ -61,6 +62,7 @@ A class of yours inherits from it, and gets the answers. A line and a column are
 |---|---|
 | `static bool IsInstalled()` | Is `clangd` on this system? |
 | `void SetProject(const Project *pProject)` | Its settings are for the files in it. The project can change until `Tell()`, and has to stay. `NULL` for none |
+| `void SetSolution(const Solution *pSolution)` | The same with several projects: a file gets the settings of the one that it belongs to |
 | `bool Tell(const String &Path, FILEKIND eKind, uint uVersion, const char *pText, uint uLength)` | The text of a file, which does not have to be on the disk. It starts `clangd` when it does not run. Nothing happens if it has this version already. `false` if `clangd` is not there, or has crashed three times |
 | `void Forget(const String &Path)` | The file was closed. What `clangd` found in it stays, also for questions about other files |
 | `void Recheck(const String &Path)` | Other files have changed: looks for problems again, in all files that need it |
@@ -97,22 +99,104 @@ They can be closed then.
 
 ## Project
 
-The files of an application and how it is built. What each setting means is in [Visual Dev](../Guide/VisualDev.md). Paths are from the directory of the project.
+How an application or library is built, and which files it has. What each setting means is in [Visual Dev](../Guide/VisualDev.md#the-project-file). Paths are from the directory of the project.
+
+```cpp
+Project Current;
+String Why;
+if(!Current.Load("C:\\Projects\\Hello\\Hello.vdproj", &Why))
+{
+	printf("%s\n", Why.Text());
+	return 1;
+}
+(void)Current.SelectConfiguration("Release");
+printf("%s has %u files\n", Current.OutputPath().Text(), Current.Files().Count());
+```
 
 | Member | What it does |
 |---|---|
-| `bool Load(const char *sPath, String *pWhy)` | `false` with the reason, a whole sentence. The project is empty then |
+| `bool Load(const char *sPath, String *pWhy, bool bFiles = true)` | `false` with the reason, a whole sentence. The project is empty then. `bFiles`: also reads which files there are |
 | `bool Save(String *pWhy) const` | Writes it to `Path` |
 | `void Clear()`<br>`bool IsOpen() const` | Empties it, and whether it has a `Path` |
 | `String Directory() const`<br>`String FullPath(const String &Relative) const`<br>`String RelativePath(const String &Full) const` | Where it is, and the paths of its files. `FullPath()` is empty if it would be too long |
-| `String OutputPath() const`<br>`bool IsLibrary() const` | What it makes. It is a library when the output ends with `PROJECT_LIBRARY` (`.bxl`) |
-| `String ResourcesPath() const` | Of its `Resources.yaml`, empty without one |
-| `List<String> MadeFrom(const String &Relative) const`<br>`bool IsMade(const String &Relative) const` | The header and the source that are made from a form or `Resources.yaml`, and whether a file is one of them |
-| `bool FindFile(const String &Relative, uint *pFolder = NULL, uint *pFile = NULL) const`<br>`ProjectFolder *FindFolder(const char *sName, bool bCreate)` | A file or a folder in it. `NULL` if there is no such folder |
-| `void AddFile(const String &Relative, const char *sFolder = NULL)`<br>`void RemoveFile(uint uFolder, uint uFile)`<br>`void RemoveFolder(uint uFolder)` | Changes the list. Without a folder, a new file goes to the one for its kind: `FOLDER_SOURCES`, `FOLDER_HEADERS` or `FOLDER_OTHERS` |
+
+A project has one or more configurations, and one of them is selected:
+
+| Member | What it does |
+|---|---|
+| `bool SelectConfiguration(const String &Name)`<br>`void SelectConfiguration(uint uIndex)` | `false` if it has none with this name: the first one is selected then |
+| `const ProjectConfiguration &Configuration() const`<br>`uint ConfigurationIndex() const` | The one that is selected |
+| `String OutputPath() const`<br>`String ObjectsPath() const`<br>`bool IsLibrary() const` | What it makes, and the directory for its objects. It is a library when the output ends with `PROJECT_LIBRARY` (`.bxl`) |
+| `List<String> AllDefines() const`<br>`String AllCompilerOptions() const`<br>`String AllLinkerOptions() const` | Those of the project together with those of the configuration |
+| `List<String> AllHeaders() const` | The directories for `-I`, for a part of TediOS also those of its source |
+| `CODEOPTIONS CodeOptions() const` | For the code that [FormFiles](FormFiles.md) makes |
+| `static List<String> ConfigurationNames()` | Those of a new project: *Debug* and *Release* |
+
+Its files are those that are in its directory now:
+
+| Member | What it does |
+|---|---|
+| `bool ReadFiles()` | Looks again. `true` if they are not the same as before |
+| `const List<String> &Files() const`<br>`const List<String> &Directories() const` | Sorted, those of a directory after the directories in it. Empty directories are there too. Not more than `PROJECT_MAX_FILES` |
+| `bool FindFile(const String &Relative) const` | Whether it is one of them |
+| `bool IsCompiled(const String &Relative) const`<br>`bool IsExcluded(const String &Relative) const`<br>`void SetExcluded(const String &Relative, bool bExcluded)` | A source that is built, and one that is displayed but not built |
+| `void HasMoved(const String &From, const String &To)` | A file or directory has another name now: the lists follow. With an empty `To` it is gone |
+| `String ResourcesPath(const String &For = String()) const` | Of its `Resources.yaml`, empty without one. `For`: a form, which can have one next to it |
+| `static List<String> MadeFrom(const String &Relative)`<br>`bool IsMade(const String &Relative) const` | The header and the source that are made from a form or `Resources.yaml`, and whether a file is one of them |
 | `static FILEKIND KindOf(const String &Path)`<br>`static bool IsCompiled(FILEKIND eKind)` | By the extension: `FILEKIND_CPP`, `FILEKIND_C`, `FILEKIND_GAS`, `FILEKIND_NASM`, `FILEKIND_HEADER` or `FILEKIND_OTHER` |
-| `String Path`<br>`String Name`<br>`String Output`<br>`String Intermediate` | The `.vdproj` file (`PROJECT_EXTENSION`), the name, the file that it makes, and the directory for the objects |
-| `List<ProjectFolder> Folders` | Each `ProjectFolder` has a `String Name` and a `List<String> Files`. It is not a directory on the disk |
+| `static bool Matches(const String &Relative, const List<String> &Patterns, bool bDirectory)`<br>`static const List<String> &UsuallyIgnored()` | Whether one of the patterns is for this path, and what a new project ignores |
+
+| Setting | What it is |
+|---|---|
+| `String Path`<br>`String Name`<br>`String Intermediate` | The `.vdproj` file (`PROJECT_EXTENSION`), the name, and the directory for the objects |
+| `bool bSystem` | It is a part of TediOS, or built like one |
 | `List<String> Headers`<br>`List<String> Defines`<br>`List<String> Libraries`<br>`List<String> LibraryDirectories` | Where `#include` looks, `NAME` or `NAME=value`, and libraries that are not in the SDK |
-| `OPTIMIZE eOptimize`<br>`bool bWarnings`<br>`bool bDebug`<br>`String Standard` | `OPTIMIZE_NONE`, `OPTIMIZE_SPEED` or `OPTIMIZE_SIZE` (there are `OPTIMIZE_COUNT`), all useful warnings, for the debugger, and the version of C++, like `gnu++17` |
+| `bool bWarnings`<br>`String Standard` | All useful warnings, and the version of C++, like `gnu++17` |
 | `String CompilerOptions`<br>`String LinkerOptions`<br>`String Arguments` | As they are typed. The arguments are for running it |
+| `List<String> Ignored`<br>`List<String> Excluded`<br>`List<String> Links` | Patterns for what does not belong to it and what is not compiled, and files outside of its directory |
+| `List<String> SolutionIgnored` | Like `Ignored`, from its solution. Not saved |
+| `List<ProjectConfiguration> Configurations` | At least one |
+
+| `ProjectConfiguration` | |
+|---|---|
+| `String Name`<br>`String Output` | Like `Debug`, and `Bin\Debug\Hello.bxe` |
+| `OPTIMIZE eOptimize`<br>`bool bDebug` | `OPTIMIZE_NONE`, `OPTIMIZE_SPEED` or `OPTIMIZE_SIZE` (there are `OPTIMIZE_COUNT`), and information for the debugger |
+| `List<String> Defines`<br>`String CompilerOptions`<br>`String LinkerOptions` | Besides those of the project |
+
+What Visual Dev remembers for one person is in a file with `PROJECT_USER_EXTENSION` (`.vduser`).
+
+## Solution
+
+Several projects that belong together. A project that names a library of another one in `Libraries` depends on it.
+
+```cpp
+Solution Work;
+String Why;
+if(Work.Load("C:\\Projects\\Tools.vdsln", &Why) && Work.SelectConfiguration("Release"))
+{
+	const List<uint> Order = Work.BuildOrder();
+	for(uint uProject = 0; uProject < Order.Count(); uProject++)
+	{
+		printf("%s\n", Work.At(Order[uProject])->Name.Text());
+	}
+}
+```
+
+| Member | What it does |
+|---|---|
+| `bool Load(const char *sPath, String *pWhy, bool bFiles = true)` | A `.vdsln` file (`SOLUTION_EXTENSION`), or a `.vdproj` file: that is a solution with one project. `false` with the reason, and it is empty then |
+| `bool Save(String *pWhy) const` | Only itself, not its projects |
+| `void Clear()`<br>`bool IsOpen() const`<br>`bool IsSaved() const` | Empties it, whether there is something in it, and whether it has a file of its own |
+| `String Name() const`<br>`String Directory() const`<br>`String MainPath() const` | The path is that of its file, or of the only project |
+| `String FullPath(const String &Relative) const`<br>`String RelativePath(const String &Full) const` | From its directory |
+| `uint Count() const`<br>`Project *At(uint uProject)`<br>`const Project *At(uint uProject) const` | Its projects |
+| `bool IsAvailable(uint uProject) const`<br>`const String &Reason(uint uProject) const` | A project whose file can not be read stays in the list, with the reason |
+| `int IndexOf(const Project *pProject) const`<br>`int IndexOfPath(const String &Path) const`<br>`int Find(const String &Name) const` | -1 if it is not there |
+| `bool Add(const String &Path, String *pWhy, bool bFiles = true)`<br>`void Remove(uint uProject)`<br>`void Sort()` | Changes the list, but not the file. `Sort()` is by name, and the indexes are others then |
+| `bool Reload(uint uProject)` | The file of the project was changed, or is there now. `false`, with `Reason()`, if it can not be read |
+| `Project *ProjectOf(const String &Path)`<br>`const Project *ProjectOf(const String &Path) const` | The one that a file belongs to, `NULL` if there is none |
+| `uint StartupIndex() const`<br>`Project *Startup()`<br>`void SetStartup(uint uProject)` | The project that runs |
+| `List<String> ConfigurationNames() const`<br>`const String &Configuration() const`<br>`bool SelectConfiguration(const String &Name)` | For all projects. `false` if none has it. A project without it takes its first one |
+| `List<uint> Dependencies(uint uProject) const`<br>`List<uint> BuildOrder() const` | The projects whose libraries it uses, and all that are available, those that others need first |
+| `static bool IsSolutionFile(const String &Path)` | Whether it is a `.vdsln` or a `.vdproj`, by the extension |
+| `String Path`<br>`List<String> Ignored` | Its file, and what all its projects ignore |

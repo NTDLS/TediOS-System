@@ -60,7 +60,7 @@ of a class says how to use it, with an example. `//Like this.`, without a space.
 
 ## Design
 
-- What more than one application needs goes to `Source\Common`, in a directory of its own, and is named in the `Build.bat` of the applications.
+- What more than one application needs goes to `Source\Common`, in a directory of its own, and is named in the projects of the applications.
   Controls go to `Source\Common\Forms`.
 - What an application has one of is a namespace, like `Console`. What it opens is a class that closes it when it is destroyed, like `File`.
 - There are no global objects, see [Programming](Programming.md#no-global-objects).

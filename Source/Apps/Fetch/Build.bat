@@ -1,2 +1,2 @@
 @ECHO OFF
-CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" Fetch Http Text Tls
+CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0Fetch.vdproj" %*

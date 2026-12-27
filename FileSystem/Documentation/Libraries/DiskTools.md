@@ -2,7 +2,7 @@
 
 What [`scandisk`, `defrag`, `diskman`, `format` and `install`](../Guide/Applications.md) share. None of the classes displays or asks anything: that is for the application.
 
-In `Build.bat`: `DiskTools`.
+In the [project](../Guide/Building.md#the-project-of-an-application): `DiskTools`.
 
 | Include | What it has |
 |---|---|

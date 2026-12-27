@@ -94,7 +94,7 @@ Both derive from `FileDialog`:
 |---|---|
 | `void SetDirectory(const char *sDirectory)`<br>`const char *Directory()` | Where it starts. A relative path is from the current directory, which is also the default |
 | `void SetFileName(const char *sName)` | The name it suggests |
-| `void SetExtension(const char *sExtension)` | Only displays files that end in this, like `".bxe"`. `NULL`, the default, displays all. The text is not copied: use a literal |
+| `void SetExtension(const char *sExtension)` | Only displays files that end in this, like `".bxe"`, or in one of several: `".bmp;.png"`. `NULL`, the default, displays all. The text is not copied: use a literal |
 | `const char *FileName()` | After `DIALOG_OK`: the complete path of the file |
 | `void SetText(const char *sText)` | Another title |
 | `const char *TypeName()` | `"FileDialog"`, for the form [as text](FormDescription.md) |
@@ -118,7 +118,7 @@ if(Dialog.ShowDialog(this) == DIALOG_OK)
 
 The [fonts](../Libraries/Fonts.md) of `System\Fonts`, their sizes, bold, and an example of how it looks. *System* is `NULL`: the font of all forms,
 or the one of the BIOS if only fonts with a fixed width are displayed and that is none.
-Name `Fonts` in the `Build.bat` if the application also uses the font itself, like `Font::Get()` or `pFont->Name()`.
+Name `Fonts` in the [project](../Guide/Building.md#the-project-of-an-application) if the application also uses the font itself, like `Font::Get()` or `pFont->Name()`.
 
 | Member | What it does |
 |---|---|

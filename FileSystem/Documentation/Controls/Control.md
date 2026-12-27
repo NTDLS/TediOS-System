@@ -76,7 +76,7 @@ All in pixels, relative to the client area of the parent. For a form they are on
 | `bool CanFocus()` | It is a tab stop that is displayed and enabled |
 | `bool Focus()` | Gives it the keys. `false` if it can not have them |
 | `bool Focused()` | It has the focus of its form |
-| `void SetContextMenu(ContextMenu *pMenu)`<br>`ContextMenu *GetContextMenu()` | The [ContextMenu](Menu.md) for a right click |
+| `void SetContextMenu(ContextMenu *pMenu)`<br>`ContextMenu *GetContextMenu()` | The [ContextMenu](Menu.md) for a right click, and for Shift+F10 |
 | `void PerformClick()` | Does what a click does. Nothing if it is disabled |
 | `void SetMouseThrough(bool bThrough)`<br>`bool MouseThrough()` | The mouse goes to what is under the control, as if it was not there. For a tip |
 | `void SetPreview(bool bPreview)`<br>`bool Preview()` | The controls on it are only displayed: they do not get the mouse, keys or the focus, and look as always. For an application that displays a form which is not at work, like the designer of [Visual Dev](../Guide/VisualDev.md) |
@@ -137,6 +137,8 @@ relative to the control.
 | `void OnClick()`<br>`void OnDoubleClick()` | Raise `Click` and `DoubleClick` |
 | `void OnTextChanged()`<br>`void OnResize()` | Raise `TextChanged` and `Resize` |
 | `void OnFontChanged()` | The user chose another font for all forms: measure the text again. Draws it again |
+| `ContextMenu *ClickMenu()` | The menu for a right click. Gives that of `SetContextMenu()` |
+| `void MenuPosition(int *piX, int *piY)` | Where that menu goes for Shift+F10. Gives a place near the top left corner, and a list one below its selected item |
 | `void OnGotFocus()`<br>`void OnLostFocus()` | Draw it again, and raise `GotFocus` and `LostFocus` |
 | `void OnDescribe(FormDescription *pOut)` | Somebody wants to know what is on the form [as text](../Forms/FormDescription.md): add its state. Gives its text |
 | `void OnDragOver(int iX, int iY)`<br>`void OnDragLeave()` | Before `DragOver` and `DragLeave`: display where a drop would go, and stop displaying it |

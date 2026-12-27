@@ -3,8 +3,8 @@
 `Source/Common/Imaging` reads PNG and BMP files into an `Image`, has the icons of TediOS, and unpacks deflate data.
 `Source/Common/ImageWriter` saves an `Image`. The Forms library uses Imaging, so an application with forms always names it:
 
-```bat
-CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" MyApp Forms Imaging
+```json
+"linker": { "libraries": ["Forms", "Imaging"] }
 ```
 
 | To display a picture | Use |

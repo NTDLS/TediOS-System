@@ -41,7 +41,7 @@ Ann   62
 
 ## In an application
 
-Name `SQLite` in the `Build.bat` of the application. It uses [CRuntime](CRuntime.md) by itself.
+Name `SQLite` in [project](../Guide/Building.md#the-project-of-an-application). It uses [CRuntime](CRuntime.md) by itself.
 
 ```bat
 CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" SHOP SQLite

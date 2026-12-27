@@ -285,7 +285,7 @@ static bool SaveText(const char *sPath, const char *sText)
 }
 ```
 
-`MakeTemporary()` only makes up a name that does not exist yet. `Replace()` gives the new file the name of the old one.
+`MakeTemporary()` only makes up a name that does not exist yet, another one for each thread and process that asks. `Replace()` gives the new file the name of the old one.
 `TextFile::Save()`, `ScintillaEditor::SaveFile()` and `ImageWriter::Save()` do all of this.
 
 ## Errors

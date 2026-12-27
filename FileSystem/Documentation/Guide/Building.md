@@ -79,13 +79,14 @@ The first time, it also builds the [two tools](#the-tools) that do all this.
 |---|---|
 | `Build.bat [clean]` | Builds `TediOS-System`, but not the tools, and makes the images with it alone |
 | `BuildEverything.bat [clean]` | The same with all repositories next to it |
-| `BuildTools.bat [builders]` | Builds the [tools for Windows](#the-tools) into `Tools\Bin`. With `builders`, only `ApplicationBuilder` and `ImageBuilder`. The others only do this when a tool is missing: run it again after changing one, or one of the libraries `BuildTools`, `FormFiles` and `Text` |
+| `BuildTools.bat [builders]` | Builds the [tools for Windows](#the-tools) into `Tools\Bin`. With `builders`, only `ApplicationBuilder` and `ImageBuilder`. The others only do this when a tool is missing: run it again after changing one, or one of the libraries `BuildTools`, `CodeTools`, `FormFiles` and `Text` |
+| `BuildProject.bat <file> [options]` | Builds a [project or a solution](#the-project-of-an-application), in the configuration that you want, like `vdbuild` in TediOS |
 | `BuildAndRunHyperV.bat` | Builds everything and starts it in Hyper-V |
 | `BuildAndChangeCD.bat` | Builds everything and puts the new CD in the running Hyper-V machine |
 | `BuildAndRunVirtualBox.bat` | Builds everything and starts it in VirtualBox |
 | `BuildAndRunBOCHS.bat` | Builds everything and starts it in Bochs |
 | `SendFile.bat <file> [port]` | Sends a file to TediOS over a serial port |
-| `Source\Apps\<Name>\Build.bat`<br>`Source\TestApps\<Name>\Build.bat` | Builds only that application. Not the images |
+| `Source\Apps\<Name>\Build.bat`<br>`Source\TestApps\<Name>\Build.bat` | Builds only that application, or what `BuildProject.bat` could with the same options. Not the images |
 | `Source\Kernel\Build.bat` | Builds only the kernel and its drivers. Not the images |
 | `Images\Build.bat` | Makes only the images, from the directory `FileSystem`. Also with [other repositories](#images-with-several-repositories) |
 | `Emulators\HyperV\Run.bat` | Starts Hyper-V without building |
@@ -115,20 +116,85 @@ the next build.
 
 Names are letters, digits, `_`, `-`, `+` and dots, up to 95 characters.
 
-## The Build.bat of an application
+## The project of an application
 
-Two lines:
+Each application has a project file of [Visual Dev](VisualDev.md#the-project-file), like `Source\Apps\Notepad\Notepad.vdproj`. It says which libraries it uses, how it is
+compiled and where it goes. The build on Windows, `Build.bat` in TediOS, Visual Dev and [`vdbuild`](VisualDev.md#vdbuild) all read it:
+
+```json
+{
+  "name": "Notepad",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Forms", "Imaging", "Fonts"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/Notepad.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Notepad/Notepad.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}
+```
+
+| Name | Meaning |
+|---|---|
+| `name` | The name of the application. The file and the directory have it too, with the same capitals |
+| `system` | Always `true` for what is built like TediOS |
+| `libraries` | The libraries that it uses: directories of `Source\Common` |
+| `optimize` | `speed` is `-O2`, and `none` is best for the debugger. It is only for the code of the application: the libraries are the same for both configurations |
+| `output` | *Release* is what goes on the disk: `FileSystem\Apps\Notepad\Notepad.bxe`, or `FileSystem\Apps\Utility\Notepad.bxe` for an application without forms. *Debug* stays next to the source, and is not in the images |
+
+There is no list of source files. All that are in its directory are compiled, except what [`ignore` and `exclude`](VisualDev.md#the-project-file) say.
+
+`Build.bat` next to it only passes the project on:
 
 ```bat
 @ECHO OFF
-CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" Notepad Forms Imaging
+CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0Notepad.vdproj" %*
 ```
 
-| Part | Meaning |
+The applications are in solutions, which Visual Dev opens and `BuildProject.bat` builds:
+
+| Solution | What is in it |
 |---|---|
-| `"%~dp0"` | The directory of the application. Always this |
-| `Notepad` | The name: `FileSystem\Apps\Notepad\Notepad.bxe`, or `FileSystem\Apps\Utility\Notepad.bxe` if `Forms` is not one of the libraries. It must be the name of the directory, with the same capitals |
-| `Forms Imaging` | The libraries that it uses: directories of `Source\Common` |
+| `Source\Apps\Apps.vdsln` | The applications of `TediOS-System` |
+| `Source\TestApps\TestApps.vdsln` | Those that test TediOS |
+| `Source\Apps\Games.vdsln` in `TediOS-Games` | The games |
+| `Source\Apps\VisualDev\VisualDev.vdsln` in `TediOS-VisualDev` | Visual Dev and `vdbuild` |
+
+```bat
+BuildProject.bat Source\Apps\Apps.vdsln
+BuildProject.bat Source\Apps\Notepad\Notepad.vdproj /configuration Debug /define TEST=1
+```
+
+| Option | What it does |
+|---|---|
+| `/configuration <name>` | *Debug* or *Release*. Without it, *Release* |
+| `/rebuild` | Compiles everything of these projects again |
+| `/optimize <none, speed or size>` | Instead of what the project says. The next build without it compiles everything again |
+| `/debug on` | With information for the debugger |
+| `/define <NAME[=value]>` | More than one is possible |
+| `/option <option>` | For the compiler, like `-Wextra`. More than one is possible |
+
+The full build finds the applications by their `Build.bat`, and always makes *Release*. A new application also has to be in the solution to be displayed in Visual Dev.
+
+In TediOS, Visual Dev and `vdbuild` link with the libraries that TediOS runs with, and only compile the application. `Build.bat` compiles the libraries too, so use that one after a change in `Source\Common`.
+
+Applications from others with an [`Application.txt`](../Libraries/README.md#sources-in-several-directories), like those of `TediOS-Compilers`, have no project. Their `Build.bat` has the directory, the
+name and the libraries: `BuildApplication.bat "%~dp0" Ar Binutils Newlib`.
 
 | To use | Add | Page |
 |---|---|---|
@@ -154,9 +220,7 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" Notepad Forms Imaging
 | What runs at the start | `Text StartupFile` | [StartupFile](../Libraries/StartupFile.md) |
 | The whole screen, without forms | `UI` | [UI](../Libraries/UI.md) |
 
-Every application uses `TEDIOS.BXL`, which is `Source\Common` itself with `Source\Common\Application\API`, without naming it. All `.cpp`, `.c`
-and `.S` files in the directory `Source` of the application are compiled, so a new file needs no list. Directories in `Source` are not looked at,
-unless `Application.txt` [names them](../Libraries/README.md#sources-in-several-directories).
+Every application uses `TEDIOS.BXL`, which is `Source\Common` itself with `Source\Common\Application\API`, without naming it.
 
 The application only has its own code. The libraries are [shared](../Kernel/Libraries.md): each is a file in `FileSystem\System\Libraries`, like
 `FORMS.BXL`, that the kernel loads once for all processes.
@@ -185,7 +249,7 @@ same directories:
 
 | In the other directory | What it is |
 |---|---|
-| `Source\Apps\<Name>` | The applications, each with a [Build.bat](#the-buildbat-of-an-application) that is no different. `Source\TestApps\<Name>` works too |
+| `Source\Apps\<Name>` | The applications, each with a [project](#the-project-of-an-application) and a `Build.bat` that are no different. `Source\TestApps\<Name>` works too |
 | `Source\Common\<Name>` | Libraries of its own, if there are any. The applications name them like the others. The name must be a new one |
 | `Source\Common\BuildApplication.bat` | Passes everything on to TediOS, see below |
 | `Build.bat` | Builds all of it, like the one of `TediOS-Games`. `BuildEverything.bat` includes the directories that have it, and a name that starts with `TediOS-` |
@@ -252,7 +316,7 @@ The compiler settings are in `Source\Common\Toolchain.bat`:
 | `-std=gnu++98` | C++98, with the extensions of GCC |
 | `-ffreestanding -nostdlib -fno-builtin` | No standard library. [What there is instead](../API/Text.md) |
 | `-fno-rtti -fno-exceptions` | No `dynamic_cast`, `typeid`, `try` or `throw` |
-| `-finline` | Only for files with `#pragma GCC optimize`. Without it, they still call every small function |
+| `-finline` | Only for files of the libraries and the kernel with `#pragma GCC optimize`: without it, they still call every small function. The others there are not optimized. Applications are, as [their projects](#the-project-of-an-application) say |
 | `C_FLAGS` | For `.c` files, which are only from others: zlib, SQLite, Mbed TLS, newlib, binutils, TinyCC and GCC. They find the headers of [CRuntime](../Libraries/CRuntime.md), or those of [Newlib](../Libraries/Newlib.md) if they use that |
 | `-m64`, `LDFLAGS`, `NASMFLAGS` | 64-bit code, for the kernel and the applications |
 | `LIBRARY_FLAGS` | Only for applications and libraries. `-fpie`: code that works at every address, because the kernel decides where a library goes. `-fno-plt -mno-direct-extern-access`: what is in a library is found through a [table](../Kernel/Libraries.md). `-fno-asynchronous-unwind-tables`: only code that uses exceptions has tables for them |
@@ -268,7 +332,7 @@ These two build TediOS. They are applications of TediOS, in `Source\Apps`, and `
 
 | Tool | What it does |
 |---|---|
-| `ApplicationBuilder <directory> <list> [--all] [--clean]` | Compiles and links the applications in the list, and all libraries. The kernel is in the list too, and brings its [drivers](../Kernel/Drivers.md#the-build) |
+| `ApplicationBuilder <directory> <list> [--all] [--clean]` | Compiles and links the applications in the list, which has their projects and solutions, and all libraries. The kernel is in the list too, and brings its [drivers](../Kernel/Drivers.md#the-build) |
 | `ImageBuilder cd <iso> <directory>...` | Makes the CD |
 | `ImageBuilder usb <img> <MB> <directory>...` | Makes the USB image, with the [Simple File System](../Kernel/SFS-Format.md) |
 | `ImageBuilder efi <file> <loader>` | Makes the partition for UEFI, `efiboot.bin` |
@@ -343,10 +407,10 @@ The files are the same as those of the PC, byte for byte, with these exceptions:
 | `mingw-w64 is missing` | The same, or set `MINGW_HOME` |
 | `The .NET 10 SDK is missing` | Install it, and open a new command prompt |
 | `*** BUILD FAILED *** Close the tool first if it is running` | FileTransfer, or another tool, is open |
-| `<Name> has not been built yet` | The name in `Build.bat` of the application is not the name of its directory |
+| `<Name> has not been built yet` | The name of the `.vdproj` file is not that of the application, or the `output` of its *Release* is not in `FileSystem\Apps` |
 | `Warning: the CD does not have this file` | Its name has a space or another character that is not a letter, a digit, `_`, `-`, `+` or a dot. The CD is made without it, or without the whole directory. The USB image has it |
 | `The image can only have one ...` | Two [repositories](#images-with-several-repositories) have the same file in `FileSystem` |
 | `The name is not valid on the USB stick` | A name in `FileSystem` has characters that are not ASCII. Spaces are fine, up to 95 characters |
 | `Two files make the same object` | Two sources in one directory only differ in their extension |
-| `undefined reference to ...` for something of a library | Its directory is not in the `Build.bat` |
+| `undefined reference to ...` for something of a library | It is not in the `libraries` of the [project](#the-project-of-an-application) |
 | The image can not be written | Bochs keeps the CD image open: close it |

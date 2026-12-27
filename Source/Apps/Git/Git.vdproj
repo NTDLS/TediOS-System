@@ -1,0 +1,25 @@
+{
+  "name": "Git",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Http", "Tls", "Zlib", "SHA1", "Text"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/Git.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/Git.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

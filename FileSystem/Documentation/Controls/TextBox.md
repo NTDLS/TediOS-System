@@ -77,6 +77,7 @@ extern "C" int ApplicationMain(void)
 | `void SetMaxLength(uint uMaxLength)`<br>`uint MaxLength()` | The most characters that can be typed. 255 by default |
 | `void SetReadOnly(bool bReadOnly)`<br>`bool ReadOnly()` | The text can be selected, but not changed |
 | `void SetPasswordChar(char cPassword)` | Displays this instead of every character. 0, the default, displays the text |
+| `void SetPlaceholder(const char *sText)`<br>`const char *Placeholder()` | A text that is displayed in gray while there is no other, like "Search". `""`, the default, for none |
 | `void Select(int iStart, int iLength)` | Selects a part. The caret goes to the end of it |
 | `void SelectAll()` | Selects everything: typing then replaces it |
 | `void Cut()`<br>`void Copy()`<br>`void Paste()` | With the [clipboard](../API/Clipboard.md). Only the first line is pasted. A password can not be copied, and a read-only text not changed |

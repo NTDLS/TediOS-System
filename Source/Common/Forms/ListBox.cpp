@@ -467,6 +467,19 @@ void ListBox::EnsureVisible(int iIndex)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//Below the selected item, which has to be seen for it.
+void ListBox::MenuPosition(int *piX, int *piY)
+{
+	Control::MenuPosition(piX, piY);
+	const int iRow = this->iSelected;
+	if(iRow >= 0)
+	{
+		this->EnsureVisible(iRow);
+		*piX += Painter::RowHeight();
+		*piY = this->Inside().iY + (iRow - this->iTop + 1) * Painter::RowHeight();
+	}
+}
+
 Rect ListBox::Inside(void)
 {
 	const int iBorder = this->bBorder ? 1 : 0;

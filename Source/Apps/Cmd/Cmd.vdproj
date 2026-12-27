@@ -1,0 +1,25 @@
+{
+  "name": "Cmd",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Forms", "Imaging"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/Cmd.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Cmd/Cmd.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

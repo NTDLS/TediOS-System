@@ -27,7 +27,7 @@
 #include "../Text/Text.h"
 #include "../Text/TextBuffer.h"
 
-#include "Project.h"
+#include "Solution.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -61,7 +61,9 @@ public:
 	virtual ~CodeClient(void);
 
 	static bool IsInstalled(void);
-	void SetProject(const Project *pProject) { this->pProject = pProject; }	//Its settings are for the files in it. It can change until Tell(). NULL for none.
+	//The settings of a project are for the files in it. It can change until Tell(). NULL for none.
+	void SetProject(const Project *pProject) { this->pProject = pProject; this->pSolution = NULL; }
+	void SetSolution(const Solution *pSolution) { this->pSolution = pSolution; this->pProject = NULL; }	//The same: a file gets the settings of its project.
 	bool IsRunning(void) const { return this->pProcess != NULL; }
 	virtual void Stop(void);	//Forgets everything. The next Tell() starts it again.
 
@@ -104,14 +106,15 @@ private:
 	bool Start(void);
 	void HasEnded(void);
 	void Send(const TextBuffer &Message);
-	void AddCommand(TextBuffer *pOut, const String &Path, FILEKIND eKind) const;
-	bool IsInProject(const String &Path) const;
+	static void AddCommand(TextBuffer *pOut, const Project *pFrom, const String &Development, const String &Path, FILEKIND eKind);
+	const Project *ProjectOf(const String &Path) const;		//NULL if it is in none.
 	int IndexOfFile(const String &Path) const;	//-1 if it was not told.
 	bool ReadMessage(void);						//False if there is no complete one.
 	void Handle(const char *pText, uint uLength);
 	void ReadProblems(const DataNode *pProblems, List<CodeProblem> *pOut);
 
 	const Project *pProject;
+	const Solution *pSolution;
 	String Development;				//The directory with the SDK.
 	PipedProcess *pProcess;			//NULL if it does not run.
 	ProcessInput *pInput;

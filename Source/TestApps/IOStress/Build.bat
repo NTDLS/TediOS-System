@@ -1,2 +1,2 @@
 @ECHO OFF
-CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" IOStress
+CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0IOStress.vdproj" %*

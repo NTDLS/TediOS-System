@@ -2,7 +2,7 @@
 
 `Source/Common/Text` reads settings and other small files in JSON, YAML or XML into one simple tree, to get values
 out of it by a path. It only reads: there is no writing, no schema and no validation beyond what reading needs. A
-application names the directory in its `Build.bat`: `BuildApplication.bat "%~dp0" NAME Text`.
+application names the directory in its project: `"libraries": ["Text"]`.
 
 ```yaml
 server:

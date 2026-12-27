@@ -1,0 +1,25 @@
+{
+  "name": "SQLTest",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["SQLite"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "Bin/Debug/SQLTest.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Utility/SQLTest.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

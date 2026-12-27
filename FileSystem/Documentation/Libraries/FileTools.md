@@ -1,7 +1,7 @@
 # FileTools: what a user does with files
 
 `Source/Common/FileTools`. The menu for files with its commands, dragging them, shortcuts, and the form with the properties of a disk. [Explore](../Guide/Applications.md#explore) and
-[Desktop](../Guide/Desktop.md) share it. Name `Forms Imaging Text Associations FileTools` in the `Build.bat`.
+[Desktop](../Guide/Desktop.md) share it. Name `Forms Imaging Text Associations FileTools` in the [project](../Guide/Building.md#the-project-of-an-application).
 
 | File | What it has |
 |---|---|
