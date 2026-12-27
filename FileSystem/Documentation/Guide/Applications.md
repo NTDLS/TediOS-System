@@ -5,7 +5,7 @@ Every application that comes with TediOS. The source of each is in `Source\Apps\
 
 ## On the desktop
 
-These need the desktop: start them from its Task menu, or by their name with *Run...*. Each is in its own directory in `\Apps`, which is not in the `PATH`, so the shell and
+These need the desktop: start them from its Task menu, or by their name with *Run...*. Each has a directory of its own in `\Apps`. Those directories are not in the `PATH`, so the shell and
 *Cmd* need the path: `\apps\notepad\notepad C:\Notes.txt`. *About* in the *Help* menu has the version.
 
 | Application | What it is | Its source displays |
@@ -428,7 +428,7 @@ The exit code is 0 if it is done, 1 if you stopped it, and 2 if it was not possi
 | `ping <name> [count]` | Sends pings, 4 if not given. 0 goes on until Ctrl+C | `Network::Ping()` |
 | `fetch [http://\|https://]name[:port]/path [file]` | Gets a page over HTTP or [HTTPS](../Libraries/Tls.md), and displays or saves it. Goes where the server sends it | [Http](../Libraries/Http.md): a file in pieces |
 | `git <command>` | [Git](#git): gets repositories, and keeps the history of files | A pack format, `Zlib`, `SHA1`, [HTTP](../Libraries/Http.md) with a login, comparing and merging texts |
-| `ntptime [server]` | Asks a time server for the time, and displays it in [your time zone](../API/Preferences.md). Without a server, it is the one of `Apps\Utility\NTPTime.bxe.yaml`: `pool.ntp.org` | `UdpSocket` |
+| `ntptime [server]` | Asks a time server for the time, and displays it in [your time zone](../API/Preferences.md). Without a server, it is the one of `Apps\NTPTime.bxe.yaml`: `pool.ntp.org` | `UdpSocket` |
 | `fileserv [port] [password]` | Lets other systems manage the files, up to 8 at once. Port 2424 if not given | [Packets](../Libraries/Packets.md), see the [protocol](../Protocols/FileServ-Protocol.md) |
 | `scheduler [list]`, `scheduler run <name>` | [Runs applications at set times](#scheduler) | Cron expressions, waiting for processes in threads |
 | `webserv` | [Web server](#webserv) | [Http](../Libraries/Http.md): a server. Reading `YAML` settings, and what an application prints |
@@ -494,8 +494,8 @@ git push -u origin my-change
 - An address is `https://...`, `http://...`, or the directory of another repository, like `D:\Backup\project.git` on a USB stick. SSH addresses, like
   `git@github.com:...`, do not work.
 - For a private repository, and to push, it asks for the user and the password. GitHub wants a personal access token as the password. It is forgotten
-  when Git exits. `git config --global credential.helper store` saves it instead, **as plain text**, in `Apps\Utility\Git.bxe.credentials`.
-- The settings of `--global` are in `Apps\Utility\Git.bxe.config`. `core.editor` is the editor for messages.
+  when Git exits. `git config --global credential.helper store` saves it instead, **as plain text**, in `Apps\Git.bxe.credentials`.
+- The settings of `--global` are in `Apps\Git.bxe.config`. `core.editor` is the editor for messages.
 - `log`, `diff` and `show` wait after each screen. `git --no-pager log` does not.
 - `.gitignore` works, also in subdirectories.
 - Names that a disk of TediOS can not have are left out when files are written: those with a `:` or a `\`, those with more than 95 characters, and the
@@ -588,7 +588,7 @@ The settings are in `Services\SshServ.bxe.yaml`, and are read at the start:
 
 **Files.** `scp` and `sftp` use SFTP, and so do applications with windows, like WinSCP. What to know about it:
 
-- Paths are like `C:/Apps/Utility/Edit.bxe` or `/C:/Apps/Utility/Edit.bxe`. `/` has the disks as its directories, and a path without a disk is on `C:`.
+- Paths are like `C:/Apps/Edit.bxe` or `/C:/Apps/Edit.bxe`. `/` has the disks as its directories, and a path without a disk is on `C:`.
 - `scp` has to be of OpenSSH 9.0 or later, from 2022. `scp -s` does the same with 8.7 and later. The old protocol (`scp -O`) does not work.
 - Times are converted with the [time zone](../API/Preferences.md) of TediOS. If that is not set, they are taken as UTC.
 - An upload that is cut off leaves what has arrived. `reput` in `sftp` goes on with it.
@@ -661,7 +661,7 @@ type C:\Notes.txt | ssh user@10.0.0.7 "cat > Notes.txt"
 
 Questions are not possible then, so connect once without a pipe, and use a key.
 
-| File in `Apps\Utility` | What is in it |
+| File in `Apps` | What is in it |
 |---|---|
 | `Ssh.bxe.known_hosts` | The keys of the servers, as in the file of OpenSSH |
 | `Ssh.bxe.Key.yaml`, `Ssh.bxe.Key.pub` | Your key. Keep the first one secret |
@@ -836,7 +836,7 @@ The application is started for each request, at the same time for several visito
 that is not 0, the visitor gets an error, and the log says why. Only the applications in the list can be started, but those can do anything on this
 system, for everybody on the network: choose them with care. Applications with forms are refused.
 
-The guest book keeps its messages in `Apps\Utility\GuestBook.bxe.Messages.txt`, one in each line. To remove a message, remove its line.
+The guest book keeps its messages in `Apps\GuestBook.bxe.Messages.txt`, one in each line. To remove a message, remove its line.
 
 ## Names
 

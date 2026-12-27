@@ -1,7 +1,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     Files by their path, and directories. A path can have / or \, be relative to the current directory, and start with a drive.
-    "/tmp" is the directory Temp of the application, see AppSettings.h (Gcc.bxe.Temp in Apps\Utility), which is made when it is used. tmpfile(), tmpnam() and much code from
+    "/tmp" is the directory Temp of the application, see AppSettings.h (Gcc.bxe.Temp in Apps), which is made when it is used. tmpfile(), tmpnam() and much code from
         others use that directory.
     There are no users and no links: what is about those works as if everything belongs to the one user.
 */

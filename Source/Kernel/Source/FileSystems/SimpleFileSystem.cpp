@@ -208,7 +208,7 @@ uint SimpleFileSystem::LastError(void)
 /*
 	Finds the disk or CD that TediOS started from. If the kernel can not read it, this copies the files that the boot loader has loaded to a
 		read-only disk in memory. This makes the shell available without a driver for the boot drive. Each file keeps its directories:
-		"apps/utility/shell.bxe" becomes X:\apps\utility\shell.bxe.
+		"apps/shell.bxe" becomes X:\apps\shell.bxe.
 */
 bool SimpleFileSystem::CreateBootDisk(BootStatusMsg bootStatusMsg, const BOOTINFO *pBoot)
 {
@@ -272,7 +272,7 @@ bool SimpleFileSystem::CreateBootDisk(BootStatusMsg bootStatusMsg, const BOOTINF
 
 	for(uint uFile = 0; uFile < pBoot->uFileCount; uFile++)
 	{
-		//Each directory in the name, like "apps/utility/shell.bxe", is made first.
+		//Each directory in the name, like "apps/shell.bxe", is made first.
 		const BOOTFILE *pFile = &pBoot->Files[uFile];
 		const char *sNamePtr = pFile->sName;
 		char sPath[4 + BOOT_NAME_SIZE];

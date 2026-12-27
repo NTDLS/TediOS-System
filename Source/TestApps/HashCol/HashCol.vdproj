@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/HashCol.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/HashCol.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/HashCol.bxe",
+      "output": "../../../FileSystem/Apps/HashCol.bxe",
       "optimize": "speed",
       "debug": false
     }

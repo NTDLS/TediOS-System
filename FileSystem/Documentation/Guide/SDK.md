@@ -18,7 +18,7 @@ An application with forms can be written and compiled in TediOS, without the sou
 **Do not put your own files in it.** [`install`](Installing.md#on-a-hard-disk) writes all files of it again, also the ones that you
 changed, like the examples. The build makes this directory, it is not in git.
 
-The commands themselves, like `g++`, are in `\Apps\Utility`. The libraries that applications share when they run are in `\System\Libraries`: an application needs those, also
+The commands themselves, like `g++`, are in `\Apps`. The libraries that applications share when they run are in `\System\Libraries`: an application needs those, also
 on a disk without `Development`.
 
 ## The first application

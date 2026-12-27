@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/Notes.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Notes.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/Notes.bxe",
+      "output": "../../../FileSystem/Apps/Notes.bxe",
       "optimize": "speed",
       "debug": false
     }

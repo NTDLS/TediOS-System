@@ -159,7 +159,7 @@ scp FileSystem\Apps\MyApp\MyApp.bxe tedios@192.168.1.50:C:/Apps/MyApp/
 To get it from TediOS instead, use its own [`scp`](Applications.md#scp), if the PC has an SSH server.
 
 **From the CD**, in Hyper-V: run `BuildAndChangeCD.bat`. Then start the application with `d:\apps\myapp\myapp`, or copy all of them to the disk with
-`install`. One of `Apps\Utility` that is also on `C:` starts from there first. Right after the change, the drive can report for a moment that it
+`install`. One of `Apps` that is also on `C:` starts from there first. Right after the change, the drive can report for a moment that it
 is empty.
 
 **Over a serial port**, also on a real PC without a network:

@@ -8,13 +8,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/IPConfig.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/IPConfig.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/IPConfig.bxe",
+      "output": "../../../FileSystem/Apps/IPConfig.bxe",
       "optimize": "speed",
       "debug": false
     }

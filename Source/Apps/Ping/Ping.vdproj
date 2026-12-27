@@ -8,13 +8,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/Ping.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Ping.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/Ping.bxe",
+      "output": "../../../FileSystem/Apps/Ping.bxe",
       "optimize": "speed",
       "debug": false
     }

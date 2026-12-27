@@ -63,7 +63,7 @@ static int ShowUsage(void)
 		"  scp C:\\Notes.txt user@host:Documents/\n"
 		"  scp -r user@host:project C:\\Temp\n"
 		"  scp user@host:*.txt .\n"
-		"  scp Edit.bxe user@tedios:C:/Apps/Utility/\n");
+		"  scp Edit.bxe user@tedios:C:/Apps/\n");
 	return 1;
 }
 

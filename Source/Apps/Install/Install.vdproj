@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/Install.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Install.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/Install.bxe",
+      "output": "../../../FileSystem/Apps/Install.bxe",
       "optimize": "speed",
       "debug": false
     }

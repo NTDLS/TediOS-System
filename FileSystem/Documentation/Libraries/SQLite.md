@@ -159,7 +159,7 @@ There are no exceptions in TediOS. What can fail gives `false`, and `GetError()`
 there gives 0 or an empty text and an error. `GetString()` and `GetBlob()` are only good until the next `Next()`: copy them to keep them. An empty blob is not NULL: `GetBlob()` gives NULL for both, `IsNull()` and `GetSize()` tell them apart. `NULL` gives an empty text, and
 `IsNull()` tells them apart.
 
-`notes` (`Source/Apps/Notes/Source/Entry.cpp`) is a complete small example: a list of notes in `C:\Apps\Utility\Notes.bxe.Notes.db` with `notes`,
+`notes` (`Source/Apps/Notes/Source/Entry.cpp`) is a complete small example: a list of notes in `C:\Apps\Notes.bxe.Notes.db` with `notes`,
 `notes add <text>`, `notes find <text>` and `notes del <number>`.
 
 ## What is there
@@ -235,7 +235,7 @@ locks and changes it there with two handles, and deletes it again.
 ### Stress tests
 
 `sqlstress` uses SQLite for a long time, from many processes and threads at once, and checks that nothing gets lost. Its databases are in
-`Apps\Utility\SQLStress.bxe.Test`. Without a command it measures the speed and runs the bank three times, the leak test and the fuzzer, each for
+`Apps\SQLStress.bxe.Test`. Without a command it measures the speed and runs the bank three times, the leak test and the fuzzer, each for
 60 seconds, or for the number of seconds after it: `sqlstress 30`. The parts can also run alone:
 
 | Command | What it does |

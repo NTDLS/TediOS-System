@@ -6,7 +6,7 @@
     AppSettings: whole numbers and short texts with a name that an application keeps on the disk, like settings and best times. They are in
         Settings.yaml next to the application, with a line like "best: 42" for each.
 
-    An application with a directory of its own has its files in there. Everywhere else, like in Apps\Utility and Services, their names start with that of the application:
+    An application with a directory of its own has its files in there. Everywhere else, like in Apps and Services, their names start with that of the application:
         C:\Apps\Snake\Snake.bxe         C:\Apps\Snake\Settings.yaml               C:\Apps\Snake\Eat.wav
         C:\Services\SshServ.bxe         C:\Services\SshServ.bxe.yaml              C:\Services\SshServ.bxe.Log.txt
 

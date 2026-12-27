@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/NTPTime.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/NTPTime.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/NTPTime.bxe",
+      "output": "../../../FileSystem/Apps/NTPTime.bxe",
       "optimize": "speed",
       "debug": false
     }

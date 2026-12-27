@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/HttpTest.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/HttpTest.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/HttpTest.bxe",
+      "output": "../../../FileSystem/Apps/HttpTest.bxe",
       "optimize": "speed",
       "debug": false
     }

@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/ImageBuilder.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/ImageBuilder.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/ImageBuilder.bxe",
+      "output": "../../../FileSystem/Apps/ImageBuilder.bxe",
       "optimize": "speed",
       "debug": false
     }

@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/Zip.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Zip.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/Zip.bxe",
+      "output": "../../../FileSystem/Apps/Zip.bxe",
       "optimize": "speed",
       "debug": false
     }

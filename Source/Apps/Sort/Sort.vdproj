@@ -8,13 +8,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/Sort.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Sort.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/Sort.bxe",
+      "output": "../../../FileSystem/Apps/Sort.bxe",
       "optimize": "speed",
       "debug": false
     }

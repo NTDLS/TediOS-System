@@ -33,7 +33,7 @@ const char *StartErrorText(uint uResult);
 uint ListLibraries(LIBRARYINFO *pOut, uint uMaxCount);	//The libraries in memory. Returns how many, also those that did not fit.
 uint ListDrivers(DRIVERLISTITEM *pOut, uint uMaxCount);	//All in System\Drivers, also those that are not needed. The same.
 
-//The file that this application was loaded from, like "C:\Apps\Utility\FileMan.bxe".
+//The file that this application was loaded from, like "C:\Apps\FileMan.bxe".
 const char *GetApplicationPath(void);
 
 //The current directory, like "C:\Folder". An application starts in the directory of the application that started it, which for the
@@ -79,7 +79,7 @@ bool FindBatchFile(const char *sName, char *sOut);
 //	("D:\Apps\Paint\Paint.bxe" gives "D:\System\Icons"), or else on the disk that TediOS started from, C:, the CD or X:. sOut must have room for APPLICATION_MAX_PATH characters.
 bool FindSystemFile(const char *sName, char *sOut);
 
-//An application that comes with TediOS by its name: "Paint" is Apps\Paint\Paint.bxe, and "Edit" is Apps\Utility\Edit.bxe, on a disk of
+//An application that comes with TediOS by its name: "Paint" is Apps\Paint\Paint.bxe, and "Edit" is Apps\Edit.bxe, on a disk of
 //	FindSystemFile(). Those with forms have a directory of their own. Then in Services: "WebServ" is Services\WebServ\WebServ.bxe, and "SshServ" is Services\SshServ.bxe.
 bool FindSystemApplication(const char *sName, char *sOut);
 

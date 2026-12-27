@@ -8,13 +8,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/More.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/More.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/More.bxe",
+      "output": "../../../FileSystem/Apps/More.bxe",
       "optimize": "speed",
       "debug": false
     }

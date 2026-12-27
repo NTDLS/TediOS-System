@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/ScanDisk.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/ScanDisk.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/ScanDisk.bxe",
+      "output": "../../../FileSystem/Apps/ScanDisk.bxe",
       "optimize": "speed",
       "debug": false
     }

@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/SQL.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/SQL.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/SQL.bxe",
+      "output": "../../../FileSystem/Apps/SQL.bxe",
       "optimize": "speed",
       "debug": false
     }

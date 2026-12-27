@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/Play.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Play.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/Play.bxe",
+      "output": "../../../FileSystem/Apps/Play.bxe",
       "optimize": "speed",
       "debug": false
     }

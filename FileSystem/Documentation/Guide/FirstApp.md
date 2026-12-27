@@ -320,15 +320,15 @@ Put each class in a file of its own in `Source\Apps\Todo\Source`. All `.cpp` fil
 
 ## An application for the command line
 
-Without forms it is even shorter. `Greet.vdproj` needs no libraries, and it goes to `Utility`, where the shell finds it:
+Without forms it is even shorter. `Greet.vdproj` needs no libraries, and it goes to `Apps` itself, where the shell finds it:
 
 ```json
 {
   "name": "Greet",
   "system": true,
   "configurations": [
-    { "name": "Debug", "output": "../../../Obj/Debug/FileSystem/Apps/Utility/Greet.bxe", "optimize": "none", "debug": true },
-    { "name": "Release", "output": "../../../FileSystem/Apps/Utility/Greet.bxe", "optimize": "speed", "debug": false }
+    { "name": "Debug", "output": "../../../Obj/Debug/FileSystem/Apps/Greet.bxe", "optimize": "none", "debug": true },
+    { "name": "Release", "output": "../../../FileSystem/Apps/Greet.bxe", "optimize": "speed", "debug": false }
   ]
 }
 ```

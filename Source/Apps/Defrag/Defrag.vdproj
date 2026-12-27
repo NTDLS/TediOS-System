@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/Defrag.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Defrag.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/Defrag.bxe",
+      "output": "../../../FileSystem/Apps/Defrag.bxe",
       "optimize": "speed",
       "debug": false
     }

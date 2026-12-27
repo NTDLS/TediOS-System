@@ -8,13 +8,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/NetStress.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/NetStress.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/NetStress.bxe",
+      "output": "../../../FileSystem/Apps/NetStress.bxe",
       "optimize": "speed",
       "debug": false
     }

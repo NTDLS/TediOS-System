@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/DiskMan.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/DiskMan.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/DiskMan.bxe",
+      "output": "../../../FileSystem/Apps/DiskMan.bxe",
       "optimize": "speed",
       "debug": false
     }

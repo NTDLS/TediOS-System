@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/CLibTest.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/CLibTest.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/CLibTest.bxe",
+      "output": "../../../FileSystem/Apps/CLibTest.bxe",
       "optimize": "speed",
       "debug": false
     }

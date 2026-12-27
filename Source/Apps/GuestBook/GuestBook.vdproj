@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/GuestBook.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/GuestBook.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/GuestBook.bxe",
+      "output": "../../../FileSystem/Apps/GuestBook.bxe",
       "optimize": "speed",
       "debug": false
     }

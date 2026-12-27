@@ -189,7 +189,7 @@ void BuildTarget::Read(const String &Line, bool bDebug, List<BuildTarget *> *pOu
 	{
 		FailBuild("This is not an application: %s", Line.Text());
 	}
-	pTarget->OutputDirectory = UTILITY_DIRECTORY;
+	pTarget->OutputDirectory = APPS_DIRECTORY;
 	pOut->Add(pTarget);
 }
 

@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/Scp.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Scp.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/Scp.bxe",
+      "output": "../../../FileSystem/Apps/Scp.bxe",
       "optimize": "speed",
       "debug": false
     }

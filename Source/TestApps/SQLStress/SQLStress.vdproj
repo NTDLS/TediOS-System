@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/SQLStress.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/SQLStress.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/SQLStress.bxe",
+      "output": "../../../FileSystem/Apps/SQLStress.bxe",
       "optimize": "speed",
       "debug": false
     }

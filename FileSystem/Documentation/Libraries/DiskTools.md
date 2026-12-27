@@ -199,4 +199,4 @@ and is called before each file. `sWhat` is `NULL` at the end.
 | `INSTALL_DOCUMENTATION_DIRECTORY`, `INSTALL_BOOT_DIRECTORY` | `Documentation`, `boot` |
 | `INSTALL_KERNEL_FILE` | `KERNEL.BIN` |
 | `INSTALL_BOOT_FILE`, `INSTALL_UEFI_FILE` | `boot\DISKBOOT.BIN`, `boot\EFIBOOT.BIN`, the boot loaders |
-| `INSTALL_MARKER_FILE` | `Apps\Utility\Install.bxe.yaml`: written last, `IsInstalled()` looks for it |
+| `INSTALL_MARKER_FILE` | `Apps\Install.bxe.yaml`: written last, `IsInstalled()` looks for it |

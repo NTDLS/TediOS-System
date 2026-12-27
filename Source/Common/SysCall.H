@@ -196,7 +196,7 @@ enum SYSCALLNUMBER {
 								//	when the process exits. The id is of SYS_INPUT_CREATE, INPUT_OWN or INPUT_NONE.
 	SYS_PROCESS_GETARGUMENTS,	//(char *sOut, uint uMaxSize) -> the length of the text that SYS_PROCESS_RUN was called with, also if
 								//	it did not fit
-	SYS_PROCESS_GETPATH,		//(char *sOut, uint uMaxSize), the file of the process, like "C:\Apps\Utility\FileMan.bxe".
+	SYS_PROCESS_GETPATH,		//(char *sOut, uint uMaxSize), the file of the process, like "C:\Apps\FileMan.bxe".
 	SYS_PROCESS_GETDIRECTORY,	//(char *sOut, uint uMaxSize), the current directory, like "C:\Folder". Empty if it has none.
 	SYS_PROCESS_SETDIRECTORY,	//(const char *sPath) -> bool, a complete path of a directory that exists.
 								//	A process starts in the current directory of the process that started it.
@@ -453,9 +453,8 @@ enum SYSCALLNUMBER {
 #define BINARY_MAX_LIBRARIES	32			//In one process.
 #define LIBRARY_NAME_SIZE		32			//Including the terminating null.
 #define APPLICATION_EXTENSION	".bxe" //Binary executable: the applications of TediOS.
-#define APPS_DIRECTORY			"Apps" //Each one with forms has a directory with its name in there, with everything that it keeps.
-#define UTILITY_DIRECTORY		APPS_DIRECTORY "\\Utility" //All others. It is in PATH.
-#define SERVICES_DIRECTORY		"Services" //What runs in the background, like servers. It is in PATH too. One with directories of its own has a directory with its name in there.
+#define APPS_DIRECTORY			"Apps" //It is in PATH. One with forms, or with directories of its own, has a directory with its name in there, with everything that it keeps.
+#define SERVICES_DIRECTORY		"Services" //The same for what runs in the background, like servers. It is in PATH too.
 #define BATCH_EXTENSION			".BAT" //Commands for the shell.
 #define LIBRARY_EXTENSION		".BXL" //Binary executable library.
 #define LIBRARY_DIRECTORY		"System\\Libraries"

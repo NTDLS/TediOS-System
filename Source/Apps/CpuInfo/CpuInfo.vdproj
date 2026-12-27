@@ -8,13 +8,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/CpuInfo.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/CpuInfo.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/CpuInfo.bxe",
+      "output": "../../../FileSystem/Apps/CpuInfo.bxe",
       "optimize": "speed",
       "debug": false
     }

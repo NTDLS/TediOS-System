@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/ThreadTest.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/ThreadTest.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/ThreadTest.bxe",
+      "output": "../../../FileSystem/Apps/ThreadTest.bxe",
       "optimize": "speed",
       "debug": false
     }

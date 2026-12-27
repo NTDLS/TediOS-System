@@ -8,13 +8,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/IOStress.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/IOStress.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/IOStress.bxe",
+      "output": "../../../FileSystem/Apps/IOStress.bxe",
       "optimize": "speed",
       "debug": false
     }

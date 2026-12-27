@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/SHA1.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/SHA1.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/SHA1.bxe",
+      "output": "../../../FileSystem/Apps/SHA1.bxe",
       "optimize": "speed",
       "debug": false
     }

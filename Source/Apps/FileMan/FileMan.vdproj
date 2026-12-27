@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/FileMan.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/FileMan.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/FileMan.bxe",
+      "output": "../../../FileSystem/Apps/FileMan.bxe",
       "optimize": "speed",
       "debug": false
     }

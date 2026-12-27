@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/Format.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Format.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/Format.bxe",
+      "output": "../../../FileSystem/Apps/Format.bxe",
       "optimize": "speed",
       "debug": false
     }

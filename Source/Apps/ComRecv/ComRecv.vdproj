@@ -8,13 +8,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/ComRecv.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/ComRecv.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/ComRecv.bxe",
+      "output": "../../../FileSystem/Apps/ComRecv.bxe",
       "optimize": "speed",
       "debug": false
     }

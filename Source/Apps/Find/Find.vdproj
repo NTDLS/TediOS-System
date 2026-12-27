@@ -8,13 +8,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/Find.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Find.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/Find.bxe",
+      "output": "../../../FileSystem/Apps/Find.bxe",
       "optimize": "speed",
       "debug": false
     }

@@ -17,7 +17,7 @@
                                        earlier line has put there. It can also be one file.
         copy-headers ..\Forms Development\X  The same, but only the headers, and not those of the directories in it.
     Only for an application:
-        output Development\X           Goes to that directory of TediOS instead of Apps\<name>, or Apps\Utility without forms.
+        output Development\X           Goes to that directory of TediOS instead of Apps\<name>, or Apps without forms.
         link-option --gc-sections      An option for the linker.
     Only for a library:
         archive                        What uses it gets its own copy of the parts that it needs. There is no file for it in TediOS.

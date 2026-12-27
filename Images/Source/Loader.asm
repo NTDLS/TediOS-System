@@ -45,7 +45,7 @@ MAX_FILES			EQU 256			; Including the kernel. The same in BootInfo.h.
 LIST_ENTRY_SIZE		EQU 64
 LIST_SECTOR			EQU 0			; Its first sector, in sectors of SectorSize bytes.
 LIST_SIZE			EQU 4			; In bytes.
-LIST_NAME			EQU 8			; Like "apps/utility/shell.bxe", with a null.
+LIST_NAME			EQU 8			; Like "apps/shell.bxe", with a null.
 
 ; BOOTINFO, see BootInfo.h.
 BOOTINFO_ADDRESS	EQU 0x1000
@@ -283,7 +283,7 @@ ReadSfsFile:
 	RET
 
 ; ============================================================
-; In: SI = a path from the root, in lower case, like "apps/utility/shell.bxe". Stops with a message if there is no such file.
+; In: SI = a path from the root, in lower case, like "apps/shell.bxe". Stops with a message if there is no such file.
 ; Out: EAX = the first block, ECX = the size, BX = the path, SI = what is after the null of the path.
 
 FindFile:
@@ -740,7 +740,7 @@ TooManyText		DB 13, 10, "There are too many files to load.", 0
 KernelName		DB "kernel.bin", 0
 
 ; For disk X:. ImageBuilder has the same files for the CD, see BootFiles in its ImageFiles.cpp.
-SfsFiles		DB "apps/utility/shell.bxe", 0
+SfsFiles		DB "apps/shell.bxe", 0
 				DB "system/libraries/tedios.bxl", 0
 				DB 0
 

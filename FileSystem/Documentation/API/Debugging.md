@@ -19,7 +19,7 @@ extern "C" int ApplicationMain(void)
 	char sPath[APPLICATION_MAX_PATH];
 	uint uId;
 	ProcessDebugger Target;
-	if(!FindSystemFile("Apps\\Utility\\IPConfig.bxe", sPath) || !Target.Expect(sPath) || StartApplication(sPath, "", &uId) != PROCESS_EXITED)
+	if(!FindSystemFile("Apps\\IPConfig.bxe", sPath) || !Target.Expect(sPath) || StartApplication(sPath, "", &uId) != PROCESS_EXITED)
 	{
 		return 1;
 	}

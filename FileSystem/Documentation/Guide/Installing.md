@@ -64,11 +64,11 @@ TediOS has drivers for [a few cards](../Kernel/Networking.md#cards), and they ha
 Typing `install` starts the screen again.
 
 To replace an older TediOS, start from the new CD and type `install`: the older one is already installed, so the installer does not start by itself. With the older one
-running, and the new CD in the drive, `D:\Apps\Utility\Install` does the same if both are made for the same version of the kernel. It can also install on the disk that TediOS
+running, and the new CD in the drive, `D:\Apps\Install` does the same if both are made for the same version of the kernel. It can also install on the disk that TediOS
 runs from: choose *Restart* at the end then, because the running applications have lost their files.
 
 `install /StartIfNotInstalled` is the entry of `Startup.yaml` that does this. It ends at once when a disk has TediOS installed on it: a disk with a
-file system, `KERNEL.BIN`, the boot loader and the marker `Apps\Utility\Install.bxe.yaml`, which the installer writes when it is done, with the date and time, the drive letter and the version.
+file system, `KERNEL.BIN`, the boot loader and the marker `Apps\Install.bxe.yaml`, which the installer writes when it is done, with the date and time, the drive letter and the version.
 Only that it exists is checked. The CD and
 the USB stick have no marker, so they start the installer, until there is an installed disk. The entry is on the installed disk too, and does nothing there.
 
@@ -84,7 +84,7 @@ Without the screen, `install E:` copies TediOS to a disk that is formatted alrea
 | All else in `Apps` and `Services`, like settings and the shortcuts of Desktop, and all other directories and files of the disk | The same places | Each file that is there is kept: they are yours |
 | The kernel | `\KERNEL.BIN` | Replaced |
 | The boot loaders, for a BIOS and for UEFI | The space that the disk reserves for them | Replaced. After the files, so the disk only starts TediOS when everything is there |
-| `Apps\Utility\Install.bxe.yaml` | `\Apps\Utility` | The marker that `install /StartIfNotInstalled` looks for. Last of all |
+| `Apps\Install.bxe.yaml` | `\Apps` | The marker that `install /StartIfNotInstalled` looks for. Last of all |
 
 So a directory that you add to `FileSystem` of the source is installed too. Only `boot` is not copied: the boot loaders in it go to their own space.
 
@@ -92,7 +92,7 @@ Run `install E:` again after rebuilding, to update the disk. Formatting the disk
 
 A disk that was formatted before TediOS could start with UEFI has no space for that boot loader. `install E:` says so on a PC with UEFI: format it again.
 
-With TediOS on another disk than `C:`, add its directories to the `PATH`: `path E:\Apps\Utility;E:\Services;%PATH%`.
+With TediOS on another disk than `C:`, add its directories to the `PATH`: `path E:\Apps;E:\Services;%PATH%`.
 
 The shell runs `System\Startup.yaml` of the disk that TediOS started from, so the CD and the USB stick use their own.
 
@@ -107,7 +107,7 @@ The shell runs `System\Startup.yaml` of the disk that TediOS started from, so th
 IDE disks come first, then SATA disks in AHCI mode, then NVMe disks, then USB disks, then the disks that are used through the BIOS. A USB disk that is plugged in later gets the next free
 letter. It is gone when the disk is unplugged.
 
-Applications are in the directory `Apps` of each disk, and those that run in the background in `Services`. The `PATH` has `Apps\Utility` and `Services` of the disk that TediOS started from, `C:`, `D:` and `X:`, so those start by their
+Applications are in the directory `Apps` of each disk, and those that run in the background in `Services`. The `PATH` has `Apps` and `Services` of the disk that TediOS started from, `C:`, `D:` and `X:`, so those start by their
 name. The others have forms, and a directory of their own: they start from the Task menu, or by their name in *Run...*. Started from the CD, TediOS uses the applications and libraries of the CD, also when an older TediOS is installed on `C:`.
 
 ## After installing
@@ -122,11 +122,11 @@ name. The others have forms, and a directory of their own: they start from the T
 | `C:\Services\Scheduler.bxe.*` | [The scheduler](Applications.md#scheduler): the tasks and the log |
 | `C:\Services\WebServ` | [The web server](Applications.md#webserv): its settings, the site and the log |
 | `C:\Services\SshServ.bxe.*` | [The SSH server](Applications.md#sshserv): its settings, password, keys and log |
-| `C:\Apps\Utility\Ssh.bxe.*` | [`ssh` and `scp`](Applications.md#ssh): your key and those of the servers |
+| `C:\Apps\Ssh.bxe.*` | [`ssh` and `scp`](Applications.md#ssh): your key and those of the servers |
 | `C:\Services\RdpServ.bxe.*` | [The Remote Desktop server](Applications.md#rdpserv): its settings, password, certificate and log |
 | `C:\Services\McpServ.bxe.yaml` | [The server for a language model](McpServ.md#the-settings): its settings |
-| `C:\Apps\Utility\GuestBook.bxe.Messages.txt` | [The guest book](Applications.md#webserv) of the web server: its messages |
-| `C:\Apps\Utility\NTPTime.bxe.yaml` | The time server of [`ntptime`](Applications.md) |
+| `C:\Apps\GuestBook.bxe.Messages.txt` | [The guest book](Applications.md#webserv) of the web server: its messages |
+| `C:\Apps\NTPTime.bxe.yaml` | The time server of [`ntptime`](Applications.md) |
 | `C:\Apps\Desktop` | [The icons of the desktop, its menu and its color](Desktop.md) |
 
 `System` has what all applications share, and what belongs to one application is [next to it](../API/Settings.md#where-the-files-are).

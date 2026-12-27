@@ -8,13 +8,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/Clip.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Clip.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/Clip.bxe",
+      "output": "../../../FileSystem/Apps/Clip.bxe",
       "optimize": "speed",
       "debug": false
     }

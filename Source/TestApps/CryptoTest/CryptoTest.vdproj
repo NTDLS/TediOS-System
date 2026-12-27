@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/CryptoTest.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/CryptoTest.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/CryptoTest.bxe",
+      "output": "../../../FileSystem/Apps/CryptoTest.bxe",
       "optimize": "speed",
       "debug": false
     }

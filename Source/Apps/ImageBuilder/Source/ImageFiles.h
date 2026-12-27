@@ -24,7 +24,7 @@ public:
 
 	String Name;					//In lower case: to find and sort items, and to see that two are not the same.
 	String DisplayName;				//As it is on the disk: the name that the CD and the USB stick show.
-	String Path;					//From the root of the image, in lower case, like "apps\utility\shell.bxe". Empty for the root.
+	String Path;					//From the root of the image, in lower case, like "apps\shell.bxe". Empty for the root.
 	bool bDirectory;
 	uint uStart;					//Where it starts on the image: a sector of the CD, or a block of the USB stick.
 	uint uSize;						//In bytes. Of a directory: the list of its items on the image.

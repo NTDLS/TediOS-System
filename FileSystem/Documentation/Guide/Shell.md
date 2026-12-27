@@ -24,7 +24,7 @@ This works in *Cmd*, on the console and over SSH.
 ## Finding an application
 
 A name without a path is looked for in the current directory, and then in each directory of the `PATH`. `.bxe` is added. Use a path for a
-application somewhere else: `d:\apps\utility\hashcol abc`. Applications with forms are not in the `PATH`, because shortcuts start them:
+application somewhere else: `d:\apps\hashcol abc`. Applications with forms are not in the `PATH`, because shortcuts start them:
 `\apps\notepad\notepad`. An application starts in the current directory of the shell.
 
 ## Files
@@ -170,7 +170,7 @@ startup:
 | `wait` | `true`: the next entry starts when this one has exited. Otherwise it gets a console of its own in the background, and the next one starts at once. `false` without it |
 | `enabled` | `false`: it does not start. `true` without it |
 
-`path` has directories that come before the others in the `PATH`, a text or a list. Without it, the `PATH` has `\Apps\Utility` and `\Services`
+`path` has directories that come before the others in the `PATH`, a text or a list. Without it, the `PATH` has `\Apps` and `\Services`
 of the disk that TediOS started from, `C:`, `D:` and `X:`.
 
 - `install /StartIfNotInstalled` ends at once when a disk has TediOS installed on it. Otherwise, as on the CD and on the USB stick, it displays
@@ -202,7 +202,7 @@ Everything else about `.bat` files is in [Batch files](BatchFiles.md).
 | `NO_STARTUP_FILE` | `NOSTARTUP` | The argument that leaves it out |
 | `STARTUP_FORMS` | `STARTUPFORMS` | The argument of the shell that waits for the desktop, and starts what has forms |
 | `ONE_COMMAND` | `/C ` | The argument to run one command |
-| `DEFAULT_PATH` | `%c:\Apps\Utility;%c:\Services` | The `PATH` before the startup file, for each disk that can have TediOS |
+| `DEFAULT_PATH` | `%c:\Apps;%c:\Services` | The `PATH` before the startup file, for each disk that can have TediOS |
 | `DIR_ENTRIES_PER_CALL` | 16 | How many files `dir` asks for at once |
 | `COPY_BUFFER_SIZE` | 32768 | How much `copy` reads at once |
 

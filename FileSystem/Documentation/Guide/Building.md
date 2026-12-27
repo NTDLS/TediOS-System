@@ -60,7 +60,7 @@ same with `TediOS-System` alone:
 |---|---|
 | `FileSystem\KERNEL.BIN` | The kernel |
 | `FileSystem\Apps\<Name>\<Name>.bxe` | Each application with forms |
-| `FileSystem\Apps\Utility\*.bxe` | All others |
+| `FileSystem\Apps\*.bxe` | All others |
 | `FileSystem\Services` | [Services](Programming.md#where-files-go): `<Name>.bxe`, or `<Name>\<Name>.bxe` |
 | `FileSystem\boot\diskboot.bin`, `efiboot.bin` | The [boot loaders](../Kernel/Boot.md) for hard disks, for `install`: with a BIOS, and with UEFI |
 | `Images\TediOS.iso` | The boot CD |
@@ -181,7 +181,7 @@ compiled and where it goes. The build on Windows, `Build.bat` in TediOS, Visual 
 | `system` | Always `true` for what is built like TediOS: with the headers, the options and the libraries of its source, and with `ApplicationMain()`. A project without it uses the [SDK](SDK.md), and is built in TediOS |
 | `libraries` | The libraries that it uses: directories of `Source\Common` |
 | `optimize` | `speed` is `-O2`, and `none` is best for the debugger. Libraries follow the [build](#release-and-debug), not the project |
-| `output` | *Release* is what goes on the disk: `FileSystem\Apps\Notepad\Notepad.bxe`, or `FileSystem\Apps\Utility\Notepad.bxe` for an application without forms. *Debug* goes to the same place in `Obj\Debug\FileSystem`. To move an application, change both: the build stops when they are not the same place |
+| `output` | *Release* is what goes on the disk: `FileSystem\Apps\Notepad\Notepad.bxe`, or `FileSystem\Apps\Notepad.bxe` for an application without forms. *Debug* goes to the same place in `Obj\Debug\FileSystem`. To move an application, change both: the build stops when they are not the same place |
 
 There is no list of source files. All that are in its directory are compiled, except what [`ignore` and `exclude`](VisualDev.md#the-project-file) say.
 

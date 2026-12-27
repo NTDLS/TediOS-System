@@ -8,13 +8,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/IOCache.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/IOCache.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/IOCache.bxe",
+      "output": "../../../FileSystem/Apps/IOCache.bxe",
       "optimize": "speed",
       "debug": false
     }

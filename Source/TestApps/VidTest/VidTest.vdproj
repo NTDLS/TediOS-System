@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Apps/Utility/VidTest.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Apps/VidTest.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Apps/Utility/VidTest.bxe",
+      "output": "../../../FileSystem/Apps/VidTest.bxe",
       "optimize": "speed",
       "debug": false
     }
