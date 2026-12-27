@@ -9,6 +9,7 @@
 
 #include "Common/STDLib.H"
 
+#include "Common/BuildTools/Files.h"
 #include "Toolchain.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -25,18 +26,35 @@ static String GetVariable(const char *sName)
 	return Value;
 }
 
-//The variable has the name that it has on Windows, see FindApplication().
+//The variable has the name that it has on Windows. TediOS knows it too, see FindApplication() there.
 static String GetApplication(const char *sVariable)
 {
 	const String Name = GetVariable(sVariable);
 	char sPath[APPLICATION_MAX_PATH];
 	if(!FindApplication(Name.Text(), sPath))
 	{
-		FailBuild("%s was not found. It is an application of TediOS, so it should be in \\Apps.", Name.Text());
+		FailBuild("%s was not found. Source\\Common\\Toolchain.bat says where it should be.", Name.Text());
 	}
 	return String(sPath);
 }
 
+//libgcc.a: functions that the compiler calls for what the CPU has no instruction for, like multiplying complex numbers.
+#ifdef _WIN32
+//It comes with the compiler. There is another one for a kernel, in no-red-zone.
+static String GetCompilerLibrary(void)
+{
+	const String Directory = Files::Combine(Files::Directory(GetApplication("GCC")), "..\\lib\\gcc");
+	const List<String> Paths = Files::InTree(Directory);
+	for(uint uPath = 0; uPath < Paths.Count(); uPath++)
+	{
+		if(Files::Name(Paths[uPath]).Is("libgcc.a") && !Files::Name(Files::Directory(Paths[uPath])).Is("no-red-zone"))
+		{
+			return Paths[uPath];
+		}
+	}
+	FailBuild("There is no libgcc.a in %s", Directory.Text());
+}
+#else
 static String GetCompilerLibrary(void)
 {
 	char sPath[APPLICATION_MAX_PATH];
@@ -46,6 +64,7 @@ static String GetCompilerLibrary(void)
 	}
 	return String(sPath);
 }
+#endif
 
 Toolchain::Toolchain(const char *sCompilerOptions)
 	: Compiler(GetApplication("GXX")), CompilerOptions(GetVariable(sCompilerOptions)),

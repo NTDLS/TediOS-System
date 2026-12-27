@@ -4,19 +4,20 @@ TediOS is built on Windows 11, with native Windows tools, or [in TediOS](#in-ted
 
 ## What you need
 
-**The compiler and the assembler** belong in `C:\tOSBuildTools`, where the build looks for them, so nothing has to be set. Extract each
+**The compilers and the assembler** belong in `C:\tOSBuildTools`, where the build looks for them, so nothing has to be set. Extract each
 zip file to a directory with its own name:
 
 | Directory in `C:\tOSBuildTools` | What it is | Override the place with |
 |---|---|---|
 | `x86_64-elf-tools-windows` | GCC 15.2 for `x86_64-elf` and its linker, from [i686-elf-tools](https://github.com/lordmilko/i686-elf-tools/releases): `x86_64-elf-tools-windows.zip`, 938 MB | `GCC_HOME` |
 | `nasm-3.02-win64\nasm-3.02` | The assembler, [NASM 3.02](https://nasm.us) for win64 | `NASM_EXE`, the path of `nasm.exe` |
+| `mingw-w64` | GCC 15.2 for Windows itself, which compiles the two [tools that build TediOS](#the-tools), from [WinLibs](https://github.com/brechtsanders/winlibs_mingw/releases): `winlibs-x86_64-posix-seh-gcc-15.2.0-mingw-w64ucrt-14.0.0-r7.zip`, 255 MB. The directory `mingw64` of the zip file is this one, so there is a `mingw-w64\bin\g++.exe` | `MINGW_HOME` |
 
-`GCC_HOME` and `NASM_EXE` are environment variables of Windows. Set them when the tools are somewhere else. The kernel and
+`GCC_HOME`, `NASM_EXE` and `MINGW_HOME` are environment variables of Windows. Set them when the tools are somewhere else. The kernel and
 the applications are 64-bit.
 
-**The [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)** is for the tools of TediOS itself, like the one that makes the
-images. It needs `dotnet` in the `PATH`.
+**The [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)** is only for the tools around it, like those that start a
+virtual machine or copy files to it. Building TediOS does not need it. It needs `dotnet` in the `PATH`.
 
 **To run it**, one of these:
 
@@ -69,7 +70,7 @@ images.
 
 [clangd](../Libraries/Clangd.md) is not built with the rest, because it is larger than all of it. `Source\Apps\Clangd\Build.bat` in `TediOS-Compilers` builds it.
 
-The first time, it also builds the tools for Windows. These get a library from nuget.org.
+The first time, it also builds the [two tools](#the-tools) that do all this.
 
 ## The batch files
 
@@ -77,7 +78,7 @@ The first time, it also builds the tools for Windows. These get a library from n
 |---|---|
 | `Build.bat [clean]` | Builds `TediOS-System`, but not the tools, and makes the images with it alone |
 | `BuildEverything.bat [clean]` | The same with all repositories next to it |
-| `BuildTools.bat` | Builds the [tools for Windows](#the-tools) into `Tools\Bin`. The others only do this when a tool is missing: run it again after changing one |
+| `BuildTools.bat [builders]` | Builds the [tools for Windows](#the-tools) into `Tools\Bin`. With `builders`, only `ApplicationBuilder` and `ImageBuilder`. The others only do this when a tool is missing: run it again after changing one, or one of the libraries `BuildTools`, `FormFiles` and `Text` |
 | `BuildAndRunHyperV.bat` | Builds everything and starts it in Hyper-V |
 | `BuildAndChangeCD.bat` | Builds everything and puts the new CD in the running Hyper-V machine |
 | `BuildAndRunVirtualBox.bat` | Builds everything and starts it in VirtualBox |
@@ -174,8 +175,7 @@ A directory `Source` of an application, and that of a library, can also have the
 What is made is not in git, and is only written when it changes. A mistake in one of the files is an error of the build, with its line. In the sources of TediOS the
 headers are included as `"Common/Forms/Forms.h"`, which is the only difference from a project of Visual Dev.
 
-[FormFiles](../Libraries/FormFiles.md) makes the C++ for `ApplicationBuilder` in TediOS, for Visual Dev and for `vdbuild`. The one for Windows has the same in C#, in `Tools\ApplicationBuilder`. Both have to make the same files, so a change of
-one belongs in the other too.
+[FormFiles](../Libraries/FormFiles.md) makes the C++, for `ApplicationBuilder`, Visual Dev and `vdbuild`. After a change of it, run `BuildTools.bat builders`: the build on Windows uses it too.
 
 ## Applications in another directory
 
@@ -263,7 +263,7 @@ The kernel has its own objects of `Source\Common`, in `Obj\KernelCommon`. `KERNE
 
 ## The tools
 
-In C#, in `Tools\TOSTools.slnx`:
+These two build TediOS. They are applications of TediOS, in `Source\Apps`, and `BuildTools.bat` makes them for Windows from the same source:
 
 | Tool | What it does |
 |---|---|
@@ -272,6 +272,14 @@ In C#, in `Tools\TOSTools.slnx`:
 | `ImageBuilder usb <img> <MB> <directory>...` | Makes the USB image, with the [Simple File System](../Kernel/SFS-Format.md) |
 | `ImageBuilder efi <file> <loader>` | Makes the partition for UEFI, `efiboot.bin` |
 | `ImageBuilder bochs <img> <cylinders> <heads> <sectors>` | Makes an empty disk for Bochs |
+
+`Tools\WindowsApi` has the functions of the [API](../API/README.md) that they use, for Windows: `Api.cpp` has those functions, and `Host.cpp` what they need of Windows. If one of the tools uses another
+function of the API, the linker says that it is missing, and it belongs there too.
+
+The others are only for Windows, in C#, in `Tools\TOSTools.slnx`:
+
+| Tool | What it does |
+|---|---|
 | `RunHyperV <directory> [options]` | Starts the virtual machine, see [Running](Running.md#hyper-v) |
 | `RunVirtualBox <directory> [options]` | The same in VirtualBox, see [Running](Running.md#virtualbox) |
 | `SendFile <file> [port]` | Sends a file over a serial port |
@@ -314,8 +322,7 @@ The files are the same as those of the PC, byte for byte, with these exceptions:
 | `Clangd.bxe`, `Cc1.bxe`, `Cc1plus.bxe`, `NEWLIB.BXL`, `SCINTILLA.BXL` | In 8 of 6,000 files, the compiler has chosen other instructions for the same thing. That of the PC is a 32-bit application, and as a 64-bit one it makes the same as TediOS |
 | These, `CLibTest.bxe`, `ThreadTest.bxe`, `Gcc.bxe` and `G++.bxe` | They have no debug information of `libgcc.a`, because the one in `\Development\Libraries` has none |
 
-The tools for Windows are in C#, so `Tools` and the batch files that start an emulator are only for Windows. `Source\Apps\ApplicationBuilder` and `Source\Apps\ImageBuilder`
-are the same two tools for TediOS, in C++, and share the library [BuildTools](../Libraries/BuildTools.md). **A change of one belongs in the other too.**
+`ApplicationBuilder` and `ImageBuilder` are [the same](#the-tools) on both. `Tools`, `BuildTools.bat` and the batch files that start an emulator are only for Windows.
 
 ## Settings
 
@@ -323,6 +330,7 @@ are the same two tools for TediOS, in C++, and share the library [BuildTools](..
 |---|---|---|
 | `GCC_HOME` | `Toolchain.bat` | Where the compiler is |
 | `NASM_EXE` | `Toolchain.bat` | The assembler |
+| `MINGW_HOME` | `Toolchain.bat` | Where the compiler for Windows is, for `BuildTools.bat` |
 | `USB_SIZE` | `Images\Build.bat` | The size of the USB image in MB, 288 if not set |
 | `BUILD_LIST` | `Build.bat` | Only for itself. Do not set it |
 
@@ -331,6 +339,7 @@ are the same two tools for TediOS, in C++, and share the library [BuildTools](..
 | What you see | What it means |
 |---|---|
 | The compiler or `nasm.exe` is not found | Compare the directories with [the table above](#what-you-need), or set `GCC_HOME` and `NASM_EXE` |
+| `mingw-w64 is missing` | The same, or set `MINGW_HOME` |
 | `The .NET 10 SDK is missing` | Install it, and open a new command prompt |
 | `*** BUILD FAILED *** Close the tool first if it is running` | FileTransfer, or another tool, is open |
 | `<Name> has not been built yet` | The name in `Build.bat` of the application is not the name of its directory |

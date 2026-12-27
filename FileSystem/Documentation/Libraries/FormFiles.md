@@ -12,7 +12,7 @@ In `Build.bat`: `Text BuildTools FormFiles`.
 | `FormFiles/ControlTypes.h` | `ControlTypes`: which controls there are, with their properties and events |
 | `FormFiles/CodeFile.h` | `CodeFile`: what both need to make C++ |
 
-The build of TediOS on Windows has the same in C#, in `Tools\ApplicationBuilder`. Both have to make the same files, byte for byte, so a change of one belongs in the other too.
+The build of TediOS on Windows uses the same: run `BuildTools.bat builders` after a change of it, see [the tools](../Guide/Building.md#the-tools).
 
 ## Example
 
@@ -109,7 +109,7 @@ A function that returns `false` has the reason in `*pWhy`, a whole sentence, and
 
 ## ControlTypes
 
-What a form can have. The names are those of the Forms library: the property `ReadOnly` is `SetReadOnly()`. A new control or property only needs a line in `ControlTypes.cpp`, and one in the C# of the build.
+What a form can have. The names are those of the Forms library: the property `ReadOnly` is `SetReadOnly()`. A new control or property only needs a line in `ControlTypes.cpp`.
 
 | Function | What it does |
 |---|---|

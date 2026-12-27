@@ -4,8 +4,10 @@ REM
 REM Toolchain locations:
 REM   GCC 15.2 for x86_64-elf, for Windows: https://github.com/lordmilko/i686-elf-tools/releases
 REM   NASM 3.02, win64: https://nasm.us
+REM   GCC 15.2 for Windows itself, mingw-w64, only for BuildTools.bat: https://github.com/brechtsanders/winlibs_mingw/releases
 IF NOT DEFINED GCC_HOME SET GCC_HOME=C:\tOSBuildTools\x86_64-elf-tools-windows
 IF NOT DEFINED NASM_EXE SET NASM_EXE=C:\tOSBuildTools\nasm-3.02-win64\nasm-3.02\nasm.exe
+IF NOT DEFINED MINGW_HOME SET MINGW_HOME=C:\tOSBuildTools\mingw-w64
 
 SET PATH=%GCC_HOME%\bin;%PATH%
 SET GXX=x86_64-elf-g++.exe

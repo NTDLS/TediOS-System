@@ -170,5 +170,5 @@ Most functions return one of these. `ZipErrorText(uError)` is a message for one,
 ## zlib
 
 `Source/Common/Zlib` has the files of zlib 1.4 that are needed to compress and decompress, unchanged, with its license. `README.txt`
-there says where they come from and how to update them. They are the only C files: `Tools\ApplicationBuilder` compiles those with the C
+there says where they come from and how to update them. They are the only C files: `ApplicationBuilder` compiles those with the C
 compiler and the options in `C_FLAGS` of `Source\Common\Toolchain.bat`.

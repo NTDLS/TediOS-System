@@ -1,5 +1,5 @@
 @ECHO OFF
-REM Builds the tools for Windows, Tools\TOSTools.slnx, into Tools\Bin. The other batch files use them there:
+REM Builds the tools for Windows into Tools\Bin. The other batch files use them there:
 REM   ApplicationBuilder.exe Compiles the kernel and the applications, for Build.bat and the Build.bat of each application.
 REM   ImageBuilder.exe   Creates the CD and the USB image, for Images\Build.bat, and the disks for Bochs.
 REM   RunHyperV.exe      Starts TediOS in Hyper-V, for Emulators\HyperV\Run.bat.
@@ -7,18 +7,37 @@ REM   RunVirtualBox.exe  Starts TediOS in VirtualBox, for Emulators\VirtualBox\R
 REM   SendFile.exe       Sends a file to TediOS over a serial port, for SendFile.bat.
 REM   tft.exe            Copies files to and from TediOS over the network.
 REM   FileTransfer.exe   The same with forms.
-REM Run it again after changing a tool. The other batch files only run it when their tool is missing.
-REM It needs the .NET 10 SDK.
+REM The first two are applications of TediOS, in Source\Apps. Tools\WindowsApi has the functions of TediOS that they use, for Windows. They need mingw-w64.
+REM The others are in C#, in Tools\TOSTools.slnx, and need the .NET 10 SDK.
+REM   BuildTools.bat            Builds all of them.
+REM   BuildTools.bat builders   Only the first two: nothing else is needed to build TediOS.
+REM Run it again after changing a tool, or one of the libraries BuildTools, FormFiles and Text. The other batch files only run it when their tool is missing.
 SETLOCAL
+CD /D "%~dp0"
+CALL Source\Common\Toolchain.bat
+
+IF NOT EXIST "%MINGW_HOME%\bin\g++.exe" (
+	Echo mingw-w64 is missing: %MINGW_HOME%\bin\g++.exe, see "What you need" in FileSystem\Documentation\Guide\Building.md
+	EXIT /B 1
+)
+SET PATH=%MINGW_HOME%\bin;%PATH%
+IF NOT EXIST Tools\Bin MD Tools\Bin
+IF NOT EXIST Tools\WindowsApi\obj MD Tools\WindowsApi\obj
+
+REM Host.cpp is for the headers of Windows, and everything else for those of TediOS.
+SET FLAGS=-m64 -std=gnu++98 -O2 -Wno-write-strings -fno-rtti -fno-exceptions
+g++.exe %FLAGS% -c -o Tools/WindowsApi/obj/Host.o Tools/WindowsApi/Host.cpp || GOTO Failed
+SET FLAGS=%FLAGS% -Wno-format -ffreestanding -fno-builtin -static -s -ISource
+SET SHARED=Source/Common/BuildTools/*.cpp Source/Common/STDLib.cpp Source/Common/String.cpp Source/Common/float.cpp Source/Common/sprintf.cpp Tools/WindowsApi/Api.cpp Tools/WindowsApi/obj/Host.o
+CALL :BuildNative ApplicationBuilder Source/Common/FormFiles/*.cpp Source/Common/Text/*.cpp Source/Common/Crypto/Sha256.cpp || GOTO Failed
+CALL :BuildNative ImageBuilder Source/Common/SHA1/*.cpp || GOTO Failed
+IF /I "%~1"=="builders" EXIT /B 0
 
 WHERE dotnet >NUL 2>NUL
 IF ERRORLEVEL 1 (
 	Echo The .NET 10 SDK is missing: https://dotnet.microsoft.com/download/dotnet/10.0
 	EXIT /B 1
 )
-
-CALL :Build ApplicationBuilder\ApplicationBuilder.csproj || GOTO Failed
-CALL :Build ImageBuilder\ImageBuilder.csproj || GOTO Failed
 CALL :Build RunHyperV\RunHyperV.csproj || GOTO Failed
 CALL :Build RunVirtualBox\RunVirtualBox.csproj || GOTO Failed
 CALL :Build SendFile\SendFile.csproj || GOTO Failed
@@ -34,7 +53,14 @@ Echo *** BUILD FAILED *** Close the tool first if it is running.
 EXIT /B 1
 
 REM ----------------------------------------------------------------------------------------------------------------------
-REM Builds one project as a single file in Tools\Bin.
+REM Builds the application %1 of Source\Apps for Windows, with the sources of the libraries that it uses.
+:BuildNative
+Echo Building %1...
+g++.exe %FLAGS% -o Tools/Bin/%1.exe Source/Apps/%1/Source/*.cpp %2 %3 %4 %SHARED%
+EXIT /B %ERRORLEVEL%
+
+REM ----------------------------------------------------------------------------------------------------------------------
+REM Builds one project in C# as a single file in Tools\Bin.
 :Build
 Echo Building %~n1...
 dotnet publish "%~dp0Tools\%~1" -nologo -v quiet -c Release -r win-x64 --no-self-contained -p:PublishSingleFile=true -p:DebugType=embedded -o "%~dp0Tools\Bin"

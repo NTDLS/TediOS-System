@@ -121,6 +121,19 @@ static bool IsCdName(const String &Name)
 	return Name.Length() <= CD_MAX_NAME;
 }
 
+//The Simple File System can have every other character, like spaces, but TediOS only has those of ASCII. Windows has more.
+static bool IsUsbName(const String &Name)
+{
+	for(const char *sChar = Name.Text(); *sChar; sChar++)
+	{
+		if(*sChar < ' ' || *sChar > '~')
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
 void ImageFiles::AddItem(ImageItem *pDirectory, const String &Source, bool bDirectory, bool bForCd)
 {
 	const String DisplayName = Files::Name(Source);
@@ -135,6 +148,10 @@ void ImageFiles::AddItem(ImageItem *pDirectory, const String &Source, bool bDire
 		printf("  Warning: the CD does not have this %s, the name is not valid on it: %s\n", bDirectory ? "directory and everything in it" : "file",
 			Path.Text());
 		return;
+	}
+	if(!bForCd && !IsUsbName(Name))
+	{
+		FailBuild("The name is not valid on the USB stick, it has characters that are not ASCII: %s", Path.Text());
 	}
 
 	//The same directory in two places becomes one directory.

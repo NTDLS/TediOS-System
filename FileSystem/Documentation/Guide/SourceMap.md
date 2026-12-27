@@ -18,7 +18,7 @@ Source
         Application              The library for applications: the start, and API
         Forms                    Forms and controls
         ...
-Tools                            The tools for Windows, in C#
+Tools                            The tools for Windows
 ```
 
 ## Source\Apps\Kernel\Source
@@ -116,8 +116,7 @@ Each library is compiled in a directory of its own, so the names of its files ne
 
 | Directory | What it is |
 |---|---|
-| `ApplicationBuilder` | Compiles the kernel and the applications. The one for TediOS is in `Source\Apps` |
-| `ImageBuilder` | Makes the CD and USB images, and the disks for Bochs |
+| `WindowsApi` | The functions of TediOS that `ApplicationBuilder` and `ImageBuilder` use, for Windows. The two themselves are in `Source\Apps` |
 | `RunHyperV` | Starts TediOS in Hyper-V |
 | `RunVirtualBox` | Starts TediOS in VirtualBox |
 | `SendFile` | Sends a file over a serial port |

@@ -9,7 +9,7 @@ Both are ordinary ELF files. `ld` makes them, and `readelf`, `objdump` and other
 | What | Where |
 |---|---|
 | The parts of ELF that TediOS uses | `Source/Common/Elf.h` |
-| How they are linked | `Source/Common/Application/link.ld`, `Tools/ApplicationBuilder/Builder.cs` |
+| How they are linked | `Source/Common/Application/link.ld`, `Source/Apps/ApplicationBuilder/Source/Builder.cpp` |
 | Reading a file and putting the addresses in it | `Source/Apps/Kernel/Source/Core/ElfImage.cpp` |
 | Finding, sharing and freeing libraries | `Source/Apps/Kernel/Source/Core/Libraries.cpp` |
 | The same for applications | `Source/Apps/Kernel/Source/Core/Images.cpp` |

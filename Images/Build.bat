@@ -12,7 +12,7 @@ REM   Development    The SDK: headers, compilers and what is linked into applica
 REM   AppData        What applications start with, like the shortcuts of Desktop.
 REM   boot           The boot loaders for hard disks, which install writes to a disk: diskboot.bin for a BIOS and efiboot.bin for UEFI.
 REM                  They are made here.
-REM Tools\ImageBuilder writes the CD: ISO 9660, with names in lower case, and the USB stick: the Simple File System of TediOS,
+REM ImageBuilder writes the CD: ISO 9660, with names in lower case, and the USB stick: the Simple File System of TediOS,
 REM like a hard disk after install. The CD allows fewer names, without spaces for example: it is made without those files, with a warning.
 REM Set USB_SIZE to make the USB image larger, in MB. GCC and clangd need most of it.
 SETLOCAL
@@ -39,7 +39,7 @@ SET FILES=..\FileSystem
 IF "%USB_SIZE%"=="" SET USB_SIZE=288
 SET EFI_FLAGS=-m64 -std=gnu++98 -O2 -Wall -ffreestanding -nostdlib -fno-builtin -fno-rtti -fno-exceptions -fno-stack-protector -fpie -fvisibility=hidden -mno-red-zone -mgeneral-regs-only
 SET IMAGEBUILDER=..\Tools\Bin\ImageBuilder.exe
-IF NOT EXIST "%IMAGEBUILDER%" CALL ..\BuildTools.bat || GOTO Failed
+IF NOT EXIST "%IMAGEBUILDER%" CALL ..\BuildTools.bat builders || GOTO Failed
 
 IF NOT EXIST "%FILES%\KERNEL.BIN" (
 	Echo The kernel has not been built yet.
