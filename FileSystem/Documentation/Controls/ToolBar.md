@@ -46,6 +46,8 @@ this->Tools.Add(Resources::Stamp.GetImage(), "Stamp", this, &MainForm::OnStamp);
 | `template <class TObject> ToolBarButton *Add(const Image *pImage, const char *sHint, TObject *pObject, void (TObject::*pMethod)(Component *))`<br>`ToolBarButton *Add(const Image *pImage, const char *sHint)` | The same with a picture of the application, 16 x 16 pixels. The bar does not own it: it has to stay, like that of a [resource](../Guide/Resources.md) |
 | `void AddSeparator()` | A line between two groups |
 | `const char *Hint()` | What the button under the mouse does, `""` if there is none |
+| `Rect PartArea(int iIndex)` | Where a button or a separator is, in the bar. They count from 0, in the order in which they were added. Empty if there are not that many |
+
 | Member of `ToolBarButton` | What it does |
 |---|---|
 | `void SetEnabled(bool bEnabled)`<br>`bool Enabled()` | A disabled button is pale, and can not be clicked |

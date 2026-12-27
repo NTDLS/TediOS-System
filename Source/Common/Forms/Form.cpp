@@ -526,6 +526,7 @@ int Form::ShowDialog(Form *pOwner)
 	if(pOwner)
 	{
 		pOwner->pModal = this;
+		pOwner->ReleaseCapture(pOwner->bCaptureLeft ? MOUSEBUTTON_LEFT : MOUSEBUTTON_RIGHT); //A press can open a dialog too.
 	}
 	while(this->IsOpen())
 	{
@@ -1114,6 +1115,24 @@ void Form::LeaveDragTarget(void)
 	}
 }
 
+//The control that was pressed gets the release now, without a click: the form does not get the real one.
+void Form::ReleaseCapture(uint uButton)
+{
+	if(this->pCapture)
+	{
+		MOUSEEVENT Mouse;
+		memset(&Mouse, 0, sizeof(Mouse));
+		Mouse.iX = this->iPressX;
+		Mouse.iY = this->iPressY;
+		Mouse.uChanged = uButton;
+		Control *pControl = this->pCapture;
+		this->pCapture = NULL;
+		this->bCaptureLeft = false;
+		this->SendMouse(pControl, &Mouse, MOUSE_UP);
+		pControl->Invalidate();
+	}
+}
+
 void Form::EndDrag(bool bDrop)
 {
 	Control *pTarget = this->pDragTarget;
@@ -1123,19 +1142,7 @@ void Form::EndDrag(bool bDrop)
 
 	//The button is up: the source gets it, but no click.
 	this->bDragging = false;
-	if(this->pCapture)
-	{
-		MOUSEEVENT Mouse;
-		memset(&Mouse, 0, sizeof(Mouse));
-		Mouse.iX = this->iPressX;
-		Mouse.iY = this->iPressY;
-		Mouse.uChanged = this->uDragButton;
-		Control *pControl = this->pCapture;
-		this->pCapture = NULL;
-		this->bCaptureLeft = false;
-		this->SendMouse(pControl, &Mouse, MOUSE_UP);
-		pControl->Invalidate();
-	}
+	this->ReleaseCapture(this->uDragButton);
 	if(pTarget)
 	{
 		//DragDrop first: the target still knows the item under the mouse.

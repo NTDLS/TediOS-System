@@ -57,7 +57,7 @@ The rows are counted from 0, in the order in which they are displayed. A row bel
 
 | Member | What it does |
 |---|---|
-| `void AddColumn(const char *sText, int iWidth)` | At most `TREELIST_MAX_COLUMNS` (6). The user can drag their borders |
+| `int AddColumn(const char *sText, int iWidth)` | Returns its index. At most `TREELIST_MAX_COLUMNS` (6). The user can drag their borders |
 | `int InsertRow(int iBefore, int iLevel, void *pTag)` | Returns its index. `RowCount()` puts it at the end. Level 0 is the outermost |
 | `void RemoveRows(int iFrom, int iCount)`<br>`void Clear()` | The tags are for the application to free |
 | `int RowCount()`<br>`void *RowTag(int iRow)`<br>`int RowLevel(int iRow)` | |
@@ -73,6 +73,7 @@ The rows are counted from 0, in the order in which they are displayed. A row bel
 | `void SetEditable(int iColumn, bool bEditable)` | The user can type in this column |
 | `void Edit(int iRow, int iColumn)` | Displays the box to type in |
 | `EditTarget *Editor()` | The box as an `EditTarget`, for the items *Cut*, *Copy* and *Paste* of a menu. `NULL` when nothing is edited |
+| `Rect ColumnArea(int iColumn)` | Its part of the head, in the control. Empty if there is no such column |
 | `Rect CellArea(int iRow, int iColumn)` | Where a cell is in the control, for a menu under it |
 
 | `TREELISTBUTTON` | The button |

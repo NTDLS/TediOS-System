@@ -109,6 +109,7 @@ public:
 	EventHandler Opening;	//Before it is displayed: the time to enable, disable or check items.
 
 private:
+	friend class MenuItem;
 	friend class MenuPopup;
 	friend class MainMenu;
 

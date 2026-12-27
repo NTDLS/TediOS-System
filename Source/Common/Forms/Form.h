@@ -166,6 +166,7 @@ private:
 	bool SendMouse(Control *pControl, const MOUSEEVENT *pMouse, uint uWhat);
 	void DragTo(const MOUSEEVENT *pMouse);			//The mouse moved while dragging.
 	void EndDrag(bool bDrop);
+	void ReleaseCapture(uint uButton);
 	void LeaveDragTarget(void);
 	void HandleDrag(const FORMEVENT *pEvent);		//Files, from any form.
 	bool IsDrawnActive(void);						//Active, or a menu of it is open.
