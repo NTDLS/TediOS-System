@@ -212,7 +212,7 @@ What is built goes to the `FileSystem` of the other directory, and nothing chang
 |---|---|
 | `Apps\Chess.bxe` | The application. Built |
 | `System\Libraries\CARDS.BXL` | A library of its own. Built |
-| `AppData\Chess\Pieces.png` | What the application starts with |
+| `AppData\ModelView\Duck.obj` | What an application starts with, and the user can change. Pictures and sounds are [in the application](Resources.md) instead |
 | `AppData\Desktop\Menu\Games\Chess.lnk` | Its shortcut in the menu |
 
 The same goes for what `copy` in a `Library.txt` or `Application.txt` copies. The objects are in `Obj` of TediOS.

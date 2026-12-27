@@ -28,7 +28,7 @@ extern "C" int ApplicationMain(void)
 | `const char *GetText(const char *sName, const char *sDefault = "") const` | The same for a text. It is valid until the next change |
 | `void SetText(const char *sName, const char *sText)` | One line. The rest is cut off |
 | `bool Save()` | Writes all of them, and makes the directory the first time. `false` if that was not possible |
-| `static void AppSettings::GetPath(const char *sApplicationName, const char *sFile, char *sOut)` | The path of another file of that directory, like `C:\AppData\Solitaire\Cards.png`. `sOut` has room for `APPLICATION_MAX_PATH` |
+| `static void AppSettings::GetPath(const char *sApplicationName, const char *sFile, char *sOut)` | The path of another file of that directory, like `C:\AppData\Browser\Bookmarks.yaml`. `sOut` has room for `APPLICATION_MAX_PATH` |
 
 Every application has a directory of its own, also when two of them need the same file. What all applications share is in [Preferences](Preferences.md).
 
