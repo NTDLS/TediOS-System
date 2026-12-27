@@ -36,6 +36,7 @@ copy-headers ..\Ssh Development\Includes\TediOS\Ssh
 copy-headers ..\StartupFile Development\Includes\TediOS\StartupFile
 copy-headers ..\Text Development\Includes\TediOS\Text
 copy-headers ..\TextUI Development\Includes\TediOS\TextUI
+copy-headers ..\Trash Development\Includes\TediOS\Trash
 copy-headers ..\TweetNaCl Development\Includes\TediOS\TweetNaCl
 copy-headers ..\UI Development\Includes\TediOS\UI
 copy-headers ..\Web Development\Includes\TediOS\Web

@@ -52,6 +52,7 @@ public:
 	bool WriteBootCode(const char *sPath, const byte *pCode, uint uBytes, bool bUefi);
 	bool Rename(const char *sFrom, const char *sTo);
 	bool SetFileTime(const char *sPath, const SYSFILETIME *pModified);
+	bool SetAttributes(const char *sPath, uint uAttributes);
 	uint ListDisks(SYSDISKINFO *pOut, uint uMaxCount);
 	bool ReadBlocks(struct _tag_Enum_Disk *pDisk, uint uBlock, uint uCount, void *pOut);
 	bool Repair(struct _tag_Enum_Disk *pDisk, struct _tag_SFS_Repair *pRepair);

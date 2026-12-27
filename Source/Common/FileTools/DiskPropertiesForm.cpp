@@ -24,15 +24,12 @@
 #define FORM_WIDTH			520
 #define CHART_HEIGHT		132
 #define LIST_HEIGHT			300
-#define NAME_WIDTH			150
 #define UPDATE_TIME			250
-#define FILES_PER_READ		16
 #define PIE_SAMPLES			4		//In each direction, for smooth edges.
 #define PIE_PI				3.14159265f
 
 struct DISKFACTS {
 	volatile uint uUsers;		//The form and the thread.
-	volatile uint uStop;
 	char sRoot[4];
 	bool bHasMap;				//It has a block map: a hard disk with the file system of TediOS.
 
@@ -47,13 +44,7 @@ struct DISKFACTS {
 	volatile uint uLinks;
 	volatile bool bMapDone;
 
-	volatile ui64 uFiles;
-	volatile ui64 uDirectories;
-	volatile ui64 uBytes;
-	volatile bool bFilesDone;
-	Mutex Lock;					//For the largest file:
-	char sLargest[APPLICATION_MAX_PATH];
-	ui64 uLargest;
+	FILECOUNT Count;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -94,7 +85,7 @@ static void ReadMap(DISKFACTS *pFacts)
 			if((uBlock & 0xFFFF) == 0)
 			{
 				pFacts->uChecked = uBlock;
-				if(pFacts->uStop)
+				if(pFacts->Count.uStop)
 				{
 					break;
 				}
@@ -122,78 +113,16 @@ static void ReadMap(DISKFACTS *pFacts)
 				pFacts->uBreaks += (uValue != uBlock + 1) ? 1 : 0;
 			}
 		}
-		pFacts->bMapDone = !pFacts->uStop && !pMap->Failed();
+		pFacts->bMapDone = !pFacts->Count.uStop && !pMap->Failed();
 	}
 	delete pMap;
-}
-
-//Every directory of the disk, without a function that calls itself: the ones to read are in a list.
-static void CountFiles(DISKFACTS *pFacts)
-{
-	SYSFILEINFO *pFiles = (SYSFILEINFO *)malloc(FILES_PER_READ * sizeof(SYSFILEINFO));
-	char **sTodo = NULL;
-	uint uTodo = 0;
-	uint uSpace = 0;
-	char *sDirectory = DuplicateText(pFacts->sRoot);
-	while(pFiles && sDirectory && !pFacts->uStop)
-	{
-		uint uPosition = 0;
-		uint uCount;
-		while(!pFacts->uStop && (uCount = FileSystem::ReadDirectory(sDirectory, &uPosition, pFiles, FILES_PER_READ)) != 0 && uCount != FILE_ERROR)
-		{
-			for(uint uFile = 0; uFile < uCount; uFile++)
-			{
-				const SYSFILEINFO *pInfo = &pFiles[uFile];
-				char sPath[APPLICATION_MAX_PATH];
-				FilePaths::Join(sPath, sDirectory, pInfo->sName);
-				if(pInfo->uAttributes & FILEATTRIB_DIRECTORY)
-				{
-					pFacts->uDirectories++;
-					if(uTodo >= uSpace)
-					{
-						char **sNew = (char **)realloc(sTodo, (uSpace + 64) * sizeof(char *));
-						if(!sNew)
-						{
-							continue;
-						}
-						sTodo = sNew;
-						uSpace += 64;
-					}
-					char *sCopy = DuplicateText(sPath);
-					if(sCopy)
-					{
-						sTodo[uTodo++] = sCopy;
-					}
-					continue;
-				}
-				pFacts->uFiles++;
-				pFacts->uBytes += pInfo->uSize;
-				if(pInfo->uSize > pFacts->uLargest)
-				{
-					MutexGuard Guard(&pFacts->Lock);
-					strcpy(pFacts->sLargest, sPath);
-					pFacts->uLargest = pInfo->uSize;
-				}
-			}
-		}
-		free(sDirectory);
-		sDirectory = uTodo ? sTodo[--uTodo] : NULL;
-	}
-	free(sDirectory);
-	while(uTodo)
-	{
-		free(sTodo[--uTodo]);
-	}
-	free(sTodo);
-	free(pFiles);
-	pFacts->bFilesDone = !pFacts->uStop;
 }
 
 static int FactsThread(void *pArgument)
 {
 	DISKFACTS *pFacts = (DISKFACTS *)pArgument;
-	CountFiles(pFacts);
-	if(pFacts->bHasMap && !pFacts->uStop)
+	CountFiles(pFacts->sRoot, &pFacts->Count);
+	if(pFacts->bHasMap && !pFacts->Count.uStop)
 	{
 		ReadMap(pFacts);
 	}
@@ -338,8 +267,6 @@ DiskPropertiesForm::DiskPropertiesForm(const SYSDISKINFO *pInfo)
 	this->Usage.SetVisible(iChart > 0);
 	this->Usage.SetUsage(pInfo->uCapacity - pInfo->uFree, pInfo->uCapacity);
 	this->Facts.SetBounds(12, 12 + iChart, FORM_WIDTH - 24, LIST_HEIGHT);
-	(void)this->Facts.AddColumn("Property", NAME_WIDTH);
-	(void)this->Facts.AddColumn("Value", 0);
 	this->CloseButton.SetText("Close");
 	this->CloseButton.SetLocation(FORM_WIDTH - 12 - this->CloseButton.Width(), 12 + iChart + LIST_HEIGHT + 12);
 	this->CloseButton.Click.Add(this, &DiskPropertiesForm::OnClose);
@@ -350,19 +277,19 @@ DiskPropertiesForm::DiskPropertiesForm(const SYSDISKINFO *pInfo)
 	this->Clock.SetInterval(UPDATE_TIME);
 	this->Clock.Tick.Add(this, &DiskPropertiesForm::OnTimer);
 
-	this->Set("Type", TypeOf(pInfo));
+	this->Facts.Set("Type", TypeOf(pInfo));
 	if(pInfo->sName[0])
 	{
-		this->Set("Name", pInfo->sName);
+		this->Facts.Set("Name", pInfo->sName);
 	}
 	if(pInfo->uCapacity)
 	{
-		this->SetBytes("Capacity", pInfo->uCapacity);
-		this->SetBytes("Used", pInfo->uCapacity - pInfo->uFree);
-		this->SetBytes("Free", pInfo->uFree);
+		this->Facts.SetBytes("Capacity", pInfo->uCapacity);
+		this->Facts.SetBytes("Used", pInfo->uCapacity - pInfo->uFree);
+		this->Facts.SetBytes("Free", pInfo->uFree);
 	}
-	this->Set("Can be changed", pInfo->bReadOnly ? "No, read-only" : "Yes");
-	this->Set("TediOS started from it", (FileSystem::GetBootDisk() == pInfo->cLetter) ? "Yes" : "No");
+	this->Facts.Set("Can be changed", pInfo->bReadOnly ? "No, read-only" : "Yes");
+	this->Facts.Set("TediOS started from it", (FileSystem::GetBootDisk() == pInfo->cLetter) ? "Yes" : "No");
 	this->AddDrive();
 
 	//Not a drive of another system: reading all of its directories can take very long there.
@@ -392,7 +319,7 @@ DiskPropertiesForm::~DiskPropertiesForm(void)
 	this->Clock.Stop();
 	if(this->pFacts)
 	{
-		(void)AtomicSwap(&this->pFacts->uStop, 1);
+		(void)AtomicSwap(&this->pFacts->Count.uStop, 1);
 		ReleaseFacts(this->pFacts);
 	}
 }
@@ -429,29 +356,29 @@ void DiskPropertiesForm::AddDrive(void)
 		}
 		snprintf(sText, sizeof(sText), "%s", pDrive->Info.sModel);
 		Trim(sText);
-		this->Set("Drive", sText[0] ? sText : "Unknown");
+		this->Facts.Set("Drive", sText[0] ? sText : "Unknown");
 		snprintf(sText, sizeof(sText), "%s", pDrive->Info.sSerialNumber);
 		Trim(sText);
 		if(sText[0])
 		{
-			this->Set("Serial number", sText);
+			this->Facts.Set("Serial number", sText);
 		}
 		snprintf(sText, sizeof(sText), "%s", pDrive->Info.sFirmwareRev);
 		Trim(sText);
 		if(sText[0])
 		{
-			this->Set("Firmware", sText);
+			this->Facts.Set("Firmware", sText);
 		}
-		this->SetBytes("Size of the drive", pDrive->Info.uCapacity);
+		this->Facts.SetBytes("Size of the drive", pDrive->Info.uCapacity);
 		snprintf(sText, sizeof(sText), " of %u bytes", pDrive->Info.uBytesPerSector);
-		this->SetCount("Sectors", pDrive->Info.uSectors, sText);
+		this->Facts.SetCount("Sectors", pDrive->Info.uSectors, sText);
 		if(pDrive->uChannel == SFS_BIOS_CHANNEL)
 		{
-			this->Set("Connected to", "The BIOS");
+			this->Facts.Set("Connected to", "The BIOS");
 		}
 		else{
 			snprintf(sText, sizeof(sText), "Channel %u, disk %u", pDrive->uChannel, pDrive->uDisk);
-			this->Set("Connected to", sText);
+			this->Facts.Set("Connected to", sText);
 		}
 	}
 	free(pDisks);
@@ -459,80 +386,25 @@ void DiskPropertiesForm::AddDrive(void)
 	SYSIOCACHEINFO Cache;
 	FileSystem::GetCache(&Cache);
 	const bool bCached = Cache.Settings.bEnabled && IndexOf(Cache.Settings.sExclude, this->Disk.cLetter) < 0;
-	this->Set("Write cache", bCached ? "On" : "Off");
-}
-
-void DiskPropertiesForm::Set(const char *sName, const char *sValue)
-{
-	int iRow = 0;
-	while(iRow < this->Facts.RowCount() && strcmp(this->Facts.Cell(iRow, 0), sName) != 0)
-	{
-		iRow++;
-	}
-	if(iRow >= this->Facts.RowCount())
-	{
-		this->Facts.SetRowCount(iRow + 1);
-		this->Facts.SetCell(iRow, 0, sName);
-	}
-	this->Facts.SetCell(iRow, 1, sValue);
-}
-
-//"1,234,567"
-static void NumberText(char *sOut, uint uSize, ui64 uNumber)
-{
-	char sDigits[32];
-	uint uAt = sizeof(sDigits) - 1;
-	sDigits[uAt] = '\0';
-	uint uDigits = 0;
-	do
-	{
-		if(uDigits && uDigits % 3 == 0)
-		{
-			sDigits[--uAt] = ',';
-		}
-		sDigits[--uAt] = (char)('0' + uNumber % 10);
-		uNumber /= 10;
-		uDigits++;
-	}while(uNumber);
-	snprintf(sOut, uSize, "%s", sDigits + uAt);
-}
-
-void DiskPropertiesForm::SetCount(const char *sName, ui64 uCount, const char *sEnd)
-{
-	char sNumber[32];
-	char sText[96];
-	NumberText(sNumber, sizeof(sNumber), uCount);
-	snprintf(sText, sizeof(sText), "%s%s", sNumber, sEnd);
-	this->Set(sName, sText);
-}
-
-void DiskPropertiesForm::SetBytes(const char *sName, ui64 uBytes)
-{
-	char sSize[24];
-	char sNumber[32];
-	char sText[80];
-	FileSizeText(sSize, sizeof(sSize), uBytes);
-	NumberText(sNumber, sizeof(sNumber), uBytes);
-	snprintf(sText, sizeof(sText), (uBytes < 10240) ? "%s bytes" : "%s bytes (%s)", sNumber, sSize);
-	this->Set(sName, sText);
+	this->Facts.Set("Write cache", bCached ? "On" : "Off");
 }
 
 void DiskPropertiesForm::Update(void)
 {
 	DISKFACTS *pNow = this->pFacts;
-	const char *sMore = pNow->bFilesDone ? "" : ", counting...";
+	const char *sMore = pNow->Count.bDone ? "" : ", counting...";
 	char sText[APPLICATION_MAX_PATH + 48];
-	this->SetCount("Files", pNow->uFiles, sMore);
-	this->SetCount("Directories", pNow->uDirectories, sMore);
-	this->SetBytes("Size of all files", pNow->uBytes);
+	this->Facts.SetCount("Files", pNow->Count.uFiles, sMore);
+	this->Facts.SetCount("Directories", pNow->Count.uDirectories, sMore);
+	this->Facts.SetBytes("Size of all files", pNow->Count.uBytes);
 	{
-		MutexGuard Guard(&pNow->Lock);
-		if(pNow->sLargest[0])
+		MutexGuard Guard(&pNow->Count.Lock);
+		if(pNow->Count.sLargest[0])
 		{
 			char sSize[24];
-			FileSizeText(sSize, sizeof(sSize), pNow->uLargest);
-			snprintf(sText, sizeof(sText), "%s, %s", sSize, pNow->sLargest);
-			this->Set("Largest file", sText);
+			FileSizeText(sSize, sizeof(sSize), pNow->Count.uLargest);
+			snprintf(sText, sizeof(sText), "%s, %s", sSize, pNow->Count.sLargest);
+			this->Facts.Set("Largest file", sText);
 		}
 	}
 	if(!pNow->bSuper)
@@ -542,26 +414,26 @@ void DiskPropertiesForm::Update(void)
 	const SUPERBLOCK *pSuper = &pNow->Super;
 	const uint uBlockSize = pSuper->uBlockSize;
 	snprintf(sText, sizeof(sText), "Simple File System, version %u", (uint)pSuper->uVersion);
-	this->Set("File system", sText);
+	this->Facts.Set("File system", sText);
 	snprintf(sText, sizeof(sText), "%08X", pSuper->uUID);
-	this->Set("Number of the disk", sText);
-	this->SetBytes("Size of a block", uBlockSize);
-	this->SetCount("Blocks", pSuper->uTotalBlocks);
-	this->SetBytes("Block map", (ui64)pSuper->uMapBlocks * uBlockSize);
+	this->Facts.Set("Number of the disk", sText);
+	this->Facts.SetBytes("Size of a block", uBlockSize);
+	this->Facts.SetCount("Blocks", pSuper->uTotalBlocks);
+	this->Facts.SetBytes("Block map", (ui64)pSuper->uMapBlocks * uBlockSize);
 	if(!pNow->bMapDone)
 	{
 		snprintf(sText, sizeof(sText), "Reading the block map, %u%%...", Percent(pNow->uChecked, pSuper->uTotalBlocks));
-		this->Set("Free blocks", sText);
+		this->Facts.Set("Free blocks", sText);
 		return;
 	}
-	this->SetCount("Free blocks", pNow->uFree);
-	this->SetCount("Used blocks", pSuper->uTotalBlocks - pNow->uFree - pNow->uReserved - pNow->uBad);
-	this->SetCount("Reserved blocks", pNow->uReserved);
-	this->SetCount("Bad blocks", pNow->uBad);
-	this->SetBytes("Largest free piece", (ui64)pNow->uLongestFree * uBlockSize);
+	this->Facts.SetCount("Free blocks", pNow->uFree);
+	this->Facts.SetCount("Used blocks", pSuper->uTotalBlocks - pNow->uFree - pNow->uReserved - pNow->uBad);
+	this->Facts.SetCount("Reserved blocks", pNow->uReserved);
+	this->Facts.SetCount("Bad blocks", pNow->uBad);
+	this->Facts.SetBytes("Largest free piece", (ui64)pNow->uLongestFree * uBlockSize);
 	const uint uTenths = pNow->uLinks ? (uint)((ui64)pNow->uBreaks * 1000 / pNow->uLinks) : 0;
 	snprintf(sText, sizeof(sText), "%u.%u%%, files continue in another place %u times", uTenths / 10, uTenths % 10, pNow->uBreaks);
-	this->Set("Fragmentation", sText);
+	this->Facts.Set("Fragmentation", sText);
 }
 
 void DiskPropertiesForm::OnTimer(Component *pSender)
@@ -571,8 +443,8 @@ void DiskPropertiesForm::OnTimer(Component *pSender)
 	if(FilePaths::GetDisk(sRoot, &Info) && Info.uCapacity)
 	{
 		this->Usage.SetUsage(Info.uCapacity - Info.uFree, Info.uCapacity);
-		this->SetBytes("Used", Info.uCapacity - Info.uFree);
-		this->SetBytes("Free", Info.uFree);
+		this->Facts.SetBytes("Used", Info.uCapacity - Info.uFree);
+		this->Facts.SetBytes("Free", Info.uFree);
 	}
 	this->Update();
 }

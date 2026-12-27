@@ -59,17 +59,17 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `File()`, `File(sPath, uMode)` | Closed, or opened at once: ask `IsOpen()` |
-| `Open(sPath, uMode)` | Opens it, after closing the one that was open. `false` if it failed |
-| `Close()` | Closes it. The destructor does too |
-| `IsOpen()` | It is open |
-| `Read(pOut, uBytes)` | Returns how many bytes it read, 0 at the end, or `FILE_ERROR` |
-| `Write(pIn, uBytes)` | Returns how many bytes it wrote. Fewer than asked, or `FILE_ERROR`, means that it failed, like on a full disk |
-| `Seek(uPosition)` | Goes to a byte, from 0. `false` past the end. Positions and sizes are `ui64`: files can be larger than 4 GB |
-| `SetSize(uSize)` | Makes the file smaller: what is after that is gone. Needs `FILE_WRITE` |
-| `Size()` | How large it is now, also after another handle changed it. `FILE_NO_SIZE` when it is not open |
-| `Lock(uStart, uLength, uMode, uTimeout)` | [Locks bytes](#sharing-a-file), or unlocks them. `false` when another handle still has a lock there after `uTimeout` ms (default 0: it does not wait) |
-| `Sync()` | Returns when what was written is on the disk. Without it, the [write cache](../Kernel/DiskCache.md) writes it within 2 seconds. For what must survive the power going out, like the end of a transaction |
+| `File()`<br>`File(const char *sPath, uint uMode)` | Closed, or opened at once: ask `IsOpen()` |
+| `bool Open(const char *sPath, uint uMode)` | Opens it, after closing the one that was open. `false` if it failed |
+| `void Close()` | Closes it. The destructor does too |
+| `bool IsOpen()` | It is open |
+| `uint Read(void *pOut, uint uBytes)` | Returns how many bytes it read, 0 at the end, or `FILE_ERROR` |
+| `uint Write(const void *pIn, uint uBytes)` | Returns how many bytes it wrote. Fewer than asked, or `FILE_ERROR`, means that it failed, like on a full disk |
+| `bool Seek(ui64 uPosition)` | Goes to a byte, from 0. `false` past the end. Positions and sizes are `ui64`: files can be larger than 4 GB |
+| `bool SetSize(ui64 uSize)` | Makes the file smaller: what is after that is gone. Needs `FILE_WRITE` |
+| `ui64 Size()` | How large it is now, also after another handle changed it. `FILE_NO_SIZE` when it is not open |
+| `bool Lock(ui64 uStart, ui64 uLength, uint uMode, uint uTimeout = 0)` | [Locks bytes](#sharing-a-file), or unlocks them. `false` when another handle still has a lock there after `uTimeout` ms (default 0: it does not wait) |
+| `bool Sync()` | Returns when what was written is on the disk. Without it, the [write cache](../Kernel/DiskCache.md) writes it within 2 seconds. For what must survive the power going out, like the end of a transaction |
 
 | Mode | Meaning |
 |---|---|
@@ -132,23 +132,24 @@ Data.Lock(0, 1, FILE_LOCK_NONE);
 
 | Member | What it does |
 |---|---|
-| `OtherFile(sPath, pIsWanted, iStep, sOut)` | The next file of the directory of `sPath` by name (1), or the one before (-1), of those for which `pIsWanted(sName)` is `true`. After the last one comes the first one. `false` if there is none |
-| `GetFileInfo(sPath, &Info)` | Everything about a file or directory, a `SYSFILEINFO`. `false` if it does not exist |
-| `ReadDirectory(sPath, &uPosition, pInfo, uMaxCount)` | The next files of a directory: how many, 0 at the end, or `FILE_ERROR`. Start with `uPosition = 0`. In no particular order, without `.` and `..` |
-| `CreateDirectory(sPath)` | Makes a directory. The one it is in must exist |
-| `DeleteFile(sPath)` | Deletes a file, for good |
-| `DeleteDirectory(sPath)` | Deletes an empty directory |
+| `bool OtherFile(const char *sPath, bool (*pIsWanted)(const char *sName), int iStep, char *sOut)` | The next file of the directory of `sPath` by name (1), or the one before (-1), of those for which `pIsWanted(sName)` is `true`. After the last one comes the first one. `false` if there is none |
+| `bool GetFileInfo(const char *sPath, SYSFILEINFO *pOut)` | Everything about a file or directory, a `SYSFILEINFO`. `false` if it does not exist |
+| `uint ReadDirectory(const char *sPath, uint *uPosition, SYSFILEINFO *pOut, uint uMaxCount)` | The next files of a directory: how many, 0 at the end, or `FILE_ERROR`. Start with `uPosition = 0`. In no particular order, without `.` and `..` |
+| `bool CreateDirectory(const char *sPath)` | Makes a directory. The one it is in must exist |
+| `bool DeleteFile(const char *sPath)` | Deletes a file, for good. What a user deletes should go to the [Trash Bin](Trash.md) |
+| `bool DeleteDirectory(const char *sPath)` | Deletes an empty directory |
 | `CopyFile()`, `CopyTree()`, `CountTree()`, `DeleteTree()`, `Move()` | [Files and whole directories](#copying-moving-and-deleting) |
-| `Rename(sFrom, sTo)` | Renames or moves a file or directory, on the same disk. Never replaces one that exists. `Move()` also goes to another disk |
-| `SetFileTime(sPath, &Time)` | When it was changed last. The file must be closed |
-| `MakeTemporary(sPath, sOut)`, `Replace(sTemporary, sPath)` | [Saving safely](#saving-without-losing-the-old-file) |
-| `LastError()`, `LastErrorText()`, `ErrorText(uError)` | Why the last call failed, see [Errors](#errors) |
-| `ListDisks(pOut, uMaxCount)` | All disks with a letter, as `SYSDISKINFO`. Returns how many |
-| `GetBootDisk()` | The drive letter of the disk that TediOS started from: the CD, or the disk with the files of the boot loader. 0 if it is not known |
-| `GetFreeSpace(sPath, &uBytes)` | The free space of the disk of a path |
-| `Sync(sPath)` | Returns when what was written to the disk of a path is on it. NULL: all disks |
-| `GetCache(&Info)`, `SetCache(&Settings)` | The [write cache](../Kernel/DiskCache.md): its settings and counters, and new settings until the system restarts |
-| `GetDisk(sPath, &Info)`, `FormatDisk(...)`, `WriteBootCode(...)` | See [Disks](Disks.md) |
+| `bool Rename(const char *sFrom, const char *sTo)` | Renames or moves a file or directory, on the same disk. Never replaces one that exists. `Move()` also goes to another disk |
+| `bool SetFileTime(const char *sPath, const SYSFILETIME *pModified)` | When it was changed last. The file must be closed |
+| `bool SetAttributes(const char *sPath, uint uAttributes)` | Which of `FILEATTRIB_HIDDEN` and `FILEATTRIB_READONLY` it has now. Take those of `GetFileInfo()` and change one |
+| `bool MakeTemporary(const char *sPath, char *sOut)`<br>`bool Replace(const char *sTemporary, const char *sPath)` | [Saving safely](#saving-without-losing-the-old-file) |
+| `uint LastError()`<br>`const char *LastErrorText()`<br>`const char *ErrorText(uint uError)` | Why the last call failed, see [Errors](#errors) |
+| `uint ListDisks(SYSDISKINFO *pOut, uint uMaxCount)` | All disks with a letter, as `SYSDISKINFO`. Returns how many |
+| `char GetBootDisk()` | The drive letter of the disk that TediOS started from: the CD, or the disk with the files of the boot loader. 0 if it is not known |
+| `bool GetFreeSpace(const char *sPath, ui64 *uBytes)` | The free space of the disk of a path |
+| `bool Sync(const char *sPath = NULL)` | Returns when what was written to the disk of a path is on it. NULL: all disks |
+| `void GetCache(SYSIOCACHEINFO *pOut)`<br>`bool SetCache(const SYSIOCACHESETTINGS *pSettings)` | The [write cache](../Kernel/DiskCache.md): its settings and counters, and new settings until the system restarts |
+| `bool GetDisk(const char *sPath, SYSSFSDISKINFO *pOut)`<br>`bool FormatDisk(ushort uChannel, ushort uDisk, DISKPROGRESSCALLBACK pCallback, void *pUserData)`<br>`bool WriteBootCode(const char *sPath, const void *pCode, uint uBytes, bool bUefi)` | See [Disks](Disks.md) |
 
 While a directory is read, do not make or delete files in it: collect the names first.
 
@@ -156,21 +157,24 @@ While a directory is read, do not make or delete files in it: collect the names 
 
 | Member | Meaning |
 |---|---|
-| `sName` | The name, without the path. Up to `FILE_MAX_NAME` (96) with the 0 |
-| `uAttributes` | `FILEATTRIB_DIRECTORY` (2), `FILEATTRIB_READONLY` (4). `FILEATTRIB_USED` (1) is always there |
-| `uSize` | In bytes, 0 for a directory |
-| `Created`, `Modified` | A `SYSFILETIME`: `uYear`, `uMonth`, `uDay`, `uHour`, `uMinute`, `uSecond` |
+| `char sName[FILE_MAX_NAME]` | The name, without the path. Up to `FILE_MAX_NAME` (96) with the 0 |
+| `uint uAttributes` | `FILEATTRIB_DIRECTORY` (2), `FILEATTRIB_READONLY` (4), `FILEATTRIB_HIDDEN` (8). `FILEATTRIB_USED` (1) is always there |
+| `ui64 uSize` | In bytes, 0 for a directory |
+| `SYSFILETIME Created`<br>`SYSFILETIME Modified` | A `SYSFILETIME`: `uYear`, `uMonth`, `uDay`, `uHour`, `uMinute`, `uSecond` |
+
+Explore and Desktop only display a hidden file when the [user wants to see those](../Guide/Desktop.md#hidden-files). Nothing else treats it differently: it can be opened, and `dir` lists it.
+A copy of a hidden file is hidden too, and so is the new file after `Replace()`.
 
 ### SYSDISKINFO
 
 | Member | Meaning |
 |---|---|
-| `cLetter` | Like `'C'` |
-| `uType` | `DISKTYPE_HARD` (1), `DISKTYPE_CD` (2), `DISKTYPE_BOOT` (3), or `DISKTYPE_SERVED` (4): one that [an application provides](DriveServer.md) |
-| `bReadOnly` | It can not be written |
-| `uCapacity` | In bytes, 0 if it is not known, like for a CD |
-| `uFree` | In bytes |
-| `sName` | Of `DISKTYPE_SERVED`, like `C on LAPTOP`. Empty for the others |
+| `char cLetter` | Like `'C'` |
+| `byte uType` | `DISKTYPE_HARD` (1), `DISKTYPE_CD` (2), `DISKTYPE_BOOT` (3), or `DISKTYPE_SERVED` (4): one that [an application provides](DriveServer.md) |
+| `bool bReadOnly` | It can not be written |
+| `ui64 uCapacity` | In bytes, 0 if it is not known, like for a CD |
+| `ui64 uFree` | In bytes |
+| `char sName[DISK_NAME_SIZE]` | Of `DISKTYPE_SERVED`, like `C on LAPTOP`. Empty for the others |
 
 `CD_DISK_LETTER` is `'D'`, and `BOOT_DISK_LETTER` is `'X'`.
 
@@ -178,11 +182,11 @@ While a directory is read, do not make or delete files in it: collect the names 
 
 | Member | What it does |
 |---|---|
-| `CopyFile(sFrom, sTo, pOperation)` | Copies a file, and replaces `sTo`. When it fails or is stopped, `sTo` is deleted: never half a file |
-| `CopyTree(sFrom, sTo, pOperation)` | Also a directory, with everything in it. `sTo` is the new name. A directory that exists is added to |
-| `CountTree(sPath, pOperation)` | Adds the size of everything in it to `uTotal`, to display how far a copy is |
-| `DeleteTree(sPath, pOperation)` | Also a directory, with everything in it, for good |
-| `Move(sFrom, sTo, pOperation)` | Renames on the same disk. To another disk it copies, and then deletes the original. Never replaces anything |
+| `bool CopyFile(const char *sFrom, const char *sTo, FILEOPERATION *pOperation = NULL)` | Copies a file, and replaces `sTo`. When it fails or is stopped, `sTo` is deleted: never half a file |
+| `bool CopyTree(const char *sFrom, const char *sTo, FILEOPERATION *pOperation = NULL)` | Also a directory, with everything in it. `sTo` is the new name. A directory that exists is added to |
+| `bool CountTree(const char *sPath, FILEOPERATION *pOperation)` | Adds the size of everything in it to `uTotal`, to display how far a copy is |
+| `bool DeleteTree(const char *sPath, FILEOPERATION *pOperation = NULL)` | Also a directory, with everything in it, for good |
+| `bool Move(const char *sFrom, const char *sTo, FILEOPERATION *pOperation = NULL)` | Renames on the same disk. To another disk it copies, and then deletes the original. Never replaces anything |
 
 `pOperation` can be left out. With it, the application knows why it failed, can display how far it is, and can stop it:
 
@@ -209,13 +213,14 @@ static bool Backup(void)
 
 | Member of `FILEOPERATION` | Meaning |
 |---|---|
-| `OnProgress` | Called for every 64 KB of a copy, everything that is deleted, and every directory that is counted. Return `false` to stop. Can be `NULL` |
-| `pUserData` | For `OnProgress()` |
-| `uDone` | The bytes that were copied. It is only added to, so that one operation can count several calls |
-| `uTotal` | What `CountTree()` counted, in bytes |
-| `uError` | Why it failed. `SFSERROR_CANCELED` when `OnProgress()` stopped it |
-| `sFailed` | What failed, like `Could not read`. `sPath` follows |
-| `sPath` | Where it failed. In `OnProgress()`, what is copied or deleted now |
+| `bool (*OnProgress)(FILEOPERATION *pOperation)` | Called for every 64 KB of a copy, everything that is deleted, and every directory that is counted. Return `false` to stop. Can be `NULL` |
+| `void *pUserData` | For `OnProgress()` |
+| `bool bKeepTimes` | The copies get the times of what they are copied from, as if it was moved |
+| `ui64 uDone` | The bytes that were copied. It is only added to, so that one operation can count several calls |
+| `ui64 uTotal` | What `CountTree()` counted, in bytes |
+| `uint uError` | Why it failed. `SFSERROR_CANCELED` when `OnProgress()` stopped it |
+| `const char *sFailed` | What failed, like `Could not read`. `sPath` follows |
+| `char sPath[APPLICATION_MAX_PATH]` | Where it failed. In `OnProgress()`, what is copied or deleted now |
 
 Do not use `LastError()` after these: cleaning up has changed it. When `CopyTree()` fails, the files that were already copied stay. `Move()` takes
 them away again, and the original is only deleted after everything was copied.
@@ -226,10 +231,10 @@ them away again, and the original is only deleted after everything was copied.
 
 | Function of `FileSystem` | What it does |
 |---|---|
-| `HasPattern(sPath)` | There is a `*` or a `?` in it |
-| `MatchesPattern(sName, sPattern)` | `MatchesPattern("Notes.txt", "*.txt")` is `true` |
-| `ListMatches(sPath, &uCount)` | The files and directories that match the last part of a complete path, like `C:\Folder\*.txt`, by name, as `SYSFILEINFO`. Release them with `free()`. `NULL` if the directory can not be read |
-| `RealCase(sPath)` | Gives each name in a complete path the capitals that it has on the disk: `c:\apps` becomes `C:\Apps`. What is not there stays as it is |
+| `bool HasPattern(const char *sPath)` | There is a `*` or a `?` in it |
+| `bool MatchesPattern(const char *sName, const char *sPattern)` | `MatchesPattern("Notes.txt", "*.txt")` is `true` |
+| `SYSFILEINFO *ListMatches(const char *sPath, uint *pCount)` | The files and directories that match the last part of a complete path, like `C:\Folder\*.txt`, by name, as `SYSFILEINFO`. Release them with `free()`. `NULL` if the directory can not be read |
+| `void RealCase(char *sPath)` | Gives each name in a complete path the capitals that it has on the disk: `c:\apps` becomes `C:\Apps`. What is not there stays as it is |
 
 ## Lines of text
 
@@ -250,10 +255,10 @@ if(Input.Open(sPath))			//NULL for the input.
 
 | Member | What it does |
 |---|---|
-| `Open(sPath)` | A complete path, or `NULL` for what comes from a `\|` or `<` |
-| `ReadLine(&uLength)` | The next line, of any length. It stays until the next call. `NULL` at the end |
-| `Read(pOut, uBytes)` | Bytes instead of lines. Do not mix the two |
-| `Failed()` | The end came too early: the file could not be read, or there was no memory |
+| `bool Open(const char *sPath)` | A complete path, or `NULL` for what comes from a `\|` or `<` |
+| `const char *ReadLine(uint *pLength)` | The next line, of any length. It stays until the next call. `NULL` at the end |
+| `uint Read(void *pOut, uint uBytes)` | Bytes instead of lines. Do not mix the two |
+| `bool Failed() const` | The end came too early: the file could not be read, or there was no memory |
 
 ## Saving without losing the old file
 

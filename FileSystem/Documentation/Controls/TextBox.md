@@ -73,15 +73,15 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `SetText(sText)`, `Text()` | What is in it |
-| `SetMaxLength(uMaxLength)`, `MaxLength()` | The most characters that can be typed. 255 by default |
-| `SetReadOnly(bReadOnly)`, `ReadOnly()` | The text can be selected, but not changed |
-| `SetPasswordChar(cPassword)` | Displays this instead of every character. 0, the default, displays the text |
-| `Select(iStart, iLength)` | Selects a part. The caret goes to the end of it |
-| `SelectAll()` | Selects everything: typing then replaces it |
-| `Cut()`, `Copy()`, `Paste()` | With the [clipboard](../API/Clipboard.md). Only the first line is pasted. A password can not be copied, and a read-only text not changed |
-| `CanCut()`, `CanCopy()`, `CanPaste()` | Whether that would do something |
-| `SelectionStart()`, `SelectionLength()` | What is selected. The length is 0 for none |
+| `void SetText(const char *sText)`<br>`const char *Text()` | What is in it |
+| `void SetMaxLength(uint uMaxLength)`<br>`uint MaxLength()` | The most characters that can be typed. 255 by default |
+| `void SetReadOnly(bool bReadOnly)`<br>`bool ReadOnly()` | The text can be selected, but not changed |
+| `void SetPasswordChar(char cPassword)` | Displays this instead of every character. 0, the default, displays the text |
+| `void Select(int iStart, int iLength)` | Selects a part. The caret goes to the end of it |
+| `void SelectAll()` | Selects everything: typing then replaces it |
+| `void Cut()`<br>`void Copy()`<br>`void Paste()` | With the [clipboard](../API/Clipboard.md). Only the first line is pasted. A password can not be copied, and a read-only text not changed |
+| `bool CanCut()`<br>`bool CanCopy()`<br>`bool CanPaste()` | Whether that would do something |
+| `int SelectionStart()`<br>`int SelectionLength()` | What is selected. The length is 0 for none |
 | `TextChanged` | Event of [Control](Control.md#events): after every change, also by `SetText()` |
 
 ## Keys and mouse
@@ -99,6 +99,24 @@ extern "C" int ApplicationMain(void)
 | A click, dragging | Places the caret, selects |
 
 Enter, Escape and Tab are not used: they go to the form, for its `AcceptButton`, its `CancelButton` and the next control.
+
+## From Control
+
+`TextBox` is a [Control](Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](Control.md#parent-and-children) | `Add(pChild)`, `Remove(pChild)`, `Parent()`, `FindForm()` |
+| [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
 
 ## Defaults
 

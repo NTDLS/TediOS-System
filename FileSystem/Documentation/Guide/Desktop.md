@@ -26,6 +26,17 @@ they have the whole name of their file, and not the one that they say:
 showShortcutExtensions: true
 ```
 
+### Hidden files
+
+A file or directory with *Hidden* in its *Properties* is not displayed on the desktop, in its menus and in Explore. *Hidden files* in the View menu of Explore displays them
+in gray, and is this setting:
+
+```yaml
+showHiddenFiles: true
+```
+
+It is no protection: everything else in TediOS, like the shell, still sees them.
+
 The [Preferences](#preferences) form changes the color, and the size of the screen.
 
 The size is in the same file, as the width and the height in pixels. A change that you make in the file counts the next time that Desktop starts:
@@ -102,13 +113,25 @@ Directories come first, then everything by the name that is displayed.
 The right button on an icon of the desktop displays the same menu as in Explore: *Open* does the same as a double click, *Open with* has the applications for the
 file, and *Open with...* any other one, see [Associations](../Libraries/Associations.md). For a shortcut that is the `.lnk` file itself, so Notepad edits it.
 The menu also cuts, copies, pastes, renames, deletes and zips, and *Copy name* and *Copy path* put the name of the file or its complete path on the clipboard as text. F2, Del, Ctrl+X, Ctrl+C, Ctrl+V and
-Ctrl+Shift+C work without it. Where there is no icon, the menu has *Paste* and *New directory*, for that place.
+Ctrl+Shift+C work without it. Where there is no icon, the menu has *Paste* and *New directory*, for that place. *Properties* (Alt+Enter) displays the type, the size and the
+dates, and for a directory what is in it.
 
 ## The desktop
 
 The icons are on a grid of cells of 88 by 84 pixels, in columns from the top left. A double click or Enter opens one.
 An icon dragged with the mouse goes to the cell under its middle when it is released; an icon that was there swaps
 with it. Escape while dragging puts it back.
+
+Several icons can be selected, and are then opened, dragged, copied or deleted together:
+
+| Input | What it does |
+|---|---|
+| Dragging where there is no icon | A box, which selects all icons that it touches. With Ctrl or Shift, the ones that were selected before stay |
+| Ctrl+click | Adds an icon, or takes it out |
+| Shift+click | Selects all between the last one and this one |
+| Ctrl+A | Selects all |
+
+Icons that are dragged together keep their places to each other.
 
 Files can be dragged between the desktop and Explore. That moves them, with Ctrl it copies, and with the right button a menu asks. On a directory they go into it. A new
 icon gets the place where it was dropped. `Layout.yaml` keeps the cell of each icon by the name of its file:
@@ -124,6 +147,60 @@ A file that is not in it gets the first free cell, down the first column and the
 is off the screen at a smaller resolution is given again. Desktop looks at Contents twice a second, so a file that is
 copied there, renamed or deleted displays at once; F5 reads everything again.
 
+## The Trash Bin
+
+What is deleted on the desktop or in Explore goes to the Trash Bin. Its icon is always on the desktop, and displays whether something is in it. It can be moved like the others.
+
+| Input | What it does |
+|---|---|
+| Del, *Delete*, dropping files on the icon | Moves them to the Trash Bin, without a question |
+| Shift+Del, *Delete for good...* | Deletes them at once, after a question |
+| A double click on the icon | Displays what is in it: the name, the size, when it was deleted and where it was |
+| *Restore* there, with one or more selected | Moves them back. When another file has the name by now, it asks |
+| *Empty the Trash Bin...*, with the right button on the icon or on its directory | Deletes everything in it for good, after a question |
+
+It is the directory `C:\Trash`, which Explore also displays that way. `trashDirectory` in [`System\Preferences.yaml`](../API/Preferences.md) changes that. What can not go there, like
+when its disk can not be written, is only deleted after a question. The commands of the shell delete for good. Applications use the [same functions](../API/Trash.md).
+
+## Keys
+
+These work from any form:
+
+| Keys | What they do |
+|---|---|
+| Alt+Tab | [Another form](#alttab) |
+| Alt+F4 | Closes the active form |
+| Print Screen, Windows+Print Screen | Copies a picture of the screen, or of the active form. [Paint](Applications.md#paint) pastes it with Ctrl+V |
+| Ctrl+Shift+Esc | Task Manager |
+| The Windows key | The [Task menu](#the-task-menu) |
+| Windows+R | *Run...* |
+| Windows+E | Explore |
+| Windows+I | The [Preferences](#preferences) |
+| Windows+D | Minimizes all forms, and displays them again the next time |
+| Windows+M | Minimizes all forms |
+| Windows+Left, Windows+Right | [Docks](#docking) the active form at that side |
+| Windows+Up | Maximizes it |
+| Windows+Down | Gives a maximized or docked form its own size again. Any other one is minimized |
+
+### Alt+Tab
+
+While Alt is held, the forms are next to each other like on a carousel, with the chosen one in the middle and its title below. Each Tab goes to the next one,
+Shift+Tab, the arrows and the wheel also go back. Releasing Alt activates the form, and so does Enter, or a click on any of them. Esc leaves everything as it was. The first one after a
+short Alt+Tab is the form that was used before this one. Minimized forms are at the end.
+
+### Docking
+
+A form that is dragged by its title to the edge of the screen docks there. While the mouse is at the edge, a colored area shows the place that the form gets when
+the button is released:
+
+| Where the mouse is | The form gets |
+|---|---|
+| The left or the right edge | That half of the desktop |
+| Near a corner of these | That quarter |
+| The top edge | All of it, it is maximized |
+
+Dragging it away by its title gives it its old size back. Forms with a fixed size, like most dialogs, can not be docked.
+
 ## The Task menu
 
 Pressing Task opens the shortcuts of Menu, then `Run...` to start an application by its name, `Preferences...`, and
@@ -133,7 +210,7 @@ Pressing Task again closes the menu. Desktop reads the files of Menu when it sta
 have changed.
 
 The Windows key opens the menu from any form, with its first item selected for the arrow keys and Enter. Pressed again, it closes the menu.
-It works when it is released, and not together with another key.
+It works when it is released, and not after another key was pressed with it.
 
 The taskbar has a button for each form of the applications that Desktop started, and of those that they started, like from
 the command line of Cmd. A click activates the form, minimizes it when it is active, and displays it again when it is minimized.
@@ -173,7 +250,7 @@ all the [games](Applications.md#games) and Cube, `Tools` with [SQL Studio](Appli
 ## The code
 
 `Source/Apps/Desktop/Source`: `Shortcut.cpp` reads the directories and the settings,
-`Background.cpp` has the icons (`IconView`), `Taskbar.cpp` the taskbar and its menu, `Volume.cpp` the volume, `EndSession.cpp` the form that exits, restarts or shuts down, `Display.cpp` the form for the size of the screen. Shortcuts, the menu for files and dragging them
+`Background.cpp` has the icons (`IconView`), `Taskbar.cpp` the taskbar and its menu, `HotKeys.cpp` the keys, `SwitcherForm.cpp` the carousel of Alt+Tab, `Volume.cpp` the volume, `EndSession.cpp` the form that exits, restarts or shuts down, `Display.cpp` the form for the size of the screen. Shortcuts, the menu for files and dragging them
 are in the library [FileTools](../Libraries/FileTools.md). The submenus and the pictures of
 menu items are in the Forms library: `ContextMenu::AddSubMenu()` and `MenuItem::SetImage()`.
 

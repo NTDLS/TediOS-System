@@ -57,14 +57,15 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `Start(sPath, sArguments)` | Starts an application on a console that this control displays. Only once. Returns `PROCESS_EXITED` if it started, otherwise another [PROCESSRESULT](../API/Applications.md#processresult) |
-| `SetScreenSize(iColumns, iLines)` | The size of the screen of the application, before `Start()`. Otherwise it is that of the first console, which can be larger than a form should be |
-| `ConsoleChanged(uProcessId)` | Call it from `OnConsoleChanged()` of the form. Without it, nothing is drawn |
-| `FullWidth()`, `FullHeight()` | The size that displays the whole screen of the application, after `Start()` |
-| `Copy()`, `Paste()`, `SelectAll()`, `CanCopy()`, `CanPaste()` | For a menu. The [clipboard](../API/Clipboard.md) is that of all applications |
-| `IsRunning()` | The process has not exited |
-| `Result()` | How it ended, a `PROCESSRESULT` |
-| `ExitCode()` | Its exit code, if the result is `PROCESS_EXITED` |
+| `uint Start(const char *sPath, const char *sArguments)` | Starts an application on a console that this control displays. Only once. Returns `PROCESS_EXITED` if it started, otherwise another [PROCESSRESULT](../API/Applications.md#processresult) |
+| `void SetScreenSize(int iColumns, int iLines)` | The size of the screen of the application, before `Start()`. Otherwise it is that of the first console, which can be larger than a form should be |
+| `void ConsoleChanged(uint uProcessId)` | Call it from `OnConsoleChanged()` of the form. Without it, nothing is drawn |
+| `int FullWidth()`<br>`int FullHeight()` | The size that displays the whole screen of the application, after `Start()` |
+| `void Copy()`<br>`void Paste()`<br>`void SelectAll()`<br>`bool CanCopy()`<br>`bool CanPaste()` | For a menu. The [clipboard](../API/Clipboard.md) is that of all applications |
+| `bool CanCut()`<br>`void Cut()` | Only there because an [EditTarget](../API/Clipboard.md#editmenu) has them: `false`, and nothing. Text of a console can not be cut |
+| `bool IsRunning()` | The process has not exited |
+| `uint Result()` | How it ended, a `PROCESSRESULT` |
+| `int ExitCode()` | Its exit code, if the result is `PROCESS_EXITED` |
 | `Ended` | Event: the process has exited. Its last text is still displayed |
 
 The process is terminated when the control is destroyed.
@@ -82,6 +83,24 @@ The process is terminated when the control is destroyed.
 | Enter | Displays an application that uses graphics again: such an application gets the whole screen |
 | Every other key | Goes to the application |
 
+## From Control
+
+`ConsoleView` is a [Control](Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text, not displayed by this control](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](Control.md#parent-and-children) | `Add(pChild)`, `Remove(pChild)`, `Parent()`, `FindForm()` |
+| [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
+
 ## Defaults
 
 A black background, a tab stop.
@@ -92,6 +111,7 @@ Private, in `ConsoleView.cpp`:
 
 | Constant | Value | Meaning |
 |---|---|---|
+| `CONSOLEVIEW_COLUMNS` | 65536 | A place in the text is a number: the line times this, and the column |
 | `BLINK_INTERVAL` | 500 | Milliseconds that the cursor is displayed, and then hidden |
 
 [HostedConsole](../API/Desktop.md#hostedconsole) is the API below this control, for an application that wants to read the console itself.

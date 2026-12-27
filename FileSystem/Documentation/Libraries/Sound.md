@@ -22,9 +22,9 @@ extern "C" int ApplicationMain(void)
 
 | Function | What it does |
 |---|---|
-| `Load(sApplication, sFile)` | A file in the directory of the application in `AppData` |
-| `Load(sPath)` | A complete path. `false` if it can not be read. Of a long file, only the first 5 seconds are taken |
-| `Play(uVolume)` | 0 to 100, 100 by default. Without a file, or with too many sounds, there is just nothing to hear |
+| `bool Load(const char *sApplicationName, const char *sFile)` | A file in the directory of the application in `AppData` |
+| `bool Load(const char *sPath)` | A complete path. `false` if it can not be read. Of a long file, only the first 5 seconds are taken |
+| `void Play(uint uVolume = SOUND_MAX_VOLUME) const` | 0 to 100, 100 by default. Without a file, or with too many sounds, there is just nothing to hear |
 
 A game does not have to check anything: without its files it is silent.
 
@@ -55,10 +55,11 @@ extern "C" int ApplicationMain(void)
 
 | Function | What it does |
 |---|---|
-| `Open(sPath)` | A complete path. `false`: `ErrorText()` says why |
-| `Read(pOut, uFrames)` | The next frames. Fewer only at the end, then 0 |
-| `Seek(uFrame)`, `Position()`, `Frames()` | The place, and how many there are, as they are played |
-| `Rate()`, `Channels()`, `Bits()` | What is in the file |
-| `Close()` | The destructor does it too |
+| `bool Open(const char *sPath)` | A complete path. `false`: `ErrorText()` says why |
+| `const char *ErrorText() const` | Why the last `Open()` failed |
+| `uint Read(short *pOut, uint uFrames)` | The next frames. Fewer only at the end, then 0 |
+| `bool Seek(uint uFrame)`<br>`uint Position() const`<br>`uint Frames() const` | The place, and how many there are, as they are played |
+| `uint Rate() const`<br>`uint Channels() const`<br>`uint Bits() const` | What is in the file |
+| `void Close()` | The destructor does it too |
 
 It knows samples of 8, 16, 24 and 32 bits, and 32 bits with a floating point. Compressed files are not supported, and neither are MP3 files.

@@ -38,10 +38,15 @@ extern "C" int ApplicationMain(void)
 
 | Function | What it does |
 |---|---|
-| `SimpleSHA1(sInput, iLength, sOut)` | The hash as text. `sOut` needs 41 characters |
-| `SHA1Init(&Context)`, `SHA1Update(&Context, pData, uBytes)`, `SHA1Final(uDigest, &Context)` | The hash of data in pieces, 20 bytes |
-| `ToString(uDigest, sOut)` | The 20 bytes as 40 hexadecimal digits |
-| `SHA1Transform(uState, uBuffer)` | One block of 64 bytes, for the library itself and `hashcol` |
+| `void SimpleSHA1(const unsigned char *sInput, int iInputLength, unsigned char *sOutHash)` | The hash as text. `sOutHash` needs 41 characters |
+| `void SHA1Init(SHA1_CTX* context)`<br>`void SHA1Update(SHA1_CTX* context, const unsigned char* data, uint len)`<br>`void SHA1Final(unsigned char digest[20], SHA1_CTX* context)` | The hash of data in pieces, 20 bytes |
+| `void ToString(unsigned char *sDigest, unsigned char *sOut)` | The 20 bytes as 40 hexadecimal digits |
+| `void SHA1Transform(uint state[5], const unsigned char buffer[64])` | One block of 64 bytes, for the library itself and `hashcol` |
+| Member of `SHA1_CTX`, for the library itself | Meaning |
+|---|---|
+| `uint state[5]` | The hash until now |
+| `uint count[2]` | How many bits there were |
+| `unsigned char buffer[64]` | What waits until a block is full |
 
 The data is only read, never changed.
 
@@ -51,9 +56,9 @@ SHA1 is not safe against someone who makes two files with the same hash on purpo
 
 `Source/Common/Crc32.h`. Every application has it, nothing has to be named.
 
-```cpp
-uint Crc32(uint uCrc, const byte *pData, uint uSize);
-```
+| Function | What it does |
+|---|---|
+| `uint Crc32(uint uCrc, const byte *pData, uint uSize)` | The checksum of these bytes, going on from `uCrc` |
 
 The checksum of PNG pictures and zip files. Start with 0, and pass the result again to go on with more data:
 

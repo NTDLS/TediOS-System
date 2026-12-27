@@ -6,13 +6,13 @@
 
 | Function | What it does |
 |---|---|
-| `malloc(uBytes)` | Memory that is not cleared. `NULL` if there is none |
-| `calloc(uCount, uSize)` | `uCount * uSize` bytes, all 0 |
-| `realloc(pAddress, uBytes)` | Makes it larger or smaller, and can move it. `pAddress` can be `NULL`. If it fails it returns `NULL`, and the old memory is still there |
-| `free(pAddress)` | Gives it back. `NULL` does nothing |
-| `DuplicateText(sText)` | A copy of a text. `NULL` if there is not enough memory |
-| `AllocateAligned(uAlignment, uBytes)` | At a multiple of `uAlignment`, a power of 2. `realloc()` does not keep that |
-| `GetAllocationSize(pAddress)` | How many bytes there are, which can be some more than you asked for |
+| `void *malloc(size_t uBytes)` | Memory that is not cleared. `NULL` if there is none |
+| `void *calloc(size_t uElementCount, size_t uElementSize)` | `uCount * uSize` bytes, all 0 |
+| `void *realloc(void *pAddress, size_t uTotalBytes)` | Makes it larger or smaller, and can move it. `pAddress` can be `NULL`. If it fails it returns `NULL`, and the old memory is still there |
+| `void free(void *pAddress)` | Gives it back. `NULL` does nothing |
+| `char *DuplicateText(const char *sText)` | A copy of a text. `NULL` if there is not enough memory |
+| `void *AllocateAligned(size_t uAlignment, size_t uBytes)` | At a multiple of `uAlignment`, a power of 2. `realloc()` does not keep that |
+| `size_t GetAllocationSize(void *pAddress)` | How many bytes there are, which can be some more than you asked for |
 | `new`, `new[]`, `delete`, `delete[]` | The same heap, with constructors and destructors. `new` never returns `NULL`: without memory, the process exits with a message |
 
 Use `malloc()` when the size comes from outside, like a file, and tell the user when there is not enough. Use `new` for objects.
@@ -33,25 +33,25 @@ than it happened.
 
 | Function | What it does |
 |---|---|
-| `Exit(iExitCode)` | Terminates the process from anywhere. Destructors do not run |
-| `Abort(sReason)` | Ends it as crashed, with a message |
-| `ShutDown(bRestart)` | Turns the PC off, or restarts it. Returns at once: every form is [asked to close](../Kernel/HyperV.md#shutting-down) first, also those of this application |
-| `Reboot()` | Restarts the PC, at once and without asking anybody. Save and close files first |
+| `void Exit(int iExitCode)` | Terminates the process from anywhere. Destructors do not run |
+| `void Abort(const char *sReason)` | Ends it as crashed, with a message |
+| `void ShutDown(bool bRestart)` | Turns the PC off, or restarts it. Returns at once: every form is [asked to close](../Kernel/HyperV.md#shutting-down) first, also those of this application |
+| `void Reboot()` | Restarts the PC, at once and without asking anybody. Save and close files first |
 
 ## Random numbers
 
-`GetRandomBytes(pOut, uBytes)` gives random numbers that nobody can guess, for keys and passwords. The kernel makes them from the moments of
+`void GetRandomBytes(void *pOut, uint uBytes)` gives random numbers that nobody can guess, for keys and passwords. The kernel makes them from the moments of
 interrupts and from the `rdrand` of the processor. For a game, `rand()` is enough and faster.
 
 ## The memory of the PC
 
-`GetMemoryInfo(&Info)` fills a `SYSMEMORYINFO`:
+`void GetMemoryInfo(SYSMEMORYINFO *pOut)` fills a `SYSMEMORYINFO`:
 
 | Member | Meaning |
 |---|---|
 | `Physical.uBase`, `uExtended`, `uShadow`, `uTotal`, `uUnreserved` | What the BIOS reports, in bytes. `uExtended` is everything above 1 MB, also above 4 GB |
 | `Status.uBytesTotal`, `uBytesUsed`, `uBytesFree` | What the kernel gives out |
-| `uPageCount`, `uUsedPages`, `uManagerPages`, `uPageSize` | The same in pages of `uPageSize` (128) bytes |
+| `uint uPageCount`<br>`uint uUsedPages`<br>`uint uManagerPages`<br>`uint uPageSize` | The same in pages of `uPageSize` (128) bytes |
 
 The bytes are `ui64`: a PC can have more than 4 GB.
 
@@ -72,7 +72,7 @@ extern "C" int ApplicationMain(void)
 
 ## BIOS or UEFI
 
-`IsUefi()` is `true` when the PC started TediOS with [UEFI](../Kernel/Boot.md#uefi).
+`bool IsUefi()` is `true` when the PC started TediOS with [UEFI](../Kernel/Boot.md#uefi).
 
 ## The version
 

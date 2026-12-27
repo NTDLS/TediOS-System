@@ -42,6 +42,8 @@ private:
 	void OnEditOpening(Component *pSender);
 	void OnUndo(Component *pSender);
 	void OnRedo(Component *pSender);
+	void OnCopy(Component *pSender);
+	void OnPaste(Component *pSender);
 	void OnSize(Component *pSender);
 	void OnZoomIn(Component *pSender);
 	void OnZoomOut(Component *pSender);
@@ -62,6 +64,7 @@ private:
 	MainMenu Menu;
 	MenuItem *UndoItem;
 	MenuItem *RedoItem;
+	MenuItem *PasteItem;
 	MenuItem *ToolItems[TOOL_COUNT];
 	ToolBox Tools;
 	WidthBox Widths;

@@ -11,6 +11,8 @@
 #include "../String.H"
 #include "../sprintf.H"
 
+#include "../Trash/Trash.h"
+
 #include "FileCommands.h"
 #include "FileJob.h"
 
@@ -52,6 +54,7 @@ static void TransferWork(FileJob *pJob, void *pArgument)
 	memset(&Operation, 0, sizeof(Operation));
 	Operation.OnProgress = FileJob::OnFile;
 	Operation.pUserData = pJob;
+	Operation.bKeepTimes = pTransfer->bMove;
 	pJob->SetWhat("Counting the files");
 	for(uint uStep = 0; uStep < pTransfer->uSteps && !pJob->Canceled(); uStep++)
 	{
@@ -150,6 +153,10 @@ void FileCommands::Transfer(const char *const *sPaths, uint uCount, const char *
 	{
 		const char *sFrom = sPaths[uPath];
 		const char *sName = FilePaths::NameOf(sFrom);
+		if(TrashBin::IsTrash(sFrom))
+		{
+			continue;	//It stays where it is.
+		}
 		SYSFILEINFO Source;
 		SYSFILEINFO Target;
 		if(!FileSystem::GetFileInfo(sFrom, &Source))
@@ -237,73 +244,14 @@ void FileCommands::Transfer(const char *const *sPaths, uint uCount, const char *
 		this->pView->CurrentDirectory(sCurrent);
 		this->pView->FilesChanged((sLast[0] && strcmpi(sCurrent, sDirectory) == 0) ? sLast : NULL);
 	}
+	//What was taken out of the Trash Bin has nothing left there.
+	if(bMove && uCount && TrashBin::IsInside(sPaths[0]))
+	{
+		TrashList Left;
+		(void)TrashBin::List(&Left);
+	}
 	free(pTransfer->pSteps);
 	delete pTransfer;
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-typedef struct _tag_Deletion {
-	PathList Paths;
-	uint uDone;
-} DELETION;
-
-static void DeleteWork(FileJob *pJob, void *pArgument)
-{
-	DELETION *pDeletion = (DELETION *)pArgument;
-	pJob->SetWhat("Deleting");
-	for(; pDeletion->uDone < pDeletion->Paths.Count(); pDeletion->uDone++)
-	{
-		const char *sPath = pDeletion->Paths.Get(pDeletion->uDone);
-		if(!pJob->Progress(FilePaths::NameOf(sPath), pDeletion->uDone, pDeletion->Paths.Count()))
-		{
-			return;
-		}
-		FILEOPERATION Operation;
-		memset(&Operation, 0, sizeof(Operation));
-		Operation.OnProgress = FileJob::OnFile;
-		Operation.pUserData = pJob;
-		Operation.uDone = pDeletion->uDone;		//Deleting does not count itself.
-		Operation.uTotal = pDeletion->Paths.Count();
-		if(!FileSystem::DeleteTree(sPath, &Operation))
-		{
-			pJob->Fail(&Operation);
-			return;
-		}
-	}
-}
-
-void FileCommands::Delete(void)
-{
-	DELETION *pDeletion = new DELETION;
-	pDeletion->uDone = 0;
-	this->pView->SelectedFiles(&pDeletion->Paths);
-	const uint uCount = pDeletion->Paths.Count();
-	bool bDirectory = false;	//Any of them.
-	for(uint uPath = 0; uPath < uCount && !bDirectory; uPath++)
-	{
-		bDirectory = FilePaths::IsDirectory(pDeletion->Paths.Get(uPath));
-	}
-	char sWhat[FILE_MAX_NAME];
-	char sQuestion[FILE_MAX_NAME + 64];
-	pDeletion->Paths.Describe(sWhat, sizeof(sWhat));
-	if(uCount > 1)
-	{
-		snprintf(sQuestion, sizeof(sQuestion), "Delete these %u items%s?", uCount, bDirectory ? ", and everything in the directories" : "");
-	}
-	else{
-		snprintf(sQuestion, sizeof(sQuestion), "Delete \"%s\"%s?", sWhat, bDirectory ? " and everything in it" : "");
-	}
-	if(uCount && MessageBox::Show(this->pView->OwnerForm(), sQuestion, "Delete", MB_YESNO, ICON_WARNING) == DIALOG_YES)
-	{
-		(void)FileJob::Run(this->pView->OwnerForm(), "Delete", DeleteWork, pDeletion);
-		for(uint uPath = 0; uPath < pDeletion->uDone; uPath++)
-		{
-			this->pView->FileMoved(pDeletion->Paths.Get(uPath), NULL);
-		}
-		this->pView->FilesChanged(NULL);
-	}
-	delete pDeletion;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

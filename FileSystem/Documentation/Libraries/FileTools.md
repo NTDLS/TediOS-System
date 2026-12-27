@@ -8,8 +8,11 @@
 | `FileCommands.h` | The menu, its shortcuts, drag and drop |
 | `Shortcut.h` | `.lnk` files, and opening any file like a double click does |
 | `DiskPropertiesForm.h` | How full a disk is, and what there is to know about it |
+| `FilePropertiesForm.h` | The same for files and directories |
 | `FileJob.h` | Work on files in a thread, with a form that displays how far it is |
 | `FilePaths.h` | Parts of paths, and lists of them |
+| `ViewSettings.h` | Whether the user wants to see hidden files, and the extensions of shortcuts |
+| `TrashView.h` | The list with what is in the Trash Bin |
 
 ## The menu for files
 
@@ -52,13 +55,68 @@ private:
 
 | Member of `FileCommands` | What it does |
 |---|---|
-| `AddTo(pMenu, uCommands, bShortcuts)` | Adds the `FILECOMMAND_*` to a menu, always in the same order. Commands that can not be used are gray when it opens. With `bShortcuts` the items have their keys, for a menu bar |
-| `Run(uCommand)` | As if it was chosen |
-| `Drag(pSource)` | For `ItemDrag`: the selected files, to any form |
-| `DragOver(pTarget, sDirectory, sName)` | For `DragOver`: what a drop there does, and the text for it. `sName` is how the directory is displayed |
-| `Drop(pTarget, sDirectory)` | For `DragDrop`: moves, with Ctrl copies, and with the right button a menu asks |
+| `void AddTo(ContextMenu *pMenu, uint uCommands, bool bShortcuts)` | Adds the `FILECOMMAND_*` to a menu, always in the same order. Commands that can not be used are gray when it opens. With `bShortcuts` the items have their keys, for a menu bar |
+| `void Run(uint uCommand)` | As if it was chosen |
+| `void Drag(Control *pSource)` | For `ItemDrag`: the selected files, to any form |
+| `void DragOver(Control *pTarget, const char *sDirectory, const char *sName)` | For `DragOver`: what a drop there does, and the text for it. `sName` is how the directory is displayed |
+| `void Drop(Control *pTarget, const char *sDirectory)` | For `DragDrop`: moves, with Ctrl copies, and with the right button a menu asks |
 
-`FileMoved()`, `ShowStatus()`, `ProcessStarted()`, `CanArrange()` and `Arrange()` of `FileView` are optional, see the header. Questions like *Replace it?* all come before the work starts.
+| To override in a `FileView` | What it does |
+|---|---|
+| `Form *OwnerForm()` | The form for messages |
+| `void SelectedFiles(PathList *pOut)` | Adds the complete paths of what is selected |
+| `void CurrentDirectory(char *sOut)` | Where new and pasted files go. `sOut` has room for `APPLICATION_MAX_PATH` |
+| `void OpenSelected()` | The user has chosen *Open* |
+| `bool CanOpen(uint uSelected)` | Optional: is *Open* there for so many files? By itself, only for one |
+| `void FilesChanged(const char *sSelect)` | Display them again. `sSelect` is the name of the new one in the directory, or `NULL` |
+| `void FileMoved(const char *sFrom, const char *sTo)` | Optional: a file has another path now. `sTo` is `NULL` when it was deleted |
+| `void ShowStatus(const char *sText)` | Optional: something was done, for a status bar |
+| `void ProcessStarted(uint uId)` | Optional: a command has started an application |
+| `bool CanArrange()`<br>`void Arrange(const char *const *sPaths, uint uCount)` | Optional, for a view where each file has its place: the dragged files are in its directory already, and are dropped there |
+
+`void FileCommands::SetView(FileView *pView)` says which one it is.
+
+| Command | What it does |
+|---|---|
+| `FILECOMMAND_OPEN`, `FILECOMMAND_OPEN_WITH` | Opens it, or asks for the application first |
+| `FILECOMMAND_CUT`, `FILECOMMAND_COPY`, `FILECOMMAND_PASTE` | With the clipboard |
+| `FILECOMMAND_COPY_NAME`, `FILECOMMAND_COPY_PATH` | Copies the name, or the complete path, as text |
+| `FILECOMMAND_RENAME` | Asks for another name |
+| `FILECOMMAND_DELETE`, `FILECOMMAND_DELETE_FOREVER` | See [below](#the-trash-bin) |
+| `FILECOMMAND_EXTRACT`, `FILECOMMAND_ADD_TO_ZIP` | [Zip files](Zip.md) |
+| `FILECOMMAND_NEW_DIRECTORY` | Makes a directory |
+| `FILECOMMAND_DISK_PROPERTIES`, `FILECOMMAND_PROPERTIES` | Of a disk. Of what is selected, or else of the directory |
+| `FILECOMMAND_RESTORE`, `FILECOMMAND_EMPTY_TRASH` | See [below](#the-trash-bin) |
+| `FILECOMMANDS_ITEM` | All for a file or a directory |
+| `FILECOMMANDS_EMPTY` | All for an empty place between them |
+
+One `FileCommands` can have `FILECOMMANDS_MAX_MENUS` (8) menus, with `FILECOMMANDS_MAX_ITEMS` (64) items in all.
+
+Questions like *Replace it?* all come before the work starts.
+
+## The Trash Bin
+
+`FILECOMMAND_DELETE` moves files to the [Trash Bin](../API/Trash.md), and only asks when they can not go there. `FILECOMMAND_DELETE_FOREVER` always asks. Dropping files on the
+directory of the trash deletes them too. There are two more sets of commands:
+
+| Set | For |
+|---|---|
+| `FILECOMMANDS_IN_TRASH` | What is in the trash: restore it, delete it for good, empty the trash. `SelectedFiles()` gives the paths that it has there |
+| `FILECOMMANDS_TRASH` | The trash itself: its icon, or its directory |
+
+```cpp
+this->Trash.Load();					//A TrashView, which is a ListView.
+this->Trash.SelectedFiles(&Paths);	//For FileView.
+```
+
+`TrashView::Check()` is for a timer: it reads the list again when another application has changed something.
+
+| Member | What it does |
+|---|---|
+| `bool Load()` | Reads what is in the trash. What was selected stays selected. `false` if it can not be read |
+| `bool Check()` | Reads it again if something was added or taken away, and is `true` then |
+| `void SelectedFiles(PathList *pOut)` | Adds the paths that the selected ones have in the trash |
+| `const TRASHITEM *Item(int iRow)` | What is in a row, see [TRASHITEM](../API/Trash.md). `NULL` if there is no such row |
 
 ## Opening files and shortcuts
 
@@ -70,16 +128,104 @@ FileOpener::Open("C:\\Files\\Notes.txt", "C:\\Files", this, &uId);		//The second
 An application starts, a shortcut does what it says, a directory opens in Explore, and any other file in the application of
 [Associations](Associations.md). A message says why it failed.
 
-`Shortcut::Load()` reads a [`.lnk` file](../Guide/Desktop.md#shortcuts), and `Shortcut::Create()` makes one. `Shortcut::ShowExtensions()` is the setting `showShortcutExtensions` of Desktop:
-`FilePaths::DisplayName()` gives the name of a file as it has to be displayed with it.
+`Shortcut::Load()` reads a [`.lnk` file](../Guide/Desktop.md#shortcuts), and `Shortcut::Create()` makes one.
+
+| Function | What it does |
+|---|---|
+| `bool Open(const char *sPath, const char *sDirectory, Form *pOwner, uint *pId)` | Like a double click. `pId` gets the id of the process. `false` after displaying why not |
+| `bool OpenWith(const char *sApplication, const char *sFile, const char *sDirectory, Form *pOwner, uint *pId)` | Opens a file with this application, a name or a path. A shortcut is a file too: this opens the shortcut itself |
+
+| Member | What it does |
+|---|---|
+| `bool Load(const char *sPath, char *sError, uint uErrorSize)` | `false` with the reason in `sError` when it can not be read, or names nothing to open |
+| `static bool Create(const char *sTarget, const char *sDirectory, char *sName)` | Makes a shortcut in `sDirectory` that opens `sTarget`. `sName` gets the name of the new file, room for `FILE_MAX_NAME`. `false` with `FileSystem::LastErrorText()`. A shortcut to a shortcut is a copy of it |
+| `char sName[FILE_MAX_NAME]` | What is displayed, empty for the name of the file |
+| `char sFile[APPLICATION_MAX_PATH]` | The file or directory that it opens, or empty |
+| `char sApplication[APPLICATION_MAX_PATH]` | A name found like the shell finds it, or a path |
+| `char *sArguments` | For the application |
+| `char sDirectory[APPLICATION_MAX_PATH]` | Its current directory, empty for that of who starts it |
+| `char sIcon[APPLICATION_MAX_PATH]` | The name of an icon of `System\Icons`, or the path of a PNG file |
+
+`SHORTCUT_EXTENSION` is `.lnk`, and `ZIP_EXTENSION` is `.zip`.
+
+## Paths
+
+| Function | What it does |
+|---|---|
+| `void Join(char *sOut, const char *sDirectory, const char *sName)` | A directory and a name. All results have room for `APPLICATION_MAX_PATH` characters |
+| `const char *NameOf(const char *sPath)` | The last part, empty for `C:\` |
+| `void ParentOf(const char *sPath, char *sOut)` | The directory that it is in, `C:\` for something in the root directory |
+| `bool IsRoot(const char *sPath)` | It is like `C:\` |
+| `bool IsInside(const char *sPath, const char *sDirectory)` | It is somewhere in the directory, or the directory itself |
+| `bool HasExtension(const char *sName, const char *sExtension)` | The extension with its dot, like `.txt` |
+| `bool IsShortcut(const char *sName)`<br>`bool IsApplication(const char *sName)` | By the extension |
+| `bool Exists(const char *sPath)`<br>`bool IsDirectory(const char *sPath)` | It is there, and it is a directory |
+| `bool GetDisk(const char *sPath, SYSDISKINFO *pOut)`<br>`bool IsReadOnly(const char *sPath)` | The disk of a path. The second is `true` when it can not be written, or is not there |
+| `void DisplayName(const char *sName, char *sOut)` | The name as it is displayed: without `.lnk`, unless the user wants to see it |
+| `void TypeText(const SYSFILEINFO *pInfo, char *sOut, uint uSize)` | `Directory`, `Shortcut` or `TXT file` |
+
+| Member of `PathList`: some paths | What it does |
+|---|---|
+| `bool Add(const char *sPath)`<br>`bool AddAll(const char *const *sPaths, uint uCount)` | `false` without memory |
+| `uint Count() const`<br>`const char *Get(uint uIndex) const` | How many, and one of them, from 0 |
+| `const char *const *All() const` | All of them, like `FileSystem` and `Clipboard` take them |
+| `void Clear()` | Makes it empty |
+| `void Describe(char *sOut, uint uSize) const` | For a message: `Notes.txt`, or `3 items` |
+
+## What the user wants to see
+
+`ViewSettings::ShowExtensions()` is the setting `showShortcutExtensions` of Desktop: `FilePaths::DisplayName()` gives the name of a file as it has to be displayed with it.
+`ViewSettings::IsDisplayed(&Info)` is `false` for a hidden file, unless `showHiddenFiles` is on: then display it in gray, like with `ListView::SetRowDim()`.
+
+| Function | What it does |
+|---|---|
+| `bool ShowExtensions()`<br>`bool ShowHidden()` | Are `.lnk`, and files with `FILEATTRIB_HIDDEN`, displayed? |
+| `bool SetShowExtensions(bool bShow)`<br>`bool SetShowHidden(bool bShow)` | Writes it to the file. `false` with `FileSystem::LastErrorText()` |
+| `bool IsHidden(const SYSFILEINFO *pInfo)`<br>`bool IsDisplayed(const SYSFILEINFO *pInfo)` | One file: is it hidden, and is it displayed all the same? |
+| `bool Check()` | For a timer: reads the settings again if the file has changed. `true` if one of them is another one now |
 
 ## Work that takes long
 
 `FileJob::Run()` calls a function in a thread, and returns when it is done. After 0.4 seconds a form displays how far it is, with a button to cancel it. Meanwhile the
 other forms of the application go on. The function calls `Progress()`, and stops when that returns `false`. It must not use controls.
 
+The function is a `FILEWORK`: `void Work(FileJob *pJob, void *pArgument)`.
+
+| Member | What it does |
+|---|---|
+| `static bool Run(Form *pOwner, const char *sCaption, FILEWORK pWork, void *pArgument, bool *pCanceled = NULL)` | Does the work, and displays its error. `false` if it failed or was canceled |
+| `void SetWhat(const char *sWhat)` | For the work: what the form displays, like `Copying` |
+| `bool Progress(const char *sName, ui64 uDone, ui64 uTotal)` | For the work: the file, and how much of all is done. `false` when the user canceled it |
+| `bool Canceled()` | The user has canceled it |
+| `void Fail(const char *sText)`<br>`void Fail(const FILEOPERATION *pOperation)` | For the work: why it failed. Only the first one counts. With a `FILEOPERATION` it is the error of that, and nothing if it was canceled |
+| `static bool OnFile(FILEOPERATION *pOperation)` | For `OnProgress` of a [FILEOPERATION](../API/Files.md), with the job as `pUserData` |
+
 ## Properties of a disk
 
 ```cpp
 DiskPropertiesForm::Show(this, 'C');
 ```
+
+| Member | What it does |
+|---|---|
+| `static void Show(Form *pOwner, char cLetter)` | Returns when the user closes it |
+
+Its circle is a control of its own, a `UsageChart`:
+
+| Member | What it does |
+|---|---|
+| `void SetUsage(ui64 uUsed, ui64 uCapacity)` | How much is used, and how much there is |
+
+## Properties of files
+
+```cpp
+PathList Paths;
+Paths.Add("C:\\Files\\Notes.txt");
+FilePropertiesForm::Show(this, &Paths);
+```
+
+| Member | What it does |
+|---|---|
+| `static bool Show(Form *pOwner, const PathList *pPaths)` | Returns when the user closes it. `true` if the user has changed something |
+
+The check box *Hidden* changes that attribute at once, and `Show()` is `true` then. With several paths, or a directory, a thread counts what is in them while the form is open. `FILECOMMAND_PROPERTIES` of the menu does this for what is selected.

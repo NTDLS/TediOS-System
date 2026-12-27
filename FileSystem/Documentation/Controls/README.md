@@ -34,6 +34,7 @@ Start with [Control](Control.md): what is there works on every other control.
 | [ProgressBar](ProgressBar.md) | How far something is |
 | [LineChart](LineChart.md) | A value that changes with the time |
 | [ScrollBar](ScrollBar.md) | For a control that displays a part of something larger |
+| [SelectionBox](SelectionBox.md) | For a control where the mouse drags a box around items to select them |
 | [Slider](Slider.md) | A value that does not have to be exact, like a volume |
 | [Picture](Picture.md) | An image on a form |
 | [ImageBox](ImageBox.md) | A large image, with zoom and scroll bars |

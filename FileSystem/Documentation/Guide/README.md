@@ -57,10 +57,11 @@ Everything about the kernel can be skipped when writing an application.
 ### [Controls](../Controls/README.md)
 
 [Control](../Controls/Control.md), [Button](../Controls/Button.md), [CheckBox](../Controls/CheckBox.md),
-[ComboBox](../Controls/ComboBox.md), [ConsoleView](../Controls/ConsoleView.md), [ImageBox](../Controls/ImageBox.md),
-[Label](../Controls/Label.md), [ListBox](../Controls/ListBox.md), [Menus](../Controls/Menu.md), [Panel](../Controls/Panel.md),
-[Picture](../Controls/Picture.md), [ProgressBar](../Controls/ProgressBar.md), [ScrollBar](../Controls/ScrollBar.md),
-[Slider](../Controls/Slider.md), [StatusBar](../Controls/StatusBar.md), [TextBox](../Controls/TextBox.md), [TextEditor](../Controls/TextEditor.md),
+[ColorPicker](../Controls/ColorPicker.md), [ComboBox](../Controls/ComboBox.md), [ConsoleView](../Controls/ConsoleView.md), [DataGrid](../Controls/DataGrid.md),
+[ImageBox](../Controls/ImageBox.md), [Label](../Controls/Label.md), [LineChart](../Controls/LineChart.md), [ListBox](../Controls/ListBox.md), [ListView](../Controls/ListView.md), [Menus](../Controls/Menu.md), [Panel](../Controls/Panel.md),
+[Picture](../Controls/Picture.md), [ProgressBar](../Controls/ProgressBar.md), [ScintillaEditor](../Controls/ScintillaEditor.md), [ScrollBar](../Controls/ScrollBar.md),
+[SelectionBox](../Controls/SelectionBox.md),
+[Slider](../Controls/Slider.md), [Splitter](../Controls/Splitter.md), [StatusBar](../Controls/StatusBar.md), [TabStrip](../Controls/TabStrip.md), [TextBox](../Controls/TextBox.md), [TextEditor](../Controls/TextEditor.md),
 [Timer](../Controls/Timer.md), [ToolBar](../Controls/ToolBar.md), [TreeList](../Controls/TreeList.md), [TreeView](../Controls/TreeView.md)
 
 ### [API reference](../API/README.md)
@@ -73,13 +74,19 @@ Everything about the kernel can be skipped when writing an application.
 | [Applications](../API/Applications.md) | Arguments, starting other applications, variables, paths |
 | [Threads](../API/Threads.md) | Threads, `Mutex`, `Event`, atomic functions |
 | [Settings](../API/Settings.md), [Preferences](../API/Preferences.md) | What one application keeps, and what all applications share |
+| [Theme](../API/Theme.md) | The colors that all applications share |
+| [Clipboard](../API/Clipboard.md) | Copying and pasting text, files and pictures |
 | [Memory and system](../API/System.md) | The heap, `Exit()`, the memory of the PC |
 | [Sound](../API/Sound.md) | Playing samples, and the volume |
 | [Time](../API/Time.md) | The clock and waiting |
 | [Network](../API/Network.md) | TCP, UDP, names, ping |
+| [Trash Bin](../API/Trash.md) | Deleted files that can be restored |
 | [Serial ports](../API/SerialPort.md) | COM1 and COM2 |
 | [Graphics](../API/Graphics.md) | The whole screen, without forms |
 | [Desktop and forms](../API/Desktop.md) | What the Forms library is built on |
+| [Remote screen](../API/RemoteScreen.md) | The picture, the keys and the mouse for a server like `rdpserv` |
+| [Drive server](../API/DriveServer.md) | A drive letter that an application answers for |
+| [Debugging](../API/Debugging.md) | Stopping another process and looking into it |
 | [Text and numbers](../API/Text.md) | Strings, formatting, math |
 | [System calls](../API/SystemCalls.md) | All of them, with their structures |
 
@@ -88,9 +95,11 @@ Everything about the kernel can be skipped when writing an application.
 | Page | What is in it |
 |---|---|
 | [Imaging](../Libraries/Imaging.md) | PNG and BMP pictures, icons, saving |
+| [Fonts](../Libraries/Fonts.md) | TrueType fonts |
 | [Sound](../Libraries/Sound.md) | WAV files, and sounds for games |
 | [Text](../Libraries/Text.md) | JSON, YAML and XML |
 | [Zip](../Libraries/Zip.md) | Zip files |
+| [SQLite](../Libraries/SQLite.md) | Databases in a file, with SQL |
 | [Game](../Libraries/Game.md) | What games need: frames, held keys, sprites, several CPUs |
 | [Cards](../Libraries/Cards.md) | Card games for one player |
 | [Game3D](../Libraries/Game3D.md) | 3D objects |
@@ -98,10 +107,16 @@ Everything about the kernel can be skipped when writing an application.
 | [Associations](../Libraries/Associations.md) | Which application opens a file, "Open with" |
 | [FileTools](../Libraries/FileTools.md) | The menu for files, shortcuts, the properties of a disk |
 | [StartupFile](../Libraries/StartupFile.md) | What runs when TediOS starts |
+| [DiskTools](../Libraries/DiskTools.md) | Checking, repairing and formatting disks, installing TediOS |
+| [BuildTools](../Libraries/BuildTools.md) | Runs compilers, and knows what has changed |
 | [UI](../Libraries/UI.md) | Drawing the whole screen yourself |
+| [TextUI](../Libraries/TextUI.md) | Full screen applications in text mode |
 | [SHA1 and CRC-32](../Libraries/Hashes.md) | Hashes |
 | [Crypto](../Libraries/Crypto.md) | Keys, signatures and encryption |
 | [Ssh](../Libraries/Ssh.md) | Commands and files on another system |
+| [Tls](../Libraries/Tls.md) | Encrypted connections, like for HTTPS |
+| [Web](../Libraries/Web.md) | Applications that make a page of the web server |
+| [CRuntime](../Libraries/CRuntime.md), [Newlib](../Libraries/Newlib.md) | The C library, for code from others |
 
 ### [Kernel](../Kernel/README.md)
 

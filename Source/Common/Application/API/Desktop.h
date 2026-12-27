@@ -32,6 +32,9 @@ namespace Desktop {
 	bool Activate(uint uForm);							//Any form, also of other applications. Displays it again if it is minimized.
 	bool SetState(uint uForm, uint uState);				//FORMSTATE_*. Any form, but only for the owner of the desktop: the taskbar.
 
+	//The pixels of any form as 0x00RRGGBB, also when others cover it, or of the whole screen with 0. The size has to be the one that it has now.
+	bool Capture(uint uForm, uint *pOut, uint uWidth, uint uHeight);
+
 	//Drags files from a form of this application to any other, while uButton is down on it: see SYS_DRAG_START. Forms use Form::DoDragFiles().
 	bool StartDrag(uint uForm, const char *const *sPaths, uint uCount, uint uButton);
 	char **GetDrag(uint uId, uint *pCount);				//Release it with one free(), the paths too. NULL if there are none, or without memory.

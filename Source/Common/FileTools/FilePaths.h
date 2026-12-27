@@ -31,7 +31,7 @@ namespace FilePaths {
 	bool GetDisk(const char *sPath, SYSDISKINFO *pOut);
 	bool IsReadOnly(const char *sPath);					//Its disk can not be written, or is not there.
 
-	//The name as it is displayed: without ".lnk", unless the user wants to see it. See Shortcut::ShowExtensions().
+	//The name as it is displayed: without ".lnk", unless the user wants to see it. See ViewSettings::ShowExtensions().
 	void DisplayName(const char *sName, char *sOut);
 	void TypeText(const SYSFILEINFO *pInfo, char *sOut, uint uSize);	//"Directory", "Shortcut", "TXT file".
 }

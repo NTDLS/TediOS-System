@@ -80,16 +80,16 @@ extern "C" int ApplicationMain(void)
 | Member | What it does |
 |---|---|
 | `MenuItem(const char *sText)` | Usually not called: `ContextMenu::Add()` makes items. `NULL` makes a separator |
-| `SetText(sText)`, `Text()` | The text, with the `&` |
-| `SetEnabled(bEnabled)`, `Enabled()` | A disabled item is gray and can not be chosen. `true` by default |
-| `SetChecked(bChecked)`, `Checked()` | Displays a check mark (`CHECK_MARK`) at the left. The application changes it, a click does not |
-| `IsSeparator()` | `true` for a line made by `AddSeparator()` |
-| `SetShortcut(uKey, uModifiers)` | A key that chooses the item while the menu is closed: `SetShortcut(KEY_S, KEYMOD_CTRL)`. `0, 0` for none. The keys are in [Keyboard](../API/Keyboard.md) |
-| `IsShortcut(pKey)` | `true` if this `KEYPRESS` is its shortcut |
-| `ShortcutText(sOut)` | Writes it like `Ctrl+S`, `""` if there is none. `sOut` needs room for 24 characters |
-| `SetTag(pTag)`, `Tag()` | Anything, for the application |
-| `SetImage(pImage)`, `GetImage()` | A picture of 16 x 16 pixels at the left, like `Icons::Get("Folder")`. The item does not own it, so it must stay until the item is gone. `NULL` for none. With an image, no check mark is drawn |
-| `SubMenu()` | The menu that the item opens, `NULL` if it is a normal item |
+| `void SetText(const char *sText)`<br>`const char *Text()` | The text, with the `&` |
+| `void SetEnabled(bool bEnabled)`<br>`bool Enabled()` | A disabled item is gray and can not be chosen. `true` by default |
+| `void SetChecked(bool bChecked)`<br>`bool Checked()` | Displays a check mark (`CHECK_MARK`) at the left. The application changes it, a click does not |
+| `bool IsSeparator()` | `true` for a line made by `AddSeparator()` |
+| `void SetShortcut(uint uKey, uint uModifiers)` | A key that chooses the item while the menu is closed: `SetShortcut(KEY_S, KEYMOD_CTRL)`. `0, 0` for none. The keys are in [Keyboard](../API/Keyboard.md) |
+| `bool IsShortcut(const KEYPRESS *pKey)` | `true` if this `KEYPRESS` is its shortcut |
+| `void ShortcutText(char *sOut)` | Writes it like `Ctrl+S`, `""` if there is none. `sOut` needs room for 24 characters |
+| `void SetTag(void *pTag)`<br>`void *Tag()` | Anything, for the application |
+| `void SetImage(const Image *pImage)`<br>`const Image *GetImage()` | A picture of 16 x 16 pixels at the left, like `Icons::Get("Folder")`. The item does not own it, so it must stay until the item is gone. `NULL` for none. With an image, no check mark is drawn |
+| `ContextMenu *SubMenu()` | The menu that the item opens, `NULL` if it is a normal item |
 | `Click` | Event: the item was chosen. The sender is the `MenuItem` |
 
 A shortcut can be `Ctrl+`, `Alt+` and `Shift+` with a letter, `F1` to `F12`, an arrow, `Home`, `End`,
@@ -99,18 +99,18 @@ A shortcut can be `Ctrl+`, `Alt+` and `Shift+` with a letter, `F1` to `F12`, an 
 
 | Member | What it does |
 |---|---|
-| `Add(sText)` | Adds an item at the end and returns it. The menu owns it |
-| `Add(sText, pObject, &Class::Method)` | The same, and adds the method to its `Click` |
-| `AddSubMenu(sText)` | Adds an item that opens another menu, and returns that menu, empty. The item owns it |
-| `AddSeparator()` | Adds a line between groups of items |
-| `Clear()` | Deletes every item, to build the menu again |
-| `First()`, `Next(pItem)` | Walks over the items. `NULL` after the last one |
-| `Show(pControl, iX, iY, bSelectFirst = false)` | Opens it at this place in the control. `bSelectFirst` selects the first item, for a menu opened with the keyboard |
-| `Close()` | Closes it. For a submenu: the whole menu that it is part of |
-| `IsOpen()` | It is displayed now |
-| `CloseAll()` | Static: closes the menu that is open, if any |
-| `HandleShortcut(pKey)` | Chooses the item with this shortcut, also in a submenu, `false` if there is none. `MainMenu` calls it. Call it yourself from `OnKeyDown()` to give a context menu working shortcuts |
-| `WasJustClosed()` | The click that is being handled now closed this menu. A button that opens a menu uses it to not open it again |
+| `MenuItem *Add(const char *sText)` | Adds an item at the end and returns it. The menu owns it |
+| `template <class TObject> MenuItem *Add(const char *sText, TObject *pObject, void (TObject::*pMethod)(Component *))` | The same, and adds the method to its `Click` |
+| `ContextMenu *AddSubMenu(const char *sText)` | Adds an item that opens another menu, and returns that menu, empty. The item owns it |
+| `void AddSeparator()` | Adds a line between groups of items |
+| `void Clear()` | Deletes every item, to build the menu again |
+| `MenuItem *First()`<br>`MenuItem *Next(MenuItem *pItem)` | Walks over the items. `NULL` after the last one |
+| `void Show(Control *pControl, int iX, int iY, bool bSelectFirst = false)` | Opens it at this place in the control. `bSelectFirst` selects the first item, for a menu opened with the keyboard |
+| `void Close()` | Closes it. For a submenu: the whole menu that it is part of |
+| `bool IsOpen()` | It is displayed now |
+| `static void CloseAll()` | Static: closes the menu that is open, if any |
+| `bool HandleShortcut(const KEYPRESS *pKey)` | Chooses the item with this shortcut, also in a submenu, `false` if there is none. `MainMenu` calls it. Call it yourself from `OnKeyDown()` to give a context menu working shortcuts |
+| `bool WasJustClosed()` | The click that is being handled now closed this menu. A button that opens a menu uses it to not open it again |
 | `Opening` | Event: before it is displayed, and before a shortcut looks for its item. The time to enable, disable or check items |
 
 `Control::SetContextMenu(&this->Menu)` displays a menu on a right click of that control. A control without one uses the menu of its parent.
@@ -145,11 +145,11 @@ void OnZoomItem(Component *pSender)
 
 | Member | What it does |
 |---|---|
-| `Add(sText)` | Adds a menu to the bar and returns it. The bar owns it. `NULL` if there are `MAINMENU_MAX_MENUS` already |
-| `Menu(iIndex)` | A menu by its position |
-| `Count()` | How many there are |
-| `HandleKey(pKey)` | For `Form`: Alt with a letter, F10 and the shortcuts. An application does not call it |
-| `OpenNext(pFrom, bForward)` | For the open menu: what Left and Right do. An application does not call it |
+| `ContextMenu *Add(const char *sText)` | Adds a menu to the bar and returns it. The bar owns it. `NULL` if there are `MAINMENU_MAX_MENUS` already |
+| `ContextMenu *Menu(int iIndex)` | A menu by its position |
+| `int Count()` | How many there are |
+| `bool HandleKey(const KEYPRESS *pKey)` | For `Form`: Alt with a letter, F10 and the shortcuts. An application does not call it |
+| `void OpenNext(ContextMenu *pFrom, bool bForward)` | For the open menu: what Left and Right do. An application does not call it |
 
 `Form::SetMainMenu()` puts the bar at the top of the client area, as wide as the form. `Form::ContentRect()` is the room that is left
 for other controls.
@@ -170,6 +170,24 @@ for other controls.
 | The mouse on another menu of the bar | Opens that one, while one is open |
 
 A shortcut of a disabled item does nothing, but the key is used up: it does not go to the control with the focus.
+
+## From Control
+
+`MainMenu` is a [Control](Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text, not displayed by this control](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](Control.md#parent-and-children) | `Remove(pChild)`, `Parent()`, `FindForm()` |
+| [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
 
 ## Constants
 

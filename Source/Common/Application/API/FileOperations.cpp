@@ -159,8 +159,21 @@ static SYSFILEINFO *ReadItems(JOB *pJob, uint *pCount)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//Gives sTo what the copy has of its original. Not every drive can do that, and it is no reason to fail.
+static void CopyFacts(JOB *pJob, const SYSFILEINFO *pInfo)
+{
+	if(pJob->pOperation->bKeepTimes)
+	{
+		(void)FileSystem::SetFileTime(pJob->sTo, &pInfo->Modified);
+	}
+	if(pInfo->uAttributes & FILEATTRIB_HIDDEN)
+	{
+		(void)FileSystem::SetAttributes(pJob->sTo, FILEATTRIB_HIDDEN);
+	}
+}
+
 //Copies the file sFrom to sTo.
-static bool CopyOne(JOB *pJob)
+static bool CopyOne(JOB *pJob, const SYSFILEINFO *pInfo)
 {
 	FILEOPERATION *pOperation = pJob->pOperation;
 	File Source(pJob->sFrom, FILE_READ);
@@ -199,16 +212,18 @@ static bool CopyOne(JOB *pJob)
 	if(!bResult)
 	{
 		(void)FileSystem::DeleteFile(pJob->sTo); //Do not leave half of a file behind.
+		return false;
 	}
-	return bResult;
+	CopyFacts(pJob, pInfo);
+	return true;
 }
 
 //Copies sFrom to sTo, with everything in it if it is a directory.
-static bool CopyItem(JOB *pJob, bool bDirectory)
+static bool CopyItem(JOB *pJob, const SYSFILEINFO *pInfo)
 {
-	if(!bDirectory)
+	if(!(pInfo->uAttributes & FILEATTRIB_DIRECTORY))
 	{
-		return CopyOne(pJob);
+		return CopyOne(pJob, pInfo);
 	}
 
 	SYSFILEINFO Target;
@@ -226,12 +241,16 @@ static bool CopyItem(JOB *pJob, bool bDirectory)
 	for(uint uItem = 0; bResult && uItem < uCount; uItem++)
 	{
 		bResult = AddName(pJob->sFrom, pItems[uItem].sName) && AddName(pJob->sTo, pItems[uItem].sName);
-		bResult = bResult ? CopyItem(pJob, (pItems[uItem].uAttributes & FILEATTRIB_DIRECTORY) != 0)
+		bResult = bResult ? CopyItem(pJob, &pItems[uItem])
 			: Fail(pJob->pOperation, "The path is too long in", pJob->sFrom, SFSERROR_INVALID_NAME);
 		pJob->sFrom[uFrom] = '\0';
 		pJob->sTo[uTo] = '\0';
 	}
 	free(pItems);
+	if(bResult && !bExists)
+	{
+		CopyFacts(pJob, pInfo); //Now, because what was copied into it has changed its time.
+	}
 	return bResult;
 }
 
@@ -299,7 +318,9 @@ static bool DeleteItem(JOB *pJob, bool bDirectory)
 bool FileSystem::CopyFile(const char *sFrom, const char *sTo, FILEOPERATION *pOperation)
 {
 	JOB *pJob = NewJob(sFrom, sTo, pOperation);
-	const bool bResult = pJob && CopyOne(pJob);
+	SYSFILEINFO Info;
+	const bool bFound = pJob && FileSystem::GetFileInfo(sFrom, &Info);
+	const bool bResult = pJob && (bFound ? CopyOne(pJob, &Info) : Fail(pJob->pOperation, "Could not find", sFrom, LastError()));
 	FreeJob(pJob);
 	return bResult;
 }
@@ -322,7 +343,7 @@ bool FileSystem::CopyTree(const char *sFrom, const char *sTo, FILEOPERATION *pOp
 		bResult = Fail(pJob->pOperation, "Could not copy", sFrom, SFSERROR_INTO_ITSELF); //It would never end.
 	}
 	else{
-		bResult = CopyItem(pJob, (Info.uAttributes & FILEATTRIB_DIRECTORY) != 0);
+		bResult = CopyItem(pJob, &Info);
 	}
 	FreeJob(pJob);
 	return bResult;
@@ -387,6 +408,10 @@ bool FileSystem::Move(const char *sFrom, const char *sTo, FILEOPERATION *pOperat
 		return pOperation ? Fail(pOperation, "Could not move", sFrom, uError) : false;
 	}
 
+	FILEOPERATION Own;
+	memset(&Own, 0, sizeof(Own));
+	pOperation = pOperation ? pOperation : &Own;
+	pOperation->bKeepTimes = true;
 	if(!CopyTree(sFrom, sTo, pOperation))
 	{
 		(void)DeleteTree(sTo, NULL); //What was copied of it. The original is still complete.

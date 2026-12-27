@@ -47,12 +47,14 @@ It is a [TcpConnection](../API/Network.md#tcpconnection), with the same function
 
 | Member | What it does |
 |---|---|
-| `Connect(sHost, uIp, uPort, uTimeout)` | Connects, agrees on the keys and checks the certificate, all within `uTimeout` |
-| `Accept(&Certificate, uTimeout)` | For [a server](#a-server), on a connection that is open already |
-| `Receive(pOut, uMaxBytes, uTimeout)` | 0 only when the server said that this was all. When the connection just ends it is `NET_ERROR` |
-| `WasCutOff()` | That is what happened: what came is right, but there may have been more. Some servers always do this, so compare with the length that HTTP gives |
-| `ErrorText()` | Why the last function failed, a sentence |
-| `Version()`, `Cipher()` | Like `TLSv1.3` and `TLS1-3-AES-256-GCM-SHA384` |
+| `bool Connect(const char *sHost, uint uIp, uint uPort, uint uTimeout)` | Connects, agrees on the keys and checks the certificate, all within `uTimeout` |
+| `bool Accept(const TlsCertificate *pCertificate, uint uTimeout)` | For [a server](#a-server), on a connection that is open already |
+| `uint Send(const void *pIn, uint uBytes)` | Sends all of it. Returns the bytes that were sent, or `NET_ERROR` |
+| `void Close()` | Tells the other side that this was all, and ends the connection. The destructor does it too |
+| `uint Receive(void *pOut, uint uMaxBytes, uint uTimeout)` | 0 only when the server said that this was all. When the connection just ends it is `NET_ERROR` |
+| `bool WasCutOff() const` | That is what happened: what came is right, but there may have been more. Some servers always do this, so compare with the length that HTTP gives |
+| `const char *ErrorText() const` | Why the last function failed, a sentence of at most `TLS_ERROR_SIZE` (256) characters |
+| `const char *Version() const`<br>`const char *Cipher() const` | Like `TLSv1.3` and `TLS1-3-AES-256-GCM-SHA384` |
 
 - Only one thread at a time can use an object, also to send while another one receives. Different threads can each have their own.
 - After an error the connection can not be used any more: `Connect()` again.
@@ -81,11 +83,11 @@ if(Listener.Accept(&Connection, WAIT_FOREVER) && Connection.Accept(&Certificate,
 
 | Member of `TlsCertificate` | What it does |
 |---|---|
-| `Load(sCertificateFile, sKeyFile)` | Two files as text (PEM), also ones that others have signed |
-| `Make(sName)` | A new one, with a new key (ECDSA P-256) |
-| `Save(sCertificateFile, sKeyFile)` | Writes both |
-| `GetThumbprint(sOut)` | What Windows displays for it, 40 digits. `sOut` has `TLS_THUMBPRINT_SIZE` characters |
-| `ErrorText()` | Why the last function failed, a sentence |
+| `bool Load(const char *sCertificateFile, const char *sKeyFile)` | Two files as text (PEM), also ones that others have signed |
+| `bool Make(const char *sName)` | A new one, with a new key (ECDSA P-256) |
+| `bool Save(const char *sCertificateFile, const char *sKeyFile)` | Writes both |
+| `bool GetThumbprint(char *sOut) const` | What Windows displays for it, 40 digits. `sOut` has `TLS_THUMBPRINT_SIZE` characters |
+| `const char *ErrorText() const` | Why the last function failed, a sentence of at most `TLS_CERTIFICATE_ERROR` (768) characters |
 
 It has to exist as long as its connections. Before `Connection.Accept()`, `TcpConnection::Send()` and `TcpConnection::Receive()` of the same object can be used
 for what a protocol says without encryption. The server does not ask who the client is.

@@ -37,10 +37,13 @@ The pictures are those of `System\Icons`, by their name without `_16.png`. See [
 
 | Member | What it does |
 |---|---|
-| `Add(sIcon, sHint, this, &MainForm::OnSave)` | Adds a button, and returns its `ToolBarButton`. The bar owns it |
-| `AddSeparator()` | A line between two groups |
-| `Hint()` | What the button under the mouse does, `""` if there is none |
-| `pButton->SetEnabled(bEnabled)`, `Enabled()` | A disabled button is pale, and can not be clicked |
+| `template <class TObject> ToolBarButton *Add(const char *sIcon, const char *sHint, TObject *pObject, void (TObject::*pMethod)(Component *))` | Adds a button, and returns its `ToolBarButton`. The bar owns it |
+| `ToolBarButton *Add(const char *sIcon, const char *sHint)` | The same without a handler: `pButton->Click.Add(this, &MyForm::OnSave)` adds one |
+| `void AddSeparator()` | A line between two groups |
+| `const char *Hint()` | What the button under the mouse does, `""` if there is none |
+| Member of `ToolBarButton` | What it does |
+|---|---|
+| `void SetEnabled(bool bEnabled)`<br>`bool Enabled()` | A disabled button is pale, and can not be clicked |
 
 | Event | When |
 |---|---|
@@ -48,3 +51,21 @@ The pictures are those of `System\Icons`, by their name without `_16.png`. See [
 | `HintChanged` | The mouse is over another button, or over none |
 
 The bar never gets the focus, so the editor keeps it when a button is clicked. `TOOLBAR_DEFAULT_HEIGHT` is 28 pixels.
+
+## From Control
+
+`ToolBar` is a [Control](Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text, not displayed by this control](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](Control.md#parent-and-children) | `Remove(pChild)`, `Parent()`, `FindForm()` |
+| [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |

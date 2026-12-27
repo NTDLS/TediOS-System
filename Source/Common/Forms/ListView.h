@@ -17,7 +17,8 @@
         units get a column of their own.
 
     With SetMultiSelect(true) more than one row can be selected, like the items of a ListBox: SelectedRow() is then the current row, the one
-        with the focus, and IsSelected() tells which are selected. Rows can be dragged (ItemDrag), and things can be dropped on them.
+        with the focus, and IsSelected() tells which are selected. Rows can be dragged (ItemDrag), and things can be dropped on them. Beside the
+        text of the first column, on a row that is not selected, the mouse drags a box around the rows to select them.
 
     With SetCheckBoxes(true) each row starts with a check box. A click on it, or Space, changes it and raises RowCheckChanged for the selected row.
 
@@ -28,6 +29,8 @@
 
 #include "Control.h"
 #include "ScrollBar.h"
+#include "SelectionBox.h"
+#include "Timer.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -47,6 +50,7 @@ public:
 	void SetColumnWidth(int iColumn, int iWidth);
 	void SetColumnUnits(int iColumn);
 	void SetRowIcon(int iRow, uint uIcon);	//ICON_*, before the text of the first column.
+	void SetRowDim(int iRow, bool bDim);	//Its text is gray, like that of a hidden file.
 	void SetRowTag(int iRow, uint uTag);
 	uint RowTag(int iRow);					//0 if there is no such row.
 
@@ -103,8 +107,10 @@ private:
 
 	typedef struct _tag_List_Row {
 		uint uTag;
+		bool bDim;
 		bool bChecked;
 		bool bSelected;						//With MultiSelect().
+		bool bBefore;						//It was selected when the button was pressed, for the box.
 		uint uIcon;
 		char *sCells[LISTVIEW_MAX_COLUMNS];	//NULL is "".
 	} ROW;
@@ -117,6 +123,11 @@ private:
 	int UnitWidth(int iColumn);
 	int BorderAt(int iX, int iY);			//The column at the left of the line in the head there, -1 if there is none.
 	int RowAt(int iY);						//-1 if there is none.
+	bool IsOnText(int iRow, int iX);		//The icon or the text of the first column: what can be dragged of a row that is not selected.
+	void StartBox(const MOUSEEVENT *pMouse);
+	void MoveBox(void);						//To iBoxX and iBoxY.
+	void EndBox(void);
+	void OnBoxTimer(Component *pSender);
 	void Select(int iRow, int iHow);		//SELECT_*: makes it the current row.
 	void FreeRow(int iRow);
 	void InvalidateRow(int iRow);
@@ -141,6 +152,10 @@ private:
 	int iAnchor;							//Where Shift selects from: the row clicked before.
 	bool bClickPending;						//A selected row was pressed: on release only it is selected, if not dragged.
 	bool bClickDeselects;					//When Ctrl was down with it.
+	SelectionBox Box;						//In all of the rows, the first one is at 0.
+	Timer BoxTimer;							//Scrolls while the mouse is above or below the rows.
+	int iBoxX;								//The mouse.
+	int iBoxY;
 	int iDropRow;
 	int iHotBorder;							//The line in the head under the mouse, see BorderAt(). -1 for none.
 	int iSizing;							//The one that is dragged.

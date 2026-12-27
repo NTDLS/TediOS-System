@@ -33,7 +33,7 @@ if(MessageBox::Show(this, "Save the changes?", "Notes", MB_YESNOCANCEL, ICON_QUE
 }
 ```
 
-`MessageBox::Show(pOwner, sText, sCaption = "", uButtons = MB_OK, uIcon = ICON_NONE)`
+`static int MessageBox::Show(Form *pOwner, const char *sText, const char *sCaption = "", uint uButtons = MB_OK, uint uIcon = ICON_NONE)`
 
 | Parameter | Meaning |
 |---|---|
@@ -63,7 +63,7 @@ if(InputBox::Show(this, "New directory", "The name of the directory:", sName, si
 }
 ```
 
-`InputBox::Show(pOwner, sCaption, sPrompt, sValue, uMaxSize)`
+`static bool InputBox::Show(Form *pOwner, const char *sCaption, const char *sPrompt, char *sValue, uint uMaxSize)`
 
 `sValue` is what the box starts with, all selected. If OK was clicked it returns `true` and `sValue` has what was typed, at most
 `uMaxSize - 1` characters. Otherwise `sValue` stays as it was. The text can be empty.
@@ -92,11 +92,11 @@ Both derive from `FileDialog`:
 
 | Member | What it does |
 |---|---|
-| `SetDirectory(sDirectory)`, `Directory()` | Where it starts. A relative path is from the current directory, which is also the default |
-| `SetFileName(sName)` | The name it suggests |
-| `SetExtension(sExtension)` | Only displays files that end in this, like `".bxe"`. `NULL`, the default, displays all. The text is not copied: use a literal |
-| `FileName()` | After `DIALOG_OK`: the complete path of the file |
-| `SetText(sText)` | Another title |
+| `void SetDirectory(const char *sDirectory)`<br>`const char *Directory()` | Where it starts. A relative path is from the current directory, which is also the default |
+| `void SetFileName(const char *sName)` | The name it suggests |
+| `void SetExtension(const char *sExtension)` | Only displays files that end in this, like `".bxe"`. `NULL`, the default, displays all. The text is not copied: use a literal |
+| `const char *FileName()` | After `DIALOG_OK`: the complete path of the file |
+| `void SetText(const char *sText)` | Another title |
 
 - *Open* only accepts a file that exists.
 - *Save* asks before it replaces a file. It does not add an extension.
@@ -121,9 +121,11 @@ Name `Fonts` in the `Build.bat` if the application also uses the font itself, li
 
 | Member | What it does |
 |---|---|
-| `SetFixedWidthOnly(bFixedOnly)` | Only displays the fonts with a fixed width, like a `TextEditor` needs. `false` by default |
-| `SetSelectedFont(pFont)` | What it starts with |
-| `SelectedFont()` | The font that was chosen, after `DIALOG_OK` |
+| `void SetFixedWidthOnly(bool bFixedOnly)` | Only displays the fonts with a fixed width, like a `TextEditor` needs. `false` by default |
+| `void SetSelectedFont(const Font *pFont)` | What it starts with |
+| `const Font *SelectedFont()` | The font that was chosen, after `DIALOG_OK` |
+
+It displays `FONTDIALOG_MAX_FONTS` (64) fonts at most.
 
 ## A dialog of your own
 

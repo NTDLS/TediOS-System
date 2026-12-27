@@ -50,6 +50,7 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" SHOP SQLite
 ```cpp
 #include "Common/Application/API.h"
 #include "Common/SQLite/sqlite3.h"
+#include "Common/sprintf.H"
 
 extern "C" int ApplicationMain(void)
 {
@@ -118,11 +119,41 @@ if(Db.ExecuteQuery(&Rows, "SELECT Id, Text FROM Notes;"))
 }
 ```
 
-| | |
+| Member of `SQLite` | What it does |
 |---|---|
-| `SQLite` | `Open(path)`, `Close()`, `Execute(sql, &parameters)` for statements without rows, `ExecuteQuery(&rows, sql, &parameters)`, `ExecuteScript(sql)` for several statements, `Begin()`, `Commit()`, `Rollback()`, `GetLastInsertId()`, `GetLastRowCount()`, `GetError()` |
-| `SQLiteParameters` | `Add("@Name", value)` for text, `int`, `long long`, `double` and the others, `AddBlob("@Name", data, bytes)`, `AddNull("@Name")`, `Clear()`. As many as are added, with names of any length |
-| `SQLiteRecordSet` | `Next()`, then `GetString()`, `GetInt()`, `GetInt64()`, `GetDouble()`, `GetBlob(name, &bytes)`, `GetSize()` and `IsNull()` with the name of a field, which is not case sensitive. `HasField()`, `GetFieldCount()`, `GetFieldName()` |
+| `bool Open(const char *sPath, int iBusyTimeoutMs = SQLITE_DEFAULT_BUSY_TIMEOUT)` | Opens the database, and makes it when it does not exist. Closes the one that was open. `iBusyTimeoutMs` is how long a statement waits for another connection, `SQLITE_DEFAULT_BUSY_TIMEOUT` is 10 seconds |
+| `void Close()` | Closes it, the destructor does it too. Its record sets must be closed before |
+| `bool IsOpen() const` | A database is open |
+| `bool Execute(const char *sStatement, const SQLiteParameters *pParameters = NULL)` | Runs one statement that gives no rows, like `INSERT`, `UPDATE`, `DELETE` or `CREATE` |
+| `bool ExecuteQuery(SQLiteRecordSet *pRows, const char *sStatement, const SQLiteParameters *pParameters = NULL)` | Runs a query, and gives its rows in `pRows` |
+| `bool ExecuteScript(const char *sStatements)` | Runs several statements, like the ones that make the tables. Without parameters |
+| `bool Begin()`<br>`bool Commit()`<br>`bool Rollback()` | A transaction. Many changes in one are much faster than each in its own. `Rollback()` is for when one of them failed |
+| `long long GetLastInsertId() const` | The rowid that the last `INSERT` on this connection gave |
+| `int GetLastRowCount() const` | The rows that the last `Execute()` changed |
+| `const char *GetError() const` | The text of the last error, at most `SQLITE_ERROR_SIZE` (256) characters. Empty when there was none |
+| `sqlite3 *Handle() const` | For the C functions that this class does not have |
+
+| Member of `SQLiteParameters` | What it does |
+|---|---|
+| `void Add(const char *sName, const char *sText)`<br>`void Add(const char *sName, int iValue)`<br>`void Add(const char *sName, unsigned int uValue)`<br>`void Add(const char *sName, long iValue)`<br>`void Add(const char *sName, unsigned long uValue)`<br>`void Add(const char *sName, long long iValue)`<br>`void Add(const char *sName, unsigned long long uValue)`<br>`void Add(const char *sName, double dValue)`<br>`void Add(const char *sName, float fValue)` | The value of a parameter, with its name in the statement: `"@Name"`. A text of `NULL` is SQL `NULL`. As many as are needed, with names of any length |
+| `void AddBlob(const char *sName, const void *pData, ui64 uBytes)` | A blob of `uBytes` bytes, which can be zero |
+| `void AddNull(const char *sName)` | SQL `NULL` |
+| `void Clear()` | Forgets all values, so that the object can be used for the next statement |
+| `bool Bind(sqlite3_stmt *pStatement, char *sError) const` | `SQLite` calls it: gives the values to the statement. `false` when one has a name that the statement does not have, or without memory. `sError` has the reason, `SQLITE_ERROR_SIZE` characters |
+
+| Member of `SQLiteRecordSet` | What it does |
+|---|---|
+| `bool Next()` | Moves to the next row, the first time to the first one. `false` when there are no more, or after an error: `GetError()` is not empty then |
+| `const char *GetString(const char *sName)` | The value as text, empty for `NULL`. Only good until the next `Next()` |
+| `int GetInt(const char *sName)`<br>`long long GetInt64(const char *sName)`<br>`double GetDouble(const char *sName)` | The value as a number |
+| `const void *GetBlob(const char *sName, ui64 *uBytes = NULL)` | The bytes of a blob, and with `uBytes` how many. `NULL` for `NULL` and for an empty blob. Only good until the next `Next()` |
+| `ui64 GetSize(const char *sName)` | The bytes of the value: the characters of text, or those of a blob. 0 for `NULL` |
+| `bool IsNull(const char *sName)` | It is SQL `NULL` |
+| `bool HasField(const char *sName) const`<br>`int GetFieldCount() const`<br>`const char *GetFieldName(int iIndex) const` | The fields of the query. `iIndex` is from 0, and the name is `NULL` if there is no such field |
+| `const char *GetError() const` | The text of the last error, empty when there was none |
+| `void Close()` | Ends the query. The destructor does it too |
+
+The names of fields are not case sensitive.
 
 There are no exceptions in TediOS. What can fail gives `false`, and `GetError()` of the `SQLite` (or the record set) says why. A field that is not
 there gives 0 or an empty text and an error. `GetString()` and `GetBlob()` are only good until the next `Next()`: copy them to keep them. An empty blob is not NULL: `GetBlob()` gives NULL for both, `IsNull()` and `GetSize()` tell them apart. `NULL` gives an empty text, and

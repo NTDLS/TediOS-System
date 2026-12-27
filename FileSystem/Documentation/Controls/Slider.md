@@ -48,11 +48,11 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `SetRange(iMinimum, iMaximum)` | 0 to 100 by default |
-| `Minimum()`, `Maximum()` | Those two |
-| `SetSteps(iSmall, iLarge)` | What the keys and the wheel do. 1 and 10 by default |
-| `SetValue(iValue)`, `Value()` | Kept inside the range. Does not raise the events |
-| `IsDragging()` | The user holds the knob. A timer that moves it has to wait then |
+| `void SetRange(int iMinimum, int iMaximum)` | 0 to 100 by default |
+| `int Minimum()`<br>`int Maximum()` | Those two |
+| `void SetSteps(int iSmall, int iLarge)` | What the keys and the wheel do. 1 and 10 by default |
+| `void SetValue(int iValue)`<br>`int Value()` | Kept inside the range. Does not raise the events |
+| `bool IsDragging()` | The user holds the knob. A timer that moves it has to wait then |
 | `Changed` | Event: the user changed `Value()`, also for every bit that the knob is dragged |
 | `Chosen` | Event: the user is done. Once after dragging, and after each key. For what takes long, like going to a place in a file |
 
@@ -65,6 +65,24 @@ extern "C" int ApplicationMain(void)
 | The wheel over it | A small step, up is more |
 | Page Down, Page Up | A large step |
 | Home, End | The smallest and the largest value |
+
+## From Control
+
+`Slider` is a [Control](Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text, not displayed by this control](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](Control.md#parent-and-children) | `Add(pChild)`, `Remove(pChild)`, `Parent()`, `FindForm()` |
+| [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
 
 ## Defaults
 

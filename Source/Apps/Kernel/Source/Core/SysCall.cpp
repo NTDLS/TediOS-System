@@ -390,6 +390,7 @@ static bool IsServedCall(struct regs *r)
 		case SYS_FILE_GETINFO:
 		case SYS_FILE_DELETE:
 		case SYS_FILE_SETTIME:
+		case SYS_FILE_SETATTRIBUTES:
 		case SYS_DIR_CREATE:
 		case SYS_DIR_DELETE:
 		case SYS_DIR_READ:
@@ -441,6 +442,8 @@ static uintptr_t ServedCall(struct regs *r)
 		case SYS_FILE_SETTIME:
 			RequireInput(r, uP2, sizeof(SYSFILETIME));
 			return Drives::SetFileTime(sPath, (const SYSFILETIME *)uP2);
+		case SYS_FILE_SETATTRIBUTES:
+			return Drives::SetAttributes(sPath, uP2);
 		case SYS_DIR_READ:
 		{
 			const uint uMaxCount = (r->r8 < 1024) ? r->r8 : 1024; //The size of the buffer must not overflow.
@@ -848,6 +851,26 @@ static uintptr_t Dispatch(struct regs *r)
 			}
 			uResult = Desktops::GetDrag(uP1, (void *)uP2, uP3);
 			break;
+		case SYS_FORM_SETPREVIEW:
+			if(!uP2)
+			{
+				uResult = Desktops::SetPreview(uP1, NULL);
+				break;
+			}
+			RequireInput(r, uP2, sizeof(FORMPREVIEW));
+			{
+				const FORMPREVIEW Preview = *(const FORMPREVIEW *)uP2; //Another thread can change it meanwhile.
+				uResult = Desktops::SetPreview(uP1, &Preview);
+			}
+			break;
+		case SYS_DESKTOP_CAPTURE:
+			if(!uP3 || !uP4 || uP3 > SCREEN_MAX_SIZE || uP4 > SCREEN_MAX_SIZE)
+			{
+				break;
+			}
+			RequireOutput(r, uP2, uP3 * uP4 * sizeof(uint));
+			uResult = Desktops::Capture(uP1, (uint *)uP2, uP3, uP4);
+			break;
 
 		//Keyboard:
 		case SYS_KBD_GETTEXT:
@@ -1095,6 +1118,10 @@ static uintptr_t Dispatch(struct regs *r)
 			RequireText(r, uP1);
 			RequireInput(r, uP2, sizeof(SYSFILETIME));
 			uResult = Files->SetFileTime((const char *)uP1, (const SYSFILETIME *)uP2);
+			break;
+		case SYS_FILE_SETATTRIBUTES:
+			RequireText(r, uP1);
+			uResult = Files->SetAttributes((const char *)uP1, uP2);
 			break;
 		case SYS_DIR_READ:
 		{

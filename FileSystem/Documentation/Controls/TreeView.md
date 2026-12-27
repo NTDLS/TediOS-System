@@ -103,38 +103,38 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `Add(sText, pTag = NULL, uIcon = ICON_NONE)` | Adds a child at the end, and returns it |
-| `Insert(pBefore, sText, pTag = NULL, uIcon = ICON_NONE)` | The same, but before that child. `NULL` for the end |
-| `Remove(pChild)`, `Clear()` | Deletes one child, or all, with everything below them |
-| `SetText(sText)`, `Text()` | The text |
-| `SetTag(pTag)`, `Tag()` | Any pointer, for the application |
-| `SetIcon(uIcon)` | An `ICON_*` of [Painter](../Forms/Painter.md#icons) |
-| `SetHasChildren(bHas)` | Displays the `+` before there are children. They are then added in `BeforeExpand` |
-| `HasChildren()` | It has children, or `SetHasChildren(true)` says so |
-| `Parent()` | The node that it is in, `NULL` at the top |
-| `FirstChild()`, `Next()` | Walks over the children: `for(TreeNode *p = pNode->FirstChild(); p; p = p->Next())` |
-| `Level()` | How deep it is, 0 at the top |
-| `Selected()` | It is selected. Works in both modes |
-| `Expanded()`, `Expand()`, `Collapse()`, `Toggle()` | Opens and closes it |
+| `TreeNode *Add(const char *sText, void *pTag = NULL, uint uIcon = ICON_NONE)` | Adds a child at the end, and returns it |
+| `TreeNode *Insert(TreeNode *pBefore, const char *sText, void *pTag = NULL, uint uIcon = ICON_NONE)` | The same, but before that child. `NULL` for the end |
+| `void Remove(TreeNode *pChild)`<br>`void Clear()` | Deletes one child, or all, with everything below them |
+| `void SetText(const char *sText)`<br>`const char *Text()` | The text |
+| `void SetTag(void *pTag)`<br>`void *Tag()` | Any pointer, for the application |
+| `void SetIcon(uint uIcon)` | An `ICON_*` of [Painter](../Forms/Painter.md#icons) |
+| `void SetHasChildren(bool bHas)` | Displays the `+` before there are children. They are then added in `BeforeExpand` |
+| `bool HasChildren()` | It has children, or `SetHasChildren(true)` says so |
+| `TreeNode *Parent()` | The node that it is in, `NULL` at the top |
+| `TreeNode *FirstChild()`<br>`TreeNode *Next()` | Walks over the children: `for(TreeNode *p = pNode->FirstChild(); p; p = p->Next())` |
+| `int Level()` | How deep it is, 0 at the top |
+| `bool Selected()` | It is selected. Works in both modes |
+| `bool Expanded()`<br>`void Expand()`<br>`void Collapse()`<br>`void Toggle()` | Opens and closes it |
 
 ## TreeView
 
 | Member | What it does |
 |---|---|
-| `Add(sText, pTag = NULL, uIcon = ICON_NONE)` | Adds a node at the top level, and returns it |
-| `Insert(pBefore, sText, pTag = NULL, uIcon = ICON_NONE)` | The same, but before that node. `NULL` for the end |
-| `Remove(pNode)` | Deletes a node, also one at the top, with everything below it |
-| `Clear()` | Deletes every node |
-| `FirstNode()` | The first node at the top, `NULL` if there is none |
-| `SetSelectedNode(pNode)`, `SelectedNode()` | Selects only this one, and opens its parents. `NULL` for none |
-| `EnsureVisible(pNode)` | Scrolls so that it can be seen |
-| `ExpandingNode()` | During `BeforeExpand`: the node that opens |
-| `DropNode()` | During `DragOver` and `DragDrop`: the node under the mouse, or `NULL` |
-| `SetMultiSelect(bMulti)`, `MultiSelect()` | More than one node can be selected. `SelectedNode()` is then the current node |
-| `SetNodeSelected(pNode, bSelected)` | Selects or unselects one, the others stay |
-| `SelectedCount()` | How many are selected |
-| `NextSelected(pAfter)` | The next selected node in the order of the tree, the first one after `NULL` |
-| `SelectAll()`, `ClearSelection()` | All rows that are displayed, or none |
+| `TreeNode *Add(const char *sText, void *pTag = NULL, uint uIcon = ICON_NONE)` | Adds a node at the top level, and returns it |
+| `TreeNode *Insert(TreeNode *pBefore, const char *sText, void *pTag = NULL, uint uIcon = ICON_NONE)` | The same, but before that node. `NULL` for the end |
+| `void Remove(TreeNode *pNode)` | Deletes a node, also one at the top, with everything below it |
+| `void Clear()` | Deletes every node |
+| `TreeNode *FirstNode()` | The first node at the top, `NULL` if there is none |
+| `void SetSelectedNode(TreeNode *pNode)`<br>`TreeNode *SelectedNode()` | Selects only this one, and opens its parents. `NULL` for none |
+| `void EnsureVisible(TreeNode *pNode)` | Scrolls so that it can be seen |
+| `TreeNode *ExpandingNode()` | During `BeforeExpand`: the node that opens |
+| `TreeNode *DropNode()` | During `DragOver` and `DragDrop`: the node under the mouse, or `NULL` |
+| `void SetMultiSelect(bool bMulti)`<br>`bool MultiSelect()` | More than one node can be selected. `SelectedNode()` is then the current node |
+| `void SetNodeSelected(TreeNode *pNode, bool bSelected)` | Selects or unselects one, the others stay |
+| `int SelectedCount()` | How many are selected |
+| `TreeNode *NextSelected(TreeNode *pAfter)` | The next selected node in the order of the tree, the first one after `NULL` |
+| `void SelectAll()`<br>`void ClearSelection()` | All rows that are displayed, or none |
 
 ```cpp
 for(TreeNode *pNode = this->Tree.NextSelected(NULL); pNode; pNode = this->Tree.NextSelected(pNode))
@@ -165,6 +165,24 @@ for(TreeNode *pNode = this->Tree.NextSelected(NULL); pNode; pNode = this->Tree.N
 | Ctrl+click, Shift+click, Shift with the arrows, Ctrl+A, Ctrl+Space | As in a [ListBox](ListBox.md), with `SetMultiSelect(true)` |
 
 Closing a node unselects the nodes in it.
+
+## From Control
+
+`TreeView` is a [Control](Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text, not displayed by this control](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](Control.md#parent-and-children) | `Parent()`, `FindForm()` |
+| [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
 
 ## Defaults
 

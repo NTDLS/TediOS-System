@@ -54,15 +54,15 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it draws |
 |---|---|
-| `SetPixel(iX, iY, uColor)` | One pixel |
-| `FillRect(iX, iY, iWidth, iHeight, uColor)`, `FillRect(rArea, uColor)` | A filled rectangle |
-| `DrawRect(iX, iY, iWidth, iHeight, uColor)`, `DrawRect(rArea, uColor)` | A line of one pixel, just inside of the rectangle |
-| `DrawFocusRect(iX, iY, iWidth, iHeight, uColor)` | The same with dots, for the control with the focus |
-| `DrawLine(iX1, iY1, iX2, iY2, uColor)` | A line of one pixel |
-| `FillCircle(iCenterX, iCenterY, iRadius, uColor)` | A filled circle |
-| `FillTriangle(iX1, iY1, iX2, iY2, iX3, iY3, uColor)` | A filled triangle |
-| `FillRoundRect(rArea, iRadius, uColor)`, `DrawRoundRect(rArea, iRadius, uColor)` | A rectangle with round corners, filled or as a line |
-| `BlendPixel(iX, iY, uColor, uAlpha)`, `BlendRect(rArea, uColor, uAlpha)` | Mixed with what is there. 255 is all `uColor` |
+| `void SetPixel(int iX, int iY, uint uColor)` | One pixel |
+| `void FillRect(int iX, int iY, int iWidth, int iHeight, uint uColor)`<br>`void FillRect(const Rect &rArea, uint uColor)` | A filled rectangle |
+| `void DrawRect(int iX, int iY, int iWidth, int iHeight, uint uColor)`<br>`void DrawRect(const Rect &rArea, uint uColor)` | A line of one pixel, just inside of the rectangle |
+| `void DrawFocusRect(int iX, int iY, int iWidth, int iHeight, uint uColor)` | The same with dots, for the control with the focus |
+| `void DrawLine(int iX1, int iY1, int iX2, int iY2, uint uColor)` | A line of one pixel |
+| `void FillCircle(int iCenterX, int iCenterY, int iRadius, uint uColor)` | A filled circle |
+| `void FillTriangle(int iX1, int iY1, int iX2, int iY2, int iX3, int iY3, uint uColor)` | A filled triangle |
+| `void FillRoundRect(const Rect &rArea, int iRadius, uint uColor)`<br>`void DrawRoundRect(const Rect &rArea, int iRadius, uint uColor)` | A rectangle with round corners, filled or as a line |
+| `void BlendPixel(int iX, int iY, uint uColor, uint uAlpha)`<br>`void BlendRect(const Rect &rArea, uint uColor, uint uAlpha)` | Mixed with what is there. 255 is all `uColor` |
 
 ## Text
 
@@ -72,19 +72,19 @@ pixels. The text is in code page 437, not in UTF-8.
 
 | Member | What it draws |
 |---|---|
-| `DrawText(iX, iY, sText, uColor, iLength = -1)` | Text until the end of the line, or `iLength` characters. Returns the width |
-| `DrawText(pFont, iX, iY, sText, uColor, iLength = -1)` | The same with another [font](../Libraries/Fonts.md). `NULL` is the one of the BIOS |
-| `DrawTextFit(iX, iY, sText, uColor, iMaxWidth)` | Ends with `...` when it is wider than `iMaxWidth` |
-| `DrawTextAligned(rArea, sText, uColor, uAlign)` | In a rectangle: `TEXTALIGN_LEFT` (0), `TEXTALIGN_CENTER` (1) or `TEXTALIGN_RIGHT` (2). Always in the middle from top to bottom |
-| `DrawMnemonic(iX, iY, sText, uColor)` | Text with a `&`, like `"&File"`: the letter after it is underlined |
-| `DrawTextScaled(iX, iY, sText, uColor, iScale)` | Larger: `iScale` times the size, but at most 72 points. Returns the width |
-| `DrawBiosTextScaled(iX, iY, sText, uColor, iScale)` | The same with the font of the BIOS: every pixel of it becomes `iScale` x `iScale` pixels |
-| `TextWidth(sText, iScale = 1)` | Static: the width of the first line. `iScale` is the one of `DrawTextScaled()` |
-| `CharWidth(cChar)`, `LineHeight(iScale = 1)` | Static: the width of a character, and the height of a line |
-| `RowHeight()` | Static: the height of a line in a list, 18 or more |
-| `TextFont()` | Static: the font of the user, `NULL` for the one of the BIOS |
-| `FixedFont()` | Static: the same for text in columns. Also `NULL` if the font has no fixed width |
-| `MnemonicWidth(sText)`, `MnemonicOf(sText)` | Static: the width without the `&`, and the letter after it as a capital (0 if there is none) |
+| `int DrawText(int iX, int iY, const char *sText, uint uColor, int iLength = -1)` | Text until the end of the line, or `iLength` characters. Returns the width |
+| `int DrawText(const Font *pFont, int iX, int iY, const char *sText, uint uColor, int iLength = -1)` | The same with another [font](../Libraries/Fonts.md). `NULL` is the one of the BIOS |
+| `void DrawTextFit(int iX, int iY, const char *sText, uint uColor, int iMaxWidth)` | Ends with `...` when it is wider than `iMaxWidth` |
+| `void DrawTextAligned(const Rect &rArea, const char *sText, uint uColor, uint uAlign)` | In a rectangle: `TEXTALIGN_LEFT` (0), `TEXTALIGN_CENTER` (1) or `TEXTALIGN_RIGHT` (2). Always in the middle from top to bottom |
+| `int DrawMnemonic(int iX, int iY, const char *sText, uint uColor)` | Text with a `&`, like `"&File"`: the letter after it is underlined |
+| `int DrawTextScaled(int iX, int iY, const char *sText, uint uColor, int iScale)` | Larger: `iScale` times the size, but at most 72 points. Returns the width |
+| `int DrawBiosTextScaled(int iX, int iY, const char *sText, uint uColor, int iScale)` | The same with the font of the BIOS: every pixel of it becomes `iScale` x `iScale` pixels |
+| `static int TextWidth(const char *sText, int iScale = 1)` | Static: the width of the first line. `iScale` is the one of `DrawTextScaled()` |
+| `static int CharWidth(char cChar)`<br>`static int LineHeight(int iScale = 1)` | Static: the width of a character, and the height of a line |
+| `static int RowHeight()` | Static: the height of a line in a list, 18 or more |
+| `static const Font *TextFont()` | Static: the font of the user, `NULL` for the one of the BIOS |
+| `static const Font *FixedFont()` | Static: the same for text in columns. Also `NULL` if the font has no fixed width |
+| `static int MnemonicWidth(const char *sText)`<br>`static char MnemonicOf(const char *sText)` | Static: the width without the `&`, and the letter after it as a capital (0 if there is none) |
 
 Only the text is drawn. Fill the background first.
 
@@ -94,11 +94,11 @@ Pixels of an [Image](../Libraries/Imaging.md) that are not opaque are blended wi
 
 | Member | What it draws |
 |---|---|
-| `DrawImage(iX, iY, pImage, uOpacity = 255)` | At its size |
-| `DrawImage(rTarget, pImage, uOpacity = 255)` | Stretched to a rectangle |
-| `DrawImage(rTarget, pImage, rSource, uOpacity = 255)` | A part of it, like one icon of many in a row, stretched to a rectangle |
-| `DrawPixels(rTarget, pPixels, iWidth, iHeight)` | Pixels of your own, 0x00RRGGBB without alpha, stretched to a rectangle. Much faster than a picture |
-| `DrawIcon(iX, iY, uIcon)` | One of the icons below |
+| `void DrawImage(int iX, int iY, const Image *pImage, uint uOpacity = 255)` | At its size |
+| `void DrawImage(const Rect &rTarget, const Image *pImage, uint uOpacity = 255)` | Stretched to a rectangle |
+| `void DrawImage(const Rect &rTarget, const Image *pImage, const Rect &rSource, uint uOpacity = 255)` | A part of it, like one icon of many in a row, stretched to a rectangle |
+| `void DrawPixels(const Rect &rTarget, const uint *pPixels, int iWidth, int iHeight)` | Pixels of your own, 0x00RRGGBB without alpha, stretched to a rectangle. Much faster than a picture |
+| `void DrawIcon(int iX, int iY, uint uIcon)` | One of the icons below |
 
 `uOpacity` 255 draws it as it is. Less makes all of it more transparent: 128 is how disabled things look.
 
@@ -112,6 +112,7 @@ Pixels of an [Image](../Libraries/Imaging.md) that are not opaque are blended wi
 | `ICON_APPLICATION` | 3 | 16 | Form |
 | `ICON_DISK` | 4 | 16 | HardDisk |
 | `ICON_CD` | 5 | 16 | CDROM |
+| `ICON_TRASH` | 6 | 16 | TrashEmpty |
 | `ICON_INFORMATION` | 16 | 32 | Information |
 | `ICON_WARNING` | 17 | 32 | Warning |
 | `ICON_ERROR` | 18 | 32 | Abort |
@@ -125,24 +126,24 @@ the directory `System\Icons`, simple ones are drawn instead. `Icons::Get()` has 
 
 | Member | What it does |
 |---|---|
-| `Painter(pPixels, iWidth, iHeight)` | Draws in these pixels. `Form` makes one, with its own pixels |
-| `LoadFont()` | Static: gets the font of the BIOS from the kernel. `Application::Initialize()` does it |
-| `UpdateTextFont()` | Static: reads which font the user chose. `true` if it is another one. `Application::RefreshPrefs()` does it |
-| `SetOrigin(iX, iY)`, `SetClip(rClip)` | Where the control is, and what may change, both in the form |
-| `Clip()` | What may change, relative to the control. A control with a lot to draw can skip what is outside of it |
+| `Painter(uint *pPixels, int iWidth, int iHeight)` | Draws in these pixels. `Form` makes one, with its own pixels |
+| `static bool LoadFont()` | Static: gets the font of the BIOS from the kernel. `Application::Initialize()` does it |
+| `static bool UpdateTextFont()` | Static: reads which font the user chose. `true` if it is another one. `Application::RefreshPrefs()` does it |
+| `void SetOrigin(int iX, int iY)`<br>`void SetClip(const Rect &rClip)` | Where the control is, and what may change, both in the form |
+| `Rect Clip()` | What may change, relative to the control. A control with a lot to draw can skip what is outside of it |
 
 ## Rect
 
 | Member | Meaning |
 |---|---|
-| `Rect()`, `Rect(iX, iY, iWidth, iHeight)` | An empty one, or this one |
-| `iX`, `iY`, `iWidth`, `iHeight` | Its members, all public |
-| `Right()`, `Bottom()` | The first pixel after it |
-| `IsEmpty()` | The width or height is 0 or less |
-| `Contains(iX, iY)` | The pixel is in it |
-| `Intersect(rOther)` | What is in both |
-| `Union(rOther)` | The smallest one that holds both. An empty one does not count |
-| `Offset(iX, iY)` | The same one, moved |
+| `Rect()`<br>`Rect(int iX, int iY, int iWidth, int iHeight)` | An empty one, or this one |
+| `int iX`<br>`int iY`<br>`int iWidth`<br>`int iHeight` | Its members, all public |
+| `int Right() const`<br>`int Bottom() const` | The first pixel after it |
+| `bool IsEmpty() const` | The width or height is 0 or less |
+| `bool Contains(int iX, int iY) const` | The pixel is in it |
+| `Rect Intersect(const Rect &rOther) const` | What is in both |
+| `Rect Union(const Rect &rOther) const` | The smallest one that holds both. An empty one does not count |
+| `Rect Offset(int iX, int iY) const` | The same one, moved |
 
 ## Colors
 

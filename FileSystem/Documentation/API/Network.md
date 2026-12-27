@@ -82,36 +82,36 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `GetInfo(&Info)` | The card and the addresses, a `SYSNETINFO`. `false` if there is no card |
-| `Configure(&Info)` | A fixed address, from `uIp`, `uMask`, `uGateway` and `uDns`, until TediOS starts again |
-| `WaitForAddress(&Info)` | Waits until the PC has an address, for a server that starts with TediOS. `false` without a network card, or after Ctrl+C |
-| `UseDhcp()` | Asks DHCP for an address, for at most 10 seconds |
-| `Resolve(sName, &uIp)` | The address of a name like `example.com`. Also takes `10.0.0.1` |
-| `Ping(uIp, uTimeout, uSequence)` | Milliseconds, or `NET_TIMEOUT` or `NET_ERROR` |
-| `FormatIp(uIp, sOut)` | Makes `10.0.0.1` of it. `sOut` needs `IP_TEXT_SIZE` (16) characters |
-| `ParseIp(sText, &uIp)` | The other way around |
+| `bool GetInfo(SYSNETINFO *pOut)` | The card and the addresses, a `SYSNETINFO`. `false` if there is no card |
+| `bool Configure(const SYSNETINFO *pIn)` | A fixed address, from `uIp`, `uMask`, `uGateway` and `uDns`, until TediOS starts again |
+| `bool WaitForAddress(SYSNETINFO *pOut)` | Waits until the PC has an address, for a server that starts with TediOS. `false` without a network card, or after Ctrl+C |
+| `bool UseDhcp()` | Asks DHCP for an address, for at most 10 seconds |
+| `bool Resolve(const char *sName, uint *pIp)` | The address of a name like `example.com`. Also takes `10.0.0.1` |
+| `uint Ping(uint uIp, uint uTimeout, uint uSequence)` | Milliseconds, or `NET_TIMEOUT` or `NET_ERROR` |
+| `void FormatIp(uint uIp, char *sOut)` | Makes `10.0.0.1` of it. `sOut` needs `IP_TEXT_SIZE` (16) characters |
+| `bool ParseIp(const char *sText, uint *pOut)` | The other way around |
 
 | Member of `SYSNETINFO` | Meaning |
 |---|---|
-| `sCard`, `uMac` | The name of the card, and its 6 bytes |
-| `bDhcp`, `bConfigured` | The address came from DHCP, and there is one |
-| `uIp`, `uMask`, `uGateway` | The addresses |
-| `uDns[NET_DNS_SERVERS]` | The DNS servers, 0 for those that are not there |
-| `bOwnDns` | The DNS servers were set, and do not come from DHCP |
-| `uFramesIn`, `uFramesOut` | How much went through it |
+| `char sCard[32]`<br>`byte uMac[6]` | The name of the card, and its 6 bytes |
+| `bool bDhcp`<br>`bool bConfigured` | The address came from DHCP, and there is one |
+| `uint uIp`<br>`uint uMask`<br>`uint uGateway` | The addresses |
+| `uint uDns[NET_DNS_SERVERS]` | The DNS servers, 0 for those that are not there |
+| `bool bOwnDns` | The DNS servers were set, and do not come from DHCP |
+| `uint uFramesIn`<br>`uint uFramesOut` | How much went through it |
 
 ## TcpConnection
 
 | Member | What it does |
 |---|---|
-| `Connect(uIp, uPort, uTimeout)` | Connects, after closing the one that was open |
-| `Close()`, `IsOpen()` | Sends what is left and closes it |
-| `Send(pIn, uBytes)` | Returns `uBytes`, or `NET_ERROR`. Can wait for the other side |
-| `SendText(sText)` | The same for text |
-| `Receive(pOut, uMaxBytes, uTimeout)` | What has come until now: the number of bytes, 0 when the other side closed it, `NET_TIMEOUT` or `NET_ERROR` |
-| `ReceiveExact(pOut, uBytes, uTimeout)` | Waits for all of it |
-| `ReceiveLine(sOut, uMaxSize, uTimeout)` | Waits for a line, and leaves out the `\r\n`. `false` if it is too long |
-| `GetPeer(&Peer)` | A `SYSNETPEER`: `uLocalIp`, `uLocalPort`, `uRemoteIp`, `uRemotePort` |
+| `bool Connect(uint uIp, uint uPort, uint uTimeout)` | Connects, after closing the one that was open |
+| `void Close()`<br>`bool IsOpen()` | Sends what is left and closes it |
+| `uint Send(const void *pIn, uint uBytes)` | Returns `uBytes`, or `NET_ERROR`. Can wait for the other side |
+| `bool SendText(const char *sText)` | The same for text |
+| `uint Receive(void *pOut, uint uMaxBytes, uint uTimeout)` | What has come until now: the number of bytes, 0 when the other side closed it, `NET_TIMEOUT` or `NET_ERROR` |
+| `bool ReceiveExact(void *pOut, uint uBytes, uint uTimeout)` | Waits for all of it |
+| `bool ReceiveLine(char *sOut, uint uMaxSize, uint uTimeout)` | Waits for a line, and leaves out the `\r\n`. `false` if it is too long |
+| `bool GetPeer(SYSNETPEER *pOut)` | A `SYSNETPEER`: `uLocalIp`, `uLocalPort`, `uRemoteIp`, `uRemotePort` |
 
 TCP is a stream: one `Send()` can arrive in pieces, and two can arrive as one. Use `ReceiveExact()` and `ReceiveLine()`, or Packets.
 `IsOpen()` only says that this side has not closed it.
@@ -120,9 +120,9 @@ TCP is a stream: one `Send()` can arrive in pieces, and two can arrive as one. U
 
 | Member | What it does |
 |---|---|
-| `Listen(uPort)` | Takes the port. `false` if it is in use |
-| `Accept(&Connection, uTimeout)` | Waits for the next connection. `false` if none came |
-| `Close()`, `IsOpen()` | Stops listening. Connections stay |
+| `bool Listen(uint uPort)` | Takes the port. `false` if it is in use |
+| `bool Accept(TcpConnection *pConnection, uint uTimeout)` | Waits for the next connection. `false` if none came |
+| `void Close()`<br>`bool IsOpen()` | Stops listening. Connections stay |
 
 Up to 16 connections wait until `Accept()`.
 
@@ -130,13 +130,29 @@ Up to 16 connections wait until `Accept()`.
 
 | Member | What it does |
 |---|---|
-| `Open(uPort)` | Takes the port. 0 picks a free one |
-| `Send(uIp, uPort, pIn, uBytes)` | Returns `uBytes`, `NET_TIMEOUT` if the receiver was not found, or `NET_ERROR`. At most `NET_UDP_MAX_DATA` (1472) bytes |
-| `Receive(pOut, uMaxBytes, uTimeout, &From)` | The bytes of one datagram, cut off at `uMaxBytes`, or `NET_TIMEOUT` or `NET_ERROR`. `&From` can be `NULL` |
-| `GetPeer(&Peer)` | The local port, and who sent the last datagram |
-| `Close()`, `IsOpen()` | Gives the port back |
+| `bool Open(uint uPort)` | Takes the port. 0 picks a free one |
+| `uint Send(uint uIp, uint uPort, const void *pIn, uint uBytes)` | Returns `uBytes`, `NET_TIMEOUT` if the receiver was not found, or `NET_ERROR`. At most `NET_UDP_MAX_DATA` (1472) bytes |
+| `uint Receive(void *pOut, uint uMaxBytes, uint uTimeout, SYSNETPEER *pFrom)` | The bytes of one datagram, cut off at `uMaxBytes`, or `NET_TIMEOUT` or `NET_ERROR`. `&From` can be `NULL` |
+| `bool GetPeer(SYSNETPEER *pOut)` | The local port, and who sent the last datagram |
+| `void Close()`<br>`bool IsOpen()` | Gives the port back |
 
 There are 8 UDP ports in all applications together. A datagram can get lost, also when it was sent: ask again after a timeout.
+
+## Addresses and settings as text
+
+`Common/IpAddress.h` and `Common/NetworkSettings.h`. Every application has them.
+
+| Function | What it does |
+|---|---|
+| `bool ParseIpAddress(const char *sText, uint *pOut)` | The address of a text like `10.0.0.1`. `false` if it is something else |
+| `bool ParseNetworkSettings(char *sText, NETWORKSETTINGS *pOut)` | Reads the text of [`System\Network.yaml`](../Guide/Network.md), which it changes. `false` with the error, and DHCP in `Info`, if something is wrong |
+
+| Member of `NETWORKSETTINGS` | Meaning |
+|---|---|
+| `SYSNETINFO Info` | For `Network::Configure()`. `uIp` is 0 for DHCP, and then the rest is too, except `uDns` |
+| `uint uErrorLine`<br>`const char *sError` | The error and its line, from 1. The line is 0 if it is about the whole file, and `sError` is `NULL` if there is none |
+
+`NETWORK_SETTINGS_FILE` is the path of the file, and `NETWORK_SETTINGS_SIZE` (8192) the most bytes that it can have.
 
 ## Constants
 

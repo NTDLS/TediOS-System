@@ -22,13 +22,13 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `AppSettings(sApplicationName)` | Reads the file. The name is the one of the directory |
-| `Get(sName, iDefault = 0)` | The value, or the default if it was never set |
-| `Set(sName, iValue)` | Changes it in memory |
-| `GetText(sName, sDefault = "")` | The same for a text. It is valid until the next change |
-| `SetText(sName, sText)` | One line. The rest is cut off |
-| `Save()` | Writes all of them, and makes the directory the first time. `false` if that was not possible |
-| `AppSettings::GetPath(sApplicationName, sFile, sPath)` | The path of another file of that directory, like `C:\AppData\Solitaire\Cards.png`. `sPath` has room for `APPLICATION_MAX_PATH` |
+| `AppSettings(const char *sApplicationName)` | Reads the file. The name is the one of the directory |
+| `int Get(const char *sName, int iDefault = 0) const` | The value, or the default if it was never set |
+| `void Set(const char *sName, int iValue)` | Changes it in memory |
+| `const char *GetText(const char *sName, const char *sDefault = "") const` | The same for a text. It is valid until the next change |
+| `void SetText(const char *sName, const char *sText)` | One line. The rest is cut off |
+| `bool Save()` | Writes all of them, and makes the directory the first time. `false` if that was not possible |
+| `static void AppSettings::GetPath(const char *sApplicationName, const char *sFile, char *sOut)` | The path of another file of that directory, like `C:\AppData\Solitaire\Cards.png`. `sOut` has room for `APPLICATION_MAX_PATH` |
 
 Every application has a directory of its own, also when two of them need the same file. What all applications share is in [Preferences](Preferences.md).
 
@@ -48,10 +48,13 @@ extern "C" int ApplicationMain(void)
 
 | Member of `SettingsFile` | What it does |
 |---|---|
-| `Read(sPath)` | The whole text, `delete []` it. `NULL` if it can not be read, or has more than `SETTINGSFILE_MAX_BYTES` (16384) |
-| `Next(&pText, &sName, &sValue)` | The next line "name: value" of the text. It puts zeros in the text. `false` after the last one |
-| `Write(sPath, pSettings, uCount)` | Changes these values, and adds the ones that are not there |
-| `ParseColor(sText, &uColor)` | `"#306080"` as `0x00306080`. `false` if it is something else |
+| `char *Read(const char *sPath)` | The whole text, `delete []` it. `NULL` if it can not be read, or has more than `SETTINGSFILE_MAX_BYTES` (16384) |
+| `bool Next(char **psText, char **psName, char **psValue)` | The next line "name: value" of the text. It puts zeros in the text. `false` after the last one |
+| `bool Write(const char *sPath, const SETTING *pSettings, uint uCount)` | Changes these values, and adds the ones that are not there |
+| `bool ParseColor(const char *sText, uint *pColor)` | `"#306080"` as `0x00306080`. `false` if it is something else |
+| Member of `SETTING` | Meaning |
+|---|---|
+| `const char *sName`<br>`const char *sValue` | The name, and its new value as text |
 
 | Constant | Value | Meaning |
 |---|---|---|

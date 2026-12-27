@@ -81,7 +81,7 @@ another directory, so directories can be nested. There are no entries for `.` an
 | Offset | Size | Field | Notes |
 |---|---|---|---|
 | 0 | 96 | `sName` | Up to 95 characters and a null |
-| 96 | 2 | `uAttributes` | 0 = entry is free, 0x0001 = used, 0x0002 = directory, 0x0004 = read-only |
+| 96 | 2 | `uAttributes` | 0 = entry is free, 0x0001 = used, 0x0002 = directory, 0x0004 = read-only, 0x0008 = hidden. Any other bit is damage |
 | 98 | 2 | Reserved | 0 |
 | 100 | 4 | `uFirstBlock` | 0 if the file is empty |
 | 104 | 8 | `uSize` | In bytes, 64 bits. Not used for directories, their size follows from their blocks |

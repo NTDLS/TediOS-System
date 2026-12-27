@@ -118,7 +118,7 @@ uint DiskChecker::Fix(uint uProblem, bool bSave)
 			}
 			if(pProblem->uKind == PROBLEM_ATTRIBUTES)
 			{
-				Entry.uAttributes &= FILEATTRIB_USED | FILEATTRIB_DIRECTORY | FILEATTRIB_READONLY;
+				Entry.uAttributes &= FILEATTRIB_ALL;
 			}
 			else{
 				Entry.uSize = (ui64)this->pItems[uItem].uBlocks * this->SB.uBlockSize; //0 without blocks.

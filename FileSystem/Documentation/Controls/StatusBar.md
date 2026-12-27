@@ -55,9 +55,27 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `SetText(sText)` | The text at the left. It ends with `...` when it does not fit |
-| `AddPanel(iWidth)` | Adds a panel at the right and returns its index. The last one added is the one most to the right. -1 if there are `STATUSBAR_MAX_PANELS` already |
-| `SetPanelText(iPanel, sText)`, `PanelText(iPanel)` | The text of a panel |
+| `void SetText(const char *sText)`<br>`const char *Text()` | The text at the left. It ends with `...` when it does not fit |
+| `int AddPanel(int iWidth)` | Adds a panel at the right and returns its index. The last one added is the one most to the right. -1 if there are `STATUSBAR_MAX_PANELS` already |
+| `void SetPanelText(int iPanel, const char *sText)`<br>`const char *PanelText(int iPanel)` | The text of a panel |
+
+## From Control
+
+`StatusBar` is a [Control](Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](Control.md#parent-and-children) | `Add(pChild)`, `Remove(pChild)`, `Parent()`, `FindForm()` |
+| [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
 
 ## Defaults
 

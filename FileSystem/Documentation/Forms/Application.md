@@ -19,17 +19,17 @@ until the form is closed.
 
 | Function | What it does |
 |---|---|
-| `Run(pMainForm)` | Runs until this form is closed. Returns 0, or 1 if it could not be displayed |
-| `Run()` | Runs until every form is closed. Display at least one before it |
-| `Exit()` | `Run()` returns after this event. Open dialogs close first, with `DIALOG_CANCEL` |
-| `SetExitOnCtrlC(bExit)` | `false`, the default: the active form gets Ctrl+C as a key, for Copy. `true`: Ctrl+C ends `Run()`, and that returns 1 |
-| `Update()` | Draws what changed now, in the middle of long work. Input waits until the handler is done |
-| `DesktopWidth()`, `DesktopHeight()` | The size of the screen in pixels |
-| `Prefs()` | The [Preferences](../API/Preferences.md) of the user. They are read again when the user changes them |
-| `RefreshPrefs()` | Reads them and the [theme](../Guide/Themes.md) again if a file has changed, or always with `true`. It is `true` and all forms are drawn again if something did |
-| `WorkArea()` | The desktop without the taskbar, as a [Rect](Painter.md#rect): what a maximized form gets |
-| `Initialize()` | Gets the desktop and the font. `Form::Show()` does this. Call it before using `DesktopWidth()` earlier than that. `false`, with a message, if the application is on no desktop |
-| `CreateDesktop(uColor, uWidth, uHeight)` | Only for the Desktop application: makes a desktop of this color, with the largest size of the screen that fits in this one. `false` if the application is on one already |
+| `int Run(Form *pMainForm)` | Runs until this form is closed. Returns 0, or 1 if it could not be displayed |
+| `int Run()` | Runs until every form is closed. Display at least one before it |
+| `void Exit()` | `Run()` returns after this event. Open dialogs close first, with `DIALOG_CANCEL` |
+| `void SetExitOnCtrlC(bool bExit)` | `false`, the default: the active form gets Ctrl+C as a key, for Copy. `true`: Ctrl+C ends `Run()`, and that returns 1 |
+| `void Update()` | Draws what changed now, in the middle of long work. Input waits until the handler is done |
+| `int DesktopWidth()`<br>`int DesktopHeight()` | The size of the screen in pixels |
+| `Preferences *Prefs()` | The [Preferences](../API/Preferences.md) of the user. They are read again when the user changes them |
+| `bool RefreshPrefs(bool bAlways = false)` | Reads them and the [theme](../Guide/Themes.md) again if a file has changed, or always with `true`. It is `true` and all forms are drawn again if something did |
+| `Rect WorkArea()` | The desktop without the taskbar, as a [Rect](Painter.md#rect): what a maximized form gets |
+| `bool Initialize()` | Gets the desktop and the font. `Form::Show()` does this. Call it before using `DesktopWidth()` earlier than that. `false`, with a message, if the application is on no desktop |
+| `bool CreateDesktop(uint uColor = COLOR_DESKTOP, uint uWidth = DESKTOP_WIDTH, uint uHeight = DESKTOP_HEIGHT)` | Only for the Desktop application: makes a desktop of this color, with the largest size of the screen that fits in this one. `false` if the application is on one already |
 
 ## Several forms
 
@@ -137,9 +137,12 @@ use it.
 
 | Member | What it does |
 |---|---|
-| `AddForm()`, `RemoveForm()`, `AddTimer()`, `RemoveTimer()` | Constructors and destructors of `Form` and `Timer` call them |
-| `NextPlace(&iX, &iY)` | Where `Show()` puts a form without a position: 40, 30 and then 30 pixels further for each form, up to eight |
-| `SetOpenMenu()`, `OpenMenu()`, `OpenMenuOwner()` | The menu that is open |
-| `SetPopupOwner()`, `PopupOwner()` | The form whose drop down list is open. It is drawn active |
-| `HandleOne()` | Draws, waits and handles one event. `Run()` and `ShowDialog()` are loops around it |
-| `IsExiting()`, `PaintAll()`, `Run()` | The rest of the loop |
+| `static void AddForm(Form *pForm)`<br>`static void RemoveForm(Form *pForm)`<br>`static void AddTimer(Timer *pTimer)`<br>`static void RemoveTimer(Timer *pTimer)` | Constructors and destructors of `Form` and `Timer` call them |
+| `static void NextPlace(int *pX, int *pY)` | Where `Show()` puts a form without a position: 40, 30 and then 30 pixels further for each form, up to eight |
+| `static void SetOpenMenu(ContextMenu *pMenu, Form *pOwner)`<br>`static ContextMenu *OpenMenu()`<br>`static Form *OpenMenuOwner()` | The menu that is open, and the form that it belongs to. `NULL` when it closed |
+| `static void SetPopupOwner(Form *pOwner)`<br>`static Form *PopupOwner()` | The form whose drop down list is open. It is drawn active |
+| `static bool HandleOne()` | Draws, waits and handles one event. `Run()` and `ShowDialog()` are loops around it |
+| `static bool IsExiting()` | `Application::Exit()` was called |
+| `static void InvalidateAll()`<br>`static void PaintAll()` | Every form has to be drawn again, and draws what has changed on every form |
+| `static void FontChanged()` | The font of the forms is another one now: every control gets to know it, and is drawn again |
+| `static int Run(Form *pMainForm)` | What `Application::Run()` calls |

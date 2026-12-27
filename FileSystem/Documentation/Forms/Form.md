@@ -71,14 +71,14 @@ Set these in the constructor. They are used when the form is opened.
 
 | Member | What it does | Default |
 |---|---|---|
-| `SetBorderStyle(uBorder)`, `BorderStyle()` | The frame, see below | `FORMBORDER_SIZABLE` |
-| `SetCanMinimize(bCan)` | The button to minimize | `true` |
-| `SetCanMaximize(bCan)` | The button to maximize, and a double click on the title | `true` |
-| `SetCanClose(bCan)` | The button to close, and Alt+F4. `Close()` still works | `true` |
-| `SetShowInTaskbar(bShow)` | A button on the taskbar. Dialogs use `false` | `true` |
-| `SetLayer(uLayer)` | 0, or `FORM_BOTTOM` (below all others, like the background of Desktop) or `FORM_TOPMOST` (above all others, like a menu) | 0 |
-| `SetCanActivate(bCan)` | `false`: a click leaves the keys where they are, like the taskbar does | `true` |
-| `SetMinimumSize(iWidth, iHeight)` | The user can not make it smaller, and neither can `SetBounds()`. Includes the frame | Room for the title bar |
+| `void SetBorderStyle(uint uBorder)`<br>`uint BorderStyle()` | The frame, see below | `FORMBORDER_SIZABLE` |
+| `void SetCanMinimize(bool bCan)` | The button to minimize | `true` |
+| `void SetCanMaximize(bool bCan)` | The button to maximize, and a double click on the title | `true` |
+| `void SetCanClose(bool bCan)` | The button to close, and Alt+F4. `Close()` still works | `true` |
+| `void SetShowInTaskbar(bool bShow)` | A button on the taskbar. Dialogs use `false` | `true` |
+| `void SetLayer(uint uLayer)` | 0, or `FORM_BOTTOM` (below all others, like the background of Desktop) or `FORM_TOPMOST` (above all others, like a menu) | 0 |
+| `void SetCanActivate(bool bCan)` | `false`: a click leaves the keys where they are, like the taskbar does | `true` |
+| `void SetMinimumSize(int iWidth, int iHeight)` | The user can not make it smaller, and neither can `SetBounds()`. Includes the frame | Room for the title bar |
 
 | Border | Value | Meaning |
 |---|---|---|
@@ -92,12 +92,12 @@ Set these in the constructor. They are used when the form is opened.
 
 | Member | What it does |
 |---|---|
-| `SetClientSize(iWidth, iHeight)` | The size of the inside. Usually the best one to use |
-| `SetSize(iWidth, iHeight)` | The size with the frame. `Show()` still picks the place |
+| `void SetClientSize(int iWidth, int iHeight)` | The size of the inside. Usually the best one to use |
+| `void SetSize(int iWidth, int iHeight)` | The size with the frame. `Show()` still picks the place |
 | `SetBounds()`, `SetLocation()` | Also the place, on the desktop |
-| `CenterToScreen()` | Puts it in the middle |
-| `ClientRect()` | The inside of the frame, as a [Rect](Painter.md#rect). Positions of controls are relative to its corner |
-| `ContentRect()` | The client area without the menu bar and the status bar, with its corner relative to the client area |
+| `void CenterToScreen()` | Puts it in the middle |
+| `Rect ClientRect()` | The inside of the frame, as a [Rect](Painter.md#rect). Positions of controls are relative to its corner |
+| `Rect ContentRect()` | The client area without the menu bar and the status bar, with its corner relative to the client area |
 
 Without a place, forms are put a little further to the right and below for each form that is open. A dialog goes over its owner.
 
@@ -105,24 +105,26 @@ Without a place, forms are put a little further to the right and below for each 
 
 | Member | What it does |
 |---|---|
-| `Show()` | Opens it, or activates it if it is open. `false` if no form could be made |
-| `ShowDialog(pOwner)` | Opens it over its owner and waits until it is closed, see [Dialogs](Dialogs.md) |
-| `SetDialogResult(iResult)`, `DialogResult()` | What `ShowDialog()` returns. Setting it closes the form |
-| `Close()` | Closes it, unless `OnClosing()` returns `false`. The object stays, and `Show()` opens it again with everything in it |
-| `IsOpen()` | It has a form, also when it is minimized |
-| `IsBusy()` | A dialog or a menu of it is open, or something is dragged. A timer should not change what is displayed then |
-| `Activate()`, `IsActive()` | To the top, with the keys |
-| `Minimize()`, `Maximize()`, `Restore()` | Its state |
-| `FormState()` | `FORMSTATE_HIDDEN` (0), `FORMSTATE_NORMAL` (1), `FORMSTATE_MINIMIZED` (2) or `FORMSTATE_MAXIMIZED` (3) |
+| `bool Show()` | Opens it, or activates it if it is open. `false` if no form could be made |
+| `int ShowDialog(Form *pOwner)` | Opens it over its owner and waits until it is closed, see [Dialogs](Dialogs.md) |
+| `void SetDialogResult(int iResult)`<br>`int DialogResult()` | What `ShowDialog()` returns. Setting it closes the form |
+| `void Close()` | Closes it, unless `OnClosing()` returns `false`. The object stays, and `Show()` opens it again with everything in it |
+| `bool IsOpen()` | It has a form, also when it is minimized |
+| `bool IsBusy()` | A dialog or a menu of it is open, or something is dragged. A timer should not change what is displayed then |
+| `void Activate()`<br>`bool IsActive()` | To the top, with the keys |
+| `void Minimize()`<br>`void Maximize()`<br>`void Restore()` | Its state |
+| `uint FormState()` | `FORMSTATE_HIDDEN` (0), `FORMSTATE_NORMAL` (1), `FORMSTATE_MINIMIZED` (2), `FORMSTATE_MAXIMIZED` (3), or a side of `Dock()` |
+| `void Dock(uint uState)` | A part of the desktop: `FORMSTATE_LEFT`, `FORMSTATE_RIGHT`, `FORMSTATE_TOPLEFT`, `FORMSTATE_TOPRIGHT`, `FORMSTATE_BOTTOMLEFT` or `FORMSTATE_BOTTOMRIGHT` |
+| `bool CanDock()` | Its size can be changed, and it can be maximized |
 
-Only an open form can be minimized and maximized: do it after `Show()`.
+Only an open form can be minimized, maximized and docked: do it after `Show()`. The user [docks](../Guide/Desktop.md#docking) a form by dragging its title to an edge of the screen.
 
 ## Menu bar and status bar
 
 | Member | What it does |
 |---|---|
-| `SetMainMenu(pMenu)` | Puts a [MainMenu](../Controls/Menu.md) at the top, and gives it the keys Alt, F10 and its shortcuts |
-| `SetStatusBar(pBar)` | Puts a [StatusBar](../Controls/StatusBar.md) at the bottom |
+| `void SetMainMenu(MainMenu *pMenu)` | Puts a [MainMenu](../Controls/Menu.md) at the top, and gives it the keys Alt, F10 and its shortcuts |
+| `void SetStatusBar(StatusBar *pBar)` | Puts a [StatusBar](../Controls/StatusBar.md) at the bottom |
 
 Both stay there when the form is resized. The form does not own them: make them members. Call these before using `ContentRect()`.
 
@@ -140,16 +142,18 @@ There is no event for the first `Show()`. Do it in the constructor, or in a publ
 
 | Function | What it is for |
 |---|---|
-| `OnClosing()` | Return `false` to stay open. Also called when the system shuts down, which terminates the process 15 seconds later. Not asked for the main form when Ctrl+C or `Application::Exit()` terminates the process |
-| `OnClosed()` | Raises `Closed` |
-| `OnKeyDown(pKey)` | Keys that no control used. Return `true` if you did |
-| `OnPaint(pPainter)` | Fills the client area and draws the frame. Call `Form::OnPaint()` first, then draw. Positions are in the form, so add `ClientRect().iX` and `iY` |
-| `OnResize()` | Place controls that anchors can not handle. Call `Form::OnResize()` as well |
-| `OnTextChanged()` | Also changes the title of the form |
-| `OnDesktopChanged(uForm)` | Only for the owner of the desktop, like a taskbar: a form was created, closed, activated, or changed its title or state |
-| `OnMenuKey()` | Only for the owner of the desktop: the Windows key was pressed, in any form |
-| `OnScreenSize()` | The desktop has another size. `Form::OnScreenSize()` moves the form back onto the screen, makes it smaller if it has to, and gives a maximized one the new work area |
-| `OnConsoleChanged(uProcessId)` | A console that the application hosts changed. Give it to [ConsoleView::ConsoleChanged()](../Controls/ConsoleView.md) |
+| `bool OnClosing()` | Return `false` to stay open. Also called when the system shuts down, which terminates the process 15 seconds later. Not asked for the main form when Ctrl+C or `Application::Exit()` terminates the process |
+| `void OnClosed()` | Raises `Closed` |
+| `bool OnKeyDown(const KEYPRESS *pKey)` | Keys that no control used. Return `true` if you did |
+| `void OnPaint(Painter *pPainter)` | Fills the client area and draws the frame. Call `Form::OnPaint()` first, then draw. Positions are in the form, so add `ClientRect().iX` and `iY` |
+| `void OnResize()` | Place controls that anchors can not handle. Call `Form::OnResize()` as well |
+| `void OnTextChanged()` | Also changes the title of the form |
+| `void OnDesktopChanged(uint uForm)` | Only for the owner of the desktop, like a taskbar: a form was created, closed, activated, or changed its title or state |
+| `void OnSystemKey(const KEYPRESS *pKey)` | Only for the owner of the desktop: a key that is not for the active form, like Alt+Tab. See `FORMEVENT_SYSTEMKEY` in [Desktop and forms](../API/Desktop.md#formevent) |
+| `void OnScreenSize()` | The desktop has another size. `Form::OnScreenSize()` moves the form back onto the screen, makes it smaller if it has to, and gives a maximized one the new work area |
+| `void OnConsoleChanged(uint uProcessId)` | A console that the application hosts changed. Give it to [ConsoleView::ConsoleChanged()](../Controls/ConsoleView.md) |
+
+`void SetMouseOwner(Control *pControl)` gives one control everything that the mouse does, wherever the pointer is: for `Mouse::Capture()`, which hides it. `NULL` ends that.
 
 `DoDragDrop()`, `DoDragFiles()`, `DragFiles()`, `SetDragText()`, `DragSource()`, `DragButton()`, `DragX()`, `DragY()`, `DragModifiers()`, `SetDragEffect()` and `DragEffect()` are in
 [Drag and drop](DragAndDrop.md).
@@ -170,8 +174,8 @@ A key goes to the first of these that uses it:
 
 | Member | What it does |
 |---|---|
-| `SetAcceptButton(pButton)` | Enter clicks it |
-| `SetCancelButton(pButton)` | Escape clicks it |
+| `void SetAcceptButton(Control *pButton)` | Enter clicks it |
+| `void SetCancelButton(Control *pButton)` | Escape clicks it |
 
 Ctrl+C is a key like the others, unless `Application::SetExitOnCtrlC(true)` was called. `Show()` gives the focus to the first tab stop, if no
 control has it yet: call `Focus()` in the constructor, after `Add()`, for another one.
@@ -179,9 +183,27 @@ control has it yet: call `Focus()` in the constructor, after `Add()`, for anothe
 ## Mouse
 
 - The title bar moves the form, the frame and corners resize it, and a double click on the title maximizes it.
-- The control that a button is pressed on gets the mouse until all buttons are released.
+- The control that a button is pressed on gets the mouse until all buttons are released. The left and the right button also give it the focus, if it can have it.
 - A release of the left button over that control is a `Click`. A release of the right button displays its context menu, or the one of the
   nearest parent that has one.
+
+## From Control
+
+`Form` is a [Control](../Controls/Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text](../Controls/Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](../Controls/Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](../Controls/Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](../Controls/Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](../Controls/Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](../Controls/Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](../Controls/Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](../Controls/Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](../Controls/Control.md#parent-and-children) | `Add(pChild)`, `Remove(pChild)`, `Parent()`, `FindForm()` |
+| [Drawing it again](../Controls/Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](../Controls/Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
 
 ## Defaults
 

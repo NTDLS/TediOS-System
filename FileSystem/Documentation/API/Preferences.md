@@ -18,6 +18,7 @@ doubleClickTime: 500
 wheelLines: 3
 font: Roboto
 fontSize: 10
+trashDirectory: C:\Trash
 ```
 
 | Name | Default | What it is |
@@ -34,6 +35,7 @@ fontSize: 10
 | `wheelLines` | `3` | How many lines one step of the wheel scrolls. From 1 to 100 |
 | `font` | `System` | The [font](../Libraries/Fonts.md) of all forms, one of `System\Fonts` by its name: `Roboto`, `Cascadia Mono`. `System` is the one of the BIOS. TediOS comes with `Roboto` in the file |
 | `fontSize` | `10` | Its size in points, from 8 to 12. The font of the BIOS has only one size |
+| `trashDirectory` | `C:\Trash` | The directory of the [Trash Bin](Trash.md), a complete path. What was deleted before stays in the old directory |
 
 The time zone does not change the clock of the PC, which already has the time of the user. It is for times that come in UTC, like in `ntptime`, and in the certificates of [HTTPS](../Libraries/Tls.md#who-the-server-is).
 
@@ -80,19 +82,19 @@ extern "C" int ApplicationMain(void)
 | Member | What it does |
 |---|---|
 | `Preferences()` | Reads the file |
-| `Refresh(bAlways = false)` | Reads it again if it has changed, or always, and is `true` then. For an application that displays a clock |
-| `Set(sName, sValue)` | Changes a value in memory |
-| `Save()` | Writes the changed values to the file. The rest of it stays, with the comments. `false` with `FileSystem::LastErrorText()` if that failed |
-| `Preferences::Format(sFormat, pDate, pTime, sOut, uSize)` | The text for any format, like `"HH:mm"`. The date or the time can be `NULL` |
-| `FormatTime(&Time, bSeconds, sOut, uSize)` | The time as `longTime` or `shortTime` |
-| `FormatDate(&Date, bLong, sOut, uSize)` | The date as `longDate` or `shortDate` |
-| `FormatFileTime(&Modified, sOut, uSize)` | The short date and time of a `SYSFILETIME`, or an empty text if the file has none |
-| `FileTimeWidth()` | How many characters the longest one of those has, for a column |
-| `UtcOffset(uTime)` | The minutes that the user is ahead of UTC at a time in seconds since 1970, with summer time |
-| `DoubleClickTime()`, `WheelLines()` | The settings of the mouse |
-| `FontName()`, `FontSize()` | The font of all forms. An application with forms uses `Painter::TextFont()` |
-| `GetInt(sName, iDefault, iMin, iMax)` | A number, or the default if it is none or outside of the limits |
-| `Get(sName, sDefault)` | The text of any setting, or the default if it is not there or empty |
+| `bool Refresh(bool bAlways = false)` | Reads it again if it has changed, or always, and is `true` then. For an application that displays a clock |
+| `void Set(const char *sName, const char *sValue)` | Changes a value in memory |
+| `bool Save()` | Writes the changed values to the file. The rest of it stays, with the comments. `false` with `FileSystem::LastErrorText()` if that failed |
+| `static void Preferences::Format(const char *sFormat, const SystemDate *pDate, const SystemTime *pTime, char *sOut, uint uSize)` | The text for any format, like `"HH:mm"`. The date or the time can be `NULL` |
+| `void FormatTime(const SystemTime *pTime, bool bSeconds, char *sOut, uint uSize) const` | The time as `longTime` or `shortTime` |
+| `void FormatDate(const SystemDate *pDate, bool bLong, char *sOut, uint uSize) const` | The date as `longDate` or `shortDate` |
+| `void FormatFileTime(const SYSFILETIME *pTime, char *sOut, uint uSize) const` | The short date and time of a `SYSFILETIME`, or an empty text if the file has none |
+| `uint FileTimeWidth() const` | How many characters the longest one of those has, for a column |
+| `int UtcOffset(uint uTime) const` | The minutes that the user is ahead of UTC at a time in seconds since 1970, with summer time |
+| `uint DoubleClickTime() const`<br>`int WheelLines() const` | The settings of the mouse |
+| `const char *FontName() const`<br>`int FontSize() const` | The font of all forms. An application with forms uses `Painter::TextFont()` |
+| `int GetInt(const char *sName, int iDefault, int iMin, int iMax) const` | A number, or the default if it is none or outside of the limits |
+| `const char *Get(const char *sName, const char *sDefault) const` | The text of any setting, or the default if it is not there or empty |
 
 `PREFERENCES_TEXT_SIZE` (320) has room for a date with a time. An application with forms has the object already: `Application::Prefs()`, which is read again
 when the user changes something. Do not make a global `Preferences` or put one in a global object, because their constructors do not run. Use a pointer.
@@ -103,3 +105,12 @@ Use it for a date or time that a person reads. Logs, the history of the browser 
 not change when the setting does.
 
 To add a setting, put it in `FileSystem\System\Preferences.yaml` with a comment, and in the table above. Only what more than one application uses belongs there.
+
+## Constants
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `PREFERENCES_MAX_VALUES` | 32 | Values in the file |
+| `PREFERENCES_NAME_SIZE` | 32 | Characters of a name, with the zero at the end |
+| `PREFERENCES_VALUE_SIZE` | 64 | Characters of a value, with the zero at the end |
+| `PREFERENCES_TEXT_SIZE` | 320 | Room for a date with a time. A longer one is cut off |

@@ -443,6 +443,7 @@ static const char *IconName(uint uIcon)
 		case ICON_APPLICATION: return "Form";
 		case ICON_DISK: return "HardDisk";
 		case ICON_CD: return "CDROM";
+		case ICON_TRASH: return "TrashEmpty";
 		case ICON_INFORMATION: return "Information";
 		case ICON_WARNING: return "Warning";
 		case ICON_ERROR: return "Abort";
@@ -498,6 +499,11 @@ void Painter::DrawIcon(int iX, int iY, uint uIcon)
 		case ICON_CD:
 			this->FillCircle(iX + 8, iY + 8, 7, RGB(190, 190, 200));
 			this->FillCircle(iX + 8, iY + 8, 2, RGB(255, 255, 255));
+			break;
+		case ICON_TRASH:
+			this->FillRect(iX + 2, iY + 2, 12, 2, RGB(100, 100, 100));
+			this->FillRect(iX + 4, iY + 5, 8, 10, RGB(200, 200, 200));
+			this->DrawRect(iX + 4, iY + 5, 8, 10, RGB(100, 100, 100));
 			break;
 		case ICON_INFORMATION:
 		case ICON_QUESTION:

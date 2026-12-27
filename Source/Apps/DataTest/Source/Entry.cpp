@@ -14,6 +14,7 @@
 #include "Common/Application/API.h"
 
 #include "Common/Text/Text.h"
+#include "Common/Trash/Trash.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -497,6 +498,44 @@ static bool StopSoon(FILEOPERATION *pOperation)
 }
 
 //Copying, moving and deleting, in a directory that is deleted at the end.
+static uint Attributes(const char *sPath)
+{
+	SYSFILEINFO Info;
+	return FileSystem::GetFileInfo(sPath, &Info) ? Info.uAttributes : 0;
+}
+
+//Hidden files, with what TestFiles() has made.
+static void TestAttributes(TESTS *pTests)
+{
+	const char *sFile = TEST_DIRECTORY "\\D\\One.bin";
+	const char *sCopy = TEST_DIRECTORY "\\Hidden.bin";
+	Check(pTests, "a new file", Attributes(sFile), FILEATTRIB_USED);
+	Check(pTests, "SetAttributes()", FileSystem::SetAttributes(sFile, FILEATTRIB_HIDDEN), true);
+	Check(pTests, "hidden", Attributes(sFile), FILEATTRIB_USED | FILEATTRIB_HIDDEN);
+	Check(pTests, "what is in it", TestFile(sFile, false), true);
+	Check(pTests, "CopyFile() of it", FileSystem::CopyFile(sFile, sCopy) ? Attributes(sCopy) : 0, FILEATTRIB_USED | FILEATTRIB_HIDDEN);
+	{
+		File Open(sCopy, FILE_READ | FILE_WRITE);
+		Check(pTests, "an open file", FileSystem::SetAttributes(sCopy, 0), true);
+		Check(pTests, "writing it", Open.Write("X", 1), 1);
+	}
+	Check(pTests, "displayed again", Attributes(sCopy), FILEATTRIB_USED);
+	Check(pTests, "a directory", FileSystem::SetAttributes(TEST_DIRECTORY "\\D\\Sub", FILEATTRIB_HIDDEN)
+		? Attributes(TEST_DIRECTORY "\\D\\Sub") : 0, FILEATTRIB_USED | FILEATTRIB_DIRECTORY | FILEATTRIB_HIDDEN);
+	Check(pTests, "another name", FileSystem::Rename(TEST_DIRECTORY "\\D\\Sub", TEST_DIRECTORY "\\D\\Sub2")
+		? Attributes(TEST_DIRECTORY "\\D\\Sub2") : 0, FILEATTRIB_USED | FILEATTRIB_DIRECTORY | FILEATTRIB_HIDDEN);
+	Check(pTests, "SetAttributes() of the root", FileSystem::SetAttributes("C:\\", FILEATTRIB_HIDDEN), false);
+	Check(pTests, "SetAttributes() of nothing", FileSystem::SetAttributes(TEST_DIRECTORY "\\None", FILEATTRIB_HIDDEN), false);
+	Check(pTests, "its error", FileSystem::LastError(), SFSERROR_NOT_FOUND);
+
+	//The new version of a hidden file is hidden too.
+	(void)FileSystem::SetAttributes(sFile, FILEATTRIB_HIDDEN);
+	Check(pTests, "Replace()", FileSystem::Replace(sCopy, sFile) ? Attributes(sFile) : 0, FILEATTRIB_USED | FILEATTRIB_HIDDEN);
+	(void)FileSystem::SetAttributes(sFile, FILEATTRIB_READONLY);
+	Check(pTests, "DeleteFile() of a read-only file", FileSystem::DeleteFile(sFile), false);
+	(void)FileSystem::SetAttributes(sFile, 0);
+}
+
 static void TestFiles(TESTS *pTests)
 {
 	pTests->sName = "files";
@@ -549,6 +588,8 @@ static void TestFiles(TESTS *pTests)
 	Check(pTests, "Move()", FileSystem::Move(TEST_DIRECTORY "\\A", TEST_DIRECTORY "\\D", &Operation), true);
 	Check(pTests, "the result", !Exists(TEST_DIRECTORY "\\A") && TestFile(TEST_DIRECTORY "\\D\\Sub\\Two.bin", false), true);
 
+	TestAttributes(pTests);
+
 	{
 		File Open(TEST_DIRECTORY "\\D\\One.bin", FILE_READ);
 		Check(pTests, "DeleteTree() of an open file", FileSystem::DeleteTree(TEST_DIRECTORY "\\D", &Operation), false);
@@ -556,6 +597,195 @@ static void TestFiles(TESTS *pTests)
 	}
 	Check(pTests, "DeleteTree()", FileSystem::DeleteTree(TEST_DIRECTORY, &Operation), true);
 	Check(pTests, "what is left", Exists(TEST_DIRECTORY), false);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//The Trash Bin, with files of its own. What is in it already stays there.
+
+#define TRASH_THREADS		4
+#define TRASH_ROUNDS		10
+
+//The item that has this original path, copied to pOut. The number of them.
+static uint FindTrash(const char *sOriginal, TRASHITEM *pOut)
+{
+	TrashList Items;
+	uint uFound = 0;
+	if(!TrashBin::List(&Items))
+	{
+		return 0xFFFFFFFF;
+	}
+	for(uint uItem = 0; uItem < Items.Count(); uItem++)
+	{
+		if(strcmpi(Items.Get(uItem)->sOriginal, sOriginal) == 0)
+		{
+			*pOut = *Items.Get(uItem);
+			uFound++;
+		}
+	}
+	return uFound;
+}
+
+//Threads that delete and restore at the same time.
+static int TrashThread(void *pArgument)
+{
+	char sPath[64];
+	uint uGood = 0;
+	TRASHITEM Item;
+	snprintf(sPath, sizeof(sPath), TEST_DIRECTORY "\\Thread%u.bin", (uint)(uintptr_t)pArgument);
+	(void)TestFile(sPath, true);
+	for(uint uRound = 0; uRound < TRASH_ROUNDS; uRound++)
+	{
+		uGood += (TrashBin::Put(sPath) && !Exists(sPath) && FindTrash(sPath, &Item) == 1 && TrashBin::Restore(&Item) && TestFile(sPath, false)) ? 1 : 0;
+	}
+	return (int)uGood;
+}
+
+//A disk that can be written, and is not the one of the trash. 0 if there is none.
+static char OtherDisk(void)
+{
+	SYSDISKINFO Disks[16];
+	char sTrash[APPLICATION_MAX_PATH];
+	TrashBin::Directory(sTrash);
+	const uint uCount = FileSystem::ListDisks(Disks, 16);
+	for(uint uDisk = 0; uDisk < uCount && uDisk < 16; uDisk++)
+	{
+		if(Disks[uDisk].uType == DISKTYPE_HARD && !Disks[uDisk].bReadOnly && Disks[uDisk].cLetter != sTrash[0])
+		{
+			return Disks[uDisk].cLetter;
+		}
+	}
+	return 0;
+}
+
+static void TestTrash(TESTS *pTests)
+{
+	pTests->sName = "trash";
+	const char *sFile = TEST_DIRECTORY "\\One.bin";
+	char sTrash[APPLICATION_MAX_PATH];
+	char sPath[APPLICATION_MAX_PATH];
+	TRASHITEM Item;
+	SYSFILEINFO Info;
+	FILEOPERATION Operation;
+	memset(&Operation, 0, sizeof(Operation));
+	(void)FileSystem::DeleteTree(TEST_DIRECTORY);
+	(void)FileSystem::CreateDirectory(TEST_DIRECTORY);
+	(void)TestFile(sFile, true);
+	const bool bWasEmpty = TrashBin::IsEmpty();
+	TrashBin::Directory(sTrash);
+	Check(pTests, "IsTrash()", TrashBin::IsTrash(sTrash) && !TrashBin::IsInside(sTrash) && !TrashBin::IsTrash(TEST_DIRECTORY), true);
+	Check(pTests, "CanPut()", TrashBin::CanPut(sFile) && !TrashBin::CanPut(sTrash), true);
+
+	const uint uSignature = TrashBin::Signature();
+	Check(pTests, "Put()", TrashBin::Put(sFile, &Operation) && !Exists(sFile), true);
+	Check(pTests, "IsEmpty()", TrashBin::IsEmpty(), false);
+	Check(pTests, "Signature()", TrashBin::Signature() != uSignature, true);
+	snprintf(sPath, sizeof(sPath), "%s\\Trash.db", sTrash);
+	Check(pTests, "the database is hidden", Attributes(sPath), FILEATTRIB_USED | FILEATTRIB_HIDDEN);
+	Check(pTests, "List()", FindTrash(sFile, &Item), 1);
+	Check(pTests, "its size", (uint)Item.uSize, TEST_FILE_SIZE);
+	Check(pTests, "the file in the trash", TrashBin::IsInside(Item.sPath) && TestFile(Item.sPath, false), true);
+	Check(pTests, "Put() of what is in the trash", TrashBin::Put(Item.sPath, &Operation), false);
+	Check(pTests, "Put() of the trash", TrashBin::Put(sTrash, &Operation), false);
+	Check(pTests, "Put() of nothing", TrashBin::Put(TEST_DIRECTORY "\\None", &Operation), false);
+	Check(pTests, "its error", Operation.uError, SFSERROR_NOT_FOUND);
+
+	//Another file with that name meanwhile.
+	(void)TestFile(sFile, true);
+	Check(pTests, "Restore() on another file", TrashBin::Restore(&Item, NULL, &Operation), false);
+	Check(pTests, "its error", Operation.uError, SFSERROR_EXISTS);
+	Check(pTests, "FreePath()", TrashBin::FreePath(sFile, sPath) && strcmp(sPath, TEST_DIRECTORY "\\One (2).bin") == 0, true);
+	Check(pTests, "Restore() to another name", TrashBin::Restore(&Item, sPath, &Operation) && TestFile(sPath, false), true);
+	Check(pTests, "List() after that", FindTrash(sFile, &Item), 0);
+	Check(pTests, "Signature() after that", TrashBin::Signature(), uSignature);
+
+	//A directory, that the directory of is gone when it comes back.
+	(void)FileSystem::CreateDirectory(TEST_DIRECTORY "\\Up");
+	(void)FileSystem::CreateDirectory(TEST_DIRECTORY "\\Up\\Sub");
+	(void)TestFile(TEST_DIRECTORY "\\Up\\Sub\\Two.bin", true);
+	(void)TestFile(TEST_DIRECTORY "\\Up\\Sub\\Three.bin", true);
+	Check(pTests, "Put() of a directory", TrashBin::Put(TEST_DIRECTORY "\\Up\\Sub"), true);
+	(void)FileSystem::DeleteTree(TEST_DIRECTORY "\\Up");
+	Check(pTests, "its item", FindTrash(TEST_DIRECTORY "\\Up\\Sub", &Item) == 1 && Item.bDirectory, true);
+	Check(pTests, "its size", (uint)Item.uSize, 2 * TEST_FILE_SIZE);
+	Check(pTests, "Restore() of it", TrashBin::Restore(&Item) && TestFile(TEST_DIRECTORY "\\Up\\Sub\\Three.bin", false), true);
+
+	//Two with the same name, one of them moved out by somebody else, and one whose row is lost.
+	(void)TrashBin::Put(sFile);
+	(void)TestFile(sFile, true);
+	(void)TrashBin::Put(sFile);
+	Check(pTests, "the same name twice", FindTrash(sFile, &Item), 2);
+	Check(pTests, "moving one out", FileSystem::Move(Item.sPath, sFile), true);
+	Check(pTests, "List() sees that", FindTrash(sFile, &Item), 1);
+	Check(pTests, "Delete()", TrashBin::Delete(&Item, &Operation) && !Exists(Item.sPath), true);
+	snprintf(sPath, sizeof(sPath), "%s\\99999999", sTrash);
+	(void)FileSystem::CreateDirectory(sPath);
+	strcat(sPath, "\\Lost.bin");
+	(void)TestFile(sPath, true);
+	snprintf(sPath, sizeof(sPath), "%c:\\Restored\\Lost.bin", sTrash[0]);
+	Check(pTests, "a file without a row", FindTrash(sPath, &Item) == 1 && Item.uSize == TEST_FILE_SIZE, true);
+	(void)TrashBin::Delete(&Item);
+
+	uint uIds[TRASH_THREADS];
+	bool bStarted[TRASH_THREADS];
+	for(uint uThread = 0; uThread < TRASH_THREADS; uThread++)
+	{
+		bStarted[uThread] = CreateThread(TrashThread, (void *)(uintptr_t)uThread, &uIds[uThread]);
+	}
+	uint uGood = 0;
+	for(uint uThread = 0; uThread < TRASH_THREADS; uThread++)
+	{
+		int iResult = 0;
+		if(bStarted[uThread])
+		{
+			(void)WaitThread(uIds[uThread], 60000, &iResult);
+		}
+		uGood += (uint)iResult;
+	}
+	Check(pTests, "threads at the same time", uGood, TRASH_THREADS * TRASH_ROUNDS);
+
+	const char cOther = OtherDisk();
+	if(cOther)
+	{
+		SYSFILETIME Time;
+		memset(&Time, 0, sizeof(Time));
+		Time.uYear = 2001;
+		Time.uMonth = 2;
+		Time.uDay = 3;
+		snprintf(sPath, sizeof(sPath), "%c:\\DataTest2.tmp", cOther);
+		(void)FileSystem::DeleteTree(sPath);
+		(void)FileSystem::CreateDirectory(sPath);
+		strcat(sPath, "\\Far.bin");
+		(void)TestFile(sPath, true);
+		(void)FileSystem::SetFileTime(sPath, &Time);
+		(void)FileSystem::SetAttributes(sPath, FILEATTRIB_HIDDEN);
+		Check(pTests, "Put() from another disk", TrashBin::Put(sPath, &Operation) && !Exists(sPath), true);
+		Check(pTests, "its copy", FindTrash(sPath, &Item) == 1 && TestFile(Item.sPath, false), true);
+		Check(pTests, "Restore() to another disk", TrashBin::Restore(&Item, NULL, &Operation) && TestFile(sPath, false) && !Exists(Item.sPath), true);
+		Check(pTests, "its attributes", Attributes(sPath), FILEATTRIB_USED | FILEATTRIB_HIDDEN);
+		Check(pTests, "its time", FileSystem::GetFileInfo(sPath, &Info) ? Info.Modified.uYear : 0, 2001);
+		sPath[strlen("C:\\DataTest2.tmp")] = '\0';
+		(void)FileSystem::DeleteTree(sPath);
+	}
+	else{
+		printf("There is no second disk for the trash.\n");
+	}
+
+	if(bWasEmpty)
+	{
+		//A damaged database: what is in the trash is still there.
+		(void)TrashBin::Put(sFile);
+		snprintf(sPath, sizeof(sPath), "%s\\Trash.db", sTrash);
+		Check(pTests, "damaging the database", TestFile(sPath, true), true);
+		snprintf(sPath, sizeof(sPath), "%c:\\Restored\\One.bin", sTrash[0]);
+		Check(pTests, "List() after that", FindTrash(sPath, &Item), 1);
+		(void)TestFile(sFile, true);
+		Check(pTests, "Put() after that", TrashBin::Put(sFile), true);
+		Check(pTests, "Empty()", TrashBin::Empty(&Operation) && TrashBin::IsEmpty(), true);
+		Check(pTests, "List() of an empty trash", FindTrash(sFile, &Item), 0);
+		snprintf(sPath, sizeof(sPath), "%s\\Damaged.db", sTrash);
+		(void)FileSystem::DeleteFile(sPath);
+	}
+	(void)FileSystem::DeleteTree(TEST_DIRECTORY);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -711,6 +941,7 @@ extern "C" int ApplicationMain(void)
 	TestJump(&Tests);
 	TestHeap(&Tests);
 	TestFiles(&Tests);
+	TestTrash(&Tests);
 	printf("\n%d passed, %d failed.\n", Tests.iPassed, Tests.iFailed);
 	return Tests.iFailed ? 1 : 0;
 }

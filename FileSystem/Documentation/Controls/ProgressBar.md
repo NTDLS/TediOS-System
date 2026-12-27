@@ -60,10 +60,10 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `SetRange(iMinimum, iMaximum)` | What empty and full are. 0 and 100 by default |
-| `Minimum()`, `Maximum()` | The range |
-| `SetValue(iValue)`, `Value()` | How far it is. Kept inside the range |
-| `SetShowText(bShow)` | Writes the percentage in the middle. `false` by default |
+| `void SetRange(int iMinimum, int iMaximum)` | What empty and full are. 0 and 100 by default |
+| `int Minimum()`<br>`int Maximum()` | The range |
+| `void SetValue(int iValue)`<br>`int Value()` | How far it is. Kept inside the range |
+| `void SetShowText(bool bShow)` | Writes the percentage in the middle. `false` by default |
 
 ## During long work
 
@@ -77,6 +77,24 @@ for(int iFile = 0; iFile < iCount; iFile++)
 	Application::Update();		//Draws it now. Input still waits.
 }
 ```
+
+## From Control
+
+`ProgressBar` is a [Control](Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text, not displayed by this control](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](Control.md#parent-and-children) | `Add(pChild)`, `Remove(pChild)`, `Parent()`, `FindForm()` |
+| [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
 
 ## Defaults
 

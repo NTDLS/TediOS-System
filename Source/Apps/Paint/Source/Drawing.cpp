@@ -304,6 +304,22 @@ void Drawing::Redo(void)
 	}
 }
 
+bool Drawing::Paste(const uint *pPixels, int iWidth, int iHeight)
+{
+	const Rect rArea = Rect(0, 0, iWidth, iHeight).Intersect(Rect(0, 0, this->pPicture->Width(), this->pPicture->Height()));
+	if(rArea.IsEmpty() || !this->Begin())
+	{
+		return false;
+	}
+	for(int iY = 0; iY < rArea.iHeight; iY++)
+	{
+		memcpy(this->pPicture->Pixels() + iY * this->pPicture->Width(), pPixels + iY * iWidth, rArea.iWidth * sizeof(uint));
+	}
+	this->Touch(rArea);
+	this->End();
+	return true;
+}
+
 bool Drawing::Resize(int iWidth, int iHeight, uint uColor)
 {
 	const int iOldWidth = this->pPicture->Width();

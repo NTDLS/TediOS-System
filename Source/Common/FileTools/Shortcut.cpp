@@ -18,13 +18,6 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define MAX_LINKS			8	//Shortcuts that open shortcuts.
-#define EXTENSION_SETTING	"showShortcutExtensions"
-
-//The setting, as it was read the last time.
-static bool gShowExtensions;
-static bool gRead;
-static ui64 gSettingsSize;
-static SYSFILETIME gSettingsTime;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -145,53 +138,6 @@ bool Shortcut::Create(const char *sTarget, const char *sDirectory, char *sName)
 	const bool bSaved = Output.Open(sPath, FILE_WRITE | FILE_CREATE) && Output.Write(sText, uLength) == uLength;
 	free(sText);
 	return bSaved;
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-bool Shortcut::CheckSetting(void)
-{
-	char sPath[APPLICATION_MAX_PATH];
-	SYSFILEINFO Info;
-	AppSettings::GetPath("Desktop", "Settings.yaml", sPath);
-	if(!FileSystem::GetFileInfo(sPath, &Info))
-	{
-		memset(&Info, 0, sizeof(Info));
-	}
-	if(gRead && Info.uSize == gSettingsSize && memcmp(&Info.Modified, &gSettingsTime, sizeof(gSettingsTime)) == 0)
-	{
-		return false;
-	}
-	const bool bOld = gShowExtensions;
-	DataDocument Settings;
-	gShowExtensions = Info.uSize && Settings.Load(sPath) && Settings.GetBool(EXTENSION_SETTING, false);
-	gRead = true;
-	gSettingsSize = Info.uSize;
-	gSettingsTime = Info.Modified;
-	return gShowExtensions != bOld;
-}
-
-bool Shortcut::ShowExtensions(void)
-{
-	if(!gRead)
-	{
-		(void)CheckSetting();
-	}
-	return gShowExtensions;
-}
-
-bool Shortcut::SetShowExtensions(bool bShow)
-{
-	char sPath[APPLICATION_MAX_PATH];
-	AppSettings::GetPath("Desktop", "Settings.yaml", sPath);
-	const SETTING Setting = { EXTENSION_SETTING, bShow ? "true" : "false" };
-	if(!SettingsFile::Write(sPath, &Setting, 1))
-	{
-		return false;
-	}
-	gRead = false;
-	(void)CheckSetting();
-	return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

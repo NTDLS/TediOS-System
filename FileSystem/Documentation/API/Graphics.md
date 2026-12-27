@@ -37,16 +37,16 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `GetMode(uIndex, &Mode)` | The sizes that the screen has, from 0. `false` after the last |
-| `Start(uWidth, uHeight)` | Goes to one of these sizes. `false` if it does not have it |
-| `Stop()` | Back to text. Also happens when the process exits |
-| `Draw(pPixels, uX, uY, uWidth, uHeight)` | Displays a part of the image. `pPixels` is always the image of the whole screen |
-| `GetFont(pOut)` | The font of the BIOS, `GRAPHICS_FONT_BYTES` (4096) in size |
+| `bool GetMode(uint uIndex, GRAPHICSMODE *pOut)` | The sizes that the screen has, from 0. `false` after the last |
+| `bool Start(uint uWidth, uint uHeight)` | Goes to one of these sizes. `false` if it does not have it |
+| `void Stop()` | Back to text. Also happens when the process exits |
+| `bool Draw(const uint *pPixels, uint uX, uint uY, uint uWidth, uint uHeight)` | Displays a part of the image. `pPixels` is always the image of the whole screen |
+| `bool GetFont(byte *pOut)` | The font of the BIOS, `GRAPHICS_FONT_BYTES` (4096) in size |
 
 | Member of `GRAPHICSMODE` | Meaning |
 |---|---|
-| `uWidth`, `uHeight` | In pixels |
-| `uBitsPerPixel` | 15, 16, 24 or 32. The kernel converts the colors |
+| `uint uWidth`<br>`uint uHeight` | In pixels |
+| `uint uBitsPerPixel` | 15, 16, 24 or 32. The kernel converts the colors |
 
 640 x 480, 800 x 600 and 1024 x 768 are usually there. `Canvas::PickMode()` of the [UI library](../Libraries/UI.md) picks the largest one, and
 `Canvas` draws text, lines and circles.

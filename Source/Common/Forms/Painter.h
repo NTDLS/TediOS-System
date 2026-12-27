@@ -145,6 +145,7 @@ private:
 #define ICON_APPLICATION	3
 #define ICON_DISK			4
 #define ICON_CD				5
+#define ICON_TRASH			6
 #define ICON_SIZE			16
 //Large ones, 32 pixels, for message boxes.
 #define ICON_INFORMATION	16

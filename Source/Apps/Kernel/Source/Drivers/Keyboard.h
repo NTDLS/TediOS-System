@@ -32,6 +32,7 @@
  */
 #define SCAN_RELEASED	 0x80		/* bit: the key has been released */
 #define SCAN_EXTENDED	 0xe0		/* the next byte is one of the keys that the first PC did not have */
+#define SCAN_ALT_PRINTSCREEN 0x54	/* Print Screen has a code of its own while Alt is down */
 #define SCAN_PAUSE	     0xe1		/* the next two bytes belong to the Pause key */
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -75,7 +76,7 @@ private:
 	void HandleKey(ushort uKey);
 	void StoreKey(const KEYPRESS *pKeyPress);	//With gInputLock.
 	bool HandleModifier(ushort uKey, bool bDown);
-	void HandleWindowsKey(bool bDown, bool bRepeated);
+	void HandleWindowsKey(ushort uKey, bool bDown, bool bRepeated);
 	uchar GetCharacter(ushort uKey);
 	bool UpdateLEDs(void);
 
@@ -89,7 +90,7 @@ private:
 	bool bExtended;			//The next byte is the rest of a key that starts with SCAN_EXTENDED.
 	byte uSkip;				//Number of bytes to ignore.
 	bool bWindowsAlone;		//A Windows key is down, and no other key was pressed since.
-
+	bool bAltTab;			//Tab was pressed with Alt, which is still down: the desktop wants to know when it is released.
 
 	bool bCapsLock;
 	bool bScrollLock;

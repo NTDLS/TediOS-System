@@ -23,14 +23,15 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define SYSCALL_VERSION			61
+#define SYSCALL_VERSION			63
 #define SYSCALL_INVALID			0xFFFFFFFFu //Returned for an unknown SYS_* number.
 #define PIPE_TIMEOUT			0xFFFFFFFFu //SYS_PIPE_READ
 #define PIPE_ERROR				0xFFFFFFFEu
 #define PIPE_MAX_INPUT			(16 * 1024 * 1024)
-#define CLIPBOARD_MAX_SIZE		(16 * 1024 * 1024)
+#define CLIPBOARD_MAX_SIZE		(80 * 1024 * 1024)	//The largest screen fits as a picture.
 #define CLIPBOARD_TEXT			1			//What it has: characters, and lines that end with "\n".
 #define CLIPBOARD_FILES			2			//A CLIPFILES_* and a "\n", then complete paths, each with a "\n" after it.
+#define CLIPBOARD_PICTURE		3			//A CLIPPICTURE, then its pixels.
 #define CLIPFILES_COPY			'C'
 #define CLIPFILES_MOVE			'M'			//Whoever pastes them moves them, and makes the clipboard empty.
 #define INPUT_NONE				0			//Instead of the id of an input.
@@ -175,6 +176,7 @@ enum SYSCALLNUMBER {
 	SYS_FILE_RENAME,			//(const char *sFrom, const char *sTo) -> bool, renames or moves a file or directory
 								//	Only on the same disk, and never into a file that exists.
 	SYS_FILE_SETTIME,			//(const char *sPath, const SYSFILETIME *pModified) -> bool, when a file or directory was changed
+	SYS_FILE_SETATTRIBUTES,		//(const char *sPath, uint uAttributes) -> bool, those of FILEATTRIB_CHANGEABLE. The others stay as they are.
 	SYS_FILE_GETSIZE,			//(uint uHandle) -> ui64, the size of the open file, also after another handle changed it, or
 								//	FILE_NO_SIZE
 	SYS_FILE_LOCK,				//(uint uHandle, ui64 uStart, ui64 uLength, uint uMode, uint uTimeout) -> bool. Locks bytes uStart to
@@ -395,6 +397,10 @@ enum SYSCALLNUMBER {
 								//	FORMEVENT_DRAGEND. False if the button is up already.
 	SYS_DRAG_GET,				//(uint uId, void *pOut, uint uBytes) -> how many bytes were dragged, also if they did not fit. uId is the uData of the
 								//	event. 0 if something else is dragged since then.
+	SYS_FORM_SETPREVIEW,		//(uint uForm, const FORMPREVIEW *pIn) -> bool. While a form is dragged: displays where it would go, below it and over all
+								//	other forms. NULL, or the end of the form, removes it. A desktop has one.
+	SYS_DESKTOP_CAPTURE,		//(uint uForm, uint *pOut, uint uWidth, uint uHeight) -> bool. The pixels of any form of the desktop, also when others cover it
+								//	or when it is minimized. 0 for the whole screen as it is, without the pointer. False if it has another size than that.
 	SYS_SHUTDOWN				//(bool bRestart) Returns at once. Every form is asked to close, so that changes can be saved, and after at most 15
 								//	seconds the processes are terminated. Then the system turns off, or restarts.
 };
@@ -637,6 +643,7 @@ typedef struct _tag_Key_State {
 #define KEYMOD_SHIFT	 0x0001
 #define KEYMOD_CTRL		 0x0002
 #define KEYMOD_ALT		 0x0004
+#define KEYMOD_WIN		 0x0008	//A Windows key. On a desktop, keys with it are only for its owner, see FORMEVENT_SYSTEMKEY.
 
 //The kernel does not pass on Shift, Ctrl, Alt and the lock keys themselves, and not CTRL+C (see SYS_KBD_GETBREAK and SYS_KBD_BREAKASKEY).
 //	The numeric keypad types numbers. Without Num Lock, or with Shift, it has the arrows and the keys around them.
@@ -646,16 +653,18 @@ typedef struct _tag_Key_State {
 #define KEY_RETURN       28 // Also on the numeric keypad.
 #define KEY_SPACE        57
 
-//Only in a KEYSTATE, never as a KEYPRESS. The right Ctrl and Alt have KEY_EXTENDED added.
+//Only in a KEYSTATE, never as a KEYPRESS, but see FORMEVENT_SYSTEMKEY. The right Ctrl and Alt have KEY_EXTENDED added.
 #define KEY_LSHIFT       42
 #define KEY_RSHIFT       54
 #define KEY_CTRL         29
 #define KEY_ALT          56
 #define KEY_EXTENDED    128 // Added to the keys that the first PC did not have.
 
-//The Windows keys. Passed on when they are released without another key in between, both as KEY_LWIN. On a desktop, its
-//	owner gets a FORMEVENT_MENUKEY instead.
+#define KEY_PRINTSCREEN 183
 #define KEY_BREAK       198 // Pause, together with Ctrl.
+
+//The Windows keys. Passed on when they are released without another key in between, both as KEY_LWIN. On a desktop, only its
+//	owner gets it, as a FORMEVENT_SYSTEMKEY.
 #define KEY_LWIN        219
 #define KEY_RWIN        220
 
@@ -774,12 +783,20 @@ typedef struct _tag_Graphics_Image {
 #define FORM_NOTASKBAR			0x0004	//Not displayed on the taskbar, for dialogs and menus.
 #define FORM_NOACTIVATE			0x0008	//A click does not take the keys from the active form, like the taskbar.
 #define FORM_NOMOUSE			0x0010	//The mouse goes to what is below it, like for a text that follows the pointer.
+#define FORM_NOMAXIMIZE			0x0020	//Its size can not be changed: it can not be maximized or docked.
 
 //States of a form. Only normal and maximized ones can be seen.
 #define FORMSTATE_HIDDEN		0
 #define FORMSTATE_NORMAL		1
 #define FORMSTATE_MINIMIZED		2
 #define FORMSTATE_MAXIMIZED		3
+//Docked: a half of the work area, or a quarter. As with FORMSTATE_MAXIMIZED, its process gives it these bounds.
+#define FORMSTATE_LEFT			4
+#define FORMSTATE_RIGHT			5
+#define FORMSTATE_TOPLEFT		6
+#define FORMSTATE_TOPRIGHT		7
+#define FORMSTATE_BOTTOMLEFT	8
+#define FORMSTATE_BOTTOMRIGHT	9
 
 typedef struct _tag_Desktop_Info {
 	uint uWidth;		//Of the screen, in pixels.
@@ -822,7 +839,9 @@ typedef struct _tag_Form_Info {
 #define FORMEVENT_DESKTOP		7	//Only for the owner of the desktop: a form was created, closed, changed its title
 									//	or state, or was activated. uForm is that form, see SYS_DESKTOP_LIST.
 #define FORMEVENT_CONSOLE		8	//A console that this process hosts changed, uData is the id of its process.
-#define FORMEVENT_MENUKEY		9	//Only for the owner of the desktop: the Windows key was pressed, in any form.
+#define FORMEVENT_SYSTEMKEY		9	//Only for the owner of the desktop: a key that is not for the active form, whichever that is. Key is valid:
+									//	KEY_LWIN for the Windows key alone, every key with KEYMOD_WIN, KEY_PRINTSCREEN, Ctrl+Shift+Esc and
+									//	Alt+Tab. After Alt+Tab all keys come here until Alt is released, which is a KEY_ALT.
 #define FORMEVENT_CLOSE			10	//The system shuts down. If the form does not close soon, its process is terminated.
 #define FORMEVENT_SCREENSIZE	11	//The desktop has another size, see SYS_DESKTOP_GETINFO. The form is where it was, which can be off the screen.
 #define FORMEVENT_PREFERENCES	12	//The user changed the preferences or the theme. Once for each process, uForm is any form of it.
@@ -841,6 +860,21 @@ typedef struct _tag_Form_Event {
 	int iScreenY;
 	KEYPRESS Key;
 } FORMEVENT, *LPFORMEVENT;
+
+//For SYS_FORM_SETPREVIEW, on the desktop.
+typedef struct _tag_Form_Preview {
+	int iX;
+	int iY;
+	uint uWidth;
+	uint uHeight;
+	uint uColor;		//0x00RRGGBB. What is below it can still be seen.
+} FORMPREVIEW;
+
+//For CLIPBOARD_PICTURE. uWidth * uHeight pixels of 0xAARRGGBB follow, line by line.
+typedef struct _tag_Clip_Picture {
+	uint uWidth;
+	uint uHeight;
+} CLIPPICTURE;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //The screen for another system:
@@ -1022,6 +1056,9 @@ typedef struct _tag_IO_Cache_Info {
 #define FILEATTRIB_USED			0x0001
 #define FILEATTRIB_DIRECTORY	0x0002
 #define FILEATTRIB_READONLY		0x0004
+#define FILEATTRIB_HIDDEN		0x0008	//Explore and Desktop only display it when the user wants to see hidden files. Nothing else treats it differently.
+#define FILEATTRIB_ALL			(FILEATTRIB_USED | FILEATTRIB_DIRECTORY | FILEATTRIB_READONLY | FILEATTRIB_HIDDEN)	//Any other bit is damage.
+#define FILEATTRIB_CHANGEABLE	(FILEATTRIB_READONLY | FILEATTRIB_HIDDEN)	//By SYS_FILE_SETATTRIBUTES.
 
 enum SFSERROR {
 	SFSERROR_NONE = 0,
@@ -1198,6 +1235,7 @@ enum DRIVEREQUESTTYPE {
 								//	SYSFILEINFOs as data.
 	DRIVE_RENAME,				//sPath, sNewPath
 	DRIVE_SETTIME,				//sPath, Time
+	DRIVE_SETATTRIBUTES,		//sPath, uMode: those of FILEATTRIB_CHANGEABLE that it has now
 	DRIVE_GETFREE				//The answer has uSize: the free space.
 };
 

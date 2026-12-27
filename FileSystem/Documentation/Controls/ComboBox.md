@@ -35,7 +35,7 @@ private:
 		const int iItem = this->Color.SelectedIndex();
 		if(iItem >= 0)
 		{
-			this->Sample.SetBackColor((uint)this->Color.ItemTag(iItem));
+			this->Sample.SetBackColor((uint)(uintptr_t)this->Color.ItemTag(iItem));
 		}
 	}
 
@@ -54,15 +54,15 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `Add(sText, pTag = NULL, uIcon = ICON_NONE)` | Adds an item at the end, and returns its index. The text is copied |
-| `Remove(iIndex)`, `Clear()` | Removes one item, or all |
-| `Count()` | How many there are |
-| `ItemText(iIndex)` | The text of an item, `""` if there is no such item |
-| `ItemTag(iIndex)` | What was given as `pTag` |
-| `IndexOf(sText)` | The index of the item with this text, -1 if there is none. Capitals do not matter |
-| `SetSelectedIndex(iIndex)`, `SelectedIndex()` | The item that is chosen, -1 for none |
-| `SelectedText()` | Its text, `""` for none |
-| `Open()`, `CloseList()`, `IsOpen()` | The list |
+| `int Add(const char *sText, void *pTag = NULL, uint uIcon = ICON_NONE)` | Adds an item at the end, and returns its index. The text is copied |
+| `void Remove(int iIndex)`<br>`void Clear()` | Removes one item, or all |
+| `int Count()` | How many there are |
+| `const char *ItemText(int iIndex)` | The text of an item, `""` if there is no such item |
+| `void *ItemTag(int iIndex)` | What was given as `pTag` |
+| `int IndexOf(const char *sText)` | The index of the item with this text, -1 if there is none. Capitals do not matter |
+| `void SetSelectedIndex(int iIndex)`<br>`int SelectedIndex()` | The item that is chosen, -1 for none |
+| `const char *SelectedText()` | Its text, `""` for none |
+| `void Open()`<br>`void CloseList()`<br>`bool IsOpen()` | The list |
 | `SelectedIndexChanged` | Event: another item was chosen, by the user or by the application |
 
 The icons are the `ICON_*` of [Painter](../Forms/Painter.md#icons).
@@ -82,6 +82,24 @@ In the open list:
 | Up, Down, Page Up, Page Down, Home, End, a letter | Moves the selection |
 | Enter, Tab, a click | Takes the item |
 | Escape, F4, Alt+Up, a click somewhere else | Closes the list, and keeps the old choice |
+
+## From Control
+
+`ComboBox` is a [Control](Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text, not displayed by this control](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](Control.md#parent-and-children) | `Parent()`, `FindForm()` |
+| [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
 
 ## Defaults
 

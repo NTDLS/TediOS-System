@@ -47,12 +47,12 @@ static void UpdateClock(Component *pSender)
 
 | Member | What it does |
 |---|---|
-| `Add(pObject, &Class::Method)` | Calls a method: `void Method(Component *pSender)` |
-| `Add(pFunction)` | Calls a function, or a static method |
-| `RemoveAll(pObject)` | Removes every method of this object |
-| `Clear()` | Removes all handlers |
-| `IsEmpty()` | There is no handler |
-| `Raise(pSender)` | Calls them all |
+| `template <class TObject> void Add(TObject *pObject, void (TObject::*pMethod)(Component *pSender))` | Calls a method: `void Method(Component *pSender)` |
+| `void Add(void (*pFunction)(Component *pSender))` | Calls a function, or a static method |
+| `void RemoveAll(const void *pObject)` | Removes every method of this object |
+| `void Clear()` | Removes all handlers |
+| `bool IsEmpty()` | There is no handler |
+| `void Raise(Component *pSender)` | Calls them all |
 
 An object whose method handles an event of something that lives longer has to call `RemoveAll(this)` in its destructor. For a form and
 its own controls this is not needed.

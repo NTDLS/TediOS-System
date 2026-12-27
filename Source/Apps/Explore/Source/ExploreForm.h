@@ -9,6 +9,8 @@
     ExploreForm.cpp has the form, the tree and the list. Operations.cpp opens files, and connects the form to the commands for files that it shares
         with Desktop: FileCommands of the FileTools library. Refresh.cpp keeps the tree and the list the same as the disks.
 
+    The directory of the Trash Bin displays another list, a TrashView, with where the files were. The tree does not open that directory.
+
     Where the bar between the tree and the list is, the widths of the columns, and the column that the list is sorted by, are kept in
         AppData\Explore\Settings.yaml.
 */
@@ -16,6 +18,7 @@
 
 #include "Common/Forms/Forms.h"
 #include "Common/FileTools/FileCommands.h"
+#include "Common/FileTools/TrashView.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -47,6 +50,9 @@ private:
 	void FillList(void);					//The rows, from pItems.
 	void LoadList(void);
 	void PlaceControls(void);
+	void ShowTrash(bool bShow);				//The list of the Trash Bin instead of the normal one.
+	void FocusItems(void);					//The list that is displayed.
+	void ChooseMenu(void);					//For the right button on the list and the tree: of what is selected.
 	void SaveView(void);					//To AppData\Explore\Settings.yaml.
 	void SelectName(const char *sName);		//In the list.
 	void UpdateStatus(void);
@@ -76,6 +82,10 @@ private:
 	void OnBar(Component *pSender);
 	void OnViewOpening(Component *pSender);
 	void OnShowExtensions(Component *pSender);
+	void OnShowHidden(Component *pSender);
+	void OnTrashActivate(Component *pSender);
+	void OnRestore(Component *pSender);
+	void OnEmpty(Component *pSender);
 	void OnExit(Component *pSender);
 	void OnDiskTimer(Component *pSender);
 	void OnUp(Component *pSender);
@@ -115,13 +125,20 @@ private:
 	FileCommands Files;
 	ContextMenu ItemMenu;		//On the list and the tree.
 	ContextMenu DiskMenu;		//On a disk in the tree.
+	ContextMenu TrashMenu;		//On the directory of the Trash Bin,
+	ContextMenu TrashItemMenu;	//and on what is in it.
 	MenuItem *pExtensionsItem;
+	MenuItem *pHiddenItem;
 	Button Up;
 	Button Reload;
+	Button Restore;				//These two are only displayed for the Trash Bin.
+	Button Empty;
 	TextBox Address;
 	TreeView Tree;
 	Splitter Bar;
 	ListView List;
+	TrashView Trash;			//At the same place.
+	bool bTrash;				//It is displayed.
 	StatusBar Status;
 	int iCountPanel;
 	int iDiskPanel;
@@ -136,7 +153,7 @@ private:
 	SYSFILEINFO *pItems;		//What is in it, in the order of the list: directories first.
 	int iItemCount;
 	char sListed[MAX_PATH_SIZE];	//The directory that they are of. sDirectory can be another one until Refresh().
-	uint uSettingChecked;		//When the setting of the extensions was read.
+	uint uSettingChecked;		//When the settings of the View menu were read.
 	DIRECTORYWATCH *pWatches[2];	//For the disks of this PC, and the drives of a Remote Desktop client. NULL without memory.
 };
 

@@ -17,12 +17,14 @@ Every application gets this library. Nothing has to be named in its `Build.bat`.
 | [Sound](Sound.md) | `SoundStream`, `Sound`: playing samples, the volume, and hearing what is played |
 | [Mouse](Mouse.md) | `Mouse`, `WaitForInput()` |
 | [Files](Files.md) | `File`, `FileSystem`, names with `*`, `TextInput` |
+| [Trash Bin](Trash.md) | `TrashBin`: deleted files that can be restored. A library of its own, `Trash` in the `Build.bat` |
 | [Disks](Disks.md) | `ATADisks`, formatting |
 | [A disk of your own](DriveServer.md) | `DriveServer`: an application that provides a disk for all others |
 | [Applications](Applications.md) | Arguments, starting applications, `PipedProcess`, `ProcessInput`, variables, paths |
 | [Threads](Threads.md) | `CreateThread()`, `Mutex`, `MutexGuard`, `Event`, atomic functions |
 | [Settings](Settings.md) | `AppSettings`: settings and best times on the disk |
 | [Preferences](Preferences.md) | `Preferences`: what all applications share, like the theme and how the time is displayed |
+| [Theme](Theme.md) | The colors that all applications share |
 | [Memory and system](System.md) | `malloc()`, `new`, `Exit()`, `ShutDown()`, `Reboot()` |
 | [Time](Time.md) | The clock, `Sleep()` |
 | [Network](Network.md) | `Network`, `TcpConnection`, `TcpListener`, `UdpSocket` |

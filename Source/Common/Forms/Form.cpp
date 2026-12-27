@@ -32,6 +32,8 @@ char MenuKeyLetter(uint uKey); //In Menu.cpp.
 #define SIZABLE_BORDER		4
 #define CORNER_SIZE			16	//A corner of the frame resizes both ways.
 #define DRAG_DISTANCE		5		//Pixels that an item moves before it is dragged.
+#define DOCK_DISTANCE		12		//From the pointer to the edge of the screen, for docking.
+#define DOCK_CORNER			5		//The part of a side that is a corner: 1 / 5.
 
 //For SendMouse().
 #define MOUSE_DOWN		1
@@ -99,6 +101,7 @@ Form::Form(void)
 	this->uPressedButton = HIT_NONE;
 	this->iGrabX = 0;
 	this->iGrabY = 0;
+	this->uDock = FORMSTATE_HIDDEN;
 	this->uLastTitleClick = 0;
 	this->pNextForm = NULL;
 
@@ -243,7 +246,8 @@ bool Form::Show(void)
 		this->SetSize(this->iWidth, this->iHeight);
 	}
 
-	const uint uFlags = this->uLayer | (this->bShowInTaskbar ? 0 : FORM_NOTASKBAR) | (this->bCanActivate ? 0 : FORM_NOACTIVATE);
+	const uint uFlags = this->uLayer | (this->bShowInTaskbar ? 0 : FORM_NOTASKBAR) | (this->bCanActivate ? 0 : FORM_NOACTIVATE)
+		| (this->CanDock() ? 0 : FORM_NOMAXIMIZE);
 	if(!this->Surface.Create(this->iX, this->iY, this->iWidth, this->iHeight, this->Text(), uFlags))
 	{
 		return false;
@@ -283,6 +287,7 @@ void Form::Close(void)
 	this->pDragSource = NULL;
 	this->pDragTarget = NULL;
 	this->uFrameAction = HIT_NONE;
+	this->uDock = FORMSTATE_HIDDEN;
 	this->uHotButton = HIT_NONE;
 	this->uPressedButton = HIT_NONE;
 	this->bActive = false;
@@ -305,52 +310,116 @@ void Form::Activate(void)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//Maximized and docked forms get their bounds from the work area, the others have their own.
+static bool IsPlaced(uint uState)
+{
+	return uState >= FORMSTATE_MAXIMIZED;
+}
+
+//The part of the work area that a form in this state gets.
+static Rect StateRect(uint uState)
+{
+	Rect rPart = Application::WorkArea();
+	const int iHalfWidth = rPart.iWidth / 2;
+	const int iHalfHeight = rPart.iHeight / 2;
+	if(uState == FORMSTATE_LEFT || uState == FORMSTATE_TOPLEFT || uState == FORMSTATE_BOTTOMLEFT)
+	{
+		rPart.iWidth = iHalfWidth;
+	}
+	else if(uState != FORMSTATE_MAXIMIZED)
+	{
+		rPart.iX += iHalfWidth;
+		rPart.iWidth -= iHalfWidth;
+	}
+	if(uState == FORMSTATE_TOPLEFT || uState == FORMSTATE_TOPRIGHT)
+	{
+		rPart.iHeight = iHalfHeight;
+	}
+	else if(uState == FORMSTATE_BOTTOMLEFT || uState == FORMSTATE_BOTTOMRIGHT)
+	{
+		rPart.iY += iHalfHeight;
+		rPart.iHeight -= iHalfHeight;
+	}
+	return rPart;
+}
+
+void Form::PlaceInState(uint uState)
+{
+	//One that can not be that small stays at its side of the screen.
+	const Rect rPart = StateRect(uState);
+	const Rect rWork = Application::WorkArea();
+	const int iWide = (rPart.iWidth < this->iMinWidth) ? this->iMinWidth : rPart.iWidth;
+	const int iHigh = (rPart.iHeight < this->iMinHeight) ? this->iMinHeight : rPart.iHeight;
+	const int iLeft = (rPart.iX > rWork.iX) ? rPart.Right() - iWide : rPart.iX;
+	const int iTop = (rPart.iY > rWork.iY) ? rPart.Bottom() - iHigh : rPart.iY;
+	this->SetBounds(iLeft, iTop, iWide, iHigh);
+}
+
+//The kernel has the new state already. This does the rest: its bounds, and a dialog of it is minimized and displayed together with it.
+void Form::EnterState(uint uNew)
+{
+	const uint uOld = this->uState;
+	const uint uShown = (uOld == FORMSTATE_MINIMIZED) ? this->uStateBeforeMinimize : uOld;
+	this->uState = uNew;
+	if(uNew == FORMSTATE_MINIMIZED)
+	{
+		this->uStateBeforeMinimize = uShown;
+	}
+	else if(IsPlaced(uNew))
+	{
+		if(!IsPlaced(uShown))
+		{
+			this->rRestore = this->Bounds();
+		}
+		this->PlaceInState(uNew);
+	}
+	else if(IsPlaced(uShown))
+	{
+		this->SetBounds(this->rRestore.iX, this->rRestore.iY, this->rRestore.iWidth, this->rRestore.iHeight);
+	}
+	this->Invalidate();
+
+	Form *pDialog = (this->pModal && this->pModal->IsOpen()) ? this->pModal : NULL;
+	if(pDialog && uNew == FORMSTATE_MINIMIZED)
+	{
+		pDialog->Minimize();
+	}
+	else if(pDialog && uOld == FORMSTATE_MINIMIZED)
+	{
+		pDialog->Restore();
+	}
+}
+
+void Form::ChangeState(uint uNew)
+{
+	if(this->IsOpen() && this->uState != uNew)
+	{
+		this->Surface.SetState(uNew);
+		this->EnterState(uNew);
+	}
+}
+
 void Form::Minimize(void)
 {
-	if(!this->IsOpen() || this->uState == FORMSTATE_MINIMIZED)
-	{
-		return;
-	}
-	this->uStateBeforeMinimize = this->uState;
-	this->uState = FORMSTATE_MINIMIZED;
-	this->Surface.SetState(FORMSTATE_MINIMIZED);
+	this->ChangeState(FORMSTATE_MINIMIZED);
 }
 
 void Form::Maximize(void)
 {
-	if(!this->IsOpen() || this->uState == FORMSTATE_MAXIMIZED)
+	this->ChangeState(FORMSTATE_MAXIMIZED);
+}
+
+void Form::Dock(uint uState)
+{
+	if(this->CanDock() && uState > FORMSTATE_MAXIMIZED && uState <= FORMSTATE_BOTTOMRIGHT)
 	{
-		return;
+		this->ChangeState(uState);
 	}
-	if(this->uState == FORMSTATE_NORMAL)
-	{
-		this->rRestore = this->Bounds();
-	}
-	this->uState = FORMSTATE_MAXIMIZED;
-	this->Surface.SetState(FORMSTATE_MAXIMIZED);
-	const Rect rWork = Application::WorkArea();
-	this->SetBounds(rWork.iX, rWork.iY, rWork.iWidth, rWork.iHeight);
-	this->Invalidate();
 }
 
 void Form::Restore(void)
 {
-	if(!this->IsOpen())
-	{
-		return;
-	}
-	if(this->uState == FORMSTATE_MINIMIZED)
-	{
-		this->uState = this->uStateBeforeMinimize;
-		this->Surface.SetState(this->uState);
-	}
-	else if(this->uState == FORMSTATE_MAXIMIZED)
-	{
-		this->uState = FORMSTATE_NORMAL;
-		this->Surface.SetState(FORMSTATE_NORMAL);
-		this->SetBounds(this->rRestore.iX, this->rRestore.iY, this->rRestore.iWidth, this->rRestore.iHeight);
-		this->Invalidate();
-	}
+	this->ChangeState((this->uState == FORMSTATE_MINIMIZED) ? this->uStateBeforeMinimize : FORMSTATE_NORMAL);
 }
 
 //The owner of the desktop changed the state, for example the taskbar: the kernel already did.
@@ -360,36 +429,12 @@ void Form::HandleState(uint uState)
 	{
 		return;
 	}
-	if(uState == FORMSTATE_MINIMIZED)
+	if(uState == FORMSTATE_NORMAL && this->uState == FORMSTATE_MINIMIZED && IsPlaced(this->uStateBeforeMinimize))
 	{
-		this->uStateBeforeMinimize = this->uState;
-		this->uState = FORMSTATE_MINIMIZED;
+		uState = this->uStateBeforeMinimize;	//Displayed again: as it was.
+		this->Surface.SetState(uState);
 	}
-	else if(uState == FORMSTATE_NORMAL && this->uState == FORMSTATE_MINIMIZED)
-	{
-		this->uState = FORMSTATE_NORMAL;
-		if(this->uStateBeforeMinimize == FORMSTATE_MAXIMIZED)
-		{
-			this->uState = FORMSTATE_MAXIMIZED;
-			this->Surface.SetState(FORMSTATE_MAXIMIZED);
-		}
-	}
-	else if(uState == FORMSTATE_NORMAL)
-	{
-		this->uState = FORMSTATE_NORMAL;
-		this->SetBounds(this->rRestore.iX, this->rRestore.iY, this->rRestore.iWidth, this->rRestore.iHeight);
-	}
-	else if(uState == FORMSTATE_MAXIMIZED)
-	{
-		if(this->uState == FORMSTATE_NORMAL)
-		{
-			this->rRestore = this->Bounds();
-		}
-		this->uState = FORMSTATE_MAXIMIZED;
-		const Rect rWork = Application::WorkArea();
-		this->SetBounds(rWork.iX, rWork.iY, rWork.iWidth, rWork.iHeight);
-	}
-	this->Invalidate();
+	this->EnterState(uState);
 }
 
 void Form::SetActive(bool bActive)
@@ -515,7 +560,7 @@ void Form::OnClosed(void)
 	this->Closed.Raise(this);
 }
 
-void Form::OnMenuKey(void)
+void Form::OnSystemKey(const KEYPRESS *pKey)
 {
 }
 
@@ -547,10 +592,10 @@ void Form::OnScreenSize(void)
 {
 	const Rect rWork = Application::WorkArea();
 	const uint uShown = (this->uState == FORMSTATE_MINIMIZED) ? this->uStateBeforeMinimize : this->uState;
-	if(uShown == FORMSTATE_MAXIMIZED)
+	if(IsPlaced(uShown))
 	{
 		this->rRestore = this->FitIn(rWork, this->rRestore);
-		this->SetBounds(rWork.iX, rWork.iY, rWork.iWidth, rWork.iHeight);
+		this->PlaceInState(uShown);
 		return;
 	}
 	const Rect rFit = this->FitIn(rWork, this->Bounds());
@@ -1134,6 +1179,76 @@ bool Form::SendMouse(Control *pControl, const MOUSEEVENT *pMouse, uint uWhat)
 	return true;
 }
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Docking:
+
+//What a form becomes that is dropped with the pointer there: at a side a half of the work area, in a corner a quarter, and at the top all of it.
+static uint DockAt(int iX, int iY)
+{
+	const Rect rWork = Application::WorkArea();
+	const bool bLeft = iX < DOCK_DISTANCE;
+	if(bLeft || iX >= Application::DesktopWidth() - DOCK_DISTANCE)
+	{
+		if(iY < rWork.iY + rWork.iHeight / DOCK_CORNER)
+		{
+			return bLeft ? FORMSTATE_TOPLEFT : FORMSTATE_TOPRIGHT;
+		}
+		if(iY >= rWork.Bottom() - rWork.iHeight / DOCK_CORNER)
+		{
+			return bLeft ? FORMSTATE_BOTTOMLEFT : FORMSTATE_BOTTOMRIGHT;
+		}
+		return bLeft ? FORMSTATE_LEFT : FORMSTATE_RIGHT;
+	}
+	return (iY < DOCK_DISTANCE) ? FORMSTATE_MAXIMIZED : FORMSTATE_HIDDEN;
+}
+
+void Form::ShowDock(uint uDock)
+{
+	if(uDock == this->uDock)
+	{
+		return;
+	}
+	this->uDock = uDock;
+	if(uDock == FORMSTATE_HIDDEN)
+	{
+		this->Surface.SetPreview(NULL);
+		return;
+	}
+	const Rect rPart = StateRect(uDock);
+	const FORMPREVIEW Preview = { rPart.iX, rPart.iY, (uint)rPart.iWidth, (uint)rPart.iHeight, Theme::Color(COLOR_SELECT) };
+	this->Surface.SetPreview(&Preview);
+}
+
+//The title bar is held: the form moves, and at an edge of the screen it displays where it would dock.
+void Form::DragCaption(const FORMEVENT *pEvent)
+{
+	const bool bReleased = (pEvent->Mouse.uChanged & ~pEvent->Mouse.uButtons & MOUSEBUTTON_LEFT) != 0;
+	const int iDeltaX = pEvent->iScreenX - this->iGrabX;
+	const int iDeltaY = pEvent->iScreenY - this->iGrabY;
+	if(IsPlaced(this->uState))
+	{
+		if(bReleased || iDeltaX * iDeltaX + iDeltaY * iDeltaY < DRAG_DISTANCE * DRAG_DISTANCE)
+		{
+			return; //A click, or the first one of a double click.
+		}
+		//Its own size again, with the same part of the title bar under the pointer.
+		const int iInside = (this->iGrabX - this->iX) * this->rRestore.iWidth / this->iWidth;
+		this->rRestore.iX = this->iGrabX - iInside;
+		this->rRestore.iY = this->iY;
+		this->ChangeState(FORMSTATE_NORMAL);
+		this->rGrab = this->Bounds();
+	}
+	this->SetLocation(this->rGrab.iX + iDeltaX, this->rGrab.iY + iDeltaY);
+	this->ShowDock(this->CanDock() ? DockAt(pEvent->iScreenX, pEvent->iScreenY) : FORMSTATE_HIDDEN);
+	if(bReleased && this->uDock != FORMSTATE_HIDDEN)
+	{
+		const uint uNew = this->uDock;
+		this->ShowDock(FORMSTATE_HIDDEN);
+		this->ChangeState(uNew);
+		this->rRestore = this->rGrab;	//Not at the edge of the screen, but where it came from.
+	}
+}
+
 void Form::HandleMouse(const FORMEVENT *pEvent)
 {
 	const MOUSEEVENT *pMouse = &pEvent->Mouse;
@@ -1157,10 +1272,15 @@ void Form::HandleMouse(const FORMEVENT *pEvent)
 		const int iDeltaY = pEvent->iScreenY - this->iGrabY;
 		if(this->uFrameAction == HIT_CAPTION)
 		{
-			this->SetLocation(this->rGrab.iX + iDeltaX, this->rGrab.iY + iDeltaY);
+			this->DragCaption(pEvent);
 		}
 		else if(this->uFrameAction & HIT_RESIZE)
 		{
+			if(IsPlaced(this->uState) && (iDeltaX || iDeltaY))
+			{
+				this->uState = FORMSTATE_NORMAL;	//A docked form with another size is not docked any more.
+				this->Surface.SetState(FORMSTATE_NORMAL);
+			}
 			Rect rNew = this->rGrab;
 			if(this->uFrameAction & ANCHOR_LEFT)
 			{
@@ -1249,10 +1369,6 @@ void Form::HandleMouse(const FORMEVENT *pEvent)
 				return;
 			}
 			this->uLastTitleClick = uNow;
-			if(this->uState == FORMSTATE_MAXIMIZED)
-			{
-				return;
-			}
 		}
 		if(uHit == HIT_CAPTION || (uHit & HIT_RESIZE))
 		{
@@ -1286,7 +1402,8 @@ void Form::HandleMouse(const FORMEVENT *pEvent)
 		this->iPressX = pMouse->iX;
 		this->iPressY = pMouse->iY;
 		pUnder->bItemPressed = false;
-		if(this->bCaptureLeft && pUnder->CanFocus())
+		//Also with the right button: what its menu does is for this control.
+		if((uPressed & (MOUSEBUTTON_LEFT | MOUSEBUTTON_RIGHT)) && pUnder->CanFocus())
 		{
 			this->SetFocusTo(pUnder);
 		}

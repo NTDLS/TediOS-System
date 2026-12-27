@@ -21,13 +21,13 @@ extern "C" int ApplicationMain(void)
 
 | Function | What it does |
 |---|---|
-| `GetTime(&Time)` | A `SystemTime`: `Hour` (0 to 23), `Minute`, `Second` |
-| `GetDate(&Date)` | A `SystemDate`: `Year`, `Month` (1 to 12), `Date` (1 to 31), `Day` (0 is Sunday) |
-| `GetTickCount()` | Milliseconds since the PC started. Starts again at 0 after 49 days: only use the difference of two |
-| `Sleep(uMilliseconds)` | Waits without using the CPU. `false` if Ctrl+C ended it early |
-| `PrintTime()`, `PrintDate()` | Prints them, like the shell does. They are as the user wants to see them, see [Preferences](Preferences.md) |
-| `DayNumber(iYear, iMonth, iDay)` | The days since 1970-01-01, for the days between two dates |
-| `DateOfDay(uDays, &Date)` | The other way, with the day of the week |
+| `void GetTime(SystemTime *pOut)` | A `SystemTime`: `Hour` (0 to 23), `Minute`, `Second` |
+| `void GetDate(SystemDate *pOut)` | A `SystemDate`: `Year`, `Month` (1 to 12), `Date` (1 to 31), `Day` (0 is Sunday) |
+| `uint GetTickCount()` | Milliseconds since the PC started. Starts again at 0 after 49 days: only use the difference of two |
+| `bool Sleep(uint uMilliseconds)` | Waits without using the CPU. `false` if Ctrl+C ended it early |
+| `void PrintTime()`<br>`void PrintDate()` | Prints them, like the shell does. They are as the user wants to see them, see [Preferences](Preferences.md) |
+| `int DayNumber(int iYear, int iMonth, int iDay)` | The days since 1970-01-01, for the days between two dates |
+| `void DateOfDay(uint uDays, SystemDate *pOut)` | The other way, with the day of the week |
 
 The time is the one of the clock of the PC, which is local time. It can not be set. How far it is from UTC is in the [Preferences](Preferences.md). `WAIT_FOREVER` is for timeouts, not for `Sleep()`.
 

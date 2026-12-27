@@ -26,6 +26,7 @@
 #define ENTRY_NAME			260				//Characters of a path, with the null.
 #define ENTRY_FLAGS			0x4064			//Attributes, time and size are there, and Windows displays its progress.
 #define WINDOWS_READONLY	0x01
+#define WINDOWS_HIDDEN		0x02
 #define WINDOWS_DIRECTORY	0x10
 #define WINDOWS_NORMAL		0x80
 
@@ -481,7 +482,9 @@ void RdpFilesOut::AnswerList(const FILEREQUEST *pRequest)
 		const uint uAttributes = pEntry->Info.uAttributes;
 		Writer.Dword(ENTRY_FLAGS);
 		Writer.Zeros(32);
-		Writer.Dword((uAttributes & FILEATTRIB_DIRECTORY) ? WINDOWS_DIRECTORY : (uAttributes & FILEATTRIB_READONLY) ? WINDOWS_READONLY : WINDOWS_NORMAL);
+		const uint uWindows = ((uAttributes & FILEATTRIB_DIRECTORY) ? WINDOWS_DIRECTORY : (uAttributes & FILEATTRIB_READONLY) ? WINDOWS_READONLY : 0)
+			| ((uAttributes & FILEATTRIB_HIDDEN) ? WINDOWS_HIDDEN : 0);
+		Writer.Dword(uWindows ? uWindows : WINDOWS_NORMAL);
 		Writer.Zeros(16);
 		Writer.Long(RdpTimes::ToWindows(&pEntry->Info.Modified, this->pZone));
 		const ui64 uSize = (uAttributes & FILEATTRIB_DIRECTORY) ? 0 : pEntry->Info.uSize;

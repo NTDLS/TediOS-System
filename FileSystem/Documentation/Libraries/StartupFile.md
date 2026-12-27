@@ -35,19 +35,35 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `Load(sWhy)` | Reads the file. False when it has a mistake: `sWhy` says which one, and there are no entries. Having no file is right |
-| `Save(sWhy)` | Writes it. False when that failed, the old file is still there then |
-| `Changed()` | The file is another one than at the last `Load()` or `Save()` |
-| `Path()`, `SearchPath()` | The path of the file, and the directories for `PATH`, with `;` |
-| `Count()`, `Entry(uIndex)` | The entries, from the first that starts to the last |
-| `Add(pEntry)`, `Set(uIndex, pEntry)` | Copy it. False without memory, or with more than `STARTUPFILE_MAX_ENTRIES` (256) |
-| `SetEnabled(uIndex, bEnabled)`, `Remove(uIndex)`, `Swap(uIndex, uOther)` | Change the list |
-| `FindFile(sOut)` | The path of the file on the disk that TediOS started from, or else on `C:` |
+| `bool Load(char *sWhy)` | Reads the file. False when it has a mistake: `sWhy` says which one, and there are no entries. Having no file is right |
+| `bool Save(char *sWhy)` | Writes it. False when that failed, the old file is still there then |
+| `bool Changed() const` | The file is another one than at the last `Load()` or `Save()` |
+| `const char *Path() const`<br>`const char *SearchPath() const` | The path of the file, and the directories for `PATH`, with `;` |
+| `uint Count() const`<br>`const StartupEntry *Entry(uint uIndex) const` | The entries, from the first that starts to the last |
+| `bool Add(const StartupEntry *pEntry)`<br>`bool Set(uint uIndex, const StartupEntry *pEntry)` | Copy it. False without memory, or with more than `STARTUPFILE_MAX_ENTRIES` (256) |
+| `void SetEnabled(uint uIndex, bool bEnabled)`<br>`void Remove(uint uIndex)`<br>`void Swap(uint uIndex, uint uOther)` | Change the list |
+| `static bool FindFile(char *sOut)` | The path of the file on the disk that TediOS started from, or else on `C:` |
 
 Nothing is written before `Save()`. That keeps the comments: only an entry that was changed with `Set()` is written again as a whole, and `SetEnabled()` changes one word. The
 new text is read before it replaces the file, to be sure that it gives the same entries.
 
 ## StartupEntry
 
-`sName`, `sApplication`, `sDirectory`, `bEnabled` and `bWait` can be set directly. `Arguments()` and `SetArguments(sText)` are for the arguments, which have any length.
-`FillName()` gives an entry without a name that of its application.
+| Member | What it does |
+|---|---|
+| `char sName[STARTUPFILE_NAME_SIZE]` | What is displayed. When the file has none, it is that of the application |
+| `char sApplication[APPLICATION_MAX_PATH]` | A name that is in `PATH`, or a path. Also a batch file |
+| `char sDirectory[APPLICATION_MAX_PATH]` | Where it starts, empty for the directory of the shell |
+| `bool bEnabled` | It starts |
+| `bool bWait` | The next one only starts when this one has exited |
+| `bool SetArguments(const char *sArguments)`<br>`const char *Arguments() const` | The arguments, of any length. `false` without memory |
+| `bool Copy(const StartupEntry *pFrom)` | Makes it the same as another one. `false` without memory |
+| `bool IsSame(const StartupEntry *pOther) const` | All of it is the same |
+| `void FillName()` | Without a name it gets that of its application: `Notepad` for `C:\Apps\Notepad.bxe` |
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `STARTUPFILE_NAME` | `System\Startup.yaml` | The file, on the disk of TediOS |
+| `STARTUPFILE_NAME_SIZE` | 64 | Characters of a name, with the zero at the end |
+| `STARTUPFILE_WHY_SIZE` | 512 | Room for the reason of an error |
+| `STARTUPFILE_MAX_ENTRIES` | 256 | The most entries |

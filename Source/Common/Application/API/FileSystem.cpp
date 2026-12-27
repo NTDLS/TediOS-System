@@ -84,6 +84,11 @@ bool FileSystem::SetFileTime(const char *sPath, const SYSFILETIME *pModified)
 	return SysCall(SYS_FILE_SETTIME, (uintptr_t)sPath, (uintptr_t)pModified) != 0;
 }
 
+bool FileSystem::SetAttributes(const char *sPath, uint uAttributes)
+{
+	return SysCall(SYS_FILE_SETATTRIBUTES, (uintptr_t)sPath, uAttributes) != 0;
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 uint FileSystem::ListDisks(SYSDISKINFO *pOut, uint uMaxCount)
@@ -298,9 +303,16 @@ bool FileSystem::MakeTemporary(const char *sPath, char *sOut)
 bool FileSystem::Replace(const char *sTemporary, const char *sPath)
 {
 	SYSFILEINFO Info;
-	if(FileSystem::GetFileInfo(sPath, &Info) && !FileSystem::DeleteFile(sPath))
+	if(FileSystem::GetFileInfo(sPath, &Info))
 	{
-		return false;
+		if(Info.uAttributes & FILEATTRIB_HIDDEN)
+		{
+			(void)FileSystem::SetAttributes(sTemporary, FILEATTRIB_HIDDEN);
+		}
+		if(!FileSystem::DeleteFile(sPath))
+		{
+			return false;
+		}
 	}
 	return FileSystem::Rename(sTemporary, sPath);
 }

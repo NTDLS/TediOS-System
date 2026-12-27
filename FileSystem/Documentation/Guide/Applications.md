@@ -52,11 +52,15 @@ The disks and directories in a tree, the selected directory in a list.
 | The right button | The menu for files, which the [desktop](Desktop.md) has too. On a disk in the tree it has *Disk properties* |
 | Ctrl+X, Ctrl+C, Ctrl+V | Cut, copy and paste |
 | Ctrl+Shift+C | Copies the complete path as text. *Copy name* in the menu copies only the name |
-| Del, F2 | Delete, rename |
+| Del, F2 | Move to the [Trash Bin](Desktop.md#the-trash-bin), rename |
+| Shift+Del | Delete for good |
+| Alt+Enter | *Properties*: the type, the size and the dates, and what is in a directory. Without a selection, of the directory itself |
+| Ctrl+Shift+N | A new directory |
 | A click on the head of a column | Sorts by it, and again in the other direction. Directories always come first |
 | Dragging a line in that head, or the bar beside the tree | Gives one side more room |
 | F5, the button *Refresh* | Reads the disks, the open directories and the list again |
 | Ctrl+click, Shift+click, Ctrl+A | Select more than one, in the list and in the tree |
+| Dragging beside the names in the list, or below them | A box, which selects the rows that it touches. With Ctrl or Shift, the ones that were selected before stay. At the edge the list scrolls |
 | Dragging | Moves, also to the desktop or another Explore. Ctrl copies. The right button asks: move, copy, or make a [shortcut](Desktop.md#shortcuts). A text at the pointer says what a drop does. Files of a CD are always copied |
 
 What other applications add, change or delete appears by itself, within about a second. On a drive of a Remote Desktop client it takes a few seconds.
@@ -67,7 +71,7 @@ Nothing changes by itself while a dialog or a menu is open, or while you drag. A
 the other applications for a file. What takes longer than a moment displays how far it is, with a button to cancel it.
 
 A shortcut (`.lnk`) opens what it is for. Its extension is only displayed with *Extensions of shortcuts* in the View menu, a setting that
-[Desktop](Desktop.md) has too. The widths and the order of the list are kept in `AppData\Explore\Settings.yaml`.
+[Desktop](Desktop.md) has too. So is *Hidden files*, which displays [those](Desktop.md#hidden-files) in gray. The widths and the order of the list are kept in `AppData\Explore\Settings.yaml`.
 
 *Disk properties* displays how full a disk is, how many files and directories it has and the largest one, the blocks of its
 [file system](../Kernel/SFS-Format.md) with the fragmentation, and the drive itself. The files and the blocks are counted while the form is open.
@@ -168,6 +172,9 @@ Pencil, eraser, line, rectangle, ellipse, fill and a color picker, five line wid
 color and the right button with the second, which is also the one of the eraser. The palette and the picker set the first color with the
 left button and the second with the right one. The last color of the palette is transparent. Shift makes squares, circles and straight
 lines, and Esc stops what is being drawn. *Edit*, *Picture size* makes the picture larger or cuts it off. It saves PNG and BMP files.
+
+Ctrl+C copies the whole picture. Ctrl+V pastes one at the top left, like a [screenshot](Desktop.md#keys), and makes the picture larger if it has to. An empty
+new picture gets the size of what is pasted.
 
 It keeps up to 100 steps to undo (`DRAWING_MAX_STEPS`), in at most 32 MB (`DRAWING_UNDO_SIZE`).
 
@@ -723,7 +730,7 @@ type the address that `rdpserv` prints or that `ipconfig` displays.
 - **Files on the clipboard.** Copy files or directories in the Explorer of Windows and paste them in `explore` or `fileman`, or the other way around. What is in them is only
   sent when you paste, so stay connected until that is done. Drives do not have to be shared for it.
 - A name with characters that TediOS does not have, or longer than 95 characters, gets another one here, like `___~D6A3.txt`. On your PC it stays as it is.
-- The clipboard is shared, for files, and for text up to 16 MB. TediOS gets what you copy on the PC at once, not only when you paste it, also passwords. To
+- The clipboard is shared, for files, and for text up to 80 MB. Pictures stay in TediOS. TediOS gets what you copy on the PC at once, not only when you paste it, also passwords. To
   keep it apart, clear *Clipboard* in *Local Resources* of the client, or set `clipboard` to `false`.
 - You hear what TediOS plays, about a tenth of a second later. *Local Resources*, *Remote audio* of the client turns that off, and so does `sound`.
 - TediOS has the 256 characters of code page 437. Others become something similar: a euro sign is `EUR`, and what has nothing similar is `?`.

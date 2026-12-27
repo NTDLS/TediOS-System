@@ -12,7 +12,7 @@ static uint guTotal;
 
 static int Count(void *pArgument)
 {
-	const uint uStep = (uint)pArgument;
+	const uint uStep = (uint)(uintptr_t)pArgument;
 	uint uSum = 0;
 	for(uint uNumber = 0; uNumber < 1000000; uNumber += uStep)
 	{
@@ -29,7 +29,7 @@ extern "C" int ApplicationMain(void)
 	uint *pIds = (uint *)calloc(uThreads, sizeof(uint));
 	for(uint uThread = 0; pIds && uThread < uThreads; uThread++)
 	{
-		CreateThread(Count, (void *)(uThread + 1), &pIds[uThread]);
+		CreateThread(Count, (void *)(uintptr_t)(uThread + 1), &pIds[uThread]);
 	}
 	for(uint uThread = 0; pIds && uThread < uThreads; uThread++)
 	{
@@ -49,17 +49,17 @@ extern "C" int ApplicationMain(void)
 
 | Function | What it does |
 |---|---|
-| `CreateThread(pFunction, pArgument, &uId, uStackSize = THREAD_STACK_SIZE)` | Runs `int Function(void *pArgument)` in a new thread. `false` if there is no memory |
-| `WaitThread(uId, uTimeout, &iExitCode)` | Waits until it has ended, and frees it. `PROCESS_EXITED`, `PROCESS_RUNNING` if the time was up or after Ctrl+C, or `PROCESS_NOT_FOUND` |
-| `ExitThread(iExitCode)` | Ends this thread, like returning from its function |
-| `GetThreadId()` | The id of this thread |
-| `SetThreadData(pData, pFree = NULL)`, `GetThreadData()` | One pointer that this thread has for itself, `NULL` at the start. `WaitThread()` calls `pFree(pData)` when the thread has ended. An application with [Newlib](../Libraries/Newlib.md) can not use it: `errno` is there |
-| `YieldThread()` | Lets another thread run, if one is ready |
-| `GetCpuCount()` | How many threads can run at once |
-| `GetCpuInfo(pInfo, uMaxCount)` | Fills a `SYSCPUINFO` for each CPU, and returns how many there are: `uTime` and `uIdleTime`, in milliseconds since the start. The difference between two calls tells how busy it was |
-| `GetInterruptInfo(uIndex, pInfo)` | Fills a `SYSINTERRUPTINFO`: a kind of interrupt, the CPU that gets it, and how often each CPU got it. False after the last |
-| `SetInterruptCpu(uIrq, uCpu)` | That CPU handles the interrupts of a device from now on. False if that is not possible |
-| `GetCpuFeatures()` | What applications can use: `CPUFEATURE_SSE2`, which every 64-bit processor has. The kernel keeps the SSE registers of every thread |
+| `bool CreateThread(THREADPROC pProc, void *pArgument, uint *pId, uint uStackSize = THREAD_STACK_SIZE)` | Runs `int Function(void *pArgument)` in a new thread. `false` if there is no memory |
+| `uint WaitThread(uint uId, uint uTimeout, int *pExitCode)` | Waits until it has ended, and frees it. `PROCESS_EXITED`, `PROCESS_RUNNING` if the time was up or after Ctrl+C, or `PROCESS_NOT_FOUND` |
+| `void ExitThread(int iExitCode)` | Ends this thread, like returning from its function |
+| `uint GetThreadId()` | The id of this thread |
+| `void SetThreadData(void *pData, void (*pFree)(void *pData) = NULL)`<br>`void *GetThreadData()` | One pointer that this thread has for itself, `NULL` at the start. `WaitThread()` calls `pFree(pData)` when the thread has ended. An application with [Newlib](../Libraries/Newlib.md) can not use it: `errno` is there |
+| `void YieldThread()` | Lets another thread run, if one is ready |
+| `uint GetCpuCount()` | How many threads can run at once |
+| `uint GetCpuInfo(SYSCPUINFO *pOut, uint uMaxCount)` | Fills a `SYSCPUINFO` for each CPU, and returns how many there are: `uTime` and `uIdleTime`, in milliseconds since the start. The difference between two calls tells how busy it was |
+| `bool GetInterruptInfo(uint uIndex, SYSINTERRUPTINFO *pOut)` | Fills a `SYSINTERRUPTINFO`: a kind of interrupt, the CPU that gets it, and how often each CPU got it. False after the last |
+| `bool SetInterruptCpu(uint uIrq, uint uCpu)` | That CPU handles the interrupts of a device from now on. False if that is not possible |
+| `uint GetCpuFeatures()` | What applications can use: `CPUFEATURE_SSE2`, which every 64-bit processor has. The kernel keeps the SSE registers of every thread |
 
 - The process exits when `ApplicationMain()` returns, or when any thread calls `Exit()`. Wait for your threads first.
 - Wait once for each thread. Without that, its stack stays until the process exits.
@@ -85,9 +85,9 @@ Only one thread at a time can hold it.
 
 | Member | What it does |
 |---|---|
-| `Lock()` | Waits until it is free, and takes it |
-| `TryLock()` | Takes it if it is free, otherwise `false` |
-| `Unlock()` | Gives it back. Only the thread that has it |
+| `void Lock()` | Waits until it is free, and takes it |
+| `bool TryLock()` | Takes it if it is free, otherwise `false` |
+| `void Unlock()` | Gives it back. Only the thread that has it |
 
 It is not recursive: a thread that locks it twice waits for itself, forever. `MutexGuard Guard(&Lock)` locks it, and unlocks it at the end of
 the block.
@@ -98,9 +98,9 @@ A signal that stays on until it is reset. All threads that wait for it go on.
 
 | Member | What it does |
 |---|---|
-| `Set()`, `Reset()` | Turns it on and off |
-| `IsSet()` | It is on |
-| `Wait(uTimeout = WAIT_FOREVER)` | Waits until it is on. `false` if the time was up, or after Ctrl+C |
+| `void Set()`<br>`void Reset()` | Turns it on and off |
+| `bool IsSet()` | It is on |
+| `bool Wait(uint uTimeout = WAIT_FOREVER)` | Waits until it is on. `false` if the time was up, or after Ctrl+C |
 
 A `Mutex` or `Event` that is not global or static starts with what was in its memory. Clear it: `memset(&Lock, 0, sizeof(Lock))`. A member of an
 object needs that in the constructor.
@@ -111,6 +111,12 @@ Each changes a `volatile uint` in one step, and returns what it was:
 
 | Function | What it does |
 |---|---|
-| `AtomicAdd(&uValue, uAdd)` | Adds |
-| `AtomicSwap(&uValue, uNew)` | Sets it |
-| `AtomicCompareSwap(&uValue, uExpected, uNew)` | Sets it only if it is `uExpected` |
+| `uint AtomicAdd(volatile uint *pValue, uint uAdd)` | Adds |
+| `uint AtomicSwap(volatile uint *pValue, uint uValue)` | Sets it |
+| `uint AtomicCompareSwap(volatile uint *pValue, uint uExpected, uint uNew)` | Sets it only if it is `uExpected` |
+
+## Variables of a thread
+
+| Function | What it does |
+|---|---|
+| `void SetThreadVariables(const void *pStart, uint uStartBytes, uint uBytes, uint uAlignment)` | Only for the start of an application that has `thread_local` variables, before anything uses them: how they start, and their size with those that start as zeros. Every thread gets a copy, this one at once. The start of an application does it by itself, see `link.ld` |

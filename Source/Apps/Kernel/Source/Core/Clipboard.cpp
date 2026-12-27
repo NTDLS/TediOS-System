@@ -28,7 +28,7 @@ static uint guChanges = 1;	//Never 0.
 uint Clipboard::Set(const void *pText, uint uBytes, uint uKind)
 {
 	char *pNew = NULL;
-	if(uBytes > CLIPBOARD_MAX_SIZE || (uKind != CLIPBOARD_TEXT && uKind != CLIPBOARD_FILES))
+	if(uBytes > CLIPBOARD_MAX_SIZE || uKind < CLIPBOARD_TEXT || uKind > CLIPBOARD_PICTURE)
 	{
 		return 0;
 	}

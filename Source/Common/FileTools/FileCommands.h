@@ -19,6 +19,8 @@
 
     Drag and drop: call Drag() for ItemDrag, DragOver() for DragOver and Drop() for DragDrop. The left button moves, with Ctrl it copies. With
         the right button a menu asks.
+
+    What is deleted goes to the Trash Bin, see Trash.h. A view that displays the trash gives the paths that its files have there.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -41,12 +43,21 @@
 #define FILECOMMAND_ADD_TO_ZIP		0x0400
 #define FILECOMMAND_NEW_DIRECTORY	0x0800
 #define FILECOMMAND_DISK_PROPERTIES	0x1000
+#define FILECOMMAND_PROPERTIES		0x2000	//Of what is selected, else of the directory.
+#define FILECOMMAND_DELETE_FOREVER	0x4000	//Without the Trash Bin.
+#define FILECOMMAND_RESTORE			0x8000	//From the Trash Bin.
+#define FILECOMMAND_EMPTY_TRASH		0x10000
 
 //For files and directories, and for an empty place between them.
 #define FILECOMMANDS_ITEM	(FILECOMMAND_OPEN | FILECOMMAND_OPEN_WITH | FILECOMMAND_CUT | FILECOMMAND_COPY | FILECOMMAND_PASTE | \
-	FILECOMMAND_COPY_NAME | FILECOMMAND_COPY_PATH | FILECOMMAND_RENAME | FILECOMMAND_DELETE | FILECOMMAND_EXTRACT | FILECOMMAND_ADD_TO_ZIP | \
-	FILECOMMAND_NEW_DIRECTORY)
-#define FILECOMMANDS_EMPTY	(FILECOMMAND_PASTE | FILECOMMAND_COPY_PATH | FILECOMMAND_NEW_DIRECTORY)
+	FILECOMMAND_COPY_NAME | FILECOMMAND_COPY_PATH | FILECOMMAND_RENAME | FILECOMMAND_DELETE | FILECOMMAND_DELETE_FOREVER | FILECOMMAND_EXTRACT | FILECOMMAND_ADD_TO_ZIP | \
+	FILECOMMAND_NEW_DIRECTORY | FILECOMMAND_PROPERTIES)
+#define FILECOMMANDS_EMPTY	(FILECOMMAND_PASTE | FILECOMMAND_COPY_PATH | FILECOMMAND_NEW_DIRECTORY | FILECOMMAND_PROPERTIES)
+
+//For what is in the Trash Bin, and for the Trash Bin itself: its icon, or its directory.
+#define FILECOMMANDS_IN_TRASH	(FILECOMMAND_RESTORE | FILECOMMAND_CUT | FILECOMMAND_COPY | FILECOMMAND_DELETE_FOREVER | FILECOMMAND_EMPTY_TRASH | \
+	FILECOMMAND_PROPERTIES)
+#define FILECOMMANDS_TRASH		(FILECOMMAND_OPEN | FILECOMMAND_EMPTY_TRASH | FILECOMMAND_COPY_PATH | FILECOMMAND_PROPERTIES)
 
 #define FILECOMMANDS_MAX_ITEMS		64	//In all of its menus.
 #define FILECOMMANDS_MAX_MENUS		8
@@ -99,10 +110,14 @@ private:
 	void Open(void);
 	void NewDirectory(void);
 	void Rename(void);
-	void Delete(void);
+	void Delete(bool bForever);
+	void Discard(const char *const *sPaths, uint uCount, bool bForever);	//Into the Trash Bin, or for good.
+	void Restore(void);
+	void EmptyTrash(void);
 	void ToClipboard(bool bCut);
 	void CopyText(bool bPath);
 	void Paste(void);
+	void Properties(void);
 	void ExtractHere(void);
 	void AddToZip(void);
 	void Transfer(const char *const *sPaths, uint uCount, const char *sDirectory, bool bMove);

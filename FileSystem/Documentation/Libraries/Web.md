@@ -59,14 +59,16 @@ so that loading the page again does not send the form again.
 
 | Function | What it does |
 |---|---|
-| `Read()` | Reads the request, first. `false` if the web server did not start this application |
-| `Method()` | `GET`, `HEAD` or `POST`. For `HEAD` the web server leaves the page out |
-| `Path()` | The address without the query, like `/hello`, as the browser sent it |
-| `Query()` | What comes after the `?`, or empty |
-| `GetValue(sName, sOut, uSize)` | A field of the form that was sent, or a value of the query, decoded. `false` if there is none |
-| `GetHeader(sName, sOut, uSize)` | A header, like `Cookie`. `X-Remote-Address` is the address of the browser |
-| `Body()`, `BodyLength()` | What was sent with a `POST`, also when it is not a form |
-| `Decode(pText, uLength, sOut, uSize)` | Decodes a part of an address, with `%20` and `+` |
+| `bool Read()` | Reads the request, first. `false` if the web server did not start this application |
+| `const char *Method() const` | `GET`, `HEAD` or `POST`. For `HEAD` the web server leaves the page out |
+| `const char *Path() const` | The address without the query, like `/hello`, as the browser sent it |
+| `const char *Query() const` | What comes after the `?`, or empty |
+| `bool GetValue(const char *sName, char *sOut, uint uSize) const` | A field of the form that was sent, or a value of the query, decoded. `false` if there is none |
+| `bool GetHeader(const char *sName, char *sOut, uint uSize) const` | A header, like `Cookie`. `X-Remote-Address` is the address of the browser |
+| `const char *Body() const`<br>`uint BodyLength() const` | What was sent with a `POST`, also when it is not a form |
+| `static uint Decode(const char *pText, uint uLength, char *sOut, uint uSize)` | Decodes a part of an address, with `%20` and `+` |
+| `static bool FindHeader(const char *pHeaders, const char *sName, char *sOut, uint uSize)` | Looks for a header in a text with many of them, that starts with the `\n` before the first one |
+| `int HexValue(char c)` | The value of one hexadecimal digit, -1 if it is none |
 
 Values that do not fit are cut off. Forms with files (`multipart/form-data`) are only in `Body()`.
 
@@ -76,12 +78,12 @@ A text that grows, to build the page.
 
 | Function | What it does |
 |---|---|
-| `Add(sText)` | Adds HTML as it is |
-| `AddHtml(sText)` | Adds text: `<` becomes `&lt;`. **Use it for everything that comes from a visitor** |
-| `AddUrl(sText)` | Adds a name in a link: a space becomes `%20` |
-| `AddBytes(pBytes, uCount)` | Adds bytes |
-| `Text()`, `Length()` | All of it |
-| `Failed()` | There was not enough memory for all of it |
+| `void Add(const char *sText)` | Adds HTML as it is |
+| `void AddHtml(const char *sText)` | Adds text: `<` becomes `&lt;`. **Use it for everything that comes from a visitor** |
+| `void AddUrl(const char *sText)` | Adds a name in a link: a space becomes `%20` |
+| `void AddBytes(const char *pBytes, uint uCount)` | Adds bytes |
+| `const char *Text() const`<br>`uint Length() const` | All of it |
+| `bool Failed() const` | There was not enough memory for all of it |
 
 `printf()` works for the page too. `Source/Apps/GuestBook` is a larger example, with a form and a file. Two copies of an application can run at the same time, for two
 visitors: when one writes a file, the other one can not open it, so try again after a moment.

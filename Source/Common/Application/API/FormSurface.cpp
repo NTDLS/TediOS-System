@@ -111,6 +111,11 @@ bool FormSurface::Activate(void)
 	return this->uHandle && SysCall(SYS_FORM_ACTIVATE, this->uHandle) != 0;
 }
 
+bool FormSurface::SetPreview(const FORMPREVIEW *pPreview)
+{
+	return this->uHandle && SysCall(SYS_FORM_SETPREVIEW, this->uHandle, (uintptr_t)pPreview) != 0;
+}
+
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 bool FormSurface::Draw(uint uX, uint uY, uint uWidth, uint uHeight)

@@ -83,12 +83,12 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `ScrollBar(bVertical = true)` | `false` in the constructor makes a horizontal one. As a member: `: Across(false)` in the initializer list of your constructor |
-| `SetRange(iMaximum, iPage)` | How much there is, and how much can be seen |
-| `Maximum()`, `Page()` | Those two |
-| `IsNeeded()` | Not everything can be seen: `Maximum() > Page()` |
-| `SetValue(iValue)`, `Value()` | The first line or pixel that is displayed. Kept inside the range. Does not raise `Scroll` |
-| `SetSmallChange(iChange)`, `SmallChange()` | What an arrow does. 1 by default |
+| `ScrollBar(bool bVertical = true)` | `false` in the constructor makes a horizontal one. As a member: `: Across(false)` in the initializer list of your constructor |
+| `void SetRange(int iMaximum, int iPage)` | How much there is, and how much can be seen |
+| `int Maximum()`<br>`int Page()` | Those two |
+| `bool IsNeeded()` | Not everything can be seen: `Maximum() > Page()` |
+| `void SetValue(int iValue)`<br>`int Value()` | The first line or pixel that is displayed. Kept inside the range. Does not raise `Scroll` |
+| `void SetSmallChange(int iChange)`<br>`int SmallChange()` | What an arrow does. 1 by default |
 | `Scroll` | Event: the user changed `Value()` |
 
 ## Mouse
@@ -99,6 +99,24 @@ extern "C" int ApplicationMain(void)
 | Beside the thumb | One `Page()` |
 | Dragging the thumb | Any value |
 | The wheel over it | `SmallChange()` for each of the [`wheelLines`](../API/Preferences.md), 3 by default |
+
+## From Control
+
+`ScrollBar` is a [Control](Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text, not displayed by this control](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](Control.md#parent-and-children) | `Add(pChild)`, `Remove(pChild)`, `Parent()`, `FindForm()` |
+| [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
 
 ## Defaults
 

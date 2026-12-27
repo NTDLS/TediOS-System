@@ -67,16 +67,16 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `SetImage(pImage)`, `GetImage()` | What it displays. The application owns it. `NULL` displays nothing |
-| `ImageChanged()` | Call it when the image has another size, or was loaded again |
-| `InvalidateImage(rPixels)` | Call it when only pixels changed: this part of the image, in pixels of the image, is drawn again |
-| `SetFit()`, `IsFit()` | All of the image is seen, made smaller when it has to be. It stays that way when the control changes size, until the zoom is set |
-| `SetZoom(iZoom)` | The zoom in eighths: 8 is 100%. The middle stays in the middle |
-| `ZoomIn()`, `ZoomOut()` | Twice as large, or half |
-| `Percent()` | The zoom as a percentage, also when it fits |
-| `SetPanning(bPanning)` | The left button drags the picture around, and the wheel zooms without Ctrl. `false` by default |
-| `ImageRect()` | Where the image is in the control, with the parts that can not be seen |
-| `PixelAt(iX, iY, &iPixelX, &iPixelY)` | The pixel of the image at a place in the control. `false` if that is beside the image. The pixel is then outside of it, which is useful for a line that is drawn past the edge |
+| `void SetImage(Image *pImage)`<br>`Image *GetImage()` | What it displays. The application owns it. `NULL` displays nothing |
+| `void ImageChanged()` | Call it when the image has another size, or was loaded again |
+| `void InvalidateImage(const Rect &rPixels)` | Call it when only pixels changed: this part of the image, in pixels of the image, is drawn again |
+| `void SetFit()`<br>`bool IsFit()` | All of the image is seen, made smaller when it has to be. It stays that way when the control changes size, until the zoom is set |
+| `void SetZoom(int iZoom)` | The zoom in eighths: 8 is 100%. The middle stays in the middle |
+| `void ZoomIn()`<br>`void ZoomOut()` | Twice as large, or half |
+| `int Percent()` | The zoom as a percentage, also when it fits |
+| `void SetPanning(bool bPanning)` | The left button drags the picture around, and the wheel zooms without Ctrl. `false` by default |
+| `Rect ImageRect()` | Where the image is in the control, with the parts that can not be seen |
+| `bool PixelAt(int iX, int iY, int *pX, int *pY)` | The pixel of the image at a place in the control. `false` if that is beside the image. The pixel is then outside of it, which is useful for a line that is drawn past the edge |
 | `ZoomChanged` | Event: the zoom changed |
 
 ## Keys and mouse
@@ -89,6 +89,24 @@ extern "C" int ApplicationMain(void)
 | `1` | 100% |
 | The wheel | Scrolls, with Shift to the side. With Ctrl, or with panning, it zooms at the mouse |
 | Dragging | Moves the picture, with panning |
+
+## From Control
+
+`ImageBox` is a [Control](Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text, not displayed by this control](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](Control.md#parent-and-children) | `Add(pChild)`, `Remove(pChild)`, `Parent()`, `FindForm()` |
+| [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
 
 ## Defaults
 

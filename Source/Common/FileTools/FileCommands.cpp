@@ -3,18 +3,22 @@
 #define _FILETOOLS_FILECOMMANDS_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The menu for files and what its commands do, see FileCommands.h. FileTransfer.cpp copies, moves and deletes, FileZips.cpp has the zip files.
+    The menu for files and what its commands do, see FileCommands.h. FileTransfer.cpp copies and moves, FileTrash.cpp deletes and
+        restores, FileZips.cpp has the zip files.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "../STDLib.H"
 #include "../String.H"
 #include "../sprintf.H"
+#include "../Trash/Trash.h"
 
 #include "FileCommands.h"
 #include "FileJob.h"
 #include "Shortcut.h"
 #include "DiskPropertiesForm.h"
+#include "FilePropertiesForm.h"
+#include "ViewSettings.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -30,6 +34,7 @@ typedef struct _tag_Command_Text {
 static const COMMANDTEXT gCommands[] = {
 	{ FILECOMMAND_OPEN, 0, "&Open", 0, 0 },
 	{ FILECOMMAND_OPEN_WITH, 0, NULL, 0, 0 },
+	{ FILECOMMAND_RESTORE, 0, "Re&store", 0, 0 },
 	{ FILECOMMAND_CUT, 1, "Cu&t", KEY_X, KEYMOD_CTRL },
 	{ FILECOMMAND_COPY, 1, "&Copy", KEY_C, KEYMOD_CTRL },
 	{ FILECOMMAND_PASTE, 1, "&Paste", KEY_V, KEYMOD_CTRL },
@@ -37,10 +42,13 @@ static const COMMANDTEXT gCommands[] = {
 	{ FILECOMMAND_COPY_PATH, 2, "Cop&y path", KEY_C, KEYMOD_CTRL | KEYMOD_SHIFT },
 	{ FILECOMMAND_RENAME, 3, "&Rename...", KEY_F2, 0 },
 	{ FILECOMMAND_DELETE, 3, "&Delete", KEY_DELETE, 0 },
+	{ FILECOMMAND_DELETE_FOREVER, 3, "Delete for &good...", KEY_DELETE, KEYMOD_SHIFT },
+	{ FILECOMMAND_EMPTY_TRASH, 3, "E&mpty the Trash Bin...", 0, 0 },
 	{ FILECOMMAND_EXTRACT, 4, "&Extract here", 0, 0 },
 	{ FILECOMMAND_ADD_TO_ZIP, 4, "Add to &zip...", 0, 0 },
-	{ FILECOMMAND_NEW_DIRECTORY, 5, "&New directory...", 0, 0 },
-	{ FILECOMMAND_DISK_PROPERTIES, 6, "D&isk properties...", 0, 0 }
+	{ FILECOMMAND_NEW_DIRECTORY, 5, "&New directory...", KEY_N, KEYMOD_CTRL | KEYMOD_SHIFT },
+	{ FILECOMMAND_DISK_PROPERTIES, 6, "D&isk properties...", 0, 0 },
+	{ FILECOMMAND_PROPERTIES, 6, "Propert&ies...", KEY_RETURN, KEYMOD_ALT }
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -124,15 +132,32 @@ uint FileCommands::Usable(void)
 	this->pView->SelectedFiles(&Selected);
 	this->pView->CurrentDirectory(sDirectory);
 	const uint uCount = Selected.Count();
-	uint uUsable = FILECOMMAND_COPY_NAME | FILECOMMAND_COPY_PATH | FILECOMMAND_DISK_PROPERTIES;
+
+	//The Trash Bin itself is only opened and emptied. What is in it can be restored, or taken out of it.
+	bool bTrash = false;
+	for(uint uPath = 0; uPath < uCount && !bTrash; uPath++)
+	{
+		bTrash = TrashBin::IsTrash(Selected.Get(uPath));
+	}
+	const bool bInTrash = !bTrash && TrashBin::IsTrash(sDirectory);
+	if(bTrash || bInTrash)
+	{
+		uint uTrash = FILECOMMAND_COPY_NAME | FILECOMMAND_COPY_PATH | FILECOMMAND_DISK_PROPERTIES | FILECOMMAND_PROPERTIES;
+		uTrash |= TrashBin::IsEmpty() ? 0 : FILECOMMAND_EMPTY_TRASH;
+		uTrash |= (bTrash && this->pView->CanOpen(uCount)) ? FILECOMMAND_OPEN : 0;
+		uTrash |= (bInTrash && uCount) ? (FILECOMMAND_RESTORE | FILECOMMAND_CUT | FILECOMMAND_COPY | FILECOMMAND_DELETE | FILECOMMAND_DELETE_FOREVER) : 0;
+		return uTrash;
+	}
+
+	uint uUsable = FILECOMMAND_COPY_NAME | FILECOMMAND_COPY_PATH | FILECOMMAND_DISK_PROPERTIES | FILECOMMAND_PROPERTIES;
 	uUsable |= this->pView->CanOpen(uCount) ? FILECOMMAND_OPEN : 0;
 	uUsable |= (uCount == 1 && !FilePaths::IsDirectory(Selected.Get(0))) ? FILECOMMAND_OPEN_WITH : 0;
 	uUsable |= uCount ? FILECOMMAND_COPY : 0;
-	if(!FilePaths::IsReadOnly(sDirectory))
+	if(!FilePaths::IsReadOnly(sDirectory) && !TrashBin::IsInside(sDirectory))
 	{
 		uUsable |= FILECOMMAND_NEW_DIRECTORY;
 		uUsable |= Clipboard::HasFiles() ? FILECOMMAND_PASTE : 0;
-		uUsable |= uCount ? (FILECOMMAND_CUT | FILECOMMAND_DELETE | FILECOMMAND_ADD_TO_ZIP) : 0;
+		uUsable |= uCount ? (FILECOMMAND_CUT | FILECOMMAND_DELETE | FILECOMMAND_DELETE_FOREVER | FILECOMMAND_ADD_TO_ZIP) : 0;
 		uUsable |= (uCount == 1) ? FILECOMMAND_RENAME : 0;
 		uUsable |= AreZips(&Selected) ? FILECOMMAND_EXTRACT : 0;
 	}
@@ -190,7 +215,10 @@ void FileCommands::Choose(uint uCommand)
 		case FILECOMMAND_COPY_NAME: this->CopyText(false); break;
 		case FILECOMMAND_COPY_PATH: this->CopyText(true); break;
 		case FILECOMMAND_RENAME: this->Rename(); break;
-		case FILECOMMAND_DELETE: this->Delete(); break;
+		case FILECOMMAND_DELETE: this->Delete(false); break;
+		case FILECOMMAND_DELETE_FOREVER: this->Delete(true); break;
+		case FILECOMMAND_RESTORE: this->Restore(); break;
+		case FILECOMMAND_EMPTY_TRASH: this->EmptyTrash(); break;
 		case FILECOMMAND_EXTRACT: this->ExtractHere(); break;
 		case FILECOMMAND_ADD_TO_ZIP: this->AddToZip(); break;
 		case FILECOMMAND_NEW_DIRECTORY: this->NewDirectory(); break;
@@ -201,6 +229,7 @@ void FileCommands::Choose(uint uCommand)
 			DiskPropertiesForm::Show(this->pView->OwnerForm(), sDirectory[0]);
 			break;
 		}
+		case FILECOMMAND_PROPERTIES: this->Properties(); break;
 	}
 }
 
@@ -211,6 +240,27 @@ void FileCommands::Fail(const char *sWhat, const char *sPath)
 	char sText[APPLICATION_MAX_PATH + 128];
 	snprintf(sText, sizeof(sText), "%s %s:\n%s.", sWhat, sPath, FileSystem::LastErrorText());
 	MessageBox::Show(this->pView->OwnerForm(), sText, "Files", MB_OK, ICON_ERROR);
+}
+
+void FileCommands::Properties(void)
+{
+	PathList Selected;
+	this->pView->SelectedFiles(&Selected);
+	if(!Selected.Count())
+	{
+		char sDirectory[APPLICATION_MAX_PATH];
+		this->pView->CurrentDirectory(sDirectory);
+		if(FilePaths::IsRoot(sDirectory))
+		{
+			DiskPropertiesForm::Show(this->pView->OwnerForm(), sDirectory[0]);
+			return;
+		}
+		(void)Selected.Add(sDirectory);
+	}
+	if(FilePropertiesForm::Show(this->pView->OwnerForm(), &Selected))
+	{
+		this->pView->FilesChanged(NULL);
+	}
 }
 
 static bool IsValidName(const char *sName)
@@ -277,7 +327,7 @@ void FileCommands::Rename(void)
 	}
 	//An extension that is not displayed stays.
 	const char *sOld = Selected.Get(0);
-	const bool bHidden = FilePaths::IsShortcut(sOld) && !Shortcut::ShowExtensions() && !FilePaths::IsDirectory(sOld);
+	const bool bHidden = FilePaths::IsShortcut(sOld) && !ViewSettings::ShowExtensions() && !FilePaths::IsDirectory(sOld);
 	char sName[FILE_MAX_NAME];
 	strncpy(sName, FilePaths::NameOf(sOld), sizeof(sName) - 1);
 	sName[sizeof(sName) - 1] = '\0';
@@ -431,9 +481,25 @@ bool FileCommands::CanDrop(const char *const *sPaths, uint uCount, const char *s
 	{
 		return false;
 	}
+	//Moving to the Trash Bin is deleting. Nothing else puts something in it.
+	const bool bTrash = TrashBin::IsTrash(sDirectory);
+	if((bTrash && !bMove) || TrashBin::IsInside(sDirectory))
+	{
+		return false;
+	}
 	char sParent[APPLICATION_MAX_PATH];
+	uint uUsable = 0;
 	for(uint uPath = 0; uPath < uCount; uPath++)
 	{
+		if(TrashBin::IsTrash(sPaths[uPath]))
+		{
+			continue; //It is dragged with others, on the desktop: it stays.
+		}
+		uUsable++;
+		if(bTrash && !TrashBin::CanPut(sPaths[uPath]))
+		{
+			return false;
+		}
 		if(FilePaths::IsInside(sDirectory, sPaths[uPath]))
 		{
 			return false; //Into itself.
@@ -444,10 +510,10 @@ bool FileCommands::CanDrop(const char *const *sPaths, uint uCount, const char *s
 			return false; //It is there already.
 		}
 	}
-	return true;
+	return uUsable > 0;
 }
 
-//They are in this directory already, and the view gives them another place in it.
+//They are in this directory already, and the view gives them another place in it. The Trash Bin of the desktop is not in it, but it is displayed there.
 bool FileCommands::IsArranging(const char *const *sPaths, uint uCount, const char *sDirectory)
 {
 	char sParent[APPLICATION_MAX_PATH];
@@ -459,7 +525,7 @@ bool FileCommands::IsArranging(const char *const *sPaths, uint uCount, const cha
 	for(uint uPath = 0; uPath < uCount; uPath++)
 	{
 		FilePaths::ParentOf(sPaths[uPath], sParent);
-		if(strcmpi(sParent, sDirectory) != 0)
+		if(strcmpi(sParent, sDirectory) != 0 && !TrashBin::IsTrash(sPaths[uPath]))
 		{
 			return false;
 		}
@@ -478,7 +544,8 @@ uint FileCommands::DropEffect(Form *pForm, const char *sDirectory)
 	const bool bArrange = this->IsArranging(sPaths, uCount, sDirectory);
 	if(pForm->DragButton() == MOUSEBUTTON_RIGHT)
 	{
-		return (bArrange || this->CanDrop(sPaths, uCount, sDirectory, false)) ? DRAG_COPY : DRAG_NONE; //The menu asks.
+		return (bArrange || this->CanDrop(sPaths, uCount, sDirectory, false) || this->CanDrop(sPaths, uCount, sDirectory, true)) ? DRAG_COPY
+			: DRAG_NONE; //The menu asks.
 	}
 	//From a disk that can not be written, moving can only copy.
 	if((pForm->DragModifiers() & KEYMOD_CTRL) || FilePaths::IsReadOnly(sPaths[0]))
@@ -524,6 +591,7 @@ void FileCommands::Drop(Control *pTarget, const char *sDirectory)
 		const bool bArrange = this->IsArranging(this->Dropped.All(), this->Dropped.Count(), sDirectory);
 		this->pDropMove->SetEnabled(bArrange || this->CanDrop(this->Dropped.All(), this->Dropped.Count(), sDirectory, true));
 		this->pDropCopy->SetEnabled(this->CanDrop(this->Dropped.All(), this->Dropped.Count(), sDirectory, false));
+		this->pDropShortcut->SetEnabled(!TrashBin::IsTrash(sDirectory));
 		this->DropMenu.Show(pTarget, pForm->DragX(), pForm->DragY());
 		return;
 	}
@@ -535,6 +603,11 @@ void FileCommands::OnDropMove(Component *pSender)
 	if(this->IsArranging(this->Dropped.All(), this->Dropped.Count(), this->sDropDirectory))
 	{
 		this->pView->Arrange(this->Dropped.All(), this->Dropped.Count());
+		return;
+	}
+	if(TrashBin::IsTrash(this->sDropDirectory))
+	{
+		this->Discard(this->Dropped.All(), this->Dropped.Count(), false);
 		return;
 	}
 	this->Transfer(this->Dropped.All(), this->Dropped.Count(), this->sDropDirectory, true);

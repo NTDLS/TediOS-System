@@ -42,10 +42,10 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `Mouse::ShowPointer()` | Displays the pointer, which the kernel draws. `false` if there is no mouse |
-| `Mouse::HidePointer()` | Hides it. An application starts without it |
-| `Mouse::TryGetEvent(&Event)` | The next event, `false` if there is none. Never waits |
-| `WaitForInput()` | Waits for a key or the mouse. Also returns after Ctrl+C |
+| `bool Mouse::ShowPointer()` | Displays the pointer, which the kernel draws. `false` if there is no mouse |
+| `void Mouse::HidePointer()` | Hides it. An application starts without it |
+| `bool Mouse::TryGetEvent(MOUSEEVENT *pOut)` | The next event, `false` if there is none. Never waits |
+| `void WaitForInput()` | Waits for a key or the mouse. Also returns after Ctrl+C |
 
 After `WaitForInput()`, take keys and events until both return `false`. Otherwise it returns at once the next time.
 
@@ -53,12 +53,12 @@ After `WaitForInput()`, take keys and events until both return `false`. Otherwis
 
 | Member | Meaning |
 |---|---|
-| `iX`, `iY` | Where the pointer is, on the screen. In a control: in that control |
-| `iWheel` | Steps of the wheel since the last event. Negative is away from the user |
-| `uButtons` | The buttons that are down: `MOUSEBUTTON_LEFT` (1), `MOUSEBUTTON_RIGHT` (2), `MOUSEBUTTON_MIDDLE` (4) |
-| `uChanged` | The buttons that were just pressed or released. 0 if it only moved |
-| `uModifiers` | `KEYMOD_*` that were down |
-| `uReserved` | Not used |
+| `int iX`<br>`int iY` | Where the pointer is, on the screen. In a control: in that control |
+| `int iWheel` | Steps of the wheel since the last event. Negative is away from the user |
+| `ushort uButtons` | The buttons that are down: `MOUSEBUTTON_LEFT` (1), `MOUSEBUTTON_RIGHT` (2), `MOUSEBUTTON_MIDDLE` (4) |
+| `ushort uChanged` | The buttons that were just pressed or released. 0 if it only moved |
+| `ushort uModifiers` | `KEYMOD_*` that were down |
+| `ushort uReserved` | Not used |
 
 A press is `(uChanged & uButtons & MOUSEBUTTON_LEFT)`, a release is `(uChanged & ~uButtons & MOUSEBUTTON_LEFT)`.
 
@@ -68,9 +68,9 @@ For games where the mouse turns the player: it can move on and on, without an ed
 
 | Member | What it does |
 |---|---|
-| `Mouse::Capture()` | Hides the pointer, which stays where it is. `false` if there is no mouse, or another application has the keyboard |
-| `Mouse::GetMotion(&Motion)` | How far it moved since the last time, as `iX` and `iY` of a `MOUSEMOTION`. `false` when it is not captured any more |
-| `Mouse::Release()` | Displays the pointer again |
+| `bool Mouse::Capture()` | Hides the pointer, which stays where it is. `false` if there is no mouse, or another application has the keyboard |
+| `bool Mouse::GetMotion(MOUSEMOTION *pOut)` | How far it moved since the last time, as `iX` and `iY` of a `MOUSEMOTION`. `false` when it is not captured any more |
+| `void Mouse::Release()` | Displays the pointer again |
 
 A mouse that only sends positions, like in a generation 2 machine of Hyper-V, stops at the edge of the screen. There the movement goes on by itself,
 until the mouse moves back.

@@ -503,7 +503,7 @@ bool SimpleFileSystem::IsLayout(SFSENUMDISK *pDisk, SUPERBLOCK *pSB)
 			uLength++;
 		}
 		const bool bGood = (pEntry->uAttributes & FILEATTRIB_USED)
-			&& !(pEntry->uAttributes & ~(FILEATTRIB_USED | FILEATTRIB_DIRECTORY | FILEATTRIB_READONLY))
+			&& !(pEntry->uAttributes & ~FILEATTRIB_ALL)
 			&& uLength > 0 && uLength < FILE_MAX_NAME && pEntry->sName[uLength] == '\0' && pEntry->uFirstBlock < pSB->uTotalBlocks;
 		uGood += bGood;
 		uDamaged += !bGood;

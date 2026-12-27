@@ -28,7 +28,6 @@
 #define MAX_BUTTON_WIDTH	180		//Longer titles are cut off.
 #define MIN_BUTTON_WIDTH	24
 #define GAP					4
-#define MAX_FORMS			64		//That the taskbar looks at.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -123,6 +122,7 @@ Taskbar::Taskbar(void)
 	this->uShortcutEntries = 0;
 	this->uShortcutSignature = 0;
 	this->bOpening = false;
+	this->uHiddenCount = 0;
 
 	this->SetBorderStyle(FORMBORDER_NONE);
 	this->SetLayer(FORM_TOPMOST);
@@ -420,7 +420,7 @@ void Taskbar::OnTask(Component *pSender)
 	}
 }
 
-void Taskbar::OnMenuKey(void)
+void Taskbar::ToggleMenu(void)
 {
 	if(this->Menu.IsOpen())
 	{

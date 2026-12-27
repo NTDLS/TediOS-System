@@ -31,3 +31,7 @@ wheelLines: 3
 # The size is in points, from 8 to 12.
 font: Roboto
 fontSize: 10
+
+# The Trash Bin: the directory where Explore, Desktop and other applications put deleted files. A complete path. What was deleted before
+# stays in the old directory when you change this.
+trashDirectory: C:\Trash

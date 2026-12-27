@@ -137,6 +137,7 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" Notepad Forms Imaging
 | JSON, YAML, XML | `Text` | [Text](../Libraries/Text.md) |
 | Zip files | `Zip Zlib` | [Zip](../Libraries/Zip.md) |
 | Databases | `SQLite` | [SQLite](../Libraries/SQLite.md) |
+| The Trash Bin | `Trash` | [Trash Bin](../API/Trash.md) |
 | Encrypted connections, HTTPS | `Tls` | [TLS](../Libraries/Tls.md) |
 | Games | `Forms Imaging Game` | [Game](../Libraries/Game.md) |
 | 3D objects | `Forms Imaging Game Game3D` | [Game3D](../Libraries/Game3D.md) |

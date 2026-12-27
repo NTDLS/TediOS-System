@@ -80,6 +80,8 @@ public:
 	void Minimize(void);
 	void Maximize(void);
 	void Restore(void);
+	void Dock(uint uState);		//FORMSTATE_LEFT and the ones after it: a half or a quarter of the work area. Restore() ends it.
+	bool CanDock(void) { return this->bCanMaximize && this->uBorder == FORMBORDER_SIZABLE; }
 	uint FormState(void) { return this->uState; }	//FORMSTATE_*
 
 	virtual void SetBounds(int iX, int iY, int iWidth, int iHeight);
@@ -121,8 +123,8 @@ protected:
 	//For the owner of the desktop, like a taskbar: a form was created, closed, changed its title or state, or was
 	//activated. Every form of the application gets it. Desktop::List() tells what the forms are now.
 	virtual void OnDesktopChanged(uint uForm);
-	//Only for the owner of the desktop: the Windows key was pressed, in any form.
-	virtual void OnMenuKey(void);
+	//Only for the owner of the desktop: a key for the desktop, pressed in any form. See FORMEVENT_SYSTEMKEY.
+	virtual void OnSystemKey(const KEYPRESS *pKey);
 	//The desktop has another size. This one keeps the form on the screen, and a maximized one in the work area.
 	virtual void OnScreenSize(void);
 	//A console that the application hosts changed, uProcessId runs on it. Give it to ConsoleView::ConsoleChanged().
@@ -136,6 +138,11 @@ private:
 	void HandleMouse(const FORMEVENT *pEvent);
 	void HandleKey(const KEYPRESS *pKey);
 	void HandleState(uint uState);
+	void ChangeState(uint uNew);					//Also tells the kernel.
+	void EnterState(uint uNew);
+	void PlaceInState(uint uState);					//The bounds that a maximized or docked form has.
+	void DragCaption(const FORMEVENT *pEvent);
+	void ShowDock(uint uDock);						//The preview of it, FORMSTATE_HIDDEN for none.
 	Rect FitIn(const Rect &rWork, const Rect &rBounds);
 	void SetActive(bool bActive);
 
@@ -179,7 +186,7 @@ private:
 
 	uint uState;
 	uint uStateBeforeMinimize;
-	Rect rRestore;			//The bounds before it was maximized.
+	Rect rRestore;			//The bounds before it was maximized or docked.
 	bool bActive;
 
 	Control *pFocus;
@@ -217,6 +224,7 @@ private:
 	int iGrabX;				//On the screen.
 	int iGrabY;
 	Rect rGrab;				//The bounds when it was grabbed.
+	uint uDock;				//What it becomes if the title bar is released now, FORMSTATE_HIDDEN if it only moves.
 	uint uLastTitleClick;	//For a double click.
 
 	Form *pNextForm;		//All forms of the application, see Application.cpp.

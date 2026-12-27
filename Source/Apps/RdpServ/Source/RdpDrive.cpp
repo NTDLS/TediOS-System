@@ -57,7 +57,9 @@
 #define FILE_OR_DIRECTORY	0x00000020
 
 #define WINDOWS_READONLY	0x01
+#define WINDOWS_HIDDEN		0x02
 #define WINDOWS_DIRECTORY	0x10
+#define WINDOWS_NORMAL		0x80	//None of the others.
 
 #define STATUS_NO_MORE		0x80000006
 #define STATUS_NO_FILE		0xC000000F
@@ -452,6 +454,7 @@ void RdpDrive::Start(JOB *pJob, const byte *pData)
 			this->SendOpen(pJob, ACCESS_DELETE, WHEN_THERE, FILE_OR_DIRECTORY);
 			return;
 		case DRIVE_SETTIME:
+		case DRIVE_SETATTRIBUTES:
 			this->SendOpen(pJob, ACCESS_CHANGE, WHEN_THERE, FILE_OR_DIRECTORY);
 			return;
 		case DRIVE_GETFREE:
@@ -670,6 +673,15 @@ void RdpDrive::Opened(JOB *pJob)
 			Writer.Dword(0);
 			this->SendSet(pJob, KIND_BASIC, &Writer);
 			return;
+		case DRIVE_SETATTRIBUTES:
+		{
+			const uint uAttributes = ((pJob->Request.uMode & FILEATTRIB_READONLY) ? WINDOWS_READONLY : 0)
+				| ((pJob->Request.uMode & FILEATTRIB_HIDDEN) ? WINDOWS_HIDDEN : 0);
+			Writer.Zeros(32);		//The times stay as they are.
+			Writer.Dword(uAttributes ? uAttributes : WINDOWS_NORMAL);
+			this->SendSet(pJob, KIND_BASIC, &Writer);
+			return;
+		}
 		case DRIVE_GETFREE:
 			this->SendQuery(pJob, 0, DO_QUERY_VOLUME, KIND_VOLUME_SPACE);
 			break;
@@ -684,7 +696,7 @@ void RdpDrive::Opened(JOB *pJob)
 
 static uint AttributesOf(uint uWindows)
 {
-	return FILEATTRIB_USED | ((uWindows & WINDOWS_DIRECTORY) ? FILEATTRIB_DIRECTORY : 0)
+	return FILEATTRIB_USED | ((uWindows & WINDOWS_DIRECTORY) ? FILEATTRIB_DIRECTORY : 0) | ((uWindows & WINDOWS_HIDDEN) ? FILEATTRIB_HIDDEN : 0)
 		| (((uWindows & WINDOWS_READONLY) && !(uWindows & WINDOWS_DIRECTORY)) ? FILEATTRIB_READONLY : 0); //For a directory, it means something else.
 }
 

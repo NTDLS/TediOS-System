@@ -18,6 +18,8 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" MyApp Forms Imaging Text
 | [Text](Text.md) | Reads JSON, YAML and XML, converts UTF-8 and entities | `Text` | `Text/Text.h` |
 | [Zip](Zip.md) | Reads and makes zip files | `Zip Zlib` | `Zip/ZipReader.h`, `Zip/ZipWriter.h` |
 | [SQLite](SQLite.md) | Databases in a file, with SQL | `SQLite` | `SQLite/sqlite3.h` |
+| [Trash](../API/Trash.md) | Deleted files that can be restored | `Trash` | `Trash/Trash.h` |
+| [DiskTools](DiskTools.md) | Checking and repairing disks, formatting them, installing TediOS | `DiskTools` | `DiskTools/DiskChecker.h`, `DiskTools/PhysicalDisks.h`, `DiskTools/Installer.h` |
 | [CRuntime](CRuntime.md) | The C functions that code from others needs | Used by itself | `<string.h>` and the others, in `.c` files |
 | [Newlib](Newlib.md) | The whole C library, for applications from others with a `main()` | `Newlib` | `<stdio.h>` and the others |
 | [Binutils](Binutils.md) | What `as`, `ld`, `ar`, `strip` and `objcopy` share | `Binutils Newlib` | `bfd.h` |
@@ -30,11 +32,12 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" MyApp Forms Imaging Text
 | [Game3D](Game3D.md) | 3D objects with textures and light | `Forms Imaging Game Game3D` | `Game3D/Game3D.h` |
 | [Packets](Packets.md) | Messages over TCP, and servers | `Packets SHA1` | `Packets/Packets.h` |
 | [Associations](Associations.md) | Which application opens a file | `Forms Imaging Text Associations` | `Associations/OpenWith.h` |
-| [FileTools](FileTools.md) | The menu for files, dragging them, shortcuts, the properties of a disk | `Forms Imaging Text Associations FileTools` | `FileTools/FileCommands.h`, `FileTools/Shortcut.h` |
+| [FileTools](FileTools.md) | The menu for files, dragging them, shortcuts, the Trash Bin, the properties of a disk | `Forms Imaging Text Associations FileTools` | `FileTools/FileCommands.h`, `FileTools/Shortcut.h` |
 | [StartupFile](StartupFile.md) | What runs when TediOS starts | `Text StartupFile` | `StartupFile/StartupFile.h` |
 | [BuildTools](BuildTools.md) | Runs compilers, and knows what has changed. Texts, lists and paths for that | `BuildTools` | `BuildTools/Job.h`, `BuildTools/ObjectState.h`, `BuildTools/Files.h` |
 | [Web](Web.md) | Applications that make a page of the web server | `Web` | `Web/WebRequest.h` |
 | [UI](UI.md) | The whole screen, without forms | `UI` | `UI/Canvas.h`, `UI/Dialogs.h` |
+| [TextUI](TextUI.md) | Full screen applications in text mode | `TextUI` | `TextUI/TextScreen.h` |
 | [SHA1](Hashes.md) | SHA1 hashes | `SHA1` | `SHA1/SHA1.h` |
 | [Crypto](Crypto.md) | Keys, signatures, encryption, SHA-256 and SHA-512 | `TweetNaCl Crypto` | `TweetNaCl/NaCl.h`, `Crypto/ChaCha20.h`, `Crypto/Sha256.h` |
 | [Ssh](Ssh.md) | Commands and files on another system | `Ssh Text TweetNaCl Crypto` | `Ssh/SshLogin.h`, `Ssh/SftpClient.h` |
@@ -62,6 +65,14 @@ Log.Flush(true);						//At the end: everything, now.
 
 Several threads can use it. At 1 MB (`LOG_MAX_FILE`) the file becomes `LogOld.txt`, and a new one starts.
 
+| Member | What it does |
+|---|---|
+| `ServiceLog(const char *sApplicationName, bool bFile)` | The directory in `AppData`, a text that has to stay |
+| `void Write(const char *sText, bool bShow)` | A line, with the time. `bShow`: on the console too |
+| `void Flush(bool bNow)` | To the file, but only when the last time is `LOG_INTERVAL` (1000) milliseconds ago. With `bNow` in any case |
+
+Lines that wait have `LOG_BUFFER` (16384) bytes. When the file has more than `LOG_MAX_FILE` (1 MB), it becomes `LogOld.txt` and a new one starts.
+
 ## The password of a service
 
 `ServiceLogin` is for a server with one password for everybody, like `sshserv` and `rdpserv`:
@@ -74,6 +85,16 @@ Password.Check(uIp, sPassword);			//Of a client at this address. Slower after ea
 ```
 
 Several threads can use `Check()`. It takes a while on purpose, so call it in the thread of the connection.
+
+| Member | What it does |
+|---|---|
+| `ServicePassword(const char *sApplicationName)` | The directory in `AppData`, a text that has to stay |
+| `bool IsSet() const` | There is a password. Nobody can log in without one |
+| `bool Set(const char *sPassword) const` | Stores a hash of it. `false` if the file can not be written |
+| `bool Check(uint uIp, const char *sPassword)` | Is it the password? Takes a good part of a second, on purpose, and longer after each wrong one from the same address. Any thread can call it |
+| `int Change(const char *sPassword) const` | For `<application> password [text]` on the command line: asks for a new password if `sPassword` is empty, stores it, and displays how that went. Returns the exit code |
+
+A password has `SERVICE_MIN_PASSWORD` (8) to `SERVICE_MAX_PASSWORD` (128) characters. It remembers the last `GUESS_ADDRESSES` (64) addresses that gave a wrong one.
 
 ## A library of your own
 
@@ -128,3 +149,8 @@ A library can also change how its applications are built, like [Newlib](Newlib.m
 | `uses <library>` | In another library: it needs this separate one |
 | `archive [file in TediOS]` | There is no `.BXL`: what uses it gets its own copy of the parts that it needs. The file is for `ld` in TediOS |
 | `on-demand` | Only the `Build.bat` of an application that names it builds it, like [clangd](Clangd.md). `Build.bat` in the root leaves the library and those applications out, and keeps what is there of them |
+
+## Headers that are not described
+
+Some headers are only for the library that they are in. Applications do not include them, so they have no reference: `Imaging/Inflate.h` and the readers of the formats, `Text/TextParser.h`, `Zip/ZipFormat.h`,
+`Ssh/SshTransport.h`, `Ssh/SshPacket.h`, `Ssh/SftpProtocol.h`, `FileTools/PropertyList.h` and `Scintilla/Bridge.h`. The headers of others, like `sqlite3.h`, have their own documentation.

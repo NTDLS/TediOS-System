@@ -38,11 +38,6 @@ public:
 	//	FileSystem::LastErrorText(). A shortcut to a shortcut is a copy of it.
 	static bool Create(const char *sTarget, const char *sDirectory, char *sName);
 
-	//Is ".lnk" displayed? showShortcutExtensions in AppData\Desktop\Settings.yaml, for Desktop and Explore.
-	static bool ShowExtensions(void);
-	static bool SetShowExtensions(bool bShow);	//Writes it there. False with FileSystem::LastErrorText().
-	static bool CheckSetting(void);				//Reads it again if the file has changed. True if the setting is another one now.
-
 	char sName[FILE_MAX_NAME];				//What is displayed, "" for the name of the file.
 	char sFile[APPLICATION_MAX_PATH];		//The file or directory that it opens, or "":
 	char sApplication[APPLICATION_MAX_PATH];	//A name found like the shell finds it, or a path.

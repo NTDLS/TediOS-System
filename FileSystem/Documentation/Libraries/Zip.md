@@ -95,30 +95,32 @@ both a little more for each file. All paths must be complete.
 
 | Member | What it does |
 |---|---|
-| `Create(sPath)` | Starts a zip file. Until `Finish()`, it is a temporary file next to it |
-| `Add(sPath, Progress = NULL, pUser = NULL)` | Adds a file, or a directory with everything in it: `C:\Docs` becomes the directory `Docs`. After an error, nothing more can be added |
-| `Finish()` | Completes it, and replaces a file that has its name. Without it, nothing is left |
-| `Count()`, `Size()` | The files in it, and its size until now |
-| `ErrorText()` | Why the last call failed |
+| `uint Create(const char *sPath)` | Starts a zip file. Until `Finish()`, it is a temporary file next to it |
+| `uint Add(const char *sPath, ZIPPROGRESS Progress = NULL, void *pUser = NULL)` | Adds a file, or a directory with everything in it: `C:\Docs` becomes the directory `Docs`. After an error, nothing more can be added |
+| `uint Finish()` | Completes it, and replaces a file that has its name. Without it, nothing is left |
+| `uint Count()`<br>`uint Size()` | The files in it, and its size until now |
+| `const char *ErrorText()` | Why the last call failed |
 
 ### ZipReader
 
 | Member | What it does |
 |---|---|
-| `Open(sPath)`, `Close()` | Reads the list of files |
-| `Count()` | Files and directories. Not every directory has to be in it |
-| `GetEntry(uIndex, &Entry)` | What one is, a `ZIPENTRY` |
-| `GetTarget(&Entry, sDirectory, sOut)` | The path that `Extract()` uses, to ask before replacing a file. `false` if the name is not valid |
-| `Extract(uIndex, sDirectory, Progress = NULL, pUser = NULL)` | Extracts it, with the directories in its name, and replaces a file that is there. With `NULL` as the directory, it only tests it |
-| `ErrorText()` | Why the last call failed |
+| `uint Open(const char *sPath)`<br>`void Close()` | Reads the list of files |
+| `uint Count()` | Files and directories. Not every directory has to be in it |
+| `bool GetEntry(uint uIndex, ZIPENTRY *pOut)` | What one is, a `ZIPENTRY` |
+| `bool GetTarget(const ZIPENTRY *pEntry, const char *sDirectory, char *sOut)` | The path that `Extract()` uses, to ask before replacing a file. `false` if the name is not valid |
+| `uint Extract(uint uIndex, const char *sDirectory, ZIPPROGRESS Progress = NULL, void *pUser = NULL)` | Extracts it, with the directories in its name, and replaces a file that is there. With `NULL` as the directory, it only tests it |
+| `const char *ErrorText()` | Why the last call failed |
 
 | Member of `ZIPENTRY` | Meaning |
 |---|---|
-| `sName` | Like `Docs\Notes.txt`, up to `ZIP_MAX_NAME` (512) with the 0 |
-| `bDirectory` | It is a directory |
-| `bValidName`, `bPassword`, `bSupported` | Whether it can be extracted |
-| `uSize`, `uPackedSize`, `uCrc` | Its size, what it takes in the zip file, and its checksum |
-| `Modified` | When it was changed. `uMonth` is 0 if that is not known |
+| `char sName[ZIP_MAX_NAME]` | Like `Docs\Notes.txt`, up to `ZIP_MAX_NAME` (512) with the 0 |
+| `bool bDirectory` | It is a directory |
+| `bool bValidName`<br>`bool bPassword`<br>`bool bSupported` | Whether it can be extracted |
+| `uint uSize`<br>`uint uPackedSize`<br>`uint uCrc` | Its size, what it takes in the zip file, and its checksum |
+| `SYSFILETIME Modified` | When it was changed. `uMonth` is 0 if that is not known |
+
+`ZipWriter` and `ZipReader` have `ErrorText()` from the class `ZipError`.
 
 ### ZIPPROGRESS
 
@@ -126,6 +128,10 @@ both a little more for each file. All paths must be complete.
 piece. Return `false` to stop.
 
 ### Errors
+
+| Function | What it does |
+|---|---|
+| `const char *ZipErrorText(uint uError)` | A message for one of these |
 
 Most functions return one of these. `ZipErrorText(uError)` is a message for one, and `ErrorText()` of the object also has the reason of the disk.
 
