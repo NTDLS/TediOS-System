@@ -11,9 +11,13 @@ TCP/IP over the first network card. The address comes from DHCP while TediOS sta
 | [UdpSocket](#udpsocket) | `API/UdpSocket.h` | Datagrams |
 
 An IP address is a `uint` whose bytes in memory are its four numbers. Ports are normal numbers, and timeouts are in milliseconds. Every wait
-also stops after Ctrl+C. To send whole messages, and to serve several clients, see [Packets](../Libraries/Packets.md).
+also stops after Ctrl+C. To send whole messages, and to serve several clients, see [Packets](../Libraries/Packets.md). For the web, there is [Http](../Libraries/Http.md).
+
+`127.0.0.1`, or any address that starts with 127, is this system. It works without a network card too, and other systems can not reach it.
 
 ## Example: a page over HTTP
+
+This displays how a connection works. [HttpClient](../Libraries/Http.md#httpclient) does it in one line, with HTTPS and everything else.
 
 ```cpp
 #include "Common/Application/API.h"
@@ -82,6 +86,7 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
+| `uint ListConnections(NETCONNECTIONINFO *pOut, uint uMaxCount)` | TCP and UDP of all processes, a `NETCONNECTIONINFO` for each. Returns how many there are, also those that did not fit |
 | `bool GetInfo(SYSNETINFO *pOut)` | The card and the addresses, a `SYSNETINFO`. `false` if there is no card |
 | `bool Configure(const SYSNETINFO *pIn)` | A fixed address, from `uIp`, `uMask`, `uGateway` and `uDns`, until TediOS starts again |
 | `bool WaitForAddress(SYSNETINFO *pOut)` | Waits until the PC has an address, for a server that starts with TediOS. `false` without a network card, or after Ctrl+C |
@@ -153,6 +158,15 @@ There are 8 UDP ports in all applications together. A datagram can get lost, als
 | `uint uErrorLine`<br>`const char *sError` | The error and its line, from 1. The line is 0 if it is about the whole file, and `sError` is `NULL` if there is none |
 
 `NETWORK_SETTINGS_FILE` is the path of the file, and `NETWORK_SETTINGS_SIZE` (8192) the most bytes that it can have.
+
+## Connections of all processes
+
+| Member of `NETCONNECTIONINFO` | Meaning |
+|---|---|
+| `uint uProcess` | 0 if its process has closed it already |
+| `uint uState` | `NETSTATE_UDP` (1), `NETSTATE_LISTENING` (2), `NETSTATE_CONNECTING` (3), `NETSTATE_CONNECTED` (4) or `NETSTATE_CLOSING` (5). `NETCONNECTIONSTATE` is the `enum` |
+| `uint uLocalPort` | |
+| `uint uRemoteIp`<br>`uint uRemotePort` | The other end. 0 for the first two states |
 
 ## Constants
 

@@ -23,6 +23,10 @@ static const char *sNoMemory = "There is not enough memory to save it.";
 //The file, written in large pieces.
 typedef struct _tag_Output {
 	File Target;
+	bool bMemory;			//Not to Target, but to pMemory. It grows.
+	byte *pMemory;
+	uint uMemory;
+	uint uMemorySize;
 	byte *pBuffer;
 	uint uUsed;
 	const char *sError;		//NULL as long as everything went well.
@@ -30,8 +34,36 @@ typedef struct _tag_Output {
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//Adds what is in the buffer to the memory.
+static void Append(OUTPUT *pOutput)
+{
+	if(pOutput->uMemory + pOutput->uUsed > pOutput->uMemorySize)
+	{
+		const uint uSize = pOutput->uMemorySize * 2 + OUTPUT_SIZE;
+		byte *pLarger = (byte *)realloc(pOutput->pMemory, uSize);
+		if(!pLarger)
+		{
+			pOutput->sError = sNoMemory;
+			return;
+		}
+		pOutput->pMemory = pLarger;
+		pOutput->uMemorySize = uSize;
+	}
+	memcpy(pOutput->pMemory + pOutput->uMemory, pOutput->pBuffer, pOutput->uUsed);
+	pOutput->uMemory += pOutput->uUsed;
+}
+
 static void Flush(OUTPUT *pOutput)
 {
+	if(pOutput->bMemory)
+	{
+		if(!pOutput->sError)
+		{
+			Append(pOutput);
+		}
+		pOutput->uUsed = 0;
+		return;
+	}
 	if(pOutput->uUsed && !pOutput->sError && pOutput->Target.Write(pOutput->pBuffer, pOutput->uUsed) != pOutput->uUsed)
 	{
 		pOutput->sError = FileSystem::LastErrorText(); //At once, closing the file changes it.
@@ -295,6 +327,40 @@ bool ImageWriter::CanSave(const char *sPath)
 	return HasExtension(sPath, ".png") || HasExtension(sPath, ".bmp");
 }
 
+byte *ImageWriter::MakePNG(const Image *pImage, uint *pBytes, const char **sError)
+{
+	*sError = pImage->IsEmpty() ? "The picture is empty." : NULL;
+	*pBytes = 0;
+	if(*sError)
+	{
+		return NULL;
+	}
+	OUTPUT Output;
+	Output.bMemory = true;
+	Output.pMemory = NULL;
+	Output.uMemory = 0;
+	Output.uMemorySize = 0;
+	Output.uUsed = 0;
+	Output.sError = NULL;
+	Output.pBuffer = (byte *)malloc(OUTPUT_SIZE);
+	if(!Output.pBuffer)
+	{
+		*sError = sNoMemory;
+		return NULL;
+	}
+	WritePNG(&Output, pImage);
+	Flush(&Output);
+	free(Output.pBuffer);
+	if(Output.sError)
+	{
+		free(Output.pMemory);
+		*sError = Output.sError;
+		return NULL;
+	}
+	*pBytes = Output.uMemory;
+	return Output.pMemory;
+}
+
 bool ImageWriter::Save(const Image *pImage, const char *sPath, const char **sError)
 {
 	*sError = NULL;
@@ -311,6 +377,7 @@ bool ImageWriter::Save(const Image *pImage, const char *sPath, const char **sErr
 	}
 
 	OUTPUT Output;
+	Output.bMemory = false;
 	Output.uUsed = 0;
 	Output.sError = NULL;
 	Output.pBuffer = (byte *)malloc(OUTPUT_SIZE);

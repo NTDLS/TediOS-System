@@ -86,3 +86,4 @@ Set the border before placing the children, as their positions are in `ClientRec
 ## Defaults
 
 200 x 100 pixels, no border, the colors of its parent, not a tab stop.
+| `const char *TypeName()` | `"Panel"`, for the form [as text](../Forms/FormDescription.md) |

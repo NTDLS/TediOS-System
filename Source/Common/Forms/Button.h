@@ -15,6 +15,7 @@
 
 class Button : public Control {
 public:
+	virtual const char *TypeName(void) { return "Button"; }
 	Button(void);
 
 	void SetDialogResult(int iResult) { this->iDialogResult = iResult; }	//DIALOG_*, see Form.h.

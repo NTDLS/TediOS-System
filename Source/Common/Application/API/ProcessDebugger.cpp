@@ -14,17 +14,27 @@
 
 ProcessDebugger::ProcessDebugger(void)
 {
+	this->bAttached = false;
 	this->uId = 0;
 }
 
 ProcessDebugger::~ProcessDebugger(void)
 {
-	this->End();
+	this->End(!this->bAttached);
+}
+
+bool ProcessDebugger::Attach(uint uProcess)
+{
+	this->End(!this->bAttached);
+	this->uId = SysCall(SYS_DEBUG_ATTACH, uProcess);
+	this->bAttached = this->uId != 0;
+	return this->bAttached;
 }
 
 bool ProcessDebugger::Expect(const char *sPath)
 {
-	this->End();
+	this->End(!this->bAttached);
+	this->bAttached = false;
 	this->uId = SysCall(SYS_DEBUG_EXPECT, (uintptr_t)sPath);
 	return this->uId != 0;
 }

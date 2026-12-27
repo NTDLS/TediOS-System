@@ -28,6 +28,7 @@
 
 class TabStrip : public Control {
 public:
+	virtual const char *TypeName(void) { return "TabStrip"; }
 	TabStrip(void);
 	virtual ~TabStrip(void);
 
@@ -47,6 +48,7 @@ public:
 	EventHandler CloseClicked;
 
 protected:
+	virtual void OnDescribe(FormDescription *pOut);
 	virtual void OnPaint(Painter *pPainter);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
 	virtual void OnMouseMove(const MOUSEEVENT *pMouse);

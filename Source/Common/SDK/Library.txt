@@ -5,6 +5,7 @@
 copy Include Development\Includes\TediOS
 copy ..\Base64.h Development\Includes\TediOS
 copy ..\Crc32.h Development\Includes\TediOS
+copy ..\HttpText.h Development\Includes\TediOS
 copy ..\IOCacheSettings.h Development\Includes\TediOS
 copy ..\IpAddress.h Development\Includes\TediOS
 copy ..\NetworkSettings.h Development\Includes\TediOS
@@ -21,9 +22,11 @@ copy-headers ..\Application\API Development\Includes\TediOS\Application\API
 copy-headers ..\Associations Development\Includes\TediOS\Associations
 copy-headers ..\BuildTools Development\Includes\TediOS\BuildTools
 copy-headers ..\Crypto Development\Includes\TediOS\Crypto
+copy-headers ..\Debugger Development\Includes\TediOS\Debugger
 copy-headers ..\DiskTools Development\Includes\TediOS\DiskTools
 copy-headers ..\FileTools Development\Includes\TediOS\FileTools
 copy-headers ..\Forms Development\Includes\TediOS\Forms
+copy-headers ..\Http Development\Includes\TediOS\Http
 copy-headers ..\ImageWriter Development\Includes\TediOS\ImageWriter
 copy-headers ..\Imaging Development\Includes\TediOS\Imaging
 copy-headers ..\Packets Development\Includes\TediOS\Packets

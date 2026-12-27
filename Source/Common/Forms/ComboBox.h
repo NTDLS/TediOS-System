@@ -26,6 +26,7 @@ class ListBox;
 
 class ComboBox : public Control {
 public:
+	virtual const char *TypeName(void) { return "ComboBox"; }
 	ComboBox(void);
 	virtual ~ComboBox(void);
 
@@ -48,6 +49,7 @@ public:
 	EventHandler SelectedIndexChanged;
 
 protected:
+	virtual void OnDescribe(FormDescription *pOut);
 	virtual void OnPaint(Painter *pPainter);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
 	virtual void OnMouseEnter(void);

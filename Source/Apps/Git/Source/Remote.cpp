@@ -311,7 +311,8 @@ bool FetchRemote(Repository *pRepository, const char *sRemote, const FETCHOPTION
 		{
 			if(!bTitle)
 			{
-				Output::Print("From %s\n", sRemote);
+				char sShown[URL_MAX];
+				Output::Print("From %s\n", WithoutLogin(sRemote, sShown));
 				bTitle = true;
 			}
 			PrintUpdate(pRepository, From[uRef], New[uRef].sName, pOld ? &pOld->Id : NULL, &New[uRef].Id);
@@ -525,7 +526,8 @@ bool PushRemote(Repository *pRepository, const char *sRemote, const TextList *pW
 		{
 			if(!uSent)
 			{
-				Output::Print("To %s\n", sRemote);
+				char sShown[URL_MAX];
+				Output::Print("To %s\n", WithoutLogin(sRemote, sShown));
 			}
 			*pChange = Send[uSent++];
 			if(pChange->bOk)
@@ -554,15 +556,16 @@ bool PushRemote(Repository *pRepository, const char *sRemote, const TextList *pW
 		}
 		if(pOptions->bUpstream && strncmp(Ours[uChange], REF_HEADS, 11) == 0 && strncmp(pChange->sName, REF_HEADS, 11) == 0)
 		{
-			char sSetting[REF_MAX_NAME + 32];
+			char sSetting[REF_MAX_NAME + 32], sClean[URL_MAX];
+			const char *sSaved = WithoutLogin(sRemote, sClean);
 			snprintf(sSetting, sizeof(sSetting), "branch.%s.remote", ShortName(Ours[uChange]));
-			bool bSet = pRepository->Config.Set(sSetting, sRemote, false);
+			bool bSet = pRepository->Config.Set(sSetting, sSaved, false);
 			snprintf(sSetting, sizeof(sSetting), "branch.%s.merge", ShortName(Ours[uChange]));
 			if(!bSet || !pRepository->Config.Set(sSetting, pChange->sName, false))
 			{
 				return false;
 			}
-			Output::Print("\"git pull\" of %s uses %s of %s now.\n", ShortName(Ours[uChange]), ShortName(pChange->sName), sRemote);
+			Output::Print("\"git pull\" of %s uses %s of %s now.\n", ShortName(Ours[uChange]), ShortName(pChange->sName), sSaved);
 		}
 	}
 	if((Tracking.Count() || Removed.Count()) && !pRepository->Refs.Update(&Tracking, &Removed))

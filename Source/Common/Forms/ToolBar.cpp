@@ -9,6 +9,7 @@
 
 #include "../STDLib.H"
 #include "../Imaging/Icons.h"
+#include "FormDescription.h"
 #include "ToolBar.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -20,10 +21,10 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-ToolBarButton::ToolBarButton(ToolBar *pBar, const char *sIcon, const char *sHint)
+ToolBarButton::ToolBarButton(ToolBar *pBar, const Image *pImage, const char *sHint)
 {
 	this->pBar = pBar;
-	this->pImage = sIcon ? Icons::Get(sIcon, ICONS_SMALL) : NULL;
+	this->pImage = pImage;
 	this->sHint = sHint ? (char *)malloc(strlen(sHint) + 1) : NULL;
 	if(this->sHint)
 	{
@@ -87,7 +88,12 @@ ToolBarButton *ToolBar::Append(ToolBarButton *pButton)
 
 ToolBarButton *ToolBar::Add(const char *sIcon, const char *sHint)
 {
-	return this->Append(new ToolBarButton(this, sIcon, sHint));
+	return this->Append(new ToolBarButton(this, sIcon ? Icons::Get(sIcon, ICONS_SMALL) : NULL, sHint));
+}
+
+ToolBarButton *ToolBar::Add(const Image *pImage, const char *sHint)
+{
+	return this->Append(new ToolBarButton(this, pImage, sHint));
 }
 
 void ToolBar::AddSeparator(void)
@@ -125,6 +131,21 @@ void ToolBar::SetHot(ToolBarButton *pButton)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//The hint is the only text of a button.
+void ToolBar::OnDescribe(FormDescription *pOut)
+{
+	Control::OnDescribe(pOut);
+	int iLeft = BAR_MARGIN;
+	for(ToolBarButton *pButton = this->pFirst; pButton; pButton = pButton->pNext)
+	{
+		if(pButton->sHint)
+		{
+			pOut->AddPart(Rect(iLeft, 0, pButton->Width(), this->iHeight), pButton->sHint);
+		}
+		iLeft += pButton->Width();
+	}
+}
 
 void ToolBar::OnPaint(Painter *pPainter)
 {

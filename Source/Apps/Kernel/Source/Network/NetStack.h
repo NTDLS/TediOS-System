@@ -176,8 +176,11 @@ namespace NetStack {
 
 	uint Now(void);		//Milliseconds, see GetTickCount().
 
-	//127.x.x.x is this system: gives its own address for it, and any other address as it is.
-	inline uint RealAddress(uint uAddress) { return ((uAddress & 0xFF) == 127) ? uIp : uAddress; }
+	//127.x.x.x is this system, also without a card or an address. Its packets never go to the card, and none from there can have such an address.
+	inline bool IsLoopback(uint uAddress) { return (uAddress & 0xFF) == 127; }
+	inline bool IsSelf(uint uAddress) { return IsLoopback(uAddress) || (uIp && uAddress == uIp); }
+	//The address that this system has for that one. 0 if there is none yet.
+	inline uint OwnAddress(uint uOther) { return IsLoopback(uOther) ? uOther : uIp; }
 
 	//The internet checksum. uStart is the sum so far, for the pseudo headers of UDP and TCP.
 	uint ChecksumAdd(uint uStart, const void *pData, uint uBytes);

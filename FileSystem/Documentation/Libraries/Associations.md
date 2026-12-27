@@ -38,7 +38,7 @@ associations:
 The first association that has the extension is used. To add one, add another `- extensions:` with its `applications:` below the others. The file is
 read again each time something is opened, so a change works at once.
 
-It is `System\Associations.yaml` next to the directory of the application, like `C:\System` for `C:\Apps`, or else the one on `C:`, the CD or the boot
+It is `System\Associations.yaml` next to the directory of the application, like `C:\System` for `C:\Apps`, or else the one on the disk that TediOS started from, `C:`, the CD or the boot
 disk. It comes from `FileSystem\System` of the source. `install` does not replace one that is there.
 
 ## Open with

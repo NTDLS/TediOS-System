@@ -15,7 +15,7 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" MyApp Forms Imaging Text
 | [Sound](Sound.md) | Plays WAV files | `Sound` | `Sound/SoundEffect.h`, `Sound/WaveFile.h` |
 | [Fonts](Fonts.md) | TrueType fonts | `Forms Imaging Fonts` | `Fonts/Font.h` |
 | [ImageWriter](Imaging.md#saving) | Saves pictures | `Imaging ImageWriter Zip Zlib` | `ImageWriter/ImageWriter.h` |
-| [Text](Text.md) | Reads JSON, YAML and XML, converts UTF-8 and entities | `Text` | `Text/Text.h` |
+| [Text](Text.md) | Reads JSON, YAML and XML, writes JSON, converts UTF-8 and entities | `Text` | `Text/Text.h` |
 | [Zip](Zip.md) | Reads and makes zip files | `Zip Zlib` | `Zip/ZipReader.h`, `Zip/ZipWriter.h` |
 | [SQLite](SQLite.md) | Databases in a file, with SQL | `SQLite` | `SQLite/sqlite3.h` |
 | [Trash](../API/Trash.md) | Deleted files that can be restored | `Trash` | `Trash/Trash.h` |
@@ -35,7 +35,9 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" MyApp Forms Imaging Text
 | [FileTools](FileTools.md) | The menu for files, dragging them, shortcuts, the Trash Bin, the properties of a disk | `Forms Imaging Text Associations FileTools` | `FileTools/FileCommands.h`, `FileTools/Shortcut.h` |
 | [StartupFile](StartupFile.md) | What runs when TediOS starts | `Text StartupFile` | `StartupFile/StartupFile.h` |
 | [BuildTools](BuildTools.md) | Runs compilers, and knows what has changed. Texts, lists and paths for that | `BuildTools` | `BuildTools/Job.h`, `BuildTools/ObjectState.h`, `BuildTools/Files.h` |
+| [Debugger](Debugger.md) | Breakpoints on lines, steps, call stacks and variables | `BuildTools Debugger` | `Debugger/Debugger.h` |
 | [Web](Web.md) | Applications that make a page of the web server | `Web` | `Web/WebRequest.h` |
+| [Http](Http.md) | Asks web servers for something, and is one | `Http Text Tls` | `Http/HttpClient.h`, `Http/HttpServer.h` |
 | [UI](UI.md) | The whole screen, without forms | `UI` | `UI/Canvas.h`, `UI/Dialogs.h` |
 | [TextUI](TextUI.md) | Full screen applications in text mode | `TextUI` | `TextUI/TextScreen.h` |
 | [SHA1](Hashes.md) | SHA1 hashes | `SHA1` | `SHA1/SHA1.h` |
@@ -46,8 +48,9 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" MyApp Forms Imaging Text
 | [ServiceLogin](#the-password-of-a-service) | The password that the clients of a server need | `ServiceLogin Text TweetNaCl` | `ServiceLogin/ServicePassword.h` |
 | [Base64](Crypto.md#base64) | Bytes as text | Nothing | `Base64.h` |
 | [CRC-32](Hashes.md#crc-32) | Checksums | Nothing | `Crc32.h` |
+| [HttpText](Http.md#httptext) | Reads the headers and addresses of HTTP | Nothing | `HttpText.h` |
 
-An application can name seven at most. Paths for `#include` start with `Common/`.
+Paths for `#include` start with `Common/`.
 
 Each is a file in `System\Libraries`, like `FORMS.BXL`, which all processes share: see [how libraries work](../Kernel/Libraries.md). A library can
 use another one, that is found by itself. Still name all of them, as in the table: the build only links with those that are named.

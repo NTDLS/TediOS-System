@@ -127,9 +127,9 @@ static void AddMessage(WebText *pPage, const char *pLine, uint uLength)
 	char sTime[32];
 	char sName[NAME_SIZE];
 	char sText[TEXT_SIZE];
-	WebRequest::Decode(pLine, uSpaces[1], sTime, sizeof(sTime));
-	WebRequest::Decode(pLine + uSpaces[1] + 1, uSpaces[2] - uSpaces[1] - 1, sName, sizeof(sName));
-	WebRequest::Decode(pLine + uSpaces[2] + 1, uLength - uSpaces[2] - 1, sText, sizeof(sText));
+	HttpDecode(pLine, uSpaces[1], sTime, sizeof(sTime));
+	HttpDecode(pLine + uSpaces[1] + 1, uSpaces[2] - uSpaces[1] - 1, sName, sizeof(sName));
+	HttpDecode(pLine + uSpaces[2] + 1, uLength - uSpaces[2] - 1, sText, sizeof(sText));
 	pPage->Add("<div class=\"message\"><b>");
 	pPage->AddHtml(sName);
 	pPage->Add("</b> <span class=\"time\">");

@@ -107,6 +107,7 @@ namespace Consoles {
 	//Hosted consoles:
 	void StartHosting(VCONSOLE *pConsole, const SYSCONSOLESTART *pOptions); //The current process is the host. pOptions can be NULL.
 	VCONSOLE *FindHosted(uint uProcessId); //Started and hosted by the current process, NULL if there is no such console. With gDisplayLock.
+	VCONSOLE *FindShown(uint uProcessId);	//The same, or else the console that the process is on: to read it. With gDisplayLock.
 	bool SendKey(VCONSOLE *pConsole, const KEYPRESS *pKey);
 	bool TakeHostedKey(VCONSOLE *pConsole, KEYPRESS *pKey);
 	void BreakHosted(VCONSOLE *pConsole); //CTRL+C

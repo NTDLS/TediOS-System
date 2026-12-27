@@ -14,7 +14,7 @@
 
 class HttpTransport : public Transport {
 public:
-	HttpTransport(Repository *pOurs, const URL *pUrl);
+	HttpTransport(Repository *pOurs, const WEBADDRESS *pUrl);
 	virtual bool Connect(bool bPush, RefList *pOut, char *sHead);
 	virtual bool Fetch(const PodList<OBJECTID> *pWanted, const PodList<OBJECTID> *pHave, uint uDepth, IdTable *pShallow, const char *sPackPath);
 	virtual bool Push(PodList<REFCHANGE> *pChanges, PackWriter *pPack);
@@ -25,12 +25,12 @@ private:
 	void SaveUser(void);
 	bool LoadUser(void);
 	bool HasFeature(const char *sName) const;
-	bool ReadPacket(HttpRequest *pRequest, ByteBuffer *pOut, bool *pEnd);
+	bool ReadPacket(GitRequest *pRequest, ByteBuffer *pOut, bool *pEnd);
 	void ShowMessage(const byte *pText, uint uBytes);
 	bool ReadReport(ByteBuffer *pReport, PodList<REFCHANGE> *pChanges);
 
 	Repository *pRepository;
-	URL Url;					//Of the repository, after redirections.
+	WEBADDRESS Address;			//Of the repository, after redirections.
 	const char *sService;		//"git-upload-pack" or "git-receive-pack".
 	char sAuthorization[1024];
 	bool bAsked;				//The user typed the password.

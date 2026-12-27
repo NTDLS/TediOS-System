@@ -12,20 +12,34 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-bool SoundEffect::Load(const char *sPath)
+bool SoundEffect::Take(WaveFile *pWave)
 {
 	free(this->pSamples);
 	this->pSamples = NULL;
 	this->uFrames = 0;
-	WaveFile Wave;
-	if(!Wave.Open(sPath) || !Wave.Frames())
+	if(!pWave->Frames())
 	{
 		return false;
 	}
-	const uint uWanted = (Wave.Frames() > SOUND_MAX_BUFFER) ? SOUND_MAX_BUFFER : Wave.Frames();
+	const uint uWanted = (pWave->Frames() > SOUND_MAX_BUFFER) ? SOUND_MAX_BUFFER : pWave->Frames();
 	this->pSamples = (short *)malloc(uWanted * SOUND_FRAME_BYTES);
-	this->uFrames = this->pSamples ? Wave.Read(this->pSamples, uWanted) : 0;
+	this->uFrames = this->pSamples ? pWave->Read(this->pSamples, uWanted) : 0;
 	return this->uFrames > 0;
+}
+
+//When it fails, there are no frames: then the old sound is gone too.
+bool SoundEffect::Load(const char *sPath)
+{
+	WaveFile Wave;
+	(void)Wave.Open(sPath);
+	return this->Take(&Wave);
+}
+
+bool SoundEffect::LoadMemory(const void *pData, uint uBytes)
+{
+	WaveFile Wave;
+	(void)Wave.OpenMemory(pData, uBytes);
+	return this->Take(&Wave);
 }
 
 bool SoundEffect::Load(const char *sApplicationName, const char *sFile)

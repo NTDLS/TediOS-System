@@ -29,6 +29,7 @@
 
 class Form;
 class ContextMenu;
+class FormDescription;
 class ApplicationLoop;
 
 //The sides of the parent that a control keeps its distance to when the parent changes size. Both left and right:
@@ -103,6 +104,7 @@ public:
 	bool MouseThrough(void) { return this->bMouseThrough; }
 	void SetAllowDropFiles(bool bAllow) { this->bAllowDropFiles = bAllow; }	//The same for Form::DoDragFiles(), from any form.
 	bool AllowDropFiles(void) { return this->bAllowDropFiles; }
+	virtual const char *TypeName(void) { return "Control"; }	//Like "Button", see FormDescription.h.
 	void SetTag(void *pTag) { this->pTag = pTag; }	//Anything, for the application.
 	void *Tag(void) { return this->pTag; }
 
@@ -147,6 +149,7 @@ protected:
 	virtual bool OnMnemonic(char cLetter);					//Alt with a letter: true if it was for this one.
 	virtual void OnTextChanged(void);
 	virtual void OnResize(void);
+	virtual void OnDescribe(FormDescription *pOut);			//For others who want to know what is on the form: its text and its state.
 	virtual void OnFontChanged(void);						//The user chose another font: measure the text again.
 	virtual void OnGotFocus(void);
 	virtual void OnLostFocus(void);
@@ -170,6 +173,7 @@ protected:
 private:
 	friend class Form;
 	friend class ApplicationLoop;
+	friend class FormDescription;
 
 	Control *ChildAt(int iFormX, int iFormY);		//The deepest visible control there, this one if no child.
 	void Paint(Painter *pPainter, const Rect &rClip);	//It and its children, rClip is in the form.

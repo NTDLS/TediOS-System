@@ -33,6 +33,7 @@
 
 class Picture : public Control {
 public:
+	virtual const char *TypeName(void) { return "Picture"; }
 	Picture(void);
 
 	bool Load(const char *sPath);		//False: LoadError() says why, and it displays nothing.

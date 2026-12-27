@@ -204,6 +204,10 @@ namespace Scheduler {
 
 	//Writes every thread to the serial log: what it waits for and in which system call. Scroll Lock does this.
 	void DumpThreads(void);
+	uint ListThreads(THREADINFO *pOut, uint uMaxCount);	//Returns how many there are. pOut must be memory of the kernel.
+	//Where a thread is in the kernel, and the return addresses of its callers. 0 while it runs, unless it is the current one. *pProcess is that of the
+	//	thread, 0 for the kernel, or if there is no such thread.
+	uint TraceThread(uint uThread, ui64 *pOut, uint uMaxCount, uint *pProcess);
 
 	//For the interrupt and system call handlers. Tick() for every millisecond on the first CPU, AlarmRang() for its alarm,
 	//	and TickCpu() for the timer of another CPU.

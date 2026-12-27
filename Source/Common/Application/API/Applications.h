@@ -75,8 +75,8 @@ bool FindApplication(const char *sName, char *sOut);
 bool FindBatchFile(const char *sName, char *sOut);
 
 //Finds a file or directory that comes with TediOS, like "System\Icons": next to the directory of this application ("D:\Apps\Edit.bxe"
-//	gives "D:\System\Icons"), or next to one that it is in ("D:\Apps\VisualDev\IDE\VisualDev.bxe" gives the same), or else on C:, the CD or the
-//	boot disk. sOut must have room for APPLICATION_MAX_PATH characters.
+//	gives "D:\System\Icons"), or next to one that it is in ("D:\Apps\VisualDev\IDE\VisualDev.bxe" gives the same), or else on the disk that
+//	TediOS started from, C:, the CD or X:. sOut must have room for APPLICATION_MAX_PATH characters.
 bool FindSystemFile(const char *sName, char *sOut);
 
 //Like FindApplication(), or else next to this application: for one that comes with TediOS, also when there is no PATH.

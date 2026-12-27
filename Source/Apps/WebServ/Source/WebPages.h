@@ -11,7 +11,6 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-const char *StatusText(uint uStatus);	//"Not Found" for 404.
 void WriteErrorPage(WebText *pPage, uint uStatus);
 
 //The files and directories in sDirectory, which is sUrl for the browser. False without memory.

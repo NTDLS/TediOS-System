@@ -560,7 +560,7 @@ static void SendRaw(NETLANE *pLane, uint uTo, uint uFromPort, uint uToPort, uint
 	const byte *pData, uint uBytes, const byte *pOptions, uint uOptions)
 {
 	byte *pFrame = pLane->TxFrame;
-	const uint uFrom = uIp;
+	const uint uFrom = OwnAddress(uTo);
 	TCPHEADER *pTcp = (TCPHEADER *)(pFrame + IP_DATA_OFFSET);
 	const uint uHeader = sizeof(TCPHEADER) + uOptions; //A multiple of 4.
 
@@ -852,7 +852,7 @@ static void Output(TCPSOCKET *pSocket)
 static void GrowSendBuffer(TCPSOCKET *pSocket)
 {
 	const uint uUseful = (pSocket->uCongestion < pSocket->uSendWindow) ? pSocket->uCongestion : pSocket->uSendWindow;
-	if(pSocket->Tx.uSize < TCP_TX_MAX && uUseful > pSocket->Tx.uSize / 2 && pSocket->uRemoteIp != uIp) //To itself it is fast enough.
+	if(pSocket->Tx.uSize < TCP_TX_MAX && uUseful > pSocket->Tx.uSize / 2 && !IsSelf(pSocket->uRemoteIp)) //To itself it is fast enough.
 	{
 		DoubleRing(&pSocket->Tx);
 	}
@@ -1154,7 +1154,7 @@ static void TakeOptions(TCPSOCKET *pSocket, const TCPHEADER *pTcp, uint uHeader)
 //	ACK take, so a small one limits the speed. The first segments of a connection come slowly anyway, so it grows as fast as is useful.
 static void GrowReceiveBuffer(TCPSOCKET *pSocket, uint uTaken)
 {
-	if(pSocket->Rx.uSize >= (pSocket->bScaled ? TCP_RX_MAX : TCP_RX_UNSCALED) || pSocket->uRemoteIp == uIp)
+	if(pSocket->Rx.uSize >= (pSocket->bScaled ? TCP_RX_MAX : TCP_RX_UNSCALED) || IsSelf(pSocket->uRemoteIp))
 	{
 		return; //This system itself never sends more than TCP_TX_SIZE at once to itself, see GrowSendBuffer().
 	}
@@ -1591,7 +1591,7 @@ static bool WaitSocket(TCPSOCKET *pSocket, uint uStart, uint uTimeout)
 //Asks for a connection from this port, and waits for the answer. Returns the handle, 0 if there is no connection. *pbUsed: the port has one already.
 static uint ConnectFrom(uint uLocalPort, uint uAddress, uint uPort, uint uStart, uint uTimeout, uint uProcess, bool *pbUsed)
 {
-	NETLANE *pLane = &Lanes[FlowLane(uAddress, uIp, Swap16(uPort), Swap16(uLocalPort))];
+	NETLANE *pLane = &Lanes[FlowLane(uAddress, OwnAddress(uAddress), Swap16(uPort), Swap16(uLocalPort))];
 	LaneGuard Guard(pLane);
 	*pbUsed = (FindSocket(pLane, uAddress, uPort, uLocalPort) != NULL);
 	TCPSOCKET *pSocket = *pbUsed ? NULL : Allocate(pLane);
@@ -1636,11 +1636,10 @@ static uint ConnectFrom(uint uLocalPort, uint uAddress, uint uPort, uint uStart,
 
 uint Network::Connect(uint uAddress, uint uPort, uint uTimeout, uint uProcess)
 {
-	if(!uIp || !uPort || uPort > 65535)
+	if(!Lanes[0].pSockets || !OwnAddress(uAddress) || !uPort || uPort > 65535)
 	{
 		return 0;
 	}
-	uAddress = RealAddress(uAddress);
 	const uint uStart = Now();
 	{
 		MutexGuard Guard(&gNetworkLock);
@@ -1987,6 +1986,57 @@ void Network::CloseProcess(uint uProcess)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+static uint PublicState(uint uState)
+{
+	switch(uState)
+	{
+		case TCP_SYN_SENT:
+		case TCP_SYN_RECEIVED: return NETSTATE_CONNECTING;
+		case TCP_ESTABLISHED: return NETSTATE_CONNECTED;
+	}
+	return NETSTATE_CLOSING;
+}
+
+uint Network::List(NETCONNECTIONINFO *pOut, uint uMaxCount)
+{
+	uint uCount = 0;
+	{
+		MutexGuard Guard(&gNetworkLock);
+		uCount = UdpList(pOut, uMaxCount);
+	}
+	if(!Lanes[0].pSockets)
+	{
+		return uCount;
+	}
+	const uint uFlags = KLock_Acquire(&gListenLock);
+	for(uint uListener = 0; uListener < TCP_LISTENERS; uListener++)
+	{
+		const LISTENER *pListener = &gListeners[uListener];
+		if(pListener->bOpen && uCount++ < uMaxCount)
+		{
+			const NETCONNECTIONINFO Info = { pListener->uProcess, NETSTATE_LISTENING, pListener->uPort, 0, 0 };
+			pOut[uCount - 1] = Info;
+		}
+	}
+	KLock_Release(&gListenLock, uFlags);
+	for(uint uLane = 0; uLane < uLanes; uLane++)
+	{
+		NETLANE *pLane = &Lanes[uLane];
+		LaneGuard Guard(pLane);
+		for(uint uSocket = 0; uSocket < pLane->uSocketCount; uSocket++)
+		{
+			const TCPSOCKET *pSocket = pLane->pSockets[uSocket];
+			if(pSocket->uState != TCP_FREE && uCount++ < uMaxCount)
+			{
+				const NETCONNECTIONINFO Info = { pSocket->bOpen ? pSocket->uProcess : 0, PublicState(pSocket->uState), pSocket->uLocalPort,
+					pSocket->uRemoteIp, pSocket->uRemotePort };
+				pOut[uCount - 1] = Info;
+			}
+		}
+	}
+	return uCount;
+}
+
 bool Network::GetPeer(uint uHandle, SYSNETPEER *pOut, uint uProcess)
 {
 	if(uHandle >= UDP_HANDLE_BASE)
@@ -2021,7 +2071,7 @@ bool Network::GetPeer(uint uHandle, SYSNETPEER *pOut, uint uProcess)
 	{
 		return false;
 	}
-	pOut->uLocalIp = uIp;
+	pOut->uLocalIp = OwnAddress(pSocket->uRemoteIp);
 	pOut->uLocalPort = pSocket->uLocalPort;
 	pOut->uRemoteIp = pSocket->uRemoteIp;
 	pOut->uRemotePort = pSocket->uRemotePort;

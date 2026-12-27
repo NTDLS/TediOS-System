@@ -19,6 +19,7 @@
 
 class Slider : public Control {
 public:
+	virtual const char *TypeName(void) { return "Slider"; }
 	Slider(void);
 
 	void SetRange(int iMinimum, int iMaximum);	//0 to 100 by default.
@@ -33,6 +34,7 @@ public:
 	EventHandler Chosen;					//The user is done: once after dragging, and after each key.
 
 protected:
+	virtual void OnDescribe(FormDescription *pOut);
 	virtual void OnPaint(Painter *pPainter);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
 	virtual void OnMouseMove(const MOUSEEVENT *pMouse);

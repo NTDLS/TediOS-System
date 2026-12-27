@@ -101,3 +101,4 @@ for(int iFile = 0; iFile < iCount; iFile++)
 20 pixels high, not a tab stop.
 
 The green of the bar is `COLOR_PROGRESS` of the [theme](../Guide/Themes.md).
+| `const char *TypeName()` | `"ProgressBar"`, for the form [as text](../Forms/FormDescription.md) |

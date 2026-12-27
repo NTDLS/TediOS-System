@@ -9,6 +9,7 @@
 
 #include "../../../../Common/STDLib.H"
 
+#include "KernelLog.h"
 #include "System.h"
 #include "Ports.h"
 
@@ -50,6 +51,7 @@ bool StopInterrupts(void)
 void Reboot(void)
 {
     Serial->Flush(); //What the log has not sent yet would be lost.
+    KernelLog::Keep();
     if(Efi::Info())
     {
         Acpi::Restart(); //New PCs often have no keyboard controller.

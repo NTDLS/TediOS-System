@@ -96,10 +96,10 @@ bool LocalTransport::Push(PodList<REFCHANGE> *pChanges, PackWriter *pPack)
 
 Transport *OpenTransport(Repository *pOurs, const char *sAddress)
 {
-	if(IsUrl(sAddress))
+	if(IsAddress(sAddress))
 	{
-		URL Url;
-		return ParseUrl(sAddress, &Url) ? new HttpTransport(pOurs, &Url) : NULL;
+		WEBADDRESS Address;
+		return ParseAddress(sAddress, &Address) ? new HttpTransport(pOurs, &Address) : NULL;
 	}
 	LocalTransport *pLocal = new LocalTransport;
 	if(!pLocal->Open(sAddress))

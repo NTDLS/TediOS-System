@@ -10,7 +10,7 @@ These need the desktop: start them from its Task menu, with *Run...*, or from *C
 |---|---|---|
 | `desktop` | [The desktop](Desktop.md) itself, started from the shell | A taskbar, icons on a grid, `YAML` settings |
 | `explore [directory]` | File manager | Tree and list, drag and drop, associations, zip files |
-| `browser [address or file]` | [Web browser](#browser), HTTP only | Threads that load, a layout of its own, forms inside a page |
+| `browser [address or file]` | [Web browser](#browser), HTTP and HTTPS | Threads that load, a layout of its own, forms inside a page |
 | `notepad [file]` | Text editor | `TextEditor`, menus with shortcuts, saving safely |
 | `markdown [file]` | [Markdown](#markdown) viewer and editor | `ScintillaEditor`, `TabStrip`, a control with a layout of its own |
 | `imageview [file]` | Displays PNG and BMP pictures | `ImageBox`, full screen views |
@@ -423,17 +423,19 @@ The exit code is 0 if it is done, 1 if you stopped it, and 2 if it was not possi
 | `ipconfig /reload` | Uses [`System\Network.yaml`](Network.md) again, after changing it | |
 | `ipconfig /static ip [mask [gateway [dns...]]]` | Sets a fixed address, until TediOS starts again. [`System\Network.yaml`](Network.md) is for one that stays | |
 | `ping <name> [count]` | Sends pings, 4 if not given. 0 goes on until Ctrl+C | `Network::Ping()` |
-| `fetch [http://\|https://]name[:port]/path [file]` | Gets a page over HTTP or [HTTPS](../Libraries/Tls.md), and displays or saves it | `TcpConnection`, `TlsConnection` |
-| `git <command>` | [Git](#git): gets repositories, and keeps the history of files | A pack format, `Zlib`, `SHA1`, HTTP with a login, comparing and merging texts |
+| `fetch [http://\|https://]name[:port]/path [file]` | Gets a page over HTTP or [HTTPS](../Libraries/Tls.md), and displays or saves it. Goes where the server sends it | [Http](../Libraries/Http.md): a file in pieces |
+| `git <command>` | [Git](#git): gets repositories, and keeps the history of files | A pack format, `Zlib`, `SHA1`, [HTTP](../Libraries/Http.md) with a login, comparing and merging texts |
 | `ntptime [server]` | Asks a time server for the time, and displays it in [your time zone](../API/Preferences.md). Without a server, it is the one of `AppData\NTPTime\Settings.yaml`: `pool.ntp.org` | `UdpSocket` |
 | `fileserv [port] [password]` | Lets other systems manage the files, up to 8 at once. Port 2424 if not given | [Packets](../Libraries/Packets.md), see the [protocol](../Protocols/FileServ-Protocol.md) |
 | `scheduler [list]`, `scheduler run <name>` | [Runs applications at set times](#scheduler) | Cron expressions, waiting for processes in threads |
-| `webserv` | [Web server](#webserv) | Reading `YAML` settings, a thread for each connection, reading what an application prints |
+| `webserv` | [Web server](#webserv) | [Http](../Libraries/Http.md): a server. Reading `YAML` settings, and what an application prints |
+| `mcpserv` | [For a language model](McpServ.md) that debugs TediOS and develops for it. No password: only on your own network | [Http](../Libraries/Http.md), [Diagnostics](../API/Diagnostics.md), [Debugger](../Libraries/Debugger.md), [FormDescription](../Forms/FormDescription.md) |
 | `sshserv`, `sshserv password [password]` | [SSH server](#sshserv): TediOS from another system | Cryptography, hosting a console without forms |
 | `ssh [user@]host [command]`, `ssh -k` | [SSH client](#ssh): a terminal on another system, or one command | [SSH](../Libraries/Ssh.md), a terminal in the console |
 | `scp [-r] [-p] from... to` | [Copies files](#scp) from and to a system with an SSH server | [SFTP](../Libraries/Ssh.md#files-of-a-server) |
 | `play <file>...`, `play tone`, `play volume`, `play record` | [Plays WAV files](#play), and changes the volume | [Sound](../API/Sound.md) without forms |
 | `rdpserv`, `rdpserv password [password]` | [Remote Desktop server](#rdpserv): for the Remote Desktop Connection of Windows | `Tls` as a server, drawing with fonts without a form |
+| `httptest`, `httptest serve [port]` | Checks the HTTP client and server with each other, and measures them. With `serve`, only runs the server | [Http](../Libraries/Http.md): both sides |
 | `cryptotest` | Checks the cryptography, and measures it | [Crypto](../Libraries/Crypto.md) |
 | `as <file> -o <object>` | The GNU assembler: makes an object file from assembly | [Binutils](../Libraries/Binutils.md) |
 | `ld <objects> @\Development\Libraries\Main.rsp -o <application>` | The GNU linker: makes an application from object files | [Binutils](../Libraries/Binutils.md#an-application-in-assembly) |
@@ -792,6 +794,7 @@ The site is in `AppData\WebServ\Site`, and the settings are in `AppData\WebServ\
 | Setting | Default | Meaning |
 |---|---|---|
 | `port` | 80 | With another one, the address needs it: `http://10.0.0.5:8080/` |
+| `allow` | `0.0.0.0` | Who can connect: everyone, one address like `10.0.0.5`, or a network like `10.0.0.0/24`. TediOS itself always can, at `127.0.0.1` |
 | `root` | `Site` | The directory of the site, in `AppData\WebServ` or a complete path like `C:\Site` |
 | `index` | `[index.html, index.htm]` | The page of a directory, the first one that is there |
 | `listing` | `false` | Display what is in a directory without such a page, instead of 403 |

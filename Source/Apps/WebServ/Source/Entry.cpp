@@ -25,7 +25,14 @@ extern "C" int ApplicationMain(void)
 	}
 
 	WebServer *pServer = new WebServer(pSettings);
-	const bool bStarted = pServer->Start();
+	if(!pServer->SetAllowed(pSettings->sAllow))
+	{
+		printf("allow in Settings.yaml is %s for everyone, one address, or a network like 10.0.0.0/24.\n", HTTP_EVERYONE);
+		delete pServer;
+		delete pSettings;
+		return 1;
+	}
+	const bool bStarted = pServer->Start(pSettings->uPort, pSettings->uMaxClients);
 	if(bStarted)
 	{
 		char sIp[IP_TEXT_SIZE];

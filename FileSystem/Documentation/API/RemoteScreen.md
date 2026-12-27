@@ -39,6 +39,7 @@ extern "C" int ApplicationMain(void)
 | `bool Start()` | `false` if another application does this. In the one that does it already, everything counts as changed again |
 | `void Stop()` | Ends it, and releases the keys and the buttons that are down. This also happens when the application ends |
 | `bool Read(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText)` | What is on the screen now. It does not wait for a change. `false` without `Start()` or without memory |
+| `bool Capture(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText)` | All of the screen as it is now, without `Start()` and also while another application has it. The pixels only if the size is right. `pPixels` and `pText` can be `NULL`. `uTiles` is not used |
 | `bool SetSize(uint uWidth, uint uHeight)` | Gives the desktops this size, from 200 x 200 to 4096 x 4096. 0, 0 gives them their own size again, and so does `Stop()` |
 | `bool Send(const SCREENINPUT *pIn, bool bForce = false)` | A key or the mouse. `false` if nobody has taken the last ones yet: try it again soon. With `bForce`, the oldest is lost then |
 
@@ -65,7 +66,7 @@ They go the same way as those of a keyboard and a mouse at the system itself, wh
 | `uType` | Members |
 |---|---|
 | `SCREENINPUT_KEY` | `uKey` is a `KEY_*` of [Keyboard](Keyboard.md), also Shift and the others, and `bDown`. A key that repeats is down again |
-| `SCREENINPUT_CHARACTER` | `uKey` is a character, without a key |
+| `SCREENINPUT_CHARACTER` | `uKey` is a character, without a key. Also one that no key has, like `é` |
 | `SCREENINPUT_MOUSE` | `iX` and `iY` in pixels, `uButtons` that are down now, and `iWheel` |
 | `SCREENINPUT_LOCKS` | `uKey` says which of Num Lock and Caps Lock are on, `SCREENLOCK_*`. All keys are released |
 

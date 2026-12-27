@@ -16,6 +16,7 @@
 #include "Timer.H"
 
 #include "../Core/IRQ.H"
+#include "../Core/KernelLog.h"
 #include "../Core/Loader.H"
 #include "../Core/Locks.h"
 #include "../Core/Ports.h"
@@ -187,9 +188,11 @@ void SerialPort::Add(byte uByte, uint *pFlags)
 	gLogCount++;
 }
 
+//Adds a character to the log in memory, and to the one for the port if there is one that no process has.
 void SerialPort::AddCh(uchar c, uint *pFlags)
 {
-	if(c == '\n')
+	const bool bPort = this->bAvailable && !this->bOpen;
+	if(c == '\n' && bPort)
 	{
 		this->Add('\r', pFlags);
 	}
@@ -202,7 +205,11 @@ void SerialPort::AddCh(uchar c, uint *pFlags)
 		c = '?'; //The reader is unlikely to use the characters of the PC.
 	}
 
-	this->Add(c, pFlags);
+	KernelLog::Add((char)c);
+	if(bPort)
+	{
+		this->Add(c, pFlags);
+	}
 	this->bLineStart = (c == '\n' || c == '\r');
 }
 
@@ -218,6 +225,11 @@ void SerialPort::AddText(const char *pText, uint uLength, uint *pFlags)
 void SerialPort::Finish(uint uFlags)
 {
 	const bool bDirect = !gLogRuns || Locks_InPanic();
+	if(!this->bAvailable || this->bOpen)
+	{
+		UnlockPorts(uFlags);
+		return; //It is only in the memory.
+	}
 	if(bDirect)
 	{
 		this->Drain();
@@ -233,7 +245,7 @@ void SerialPort::Finish(uint uFlags)
 
 void SerialPort::EndLine(void)
 {
-	if(this->bLineStart || !this->bAvailable || this->bOpen)
+	if(this->bLineStart)
 	{
 		return;
 	}
@@ -249,10 +261,6 @@ void SerialPort::EndLine(void)
 
 void SerialPort::WriteConsole(uint uConsole, const char *pText, uint uLength)
 {
-	if(!this->bAvailable || this->bOpen)
-	{
-		return;
-	}
 	uint uFlags = LockPorts();
 	if(uConsole != gLogConsole)
 	{
@@ -290,11 +298,6 @@ static void WriteToLine(const char *sText, void *pContext)
 
 void SerialPort::Log(const char *sFormat, ...)
 {
-	if(!this->bAvailable || this->bOpen)
-	{
-		return;
-	}
-
 	LOGLINE Line;
 	Line.uLength = 0;
 	va_list args;

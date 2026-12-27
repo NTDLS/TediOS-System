@@ -115,3 +115,4 @@ Private, in `ConsoleView.cpp`:
 | `BLINK_INTERVAL` | 500 | Milliseconds that the cursor is displayed, and then hidden |
 
 [HostedConsole](../API/Desktop.md#hostedconsole) is the API below this control, for an application that wants to read the console itself.
+| `const char *TypeName()` | `"ConsoleView"`, for the form [as text](../Forms/FormDescription.md) |

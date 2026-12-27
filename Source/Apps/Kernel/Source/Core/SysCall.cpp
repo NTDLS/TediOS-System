@@ -11,6 +11,8 @@
 
 #include "Efi.h"
 #include "Debugging.h"
+#include "Diagnostics.h"
+#include "KernelLog.h"
 #include "DriverLoader.h"
 #include "SysCall.H"
 #include "GDT.H"
@@ -162,7 +164,7 @@ static bool GetSFSDisk(const char *sPath, SYSSFSDISKINFO *pOut)
 static bool GetConsoleInfo(uint uId, SYSCONSOLEINFO *pOut)
 {
 	MutexGuard Guard(&gDisplayLock);
-	VCONSOLE *pConsole = Consoles::FindHosted(uId);
+	VCONSOLE *pConsole = Consoles::FindShown(uId);
 	if(!pConsole)
 	{
 		return false;
@@ -520,6 +522,48 @@ void SysCall_DumpStats(void)
 			gWaited[iBest], gWaited[iBest] / gCalls[iBest]);
 	}
 }
+
+//Memory for a list that is made with locks: those must not be held while the memory of a process is used. The number of items, and what fits, are the
+//	results of the functions that fill it.
+template <class TItem> class ListCopy {
+public:
+	ListCopy(struct regs *r, uintptr_t uOut, uint uMaxCount, uint uLimit)
+	{
+		this->uCount = (uMaxCount < uLimit) ? uMaxCount : uLimit;
+		if(this->uCount)
+		{
+			RequireOutput(r, uOut, this->uCount * sizeof(TItem));
+		}
+		this->pOut = (TItem *)uOut;
+		this->pItems = (TItem *)calloc(this->uCount + 1, sizeof(TItem));
+		this->uCount = this->pItems ? this->uCount : 0;
+		Scheduler::Current()->pCallMemory = this->pItems; //If the process ends in the call.
+	}
+	~ListCopy()
+	{
+		Scheduler::Current()->pCallMemory = NULL;
+		if(this->pItems)
+		{
+			free(this->pItems);
+		}
+	}
+	uint Finish(uint uFound)	//Returns uFound.
+	{
+		memcpy(this->pOut, this->pItems, ((uFound < this->uCount) ? uFound : this->uCount) * sizeof(TItem));
+		return uFound;
+	}
+
+	TItem *pItems;
+	uint uCount;
+private:
+	TItem *pOut;
+};
+
+#define MAX_LISTED_THREADS	4096
+#define MAX_LISTED_DEVICES	1024
+#define MAX_LISTED_CONNECTIONS	4096
+#define MAX_TRACED_CALLS	256
+#define MAX_FORM_TEXT		(1024u * 1024)
 
 //SYS_DEBUG_READ and SYS_DEBUG_WRITE. Through a copy, because they have the lock of the other process.
 static uint DebugMemory(struct regs *r, uint uId, uintptr_t uAddress, uintptr_t uOwn, uint uBytes, bool bWrite)
@@ -1395,7 +1439,7 @@ static uintptr_t Dispatch(struct regs *r)
 		case SYS_CONSOLE_READ:
 		{
 			MutexGuard Guard(&gDisplayLock);
-			VCONSOLE *pConsole = Consoles::FindHosted(uP1);
+			VCONSOLE *pConsole = Consoles::FindShown(uP1);
 			SYSSCREENINFO Info;
 			if(pConsole && uP3 <= CONSOLE_HISTORY_LINES + TEXT_MAX_CELLS) //The size can not overflow.
 			{
@@ -1592,6 +1636,131 @@ static uintptr_t Dispatch(struct regs *r)
 			uResult = Debugging::ListModules(uP1, (DEBUGMODULE *)uP2, uMaxCount);
 			break;
 		}
+
+		//Looking into the system, see Diagnostics.h:
+		case SYS_LOG_READ:
+		{
+			RequireOutput(r, uP5, sizeof(KERNELLOGINFO));
+			KERNELLOGINFO Info;
+			(void)KernelLog::GetInfo(uP1, &Info);
+			ListCopy<char> Copy(r, uP3, uP4, KERNELLOG_SIZE);
+			uResult = Copy.Finish(KernelLog::Read(uP1, uP2, Copy.pItems, Copy.uCount));
+			memcpy((void *)uP5, &Info, sizeof(Info));
+			break;
+		}
+		case SYS_CRASH_LIST:
+		{
+			ListCopy<CRASHINFO> Copy(r, uP1, uP2, MAX_CRASHES);
+			uResult = Copy.Finish(Diagnostics::ListCrashes(Copy.pItems, Copy.uCount));
+			break;
+		}
+		case SYS_CRASH_SETRESTART:
+			Diagnostics::SetRestart(uP1);
+			break;
+		case SYS_CRASH_KERNEL:
+		{
+			char sReason[DEBUG_MAX_REASON];
+			RequireText(r, uP1);
+			strncpy(sReason, (const char *)uP1, sizeof(sReason) - 1);
+			sReason[sizeof(sReason) - 1] = '\0';
+			BSOD(sReason);
+			break;
+		}
+		case SYS_THREAD_LIST:
+		{
+			ListCopy<THREADINFO> Copy(r, uP1, uP2, MAX_LISTED_THREADS);
+			uResult = Copy.Finish(Scheduler::ListThreads(Copy.pItems, Copy.uCount));
+			break;
+		}
+		case SYS_THREAD_TRACE:
+		{
+			ListCopy<ui64> Copy(r, uP2, uP3, MAX_TRACED_CALLS);
+			uResult = Copy.Finish(Diagnostics::Trace(uP1, Copy.pItems, Copy.uCount));
+			break;
+		}
+		case SYS_MODULE_LIST:
+		{
+			ListCopy<DEBUGMODULE> Copy(r, uP2, uP3, BINARY_MAX_LIBRARIES + 1);
+			uResult = Copy.Finish(Diagnostics::ListModules(uP1, Copy.pItems, Copy.uCount));
+			break;
+		}
+		case SYS_MEMORY_READ:
+		{
+			ListCopy<byte> Copy(r, uP3, uP4, DEBUG_MAX_DATA);
+			uResult = Copy.Finish(Diagnostics::Read(uP1, uP2, Copy.pItems, Copy.uCount));
+			break;
+		}
+		case SYS_MEMORY_WRITE:
+			if(uP4 && uP4 <= DEBUG_MAX_DATA)
+			{
+				RequireInput(r, uP3, uP4);
+				void *pCopy = malloc(uP4);
+				if(pCopy)
+				{
+					memcpy(pCopy, (const void *)uP3, uP4);
+					uResult = Diagnostics::Write(uP1, uP2, pCopy, uP4);
+					free(pCopy);
+				}
+			}
+			break;
+		case SYS_PCI_LIST:
+		{
+			ListCopy<PCIINFO> Copy(r, uP1, uP2, MAX_LISTED_DEVICES);
+			uResult = Copy.Finish(Diagnostics::ListPci(Copy.pItems, Copy.uCount));
+			break;
+		}
+		case SYS_HARDWARE_READ:
+		{
+			RequireOutput(r, uP3, sizeof(ui64));
+			ui64 uValue;
+			uResult = Diagnostics::ReadHardware(uP1, uP2, &uValue);
+			*(ui64 *)uP3 = uValue;
+			break;
+		}
+		case SYS_HARDWARE_WRITE:
+			uResult = Diagnostics::WriteHardware(uP1, uP2, uP3);
+			break;
+		case SYS_NET_LIST:
+		{
+			ListCopy<NETCONNECTIONINFO> Copy(r, uP1, uP2, MAX_LISTED_CONNECTIONS);
+			uResult = Copy.Finish(Network::List(Copy.pItems, Copy.uCount));
+			break;
+		}
+		case SYS_DEBUG_ATTACH:
+			uResult = Debugging::Attach(uP1);
+			break;
+		case SYS_REMOTE_CAPTURE:
+			RequireOutput(r, uP1, sizeof(SYSSCREENSTATE));
+			if(uP5)
+			{
+				RequireOutput(r, uP5, SCREEN_TEXT_BYTES);
+			}
+			if(uP3 > SCREEN_MAX_SIZE || uP4 > SCREEN_MAX_SIZE)
+			{
+				break;
+			}
+			if(uP3 && uP4)
+			{
+				RequireOutput(r, uP2, uP3 * uP4 * sizeof(uint));
+			}
+			uResult = RemoteScreen::Capture((SYSSCREENSTATE *)uP1, (uint *)uP2, uP3, uP4, (ushort *)uP5);
+			break;
+		case SYS_FORM_DESCRIBE:
+		{
+			ListCopy<char> Copy(r, uP2, uP3, MAX_FORM_TEXT);
+			uResult = Copy.Finish(Desktops::Describe(uP1, Copy.pItems, Copy.uCount, uP4));
+			break;
+		}
+		case SYS_FORM_ANSWER:
+			if(uP3 <= MAX_FORM_TEXT)
+			{
+				RequireInput(r, uP2, uP3);
+				uResult = Desktops::Answer(uP1, (const char *)uP2, uP3);
+			}
+			break;
+		case SYS_FORM_REQUESTCLOSE:
+			uResult = Desktops::RequestClose(uP1);
+			break;
 
 		case SYS_ABORT:
 			RequireText(r, uP1);

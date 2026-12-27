@@ -47,7 +47,7 @@ What the application prints: headers, an empty line, and the page.
 | `Content-Type:` | What it is. HTML, if there are other headers but not this one |
 | `Status:` | The status, like `Status: 404`. 200 without it |
 | `Location:` | Sends the browser to another address, with status 302 if there is no `Status:` |
-| Others | Go to the browser as they are, like `Set-Cookie:`. All together up to about 480 characters |
+| Others | Go to the browser as they are, like `Set-Cookie:`. All together up to about 1000 characters |
 
 The first one has to be one of these three. Text that starts with something else has no headers: the browser displays it as plain text. The web server adds
 `Content-Length`, and `Cache-Control: no-store` if there is no `Cache-Control`. A page can be 4 MB.
@@ -66,11 +66,8 @@ so that loading the page again does not send the form again.
 | `bool GetValue(const char *sName, char *sOut, uint uSize) const` | A field of the form that was sent, or a value of the query, decoded. `false` if there is none |
 | `bool GetHeader(const char *sName, char *sOut, uint uSize) const` | A header, like `Cookie`. `X-Remote-Address` is the address of the browser |
 | `const char *Body() const`<br>`uint BodyLength() const` | What was sent with a `POST`, also when it is not a form |
-| `static uint Decode(const char *pText, uint uLength, char *sOut, uint uSize)` | Decodes a part of an address, with `%20` and `+` |
-| `static bool FindHeader(const char *pHeaders, const char *sName, char *sOut, uint uSize)` | Looks for a header in a text with many of them, that starts with the `\n` before the first one |
-| `int HexValue(char c)` | The value of one hexadecimal digit, -1 if it is none |
 
-Values that do not fit are cut off. Forms with files (`multipart/form-data`) are only in `Body()`.
+Values that do not fit are cut off. Forms with files (`multipart/form-data`) are only in `Body()`. To decode a part of `Path()`, there is [`HttpDecode()`](Http.md#httptext).
 
 ## WebText
 

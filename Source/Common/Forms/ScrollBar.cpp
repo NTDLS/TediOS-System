@@ -8,6 +8,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "../STDLib.H"
+#include "FormDescription.h"
 #include "ScrollBar.h"
 #include "Application.h"
 
@@ -108,6 +109,12 @@ void ScrollBar::PaintArrow(Painter *pPainter, int iAt, bool bForward)
 			pPainter->FillRect(iX + 6 + iLine, iY + 8 - iSpread - 1, 1, 2 * iSpread + 2, uColor);
 		}
 	}
+}
+
+void ScrollBar::OnDescribe(FormDescription *pOut)
+{
+	Control::OnDescribe(pOut);
+	pOut->AddState("value %d of %d", this->iValue, this->iMaximum);
 }
 
 void ScrollBar::OnPaint(Painter *pPainter)

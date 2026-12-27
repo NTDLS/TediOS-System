@@ -9,7 +9,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "Common/Imaging/Image.h"
-#include "Http.h"
+#include "WebFile.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -25,8 +25,8 @@ struct LOADJOB {
 	char sUrl[URL_MAX];
 	char *sPost;			//NULL for GET.
 	bool bLocal;			//It may be a file.
-	HTTPPROGRESS Progress;
-	HttpResponse Response;
+	WEBPROGRESS Progress;
+	WebFile Result;
 	Image *pImage;			//Of LOAD_IMAGE, NULL if it is not a picture that can be displayed. The form takes it.
 
 	uint uState;			//For the loader.

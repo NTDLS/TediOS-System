@@ -68,7 +68,7 @@ private:
 	void StopLoading(void);
 	void PageDone(LOADJOB *pJob);
 	void ShowAbout(const char *sUrl);				//One of the pages that the browser makes.
-	void ShowError(const char *sUrl, const HttpResponse *pResponse);
+	void ShowError(const char *sUrl, const WebFile *pFile);
 	void ShowText(const char *sUrl, const TextBuffer *pText);
 	void ShowPicture(const char *sUrl, bool bLocal);
 	void Show(const char *sUrl, const char *pHtml, uint uLength, const char *sCharset, bool bLocal);

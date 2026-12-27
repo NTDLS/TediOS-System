@@ -124,3 +124,4 @@ A tab stop, 100%, no panning. Beside the image it is `COLOR_THUMB`. Transparent 
 | `COLOR_SQUARE`, `COLOR_SQUARE_2` | `ImageBox.cpp` | | The two grays of the squares |
 
 The zoom doubles with each step, so that every pixel of the image has the same size on the screen.
+| `const char *TypeName()` | `"ImageBox"`, for the form [as text](../Forms/FormDescription.md) |

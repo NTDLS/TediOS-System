@@ -67,6 +67,7 @@ inline void AtomicStore(volatile uint *pValue, uint uNew)
 #define LOCK_RANK_MEMORY		70	//The pages of MemoryManager.
 #define LOCK_RANK_PCI			80	//The two ports of PCI.cpp.
 //Outside of these are the MUTEXes, which threads sleep for. They are taken in this order, before the kernel lock below and any KLOCK:
+//		gDescribeLock		What is on a form, see Desktops.cpp. A thread waits for the process of the form with it.
 //		gNetQuestionLock	Ping, DNS and DHCP: one question at a time.
 //		gStorageLock		Files, disks and libraries.
 //		BULKDEVICE::Lock	One USB disk, then USBDEVICE::Lock for a request to a device, and HOST::CommandLock for a command to its controller.

@@ -482,7 +482,11 @@ bool Installer::Install(char cSource, char cTarget, INSTALLPROGRESS pProgress, v
 	{
 		return false;
 	}
-	FileSystem::Sync(sDisk);
+	if(!FileSystem::Sync(sDisk))
+	{
+		SetError(&Run, "The disk could not be written", FileSystem::LastErrorText());
+		return false;
+	}
 	if(pProgress)
 	{
 		pProgress(100, NULL, pUserData);

@@ -9,13 +9,13 @@
 
 #include "Common/STDLib.H"
 #include "Common/String.H"
+#include "Common/Http/HttpConnections.h"
 
-#include "Connections.h"
 #include "Loader.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define LOADER_STACK	(2 * THREAD_STACK_SIZE)	//An address has 2 KB, and there are several in HttpFetch(), below TLS.
+#define LOADER_STACK	(2 * THREAD_STACK_SIZE)	//An address has 2 KB, and there are several in HttpClient, below TLS.
 
 #define CLEANUP_TIME	5000	//How often a thread without work closes old connections.
 
@@ -169,7 +169,7 @@ void Loader::Work(void)
 		{
 			if(!this->HasWork.Wait(CLEANUP_TIME))
 			{
-				Connections::CloseOld();
+				HttpConnections::CloseOld();
 				Sleep(50); //If it was CTRL+C: the application is about to exit.
 			}
 			continue;
@@ -194,12 +194,12 @@ void Loader::Work(void)
 
 void Loader::Run(LOADJOB *pJob)
 {
-	HttpResponse *pResponse = &pJob->Response;
-	HttpFetch(pJob->sUrl, pJob->sPost, pJob->bLocal, pJob->uKind != LOAD_PAGE, &pJob->Progress, pResponse);
-	if(pJob->uKind == LOAD_IMAGE && !pResponse->Failed() && pResponse->uStatus < 400)
+	WebFile *pFile = &pJob->Result;
+	pFile->Load(pJob->sUrl, pJob->sPost, pJob->bLocal, pJob->uKind != LOAD_PAGE, &pJob->Progress);
+	if(pJob->uKind == LOAD_IMAGE && !pFile->Failed() && pFile->uStatus < 400)
 	{
 		Image *pImage = new Image();
-		if(pImage && pImage->LoadMemory(pResponse->Body.Text(), pResponse->Body.Length()))
+		if(pImage && pImage->LoadMemory(pFile->Body.Text(), pFile->Body.Length()))
 		{
 			pJob->pImage = pImage;
 		}

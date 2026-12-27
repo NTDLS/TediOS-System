@@ -87,3 +87,4 @@ extern "C" int ApplicationMain(void)
 |---|---|---|
 | `STATUSBAR_HEIGHT` | 22 | Its height |
 | `STATUSBAR_MAX_PANELS` | 6 | The most panels in one status bar |
+| `const char *TypeName()` | `"StatusBar"`, for the form [as text](../Forms/FormDescription.md) |

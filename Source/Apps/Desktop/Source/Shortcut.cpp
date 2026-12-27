@@ -218,6 +218,17 @@ static void ShortcutIcon(DesktopEntry *pEntry, const char *sIcon, int iSize)
 	}
 }
 
+//The icon that the application of a shortcut has itself. NULL if it has none, or if the shortcut opens a document.
+static const Image *TargetIcon(const Shortcut *pShortcut, int iSize)
+{
+	char sPath[APPLICATION_MAX_PATH];
+	if(FilePaths::IsApplication(pShortcut->sFile))
+	{
+		return ApplicationIcon::Get(pShortcut->sFile, iSize);
+	}
+	return (!pShortcut->sFile[0] && FindApplication(pShortcut->sApplication, sPath)) ? ApplicationIcon::Get(sPath, iSize) : NULL;
+}
+
 //Fills in what an entry is, how it is called and its icon.
 static void Describe(DesktopEntry *pEntry, const SYSFILEINFO *pInfo, int iIconSize, bool bExtensions)
 {
@@ -247,6 +258,10 @@ static void Describe(DesktopEntry *pEntry, const SYSFILEINFO *pInfo, int iIconSi
 				CopyText(pEntry->sLabel, sizeof(pEntry->sLabel), pShortcut->sName);
 			}
 			ShortcutIcon(pEntry, pShortcut->sIcon, iIconSize);
+			if(!pEntry->pIcon)
+			{
+				pEntry->pIcon = TargetIcon(pShortcut, iIconSize);
+			}
 			if(pShortcut->sFile[0] && !pShortcut->sApplication[0])
 			{
 				sDefaultIcon = FilePaths::IsDirectory(pShortcut->sFile) ? "Folder" : "Document";
@@ -257,6 +272,7 @@ static void Describe(DesktopEntry *pEntry, const SYSFILEINFO *pInfo, int iIconSi
 	else if(FilePaths::IsApplication(pInfo->sName))
 	{
 		pEntry->uKind = ENTRY_APPLICATION;
+		pEntry->pIcon = ApplicationIcon::Get(pEntry->sPath, iIconSize);
 		sDefaultIcon = "Form";
 	}
 	else

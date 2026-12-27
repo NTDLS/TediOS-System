@@ -21,6 +21,7 @@
 
 class StatusBar : public Control {
 public:
+	virtual const char *TypeName(void) { return "StatusBar"; }
 	StatusBar(void);
 	virtual ~StatusBar(void);
 

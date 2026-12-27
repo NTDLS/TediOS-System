@@ -92,6 +92,7 @@ public:
 	void GetStatusInfo(MEMORYSTATUSINFO *pMSI);
 	void GetPhysicalInfo(MEMORYPHYSICALINFO *pMPI);
 	void GetPageInfo(MEMORYMANAGERPAGES *pMMP);
+	void *KeptMemory(void) const { return this->pKeptMemory; }	//For the log, see KernelLog.h. NULL if there was not enough.
 
 	void *AllocPage(uint uAttributes);	//Allocates one zeroed and aligned page of MEMORY_PAGE_SIZE bytes, for use with paging.
 
@@ -106,6 +107,7 @@ public:
 	MEMORYMANAGERPAGES Pages;
 
 private:
+	void *pKeptMemory;
 	int PortByteExch(int iPort);
 	void SetRange(ui64 uStart, ui64 uEnd, bool bUsable);
 	uint FindFree(uint uRequired, uint uAlignment);

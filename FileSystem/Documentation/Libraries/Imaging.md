@@ -109,6 +109,7 @@ AddressSanitizer.
 | Function | What it does |
 |---|---|
 | `bool ImageWriter::Save(const Image *pImage, const char *sPath, const char **sError)` | Saves it. The path must be complete. `false` with the reason in `sError` |
+| `byte *ImageWriter::MakePNG(const Image *pImage, uint *pBytes, const char **sError)` | The bytes of a PNG file, to send them. Release them with `free()`. `NULL` with the reason in `sError` |
 | `bool ImageWriter::CanSave(const char *sPath)` | The name ends in `.png` or `.bmp` |
 
 The extension says which kind it is. PNG files are RGB, or RGBA when something is transparent. BMP files have 24 bits and no alpha: what is
@@ -141,12 +142,35 @@ if(pIcon)
 - A name that is not there gives `NULL` every time, without reading the disk again. Always look at the result.
 - Names are letters, digits and `_`, up to `ICONS_MAX_NAME` (64) with the 0. An icon in a directory of `System\Icons` has the directory and a `\` before it. Capitals do not matter.
 - The directory is `System\Icons` next to the directory of the application: `D:\System\Icons` for `D:\Apps\Explore.bxe`. Otherwise it is the first of
-  `C:`, the CD and `X:` that has one.
+  the disk that TediOS started from, `C:`, the CD and `X:` that has one.
 - [Painter::DrawIcon()](../Forms/Painter.md#icons) draws the ones that lists, trees and message boxes use, and has simple ones when the directory
   is not there.
 
 To see which there are, look in `FileSystem\System\Icons` of the source. To add one, put both sizes there, named `Name_16.png` and
 `Name_32.png`, in up to 30 characters. The next build puts them on the disks.
+
+## Resources
+
+`Resource` is a file that was compiled into the application. [Resources](../Guide/Resources.md) says how it gets there.
+
+| Member | What it does |
+|---|---|
+| `const byte *Data() const`<br>`uint Size() const` | The bytes of the file |
+| `const char *Text() const` | The same as text. There is always a 0 after the last byte |
+| `Image *GetImage()` | The picture in it, `NULL` if it is none. Read once and kept until the process exits. All callers get the same `Image`: do not change or delete it |
+| `const byte *pData`<br>`uint uSize`<br>`Image *pImage`<br>`bool bNoImage` | For the code that Visual Dev makes. Applications use the functions |
+
+## The icon of an application
+
+An application can have an [icon in its own file](../Guide/Resources.md#the-icon-of-the-application). `ApplicationIcon` reads it without starting the application:
+
+| Function | What it does |
+|---|---|
+| `bool ApplicationIcon::Load(const char *sPath, int iSize, Image *pOut)` | The icon in `iSize` pixels, made smaller from the next larger one if that size is not there. `false` if the application has none |
+| `const Image *ApplicationIcon::Get(const char *sPath, int iSize)` | The same for lists: it is only read again when the file has changed. `NULL` if there is none. Do not change or delete it |
+
+In the file it is the section `.tedios.icon` (`APPLICATIONICON_SECTION`), which is not loaded into memory with the application. It has a PNG file for each size, each after
+its size in bytes as a `uint`. Each of them starts at a multiple of 8 (`APPLICATIONICON_ALIGNMENT`).
 
 ## Inflate
 

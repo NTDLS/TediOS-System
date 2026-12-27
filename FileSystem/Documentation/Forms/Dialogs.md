@@ -97,6 +97,7 @@ Both derive from `FileDialog`:
 | `void SetExtension(const char *sExtension)` | Only displays files that end in this, like `".bxe"`. `NULL`, the default, displays all. The text is not copied: use a literal |
 | `const char *FileName()` | After `DIALOG_OK`: the complete path of the file |
 | `void SetText(const char *sText)` | Another title |
+| `const char *TypeName()` | `"FileDialog"`, for the form [as text](FormDescription.md) |
 
 - *Open* only accepts a file that exists.
 - *Save* asks before it replaces a file. It does not add an extension.
@@ -124,6 +125,7 @@ Name `Fonts` in the `Build.bat` if the application also uses the font itself, li
 | `void SetFixedWidthOnly(bool bFixedOnly)` | Only displays the fonts with a fixed width, like a `TextEditor` needs. `false` by default |
 | `void SetSelectedFont(const Font *pFont)` | What it starts with |
 | `const Font *SelectedFont()` | The font that was chosen, after `DIALOG_OK` |
+| `const char *TypeName()` | `"FontDialog"` |
 
 It displays `FONTDIALOG_MAX_FONTS` (64) fonts at most.
 

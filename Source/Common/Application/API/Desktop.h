@@ -35,6 +35,12 @@ namespace Desktop {
 	//The pixels of any form as 0x00RRGGBB, also when others cover it, or of the whole screen with 0. The size has to be the one that it has now.
 	bool Capture(uint uForm, uint *pOut, uint uWidth, uint uHeight);
 
+	//List(), Activate(), Capture() and these two also work for an application that is on no desktop: with the one in front.
+	bool RequestClose(uint uForm);						//As if the user closes it: it can ask a question first. Any form.
+	//What is on any form, as text: see FormDescription.h. Returns the length, also if it did not fit. 0 if its application does not answer in time.
+	uint Describe(uint uForm, char *pOut, uint uBytes, uint uTimeout);
+	bool AnswerDescribe(uint uId, const char *pText, uint uBytes);	//The answer to FORMEVENT_DESCRIBE. The Forms library does that.
+
 	//Drags files from a form of this application to any other, while uButton is down on it: see SYS_DRAG_START. Forms use Form::DoDragFiles().
 	bool StartDrag(uint uForm, const char *const *sPaths, uint uCount, uint uButton);
 	char **GetDrag(uint uId, uint *pCount);				//Release it with one free(), the paths too. NULL if there are none, or without memory.

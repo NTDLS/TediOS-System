@@ -55,12 +55,17 @@ TediOS has drivers for [a few cards](../Kernel/Networking.md#cards), and they ha
 ## On a hard disk
 
 1. Start TediOS from the CD or the USB stick. The installer starts at once, white on blue: it is an entry of `System\Startup.yaml`, see below.
-2. Choose *Install*, then the disk, and confirm. **This erases the disk.** The disk that TediOS started from is not offered.
+2. Choose *Install*, then the disk, and then *Install* again on *Erase the disk?*. **This erases the disk.** *Cancel* is selected there, so Enter alone does not
+   install: the installer says that nothing was changed, and goes back to its first screen. The disk that the installer itself runs from is not offered.
 3. The disk is formatted and TediOS copied to it, with a progress bar.
 4. Choose *Restart* to start from the hard disk: take out the CD, or unplug the USB stick first, the installer tells you when. *Exit* goes on with this session.
 
 *Exit (Run Live)* on the first screen closes the installer and goes on with the rest of `Startup.yaml`: the desktop, without installing.
 Typing `install` starts the screen again.
+
+To replace an older TediOS, start from the new CD and type `install`: the older one is already installed, so the installer does not start by itself. With the older one
+running, and the new CD in the drive, `D:\Apps\Install` does the same if both are made for the same version of the kernel. It can also install on the disk that TediOS
+runs from: choose *Restart* at the end then, because the running applications have lost their files.
 
 `install /StartIfNotInstalled` is the entry of `Startup.yaml` that does this. It ends at once when a disk has TediOS installed on it: a disk with a
 file system, `KERNEL.BIN`, the boot loader and the marker `AppData\Install\Install.yaml`, which the installer writes when it is done, with the date and time, the drive letter and the version.
@@ -101,7 +106,8 @@ The shell runs `System\Startup.yaml` of the disk that TediOS started from, so th
 IDE disks come first, then SATA disks in AHCI mode, then NVMe disks, then USB disks, then the disks that are used through the BIOS. A USB disk that is plugged in later gets the next free
 letter. It is gone when the disk is unplugged.
 
-Applications are in a directory `Apps` on each disk. The `PATH` has those of `C:`, `D:` and `X:`, so an application starts by its name.
+Applications are in a directory `Apps` on each disk. The `PATH` has those of the disk that TediOS started from, `C:`, `D:` and `X:`, so an application starts by its
+name. Started from the CD, TediOS uses the applications and libraries of the CD, also when an older TediOS is installed on `C:`.
 
 ## After installing
 
@@ -117,6 +123,7 @@ Applications are in a directory `Apps` on each disk. The `PATH` has those of `C:
 | `C:\AppData\SshServ` | [The SSH server](Applications.md#sshserv): its settings, password, keys and log |
 | `C:\AppData\Ssh` | [`ssh` and `scp`](Applications.md#ssh): your key and those of the servers |
 | `C:\AppData\RdpServ` | [The Remote Desktop server](Applications.md#rdpserv): its settings, password, certificate and log |
+| `C:\AppData\McpServ` | [The server for a language model](McpServ.md#the-settings): its settings |
 | `C:\AppData\GuestBook` | [The guest book](Applications.md#webserv) of the web server: its messages |
 | `C:\AppData\NTPTime` | The time server of [`ntptime`](Applications.md) |
 | `C:\AppData\Desktop` | [The icons of the desktop, its menu and its color](Desktop.md) |

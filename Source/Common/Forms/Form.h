@@ -39,6 +39,7 @@ class StatusBar;
 
 class Form : public Control {
 public:
+	virtual const char *TypeName(void) { return "Form"; }
 	Form(void);
 	virtual ~Form(void);
 

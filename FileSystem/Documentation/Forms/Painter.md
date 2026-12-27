@@ -130,6 +130,7 @@ the directory `System\Icons`, simple ones are drawn instead. `Icons::Get()` has 
 | `static bool LoadFont()` | Static: gets the font of the BIOS from the kernel. `Application::Initialize()` does it |
 | `static bool UpdateTextFont()` | Static: reads which font the user chose. `true` if it is another one. `Application::RefreshPrefs()` does it |
 | `void SetOrigin(int iX, int iY)`<br>`void SetClip(const Rect &rClip)` | Where the control is, and what may change, both in the form |
+| `void SetRecorder(FormDescription *pRecorder)` | A [FormDescription](FormDescription.md) gets every text that is drawn. `NULL` for none |
 | `Rect Clip()` | What may change, relative to the control. A control with a lot to draw can skip what is outside of it |
 
 ## Rect

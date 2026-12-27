@@ -28,6 +28,8 @@ namespace RemoteScreen {
 	void Stop(void);
 	bool Read(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText);
 	bool SetSize(uint uWidth, uint uHeight);
+	//All of the screen as it is now, for any process. See SYS_REMOTE_CAPTURE.
+	bool Capture(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText);
 	bool Input(const SCREENINPUT *pIn, bool bForce);
 
 	void CloseProcess(uint uProcessId);		//It has ended.

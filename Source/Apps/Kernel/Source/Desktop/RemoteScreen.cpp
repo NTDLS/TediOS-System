@@ -33,8 +33,9 @@ static uint *gPixels;			//The copy. NULL in text mode, or without memory.
 static uint gWidth;				//0 in text mode.
 static uint gHeight;
 static uint gChanged[SCREEN_TILE_WORDS];	//A bit for each tile, a row at a time.
-static KEYSTATE gDown;			//The keys that the watcher holds down.
-static bool gButtons;			//It holds a button of the mouse down.
+static uint gSender;			//The process that sent the last input, 0 for none.
+static KEYSTATE gDown;			//The keys that processes hold down.
+static bool gButtons;			//They hold a button of the mouse down.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -127,7 +128,7 @@ void RemoteScreen::Restored(void)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//With gDisplayLock. A connection can end while keys are down, which nobody would release then.
+//With gDisplayLock. A process can end while keys are down, which nobody would release then.
 static void ReleaseAll(void)
 {
 	const uint uFlags = KLock_Acquire(&gInputLock);
@@ -193,11 +194,15 @@ void RemoteScreen::Stop(void)
 void RemoteScreen::CloseProcess(uint uProcessId)
 {
 	MutexGuard Guard(&gDisplayLock);
+	if(gSender == uProcessId)
+	{
+		ReleaseAll();
+		gSender = 0;
+	}
 	if(!gWatcher || gWatcher != uProcessId)
 	{
 		return;
 	}
-	ReleaseAll();
 	gWatcher = 0;
 	gWidth = 0;
 	gHeight = 0;
@@ -246,6 +251,19 @@ static void CopyTiles(uint *pPixels, uint *pTiles)
 	memset(gChanged, 0, sizeof(gChanged));
 }
 
+//The console in front, in text mode.
+static bool ReadText(SYSSCREENSTATE *pOut, ushort *pText)
+{
+	TextConsole *pConsole = &Consoles::Front()->Text;
+	SYSSCREENINFO Info;
+	pConsole->GetInfo(&Info);
+	pOut->bText = true;
+	pOut->uWidth = Info.uWidth;
+	pOut->uHeight = Info.uHeight;
+	pOut->uCursor = pConsole->IsCursorShown() ? Info.uY * Info.uWidth + Info.uX : SCREEN_NO_CURSOR;
+	return !pText || (Info.uPageBytes <= SCREEN_TEXT_BYTES && pConsole->ReadPage(pText, Info.uPageBytes));
+}
+
 bool RemoteScreen::Read(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText)
 {
 	MutexGuard Guard(&gDisplayLock);
@@ -267,14 +285,44 @@ bool RemoteScreen::Read(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint u
 		return true;
 	}
 
-	TextConsole *pConsole = &Consoles::Front()->Text;
-	SYSSCREENINFO Info;
-	pConsole->GetInfo(&Info);
-	pOut->bText = true;
-	pOut->uWidth = Info.uWidth;
-	pOut->uHeight = Info.uHeight;
-	pOut->uCursor = pConsole->IsCursorShown() ? Info.uY * Info.uWidth + Info.uX : SCREEN_NO_CURSOR;
-	return Info.uPageBytes <= SCREEN_TEXT_BYTES && pConsole->ReadPage(pText, Info.uPageBytes);
+	return ReadText(pOut, pText);
+}
+
+//The size of what is in front. False in text mode.
+static bool GetSize(uint *pWidth, uint *pHeight)
+{
+	GRAPHICSMODE Mode;
+	if(Desktops::ReadScreen(Consoles::Front(), pWidth, pHeight, NULL))
+	{
+		return true;
+	}
+	if(!Graphics->GetCurrentMode(&Mode))
+	{
+		return false;
+	}
+	*pWidth = Mode.uWidth;
+	*pHeight = Mode.uHeight;
+	return true;
+}
+
+bool RemoteScreen::Capture(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText)
+{
+	MutexGuard Guard(&gDisplayLock);
+	memset(pOut, 0, sizeof(*pOut));
+	pOut->uCursor = SCREEN_NO_CURSOR;
+	if(!GetSize(&pOut->uWidth, &pOut->uHeight))
+	{
+		return ReadText(pOut, pText);
+	}
+	pOut->bPointer = Graphics->IsPointerShown();
+	if(uWidth != pOut->uWidth || uHeight != pOut->uHeight || Desktops::ReadScreen(Consoles::Front(), &uWidth, &uHeight, pPixels))
+	{
+		return true;
+	}
+	Graphics->ShowPointer(false);
+	Graphics->ReadPixels(pPixels);
+	Graphics->ShowPointer(pOut->bPointer);
+	return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -300,13 +348,20 @@ static uint ToPosition(int iPixel, uint uSize)
 	return (uPixel * MOUSE_MAX_POSITION + uLast - 1) / uLast;
 }
 
+//From any process: one that develops or tests something can do that while somebody else watches.
 bool RemoteScreen::Input(const SCREENINPUT *pIn, bool bForce)
 {
+	if(pIn->uType == SCREENINPUT_MOUSE && Mouse->Arrived())
+	{
+		Desktops::MouseArrived();
+	}
 	MutexGuard Guard(&gDisplayLock);
-	if(!gWatcher || gWatcher != CurrentProcessId() || (!bForce && !(KBD->HasRoom() && Mouse->HasRoom())))
+	if(!bForce && !(KBD->HasRoom() && Mouse->HasRoom()))
 	{
 		return false;
 	}
+	gSender = CurrentProcessId();
+	uint uWidth, uHeight;
 	switch(pIn->uType)
 	{
 		case SCREENINPUT_KEY:
@@ -320,10 +375,10 @@ bool RemoteScreen::Input(const SCREENINPUT *pIn, bool bForce)
 			break;
 		}
 		case SCREENINPUT_MOUSE:
-			if(gWidth)
+			if(GetSize(&uWidth, &uHeight))
 			{
 				gButtons = pIn->uButtons != 0;
-				Mouse->HandlePosition(ToPosition(pIn->iX, gWidth), ToPosition(pIn->iY, gHeight), (byte)pIn->uButtons, pIn->iWheel, true);
+				Mouse->HandlePosition(ToPosition(pIn->iX, uWidth), ToPosition(pIn->iY, uHeight), (byte)pIn->uButtons, pIn->iWheel, true);
 			}
 			break;
 		case SCREENINPUT_LOCKS:

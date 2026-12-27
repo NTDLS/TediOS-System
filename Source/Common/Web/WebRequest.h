@@ -22,6 +22,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "../HttpText.h"
 #include "WebText.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -43,11 +44,6 @@ public:
 	bool GetValue(const char *sName, char *sOut, uint uSize) const;	//Of a form, or in the query.
 	bool GetHeader(const char *sName, char *sOut, uint uSize) const;	//"X-Remote-Address" is the address of the browser.
 
-	//In headers that start with the "\n" before the first one.
-	static bool FindHeader(const char *pHeaders, const char *sName, char *sOut, uint uSize);
-	//A text in an address or a form: "%20" and "+" become a space. Returns the length.
-	static uint Decode(const char *pText, uint uLength, char *sOut, uint uSize);
-
 private:
 	//Not copied: two objects would free the same text.
 	WebRequest(const WebRequest &);
@@ -66,7 +62,4 @@ private:
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-int HexValue(char c);	//Of one digit, -1 if it is none.
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

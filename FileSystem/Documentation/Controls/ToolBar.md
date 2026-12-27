@@ -31,7 +31,11 @@ void MainForm::OnHint(Component *pSender)
 }
 ```
 
-The pictures are those of `System\Icons`, by their name without `_16.png`. See [icons](../Libraries/Imaging.md).
+The pictures are those of `System\Icons`, by their name without `_16.png`. See [icons](../Libraries/Imaging.md). An application can also have pictures of its own, as [resources](../Guide/Resources.md):
+
+```cpp
+this->Tools.Add(Resources::Stamp.GetImage(), "Stamp", this, &MainForm::OnStamp);
+```
 
 ## Members
 
@@ -39,6 +43,7 @@ The pictures are those of `System\Icons`, by their name without `_16.png`. See [
 |---|---|
 | `template <class TObject> ToolBarButton *Add(const char *sIcon, const char *sHint, TObject *pObject, void (TObject::*pMethod)(Component *))` | Adds a button, and returns its `ToolBarButton`. The bar owns it |
 | `ToolBarButton *Add(const char *sIcon, const char *sHint)` | The same without a handler: `pButton->Click.Add(this, &MyForm::OnSave)` adds one |
+| `template <class TObject> ToolBarButton *Add(const Image *pImage, const char *sHint, TObject *pObject, void (TObject::*pMethod)(Component *))`<br>`ToolBarButton *Add(const Image *pImage, const char *sHint)` | The same with a picture of the application, 16 x 16 pixels. The bar does not own it: it has to stay, like that of a [resource](../Guide/Resources.md) |
 | `void AddSeparator()` | A line between two groups |
 | `const char *Hint()` | What the button under the mouse does, `""` if there is none |
 | Member of `ToolBarButton` | What it does |
@@ -69,3 +74,4 @@ The bar never gets the focus, so the editor keeps it when a button is clicked. `
 | [Parent and children](Control.md#parent-and-children) | `Remove(pChild)`, `Parent()`, `FindForm()` |
 | [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
 | [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
+| `const char *TypeName()` | `"ToolBar"`, for the form [as text](../Forms/FormDescription.md) |

@@ -43,6 +43,7 @@
 #include "API/TextInput.h"
 #include "API/Pager.h"
 #include "API/System.h"
+#include "API/Diagnostics.h"
 #include "API/AppSettings.h"
 #include "API/Preferences.h"
 #include "API/SettingsFile.h"

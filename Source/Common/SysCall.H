@@ -23,7 +23,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define SYSCALL_VERSION			63
+#define SYSCALL_VERSION			64
 #define SYSCALL_INVALID			0xFFFFFFFFu //Returned for an unknown SYS_* number.
 #define PIPE_TIMEOUT			0xFFFFFFFFu //SYS_PIPE_READ
 #define PIPE_ERROR				0xFFFFFFFEu
@@ -401,6 +401,32 @@ enum SYSCALLNUMBER {
 								//	other forms. NULL, or the end of the form, removes it. A desktop has one.
 	SYS_DESKTOP_CAPTURE,		//(uint uForm, uint *pOut, uint uWidth, uint uHeight) -> bool. The pixels of any form of the desktop, also when others cover it
 								//	or when it is minimized. 0 for the whole screen as it is, without the pointer. False if it has another size than that.
+
+	//For looking into the system, see API/Diagnostics.h. Every process can do all of this: TediOS is a system to develop on.
+	SYS_LOG_READ,				//(uint uLog, ui64 uFrom, char *pOut, uint uBytes, KERNELLOGINFO *pInfo) -> bytes. The log of the kernel, KERNELLOG_*. The
+								//	bytes are counted from the start of the system: uFrom before the oldest one that is left reads from that.
+	SYS_CRASH_LIST,				//(CRASHINFO *pOut, uint uMaxCount) -> how many there are, at most MAX_CRASHES. The processes that crashed, the newest first.
+	SYS_CRASH_SETRESTART,		//(uint uSeconds), restart this long after an error of the kernel itself. 0 stays at the blue screen, as at the start.
+	SYS_CRASH_KERNEL,			//(const char *sReason) Stops the system with the blue screen, for a test. Does not return.
+	SYS_THREAD_LIST,			//(THREADINFO *pOut, uint uMaxCount) -> count, also those that did not fit. All threads, those of the kernel too.
+	SYS_THREAD_TRACE,			//(uint uThread, ui64 *pOut, uint uMaxCount) -> count. Where the thread is, then the return addresses of its callers: first in
+								//	the kernel, then in the process. It needs code that keeps rbp as the frame pointer, like all of TediOS.
+	SYS_MODULE_LIST,			//(uint uProcess, DEBUGMODULE *pOut, uint uMaxCount) -> count, the application first. Like SYS_DEBUG_LISTMODULES for any process.
+	SYS_MEMORY_READ,			//(uint uSpace, ui64 uAddress, void *pOut, uint uBytes) -> bytes, less if not all of it is there. The memory of a process,
+								//	also while it runs, or MEMORYSPACE_*. At most DEBUG_MAX_DATA.
+	SYS_MEMORY_WRITE,			//(uint uSpace, ui64 uAddress, const void *pIn, uint uBytes) -> bool
+	SYS_PCI_LIST,				//(PCIINFO *pOut, uint uMaxCount) -> count, also those that did not fit.
+	SYS_HARDWARE_READ,			//(uint uWhat, uint uAddress, ui64 *pOut) -> bool, HARDWARE_*. False if there is nothing like that.
+	SYS_HARDWARE_WRITE,			//(uint uWhat, uint uAddress, ui64 uValue) -> bool
+	SYS_NET_LIST,				//(NETCONNECTIONINFO *pOut, uint uMaxCount) -> count, also those that did not fit: TCP and UDP of all processes.
+	SYS_DEBUG_ATTACH,			//(uint uProcess) -> id like that of SYS_DEBUG_EXPECT, 0 if it is debugged already, ends, or is this one. It goes on until
+								//	SYS_DEBUG_BREAK, and is not terminated when this process exits.
+	SYS_REMOTE_CAPTURE,			//(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText) -> bool. All of the screen as it is now, with
+								//	the parameters of SYS_REMOTE_READ, but without SYS_REMOTE_START. The pixels only if the size is right. uTiles is not used.
+	SYS_FORM_DESCRIBE,			//(uint uForm, char *pOut, uint uBytes, uint uTimeout) -> the length of the text, also if it did not fit. 0 if the form does
+								//	not answer. Any form: its process gets a FORMEVENT_DESCRIBE. See FormDescription.h for the text.
+	SYS_FORM_ANSWER,			//(uint uId, const char *pIn, uint uBytes) -> bool, the answer to that event. False if nobody waits for it any more.
+	SYS_FORM_REQUESTCLOSE,		//(uint uForm) -> bool. As if the user closes it: it can ask a question first. Any form.
 	SYS_SHUTDOWN				//(bool bRestart) Returns at once. Every form is asked to close, so that changes can be saved, and after at most 15
 								//	seconds the processes are terminated. Then the system turns off, or restarts.
 };
@@ -842,7 +868,7 @@ typedef struct _tag_Form_Info {
 #define FORMEVENT_SYSTEMKEY		9	//Only for the owner of the desktop: a key that is not for the active form, whichever that is. Key is valid:
 									//	KEY_LWIN for the Windows key alone, every key with KEYMOD_WIN, KEY_PRINTSCREEN, Ctrl+Shift+Esc and
 									//	Alt+Tab. After Alt+Tab all keys come here until Alt is released, which is a KEY_ALT.
-#define FORMEVENT_CLOSE			10	//The system shuts down. If the form does not close soon, its process is terminated.
+#define FORMEVENT_CLOSE			10	//The system shuts down, and terminates its process if the form does not close soon. Or see SYS_FORM_REQUESTCLOSE.
 #define FORMEVENT_SCREENSIZE	11	//The desktop has another size, see SYS_DESKTOP_GETINFO. The form is where it was, which can be off the screen.
 #define FORMEVENT_PREFERENCES	12	//The user changed the preferences or the theme. Once for each process, uForm is any form of it.
 //See SYS_DRAG_START. uData is the id of the drag. For the first two, Mouse is valid, with the button that drags as its uChanged.
@@ -850,6 +876,7 @@ typedef struct _tag_Form_Info {
 #define FORMEVENT_DROP			14	//The button was released there.
 #define FORMEVENT_DRAGLEAVE		15	//They are not over it any more, or Esc was pressed.
 #define FORMEVENT_DRAGEND		16	//For the form that the drag started from: it is over.
+#define FORMEVENT_DESCRIBE		17	//Somebody wants to know what is on it: SYS_FORM_ANSWER with uData as the id.
 
 typedef struct _tag_Form_Event {
 	uint uType;			//FORMEVENT_*
@@ -1212,6 +1239,110 @@ typedef struct _tag_Debug_Module {
 	ui64 uStart;				//Its memory.
 	ui64 uBytes;
 } DEBUGMODULE;
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Looking into the system, see API/Diagnostics.h.
+
+#define KERNELLOG_CURRENT		0
+#define KERNELLOG_PREVIOUS		1		//Of the time before the last restart, if the memory kept it. Its end says why the system stopped.
+
+typedef struct _tag_Kernel_Log_Info {
+	ui64 uFirst;				//The oldest byte that is left.
+	ui64 uEnd;					//After the last one. 0 if there is no such log.
+	bool bCrashed;				//It ends with an error of the kernel.
+} KERNELLOGINFO;
+
+#define MAX_CRASHES				16
+#define MAX_CRASH_FRAMES		24
+
+typedef struct _tag_Crash_Frame {
+	ui64 uAddress;
+	ui64 uOffset;				//In the file of the module: an address of its symbols.
+	char sModule[LIBRARY_NAME_SIZE];	//A library. Empty for the application.
+} CRASHFRAME;
+
+typedef struct _tag_Crash_Info {
+	uint uProcess;
+	uint uThread;
+	uint uTime;					//GetTickCount()
+	char sPath[PROCESSINFO_PATH];
+	char sReason[DEBUG_MAX_REASON];
+	bool bMemory;				//It tried to use uMemory,
+	bool bWrite;				//	and that was to write to it.
+	ui64 uMemory;
+	DEBUGREGISTERS Registers;	//Without Xmm.
+	uint uFrames;
+	CRASHFRAME Frames[MAX_CRASH_FRAMES];	//Where it was, then its callers.
+} CRASHINFO;
+
+enum THREADSTATE {
+	THREADSTATE_READY = 1,		//It waits for a CPU.
+	THREADSTATE_RUNNING,
+	THREADSTATE_WAITING,
+	THREADSTATE_ENDED
+};
+
+typedef struct _tag_Thread_Info {
+	uint uId;
+	uint uProcess;				//0 for the kernel.
+	uint uState;				//THREADSTATE_*
+	uint uCpu;					//The one that runs it, or ran it last.
+	uint uCpuTime;				//Milliseconds.
+	uint uSysCall;				//The SYS_* that it is in, SYSCALL_INVALID for none.
+	uint uMutexes;				//Of the kernel, that it has now.
+	ui64 uQueue;				//The address of what it waits for, in the kernel. 0 if it does not wait.
+	uint uGeneration;			//How often that was woken.
+	bool bInterruptible;		//CTRL+C ends the wait.
+	bool bTimed;				//The wait ends by itself,
+	int iTimeLeft;				//	in this many milliseconds.
+	char sName[24];
+} THREADINFO;
+
+//For SYS_MEMORY_READ and WRITE, instead of the id of a process:
+#define MEMORYSPACE_KERNEL		0u			//The kernel, which has all physical memory at its own address.
+#define MEMORYSPACE_DEVICE		0xFFFFFFFFu	//The registers of a device, at their physical address. Moves 1, 2 or 4 bytes at a time: as many as the address and
+											//	the rest can be divided by, and 8 when it is exactly those.
+
+//For SYS_HARDWARE_READ and WRITE.
+enum HARDWAREKIND {
+	HARDWARE_PORT8 = 1,			//An I/O port.
+	HARDWARE_PORT16,
+	HARDWARE_PORT32,
+	HARDWARE_PCI,				//A register of a PCI device, 32 bits: HARDWARE_PCI_ADDRESS(). Only one with a device.
+	HARDWARE_MSR,				//A register of the CPU that the call runs on.
+	HARDWARE_CONTROL			//CR0, CR2, CR3 and CR4, only to read.
+};
+#define HARDWARE_PCI_ADDRESS(uBus, uDevice, uFunction, uOffset)	(((uBus) << 16) | ((uDevice) << 11) | ((uFunction) << 8) | (uOffset))
+
+typedef struct _tag_Pci_Info {
+	byte uBus;
+	byte uDevice;
+	byte uFunction;
+	byte uInterrupt;			//The IRQ that the BIOS assigned, 0xFF if none.
+	ushort uVendor;
+	ushort uDeviceId;
+	byte uClass;
+	byte uSubClass;
+	byte uInterface;
+	byte uRevision;
+	uint uBars[6];				//Where its registers are, as it has them.
+} PCIINFO;
+
+enum NETCONNECTIONSTATE {
+	NETSTATE_UDP = 1,
+	NETSTATE_LISTENING,
+	NETSTATE_CONNECTING,
+	NETSTATE_CONNECTED,
+	NETSTATE_CLOSING
+};
+
+typedef struct _tag_Net_Connection_Info {
+	uint uProcess;				//0 if its process has closed it already.
+	uint uState;				//NETSTATE_*
+	uint uLocalPort;
+	uint uRemoteIp;				//0 for the first two states.
+	uint uRemotePort;
+} NETCONNECTIONINFO;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //What SYS_DRIVE_NEXT asks for. The kernel has checked the paths: they have no letter, start with "\", and have no "." or "..", empty names or another

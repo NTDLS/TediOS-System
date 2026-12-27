@@ -190,11 +190,10 @@ uint Network::UdpOpen(uint uPort, uint uProcess)
 uint Network::UdpSend(uint uHandle, uint uAddress, uint uPort, const void *pIn, uint uBytes, uint uProcess)
 {
 	UDPSOCKET *pSocket = FromHandle(uHandle, uProcess);
-	if(!pSocket || !uIp || !uPort || uPort > 65535 || uBytes > UDP_MAX_DATA)
+	if(!pSocket || !OwnAddress(uAddress) || !uPort || uPort > 65535 || uBytes > UDP_MAX_DATA)
 	{
 		return NET_ERROR;
 	}
-	uAddress = RealAddress(uAddress);
 	const uint uUse = pSocket->uUse;
 	if(!NetStack::Resolve(uAddress, UDP_RESOLVE_TIME))
 	{
@@ -206,7 +205,7 @@ uint Network::UdpSend(uint uHandle, uint uAddress, uint uPort, const void *pIn, 
 	}
 
 	memcpy(TxFrame() + IP_DATA_OFFSET + sizeof(UDPHEADER), pIn, uBytes);
-	return SendUdp(uIp, uAddress, (ushort)pSocket->uPort, (ushort)uPort, uBytes) ? uBytes : NET_ERROR;
+	return SendUdp(OwnAddress(uAddress), uAddress, (ushort)pSocket->uPort, (ushort)uPort, uBytes) ? uBytes : NET_ERROR;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -245,7 +244,7 @@ uint Network::UdpReceive(uint uHandle, void *pOut, uint uBytes, uint uTimeout, S
 	pSocket->uLastFromPort = Record.uFromPort;
 	if(pFrom)
 	{
-		pFrom->uLocalIp = uIp;
+		pFrom->uLocalIp = OwnAddress(Record.uFrom);
 		pFrom->uLocalPort = pSocket->uPort;
 		pFrom->uRemoteIp = Record.uFrom;
 		pFrom->uRemotePort = Record.uFromPort;
@@ -268,6 +267,20 @@ bool Network::UdpClose(uint uHandle, uint uProcess)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+uint Network::UdpList(NETCONNECTIONINFO *pOut, uint uMaxCount)
+{
+	uint uCount = 0;
+	for(uint uSocket = 0; uSocket < UDP_SOCKETS; uSocket++)
+	{
+		if(gUdp[uSocket].bOpen && uCount++ < uMaxCount)
+		{
+			const NETCONNECTIONINFO Info = { gUdp[uSocket].uProcess, NETSTATE_UDP, gUdp[uSocket].uPort, 0, 0 };
+			pOut[uCount - 1] = Info;
+		}
+	}
+	return uCount;
+}
+
 bool Network::UdpGetPeer(uint uHandle, SYSNETPEER *pOut, uint uProcess)
 {
 	UDPSOCKET *pSocket = FromHandle(uHandle, uProcess);
@@ -275,7 +288,7 @@ bool Network::UdpGetPeer(uint uHandle, SYSNETPEER *pOut, uint uProcess)
 	{
 		return false;
 	}
-	pOut->uLocalIp = uIp;
+	pOut->uLocalIp = OwnAddress(pSocket->uLastFrom);
 	pOut->uLocalPort = pSocket->uPort;
 	pOut->uRemoteIp = pSocket->uLastFrom;
 	pOut->uRemotePort = pSocket->uLastFromPort;

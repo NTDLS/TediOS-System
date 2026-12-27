@@ -13,6 +13,7 @@
 #include "Efi.h"
 #include "Paging.H"
 #include "MemoryManager.h"
+#include "Scheduler.h"
 #include "Smp.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -38,6 +39,7 @@
 //Memory that a process can not use up, so that the kernel can keep working.
 #define KERNEL_RESERVE		ONEMEGABYTE
 
+#define REGISTER_TABLES		8		//Each is for 512 GB, see Paging_Install().
 #define PROCESS_ENTRY		(PROCESS_IMAGE_ADDRESS >> FIRST_LEVEL_SHIFT) //In the first table. Has everything of the process.
 #define PROCESS_TABLES		16u		//At most, for a process that starts. Only for the check if there is enough memory.
 
@@ -164,6 +166,17 @@ bool Paging_Install(BootStatusMsg bootStatusMsg)
           snprintf(sText, sizeof(sText), "Not enough memory for the page tables, mapped up to 0x%llX.", (unsigned long long)uAddress);
           bootStatusMsg(BMS_FAIL, sText);
           return false;
+		}
+	}
+
+	//The first tables for the registers of devices that are above the memory of the processes. For the first terabytes, where PCs have them. A driver can
+	//	still add others before the first process.
+	for(uint uTable = 0; uTable < REGISTER_TABLES; uTable++)
+	{
+		if(!GetLevelEntry(pKernelSpace, REGISTERS_OFFSET + ((uintptr_t)uTable << FIRST_LEVEL_SHIFT), FIRST_LEVEL_SHIFT - LEVEL_BITS, true))
+		{
+			bootStatusMsg(BMS_FAIL, "Not enough memory for the page tables of the devices.");
+			return false;
 		}
 	}
 
@@ -483,14 +496,41 @@ void *Paging_MapRegisters(uintptr_t uPhysicalAddress)
 	{
 		return NULL; //Memory is there, or the address is too high.
 	}
-	PAGEENTRY *pEntry = GetEntry(pKernelSpace, (uintptr_t)RegistersToPointer(uPage), true);
+	//A new entry in the first table is not in the address spaces that exist already.
+	const uintptr_t uAddress = (uintptr_t)RegistersToPointer(uPage);
+	if(!(pKernelSpace[uAddress >> FIRST_LEVEL_SHIFT] & PAGE_PRESENT) && Scheduler::IsRunning() && Scheduler::Current()->pProcess)
+	{
+		return NULL;
+	}
+	PAGEENTRY *pEntry = GetEntry(pKernelSpace, uAddress, true);
 	if(!pEntry)
 	{
 		return NULL;
 	}
+	if(*pEntry & PAGE_PRESENT)
+	{
+		return RegistersToPointer(uPhysicalAddress); //Its driver has it already.
+	}
 	*pEntry = uPage | PAGE_PRESENT | PAGE_WRITABLE | PAGE_WRITE_THROUGH | PAGE_NO_CACHE;
 	FlushTLB();
 	return RegistersToPointer(uPhysicalAddress);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+bool Paging_IsKernelPage(uintptr_t uAddress)
+{
+	if((uAddress >> SPACE_BITS) || (uAddress >> FIRST_LEVEL_SHIFT) == PROCESS_ENTRY)
+	{
+		return false;
+	}
+	const PAGEENTRY *pLarge = GetLevelEntry(pKernelSpace, uAddress, PAGE_SHIFT + LEVEL_BITS, false);
+	if(!pLarge || !(*pLarge & PAGE_PRESENT) || (*pLarge & PAGE_LARGE))
+	{
+		return pLarge && (*pLarge & PAGE_PRESENT);
+	}
+	const PAGEENTRY *pEntry = GetEntry(pKernelSpace, uAddress, false);
+	return pEntry && (*pEntry & PAGE_PRESENT);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

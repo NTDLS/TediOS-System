@@ -114,7 +114,7 @@ The network works while processes do other things: the PC answers pings, and con
 are closed when it ends.
 
 Packets to its own address or to `127.x.x.x` never go to the card: `SendIp()` puts them in the queue of a lane, which its thread reads first. So a process
-can talk to a server on the same system. It still needs a network card and an address.
+can talk to a server on the same system. `127.x.x.x` also works without a card and without an address. Frames of the card with such an address are thrown away.
 
 ## Lanes
 

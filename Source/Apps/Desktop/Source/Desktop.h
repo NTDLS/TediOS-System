@@ -26,6 +26,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "Common/Forms/Forms.h"
+#include "Common/Imaging/ApplicationIcon.h"
 #include "Common/Imaging/Icons.h"
 #include "Common/FileTools/FileCommands.h"
 #include "Common/FileTools/Shortcut.h"

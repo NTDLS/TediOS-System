@@ -27,6 +27,7 @@
 
 class MainMenu : public Control {
 public:
+	virtual const char *TypeName(void) { return "MainMenu"; }
 	MainMenu(void);
 	virtual ~MainMenu(void);
 

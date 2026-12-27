@@ -72,6 +72,21 @@ bool Desktop::SetState(uint uForm, uint uState)
 	return SysCall(SYS_FORM_SETSTATE, uForm, uState) != 0;
 }
 
+bool Desktop::RequestClose(uint uForm)
+{
+	return SysCall(SYS_FORM_REQUESTCLOSE, uForm) != 0;
+}
+
+uint Desktop::Describe(uint uForm, char *pOut, uint uBytes, uint uTimeout)
+{
+	return SysCall(SYS_FORM_DESCRIBE, uForm, (uintptr_t)pOut, uBytes, uTimeout);
+}
+
+bool Desktop::AnswerDescribe(uint uId, const char *pText, uint uBytes)
+{
+	return SysCall(SYS_FORM_ANSWER, uId, (uintptr_t)pText, uBytes) != 0;
+}
+
 bool Desktop::Capture(uint uForm, uint *pOut, uint uWidth, uint uHeight)
 {
 	return SysCall(SYS_DESKTOP_CAPTURE, uForm, (uintptr_t)pOut, uWidth, uHeight) != 0;

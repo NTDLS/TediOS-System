@@ -21,6 +21,7 @@
 
 class LineChart : public Control {
 public:
+	virtual const char *TypeName(void) { return "LineChart"; }
 	LineChart(void);
 
 	void AddValue(int iValue);				//0 to LINECHART_FULL.

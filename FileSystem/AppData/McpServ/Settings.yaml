@@ -1,0 +1,15 @@
+# The settings of MCPSERV, the server with which a language model debugs TediOS and develops for it. It reads them when it starts.
+# There is no password: whoever can connect can do anything with this system. Only start it on a network that is yours.
+
+# The address for the client is http://<address of TediOS>:<port>/mcp
+port: 8765
+
+# Who can connect: 0.0.0.0 is everyone. Otherwise one address like 10.0.0.5, or a network like 10.0.0.0/24.
+allow: 0.0.0.0
+
+# After an error of the kernel, the blue screen restarts the system by itself after this many seconds, as long as MCPSERV runs. 0 for never.
+# To have MCPSERV again after that, enable it in the application Startup.
+restartSeconds: 10
+
+# Print each call.
+log: true

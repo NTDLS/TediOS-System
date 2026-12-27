@@ -26,6 +26,7 @@ static const char *const KernelAssemblies[] = { "Start", "BIOS", "ApStart" };	//
 //From FileSystem:
 #define APPS_DIRECTORY		"Apps"
 #define LIBRARIES_DIRECTORY	"System\\Libraries"
+#define KERNEL_SYMBOLS		"System\\Kernel.sym"
 #define HEADERS_DIRECTORY	"Development\\Includes"
 
 //For the linker. The kernel only has to put addresses in tables and data (-z text). The file gets the names of the libraries that it really uses
@@ -127,6 +128,7 @@ void Builder::Build(List<BuildTarget *> &AllTargets, bool bAll, bool bClean)
 		if(Targets[uTarget]->IsKernel())
 		{
 			this->AddSymbols(Targets[uTarget]);
+			LinkJobs.Add(this->GetSymbolsJob(Targets[uTarget]));
 		}
 		LinkJobs.Add(this->GetLinkJob(Targets[uTarget]));
 	}
@@ -1191,6 +1193,14 @@ Job *Builder::GetLinkJob(const Library *pLibrary)
 	return this->GetSharedLinkJob(pLibrary->Name, Output, String("-shared -Bsymbolic -Ttext-segment=0 -soname ") + Files::Name(Output)
 		+ " --version-script " + Quoted(VersionPath) + " --exclude-libs ALL", pLibrary->Objects, pLibrary->Libraries,
 		pLibrary->bSeparate || pLibrary->NamedLibraries.Count() != 0);
+}
+
+//The kernel has no symbols, because it is only its code and data. The same once more as an ELF file has them: for finding the function of an address.
+Job *Builder::GetSymbolsJob(const BuildTarget *pKernel)
+{
+	const String Output = this->SystemDirectory + "\\" KERNEL_SYMBOLS;
+	Files::MakeDirectory(Files::Directory(Output));
+	return this->GetLinkJob(Files::Name(Output), Output, pKernel->SourceDirectory() + "\\link.ld", "--oformat elf64-x86-64 --strip-debug ", pKernel->Objects, String());
 }
 
 Job *Builder::GetLinkJob(const BuildTarget *pTarget)

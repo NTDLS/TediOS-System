@@ -11,6 +11,7 @@
 
 #include "../STDLib.H"
 #include "../sprintf.H"
+#include "FormDescription.h"
 #include "Painter.h"
 #include "Application.h"
 #include "../Imaging/Icons.h"
@@ -75,6 +76,7 @@ Painter::Painter(uint *pPixels, int iWidth, int iHeight)
 	this->iOriginX = 0;
 	this->iOriginY = 0;
 	this->rClip = Rect(0, 0, iWidth, iHeight);
+	this->pRecorder = NULL;
 }
 
 bool Painter::LoadFont(void)
@@ -325,6 +327,10 @@ int Painter::DrawBiosText(int iX, int iY, const char *sText, uint uColor, int iL
 			}
 		}
 	}
+	if(this->pRecorder)
+	{
+		this->Record(iX, iY, sText, iLength, LINE_HEIGHT, iDrawn * CHAR_WIDTH);
+	}
 	return iDrawn * CHAR_WIDTH;
 }
 
@@ -546,6 +552,17 @@ static uint Blend(uint uUnder, uint uOver, uint uAlpha)
 	return RGB(uRed, uGreen, uBlue);
 }
 
+//Tells the recorder about a text that was drawn. iLength is -1 for all of the line.
+void Painter::Record(int iX, int iY, const char *sText, int iLength, int iHeight, int iWidth)
+{
+	int iChars = 0;
+	while(sText && sText[iChars] && sText[iChars] != '\n' && iChars != iLength)
+	{
+		iChars++;
+	}
+	this->pRecorder->OnText(Rect(iX + this->iOriginX, iY + this->iOriginY, iWidth, iHeight), this->rClip, sText, iChars);
+}
+
 int Painter::DrawText(const Font *pFont, int iX, int iY, const char *sText, uint uColor, int iLength)
 {
 	if(!pFont)
@@ -578,6 +595,10 @@ int Painter::DrawText(const Font *pFont, int iX, int iY, const char *sText, uint
 			}
 		}
 		iLeft += pGlyph->iAdvance;
+	}
+	if(this->pRecorder)
+	{
+		this->Record(iX, iY, sText, iLength, pFont->Height(), iLeft - iX - this->iOriginX);
 	}
 	return iLeft - iX - this->iOriginX;
 }
@@ -813,6 +834,10 @@ int Painter::DrawBiosTextScaled(int iX, int iY, const char *sText, uint uColor, 
 				}
 			}
 		}
+	}
+	if(this->pRecorder)
+	{
+		this->Record(iX, iY, sText, iDrawn, LINE_HEIGHT * iScale, iDrawn * CHAR_WIDTH * iScale);
 	}
 	return iDrawn * CHAR_WIDTH * iScale;
 }

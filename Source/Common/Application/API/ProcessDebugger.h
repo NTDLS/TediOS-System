@@ -29,9 +29,10 @@
 class ProcessDebugger {
 public:
 	ProcessDebugger(void);
-	~ProcessDebugger(void);				//Terminates the process.
+	~ProcessDebugger(void);				//Terminates the process, but not after Attach().
 
 	bool Expect(const char *sPath);		//The complete path of the application. It stops before its first instruction: DEBUGEVENT_STARTED.
+	bool Attach(uint uProcess);			//One that runs already: it goes on until Break(). False if it is debugged already, or this one.
 	bool IsOpen(void) const { return this->uId != 0; }
 	void End(bool bTerminate = true);	//Without that it goes on by itself: remove the breakpoints first.
 
@@ -52,6 +53,7 @@ private:
 	ProcessDebugger &operator=(const ProcessDebugger &);
 
 	uint uId;
+	bool bAttached;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

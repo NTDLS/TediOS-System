@@ -469,6 +469,15 @@ void Keyboard::HandleCharacter(uchar cCharacter)
         this->bCapsLock = bOldCapsLock;
         return;
     }
+    //No key of this keyboard has it, like an accent: only the text then.
+    KEYPRESS NewKey;
+    NewKey.cCharacter = (uchar)cWanted;
+    NewKey.uKey = 0;
+    NewKey.uModifiers = 0;
+    if((uchar)cWanted >= ' ')
+    {
+        this->StoreKey(&NewKey);
+    }
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

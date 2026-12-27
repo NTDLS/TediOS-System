@@ -16,6 +16,7 @@
 #define IP_TEXT_SIZE	16	//"255.255.255.255" and the 0.
 
 namespace Network {
+	uint ListConnections(NETCONNECTIONINFO *pOut, uint uMaxCount);	//TCP and UDP of all processes. Returns how many there are, also those that did not fit.
 	bool GetInfo(SYSNETINFO *pOut);			//False if there is no network card.
 	//A fixed address, from uIp, uMask, uGateway and uDns. Until TediOS starts again: System\Network.yaml keeps it.
 	bool Configure(const SYSNETINFO *pIn);

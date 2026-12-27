@@ -22,7 +22,7 @@
 #define MESSAGE_INTERVAL	150
 #define INFINITE_DEPTH		0x7FFFFFFF	//What Git itself uses for --unshallow.
 
-static URL gKnown;		//The last user and password that a server took, as some commands connect twice.
+static WEBADDRESS gKnown;		//The last user and password that a server took, as some commands connect twice.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -55,14 +55,14 @@ static int HexDigits(const byte *pFrom)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-HttpTransport::HttpTransport(Repository *pOurs, const URL *pUrl)
+HttpTransport::HttpTransport(Repository *pOurs, const WEBADDRESS *pUrl)
 {
 	this->pRepository = pOurs;
-	this->Url = *pUrl;
-	uint uLength = strlen(this->Url.sPath);
-	while(uLength && this->Url.sPath[uLength - 1] == '/')
+	this->Address = *pUrl;
+	uint uLength = strlen(this->Address.sPath);
+	while(uLength && this->Address.sPath[uLength - 1] == '/')
 	{
-		this->Url.sPath[--uLength] = '\0';
+		this->Address.sPath[--uLength] = '\0';
 	}
 	this->sService = "";
 	this->sAuthorization[0] = '\0';
@@ -74,7 +74,7 @@ HttpTransport::HttpTransport(Repository *pOurs, const URL *pUrl)
 void HttpTransport::SetAuthorization(void)
 {
 	char sBoth[URL_MAX_USER * 2 + 2], sText[BASE64_SIZE(sizeof(sBoth))];
-	snprintf(sBoth, sizeof(sBoth), "%s:%s", this->Url.sUser, this->Url.sPassword);
+	snprintf(sBoth, sizeof(sBoth), "%s:%s", this->Address.sUser, this->Address.sPassword);
 	ToBase64(sBoth, strlen(sBoth), sText);
 	snprintf(this->sAuthorization, sizeof(this->sAuthorization), "Basic %s", sText);
 }
@@ -117,22 +117,22 @@ static bool ReadSecret(char *sOut, uint uSize)
 bool HttpTransport::AskUser(void)
 {
 	int iLength = 0;
-	if(!this->Url.bSecure)
+	if(!this->Address.bSecure)
 	{
 		printf("Careful: this address is http://, so anybody on the way can read the password.\n");
 	}
-	printf("User for %s: ", this->Url.sHost);
-	if(!Keyboard::GetText(this->Url.sUser, URL_MAX_USER, &iLength))
+	printf("User for %s: ", this->Address.sHost);
+	if(!Keyboard::GetText(this->Address.sUser, URL_MAX_USER, &iLength))
 	{
 		return Cancelled() ? false : Fail("Cancelled.");
 	}
 	printf("\n");
-	if(!this->Url.sUser[0])
+	if(!this->Address.sUser[0])
 	{
 		return Fail("Without a user the server does not allow this. The repository may also not exist.");
 	}
 	printf("Password or token: ");
-	const bool bOk = ReadSecret(this->Url.sPassword, URL_MAX_USER);
+	const bool bOk = ReadSecret(this->Address.sPassword, URL_MAX_USER);
 	printf("\n");
 	if(!bOk)
 	{
@@ -165,7 +165,7 @@ static void AddEncoded(ByteBuffer *pOut, const char *sText)
 }
 
 //Finds the line of this server, and copies all others to pOthers.
-static bool FindCredential(const char *sPath, const URL *pServer, URL *pFound, ByteBuffer *pOthers)
+static bool FindCredential(const char *sPath, const WEBADDRESS *pServer, WEBADDRESS *pFound, ByteBuffer *pOthers)
 {
 	ByteBuffer Text;
 	bool bFound = false;
@@ -181,8 +181,8 @@ static bool FindCredential(const char *sPath, const URL *pServer, URL *pFound, B
 			uLength++;
 		}
 		char *sCopy = CopyOf(sLine, uLength);
-		URL Line;
-		if(uLength && ParseUrl(sCopy, &Line) && SameServer(&Line, pServer))
+		WEBADDRESS Line;
+		if(uLength && Url::Parse(sCopy, &Line) && Url::SameServer(&Line, pServer))
 		{
 			*pFound = Line;
 			bFound = true;
@@ -205,18 +205,18 @@ static bool FindCredential(const char *sPath, const URL *pServer, URL *pFound, B
 bool HttpTransport::LoadUser(void)
 {
 	char sPath[APPLICATION_MAX_PATH];
-	URL Found;
+	WEBADDRESS Found;
 	ByteBuffer Others;
-	if(gKnown.sUser[0] && SameServer(&gKnown, &this->Url))
+	if(gKnown.sUser[0] && Url::SameServer(&gKnown, &this->Address))
 	{
 		Found = gKnown;
 	}
-	else if(!CredentialPath(this->pRepository, sPath) || !FindCredential(sPath, &this->Url, &Found, &Others) || !Found.sUser[0])
+	else if(!CredentialPath(this->pRepository, sPath) || !FindCredential(sPath, &this->Address, &Found, &Others) || !Found.sUser[0])
 	{
 		return false;
 	}
-	strcpy(this->Url.sUser, Found.sUser);
-	strcpy(this->Url.sPassword, Found.sPassword);
+	strcpy(this->Address.sUser, Found.sUser);
+	strcpy(this->Address.sPassword, Found.sPassword);
 	this->SetAuthorization();
 	return true;
 }
@@ -225,26 +225,26 @@ bool HttpTransport::LoadUser(void)
 void HttpTransport::SaveUser(void)
 {
 	char sPath[APPLICATION_MAX_PATH], sServer[URL_MAX_HOST + 32];
-	URL Found, Server;
+	WEBADDRESS Found, Server;
 	ByteBuffer Text;
 	if(this->sAuthorization[0])
 	{
-		gKnown = this->Url;
+		gKnown = this->Address;
 	}
 	if(!this->bAsked || !CredentialPath(this->pRepository, sPath))
 	{
 		return;
 	}
 	this->bAsked = false;
-	FindCredential(sPath, &this->Url, &Found, &Text);
-	Server = this->Url;
+	FindCredential(sPath, &this->Address, &Found, &Text);
+	Server = this->Address;
 	Server.sPath[0] = '\0';
-	FormatUrl(&Server, sServer, sizeof(sServer));
-	const uint uScheme = this->Url.bSecure ? 8 : 7;
+	Url::Format(&Server, sServer, sizeof(sServer));
+	const uint uScheme = this->Address.bSecure ? 8 : 7;
 	Text.Add(sServer, uScheme);
-	AddEncoded(&Text, this->Url.sUser);
+	AddEncoded(&Text, this->Address.sUser);
 	Text.AddByte(':');
-	AddEncoded(&Text, this->Url.sPassword);
+	AddEncoded(&Text, this->Address.sPassword);
 	Text.AddByte('@');
 	Text.AddText(sServer + uScheme);
 	Text.AddByte('\n');
@@ -257,7 +257,7 @@ void HttpTransport::SaveUser(void)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //The next packet. *pEnd: it is the end of a list instead. False after an error, also one that the server sends.
-bool HttpTransport::ReadPacket(HttpRequest *pRequest, ByteBuffer *pOut, bool *pEnd)
+bool HttpTransport::ReadPacket(GitRequest *pRequest, ByteBuffer *pOut, bool *pEnd)
 {
 	byte uLength[4];
 	pOut->SetSize(0);
@@ -313,22 +313,22 @@ bool HttpTransport::HasFeature(const char *sName) const
 //Asks for the list of refs. Goes where the server sends it, and asks the user for a password if it needs one.
 bool HttpTransport::Connect(bool bPush, RefList *pOut, char *sHead)
 {
-	char sSuffix[64], sBase[URL_MAX_PATH];
+	char sSuffix[64], sBase[URL_MAX], sLocation[URL_MAX];
 	uint uRedirects = 0;
 	uint uAttempts = 0;
 	bool bSaved = false;
 	this->sService = bPush ? "git-receive-pack" : "git-upload-pack";
 	snprintf(sSuffix, sizeof(sSuffix), "/info/refs?service=%s", this->sService);
-	if(this->Url.sUser[0] && !this->sAuthorization[0])
+	if(this->Address.sUser[0] && !this->sAuthorization[0])
 	{
 		this->SetAuthorization();
 	}
 	sHead[0] = '\0';
 	while(true)
 	{
-		HttpRequest Request;
-		URL Full = this->Url;
-		strcpy(sBase, this->Url.sPath);
+		GitRequest Request;
+		WEBADDRESS Full = this->Address;
+		strcpy(sBase, this->Address.sPath);
 		if((uint)snprintf(Full.sPath, sizeof(Full.sPath), "%s%s", sBase, sSuffix) >= sizeof(Full.sPath))
 		{
 			return Fail("This address is not valid.");
@@ -356,57 +356,57 @@ bool HttpTransport::Connect(bool bPush, RefList *pOut, char *sHead)
 			}
 			continue;
 		}
-		if(uStatus >= 300 && uStatus < 400 && Request.Location()[0])
+		if(uStatus >= 300 && uStatus < 400 && Request.GetHeader("Location", sLocation, sizeof(sLocation)) && sLocation[0])
 		{
-			URL Next;
-			char sNext[URL_MAX_PATH + URL_MAX_HOST + 32];
+			WEBADDRESS Next;
+			char sNext[URL_MAX + URL_MAX_HOST + 32];
 			if(++uRedirects > MAX_REDIRECTS)
 			{
 				return Fail("The server sends us in a circle.");
 			}
-			if(Request.Location()[0] == '/')
+			if(sLocation[0] == '/')
 			{
 				Next = Full;
-				snprintf(Next.sPath, sizeof(Next.sPath), "%s", Request.Location());
+				snprintf(Next.sPath, sizeof(Next.sPath), "%s", sLocation);
 			}
-			else if(!ParseUrl(Request.Location(), &Next))
+			else if(!ParseAddress(sLocation, &Next))
 			{
 				return false;
 			}
 			const uint uNext = strlen(Next.sPath);
 			const uint uSuffix = strlen(sSuffix);
-			if((this->Url.bSecure && !Next.bSecure) || uNext < uSuffix || strcmp(Next.sPath + uNext - uSuffix, sSuffix) != 0)
+			if((this->Address.bSecure && !Next.bSecure) || uNext < uSuffix || strcmp(Next.sPath + uNext - uSuffix, sSuffix) != 0)
 			{
-				return Fail("The server sends us to an address that Git does not follow: %s", Request.Location());
+				return Fail("The server sends us to an address that Git does not follow: %s", sLocation);
 			}
 			Next.sPath[uNext - uSuffix] = '\0';
-			if(SameServer(&Next, &this->Url))
+			if(Url::SameServer(&Next, &this->Address))
 			{
-				strcpy(Next.sUser, this->Url.sUser);
-				strcpy(Next.sPassword, this->Url.sPassword);
+				strcpy(Next.sUser, this->Address.sUser);
+				strcpy(Next.sPassword, this->Address.sPassword);
 			}
 			else{
 				this->sAuthorization[0] = '\0';		//The password is not for another server.
 			}
-			this->Url = Next;
+			this->Address = Next;
 			if(!this->bQuiet)
 			{
-				FormatUrl(&this->Url, sNext, sizeof(sNext));
+				Url::Format(&this->Address, sNext, sizeof(sNext));
 				printf("Redirected to %s\n", sNext);
 			}
 			continue;
 		}
 		if(uStatus != 200)
 		{
-			return Request.FailStatus(&this->Url);
+			return Request.FailStatus(&this->Address);
 		}
 		this->SaveUser();
 
-		char sType[96];
+		char sType[96], sGiven[128];
 		ByteBuffer Line;
 		bool bEnd;
 		snprintf(sType, sizeof(sType), "application/x-%s-advertisement", this->sService);
-		if(strnicmp(Request.ContentType(), sType, strlen(sType)) != 0)
+		if(!Request.GetHeader("Content-Type", sGiven, sizeof(sGiven)) || strnicmp(sGiven, sType, strlen(sType)) != 0)
 		{
 			return Fail("There is no Git repository at this address.");
 		}
@@ -554,9 +554,9 @@ bool HttpTransport::Fetch(const PodList<OBJECTID> *pWanted, const PodList<OBJECT
 	}
 	AddPacket(&Body, "done\n");
 
-	HttpRequest Request;
-	URL Full = this->Url;
-	if((uint)snprintf(Full.sPath, sizeof(Full.sPath), "%s/git-upload-pack", this->Url.sPath) >= sizeof(Full.sPath))
+	GitRequest Request;
+	WEBADDRESS Full = this->Address;
+	if((uint)snprintf(Full.sPath, sizeof(Full.sPath), "%s/git-upload-pack", this->Address.sPath) >= sizeof(Full.sPath))
 	{
 		return Fail("This address is not valid.");
 	}
@@ -566,7 +566,7 @@ bool HttpTransport::Fetch(const PodList<OBJECTID> *pWanted, const PodList<OBJECT
 	}
 	if(Request.Status() != 200)
 	{
-		return Request.FailStatus(&this->Url);
+		return Request.FailStatus(&this->Address);
 	}
 
 	//Which commits have no parents here, only after "deepen".
@@ -776,10 +776,10 @@ bool HttpTransport::Push(PodList<REFCHANGE> *pChanges, PackWriter *pPack)
 		FileSystem::DeleteFile(sPath);
 		return false;
 	}
-	HttpRequest Request;
+	GitRequest Request;
 	Progress Shown;
-	URL Full = this->Url;
-	bool bOk = (uint)snprintf(Full.sPath, sizeof(Full.sPath), "%s/git-receive-pack", this->Url.sPath) < sizeof(Full.sPath);
+	WEBADDRESS Full = this->Address;
+	bool bOk = (uint)snprintf(Full.sPath, sizeof(Full.sPath), "%s/git-receive-pack", this->Address.sPath) < sizeof(Full.sPath);
 	Shown.SetQuiet(this->bQuiet);
 	Shown.Start("Sending");
 	bOk = bOk && Request.Start(&Full, this->sAuthorization, "application/x-git-receive-pack-request", "application/x-git-receive-pack-result", &Body,
@@ -795,7 +795,7 @@ bool HttpTransport::Push(PodList<REFCHANGE> *pChanges, PackWriter *pPack)
 	Shown.Finish();
 	if(Request.Status() != 200)
 	{
-		return Request.FailStatus(&this->Url);
+		return Request.FailStatus(&this->Address);
 	}
 	while(bBands)
 	{

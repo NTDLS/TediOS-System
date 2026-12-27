@@ -80,6 +80,7 @@ private:
 
 class TreeView : public Control {
 public:
+	virtual const char *TypeName(void) { return "TreeView"; }
 	TreeView(void);
 	virtual ~TreeView(void);
 

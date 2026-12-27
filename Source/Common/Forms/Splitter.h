@@ -19,6 +19,7 @@
 
 class Splitter : public Control {
 public:
+	virtual const char *TypeName(void) { return "Splitter"; }
 	Splitter(bool bVertical = true);			//A vertical bar is dragged to the left and right.
 
 	void SetLimits(int iMinimum, int iMaximum);	//Of Position().
