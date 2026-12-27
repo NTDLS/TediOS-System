@@ -35,6 +35,8 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#define NET_ADAPTERS		4
+
 #define ARP_ENTRIES			16
 #define ARP_LIFETIME		600000	//Forget addresses after 10 minutes, in case a system got a new card or address.
 
@@ -103,11 +105,18 @@ uint NetStack::uDns[NET_DNS_SERVERS];
 MUTEX gNetworkLock;
 MUTEX gNetQuestionLock;
 
-static NETDEVICE gDevice;
-static bool gHaveDevice;
-static MUTEX gDeviceLock;			//For the functions of gDevice, if they are not for several CPUs. See DeviceGuard.
+static NETDEVICE gCard;				//The one that was there when the kernel started. Without one, it sends nothing and receives nothing.
+static bool gHaveCard;
+static NETDEVICE gAdapters[NET_ADAPTERS];	//Those that can come and go, on USB. Only the USB thread changes which there are.
+static bool gAdapterUsed[NET_ADAPTERS];		//Someone has it, from NewAdapter() on.
+static bool gAdapterWorks[NET_ADAPTERS];	//Its driver has started, from AddAdapter() on.
+static NETDEVICE *volatile gpDevice = &gCard;	//The one of them that is used. It changes in UseDevice(), and only when nobody uses it: whoever has a lock of
+									//	the network, or NETLANE::DeviceLock, can rely on it.
+static MUTEX gDeviceLock;			//For the functions of the device, if they are not for several CPUs. See DeviceGuard.
+static SYSNETINFO gSettings;		//For whatever device is used.
 static WAITQUEUE gEvent;			//For the system calls: a thread handled something that is not TCP.
-static bool gPolling;				//The card has no interrupt, or it never came.
+static bool gPolling;				//The device has no interrupt, or it never came.
+static bool gCardPolling;			//The same for gCard, while another one is used.
 static volatile uint gFramesIn;
 static volatile uint gFramesOut;
 static volatile uint gIpId;
@@ -151,6 +160,12 @@ static const byte gBroadcastMac[6] = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
 #define PING_ID		0x7ED1
 
 using namespace NetStack;
+
+//Is there anything but this system itself?
+static bool HaveDevice(void)
+{
+	return gHaveCard || gpDevice != &gCard;
+}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -205,14 +220,14 @@ class DeviceGuard {
 public:
 	DeviceGuard()
 	{
-		if(!gDevice.bParallel)
+		if(!gpDevice->bParallel)
 		{
 			Scheduler::Lock(&gDeviceLock);
 		}
 	}
 	~DeviceGuard()
 	{
-		if(!gDevice.bParallel)
+		if(!gpDevice->bParallel)
 		{
 			Scheduler::Unlock(&gDeviceLock);
 		}
@@ -223,10 +238,10 @@ static void SendFrame(byte *pFrame, const byte *pTo, ushort uType, uint uBytes, 
 {
 	ETHHEADER *pEth = (ETHHEADER *)pFrame;
 	memcpy(pEth->uTo, pTo, 6);
-	memcpy(pEth->uFrom, gDevice.uMac, 6);
+	memcpy(pEth->uFrom, gpDevice->uMac, 6);
 	pEth->uType = Swap16(uType);
 	DeviceGuard Guard;
-	if(gDevice.Send(pFrame, uBytes, uLane))
+	if(gpDevice->Send(pFrame, uBytes, uLane))
 	{
 		(void)AtomicAdd(&gFramesOut, 1);
 	}
@@ -353,7 +368,7 @@ static void SendArp(ushort uOperation, const byte *pToMac, uint uToIp)
 	pArp->uHardwareSize = 6;
 	pArp->uProtocolSize = 4;
 	pArp->uOperation = Swap16(uOperation);
-	memcpy(pArp->uSenderMac, gDevice.uMac, 6);
+	memcpy(pArp->uSenderMac, gpDevice->uMac, 6);
 	pArp->uSenderIp = uIp;
 	memcpy(pArp->uTargetMac, (uOperation == 1) ? (const byte *)"\0\0\0\0\0\0" : pToMac, 6);
 	pArp->uTargetIp = uToIp;
@@ -494,8 +509,8 @@ bool NetStack::SendIp(byte *pFrame, uint uFrom, uint uTo, byte uProtocol, uint u
 	if(bToSelf)
 	{
 		ETHHEADER *pEth = (ETHHEADER *)pFrame;
-		memcpy(pEth->uTo, gDevice.uMac, 6);
-		memcpy(pEth->uFrom, gDevice.uMac, 6);
+		memcpy(pEth->uTo, gpDevice->uMac, 6);
+		memcpy(pEth->uFrom, gpDevice->uMac, 6);
 		pEth->uType = Swap16(ETHERTYPE_IP);
 		return SendToSelf(pFrame, IP_DATA_OFFSET + uDataBytes, LaneOfPacket(pIp));
 	}
@@ -597,7 +612,7 @@ static void SendDhcp(byte uType)
 	pDhcp->uHardwareSize = 6;
 	pDhcp->uTransaction = gDhcpTransaction;
 	pDhcp->uFlags = Swap16(0x8000); //Answer with broadcasts, we can not receive anything else without an address.
-	memcpy(pDhcp->uClientMac, gDevice.uMac, 6);
+	memcpy(pDhcp->uClientMac, gpDevice->uMac, 6);
 	pDhcp->uMagic = Swap32(DHCP_MAGIC);
 
 	byte *pOption = pDhcp->uOptions;
@@ -621,7 +636,7 @@ static void SendDhcp(byte uType)
 
 static void StartDhcp(void)
 {
-	gDhcpTransaction = (GetTickCount() * 2654435761u) ^ ((uint)gDevice.uMac[5] << 24);
+	gDhcpTransaction = (GetTickCount() * 2654435761u) ^ ((uint)gpDevice->uMac[5] << 24);
 	gDhcpState = DHCPSTATE_DISCOVER;
 	gDhcpServer = 0;
 	SendDhcp(DHCP_DISCOVER);
@@ -632,7 +647,7 @@ static void ReceiveDhcp(const byte *pData, uint uBytes)
 	const DHCPPACKET *pDhcp = (const DHCPPACKET *)pData;
 	const uint uFixed = sizeof(DHCPPACKET) - sizeof(pDhcp->uOptions);
 	if(uBytes < uFixed || pDhcp->uOperation != 2 || pDhcp->uTransaction != gDhcpTransaction
-		|| pDhcp->uMagic != Swap32(DHCP_MAGIC) || memcmp((void *)pDhcp->uClientMac, gDevice.uMac, 6))
+		|| pDhcp->uMagic != Swap32(DHCP_MAGIC) || memcmp((void *)pDhcp->uClientMac, gpDevice->uMac, 6))
 	{
 		return;
 	}
@@ -928,7 +943,7 @@ static void Timers(NETLANE *pLane)
 
 static bool HasQueue(const NETLANE *pLane)
 {
-	return pLane->uIndex == 0 || pLane->uIndex < gDevice.uQueues;
+	return pLane->uIndex == 0 || pLane->uIndex < gpDevice->uQueues;
 }
 
 //Handles one received frame. Returns false if there was none.
@@ -941,7 +956,7 @@ static bool Poll(NETLANE *pLane, HELD *pHeld)
 		if(HasQueue(pLane))
 		{
 			DeviceGuard Guard;
-			uBytes = gDevice.Receive(pLane->RxFrame, pLane->uIndex);
+			uBytes = gpDevice->Receive(pLane->RxFrame, pLane->uIndex);
 		}
 		if(uBytes < sizeof(ETHHEADER))
 		{
@@ -995,29 +1010,33 @@ bool NetStack::WaitPoll(uint uStart, uint uTimeout)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-static volatile bool gLineMasked; //The line of the card, by IRQ_Mask().
+static volatile bool gLineMasked; //The line of gCard, by IRQ_Mask().
 
 //The interrupt of the card only wakes the thread of the lane, which takes the frames. The card may not interrupt again until the thread has
 //	taken everything. It is told that itself, and its line is not masked: when the input of the I/O APIC is masked at the end of a level
 //	triggered interrupt, Hyper-V does not see that end, and never delivers another one. It runs on any CPU and without the kernel lock: the card
 //	is silent before the wake, so the thread always turns it on again after that.
-void Network::Interrupt(uint uQueue)
+void Network::Interrupt(const NETDEVICE *pDevice, uint uQueue)
 {
-	if(gDevice.DisableInterrupts)
+	if(pDevice->DisableInterrupts)
 	{
-		gDevice.DisableInterrupts(uQueue);
+		pDevice->DisableInterrupts(uQueue);
 	}
-	else{
+	else if(!pDevice->bOwnInterrupts)
+	{
 		gLineMasked = true;
-		IRQ_Mask(gDevice.uIrq, true);
+		IRQ_Mask(pDevice->uIrq, true);
 	}
-	Lanes[uQueue].uInterrupts++;
-	Scheduler::WakeAll(&Lanes[uQueue].Wake);
+	if(pDevice == gpDevice)
+	{
+		Lanes[uQueue].uInterrupts++;
+		Scheduler::WakeAll(&Lanes[uQueue].Wake);
+	}
 }
 
 static void NetworkIrq(struct regs *r)
 {
-	Network::Interrupt(0);
+	Network::Interrupt(&gCard, 0);
 }
 
 //On a line that others may use. Only the driver of a card could say if that has interrupted, but there were frames after the last time if it was.
@@ -1027,7 +1046,7 @@ static bool NetworkShared(void)
 	const uint uFrames = gFramesIn;
 	const bool bFrames = (uFrames != uLastFrames);
 	uLastFrames = uFrames;
-	Network::Interrupt(0);
+	Network::Interrupt(&gCard, 0);
 	return bFrames;
 }
 
@@ -1056,40 +1075,41 @@ static void CheckInterrupts(NETLANE *pLane, uint uFrames)
 	{
 		return;
 	}
-	if(!gDevice.bOwnInterrupts && IoApic::IsRouted(gDevice.uIrq))
+	if(!gpDevice->bOwnInterrupts && IoApic::IsRouted(gpDevice->uIrq))
 	{
 		//Not from the I/O APIC: it may be wired to another input than the IRQ says. The PIC gets its turn.
-		Serial->Log("Network: IRQ %d never came from the I/O APIC, the PIC takes it.", gDevice.uIrq);
+		Serial->Log("Network: IRQ %d never came from the I/O APIC, the PIC takes it.", gpDevice->uIrq);
 		Bkl::Enter();
-		IoApic::Unroute(gDevice.uIrq);
+		IoApic::Unroute(gpDevice->uIrq);
 		Bkl::Leave();
 		pLane->uMissed = 0;
 	}
 	else{
 		Serial->Log("Network: the interrupt never came, polling instead.");
 		gPolling = true;
-		if(!gDevice.bOwnInterrupts && gDevice.DisableInterrupts)
+		gCardPolling = gCardPolling || gpDevice == &gCard;
+		if(!gpDevice->bOwnInterrupts && gpDevice->DisableInterrupts)
 		{
-			gDevice.DisableInterrupts(0); //Not the line, others may use it.
+			gpDevice->DisableInterrupts(0); //Not the line, others may use it.
 		}
-		else if(!gDevice.bOwnInterrupts)
+		else if(!gpDevice->bOwnInterrupts)
 		{
-			IRQ_Mask(gDevice.uIrq, true);
+			IRQ_Mask(gpDevice->uIrq, true);
 		}
 	}
 }
 
 static void AllowInterrupts(const NETLANE *pLane)
 {
-	if(gLineMasked && pLane->uIndex == 0)
+	if(gLineMasked && pLane->uIndex == 0 && gpDevice == &gCard)
 	{
 		gLineMasked = false;
-		IRQ_Mask(gDevice.uIrq, false);
+		IRQ_Mask(gpDevice->uIrq, false);
 	}
-	if(gDevice.EnableInterrupts)
+	if(gpDevice->EnableInterrupts)
 	{
 		DeviceGuard Guard;
-		gDevice.EnableInterrupts(pLane->uIndex);
+		gpDevice->EnableInterrupts(pLane->uIndex);
 	}
 }
 
@@ -1100,10 +1120,11 @@ static void LaneThread(void *pArgument)
 	for(;;)
 	{
 		const uint uSeen = pLane->Wake.uGeneration;
-		if(gDevice.Acknowledge && pLane->uIndex == 0)
+		Scheduler::Lock(&pLane->DeviceLock);
+		if(gpDevice->Acknowledge && pLane->uIndex == 0)
 		{
 			DeviceGuard Guard;
-			gDevice.Acknowledge(); //Before taking the frames: a frame that comes after this interrupts again.
+			gpDevice->Acknowledge(); //Before taking the frames: a frame that comes after this interrupts again.
 		}
 
 		HELD Held = { NULL, NULL, false };
@@ -1121,6 +1142,7 @@ static void LaneThread(void *pArgument)
 		Timers(pLane);
 		if(uHandled == NET_BATCH) //There can be more, and the interrupt is still off.
 		{
+			Scheduler::Unlock(&pLane->DeviceLock);
 			Scheduler::GiveWay();
 			continue;
 		}
@@ -1133,6 +1155,7 @@ static void LaneThread(void *pArgument)
 			}
 			CheckInterrupts(pLane, pLane->uFrames - uBefore); //Of the card.
 		}
+		Scheduler::Unlock(&pLane->DeviceLock);
 		(void)Scheduler::Wait(&pLane->Wake, uSeen, (gPolling && HasQueue(pLane)) ? NET_WAIT_POLLING : NET_WAIT_INTERRUPT, false);
 	}
 }
@@ -1159,7 +1182,7 @@ void Network::UnlockAll(void)
 
 void Network::DumpStats(void)
 {
-	for(uint uLane = 0; uLane < uLanes && gHaveDevice; uLane++)
+	for(uint uLane = 0; uLane < uLanes && HaveDevice(); uLane++)
 	{
 		const NETLANE *pLane = &Lanes[uLane];
 		Serial->Log("Network lane %u: %u frames, %u of them for another lane, %u interrupts. Threads waited %u times for its lock, %llu us together.",
@@ -1269,17 +1292,18 @@ static uint NoCardReceive(byte *pOut, uint uQueue)
 	return 0;
 }
 
-//Processes can still connect to 127.0.0.1, which is this system.
+//Processes can still connect to 127.0.0.1, which is this system. See AddAdapter() for what can come later.
 static bool StartWithoutCard(BootStatusMsg bootStatusMsg)
 {
-	memset(&gDevice, 0, sizeof(gDevice)); //A driver that found nothing can have left something there.
-	gDevice.sName = "None";
-	gDevice.uIrq = NO_IRQ;
-	gDevice.uQueues = 1;
-	gDevice.Send = NoCardSend;
-	gDevice.Receive = NoCardReceive;
+	memset(&gCard, 0, sizeof(gCard)); //A driver that found nothing can have left something there.
+	gCard.sName = "None";
+	gCard.uIrq = NO_IRQ;
+	gCard.uQueues = 1;
+	gCard.Send = NoCardSend;
+	gCard.Receive = NoCardReceive;
 	InitializeUdp();
 	gIpId = GetTickCount();
+	ReadSettings(&gSettings); //An adapter can come later.
 	if(!MakeThreads(bootStatusMsg))
 	{
 		return false;
@@ -1294,8 +1318,8 @@ bool Network::Initialize(BootStatusMsg bootStatusMsg)
 
 	DRIVERSTART Start;
 	memset(&Start, 0, sizeof(Start));
-	memset(&gDevice, 0, sizeof(gDevice));
-	Start.pNetwork = &gDevice;
+	memset(&gCard, 0, sizeof(gCard));
+	Start.pNetwork = &gCard;
 	uLanes = (Scheduler::CpuCount() < NET_MAX_LANES) ? Scheduler::CpuCount() : NET_MAX_LANES;
 	for(uint uLane = 0; uLane < uLanes; uLane++)
 	{
@@ -1303,8 +1327,8 @@ bool Network::Initialize(BootStatusMsg bootStatusMsg)
 	}
 	KLock_Init(&gArpLock, "network addresses", LOCK_RANK_NETWORK);
 	MakeFlowTable();
-	gHaveDevice = DriverLoader::Start(DRIVERKIND_NETWORK, &Start);
-	if(!gHaveDevice)
+	gHaveCard = DriverLoader::Start(DRIVERKIND_NETWORK, &Start);
+	if(!gHaveCard)
 	{
 		PCIDEVICE Card;
 		if(PCI::FindClass(0x02, 0x00, &Card) || PCI::FindClass(0x02, 0x80, &Card)) //Ethernet, others like Wi-Fi.
@@ -1319,33 +1343,33 @@ bool Network::Initialize(BootStatusMsg bootStatusMsg)
 		return StartWithoutCard(bootStatusMsg); //This is NOT an error.
 	}
 
-	const byte *pMac = gDevice.uMac;
+	const byte *pMac = gCard.uMac;
 
 	char sPort[24] = "";
-	if(gDevice.uIOBase)
+	if(gCard.uIOBase)
 	{
-		snprintf(sPort, sizeof(sPort), " at port 0x%x", gDevice.uIOBase);
+		snprintf(sPort, sizeof(sPort), " at port 0x%x", gCard.uIOBase);
 	}
 	snprintf(sText, sizeof(sText), "Network: %s%s, MAC %02x:%02x:%02x:%02x:%02x:%02x",
-	    gDevice.sName, sPort, pMac[0], pMac[1], pMac[2], pMac[3], pMac[4], pMac[5]);
+	    gCard.sName, sPort, pMac[0], pMac[1], pMac[2], pMac[3], pMac[4], pMac[5]);
 
     bootStatusMsg(BMS_VERBOSE, sText);
 	Serial->Log("%s", sText);
 
 	InitializeUdp();
 	gIpId = GetTickCount();
-	SYSNETINFO Settings;
-	ReadSettings(&Settings);
+	ReadSettings(&gSettings);
 
 	if(*Network::SettingsError())
 	{
         bootStatusMsg(BMS_FAIL, Network::SettingsError());
 	}
 
-	gPolling = !gDevice.bOwnInterrupts && (gDevice.uIrq == NO_IRQ || gDevice.uIrq < 3 || gDevice.uIrq > 15 || IRQ_InUse(gDevice.uIrq));
+	gCardPolling = !gCard.bOwnInterrupts && (gCard.uIrq == NO_IRQ || gCard.uIrq < 3 || gCard.uIrq > 15 || IRQ_InUse(gCard.uIrq));
+	gPolling = gCardPolling;
 	if(!MakeThreads(bootStatusMsg))
 	{
-		gHaveDevice = false;
+		gHaveCard = false;
 		return false;
 	}
 	if(gPolling)
@@ -1354,33 +1378,205 @@ bool Network::Initialize(BootStatusMsg bootStatusMsg)
         bootStatusMsg(BMS_FAIL, sText);
         Serial->Log("Network: no usable interrupt, polling every %d ms.", NET_WAIT_POLLING);
 	}
-	else if(!gDevice.bOwnInterrupts) //The others are allowed by the threads.
+	else if(!gCard.bOwnInterrupts) //The others are allowed by the threads.
 	{
-        snprintf(sText, sizeof(sText), "IRQ %d.", gDevice.uIrq);
+        snprintf(sText, sizeof(sText), "IRQ %d.", gCard.uIrq);
         bootStatusMsg(BMS_VERBOSE, sText);
 
-		Serial->Log("Network: IRQ %d.", gDevice.uIrq);
+		Serial->Log("Network: IRQ %d.", gCard.uIrq);
 		gLineMasked = true; //Until the thread runs.
-		IRQ_Mask(gDevice.uIrq, true);
-		if(!gDevice.DisableInterrupts || !IRQ_InstallPci(bootStatusMsg, gDevice.uIrq, "Network", NetworkShared))
+		IRQ_Mask(gCard.uIrq, true);
+		if(!gCard.DisableInterrupts || !IRQ_InstallPci(bootStatusMsg, gCard.uIrq, "Network", NetworkShared))
 		{
 			//This card can only be silent when its whole line is, so nothing else can use that.
-			IRQ_Install_Handler(gDevice.uIrq, "Network", NetworkIrq, false);
-			(void)IoApic::Route(bootStatusMsg, gDevice.uIrq, false, true); //PCI: level, active low. The PIC if that fails.
+			IRQ_Install_Handler(gCard.uIrq, "Network", NetworkIrq, false);
+			(void)IoApic::Route(bootStatusMsg, gCard.uIrq, false, true); //PCI: level, active low. The PIC if that fails.
 		}
-		if(gDevice.EnableInterrupts)
+		if(gCard.EnableInterrupts)
 		{
-			if(gDevice.Acknowledge)
+			if(gCard.Acknowledge)
 			{
-				gDevice.Acknowledge(); //What came before.
+				gCard.Acknowledge(); //What came before.
 			}
-			gDevice.EnableInterrupts(0);
+			gCard.EnableInterrupts(0);
 		}
 	}
 
-	SetAddress(&Settings); //The answers of DHCP come while the system starts.
+	SetAddress(&gSettings); //The answers of DHCP come while the system starts.
 	StartThreads();
 	return true;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//Makes a device silent that is not used anymore. AllowInterrupts() makes the next one speak.
+static void SilenceCard(void)
+{
+	if(!gHaveCard || gCardPolling)
+	{
+		return;
+	}
+	for(uint uQueue = 0; uQueue < uLanes && (uQueue == 0 || uQueue < gCard.uQueues); uQueue++)
+	{
+		if(gCard.DisableInterrupts)
+		{
+			gCard.DisableInterrupts(uQueue);
+		}
+		else if(!gCard.bOwnInterrupts && uQueue == 0)
+		{
+			gLineMasked = true;
+			IRQ_Mask(gCard.uIrq, true);
+		}
+	}
+}
+
+//What the card has received while another device was used. Those who sent that have given up by now.
+static void DropOldFrames(void)
+{
+	DeviceGuard Guard;
+	if(gCard.Acknowledge)
+	{
+		gCard.Acknowledge();
+	}
+	for(uint uQueue = 0; uQueue < uLanes && (uQueue == 0 || uQueue < gCard.uQueues); uQueue++)
+	{
+		for(uint uFrame = 0; uFrame < 4096 && gCard.Receive(Lanes[0].RxFrame, uQueue); uFrame++)
+		{
+		}
+	}
+}
+
+//From now on, the network is this device. Waits until nobody uses the one before anymore.
+static void UseDevice(NETDEVICE *pNew)
+{
+	for(uint uLane = 0; uLane < uLanes; uLane++)
+	{
+		Scheduler::Lock(&Lanes[uLane].DeviceLock);
+	}
+	Network::LockAll();
+	if(gpDevice == &gCard)
+	{
+		SilenceCard();
+	}
+	gpDevice = pNew;
+	gPolling = (pNew == &gCard) && gCardPolling;
+	if(pNew == &gCard)
+	{
+		DropOldFrames();
+	}
+	for(uint uLane = 0; uLane < uLanes; uLane++)
+	{
+		Lanes[uLane].uInterrupts = 0;
+		Lanes[uLane].uLastInterrupts = 0;
+		Lanes[uLane].uMissed = 0;
+		Lanes[uLane].uSilent = 0;
+	}
+	Network::UnlockAll();
+	for(uint uLane = uLanes; uLane-- > 0;)
+	{
+		Scheduler::Unlock(&Lanes[uLane].DeviceLock);
+		Scheduler::WakeAll(&Lanes[uLane].Wake);
+	}
+}
+
+//The device that should be used: an adapter with a cable, as someone has plugged it in to use it. Then the card, whose driver does not say whether it has
+//	one, and then an adapter without a cable.
+static NETDEVICE *BestDevice(void)
+{
+	NETDEVICE *pLinked = NULL;
+	NETDEVICE *pOther = NULL;
+	for(uint uAdapter = 0; uAdapter < NET_ADAPTERS; uAdapter++)
+	{
+		NETDEVICE *pAdapter = &gAdapters[uAdapter];
+		if(!gAdapterWorks[uAdapter])
+		{
+			continue;
+		}
+		NETDEVICE **ppPlace = pAdapter->bNoLink ? &pOther : &pLinked;
+		if(!*ppPlace || pAdapter == gpDevice) //No change without a reason.
+		{
+			*ppPlace = pAdapter;
+		}
+	}
+	return pLinked ? pLinked : (gHaveCard || !pOther) ? &gCard : pOther;
+}
+
+//Something has changed: uses the best device, and gives it an address. bNewLink: the one that is used got a cable, perhaps to another network.
+static void ChooseDevice(bool bNewLink)
+{
+	NETDEVICE *pBest = BestDevice();
+	const bool bOther = (pBest != gpDevice);
+	if(bOther)
+	{
+		UseDevice(pBest);
+		if(HaveDevice())
+		{
+			Serial->Log("Network: %s is used now.", pBest->sName);
+		}
+		else{
+			Serial->Log("Network: there is no card anymore.");
+		}
+	}
+	if(!bOther && !bNewLink)
+	{
+		return;
+	}
+	MutexGuard Guard(&gNetworkLock);
+	if(HaveDevice())
+	{
+		SetAddress(&gSettings);
+		return;
+	}
+	gDhcpState = DHCPSTATE_OFF;
+	uIp = 0;
+	uMask = 0;
+	uGateway = 0;
+}
+
+NETDEVICE *Network::NewAdapter(void)
+{
+	for(uint uAdapter = 0; uAdapter < NET_ADAPTERS; uAdapter++)
+	{
+		if(!gAdapterUsed[uAdapter])
+		{
+			gAdapterUsed[uAdapter] = true;
+			memset(&gAdapters[uAdapter], 0, sizeof(gAdapters[uAdapter]));
+			return &gAdapters[uAdapter];
+		}
+	}
+	return NULL;
+}
+
+void Network::AddAdapter(NETDEVICE *pDevice)
+{
+	const byte *pMac = pDevice->uMac;
+	Serial->Log("Network: %s, MAC %02x:%02x:%02x:%02x:%02x:%02x", pDevice->sName, pMac[0], pMac[1], pMac[2], pMac[3], pMac[4], pMac[5]);
+	gAdapterWorks[pDevice - gAdapters] = true;
+	ChooseDevice(false);
+}
+
+void Network::RemoveAdapter(NETDEVICE *pDevice)
+{
+	if(gAdapterWorks[pDevice - gAdapters])
+	{
+		gAdapterWorks[pDevice - gAdapters] = false;
+		Serial->Log("Network: %s is gone.", pDevice->sName);
+		ChooseDevice(false);
+	}
+	gAdapterUsed[pDevice - gAdapters] = false;
+}
+
+void Network::SetLink(NETDEVICE *pDevice, bool bLink)
+{
+	if(pDevice->bNoLink == !bLink)
+	{
+		return;
+	}
+	pDevice->bNoLink = !bLink;
+	if(gAdapterWorks[pDevice - gAdapters])
+	{
+		ChooseDevice(bLink && pDevice == gpDevice);
+	}
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1388,12 +1584,13 @@ bool Network::Initialize(BootStatusMsg bootStatusMsg)
 bool Network::GetInfo(SYSNETINFO *pOut)
 {
 	memset(pOut, 0, sizeof(SYSNETINFO));
-	if(!gHaveDevice)
+	if(!HaveDevice())
 	{
 		return false;
 	}
-	strncpy(pOut->sCard, gDevice.sName, sizeof(pOut->sCard) - 1);
-	memcpy(pOut->uMac, gDevice.uMac, 6);
+	strncpy(pOut->sCard, gpDevice->sName, sizeof(pOut->sCard) - 1);
+	memcpy(pOut->uMac, gpDevice->uMac, 6);
+	pOut->bNoLink = gpDevice->bNoLink;
 	pOut->bDhcp = (gDhcpState != DHCPSTATE_OFF);
 	pOut->bConfigured = (uIp != 0);
 	pOut->uIp = uIp;
@@ -1410,10 +1607,11 @@ bool Network::GetInfo(SYSNETINFO *pOut)
 
 bool Network::Configure(const SYSNETINFO *pIn)
 {
-	if(!gHaveDevice)
+	if(!HaveDevice())
 	{
 		return false;
 	}
+	gSettings = *pIn;
 	SetAddress(pIn);
 	if(uIp)
 	{
@@ -1438,7 +1636,7 @@ uint Network::Ping(uint uAddress, uint uTimeout, uint uSequence)
 	{
 		return 0;
 	}
-	if(!gHaveDevice || !uIp)
+	if(!HaveDevice() || !uIp)
 	{
 		return NET_ERROR;
 	}
@@ -1484,7 +1682,7 @@ bool Network::Resolve(const char *sName, uint *pIp)
 		return true;
 	}
 	const uint uNameLength = strlen(sName);
-	if(!gHaveDevice || !uIp || !uDns[0] || uNameLength == 0 || uNameLength > 250)
+	if(!HaveDevice() || !uIp || !uDns[0] || uNameLength == 0 || uNameLength > 250)
 	{
 		return false;
 	}

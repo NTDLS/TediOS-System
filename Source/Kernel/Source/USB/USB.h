@@ -3,7 +3,7 @@
 #define _USB_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    USB: keyboards, mice, hubs and disks, on all four kinds of controllers. See "Documentation/Kernel/USB.md".
+    USB: keyboards, mice, hubs, disks, and what has a driver in System\Drivers, on all four kinds of controllers. See "Documentation/Kernel/USB.md".
 
     Until a controller is started here, the BIOS has it: it makes USB keyboards and mice look like PS/2 ones, and reads USB disks. It can do neither
         after that. So BiosDisks reads what it needs before Initialize(), and the disks are used by UsbDisks.cpp then.
@@ -29,6 +29,10 @@ namespace USB {
 	void WaitForDisks(uint uDisks);
 	void WaitForBootDisk(uint uUid);	//The same for the disk with this number, SUPERBLOCK.uUID. UEFI does not say how many disks there are.
 	void StartInterrupts(BootStatusMsg bootStatusMsg);	//After Smp::Start(), and the last of the drivers that use an IRQ.
+
+	//The files in System\Drivers can be used, and what they belong to works: after DriverLoader::Find() and Network::Initialize(). Until then, a device
+	//	that needs one of them waits. Does not wait itself.
+	void StartDrivers(void);
 
 	uint ControllerCount(void);
 	bool HasController(uint uBus, uint uDevice, uint uFunction);	//Is this PCI device a controller that is used here?

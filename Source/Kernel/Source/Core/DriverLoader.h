@@ -22,6 +22,9 @@ namespace DriverLoader {
 	//Starts one driver of a kind: the first whose device is there and works. False if there is none.
 	bool Start(uint uKind, DRIVERSTART *pStart);
 
+	//Starts the driver for a USB device, and gives it to the part of the kernel that it is for. Only in the USB thread, after USB::StartDrivers().
+	bool StartUsb(USBDEVICE *pDevice, const USBINTERFACE *pInterface);
+
 	uint List(DRIVERLISTITEM *pOut, uint uMaxCount);	//SYS_DRIVER_LIST.
 
 	//The driver that has this code, and where in it. NULL if it is not in a driver. For the blue screen.

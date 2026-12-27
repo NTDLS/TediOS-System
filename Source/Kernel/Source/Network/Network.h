@@ -3,7 +3,7 @@
 #define _NETWORK_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    TCP/IP, over the first network card that is found. The system calls SYS_NET_* lead here.
+    TCP/IP, over one network card: the first that is found, or an adapter on USB that has a cable. The system calls SYS_NET_* lead here.
 
     The network is divided into "lanes", one for each CPU, see NetStack.h. Every TCP connection belongs to one. Each lane has a thread, which handles
         received frames and the timers of its connections, so that the system answers pings and keeps connections going while processes do
@@ -12,7 +12,7 @@
     Nothing in here has the kernel lock. TCP takes the lock of the lane, everything else has gNetworkLock. While a system call waits, it gives
         its lock back, and nothing else does. So everything can change in a wait, also the connection that the caller uses: another
         thread can close it, and it can belong to somebody else then.
-    The order of the locks: gNetQuestionLock, gStorageLock, gNetworkLock, the lanes, then the lock of the card. See Locks.h.
+    The order of the locks: NETLANE::DeviceLock, gNetQuestionLock, gStorageLock, gNetworkLock, the lanes, then the lock of the card. See Locks.h.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -20,6 +20,7 @@
 #include "../../../Common/SysCall.H"
 #include "../Core/Startup.h"
 #include "../Core/Scheduler.h"
+#include "NetDevice.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -29,7 +30,14 @@ extern MUTEX gNetQuestionLock;	//Ping, DNS and DHCP: there is only room for one 
 namespace Network {
 	bool Initialize(BootStatusMsg bootStatusMsg);				//Finds the card, and uses System\Network.yaml or DHCP. False if there is no card.
 	const char *SettingsError(void);	//What is wrong in System\Network.yaml, "" if nothing.
-	void Interrupt(uint uQueue);		//The card has something in this queue. For its interrupt handler.
+	void Interrupt(const NETDEVICE *pDevice, uint uQueue);	//The device has something in this queue. For its interrupt handler.
+
+	//Adapters that can be plugged in and out. Only in the USB thread, without a lock. DriverLoader calls the first two, the driver the others.
+	NETDEVICE *NewAdapter(void);		//For StartDriver(). NULL if there are too many.
+	void AddAdapter(NETDEVICE *pDevice);	//It works. It is used if it is better than what there was.
+	void RemoveAdapter(NETDEVICE *pDevice);	//It is gone. After this, none of its functions is called anymore.
+	void SetLink(NETDEVICE *pDevice, bool bLink);	//Somebody plugged a cable in or out.
+
 	void LockAll(void);					//Keeps everything out that can use the memory of a process.
 	void UnlockAll(void);
 	void DumpStats(void);				//What each lane did, to the serial log.

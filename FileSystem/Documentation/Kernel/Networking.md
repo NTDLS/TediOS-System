@@ -13,6 +13,7 @@ TCP/IP is in `Source/Kernel/Source/Network`. What processes use is in [Network](
 ## Cards
 
 Each driver is a [file](Drivers.md) in `System\Drivers`, with its source in a directory of `Source\Drivers`. The kernel only loads the one for the card that the PC has. With several cards, the first that works is used.
+An [adapter on USB](#adapters-on-usb) can take its place.
 
 | Driver | Card | Where |
 |---|---|---|
@@ -25,6 +26,7 @@ Each driver is a [file](Drivers.md) in `System\Drivers`, with its source in a di
 | `RTL8111` | Realtek 8111 and 8168, 1 Gbit/s, also the 8411 | On the mainboards of many PCs since about 2006 |
 | `RTL8125` | Realtek 8125, 2.5 Gbit/s, also the 8125K, the 9151A and the Killer E3000 | On the mainboards of many PCs since about 2019 |
 | `RTL8139` | Realtek RTL8139, 100 Mbit/s | PCs from about 1998 to 2008 |
+| `AX88179` | ASIX AX88179 and AX88178A, 1 Gbit/s, on USB | Adapters from ASIX, Belkin, D-Link, Lenovo, Samsung, Sitecom and others. Not the AX88179A, which the log displays as release 2.00 |
 
 Some newer PCs have a Realtek 8126 (5 Gbit/s) or an Intel I210 or I211, and there is no driver for those yet, nor for Wi-Fi. The start screen and the log then display which card it
 is, like `Network: no driver works with the card 8086:1533.`
@@ -44,6 +46,38 @@ No driver has run on a real card yet. The tests before December 2026 are from wh
 
 [Changing the kernel](Extending.md#a-new-network-card) says how to
 add a card.
+
+## Adapters on USB
+
+An adapter can be plugged in and out at any time, so there can be several devices. One of them is the network, in this order:
+
+1. An adapter with a cable. Somebody has plugged it in to use it.
+2. The card that was there when TediOS started. Its driver does not say whether it has a cable.
+3. An adapter without a cable.
+
+`ChooseDevice()` in `Network.cpp` looks at that whenever an adapter comes, goes, or gets or loses its cable. The new device gets the address of `System\Network.yaml`, or asks DHCP. Connections stay if it gets the same
+address, otherwise they time out. The log says what happens:
+
+```
+[Kernel] Network: ASIX AX88179 (USB), MAC 00:50:b6:12:34:56
+[Kernel] Network: ASIX AX88179 (USB) is connected with 1000 MBit/s.
+[Kernel] Network: ASIX AX88179 (USB) is used now.
+```
+
+`UseDevice()` waits until nobody uses the device before it anymore: it takes `NETLANE::DeviceLock` of all lanes, which each network thread has while it works, and then all locks of the network. After
+`Network::RemoveAdapter()`, the driver can give everything back.
+
+This was tested in VirtualBox with a driver that only pretends to be an adapter, and gets and loses its cable all the time: 100 changes in 2 minutes, with 3 connections at once over the card during about half of them, and also without a card.
+
+## The ASIX AX88179
+
+There is no public manual for this chip. What its registers do is from the driver `axge` of FreeBSD.
+
+- The chip collects received frames for a moment, and sends up to 24 KB of them in one transfer. The driver has 4 buffers for that, and the next transfer starts in the interrupt of the last one.
+- Each frame that is sent is a transfer of its own, and a pipe has only one at a time. That limits the speed of sending.
+- `Work()` asks the PHY every second whether there is a cable. The interrupt pipe of the chip is not used.
+- After a transfer that failed, the pipe is reset, and the log says so.
+- There can only be one of these adapters at a time.
 
 ## The address
 

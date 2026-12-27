@@ -1167,6 +1167,7 @@ typedef struct _tag_Net_Info {
 	byte uMac[6];
 	bool bDhcp;			//The address came from DHCP.
 	bool bConfigured;	//Has an address.
+	bool bNoLink;		//No cable is connected. Only adapters on USB can tell, it is false for all others.
 	uint uIp;
 	uint uMask;
 	uint uGateway;

@@ -100,6 +100,7 @@ extern "C" int ApplicationMain(void)
 |---|---|
 | `char sCard[32]`<br>`byte uMac[6]` | The name of the card, and its 6 bytes |
 | `bool bDhcp`<br>`bool bConfigured` | The address came from DHCP, and there is one |
+| `bool bNoLink` | No cable is connected. Only adapters on USB can tell, it is `false` for all others |
 | `uint uIp`<br>`uint uMask`<br>`uint uGateway` | The addresses |
 | `uint uDns[NET_DNS_SERVERS]` | The DNS servers, 0 for those that are not there |
 | `bool bOwnDns` | The DNS servers were set, and do not come from DHCP |

@@ -25,6 +25,7 @@
     "Install/Install.vdproj",
     "IOCache/IOCache.vdproj",
     "IPConfig/IPConfig.vdproj",
+    "Log/Log.vdproj",
     "MarkDown/MarkDown.vdproj",
     "McpServ/McpServ.vdproj",
     "More/More.vdproj",

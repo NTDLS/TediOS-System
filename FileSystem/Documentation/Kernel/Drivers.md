@@ -38,6 +38,9 @@ A part of the kernel that needs a driver asks for one of a kind, with `DriverLoa
 2. The PCI devices, in the order of the bus. A driver names them by their vendor and device, or by their class, when all devices of a kind work in the same way.
 3. ISA cards. Nobody can say whether one is there, so the driver looks for it.
 
+Devices on USB are different, because they can come at any time. Nobody asks for their driver: when one is plugged in that the kernel has no use for, the USB thread looks for its file with `DriverLoader::StartUsb()`. Those
+that are there from the start wait until the files are known. Only network adapters are possible so far.
+
 When `StartDriver()` returns `false`, the next device or driver is tried. A PC with HD Audio in the graphics card and on the mainboard needs that.
 
 ## A driver is a part of the kernel
@@ -81,6 +84,20 @@ bool StartDriver(DRIVERSTART *pStart)
 | `DRIVERKIND_NETWORK` | `pStart->pNetwork`, see [A new network card](Extending.md#a-new-network-card) |
 | `DRIVERKIND_SOUND` | `pStart->pSound`, see [A new sound card](Extending.md#a-new-sound-card) |
 | `DRIVERKIND_MOUSE` | `pStart->pMouse`: a `MOUSEHOST`, for the pointer of the system that a virtual machine runs on |
+
+### For a USB device
+
+`{ DRIVERBUS_USB, { 0x0B95, 0x1790, 0, 0x01FF } }` has the vendor, the product, and the lowest and highest release, with 0 for all. `StartDriver()` gets the device in `pStart->pUsb`, and in `pStart->pUsbInterface` the numbers of its pipes.
+`USB/UsbHost.h` has the functions for it: `UsbControl()` for requests, `UsbOpen()` and `UsbSubmit()` for pipes, and `UsbPages()` for memory that the controller can use.
+
+- `StartDriver()` runs in the USB thread. It is called again when the device comes back, so it must not rely on variables that are still 0. It returns `false` if it already has a device and can not have two.
+- At its end, it calls `UsbAddFunction()` with the function for when the device is gone. That first calls `Network::RemoveAdapter()`, then closes the pipes and gives the memory back. It can also name a function that the USB thread
+  calls again and again, for what takes long.
+- `USBTRANSFER::pDone` runs in the interrupt, with `HOST::Lock`. It can start the next transfer with `UsbSubmitLocked()`, but must not wait.
+
+`Source\Drivers\AX88179` is an example. Such a driver is `started` in the list of `drivers` from its first device on, also when that is gone.
+
+### Rules for all drivers
 
 `pStart->pPci` is the device, or `NULL` when it is not on the PCI bus. The [rules for kernel code](Extending.md) are the same for a driver: no floating point, and no global objects with constructors.
 

@@ -9,7 +9,8 @@
         network thread of that queue, so the rest of a driver never runs in an interrupt. The thread calls Acknowledge(), takes all
         received frames, and allows the interrupt again. A card without an interrupt (uIrq is NO_IRQ) is polled by the thread instead.
 
-    The drivers are not in the kernel, but in System\Drivers: see ../Core/Driver.h. The first card that works is used.
+    The drivers are not in the kernel, but in System\Drivers: see ../Core/Driver.h. The first card that works is used. An adapter on USB can come later, and
+        is used instead of the card while it has a cable: see Network::AddAdapter().
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -27,6 +28,7 @@ typedef struct _tag_Net_Device {
 	uint uIOBase;					//For the log.
 	byte uIrq;						//NO_IRQ if it has none or it is not known.
 	bool bOwnInterrupts;			//Its interrupts do not come as an IRQ: the driver calls Network::Interrupt().
+	volatile bool bNoLink;			//It has no cable. Only for adapters, which change it with Network::SetLink(). Set it in StartDriver() if it is not known yet.
 	bool bParallel;					//Several CPUs can call the functions at once, each with another uQueue. Else gDeviceLock keeps them apart.
 	uint uQueues;					//Of received frames, each has its own interrupt and thread. 0 is one. uQueue below is less than this, except in Send().
 	void (*EnableInterrupts)(uint uQueue);	//Lets the card interrupt for received frames, at once if one has arrived since Acknowledge().

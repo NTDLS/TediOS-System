@@ -191,6 +191,7 @@ static volatile uint gUsed;				//How many work. 0 while it starts.
 static volatile uint gOpenings;			//How often the primary channel was opened, which starts everything again.
 static volatile uint gSetUp;			//The value of gOpenings that the rest is for.
 static volatile bool gReady;			//The threads of the network want to hear about frames.
+static NETDEVICE *gNetwork;			//Before gReady.
 static volatile bool gAsking;			//Somebody waits in WaitForAnswer().
 static WAITQUEUE gAnswers;				//For the questions while it starts.
 
@@ -712,7 +713,7 @@ static void SyntheticEnableInterrupts(uint uQueue)
 {
 	if(uQueue < gUsed && (VMBus::AllowInterrupts(gQueues[uQueue].pChannel, true) || gQueues[uQueue].uFrameCount))
 	{
-		Network::Interrupt(uQueue);
+		Network::Interrupt(gNetwork, uQueue);
 	}
 }
 
@@ -782,7 +783,7 @@ static void Arrived(struct _tag_Vmbus_Channel *pChannel)
 	const uint uNumber = VMBus::Number(pChannel);
 	if(gReady && gQueues[uNumber].pChannel)
 	{
-		Network::Interrupt(uNumber);
+		Network::Interrupt(gNetwork, uNumber);
 	}
 }
 
@@ -829,6 +830,7 @@ bool StartDriver(DRIVERSTART *pStart)
 	pDevice->DisableInterrupts = SyntheticDisableInterrupts;
 	pDevice->Send = SyntheticSend;
 	pDevice->Receive = SyntheticReceive;
+	gNetwork = pDevice;
 	gReady = true;
 	return true;
 }

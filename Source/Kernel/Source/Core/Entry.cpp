@@ -346,6 +346,7 @@ int main(const BOOTINFO *pBootInfo, uint uMagic)
 		{
 			BeginInitText(&ist, "USB interrupts");
 			USB::StartInterrupts(BootStatusMsgCallbak);
+			USB::StartDrivers();
 			EndInitText(&ist, BSR_SUCCESS);
 		}
 

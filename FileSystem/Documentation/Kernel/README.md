@@ -16,7 +16,7 @@ desktops and the drivers for disks, screens and keyboards are in it. The [driver
 | [Simple File System](SFS-Format.md) | The format of the disks |
 | [Disk cache](DiskCache.md) | What is read from the disks stays in memory, what is written waits there, `System\IOCache.yaml`, and syncing |
 | [Networking](Networking.md) | The network cards and TCP/IP |
-| [USB](USB.md) | Keyboards, mice, hubs and disks on USB |
+| [USB](USB.md) | Keyboards, mice, hubs, disks and network adapters on USB |
 | [Hyper-V and shutting down](HyperV.md) | The disks, keyboard, mouse, network adapter, heartbeat and shutdown of Hyper-V, and the power button |
 | [VirtualBox](VirtualBox.md) | Mouse integration |
 | [Forms: how it works](../Forms/Design.md) | Desktops and forms |

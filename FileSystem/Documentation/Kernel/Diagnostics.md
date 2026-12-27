@@ -11,7 +11,7 @@ What the kernel has to find out why something hangs or crashes, also without a s
 
 ## The log
 
-Everything that goes to COM1 is also in memory, the last 256 KB of it (`KERNELLOG_SIZE`). A PC without a serial port has a log this way too.
+Everything that goes to COM1 is also in memory, the last 256 KB of it (`KERNELLOG_SIZE`). A PC without a serial port has a log this way too: `log` displays it.
 
 **It is still there after a restart.** A PC usually keeps its memory when it restarts without being turned off, so the log is at the same place every time. At the start, the kernel
 copies the one of the time before: `KERNELLOG_PREVIOUS`. A mark in it says whether it ended with an error of the kernel. Before a restart, the cache of the CPU is written to the memory.

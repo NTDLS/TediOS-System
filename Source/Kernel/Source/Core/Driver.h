@@ -46,6 +46,7 @@
 #include "../Network/NetStack.h"
 #include "../Network/Network.h"
 #include "../Sound/SoundDevice.h"
+#include "../USB/UsbHost.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -54,6 +55,10 @@
 #define DRIVERBUS_PCI			2		//uId is the vendor and the device.
 #define DRIVERBUS_PCI_CLASS		3		//uId is the class and the subclass: every device that works in the way of a standard.
 #define DRIVERBUS_ISA			4		//Nobody knows whether it is there, so the driver has to look. Only if there is no other device of its kind.
+
+//uId is the vendor and the product of a USB device, then its lowest and its highest release: 0 for all. Only for DRIVERKIND_NETWORK. The device can come
+//	and go at any time, see StartDriver().
+#define DRIVERBUS_USB			5
 
 typedef struct _tag_Driver_Device {
 	uint uBus;							//DRIVERBUS_*, 0 after the last one.
@@ -85,6 +90,8 @@ typedef struct _tag_Mouse_Host {
 
 typedef struct _tag_Driver_Start {
 	const PCIDEVICE *pPci;				//The device. NULL if it is not on PCI.
+	USBDEVICE *pUsb;					//The same for USB, and the part of the device that the driver is for. The interface is only there during StartDriver().
+	const USBINTERFACE *pUsbInterface;
 	//The one for the kind of driver is there, with zeros. The driver fills it.
 	NETDEVICE *pNetwork;
 	SOUNDDEVICE *pSound;
@@ -94,6 +101,8 @@ typedef struct _tag_Driver_Start {
 //Each driver has this function. It returns true if the device works. After false, it is called again if there is another device for the driver. The
 //	memory of the driver is never freed: an interrupt or the device may still use it. It runs while the kernel starts, before the first process, and can
 //	wait.
+//For a USB device, it runs in the USB thread, whenever one is plugged in. So it can be called again after the device was gone, or while the driver still has
+//	another one. It tells UsbAddFunction() what to call when the device is gone.
 extern "C" bool StartDriver(DRIVERSTART *pStart);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

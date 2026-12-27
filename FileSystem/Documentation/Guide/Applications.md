@@ -330,6 +330,7 @@ These read files, or what another application prints: [Pipes and files](Shell.md
 | `find "text" [files]` | The lines that have a text | `TextInput`, exit codes |
 | `sort [files]` | Sorts lines | A merge sort, a text that grows |
 | `clip` | Copies its input to the [clipboard](../API/Clipboard.md), or displays what is in it | `GetPipeInput()`, `Clipboard` |
+| `log [/A] [/P] [text]` | The [log](Running.md#the-log) of the kernel, or only its lines with a text, like `log usb`. `/A` also has what applications displayed, `/P` is the log from before the restart | `Diagnostics::ReadLog()` |
 
 ## Files and disks
 

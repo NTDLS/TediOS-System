@@ -1,6 +1,7 @@
 # USB
 
-TediOS has drivers of its own for USB keyboards, mice, hubs and disks, on all four kinds of controllers. They are in `Source/Kernel/Source/USB`:
+TediOS has drivers of its own for USB keyboards, mice, hubs and disks, on all four kinds of controllers. They are in `Source/Kernel/Source/USB`. Other devices can have a [driver file](Drivers.md#for-a-usb-device), like
+[network adapters](Networking.md#adapters-on-usb).
 
 | File | What it does |
 |---|---|
@@ -25,13 +26,14 @@ away from it, and it can do neither after that. A BIOS call for a USB disk could
    not waited for: it gets its letter a little later.
    With UEFI there is no such number. If the loader came from a USB disk, `USB::WaitForBootDisk()` waits for the disk with its UID.
 5. `USB::StartInterrupts()`, after the other CPUs have started. Until then the controllers are polled.
+6. `USB::StartDrivers()`, when the files in `System\Drivers` are known and the network has started. Devices that need one of them wait until then.
 
 A PC without a PS/2 controller works too: its port then reads 0xFF, and `PS2Controller` leaves it alone.
 
 ## Devices
 
 One thread does all that takes long: it resets a port, gives the device an address, reads its descriptors, and offers each of its interfaces to
-`Hub_Attach()`, `UsbInput_Attach()` and `UsbDisks_Attach()`. It also sees what is plugged in or out later. The log has a line for each device:
+`Hub_Attach()`, `UsbInput_Attach()` and `UsbDisks_Attach()`, then to the files in `System\Drivers`. It also sees what is plugged in or out later. The log has a line for each device:
 
 ```
 [Kernel] USB: xHCI controller 8086:1e31 with 14 ports.
@@ -39,7 +41,7 @@ One thread does all that takes long: it resets a port, gives the device an addre
 [Kernel] USB: disk VBOX HARDDISK with 65536 sectors is channel 3.
 ```
 
-A device that no driver wants has the line `there is no driver for device`, with its numbers.
+A device that no driver wants has the line `there is no driver for device`, with its numbers and its release.
 
 **Keyboards and mice** describe in their report descriptor what is where in their reports, and `ParseReports()` reads that. So a mouse has its wheel, and a tablet
 its position. If it can not be read, a keyboard or mouse is asked for the simple reports that were made for the BIOS. The keys and movements go on to
@@ -77,7 +79,8 @@ turned off, the log says so, and the drivers on it poll.
 
 ## Not there
 
-- Other devices, like sound, cameras, serial and network adapters.
+- Other devices, like sound, cameras, serial adapters and Wi-Fi.
+- Several transfers at once on one pipe.
 - Disks with sectors that are not 512 bytes, and the faster UAS protocol. Disks with UAS also have the older one, which is used.
 - The controllers of the newest PCs can be hidden behind Thunderbolt: those are not looked for.
 

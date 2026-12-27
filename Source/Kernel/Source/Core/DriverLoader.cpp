@@ -303,6 +303,48 @@ bool DriverLoader::Start(uint uKind, DRIVERSTART *pStart)
 	return StartOnBus(DRIVERBUS_ISA, uKind, pStart);
 }
 
+static bool IsForUsb(const DRIVER *pDriver, const USBDEVICE *pUsb)
+{
+	for(uint uDevice = 0; uDevice < DRIVER_MAX_DEVICES; uDevice++)
+	{
+		const DRIVERDEVICE *pDevice = &pDriver->Devices[uDevice];
+		if(pDevice->uBus == DRIVERBUS_USB && pDevice->uId[0] == pUsb->uVendor && pDevice->uId[1] == pUsb->uProduct
+			&& pUsb->uRelease >= pDevice->uId[2] && (!pDevice->uId[3] || pUsb->uRelease <= pDevice->uId[3]))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+bool DriverLoader::StartUsb(USBDEVICE *pDevice, const USBINTERFACE *pInterface)
+{
+	for(DRIVER *pDriver = gpDrivers; pDriver; pDriver = pDriver->pNext)
+	{
+		if(pDriver->Item.uKind != DRIVERKIND_NETWORK || !IsForUsb(pDriver, pDevice))
+		{
+			continue;
+		}
+		DRIVERSTART Start;
+		memset(&Start, 0, sizeof(Start));
+		Start.pUsb = pDevice;
+		Start.pUsbInterface = pInterface;
+		Start.pNetwork = Network::NewAdapter();
+		if(!Start.pNetwork)
+		{
+			Serial->Log("Driver %s: there are too many network adapters", pDriver->Item.sName);
+			return false;
+		}
+		if(StartFor(pDriver, NULL, &Start))
+		{
+			Network::AddAdapter(Start.pNetwork);
+			return true;
+		}
+		Network::RemoveAdapter(Start.pNetwork);
+	}
+	return false;
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 uint DriverLoader::List(DRIVERLISTITEM *pOut, uint uMaxCount)

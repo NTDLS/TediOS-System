@@ -64,6 +64,7 @@
 #define USB_CLASS_REQUEST	0x20
 #define USB_CLASS_INTERFACE	0x21
 #define USB_CLASS_PORT		0x23	//Of a hub.
+#define USB_VENDOR_REQUEST	0x40	//Only the driver for this device knows what it means.
 
 #define USB_DESC_DEVICE		1
 #define USB_DESC_CONFIG		2
@@ -122,10 +123,25 @@ typedef struct _tag_Usb_Transfer {
 	struct _tag_Usb_Transfer *pNext;	//Of those that are pending on this host.
 } USBTRANSFER;
 
+//What the descriptors say about a part of a device that has a function of its own.
+typedef struct _tag_Usb_Interface {
+	byte uNumber;
+	byte uClass;
+	byte uSubClass;
+	byte uProtocol;
+	uint uReportBytes;			//Of the report descriptor of a keyboard or mouse.
+	USBPIPE BulkIn;				//Only the numbers are filled in, for UsbOpen(). uMaxPacket is 0 if there is none.
+	USBPIPE BulkOut;
+	USBPIPE InterruptIn;
+} USBINTERFACE;
+
 //What a device can do, like being a keyboard.
 typedef struct _tag_Usb_Function {
 	void (*pDetach)(void *pContext);	//The device is gone.
 	void *pContext;
+	void (*pWork)(void *pContext);		//The USB thread calls it again and again, NULL if it does not need that. It may send requests to the device.
+	uint uWorkTime;						//Milliseconds between two calls. The thread looks every SCAN_TIME, so less is not possible.
+	uint uWorked;						//When it was called last.
 } USBFUNCTION;
 
 typedef struct _tag_Usb_Device {
@@ -142,6 +158,7 @@ typedef struct _tag_Usb_Device {
 	volatile bool bGone;
 	ushort uVendor;
 	ushort uProduct;
+	ushort uRelease;			//Of the device, as the maker counts them. Some sell another chip with the same numbers.
 	byte uSerialText;			//The number of the text, 0 if there is none.
 	byte *pBuffer;				//One page, for UsbControl().
 	MUTEX Lock;					//One request at a time.
@@ -151,6 +168,9 @@ typedef struct _tag_Usb_Device {
 	byte uHubDelay;				//How long it needs to translate, for the host.
 	USBFUNCTION Functions[USB_FUNCTIONS];
 	uint uFunctions;
+	USBINTERFACE Waiting[USB_FUNCTIONS];	//Those that nothing in the kernel wants, until the files in System\Drivers are known.
+	uint uWaiting;
+	struct _tag_Usb_Device *pNext;	//Of all devices. Only for the USB thread.
 } USBDEVICE;
 
 //The ports of a host or of a hub.
@@ -211,18 +231,6 @@ typedef struct _tag_Usb_Host {
 	uint uAddresses[4];			//A bit for each address that is used.
 } HOST;
 
-//What the descriptors say about a part of a device that has a function of its own.
-typedef struct _tag_Usb_Interface {
-	byte uNumber;
-	byte uClass;
-	byte uSubClass;
-	byte uProtocol;
-	uint uReportBytes;			//Of the report descriptor of a keyboard or mouse.
-	USBPIPE BulkIn;				//Only the numbers are filled in, for UsbOpen(). uMaxPacket is 0 if there is none.
-	USBPIPE BulkOut;
-	USBPIPE InterruptIn;
-} USBINTERFACE;
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 extern const USBHOSTDRIVER gXhciDriver;
@@ -251,9 +259,10 @@ uint UsbRun(USBTRANSFER *pTransfer, uint uTimeout);	//Starts it and waits. Retur
 bool UsbClearHalt(USBPIPE *pPipe);			//After a transfer that failed, not for the control pipe.
 //Sends a request, with up to USB_PAGE bytes from or to pData. Returns how many were moved, or -1.
 int UsbControl(USBDEVICE *pDevice, byte uType, byte uRequest, ushort uValue, ushort uIndex, void *pData, uint uBytes);
-bool UsbAddFunction(USBDEVICE *pDevice, void (*pDetach)(void *pContext), void *pContext);
+//pDetach is called when the device is gone, and pWork every uWorkTime milliseconds until then. Both in the USB thread.
+bool UsbAddFunction(USBDEVICE *pDevice, void (*pDetach)(void *pContext), void *pContext, void (*pWork)(void *pContext) = NULL, uint uWorkTime = 0);
 
-//Each of these returns false if it can not use the interface.
+//Each of these returns false if it can not use the interface. The files in System\Drivers are asked after them, see DriverLoader::StartUsb().
 bool Hub_Attach(USBDEVICE *pDevice, const USBINTERFACE *pInterface);
 bool UsbInput_Attach(USBDEVICE *pDevice, const USBINTERFACE *pInterface);
 bool UsbDisks_Attach(USBDEVICE *pDevice, const USBINTERFACE *pInterface);

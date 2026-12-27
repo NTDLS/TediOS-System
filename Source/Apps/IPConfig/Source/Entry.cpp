@@ -88,7 +88,7 @@ static int Show(void)
 		return 1;
 	}
 
-	printf("\n%s\n", Info.sCard);
+	printf("\n%s%s\n", Info.sCard, Info.bNoLink ? ", no cable is connected" : "");
 	printf("   MAC address . . . : %02X-%02X-%02X-%02X-%02X-%02X\n",
 		Info.uMac[0], Info.uMac[1], Info.uMac[2], Info.uMac[3], Info.uMac[4], Info.uMac[5]);
 	if(!Info.bConfigured)

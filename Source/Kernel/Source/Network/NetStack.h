@@ -133,6 +133,7 @@ struct _tag_TCP_Socket;
 typedef struct _tag_Net_Lane {
 	uint uIndex;
 	MUTEX Lock;							//For the sockets and TxFrame.
+	MUTEX DeviceLock;					//The thread has it while it uses the network device, so that this does not go away. Before all other locks.
 	WAITQUEUE Wake;						//For the thread.
 	THREAD *pThread;
 

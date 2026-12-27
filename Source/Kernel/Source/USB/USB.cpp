@@ -17,6 +17,7 @@
 #include "UsbHost.h"
 #include "UsbInput.h"
 
+#include "../Core/DriverLoader.h"
 #include "../Core/IoApic.h"
 #include "../Core/IRQ.H"
 #include "../Core/MemoryManager.h"
@@ -29,7 +30,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define USB_STACK_SIZE		16384
+#define USB_STACK_SIZE		32768	//Also for the files in System\Drivers, which are read by the thread.
 #define POOL_PAGES			384		//1.5 MB for what the controllers read and write, taken at the start so that it is below 4 GB.
 #define SPIN_TIME			100		//Microseconds before a thread waits.
 #define WAIT_SLICE			5		//Milliseconds to wait for an interrupt before the controller is asked again.
@@ -99,6 +100,8 @@ static WAITQUEUE gQueue;			//Of the thread.
 static volatile bool gStarted;		//All controllers run.
 static volatile uint gStartedAt;
 static volatile bool gIdle;			//The thread knows all devices.
+static volatile bool gDriverFiles;	//See USB::StartDrivers().
+static USBDEVICE *gpDevices;		//All that have started. Only for the thread.
 static volatile bool gStopped;
 static volatile bool gBroken;
 static byte *gPool;
@@ -418,15 +421,18 @@ bool UsbClearHalt(USBPIPE *pPipe)
 	return UsbControl(pDevice, USB_TO_ENDPOINT, USB_CLEAR_FEATURE, 0, pPipe->uEndpoint, NULL, 0) >= 0;
 }
 
-bool UsbAddFunction(USBDEVICE *pDevice, void (*pDetach)(void *pContext), void *pContext)
+bool UsbAddFunction(USBDEVICE *pDevice, void (*pDetach)(void *pContext), void *pContext, void (*pWork)(void *pContext), uint uWorkTime)
 {
 	if(pDevice->uFunctions >= USB_FUNCTIONS)
 	{
 		return false;
 	}
-	pDevice->Functions[pDevice->uFunctions].pDetach = pDetach;
-	pDevice->Functions[pDevice->uFunctions].pContext = pContext;
-	pDevice->uFunctions++;
+	USBFUNCTION *pFunction = &pDevice->Functions[pDevice->uFunctions++];
+	pFunction->pDetach = pDetach;
+	pFunction->pContext = pContext;
+	pFunction->pWork = pWork;
+	pFunction->uWorkTime = uWorkTime;
+	pFunction->uWorked = GetTickCount();
 	return true;
 }
 
@@ -436,6 +442,15 @@ bool UsbAddFunction(USBDEVICE *pDevice, void (*pDetach)(void *pContext), void *p
 static void RemoveDevice(USBDEVICE *pDevice)
 {
 	HOST *pHost = pDevice->pHost;
+	USBDEVICE **ppLink = &gpDevices;
+	while(*ppLink && *ppLink != pDevice)
+	{
+		ppLink = &(*ppLink)->pNext;
+	}
+	if(*ppLink)
+	{
+		*ppLink = pDevice->pNext;
+	}
 	pDevice->bGone = true;
 	for(uint uIndex = pDevice->uFunctions; uIndex > 0; uIndex--)
 	{
@@ -468,20 +483,71 @@ void UsbRemoveDevices(USBPORTS *pPorts)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//Gives the interface to the driver for its class.
+static void LogUnused(const USBDEVICE *pDevice)
+{
+	Serial->Log("USB: there is no driver for device %04x:%04x, release %x.%02x.", (uint)pDevice->uVendor, (uint)pDevice->uProduct,
+		(uint)pDevice->uRelease >> 8, (uint)pDevice->uRelease & 0xFF);
+}
+
+//Gives the interfaces that wait for it to the files in System\Drivers. When these are known, which is long after the first devices are.
+static void StartWaiting(void)
+{
+	for(USBDEVICE *pDevice = gpDevices; pDevice; pDevice = pDevice->pNext)
+	{
+		for(uint uIndex = 0; uIndex < pDevice->uWaiting; uIndex++)
+		{
+			(void)DriverLoader::StartUsb(pDevice, &pDevice->Waiting[uIndex]);
+		}
+		pDevice->uWaiting = 0;
+		if(!pDevice->uFunctions)
+		{
+			LogUnused(pDevice);
+		}
+	}
+}
+
+//Calls the functions of the devices that want it.
+static void WorkDevices(void)
+{
+	for(USBDEVICE *pDevice = gpDevices; pDevice; pDevice = pDevice->pNext)
+	{
+		for(uint uIndex = 0; uIndex < pDevice->uFunctions; uIndex++)
+		{
+			USBFUNCTION *pFunction = &pDevice->Functions[uIndex];
+			if(pFunction->pWork && GetTickCount() - pFunction->uWorked >= pFunction->uWorkTime)
+			{
+				pFunction->uWorked = GetTickCount();
+				pFunction->pWork(pFunction->pContext);
+			}
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//Gives the interface to the driver for its class, and else to a file in System\Drivers that is for this device.
 static bool AttachInterface(USBDEVICE *pDevice, const USBINTERFACE *pInterface)
 {
 	if(pDevice->uFunctions >= USB_FUNCTIONS)
 	{
 		return false;
 	}
+	bool bUsed = false;
 	switch(pInterface->uClass)
 	{
-		case USB_CLASS_HID: return UsbInput_Attach(pDevice, pInterface);
-		case USB_CLASS_DISK: return UsbDisks_Attach(pDevice, pInterface);
-		case USB_CLASS_HUB: return Hub_Attach(pDevice, pInterface);
-		default: return false;
+		case USB_CLASS_HID: bUsed = UsbInput_Attach(pDevice, pInterface); break;
+		case USB_CLASS_DISK: bUsed = UsbDisks_Attach(pDevice, pInterface); break;
+		case USB_CLASS_HUB: bUsed = Hub_Attach(pDevice, pInterface); break;
 	}
+	if(bUsed || gDriverFiles)
+	{
+		return bUsed || DriverLoader::StartUsb(pDevice, pInterface);
+	}
+	if(pDevice->uWaiting < USB_FUNCTIONS)
+	{
+		pDevice->Waiting[pDevice->uWaiting++] = *pInterface;
+	}
+	return false;
 }
 
 //Goes through what follows the configuration descriptor. Returns how many interfaces are used. An interface can have alternatives, only the first is used.
@@ -599,6 +665,7 @@ static bool StartDevice(USBDEVICE *pDevice)
 	}
 	pDevice->uVendor = Device.uVendor;
 	pDevice->uProduct = Device.uProduct;
+	pDevice->uRelease = Device.uRelease;
 	pDevice->uSerialText = Device.uSerialText;
 
 	CONFIGDESCRIPTOR Config;
@@ -618,9 +685,9 @@ static bool StartDevice(USBDEVICE *pDevice)
 	const bool bResult = iMoved >= (int)sizeof(Config) && UsbControl(pDevice, USB_TO_DEVICE, USB_SET_CONFIG, Config.uNumber, 0, NULL, 0) >= 0;
 	const uint uUsed = bResult ? AttachInterfaces(pDevice, pConfig, iMoved) : 0;
 	free(pConfig);
-	if(bResult && !uUsed)
+	if(bResult && !uUsed && gDriverFiles) //Else StartWaiting() says it.
 	{
-		Serial->Log("USB: there is no driver for device %04x:%04x.", (uint)pDevice->uVendor, (uint)pDevice->uProduct);
+		LogUnused(pDevice);
 	}
 	return bResult;
 }
@@ -666,6 +733,8 @@ static USBDEVICE *AddDevice(USBPORTS *pPorts, uint uPort, uint uSpeed)
 		RemoveDevice(pDevice);
 		return NULL;
 	}
+	pDevice->pNext = gpDevices;
+	gpDevices = pDevice;
 	return pDevice;
 }
 
@@ -791,9 +860,15 @@ static void UsbThread(void *pArgument)
 	gStarted = true;
 
 	uint uScanned = GetTickCount() - SCAN_TIME;
+	bool bDriverFiles = false;
 	while(!gStopped)
 	{
 		const uint uSeen = gQueue.uGeneration;
+		if(gDriverFiles && !bDriverFiles)
+		{
+			bDriverFiles = true;
+			StartWaiting();
+		}
 		const bool bScan = (GetTickCount() - uScanned >= SCAN_TIME);
 		bool bMore = false;
 		for(uint uHost = 0; uHost < gHostCount; uHost++)
@@ -811,6 +886,7 @@ static void UsbThread(void *pArgument)
 		}
 		bMore = Hub_Work() || bMore;
 		UsbInput::Work();
+		WorkDevices();
 		bMore = bMore || UsbDisks::Work(); //The last: a disk can take seconds to start, and nobody should wait for the keyboard that long.
 		if(!bMore)
 		{
@@ -1059,6 +1135,13 @@ void USB::StartInterrupts(BootStatusMsg bootStatusMsg)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void USB::StartDrivers(void)
+{
+	KeepOrder(); //All that the drivers need is there before.
+	gDriverFiles = true;
+	USB::Wake();
+}
 
 uint USB::ControllerCount(void)
 {
