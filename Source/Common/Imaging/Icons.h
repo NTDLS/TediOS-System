@@ -16,7 +16,7 @@
 
     Each icon is read once, the first time that it is asked for, and kept until the process exits: all callers get the
         same Image, which they must not change or delete. A name that is not there gives NULL every time, without
-        reading the disk again. It can be called from any thread.
+        reading the disk again, until Refresh(). It can be called from any thread.
     The directory is System\Icons on the disk of the application, like D:\System\Icons for D:\Apps\Explore\Explore.bxe.
         Otherwise it is the first of C:, the CD and the boot disk that has one.
 */
@@ -34,6 +34,9 @@
 
 namespace Icons {
 	const Image *Get(const char *sName, int iSize = ICONS_SMALL);	//NULL if there is no such icon, or no directory.
+	//The next Get() of each icon looks at its file again: for F5. An Image that has changed is a new one, and the old one stays, because it can still be
+	//	displayed somewhere.
+	void Refresh(void);
 	const char *Directory(void);									//Like "D:\System\Icons", NULL if there is none.
 }
 

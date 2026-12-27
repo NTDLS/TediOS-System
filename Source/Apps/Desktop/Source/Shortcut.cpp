@@ -173,52 +173,6 @@ static const Image *FindIcon(const char *sName, int iSize)
 	return pIcon ? pIcon : Icons::Get(sName, ICONS_LARGE);
 }
 
-//The icon that a shortcut names: one of System\Icons, or a PNG file, complete or next to the shortcut.
-static void ShortcutIcon(DesktopEntry *pEntry, const char *sIcon, int iSize)
-{
-	if(!sIcon[0])
-	{
-		return;
-	}
-	if(!FilePaths::HasExtension(sIcon, ".png")) //A name can have a directory of System\Icons before it.
-	{
-		pEntry->pIcon = FindIcon(sIcon, iSize);
-		return;
-	}
-	char sPath[APPLICATION_MAX_PATH];
-	if(sIcon[0] && sIcon[1] == ':')
-	{
-		CopyText(sPath, sizeof(sPath), sIcon);
-	}
-	else
-	{
-		char sDirectory[APPLICATION_MAX_PATH];
-		ParentDirectory(pEntry->sPath, sDirectory, sizeof(sDirectory));
-		snprintf(sPath, sizeof(sPath), "%s\\%s", sDirectory, sIcon);
-	}
-	Image *pImage = new Image();
-	if(pImage->Load(sPath))
-	{
-		pEntry->pOwnIcon = pImage;
-		pEntry->pIcon = pImage;
-	}
-	else
-	{
-		delete pImage;
-	}
-}
-
-//The icon that the application of a shortcut has itself. NULL if it has none, or if the shortcut opens a document.
-static const Image *TargetIcon(const Shortcut *pShortcut, int iSize)
-{
-	char sPath[APPLICATION_MAX_PATH];
-	if(FilePaths::IsApplication(pShortcut->sFile))
-	{
-		return ApplicationIcon::Get(pShortcut->sFile, iSize);
-	}
-	return (!pShortcut->sFile[0] && FindInstalledApplication(pShortcut->sApplication, sPath)) ? ApplicationIcon::Get(sPath, iSize) : NULL;
-}
-
 //Fills in what an entry is, how it is called and its icon.
 static void Describe(DesktopEntry *pEntry, const SYSFILEINFO *pInfo, int iIconSize, bool bExtensions)
 {
@@ -247,11 +201,7 @@ static void Describe(DesktopEntry *pEntry, const SYSFILEINFO *pInfo, int iIconSi
 			{
 				CopyText(pEntry->sLabel, sizeof(pEntry->sLabel), pShortcut->sName);
 			}
-			ShortcutIcon(pEntry, pShortcut->sIcon, iIconSize);
-			if(!pEntry->pIcon)
-			{
-				pEntry->pIcon = TargetIcon(pShortcut, iIconSize);
-			}
+			pEntry->pIcon = pShortcut->Icon(pEntry->sPath, iIconSize);
 			if(pShortcut->sFile[0] && !pShortcut->sApplication[0])
 			{
 				sDefaultIcon = FilePaths::IsDirectory(pShortcut->sFile) ? "Folder" : "Document";
@@ -409,12 +359,8 @@ uint DesktopFiles::Signature(const char *sSub, bool bSubDirectories)
 	return AddSignature(sDirectory, bSubDirectories ? MAX_MENU_DEPTH - 1 : 0, ViewSettings::ShowHidden() ? 5382 : 5381);
 }
 
-void DesktopFiles::FreeEntries(DesktopEntry *pEntries, uint uCount)
+void DesktopFiles::FreeEntries(DesktopEntry *pEntries)
 {
-	for(uint i = 0; i < uCount; i++)
-	{
-		delete pEntries[i].pOwnIcon;
-	}
 	free(pEntries);
 }
 

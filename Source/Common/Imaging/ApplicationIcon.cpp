@@ -8,6 +8,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "../STDLib.H"
+#include "../String.H"
 #include "../Elf.h"
 #include "ApplicationIcon.h"
 #include "PNG.h"
@@ -114,9 +115,25 @@ static bool MakeSmaller(const Image *pFrom, int iWidth, int iHeight, Image *pOut
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//pFrom, made smaller if it is larger than iSize pixels.
+static bool MakeFit(Image *pFrom, int iSize, Image *pOut)
+{
+	const int iLarger = (pFrom->Width() > pFrom->Height()) ? pFrom->Width() : pFrom->Height();
+	const int iMost = (iLarger > iSize) ? iSize : iLarger;
+	const int iWidth = (int)((si64)pFrom->Width() * iMost / iLarger);
+	const int iHeight = (int)((si64)pFrom->Height() * iMost / iLarger);
+	return MakeSmaller(pFrom, iWidth ? iWidth : 1, iHeight ? iHeight : 1, pOut);
+}
+
 bool ApplicationIcon::Load(const char *sPath, int iSize, Image *pOut)
 {
 	pOut->Clear();
+	Image Found;
+	const int iExtension = LastIndexOf(sPath, '.');
+	if(iExtension >= 0 && strcmpi(sPath + iExtension, ".png") == 0)
+	{
+		return Found.Load(sPath) && MakeFit(&Found, iSize, pOut);
+	}
 	File Input(sPath, FILE_READ);
 	uint uBytes = 0;
 	byte *pIcons = Input.IsOpen() ? ReadSection(&Input, &uBytes) : NULL;
@@ -152,19 +169,7 @@ bool ApplicationIcon::Load(const char *sPath, int iSize, Image *pOut)
 		uPlace += (sizeof(uint) + uIconBytes + APPLICATIONICON_ALIGNMENT - 1) & ~(APPLICATIONICON_ALIGNMENT - 1);
 	}
 
-	Image Found;
-	bool bOK = pBest && Found.LoadMemory(pBest, uBestBytes);
-	if(bOK && (Found.Width() > iSize || Found.Height() > iSize))
-	{
-		const int iLarger = (Found.Width() > Found.Height()) ? Found.Width() : Found.Height();
-		const int iWidth = (int)((si64)Found.Width() * iSize / iLarger);
-		const int iHeight = (int)((si64)Found.Height() * iSize / iLarger);
-		bOK = MakeSmaller(&Found, iWidth ? iWidth : 1, iHeight ? iHeight : 1, pOut);
-	}
-	else if(bOK)
-	{
-		bOK = pOut->LoadMemory(pBest, uBestBytes);
-	}
+	const bool bOK = pBest && Found.LoadMemory(pBest, uBestBytes) && MakeFit(&Found, iSize, pOut);
 	free(pIcons);
 	return bOK;
 }

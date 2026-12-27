@@ -12,6 +12,8 @@
 #include "../sprintf.H"
 #include "../Text/Text.h"
 #include "../Associations/OpenWith.h"
+#include "../Imaging/ApplicationIcon.h"
+#include "../Imaging/Icons.h"
 
 #include "Shortcut.h"
 
@@ -138,6 +140,63 @@ bool Shortcut::Create(const char *sTarget, const char *sDirectory, char *sName)
 	const bool bSaved = Output.Open(sPath, FILE_WRITE | FILE_CREATE) && Output.Write(sText, uLength) == uLength;
 	free(sText);
 	return bSaved;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//An icon of System\Icons. Not all have every size: then it is made from the large one.
+static const Image *SystemIcon(const char *sName, int iSize)
+{
+	const Image *pIcon = Icons::Get(sName, iSize);
+	const char *sDirectory = Icons::Directory();
+	if(pIcon || !sDirectory || !Icons::Get(sName, ICONS_LARGE))
+	{
+		return pIcon;
+	}
+	char sPath[APPLICATION_MAX_PATH];
+	snprintf(sPath, sizeof(sPath), "%s\\%s_%d.png", sDirectory, sName, ICONS_LARGE);
+	return ApplicationIcon::Get(sPath, iSize);
+}
+
+const Image *Shortcut::Icon(const char *sPath, int iSize) const
+{
+	char sFound[APPLICATION_MAX_PATH];
+	const Image *pIcon = NULL;
+	if(FilePaths::HasExtension(this->sIcon, ".png"))
+	{
+		if(this->sIcon[1] == ':')
+		{
+			strcpy(sFound, this->sIcon);
+		}
+		else{
+			char sParent[APPLICATION_MAX_PATH];
+			FilePaths::ParentOf(sPath, sParent);
+			FilePaths::Join(sFound, sParent, this->sIcon);
+		}
+		pIcon = ApplicationIcon::Get(sFound, iSize);
+	}
+	else if(this->sIcon[0])
+	{
+		pIcon = SystemIcon(this->sIcon, iSize);
+	}
+	if(pIcon)
+	{
+		return pIcon;
+	}
+	if(this->sFile[0])
+	{
+		return FilePaths::IsApplication(this->sFile) ? ApplicationIcon::Get(this->sFile, iSize) : NULL;
+	}
+	return FindInstalledApplication(this->sApplication, sFound) ? ApplicationIcon::Get(sFound, iSize) : NULL;
+}
+
+const Image *Shortcut::IconOf(const char *sPath, int iSize)
+{
+	Shortcut *pShortcut = new Shortcut();
+	char sError[8];
+	const Image *pIcon = pShortcut->Load(sPath, sError, sizeof(sError)) ? pShortcut->Icon(sPath, iSize) : NULL;
+	delete pShortcut;
+	return pIcon;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

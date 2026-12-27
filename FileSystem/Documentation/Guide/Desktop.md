@@ -84,7 +84,7 @@ icon: Computer          # An icon of System\Icons by its name, or the path of a 
 
 `icon: Computer` is `System\Icons\Computer_32.png` on the desktop and `Computer_16.png` in the menu: the name is
 without the size. On the taskbar it is the one of 24 pixels, or the one of 32 made smaller. An icon in a directory of `System\Icons` has that directory before it: `icon: Games\Dice`. The path of a PNG file, complete or next to the shortcut like `icon: Mine.png`, is one picture, made as large
-as needed. Without `icon`, a shortcut displays the [icon that the application has itself](Resources.md#the-icon-of-the-application), and `Form` if it has none.
+as needed. Without `icon`, a shortcut displays the [icon that the application has itself](Resources.md#the-icon-of-the-application), and `Form` if it has none. Explore displays the same icons.
 
 A shortcut can also be for a file or a directory, which opens like it was double-clicked itself:
 
@@ -144,7 +144,7 @@ icons:
 
 A file that is not in it gets the first free cell, down the first column and then the next, and is added. A cell that
 is off the screen at a smaller resolution is given again. Desktop looks at Contents twice a second, so a file that is
-copied there, renamed or deleted displays at once; F5 reads everything again.
+copied there, renamed or deleted displays at once; F5 reads everything again, also the taskbar, the menu and icons that have changed.
 
 ## The Trash Bin
 

@@ -139,12 +139,14 @@ An application starts, a shortcut does what it says, a directory opens in Explor
 |---|---|
 | `bool Load(const char *sPath, char *sError, uint uErrorSize)` | `false` with the reason in `sError` when it can not be read, or names nothing to open |
 | `static bool Create(const char *sTarget, const char *sDirectory, char *sName)` | Makes a shortcut in `sDirectory` that opens `sTarget`. `sName` gets the name of the new file, room for `FILE_MAX_NAME`. `false` with `FileSystem::LastErrorText()`. A shortcut to a shortcut is a copy of it |
+| `const Image *Icon(const char *sPath, int iSize) const` | The icon that it names, or else the [one that its application has itself](Imaging.md#icons). `sPath` is the shortcut, for a PNG file next to it. `NULL` if there is none, or if it opens a file or directory. Do not change or delete it |
+| `static const Image *IconOf(const char *sPath, int iSize)` | The same for a file, also `NULL` when it can not be read |
 | `char sName[FILE_MAX_NAME]` | What is displayed, empty for the name of the file |
 | `char sFile[APPLICATION_MAX_PATH]` | The file or directory that it opens, or empty |
 | `char sApplication[APPLICATION_MAX_PATH]` | A name found like the shell finds it, or a path |
 | `char *sArguments` | For the application |
 | `char sDirectory[APPLICATION_MAX_PATH]` | Its current directory, empty for that of who starts it |
-| `char sIcon[APPLICATION_MAX_PATH]` | The name of an icon of `System\Icons`, or the path of a PNG file |
+| `char sIcon[APPLICATION_MAX_PATH]` | The name of an icon of `System\Icons`, or the path of a PNG file. Empty for the one of the application |
 
 `SHORTCUT_EXTENSION` is `.lnk`, and `ZIP_EXTENSION` is `.zip`.
 

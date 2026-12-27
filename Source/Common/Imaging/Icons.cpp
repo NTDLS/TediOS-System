@@ -14,12 +14,16 @@ typedef struct _tag_Icon_Entry {
 	char sName[ICONS_MAX_NAME];
 	int iSize;
 	Image *pImage;				//NULL if there is no such file, or it could not be read.
+	ui64 uBytes;				//Of the file as it was then, 0 if there was none.
+	SYSFILETIME Modified;
+	uint uChecked;				//What uRefreshes was when the file was looked at.
 	struct _tag_Icon_Entry *pNext;
 } ICONENTRY;
 
 //All zero at the start: no constructors.
 static Mutex IconsLock;
 static ICONENTRY *pIconList;
+static uint uRefreshes;
 static bool bDirectorySearched;
 static char sIconDirectory[APPLICATION_MAX_PATH];	//Empty if there is none.
 
@@ -73,6 +77,44 @@ const char *Icons::Directory(void)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+void Icons::Refresh(void)
+{
+	MutexGuard Guard(&IconsLock);
+	uRefreshes++;
+	bDirectorySearched = false;
+}
+
+//Reads the file if it is not the same as before. The lock must be held.
+static void Update(ICONENTRY *pEntry)
+{
+	pEntry->uChecked = uRefreshes;
+	if(!bDirectorySearched)
+	{
+		FindDirectory();
+	}
+	char sPath[APPLICATION_MAX_PATH];
+	SYSFILEINFO Info;
+	snprintf(sPath, sizeof(sPath), "%s\\%s_%d.png", sIconDirectory, pEntry->sName, pEntry->iSize);
+	if(!sIconDirectory[0] || !FileSystem::GetFileInfo(sPath, &Info))
+	{
+		pEntry->pImage = NULL;
+		pEntry->uBytes = 0;
+		return;
+	}
+	if(pEntry->uBytes == Info.uSize && memcmp(&pEntry->Modified, &Info.Modified, sizeof(SYSFILETIME)) == 0)
+	{
+		return;
+	}
+	pEntry->uBytes = Info.uSize;
+	pEntry->Modified = Info.Modified;
+	pEntry->pImage = new Image();
+	if(!pEntry->pImage->Load(sPath))
+	{
+		delete pEntry->pImage;
+		pEntry->pImage = NULL;
+	}
+}
+
 const Image *Icons::Get(const char *sName, int iSize)
 {
 	if(!IsValidName(sName) || iSize <= 0 || iSize > IMAGE_MAX_SIZE)
@@ -86,6 +128,10 @@ const Image *Icons::Get(const char *sName, int iSize)
 	{
 		if(pEntry->iSize == iSize && strcmpi(pEntry->sName, sName) == 0)
 		{
+			if(pEntry->uChecked != uRefreshes)
+			{
+				Update(pEntry);
+			}
 			return pEntry->pImage;
 		}
 	}
@@ -98,25 +144,8 @@ const Image *Icons::Get(const char *sName, int iSize)
 	strcpy(pEntry->sName, sName);
 	pEntry->iSize = iSize;
 	pEntry->pImage = NULL;
-
-	if(!bDirectorySearched)
-	{
-		FindDirectory();
-	}
-	if(sIconDirectory[0])
-	{
-		char sPath[APPLICATION_MAX_PATH];
-		snprintf(sPath, sizeof(sPath), "%s\\%s_%d.png", sIconDirectory, sName, iSize);
-
-		Image *pImage = new Image();
-		if(pImage->Load(sPath))
-		{
-			pEntry->pImage = pImage;
-		}
-		else{
-			delete pImage;
-		}
-	}
+	pEntry->uBytes = 0;
+	Update(pEntry);
 
 	pEntry->pNext = pIconList;
 	pIconList = pEntry;

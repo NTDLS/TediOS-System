@@ -380,9 +380,18 @@ void Taskbar::FreeShortcuts(void)
 		this->Remove(pButton);
 		delete pButton;
 	}
-	DesktopFiles::FreeEntries(this->pShortcutEntries, this->uShortcutEntries);
+	DesktopFiles::FreeEntries(this->pShortcutEntries);
 	this->pShortcutEntries = NULL;
 	this->uShortcutEntries = 0;
+}
+
+//The checks below then read everything again.
+void Taskbar::ReadAgain(void)
+{
+	this->uShortcutSignature = 0;
+	this->uMenuSignature = 0;
+	this->CheckShortcuts();
+	this->OnCheckMenu(this);
 }
 
 void Taskbar::CheckShortcuts(void)
@@ -459,7 +468,7 @@ void Taskbar::FreeMenuEntries(void)
 	{
 		MenuBlock *pBlock = this->pMenuBlocks;
 		this->pMenuBlocks = pBlock->pNext;
-		DesktopFiles::FreeEntries(pBlock->pEntries, pBlock->uCount);
+		DesktopFiles::FreeEntries(pBlock->pEntries);
 		delete pBlock;
 	}
 }
@@ -509,7 +518,6 @@ void Taskbar::AddDirectory(ContextMenu *pMenu, const char *sDirectory, uint uDep
 	}
 	MenuBlock *pBlock = new MenuBlock;
 	pBlock->pEntries = pEntries;
-	pBlock->uCount = uCount;
 	pBlock->pNext = this->pMenuBlocks;
 	this->pMenuBlocks = pBlock;
 

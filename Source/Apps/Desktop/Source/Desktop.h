@@ -69,7 +69,6 @@ struct DesktopEntry {
 	char sLabel[FILE_MAX_NAME];		//What is displayed.
 	uint uKind;						//ENTRY_*
 	const Image *pIcon;				//NULL if there is none.
-	Image *pOwnIcon;				//A PNG file that a shortcut names, freed with the entry.
 	bool bHidden;					//It is only displayed because the user wants to see hidden files.
 	int iColumn;					//The place on the desktop, -1 when it has none yet.
 	int iRow;
@@ -97,7 +96,7 @@ namespace DesktopFiles {
 	//The files and directories in sDirectory, directories first, each in the order of its label. Icons of iIconSize pixels.
 	//With bExtensions, the label of a shortcut is the whole name of its file. NULL and 0 when there are none. FreeEntries() frees them.
 	DesktopEntry *ReadEntries(const char *sDirectory, int iIconSize, uint *pCount, bool bExtensions = false);
-	void FreeEntries(DesktopEntry *pEntries, uint uCount);
+	void FreeEntries(DesktopEntry *pEntries);
 	//Adds the Trash Bin at the end. NULL without memory, then nothing has changed.
 	DesktopEntry *AddTrash(DesktopEntry *pEntries, uint *pCount);
 	const Image *TrashIcon(bool bEmpty);
@@ -234,6 +233,7 @@ public:
 
 	void OpenPreferences(void);
 	EventHandler SettingsSaved;		//By the form of the preferences: Settings.yaml may have changed.
+	void ReadAgain(void);			//The shortcuts and the menu, also when their directories are the same.
 	void Started(uint uProcessId);	//An application that Desktop started: its forms get buttons.
 
 protected:
@@ -316,7 +316,6 @@ private:
 	//The entries that the items of the menu point to, a block for each directory.
 	struct MenuBlock {
 		DesktopEntry *pEntries;
-		uint uCount;
 		MenuBlock *pNext;
 	};
 	MenuBlock *pMenuBlocks;

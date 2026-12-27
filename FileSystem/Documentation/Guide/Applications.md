@@ -59,7 +59,7 @@ The disks and directories in a tree, the selected directory in a list.
 | Ctrl+Shift+N | A new directory |
 | A click on the head of a column | Sorts by it, and again in the other direction. Directories always come first |
 | Dragging a line in that head, or the bar beside the tree | Gives one side more room |
-| F5, the button *Refresh* | Reads the disks, the open directories and the list again |
+| F5, the button *Refresh* | Reads the disks, the open directories, the list and its icons again |
 | Ctrl+click, Shift+click, Ctrl+A | Select more than one, in the list and in the tree |
 | Dragging beside the names in the list, or below them | A box, which selects the rows that it touches. With Ctrl or Shift, the ones that were selected before stay. At the edge the list scrolls |
 | Dragging | Moves, also to the desktop or another Explore. Ctrl copies. The right button asks: move, copy, or make a [shortcut](Desktop.md#shortcuts). A text at the pointer says what a drop does. Files of a CD are always copied |

@@ -91,7 +91,7 @@ IconView::IconView(Taskbar *pTaskbar)
 
 IconView::~IconView(void)
 {
-	DesktopFiles::FreeEntries(this->pEntries, this->uCount);
+	DesktopFiles::FreeEntries(this->pEntries);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -362,7 +362,7 @@ void IconView::Reload(bool bSave)
 		}
 	}
 
-	DesktopFiles::FreeEntries(this->pEntries, this->uCount);
+	DesktopFiles::FreeEntries(this->pEntries);
 	char sDirectory[APPLICATION_MAX_PATH];
 	DesktopFiles::Directory(DESKTOP_CONTENTS, sDirectory);
 	this->uChanges = FileSystem::GetChanges(sDirectory);	//Before reading: a change meanwhile is seen the next time.
@@ -414,9 +414,17 @@ void IconView::OnSettingsSaved(Component *pSender)
 	this->CheckSettings();
 }
 
+//F5: also what is only read again when its file has changed, and the taskbar with its menu.
 void IconView::OnRefresh(Component *pSender)
 {
+	Icons::Refresh();
+	(void)ViewSettings::Check();
+	this->uSettingsSize = 0;
+	this->CheckSettings();
+	this->uTrashChanges = 0;
+	this->CheckTrash();
 	this->Reload();
+	this->pTaskbar->ReadAgain();
 }
 
 void IconView::CheckTrash(void)

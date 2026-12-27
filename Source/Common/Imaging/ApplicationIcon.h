@@ -23,6 +23,7 @@
 
 namespace ApplicationIcon {
 	//iSize pixels, made smaller from the next larger one if there is none of that size. A smaller one stays as it is. False if the application has none.
+	//	A PNG file is an icon itself.
 	bool Load(const char *sPath, int iSize, Image *pOut);
 
 	//The same for lists and the desktop: read again only when the file has changed. NULL if it has none. The Image is kept until the process exits:

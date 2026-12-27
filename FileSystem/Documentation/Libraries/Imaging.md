@@ -138,6 +138,7 @@ if(pIcon)
 | Member | What it does |
 |---|---|
 | `const Image *Icons::Get(const char *sName, int iSize = ICONS_SMALL)` | The icon, `NULL` if there is none. `ICONS_SMALL` is 16 and `ICONS_LARGE` is 32. Those of the taskbar are 24: `Icons::Get("Taskbar\\TaskButton", 24)` |
+| `void Icons::Refresh()` | The next `Get()` of each icon looks at its file again, for F5. One that has changed is another `Image`, and the old one stays |
 | `const char *Icons::Directory()` | The directory, `NULL` if there is none |
 
 - Each icon is read once and kept until the process exits. All callers get the same `Image`: do not change or delete it.
@@ -168,7 +169,7 @@ An application can have an [icon in its own file](../Guide/Resources.md#the-icon
 
 | Function | What it does |
 |---|---|
-| `bool ApplicationIcon::Load(const char *sPath, int iSize, Image *pOut)` | The icon in `iSize` pixels, made smaller from the next larger one if that size is not there. `false` if the application has none |
+| `bool ApplicationIcon::Load(const char *sPath, int iSize, Image *pOut)` | The icon in `iSize` pixels, made smaller from the next larger one if that size is not there. `false` if the application has none. A PNG file is an icon itself |
 | `const Image *ApplicationIcon::Get(const char *sPath, int iSize)` | The same for lists: it is only read again when the file has changed. `NULL` if there is none. Do not change or delete it |
 
 In the file it is the section `.tedios.icon` (`APPLICATIONICON_SECTION`), which is not loaded into memory with the application. It has a PNG file for each size, each after
