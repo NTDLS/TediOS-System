@@ -7,7 +7,7 @@
         both are heard.
 
             SoundEffect Bang;
-            Bang.Load("Minesweeper", "Explosion.wav");	//AppData\Minesweeper\Explosion.wav
+            Bang.LoadMemory(Resources::Explosion.Data(), Resources::Explosion.Size());	//See Imaging/Resource.h
             Bang.Play();
 
     Without the file, or with too many sounds, there is just nothing to hear.

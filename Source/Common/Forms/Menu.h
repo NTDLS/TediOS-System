@@ -93,8 +93,16 @@ public:
 		pItem->Click.Add(pObject, pMethod);
 		return pItem;
 	}
+	MenuItem *Insert(MenuItem *pBefore, const char *sText);	//In front of that one, or the last one if it is NULL.
+	template <class TObject> MenuItem *Insert(MenuItem *pBefore, const char *sText, TObject *pObject, void (TObject::*pMethod)(Component *))
+	{
+		MenuItem *pItem = this->Insert(pBefore, sText);
+		pItem->Click.Add(pObject, pMethod);
+		return pItem;
+	}
 	ContextMenu *AddSubMenu(const char *sText);		//The menu that the new item opens, empty.
 	void AddSeparator(void);
+	void InsertSeparator(MenuItem *pBefore);
 	void Clear(void);
 	MenuItem *First(void) { return this->pFirst; }
 	MenuItem *Next(MenuItem *pItem) { return pItem->pNext; }
