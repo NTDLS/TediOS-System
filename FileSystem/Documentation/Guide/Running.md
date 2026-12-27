@@ -144,7 +144,7 @@ Tools\Bin\tft -s 192.168.1.50 update ..\TediOS-Games\FileSystem
 ```
 
 First it compares the [versions of the libraries](../Kernel/Libraries.md): if an application could not start there, it says why and copies nothing. Install TediOS
-from the new image then. Like `install`, it replaces the applications in `Apps`, but keeps the other files that are there already, unless `-y` replaces them. `BuildAndCopy.bat` of
+from the new image then. Like `install`, it replaces the applications in `Apps` and `Services`, but keeps the other files that are there already, unless `-y` replaces them. `BuildAndCopy.bat` of
 [Visual Dev](VisualDev.md#in-the-source) builds it and then does this.
 
 `Tools\Bin\FileTransfer.exe` copies files too, with forms. On the desktop, start *Cmd* from the Task menu and run `fileserv` there. See

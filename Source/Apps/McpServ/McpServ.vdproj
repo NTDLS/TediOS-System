@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Services/Utility/McpServ.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Services/McpServ.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Services/Utility/McpServ.bxe",
+      "output": "../../../FileSystem/Services/McpServ.bxe",
       "optimize": "speed",
       "debug": false
     }

@@ -69,6 +69,7 @@ bool GetFileArgument(char *sOut);
 //Finds an application: sName as a path, or the name in the current directory and then in each directory of PATH, separated by
 //	";". APPLICATION_EXTENSION (".bxe") is added if the name has no extension. sOut must have room for APPLICATION_MAX_PATH characters.
 //	The name of an application of Windows, like "C:\Tools\nasm.exe", is that of the same application here: "nasm".
+//	Last, a service with a directory of its own: "webserv" is Services\WebServ\WebServ.bxe.
 bool FindApplication(const char *sName, char *sOut);
 
 //The same for a batch file, which the shell runs. BATCH_EXTENSION (".BAT") is added if the name has no extension.
@@ -79,7 +80,7 @@ bool FindBatchFile(const char *sName, char *sOut);
 bool FindSystemFile(const char *sName, char *sOut);
 
 //An application that comes with TediOS by its name: "Paint" is Apps\Paint\Paint.bxe, and "Edit" is Apps\Utility\Edit.bxe, on a disk of
-//	FindSystemFile(). Those with forms have a directory of their own.
+//	FindSystemFile(). Those with forms have a directory of their own. Then in Services: "WebServ" is Services\WebServ\WebServ.bxe, and "SshServ" is Services\SshServ.bxe.
 bool FindSystemApplication(const char *sName, char *sOut);
 
 //Like FindApplication(), or else FindSystemApplication(): for what starts applications with forms, which are not in PATH. A path without a disk, like

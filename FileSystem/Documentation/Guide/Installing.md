@@ -79,9 +79,9 @@ Without the screen, `install E:` copies TediOS to a disk that is formatted alrea
 | What | To | When it is there already |
 |---|---|---|
 | `System`, `Development` and `Documentation` | The same directories | Replaced. Files that do not come with TediOS stay |
-| The applications: each `.bxe` in `Apps` | The same directories | Replaced |
+| The applications: each `.bxe` in `Apps` and `Services` | The same directories | Replaced |
 | `Startup.yaml`, `Associations.yaml`, `Network.yaml` and `Preferences.yaml` | `\System` | Kept: they are yours |
-| All else in `Apps`, like settings and the shortcuts of Desktop, and all other directories and files of the disk | The same places | Each file that is there is kept: they are yours |
+| All else in `Apps` and `Services`, like settings and the shortcuts of Desktop, and all other directories and files of the disk | The same places | Each file that is there is kept: they are yours |
 | The kernel | `\KERNEL.BIN` | Replaced |
 | The boot loaders, for a BIOS and for UEFI | The space that the disk reserves for them | Replaced. After the files, so the disk only starts TediOS when everything is there |
 | `Apps\Utility\Install.bxe.yaml` | `\Apps\Utility` | The marker that `install /StartIfNotInstalled` looks for. Last of all |
@@ -92,7 +92,7 @@ Run `install E:` again after rebuilding, to update the disk. Formatting the disk
 
 A disk that was formatted before TediOS could start with UEFI has no space for that boot loader. `install E:` says so on a PC with UEFI: format it again.
 
-With TediOS on another disk than `C:`, add its directory to the `PATH`: `path E:\Apps\Utility;%PATH%`.
+With TediOS on another disk than `C:`, add its directories to the `PATH`: `path E:\Apps\Utility;E:\Services;%PATH%`.
 
 The shell runs `System\Startup.yaml` of the disk that TediOS started from, so the CD and the USB stick use their own.
 
@@ -107,7 +107,7 @@ The shell runs `System\Startup.yaml` of the disk that TediOS started from, so th
 IDE disks come first, then SATA disks in AHCI mode, then NVMe disks, then USB disks, then the disks that are used through the BIOS. A USB disk that is plugged in later gets the next free
 letter. It is gone when the disk is unplugged.
 
-Applications are in the directory `Apps` of each disk. The `PATH` has `Apps\Utility` of the disk that TediOS started from, `C:`, `D:` and `X:`, so those start by their
+Applications are in the directory `Apps` of each disk, and those that run in the background in `Services`. The `PATH` has `Apps\Utility` and `Services` of the disk that TediOS started from, `C:`, `D:` and `X:`, so those start by their
 name. The others have forms, and a directory of their own: they start from the Task menu, or by their name in *Run...*. Started from the CD, TediOS uses the applications and libraries of the CD, also when an older TediOS is installed on `C:`.
 
 ## After installing
@@ -119,12 +119,12 @@ name. The others have forms, and a directory of their own: they start from the T
 | `C:\System\Preferences.yaml` | [What all applications share](../API/Preferences.md), like how the date and time are displayed, the time zone and the mouse |
 | `C:\System\Network.yaml` | [The address of the system](Network.md), the gateway and the DNS servers |
 | `C:\Apps\Browser` | [The browser](Applications.md#browser): settings, bookmarks, history and downloads |
-| `C:\Apps\Utility\Scheduler.bxe.*` | [The scheduler](Applications.md#scheduler): the tasks and the log |
-| `C:\Apps\Utility\WebServ.bxe.*` | [The web server](Applications.md#webserv): its settings, the site and the log |
-| `C:\Apps\Utility\SshServ.bxe.*` | [The SSH server](Applications.md#sshserv): its settings, password, keys and log |
+| `C:\Services\Scheduler.bxe.*` | [The scheduler](Applications.md#scheduler): the tasks and the log |
+| `C:\Services\WebServ` | [The web server](Applications.md#webserv): its settings, the site and the log |
+| `C:\Services\SshServ.bxe.*` | [The SSH server](Applications.md#sshserv): its settings, password, keys and log |
 | `C:\Apps\Utility\Ssh.bxe.*` | [`ssh` and `scp`](Applications.md#ssh): your key and those of the servers |
-| `C:\Apps\Utility\RdpServ.bxe.*` | [The Remote Desktop server](Applications.md#rdpserv): its settings, password, certificate and log |
-| `C:\Apps\Utility\McpServ.bxe.yaml` | [The server for a language model](McpServ.md#the-settings): its settings |
+| `C:\Services\RdpServ.bxe.*` | [The Remote Desktop server](Applications.md#rdpserv): its settings, password, certificate and log |
+| `C:\Services\McpServ.bxe.yaml` | [The server for a language model](McpServ.md#the-settings): its settings |
 | `C:\Apps\Utility\GuestBook.bxe.Messages.txt` | [The guest book](Applications.md#webserv) of the web server: its messages |
 | `C:\Apps\Utility\NTPTime.bxe.yaml` | The time server of [`ntptime`](Applications.md) |
 | `C:\Apps\Desktop` | [The icons of the desktop, its menu and its color](Desktop.md) |

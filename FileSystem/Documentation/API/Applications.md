@@ -193,13 +193,13 @@ if(Input.Create() && Process.StartWithInput(sPath, "", Input.Id()) == PROCESS_EX
 | `const char *GetCurrentDirectory()` | The current directory. Empty if there is none |
 | `bool SetCurrentDirectory(const char *sPath)` | Changes it, for this application only. A complete path. It gets the capitals that it has on the disk |
 | `bool FullPath(const char *sPath, char *sOut)` | Makes a complete path of one that can be relative to the current directory, with `.` and `..`. Does not look if it exists |
-| `bool FindApplication(const char *sName, char *sOut)` | Finds an application like the shell: a path, or a name in the current directory and in the `PATH`. Adds `.bxe`. `x86_64-elf-ld.exe` finds `ld`, see [Batch files](../Guide/BatchFiles.md#different-from-windows) |
+| `bool FindApplication(const char *sName, char *sOut)` | Finds an application like the shell: a path, or a name in the current directory and in the `PATH`, or a service with a directory of its own like `webserv`. Adds `.bxe`. `x86_64-elf-ld.exe` finds `ld`, see [Batch files](../Guide/BatchFiles.md#different-from-windows) |
 | `bool FindBatchFile(const char *sName, char *sOut)` | The same for a [batch file](../Guide/BatchFiles.md). Only the shell can run it |
 | `bool FindInstalledApplication(const char *sName, char *sOut)` | The same, and then `FindSystemApplication()`: for what starts applications with forms, which are not in the `PATH`. A path without a disk, like `Apps\Desktop\Desktop.bxe`, can also be one of `FindSystemFile()` |
-| `bool FindSystemApplication(const char *sName, char *sOut)` | One that comes with TediOS, by its name: `Paint` is `Apps\Paint\Paint.bxe`, and `Edit` is `Apps\Utility\Edit.bxe`, on a disk of `FindSystemFile()` |
+| `bool FindSystemApplication(const char *sName, char *sOut)` | One that comes with TediOS, by its name: `Paint` is `Apps\Paint\Paint.bxe`, and `Edit` is `Apps\Utility\Edit.bxe`, on a disk of `FindSystemFile()`. Then the services: `WebServ` is `Services\WebServ\WebServ.bxe`, and `SshServ` is `Services\SshServ.bxe` |
 | `bool FindSystemFile(const char *sName, char *sOut)` | A file or directory that comes with TediOS, like `System\Icons`: on the disk of this application, next to one of the directories that it is in, or else on the disk that TediOS started from, `C:`, the CD or `X:` |
 
-`sOut` needs room for `APPLICATION_MAX_PATH` (512) characters. `APPLICATION_EXTENSION` is `".bxe"`, `APPS_DIRECTORY` is `"Apps"`, and `UTILITY_DIRECTORY` is `"Apps\\Utility"`.
+`sOut` needs room for `APPLICATION_MAX_PATH` (512) characters. `APPLICATION_EXTENSION` is `".bxe"`, `APPS_DIRECTORY` is `"Apps"`, `UTILITY_DIRECTORY` is `"Apps\\Utility"`, and `SERVICES_DIRECTORY` is `"Services"`.
 
 `GetArguments()`, `GetApplicationPath()` and `GetCurrentDirectory()` return the same memory every time: copy it to keep it.
 

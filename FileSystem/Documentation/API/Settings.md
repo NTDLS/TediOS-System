@@ -37,7 +37,7 @@ What belongs to an application is next to it:
 | The application | `Settings.yaml` of it | Another file, like `Log.txt` |
 |---|---|---|
 | `C:\Apps\Browser\Browser.bxe` | `C:\Apps\Browser\Settings.yaml` | `C:\Apps\Browser\Log.txt` |
-| `C:\Apps\Utility\SshServ.bxe` | `C:\Apps\Utility\SshServ.bxe.yaml` | `C:\Apps\Utility\SshServ.bxe.Log.txt` |
+| `C:\Services\SshServ.bxe` | `C:\Services\SshServ.bxe.yaml` | `C:\Services\SshServ.bxe.Log.txt` |
 | `C:\Projects\Hello.bxe` | `C:\Projects\Hello.bxe.yaml` | `C:\Projects\Hello.bxe.Log.txt` |
 
 So an application in a directory with its own name, like all [with forms](../Guide/Programming.md#where-files-go), has that directory for itself. Everywhere else the names

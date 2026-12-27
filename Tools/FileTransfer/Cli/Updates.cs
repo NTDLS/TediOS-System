@@ -8,7 +8,7 @@ namespace FileTransfer.Cli
     {
         private const string LibrariesDirectory = @"System\Libraries";
 
-        private const string ApplicationsDirectory = "Apps";
+        private static readonly string[] ApplicationDirectories = ["Apps", "Services"];
 
         /// <summary>What "install" replaces too. All else on the disk belongs to the user.</summary>
         private static readonly string[] ReplacedDirectories = ["System", "Development", "Documentation"];
@@ -112,11 +112,11 @@ namespace FileTransfer.Cli
             return version;
         }
 
-        /// <summary>Of Apps, only the applications: the other files there are their settings and what they come with.</summary>
+        /// <summary>Of Apps and Services, only the applications: the other files there are their settings and what they come with.</summary>
         private static bool IsReplaced(string file)
         {
             string directory = file.Split('\\')[0];
-            return directory.Equals(ApplicationsDirectory, StringComparison.OrdinalIgnoreCase)
+            return ApplicationDirectories.Contains(directory, StringComparer.OrdinalIgnoreCase)
                 ? Path.GetExtension(file).Equals(".bxe", StringComparison.OrdinalIgnoreCase)
                 : ReplacedDirectories.Contains(directory, StringComparer.OrdinalIgnoreCase);
         }

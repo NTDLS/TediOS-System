@@ -23,10 +23,10 @@ tasks:
     timeout: 60
     enabled: false
 
-  - name: Back up Apps
+  - name: Back up
     cron: "30 3 * * sun"
     application: zip
-    arguments: [C:\Backup.zip, C:\Apps]
+    arguments: [C:\Backup.zip, C:\Apps, C:\Services]
     ifRunning: skip
     enabled: false
 

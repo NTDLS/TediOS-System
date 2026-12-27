@@ -3,7 +3,7 @@
 #define _WEBSERV_WEBSETTINGS_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The settings of the web server, from WebServ.bxe.yaml. They are read once, at the start. What is not in
+    The settings of the web server, from Settings.yaml. They are read once, at the start. What is not in
         the file has its default, also when there is no file.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -15,7 +15,7 @@
 #define WEB_NAME				"WebServ"
 #define WEB_DEFAULT_PORT		80
 #define WEB_ALLOW_SIZE			24
-#define WEB_DEFAULT_ROOT		"Site"
+#define WEB_DEFAULT_ROOT		"WWWRoot"
 #define WEB_DEFAULT_CLIENTS		32
 #define WEB_MAX_CLIENTS			256
 #define WEB_DEFAULT_IDLE		15			//Seconds.

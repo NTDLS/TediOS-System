@@ -294,6 +294,27 @@ void Completion::FindInPath(const char *sWord)
 		sDirectory = sNext;
 	}
 	free(sDirectories);
+
+	//FindApplication() also finds the services with a directory of their own.
+	char sServices[APPLICATION_MAX_PATH];
+	char sPattern[APPLICATION_MAX_PATH * 2];
+	uint uCount = 0;
+	if(!FindSystemFile(SERVICES_DIRECTORY, sServices))
+	{
+		return;
+	}
+	snprintf(sPattern, sizeof(sPattern), "%s\\%s*", sServices, sWord);
+	SYSFILEINFO *pFiles = FileSystem::ListMatches(sPattern, &uCount);
+	for(uint uFile = 0; pFiles && uFile < uCount; uFile++)
+	{
+		SYSFILEINFO Info;
+		snprintf(sPattern, sizeof(sPattern), "%s\\%s\\%s" APPLICATION_EXTENSION, sServices, pFiles[uFile].sName, pFiles[uFile].sName);
+		if((pFiles[uFile].uAttributes & FILEATTRIB_DIRECTORY) && FileSystem::GetFileInfo(sPattern, &Info))
+		{
+			this->Add("", 0, pFiles[uFile].sName);
+		}
+	}
+	free(pFiles);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -507,7 +507,7 @@ deleted and a new one, and the line breaks of files are never changed.
 
 ### scheduler
 
-Runs applications at the times in `Apps\Utility\Scheduler.bxe.yaml`. [Startup.yaml](Shell.md#startupyaml) starts it in the background. The tasks that come with TediOS are examples, and off.
+Runs applications at the times in `Services\Scheduler.bxe.yaml`. [Startup.yaml](Shell.md#startupyaml) starts it in the background. The tasks that come with TediOS are examples, and off.
 
 ```yaml
 tasks:
@@ -567,10 +567,10 @@ TediOS has no users, so every name is accepted. Whoever logs in can do everythin
 The first time, `ssh` displays the fingerprint of the server and asks if it is right. `sshserv` prints the same one when it starts. It makes that
 key at its first start.
 
-**With a key instead of a password:** put the line in the `id_ed25519.pub` of the other system in `Apps\Utility\SshServ.bxe.authorized_keys`, one line for
+**With a key instead of a password:** put the line in the `id_ed25519.pub` of the other system in `Services\SshServ.bxe.authorized_keys`, one line for
 each key. Only Ed25519 keys work, `ssh-keygen -t ed25519` makes one. The file is read at each login.
 
-The settings are in `Apps\Utility\SshServ.bxe.yaml`, and are read at the start:
+The settings are in `Services\SshServ.bxe.yaml`, and are read at the start:
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -579,7 +579,7 @@ The settings are in `Apps\Utility\SshServ.bxe.yaml`, and are read at the start:
 | `maxClients` | 8 | Connections at the same time, up to 64 |
 | `loginSeconds` | 60 | A client that has not logged in by then is disconnected |
 | `log` | `true` | Print who connects, what they run, and which files they change |
-| `logFile` | `true` | Write that to `Apps\Utility\SshServ.bxe.Log.txt` too |
+| `logFile` | `true` | Write that to `Services\SshServ.bxe.Log.txt` too |
 
 | Other file | What is in it |
 |---|---|
@@ -646,7 +646,7 @@ Without `user@`, it asks for the name. Own errors have the exit code 255.
 key has to be the same: if it is not, `ssh` says so and does not connect. If the server really has a new one, use `ssh -R`.
 
 **Without a password:** the first `ssh -k` makes a key. Add the line that it displays to `.ssh/authorized_keys` on the server. On TediOS that is
-`Apps\Utility\SshServ.bxe.authorized_keys`.
+`Services\SshServ.bxe.authorized_keys`.
 
 **In the terminal** all keys go to the other system, also Ctrl+C. To leave a server that does not answer, type `~.` at the start of a line. After two minutes
 of silence `ssh` ends by itself. It is an `xterm-256color` for the applications there, with the 16 colors of the console, and `vim` and `less` work.
@@ -741,7 +741,7 @@ type the address that `rdpserv` prints or that `ipconfig` displays.
 - TediOS has the 256 characters of code page 437. Others become something similar: a euro sign is `EUR`, and what has nothing similar is `?`.
 - By default, Windows keeps Alt+Tab and the Windows key for itself, unless the window fills your screen. That is a setting of the client, *Local Resources*, *Keyboard*.
 
-The settings are in `Apps\Utility\RdpServ.bxe.yaml`, and are read at the start:
+The settings are in `Services\RdpServ.bxe.yaml`, and are read at the start:
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -753,7 +753,7 @@ The settings are in `Apps\Utility\RdpServ.bxe.yaml`, and are read at the start:
 | `drives` | `true` | Use the drives that the client shares |
 | `sound` | `true` | Play what TediOS plays at the client |
 | `log` | `true` | Print who connects |
-| `logFile` | `true` | Write that to `Apps\Utility\RdpServ.bxe.Log.txt` too |
+| `logFile` | `true` | Write that to `Services\RdpServ.bxe.Log.txt` too |
 
 | Other file | What is in it |
 |---|---|
@@ -791,20 +791,20 @@ In the source, `Source\Apps\RdpServ\Source`. The protocol is that of the documen
 Serves the files of a directory to browsers, until Ctrl+C. With `start webserv` it runs in the background. To have it
 always, check *Web server* in [Startup](#startup). It waits for an address when the network is not ready yet.
 
-The site is in `Apps\Utility\WebServ.bxe.Site`, and the settings are in `Apps\Utility\WebServ.bxe.yaml`. They are read at the start: end it with
+The site is in `Services\WebServ\WWWRoot`, and the settings are in `Services\WebServ\Settings.yaml`. They are read at the start: end it with
 `kill` and start it again after a change. Changed files of the site appear at once.
 
 | Setting | Default | Meaning |
 |---|---|---|
 | `port` | 80 | With another one, the address needs it: `http://10.0.0.5:8080/` |
 | `allow` | `0.0.0.0` | Who can connect: everyone, one address like `10.0.0.5`, or a network like `10.0.0.0/24`. TediOS itself always can, at `127.0.0.1` |
-| `root` | `Site` | The directory of the site: `Site` is `Apps\Utility\WebServ.bxe.Site`. Or a complete path like `C:\Site` |
+| `root` | `WWWRoot` | The directory of the site: `WWWRoot` is `Services\WebServ\WWWRoot`. Or a complete path like `C:\Site` |
 | `index` | `[index.html, index.htm]` | The page of a directory, the first one that is there |
 | `listing` | `false` | Display what is in a directory without such a page, instead of 403 |
 | `maxClients` | 32 | Connections at the same time, up to 256. Each has a thread. More get a 503 |
 | `idleSeconds` | 15 | A connection that asks for nothing for this long is closed |
 | `log` | `true` | Print each request: the time, the address, the status, the bytes and the path |
-| `logFile` | `true` | Write them to `Apps\Utility\WebServ.bxe.Log.txt` too, with the date |
+| `logFile` | `true` | Write them to `Services\WebServ\Log.txt` too, with the date |
 | `applications` | `/guestbook: GuestBook` | [Pages that are made by an application](#pages-made-by-applications) |
 | `applicationSeconds` | 10 | An application that needs longer for a page is terminated |
 | `maxUploadKB` | 1024 | The most that a browser can send to an application, up to 8192 |

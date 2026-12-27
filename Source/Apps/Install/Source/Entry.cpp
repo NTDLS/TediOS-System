@@ -71,7 +71,8 @@ static int InstallOn(char cTarget)
 	printf("%c: now starts TediOS.\n", cTarget);
 	if(cTarget != 'C')
 	{
-		printf("Type \"path %c:\\%s;%%PATH%%\" to start its applications from any directory.\n", cTarget, UTILITY_DIRECTORY);
+		printf("Type \"path %c:\\%s;%c:\\%s;%%PATH%%\" to start its applications from any directory.\n", cTarget, UTILITY_DIRECTORY,
+			cTarget, SERVICES_DIRECTORY);
 	}
 	return 0;
 }

@@ -163,14 +163,14 @@ startup:
 
 | Setting of an entry | What it is |
 |---|---|
-| `application` | The name of one that comes with TediOS or is in the `PATH`, or a path. One without a disk, like that of Desktop, is on the disk that TediOS started from. Also of a [batch file](BatchFiles.md). The only one that must be there |
+| `application` | The name of one that comes with TediOS or is in the `PATH`, or a path. One without a disk, like those of Desktop and the services, is on the disk that TediOS started from. Also of a [batch file](BatchFiles.md). The only one that must be there |
 | `name` | What is displayed for it. Without it, the name of the application |
 | `arguments` | A text, or a list of texts: `[C:\My Files, /quiet]` gives the quotes that they need |
 | `directory` | Where the application starts |
 | `wait` | `true`: the next entry starts when this one has exited. Otherwise it gets a console of its own in the background, and the next one starts at once. `false` without it |
 | `enabled` | `false`: it does not start. `true` without it |
 
-`path` has directories that come before the others in the `PATH`, a text or a list. Without it, the `PATH` has `\Apps\Utility`
+`path` has directories that come before the others in the `PATH`, a text or a list. Without it, the `PATH` has `\Apps\Utility` and `\Services`
 of the disk that TediOS started from, `C:`, `D:` and `X:`.
 
 - `install /StartIfNotInstalled` ends at once when a disk has TediOS installed on it. Otherwise, as on the CD and on the USB stick, it displays
@@ -202,7 +202,7 @@ Everything else about `.bat` files is in [Batch files](BatchFiles.md).
 | `NO_STARTUP_FILE` | `NOSTARTUP` | The argument that leaves it out |
 | `STARTUP_FORMS` | `STARTUPFORMS` | The argument of the shell that waits for the desktop, and starts what has forms |
 | `ONE_COMMAND` | `/C ` | The argument to run one command |
-| `DEFAULT_PATH` | `%c:\Apps\Utility` | The `PATH` before the startup file, for each disk that can have TediOS |
+| `DEFAULT_PATH` | `%c:\Apps\Utility;%c:\Services` | The `PATH` before the startup file, for each disk that can have TediOS |
 | `DIR_ENTRIES_PER_CALL` | 16 | How many files `dir` asks for at once |
 | `COPY_BUFFER_SIZE` | 32768 | How much `copy` reads at once |
 

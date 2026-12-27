@@ -1,7 +1,7 @@
 # What runs when TediOS starts, from the first to the last. The application Startup changes this file too, and keeps the comments.
 #
 # Each entry has an application: the name of one that comes with TediOS or is in PATH, or a path, also of a batch file. A path without a
-# disk, like that of the desktop below, is on the disk that TediOS started from. The others may be left out:
+# disk, like those below, is on the disk that TediOS started from. The others may be left out:
 #   name:       what is displayed for it
 #   arguments:  a text, or a list of texts
 #   directory:  where the application starts
@@ -14,19 +14,19 @@ path: C:\Tools      # Directories to put before the ones of PATH, a text or a li
 
 startup:
   - name: Web server
-    application: webserv
+    application: Services\WebServ\WebServ.bxe
     enabled: false
 
   - name: SSH server
-    application: sshserv
+    application: Services\SshServ.bxe
     enabled: false
 
   - name: Remote Desktop server
-    application: rdpserv
+    application: Services\RdpServ.bxe
     enabled: false
 
   - name: MCP server
-    application: mcpserv
+    application: Services\McpServ.bxe
     enabled: false
 
   # Ends at once when TediOS is installed on a disk, and displays the installer when it is not, like on the CD.
@@ -37,7 +37,7 @@ startup:
     enabled: true
 
   - name: Scheduler
-    application: scheduler
+    application: Services\Scheduler.bxe
     enabled: true
 
   - name: Desktop

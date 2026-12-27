@@ -558,10 +558,31 @@ static bool TakeWindowsName(const char *sName, char *sOut)
 	return true;
 }
 
+//An application with this name, with or without its extension, in the directory of its name: "webserv" in "Services" is "Services\WebServ\WebServ.bxe".
+//	Or else in sOthers, the directory for those without one, unless that is NULL. False for a path.
+static bool FindInPlace(const char *sPlace, const char *sOthers, const char *sName, char *sOut)
+{
+	const int iEnd = (int)strlen(sName) - (int)strlen(APPLICATION_EXTENSION);
+	const int iLength = (iEnd > 0 && strcmpi(sName + iEnd, APPLICATION_EXTENSION) == 0) ? iEnd : (int)strlen(sName);
+	char sPath[APPLICATION_MAX_PATH];
+	if(iLength == 0 || iLength >= FILE_MAX_NAME || IndexOf(sName, '\\') >= 0 || IndexOf(sName, '/') >= 0 || IndexOf(sName, ':') >= 0)
+	{
+		return false;
+	}
+	snprintf(sPath, sizeof(sPath), "%s\\%.*s\\%.*s" APPLICATION_EXTENSION, sPlace, iLength, sName, iLength, sName);
+	if(FindSystemFile(sPath, sOut))
+	{
+		return true;
+	}
+	snprintf(sPath, sizeof(sPath), "%s\\%.*s" APPLICATION_EXTENSION, sOthers ? sOthers : "", iLength, sName);
+	return sOthers && FindSystemFile(sPath, sOut);
+}
+
 bool FindApplication(const char *sName, char *sOut)
 {
 	char sWindows[APPLICATION_MAX_PATH];
-	return FindCommandFile(TakeWindowsName(sName, sWindows) ? sWindows : sName, APPLICATION_EXTENSION, sOut);
+	sName = TakeWindowsName(sName, sWindows) ? sWindows : sName;
+	return FindCommandFile(sName, APPLICATION_EXTENSION, sOut) || FindInPlace(SERVICES_DIRECTORY, NULL, sName, sOut);
 }
 
 bool FindBatchFile(const char *sName, char *sOut)
@@ -609,20 +630,7 @@ bool FindSystemFile(const char *sName, char *sOut)
 
 bool FindSystemApplication(const char *sName, char *sOut)
 {
-	const int iEnd = (int)strlen(sName) - (int)strlen(APPLICATION_EXTENSION);
-	const int iLength = (iEnd > 0 && strcmpi(sName + iEnd, APPLICATION_EXTENSION) == 0) ? iEnd : (int)strlen(sName);
-	char sPath[APPLICATION_MAX_PATH];
-	if(iLength == 0 || iLength >= FILE_MAX_NAME || IndexOf(sName, '\\') >= 0 || IndexOf(sName, '/') >= 0 || IndexOf(sName, ':') >= 0)
-	{
-		return false;
-	}
-	snprintf(sPath, sizeof(sPath), APPS_DIRECTORY "\\%.*s\\%.*s" APPLICATION_EXTENSION, iLength, sName, iLength, sName);
-	if(FindSystemFile(sPath, sOut))
-	{
-		return true;
-	}
-	snprintf(sPath, sizeof(sPath), UTILITY_DIRECTORY "\\%.*s" APPLICATION_EXTENSION, iLength, sName);
-	return FindSystemFile(sPath, sOut);
+	return FindInPlace(APPS_DIRECTORY, UTILITY_DIRECTORY, sName, sOut) || FindInPlace(SERVICES_DIRECTORY, SERVICES_DIRECTORY, sName, sOut);
 }
 
 bool FindInstalledApplication(const char *sName, char *sOut)

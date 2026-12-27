@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Services/Utility/SshServ.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Services/SshServ.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Services/Utility/SshServ.bxe",
+      "output": "../../../FileSystem/Services/SshServ.bxe",
       "optimize": "speed",
       "debug": false
     }

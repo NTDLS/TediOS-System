@@ -223,7 +223,7 @@ static bool CopyDisk(INSTALLRUN *pRun, char cSource, char cTarget, bool bMeasure
 		}
 		else if(bDirectory)
 		{
-			const EXISTINGFILES eExisting = (strcmpi(Info.sName, APPS_DIRECTORY) == 0) ? EXISTING_APPLICATIONS
+			const EXISTINGFILES eExisting = (strcmpi(Info.sName, APPS_DIRECTORY) == 0 || strcmpi(Info.sName, SERVICES_DIRECTORY) == 0) ? EXISTING_APPLICATIONS
 				: IsInList(Info.sName, gReplaced, sizeof(gReplaced) / sizeof(gReplaced[0])) ? EXISTING_REPLACE : EXISTING_KEEP;
 			if(!CopyDirectory(pRun, sSource, sTarget, eExisting))
 			{

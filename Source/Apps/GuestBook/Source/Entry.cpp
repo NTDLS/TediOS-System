@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     GUESTBOOK: a page of the web server where visitors leave a message, and an example of an application that makes a page. It is
-        started by WEBSERV for each request, see "applications" in WebServ.bxe.yaml and "Common/Web/WebRequest.h".
+        started by WEBSERV for each request, see "applications" in Services\WebServ\Settings.yaml and "Common/Web/WebRequest.h".
 
     The messages are in GuestBook.bxe.Messages.txt, a line for each: the time, the name and the text, which are encoded
         like in an address. To remove a message, remove its line.
@@ -202,7 +202,7 @@ extern "C" int ApplicationMain(void)
 	WebRequest Request;
 	if(!Request.Read())
 	{
-		printf("\nGUESTBOOK makes a page for WEBSERV, see \"applications\" in WebServ.bxe.yaml.\n");
+		printf("\nGUESTBOOK makes a page for WEBSERV, see \"applications\" in Services\\WebServ\\Settings.yaml.\n");
 		return 1;
 	}
 

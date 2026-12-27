@@ -121,7 +121,8 @@ The compiler checks the values of `printf()` against the format.
 |---|---|
 | An application with forms | `\Apps\<Name>\<Name>.bxe` |
 | All others, like those for the shell | `\Apps\Utility\<Name>.bxe`, which is in the `PATH` |
-| What one application uses: its settings, scores, pictures and logs | Next to it: in `\Apps\<Name>`, or in `\Apps\Utility` with names that start with `<Name>.bxe`, see [Settings](../API/Settings.md#where-the-files-are) |
+| A service: it runs in the background, like a server | `\Services\<Name>.bxe`. With directories of its own, like the site of `webserv`: `\Services\<Name>\<Name>.bxe`. The shell finds both by their name |
+| What one application uses: its settings, scores, pictures and logs | Next to it: in `\Apps\<Name>`, or in `\Apps\Utility` and `\Services` with names that start with `<Name>.bxe`, see [Settings](../API/Settings.md#where-the-files-are) |
 | What several applications use: icons, [associations](../Libraries/Associations.md), [preferences](../API/Preferences.md) | `\System`. `FindSystemFile("System\\Icons", sPath)` finds it on the right disk |
 | The files of the user | Where the user wants: use the [file dialogs](../Forms/Dialogs.md#openfiledialog-and-savefiledialog) |
 

@@ -7,8 +7,8 @@ port: 80
 # TediOS itself always can, at http://127.0.0.1/.
 allow: 0.0.0.0
 
-# The directory with the site: Site is WebServ.bxe.Site next to this file, or a complete path like C:\Site.
-root: ".\WWWRoot"
+# The directory with the site: WWWRoot is the one next to this file, or a complete path like C:\Site.
+root: WWWRoot
 
 # The page of a directory: the first of these that is in it.
 index: [index.html, index.htm]
@@ -25,7 +25,7 @@ idleSeconds: 15
 # Print each request.
 log: true
 
-# Write them to WebServ.bxe.Log.txt too. At 1 MB that becomes WebServ.bxe.LogOld.txt, and a new one starts.
+# Write them to Log.txt too, next to this file. At 1 MB that becomes LogOld.txt, and a new one starts.
 logFile: true
 
 # Pages that are made by running an application: the address, then the application and its arguments. An application that knows nothing of

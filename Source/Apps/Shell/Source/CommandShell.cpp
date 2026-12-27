@@ -124,7 +124,7 @@ void CommandShell::SetDefaultPath(void)
 	for(const char *sDisk = sDisks; *sDisk; sDisk++)
 	{
 		const uint uLength = strlen(sDefault);
-		snprintf(sDefault + uLength, sizeof(sDefault) - uLength, "%s" DEFAULT_PATH, uLength ? ";" : "", *sDisk);
+		snprintf(sDefault + uLength, sizeof(sDefault) - uLength, "%s" DEFAULT_PATH, uLength ? ";" : "", *sDisk, *sDisk);
 	}
 	SetEnv("PATH", sDefault);
 }

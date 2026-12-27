@@ -11,13 +11,13 @@
   "configurations": [
     {
       "name": "Debug",
-      "output": "../../../Obj/Debug/FileSystem/Services/Utility/RdpServ.bxe",
+      "output": "../../../Obj/Debug/FileSystem/Services/RdpServ.bxe",
       "optimize": "none",
       "debug": true
     },
     {
       "name": "Release",
-      "output": "../../../FileSystem/Services/Utility/RdpServ.bxe",
+      "output": "../../../FileSystem/Services/RdpServ.bxe",
       "optimize": "speed",
       "debug": false
     }

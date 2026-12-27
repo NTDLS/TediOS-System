@@ -108,8 +108,8 @@ FOR /D %%A IN ("%~2\*") DO (
 )
 EXIT /B 0
 
-REM The application in the directory %1 has the name of its .vdproj file, or without one the name that Build.bat gives it, the word after "%~dp0". It is in a directory with its name or in Utility, in Apps
-REM of the repository %2, or where "output" in its Application.txt says. The Build.bat of several that belong together, like Visual Dev, only calls those in the directories below it.
+REM The application in the directory %1 has the name of its .vdproj file, or without one the name that Build.bat gives it, the word after "%~dp0". It is in a directory with its name in Apps
+REM or Services, in Apps\Utility or in Services, of the repository %2, or where "output" in its Application.txt says. The Build.bat of several that belong together, like Visual Dev, only calls those in the directories below it.
 :CheckApplication
 SET OUTPUT=
 SET NAME=
@@ -121,7 +121,6 @@ IF NOT DEFINED NAME (
 )
 IF EXIST "%~1\Application.txt" FOR /F "usebackq tokens=1,2" %%B IN ("%~1\Application.txt") DO IF "%%B"=="output" SET OUTPUT=%%C
 IF DEFINED OUTPUT IF EXIST "%~2\%BUILT%\%OUTPUT%\%NAME%.bxe" EXIT /B 0
-IF NOT DEFINED OUTPUT IF EXIST "%~2\%BUILT%\Apps\%NAME%\%NAME%.bxe" EXIT /B 0
-IF NOT DEFINED OUTPUT IF EXIST "%~2\%BUILT%\Apps\Utility\%NAME%.bxe" EXIT /B 0
+IF NOT DEFINED OUTPUT FOR %%P IN (Apps\%NAME% Apps\Utility Services\%NAME% Services) DO IF EXIST "%~2\%BUILT%\%%P\%NAME%.bxe" EXIT /B 0
 Echo %NAME% has not been built yet.
 EXIT /B 1

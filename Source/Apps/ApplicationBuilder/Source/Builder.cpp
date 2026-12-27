@@ -382,6 +382,7 @@ void Builder::DeleteApplications(const List<BuildTarget *> &Targets, const List<
 		if(Done.Add(FileSystem.Text()))
 		{
 			DeleteApplicationsIn(FileSystem + "\\" APPS_DIRECTORY);
+			DeleteApplicationsIn(FileSystem + "\\" SERVICES_DIRECTORY);
 			DeleteFiles(FileSystem + "\\" LIBRARIES_DIRECTORY, LIBRARY_EXTENSION);
 		}
 	}

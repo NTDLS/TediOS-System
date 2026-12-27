@@ -61,6 +61,7 @@ same with `TediOS-System` alone:
 | `FileSystem\KERNEL.BIN` | The kernel |
 | `FileSystem\Apps\<Name>\<Name>.bxe` | Each application with forms |
 | `FileSystem\Apps\Utility\*.bxe` | All others |
+| `FileSystem\Services` | [Services](Programming.md#where-files-go): `<Name>.bxe`, or `<Name>\<Name>.bxe` |
 | `FileSystem\boot\diskboot.bin`, `efiboot.bin` | The [boot loaders](../Kernel/Boot.md) for hard disks, for `install`: with a BIOS, and with UEFI |
 | `Images\TediOS.iso` | The boot CD |
 | `Images\TediOS.img` | The image for a USB stick, also a hard disk for a virtual machine |
@@ -125,6 +126,7 @@ the next build.
 |---|---|---|
 | `KERNEL.BIN` | `\KERNEL.BIN` | The kernel. Built, not in git |
 | `Apps` | `\Apps` | The applications, built, and in git what they start with, like the [shortcuts of Desktop](Desktop.md): see [Where files go](Programming.md#where-files-go). `Build.bat` deletes applications that have no source any more |
+| `Services` | `\Services` | The same for what runs in the background, like `sshserv` |
 | `System\Libraries` | `\System\Libraries` | The [libraries](../Kernel/Libraries.md) that applications share. Built, not in git |
 | `boot` | `\boot` | The boot loaders for hard disks. Built, not in git |
 | `Development` | `\Development` | [The SDK](SDK.md): headers, compilers and what is linked into applications, for `gcc`, `tcc` and `ld` in TediOS. Built, not in git |
@@ -436,7 +438,7 @@ The files are the same as those of the PC, byte for byte, with these exceptions:
 | `mingw-w64 is missing` | The same, or set `MINGW_HOME` |
 | `The .NET 10 SDK is missing` | Install it, and open a new command prompt |
 | `*** BUILD FAILED *** Close the tool first if it is running` | FileTransfer, or another tool, is open |
-| `<Name> has not been built yet` | The name of the `.vdproj` file is not that of the application, or the `output` of its *Release* is not in `FileSystem\Apps` |
+| `<Name> has not been built yet` | The name of the `.vdproj` file is not that of the application, or the `output` of its *Release* is not in `FileSystem\Apps` or `FileSystem\Services` |
 | `Warning: the CD does not have this file` | Its name has a space or another character that is not a letter, a digit, `_`, `-`, `+` or a dot. The CD is made without it, or without the whole directory. The USB image has it |
 | `The image can only have one ...` | Two [repositories](#images-with-several-repositories) have the same file in `FileSystem` |
 | `The name is not valid on the USB stick` | A name in `FileSystem` has characters that are not ASCII. Spaces are fine, up to 95 characters |

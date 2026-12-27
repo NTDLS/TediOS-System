@@ -455,6 +455,7 @@ enum SYSCALLNUMBER {
 #define APPLICATION_EXTENSION	".bxe" //Binary executable: the applications of TediOS.
 #define APPS_DIRECTORY			"Apps" //Each one with forms has a directory with its name in there, with everything that it keeps.
 #define UTILITY_DIRECTORY		APPS_DIRECTORY "\\Utility" //All others. It is in PATH.
+#define SERVICES_DIRECTORY		"Services" //What runs in the background, like servers. It is in PATH too. One with directories of its own has a directory with its name in there.
 #define BATCH_EXTENSION			".BAT" //Commands for the shell.
 #define LIBRARY_EXTENSION		".BXL" //Binary executable library.
 #define LIBRARY_DIRECTORY		"System\\Libraries"

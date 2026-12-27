@@ -10,7 +10,7 @@
         - Everything that is on the disk of TediOS is copied, with all directories.
         - In System, Development and Documentation the files that are there already are replaced. Only Startup.yaml, Associations.yaml, Network.yaml and
           Preferences.yaml stay as they are: those are the user's.
-        - In Apps the applications are replaced, but not what is with them, like their settings and the shortcuts of Desktop. Of that, and in all other
+        - In Apps and Services the applications are replaced, but not what is with them, like their settings and the shortcuts of Desktop. Of that, and in all other
           directories, only the files that are not there yet are copied: the others are the user's now.
         - The kernel goes to \KERNEL.BIN.
         - The boot loader, boot\DISKBOOT.BIN, goes to the space that the disk reserves for it.
