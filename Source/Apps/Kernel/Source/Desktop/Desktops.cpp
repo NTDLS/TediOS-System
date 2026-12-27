@@ -65,6 +65,8 @@ typedef struct _tag_Kernel_Form {
 	uint uFlags;				//FORM_*
 	uint uState;				//FORMSTATE_*
 	char sTitle[FORM_TITLE_SIZE];
+	uint *pIcon;				//FORM_ICON_SIZE * FORM_ICON_SIZE, NULL for none.
+	uint uIcon;					//See SYSFORMINFO.
 	uint *pPixels;				//uWidth * uHeight, line by line. The process draws in them too, at uProcessPixels.
 	uintptr_t uProcessPixels;
 	struct _tag_Kernel_Form *pAbove; //The next one up, NULL for the top one.
@@ -697,6 +699,7 @@ static void FreeForm(KFORM *pForm)
 	const uint uId = pForm->uId;
 	Forget(pForm);
 	ComposeForm(pForm);
+	free(pForm->pIcon);
 	free(pForm);
 	gFormCount--;
 	NotifyOwner(pDesktop, uId);
@@ -1240,6 +1243,7 @@ uint Desktops::List(SYSFORMINFO *pOut, uint uMaxCount)
 			pInfo->uHeight = pForm->uHeight;
 			pInfo->uFlags = pForm->uFlags;
 			pInfo->uState = pForm->uState;
+			pInfo->uIcon = pForm->uIcon;
 			pInfo->bActive = (pDesktop->pActive == pForm);
 			CopyTitle(pInfo->sTitle, pForm->sTitle);
 		}
@@ -1668,6 +1672,53 @@ bool Desktops::SetTitle(uint uForm, const char *sTitle)
 		NotifyOwner(pForm->pDesktop, pForm->uId);
 	}
 	return pForm != NULL;
+}
+
+bool Desktops::SetIcon(uint uForm, const uint *pPixels)
+{
+	static uint uLastIcon;
+	const uint uBytes = FORM_ICON_SIZE * FORM_ICON_SIZE * sizeof(uint);
+	MutexGuard Guard(&gDisplayLock);
+	KFORM *pForm = GetForm(uForm, false);
+	if(!pForm)
+	{
+		return false;
+	}
+	if(!pPixels)
+	{
+		free(pForm->pIcon);
+		pForm->pIcon = NULL;
+		pForm->uIcon = 0;
+	}
+	else{
+		pForm->pIcon = pForm->pIcon ? pForm->pIcon : (uint *)malloc(uBytes);
+		if(!pForm->pIcon)
+		{
+			pForm->uIcon = 0;
+			return false;
+		}
+		memcpy(pForm->pIcon, pPixels, uBytes);
+		uLastIcon += (uLastIcon == 0xFFFFFFFF) ? 2 : 1;
+		pForm->uIcon = uLastIcon;
+	}
+	if(pForm->uState != FORMSTATE_HIDDEN)
+	{
+		NotifyOwner(pForm->pDesktop, pForm->uId);
+	}
+	return true;
+}
+
+bool Desktops::GetIcon(uint uForm, uint *pOut)
+{
+	MutexGuard Guard(&gDisplayLock);
+	const DESKTOP *pDesktop = SeenDesktop();
+	const KFORM *pForm = FindForm(uForm);
+	if(!pDesktop || !pForm || pForm->pDesktop != pDesktop || !pForm->pIcon)
+	{
+		return false;
+	}
+	memcpy(pOut, pForm->pIcon, FORM_ICON_SIZE * FORM_ICON_SIZE * sizeof(uint));
+	return true;
 }
 
 bool Desktops::Activate(uint uForm)

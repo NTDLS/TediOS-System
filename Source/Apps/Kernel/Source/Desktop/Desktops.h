@@ -40,6 +40,8 @@ namespace Desktops {
 	bool SetBounds(uint uForm, int iX, int iY, uint uWidth, uint uHeight);
 	bool SetState(uint uForm, uint uState);
 	bool SetTitle(uint uForm, const char *sTitle);
+	bool SetIcon(uint uForm, const uint *pPixels);	//See SYS_FORM_SETICON. NULL for none.
+	bool GetIcon(uint uForm, uint *pOut);
 	bool Activate(uint uForm);
 	uintptr_t GetPixels(uint uForm); //Where the process has them.
 	bool Draw(uint uForm, uint uX, uint uY, uint uWidth, uint uHeight);

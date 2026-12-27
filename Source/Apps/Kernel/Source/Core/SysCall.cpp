@@ -870,6 +870,17 @@ static uintptr_t Dispatch(struct regs *r)
 			RequireText(r, uP2);
 			uResult = Desktops::SetTitle(uP1, (const char *)uP2);
 			break;
+		case SYS_FORM_SETICON:
+			if(uP2)
+			{
+				RequireInput(r, uP2, FORM_ICON_SIZE * FORM_ICON_SIZE * sizeof(uint));
+			}
+			uResult = Desktops::SetIcon(uP1, (const uint *)uP2);
+			break;
+		case SYS_FORM_GETICON:
+			RequireOutput(r, uP2, FORM_ICON_SIZE * FORM_ICON_SIZE * sizeof(uint));
+			uResult = Desktops::GetIcon(uP1, (uint *)uP2);
+			break;
 		case SYS_FORM_ACTIVATE:
 			uResult = Desktops::Activate(uP1);
 			break;
