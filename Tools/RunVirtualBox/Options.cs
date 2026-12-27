@@ -22,10 +22,14 @@ namespace RunVirtualBox
         /// <summary>The hard disk is an NVMe disk instead of a SATA disk. The BIOS of VirtualBox can not start from one, so this also sets Uefi.</summary>
         public bool Nvme { get; private set; }
 
+        /// <summary>The Debug build instead of Release.</summary>
+        public bool Debug { get; private set; }
+
         public bool NoWindow { get; private set; }
 
         /// <summary>What Build.bat makes: the CD, or the image for a USB stick.</summary>
-        public string SourceImagePath => Path.GetFullPath(FromUsb ? @"..\..\Images\TediOS.img" : @"..\..\Images\TediOS.iso", Directory);
+        public string SourceImagePath =>
+            Path.GetFullPath(Path.Combine(Debug ? @"..\..\Images\Debug" : @"..\..\Images", FromUsb ? "TediOS.img" : "TediOS.iso"), Directory);
 
         /// <summary>The copy that the machine uses, so that the CD can be built again while it runs.</summary>
         public string CDPath => Path.Combine(Directory, $"{Name}.iso");
@@ -64,6 +68,9 @@ namespace RunVirtualBox
                     case "--nvme":
                         options.Nvme = true;
                         options.Uefi = true;
+                        break;
+                    case "--debug":
+                        options.Debug = true;
                         break;
                     case "--no-window":
                         options.NoWindow = true;

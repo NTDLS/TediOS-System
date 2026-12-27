@@ -38,14 +38,6 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//The compiler may not move reads and writes of memory over this. The processor does not do that with those that matter here.
-static inline void KeepOrder(void)
-{
-	asm volatile("" : : : "memory");
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
 bool IntelCard::Map(const PCIDEVICE *pPci, const ushort *pPages)
 {
 	const uintptr_t uAddress = PCI::MemoryBase(pPci);
@@ -68,11 +60,14 @@ bool IntelCard::Map(const PCIDEVICE *pPci, const ushort *pPages)
 
 uint IntelCard::Read(uint uRegister)
 {
-	return *(volatile uint *)(pRegisters + uRegister);
+	const uint uValue = *(volatile uint *)(pRegisters + uRegister);
+	KeepOrder();
+	return uValue;
 }
 
 void IntelCard::Write(uint uRegister, uint uValue)
 {
+	KeepOrder();
 	*(volatile uint *)(pRegisters + uRegister) = uValue;
 }
 

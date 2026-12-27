@@ -4,7 +4,7 @@
 
 | Command | What it does |
 |---|---|
-| `BuildAndRunHyperV.bat` | Builds everything, and starts the machine `TediOS` from the CD |
+| `BuildAndRunHyperV.bat` | Builds everything, and starts the machine `TediOS` from the CD. With `debug`, that is the [Debug build](Building.md#release-and-debug) |
 | `Emulators\HyperV\Run.bat` | Starts it without building |
 | `Emulators\HyperV\Run.bat --from-disk` | Starts it from its hard disk, after `install`. The CD stays in the drive |
 | `Emulators\HyperV\Run.bat --cpus 1` | With one processor. 4 if not given |
@@ -40,7 +40,7 @@ It then starts Setup from the CD while the disk is empty, and from the disk afte
 
 | Command | What it does |
 |---|---|
-| `BuildAndRunVirtualBox.bat` | Builds everything, and starts the machine `TediOS` from the CD |
+| `BuildAndRunVirtualBox.bat` | Builds everything, and starts the machine `TediOS` from the CD. With `debug`, that is the [Debug build](Building.md#release-and-debug) |
 | `Emulators\VirtualBox\Run.bat` | Starts it without building |
 | `Emulators\VirtualBox\Run.bat --from-disk` | Starts it from its hard disk, after `install` |
 | `Emulators\VirtualBox\Run.bat --usb` | Starts it from the USB image, as a USB stick. With UEFI: the BIOS of VirtualBox can not start from USB |

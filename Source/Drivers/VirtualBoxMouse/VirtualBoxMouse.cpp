@@ -97,9 +97,7 @@ static bool Send(uint uType, uint uBytes)
 	pHeader->uVersion = REQUEST_VERSION;
 	pHeader->uType = uType;
 	pHeader->iResult = -1;
-	__asm__ __volatile__ ("" : : : "memory"); //The compiler does not know that the device uses it.
 	outportl(gPort, DeviceAddress(&gRequest));
-	__asm__ __volatile__ ("" : : : "memory");
 	return pHeader->iResult >= 0;
 }
 

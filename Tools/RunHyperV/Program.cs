@@ -22,6 +22,7 @@ namespace RunHyperV
               --cpus <n>       The number of processors, 4 if not given.
               --change-cd      Only gives the running machine the new CD, so that new applications can be used without starting
                                again.
+              --debug          Starts the Debug build, from Images\Debug, instead of Release.
               --no-window      Does not open the screen of the machine.
               --legacy-network Gives it the legacy network adapter, a DEC 21140, instead of the normal one.
               --name <name>    The name of the machine, TediOS if not given.

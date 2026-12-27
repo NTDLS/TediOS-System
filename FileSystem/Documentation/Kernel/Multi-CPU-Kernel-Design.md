@@ -270,7 +270,7 @@ was full. [How fast the network card is](HyperV.md#how-fast-it-is).
 
 ### The serial log
 
-A character takes 87 us at 115,200 bits per second, and the kernel used to wait for each one, with its lock. Now the text goes to a buffer of 64 KB, and the thread "Log" sends it.
+A character takes 87 us at 115,200 bits per second, and the kernel used to wait for each one, with its lock. Now the text goes to a buffer of 64 KB, and the thread "Log" sends it, without the lock: in a virtual machine, each byte is a call of the hypervisor.
 One spin lock covers the buffer and the ports, inside of all other locks, so any code can write to the log.
 
 - When the buffer is full, whoever writes sends until there is room. So nothing is lost, and an application that prints without end runs at the speed of the port.

@@ -16,8 +16,30 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+String FileSystemOf(const String &SourceDirectory, bool bDebug)
+{
+	return Files::Directory(SourceDirectory) + (bDebug ? "\\Obj\\Debug\\FileSystem" : "\\FileSystem");
+}
+
+//The project says where Debug goes for vdbuild in TediOS: next to its source. Here, one that has its Release on the disk of TediOS has its Debug at the same
+//	place on the other disk.
+void BuildTarget::FindDebugOutput(void)
+{
+	Project Release(*this->pProject);
+	if(!Release.SelectConfiguration("Release"))
+	{
+		return;
+	}
+	const String Path = Release.OutputPath();
+	const String FileSystem = FileSystemOf(this->SourceRoot(), false) + "\\";
+	if(Path.Length() > FileSystem.Length() && Path.Start(FileSystem.Length()).IsSameName(FileSystem.Text()))
+	{
+		this->Output = FileSystemOf(this->SourceRoot(), true) + "\\" + Path.From(FileSystem.Length());
+	}
+}
+
 //The projects of a file with their options: those of vdbuild, as far as they matter here.
-void BuildTarget::ReadProjects(const String &Path, const char *sOptions, List<BuildTarget *> *pOut)
+void BuildTarget::ReadProjects(const String &Path, const char *sOptions, bool bDebug, List<BuildTarget *> *pOut)
 {
 	Solution From;
 	String Why;
@@ -25,12 +47,12 @@ void BuildTarget::ReadProjects(const String &Path, const char *sOptions, List<Bu
 	{
 		FailBuild("%s", Why.Text());
 	}
-	String Configuration("Release");	//That is what goes on the disks of TediOS.
+	String Configuration(bDebug ? "Debug" : "Release");
 	String Options;
 	List<String> Defines;
 	const char *sOptimize = "";
 	bool bRebuild = false;
-	bool bDebug = false;
+	bool bInformation = false;
 	char sWord[APPLICATION_MAX_PATH];
 	char sValue[APPLICATION_MAX_PATH];
 	while(NextArgument(&sOptions, sWord, sizeof(sWord)))
@@ -38,6 +60,11 @@ void BuildTarget::ReadProjects(const String &Path, const char *sOptions, List<Bu
 		if(strcmpi(sWord, "/rebuild") == 0)
 		{
 			bRebuild = true;
+			continue;
+		}
+		if(strcmpi(sWord, "debug") == 0 || strcmpi(sWord, "release") == 0)
+		{
+			Configuration = sWord;
 			continue;
 		}
 		const bool bValue = NextArgument(&sOptions, sValue, sizeof(sValue));
@@ -51,7 +78,7 @@ void BuildTarget::ReadProjects(const String &Path, const char *sOptions, List<Bu
 		}
 		else if(bValue && strcmpi(sWord, "/debug") == 0 && strcmpi(sValue, "on") == 0)
 		{
-			bDebug = true;
+			bInformation = true;
 		}
 		else if(bValue && strcmpi(sWord, "/define") == 0)
 		{
@@ -62,7 +89,7 @@ void BuildTarget::ReadProjects(const String &Path, const char *sOptions, List<Bu
 			Options += String(" ") + sValue;
 		}
 		else{
-			FailBuild("%s is not possible here. These are: /configuration <name>, /rebuild, /optimize <none | speed | size>, /debug on, /define <NAME=value> "
+			FailBuild("%s is not possible here. These are: debug, release, /configuration <name>, /rebuild, /optimize <none | speed | size>, /debug on, /define <NAME=value> "
 				"and /option <option>.", sWord);
 		}
 	}
@@ -85,7 +112,7 @@ void BuildTarget::ReadProjects(const String &Path, const char *sOptions, List<Bu
 		}
 		ProjectConfiguration *pHow = &pProject->Configurations[pProject->ConfigurationIndex()];
 		pHow->eOptimize = !sOptimize[0] ? pHow->eOptimize : (sOptimize[0] == 'n') ? OPTIMIZE_NONE : (sOptimize[1] == 'p') ? OPTIMIZE_SPEED : OPTIMIZE_SIZE;
-		pHow->bDebug = pHow->bDebug || bDebug;
+		pHow->bDebug = pHow->bDebug || bInformation;
 		pHow->Defines.Add(Defines);
 		pHow->CompilerOptions += Options;
 		pTarget->pProject = pProject;
@@ -93,6 +120,11 @@ void BuildTarget::ReadProjects(const String &Path, const char *sOptions, List<Bu
 		pTarget->Directory = pProject->Directory();
 		pTarget->Output = pProject->OutputPath();
 		pTarget->Name = Files::WithoutExtension(Files::Name(pTarget->Output));
+		pTarget->bDebug = Configuration.IsSameName("Debug");
+		if(pTarget->bDebug)
+		{
+			pTarget->FindDebugOutput();
+		}
 		pTarget->Libraries = pProject->Libraries;
 		pOut->Add(pTarget);
 	}
@@ -103,16 +135,17 @@ BuildTarget::~BuildTarget(void)
 	delete this->pProject;
 }
 
-void BuildTarget::Read(const String &Line, List<BuildTarget *> *pOut)
+void BuildTarget::Read(const String &Line, bool bDebug, List<BuildTarget *> *pOut)
 {
 	const int iQuote = (Line.Text()[0] == '"') ? IndexOf(Line.Text() + 1, '"') + 1 : 0;
 	const String Path = (iQuote >= 2) ? String(Line.Text() + 1, iQuote - 1) : String();
 	if(Solution::IsSolutionFile(Path))
 	{
-		ReadProjects(Files::Full(Path.Text()), Line.Text() + iQuote + 1, pOut);
+		ReadProjects(Files::Full(Path.Text()), Line.Text() + iQuote + 1, bDebug, pOut);
 		return;
 	}
 	BuildTarget *pTarget = new BuildTarget();
+	pTarget->bDebug = bDebug;
 	if(!Path.IsEmpty())
 	{
 		pTarget->Directory = Files::Full(Path.Text());
@@ -129,6 +162,10 @@ void BuildTarget::Read(const String &Line, List<BuildTarget *> *pOut)
 				if(pTarget->Name.IsEmpty())
 				{
 					pTarget->Name = Word;
+				}
+				else if(Word.IsSameName("debug") || Word.IsSameName("release"))
+				{
+					pTarget->bDebug = Word.IsSameName("debug");
 				}
 				else{
 					pTarget->Libraries.Add(Word);

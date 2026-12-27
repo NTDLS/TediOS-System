@@ -14,6 +14,9 @@ namespace RunHyperV
 
         public bool FromDisk { get; private set; }
 
+        /// <summary>The Debug build instead of Release.</summary>
+        public bool Debug { get; private set; }
+
         public bool NoWindow { get; private set; }
 
         public bool ChangeCD { get; private set; }
@@ -28,7 +31,7 @@ namespace RunHyperV
         public string? WorkerErrorPath { get; private set; }
 
         /// <summary>What Build.bat makes.</summary>
-        public string SourceCDPath => Path.GetFullPath(@"..\..\Images\TediOS.iso", Directory);
+        public string SourceCDPath => Path.GetFullPath(Debug ? @"..\..\Images\Debug\TediOS.iso" : @"..\..\Images\TediOS.iso", Directory);
 
         /// <summary>The copy that the machine uses, so that the CD can be built again while it runs.</summary>
         public string CDPath => Path.Combine(Directory, $"{Name}.iso");
@@ -61,6 +64,9 @@ namespace RunHyperV
                 {
                     case "--from-disk":
                         options.FromDisk = true;
+                        break;
+                    case "--debug":
+                        options.Debug = true;
                         break;
                     case "--no-window":
                         options.NoWindow = true;
@@ -97,6 +103,10 @@ namespace RunHyperV
             if (FromDisk)
             {
                 args.Add("--from-disk");
+            }
+            if (Debug)
+            {
+                args.Add("--debug");
             }
             if (NoWindow)
             {

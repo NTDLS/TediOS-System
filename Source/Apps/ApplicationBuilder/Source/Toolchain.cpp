@@ -66,6 +66,11 @@ static String GetCompilerLibrary(void)
 }
 #endif
 
+String Toolchain::GetSystemOptions(bool bDebug)
+{
+	return String(" ") + GetVariable(bDebug ? "DEBUG_FLAGS" : "RELEASE_FLAGS");
+}
+
 Toolchain::Toolchain(const char *sCompilerOptions)
 	: Compiler(GetApplication("GXX")), CompilerOptions(GetVariable(sCompilerOptions)),
 	CCompiler(GetApplication("GCC")), CCompilerOptions(GetVariable("C_FLAGS")),

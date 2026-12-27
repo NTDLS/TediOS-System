@@ -43,8 +43,6 @@
 
 #define PRD_LAST			0x8000
 
-#define BARRIER()			__asm__ __volatile__ ("" : : : "memory") //Port writes in Ports.h do not order memory.
-
 struct CHANNEL {
 	ushort uBase;
 	ushort uBusMaster;				//0 without DMA.
@@ -221,7 +219,6 @@ bool IDE::DmaCommand(uint uChannel, uchar uCommand, bool bToDrive, uint uBytes)
 	gDmaTable->uAddress = DeviceAddress(gDmaBuffer);
 	gDmaTable->uBytes = (uBytes >= IDE_DMA_BYTES) ? 0 : uBytes;
 	gDmaTable->uFlags = PRD_LAST;
-	BARRIER(); //The table and the data must be in memory before the controller starts.
 
 	outportb(uBusMaster + BM_COMMAND, 0);
 	outportb(uBusMaster + BM_STATUS, inportb(uBusMaster + BM_STATUS) | BM_INTERRUPT | BM_ERROR);
@@ -237,7 +234,6 @@ bool IDE::DmaCommand(uint uChannel, uchar uCommand, bool bToDrive, uint uBytes)
 	outportb(uBusMaster + BM_COMMAND, uDirection); //Stop.
 	const uchar uStatus = inportb(uBusMaster + BM_STATUS);
 	outportb(uBusMaster + BM_STATUS, uStatus | BM_INTERRUPT | BM_ERROR);
-	BARRIER(); //Read the data only after this.
 
 	const bool bReady = bDone && !(uStatus & BM_ERROR) && IDE::Wait(pChannel->uBase, 0, ATA_TIMEOUT);
 	const uchar uDriveStatus = inportb(pChannel->uBase + PORT_ATA_STATUS);

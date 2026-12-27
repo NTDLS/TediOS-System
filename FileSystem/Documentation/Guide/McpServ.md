@@ -115,7 +115,7 @@ The keyboard also works without the desktop. The mouse, the keys and the screen 
 | `debug_continue`, `debug_break` | Runs, makes a step, or stops it |
 | `debug_state`, `debug_evaluate` | Where it is, with all variables, and the value of an expression. It can also change one |
 
-It debugs one process at a time. For lines and variables, compile with `-g`. Without that, there are still functions and call stacks.
+It debugs one process at a time. For lines and variables, compile with `-g`, and use the [Debug build](Building.md#release-and-debug) of TediOS for those of its libraries. Without that, there are still functions and call stacks.
 
 ## Files without the tools
 

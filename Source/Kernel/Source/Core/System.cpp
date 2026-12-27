@@ -22,7 +22,7 @@
 
 void Hang(void)
 {
-    __asm__ __volatile__ ("hlt");
+    __asm__ __volatile__ ("hlt" : : : "memory");
 
     for(;;)
     {
@@ -34,7 +34,7 @@ void Hang(void)
 
 bool StartInterrupts()
 {
-    __asm__ __volatile__ ("sti");
+    __asm__ __volatile__ ("sti" : : : "memory");
     return true;
 }
 
@@ -42,7 +42,7 @@ bool StartInterrupts()
 
 bool StopInterrupts(void)
 {
-    __asm__ __volatile__ ("cli");
+    __asm__ __volatile__ ("cli" : : : "memory");
     return true;
 }
 

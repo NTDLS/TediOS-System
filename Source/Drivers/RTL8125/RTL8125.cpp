@@ -268,31 +268,40 @@ static const ushort gPages[] = { 0x0000, 0x1000, 0x4000 };	//Of the registers ab
 
 static byte Read8(uint uRegister)
 {
-	return *(gRegisters + uRegister);
+	const byte uValue = *(gRegisters + uRegister);
+	KeepOrder();
+	return uValue;
 }
 
 static ushort Read16(uint uRegister)
 {
-	return *(volatile ushort *)(gRegisters + uRegister);
+	const ushort uValue = *(volatile ushort *)(gRegisters + uRegister);
+	KeepOrder();
+	return uValue;
 }
 
 static uint Read32(uint uRegister)
 {
-	return *(volatile uint *)(gRegisters + uRegister);
+	const uint uValue = *(volatile uint *)(gRegisters + uRegister);
+	KeepOrder();
+	return uValue;
 }
 
 static void Write8(uint uRegister, byte uValue)
 {
+	KeepOrder();
 	*(gRegisters + uRegister) = uValue;
 }
 
 static void Write16(uint uRegister, ushort uValue)
 {
+	KeepOrder();
 	*(volatile ushort *)(gRegisters + uRegister) = uValue;
 }
 
 static void Write32(uint uRegister, uint uValue)
 {
+	KeepOrder();
 	*(volatile uint *)(gRegisters + uRegister) = uValue;
 }
 

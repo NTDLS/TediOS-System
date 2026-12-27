@@ -218,7 +218,7 @@ static uint Put(RING *pRing, uint uLow, uint uHigh, uint uStatus, uint uFlags, b
 		pLink->uLow = DeviceAddress(pRing->pTrbs);
 		pLink->uHigh = 0;
 		pLink->uStatus = 0;
-		UsbKeepOrder();
+		KeepOrder();
 		pLink->uFlags = TRB_TYPE(TRB_LINK) | TRB_TOGGLE | (pRing->pTrbs[RING_TRBS - 2].uFlags & TRB_CHAIN) | pRing->uCycle;
 		pRing->uNext = 0;
 		pRing->uCycle ^= 1;
@@ -228,20 +228,20 @@ static uint Put(RING *pRing, uint uLow, uint uHigh, uint uStatus, uint uFlags, b
 	pTrb->uLow = uLow;
 	pTrb->uHigh = uHigh;
 	pTrb->uStatus = uStatus;
-	UsbKeepOrder();
+	KeepOrder();
 	pTrb->uFlags = uFlags | (bHold ? pRing->uCycle ^ 1 : pRing->uCycle);
 	return uIndex;
 }
 
 static void Release(RING *pRing, uint uIndex)
 {
-	UsbKeepOrder();
+	KeepOrder();
 	pRing->pTrbs[uIndex].uFlags ^= TRB_CYCLE;
 }
 
 static void RingDoorbell(XHCI *pXhci, uint uSlot, uint uTarget)
 {
-	UsbKeepOrder();
+	KeepOrder();
 	UsbWrite(pXhci->pDoorbells, uSlot * 4, uTarget);
 }
 
@@ -328,7 +328,7 @@ static void Xhci_Check(HOST *pHost)
 		{
 			break;
 		}
-		UsbKeepOrder(); //The rest of it is only read after the bit that says that it is new.
+		KeepOrder(); //The rest of it is only read after the bit that says that it is new.
 		const uint uType = (uFlags >> 10) & 63;
 		if(uType == TRB_EVENT_TRANSFER)
 		{

@@ -18,7 +18,7 @@
 
 class UsbImage {
 public:
-	static void Create(const String &Path, uint uMegabytes, const List<String> &Sources);
+	static void Create(const String &Path, uint uMegabytes, const List<String> &Sources, const List<String> &Over);	//See ImageFiles.
 
 private:
 	UsbImage(ImageFiles *pFiles, uint uMegabytes);

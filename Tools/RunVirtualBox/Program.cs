@@ -20,6 +20,7 @@ namespace RunVirtualBox
               --nvme           The hard disk is an NVMe disk instead of a SATA disk. With UEFI, because the BIOS of VirtualBox can not
                                start from one.
               --cpus <n>       The number of processors, 4 if not given.
+              --debug          Starts the Debug build, from Images\Debug, instead of Release.
               --no-window      Does not open the screen of the machine.
               --name <name>    The name of the machine, TediOS if not given.
 

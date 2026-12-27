@@ -166,7 +166,7 @@ void Delay(uint uMilliSeconds)
 		const ui64 uStart = GetMicroseconds();
 		while(GetMicroseconds() - uStart <= (ui64)uMilliSeconds * 1000)
 		{
-			__asm__ __volatile__ ("pause");
+			__asm__ __volatile__ ("pause" : : : "memory");
 		}
 		return;
 	}
@@ -344,7 +344,7 @@ bool Timer_Start(void)
 			gApicTimer = true;
 			return Smp::StartTicking();
 		}
-		__asm__ __volatile__ ("pause");
+		__asm__ __volatile__ ("pause" : : : "memory");
 	}
 	return true;
 }

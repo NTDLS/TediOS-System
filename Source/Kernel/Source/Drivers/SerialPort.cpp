@@ -60,6 +60,7 @@ static uint gLogCount;
 static uint gLogConsole;			//The console that wrote to the log last.
 static WAITQUEUE gLogQueue;			//Woken when there is something in the log again.
 static volatile bool gLogRuns;		//The thread sends it.
+static volatile uint gLogSending;	//1: the thread writes bytes to the port that it has taken out of the log, without gPortLock.
 
 static uint LockPorts(void)
 {
@@ -134,10 +135,20 @@ void SerialPort::WriteByte(uchar c)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//Is the thread writing to the port now? In a panic, its CPU may have been stopped while it did.
+static bool ThreadSends(void)
+{
+	return AtomicLoad(&gLogSending) && !Locks_InPanic();
+}
+
 //Sends the next bytes of the log if the port can take some. gPortLock must be held. Returns false if it can not.
 bool SerialPort::Pump(void)
 {
 	if(!(inportb(this->uBase + SERIAL_STATUS) & SERIAL_CAN_WRITE))
+	{
+		return false;
+	}
+	if(ThreadSends()) //Its bytes come first.
 	{
 		return false;
 	}
@@ -148,6 +159,30 @@ bool SerialPort::Pump(void)
 		gLogCount--;
 	}
 	return true;
+}
+
+//Like Pump(), for the thread, which has gPortLock with these flags: gives it back before it writes to the port. In a virtual machine, each byte is a
+//	call of the hypervisor, and every CPU that writes to the log would wait for all of them. The interrupts stay off, so that it always gets done.
+bool SerialPort::PumpUnlocked(uint uFlags)
+{
+	byte Bytes[SERIAL_FIFO_BYTES];
+	uint uCount = 0;
+	const bool bReady = (inportb(this->uBase + SERIAL_STATUS) & SERIAL_CAN_WRITE) != 0;
+	while(bReady && uCount < this->uFifo && gLogCount > 0)
+	{
+		Bytes[uCount++] = gLog[gLogFirst];
+		gLogFirst = (gLogFirst + 1) % LOG_SIZE;
+		gLogCount--;
+	}
+	AtomicStore(&gLogSending, 1);
+	Spin_Release(&gPortLock);
+	for(uint uByte = 0; uByte < uCount; uByte++)
+	{
+		outportb(this->uBase + SERIAL_DATA, Bytes[uByte]);
+	}
+	AtomicStore(&gLogSending, 0);
+	Irq_Restore(uFlags);
+	return bReady;
 }
 
 //Sends all of the log, and waits for it. gPortLock must be held.
@@ -324,7 +359,7 @@ void SerialPort::Flush(void)
 	if(this->bAvailable && !this->bOpen)
 	{
 		this->Drain();
-		for(uint uWait = 0; uWait < SERIAL_MAX_WAIT && !(inportb(this->uBase + SERIAL_STATUS) & SERIAL_IS_DONE); uWait++);
+		for(uint uWait = 0; uWait < SERIAL_MAX_WAIT && (!(inportb(this->uBase + SERIAL_STATUS) & SERIAL_IS_DONE) || ThreadSends()); uWait++);
 	}
 	UnlockPorts(uFlags);
 }
@@ -339,17 +374,25 @@ void SerialPort::LogThread(void *pArgument)
 		const uint uSeen = gLogQueue.uGeneration;
 		const uint uFlags = LockPorts();
 		const bool bEmpty = gLogCount == 0;
-		const bool bSent = !bEmpty && Serial->Pump();
+		bool bSent = false;
+		if(bEmpty)
+		{
+			UnlockPorts(uFlags);
+		}
+		else{
+			bSent = Serial->PumpUnlocked(uFlags);
+		}
 		if(bEmpty || bSent)
 		{
 			uLastSent = GetTickCount();
 		}
 		else if(GetTickCount() - uLastSent > SERIAL_MAX_STALL)
 		{
+			const uint uStallFlags = LockPorts();
 			Serial->bAvailable = false;
 			gLogCount = 0;
+			UnlockPorts(uStallFlags);
 		}
-		UnlockPorts(uFlags);
 
 		if(bEmpty)
 		{

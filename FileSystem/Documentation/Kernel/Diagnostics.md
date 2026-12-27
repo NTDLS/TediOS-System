@@ -24,7 +24,7 @@ It displays the error, the registers, where the code was and up to 24 callers. T
 and that is off until an application sets it: `mcpserv` does. Then the previous log says what happened.
 
 The addresses are numbers there, because the kernel does not have its own names. They are in `System\Kernel.sym`, which the build makes: the symbols and the line numbers of `KERNEL.BIN`.
-`read_kernel_log` of `mcpserv` adds the names. On the PC with the source:
+`read_kernel_log` of `mcpserv` adds the names, and the lines with the [Debug build](../Guide/Building.md#release-and-debug). On the PC with the source:
 
 ```bat
 x86_64-elf-addr2line -f -C -e FileSystem\System\Kernel.sym 0x10A2F0

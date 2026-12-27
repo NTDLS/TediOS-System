@@ -110,11 +110,14 @@ static uint gTxNext;
 
 static uint ReadReg(uint uRegister)
 {
-	return *(volatile uint *)(gRegisters + uRegister);
+	const uint uValue = *(volatile uint *)(gRegisters + uRegister);
+	KeepOrder();
+	return uValue;
 }
 
 static void WriteReg(uint uRegister, uint uValue)
 {
+	KeepOrder();
 	*(volatile uint *)(gRegisters + uRegister) = uValue;
 }
 

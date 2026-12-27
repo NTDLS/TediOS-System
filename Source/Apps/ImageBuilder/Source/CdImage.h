@@ -14,7 +14,7 @@
 
 class CdImage {
 public:
-	static void Create(const String &Path, const List<String> &Sources);
+	static void Create(const String &Path, const List<String> &Sources, const List<String> &Over);	//See ImageFiles.
 
 private:
 	CdImage(ImageFiles *pFiles);

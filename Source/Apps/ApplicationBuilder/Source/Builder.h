@@ -6,6 +6,8 @@
     Compiles and links the kernel with its drivers, the libraries and the applications. Each file is compiled once, and only when something has changed (see ObjectState.h). The objects
         stay in the directory Obj, which can always be deleted. Assembling and linking take no time, so they are always done, and for all libraries: also
         for one application.
+    There are two builds of everything. Release goes to the FileSystem of each repository. Debug goes to Obj\Debug\FileSystem of each, and its objects to Obj\Debug: that one is not
+        optimized, and has information for the debugger. Code from others that takes very long is only compiled once, for both: archives, and applications without a project.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -15,7 +17,7 @@
 
 class Builder {
 public:
-	Builder(const String &Root);	//The directory of TediOS.
+	Builder(const String &Root, bool bDebug);	//The directory of TediOS, and which of the two builds.
 	//bAll: the targets are all applications that exist, others in FileSystem are deleted. bClean: compiles everything in the repositories of the targets again.
 	void Build(List<BuildTarget *> &Targets, bool bAll, bool bClean);
 
@@ -44,9 +46,9 @@ private:
 	void AddProject(BuildTarget *pTarget, const String &ObjectDirectory);
 	List<String> GetUserObjects(const BuildTarget *pTarget);
 	void AddAssembly(const Toolchain &Tools, const String &Output, const String &Source);
-	List<String> AddCommon(const Toolchain &Tools, const char *sObjectDirectory, const String &Name, const COMPILEROPTIONS &Options,
-		const String &LastOptions = String(), const StringSet *pExcluded = NULL);
-	String GetCommonObjects(const char *sObjectDirectory, const String &Name);
+	List<String> AddCommon(const Toolchain &Tools, const char *sObjectDirectory, const String &Name);
+	String GetCommonObjects(const String &Objects, const char *sObjectDirectory, const String &Name);
+	COMPILEROPTIONS GetSystemOptions(void);
 	bool MakeCode(const String &Directory);
 	String GetMadeOptions(void);
 	List<String> AddSources(const Toolchain &Tools, const String &Base, const String &Name, const String &ObjectDirectory, const COMPILEROPTIONS &Options,
@@ -79,21 +81,27 @@ private:
 	void CopyDirectories(void);
 	void AddCopiedDirectories(const List<COPIEDDIRECTORY> &Directories, const String &FileSystem);
 
+	String GetFileSystem(const String &SourceDirectory);
+	String GetFileSystem(const Library *pLibrary);
 	String GetOutput(const BuildTarget *pTarget);
 	String GetOutput(const Library *pLibrary);
 	String GetOutput(const Driver *pDriver);
 
+	const bool bDebug;
 	const Toolchain ApplicationTools;
 	const Toolchain KernelTools;
 	const Toolchain DriverTools;
 	String SourceDirectory;
 	String CommonDirectory;
 	List<String> CommonDirectories;	//That of TediOS, and those of applications outside of it.
+	String SharedDirectory;			//The objects that both builds use. All others are below it.
 	String ObjectsDirectory;
+	String SystemOptions;			//How the kernel, the drivers and the libraries are optimized. Projects say it themselves.
 	String SystemDirectory;
 	String DriverSourcesDirectory;
 	String DriversDirectory;
 	String VersionsDirectory;
+	String ArchivesDirectory;		//In SharedDirectory.
 	String DevelopmentDirectory;
 	String StartObject;				//The same for every application, and linked first.
 	String LinkerScript;			//For applications and libraries.

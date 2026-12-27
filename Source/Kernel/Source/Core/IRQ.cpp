@@ -176,7 +176,7 @@ void IRQ_WaitForHandler(int irq)
 {
     while(AtomicLoad(&gRunning[irq & 15]))
     {
-        __asm__ __volatile__ ("pause");
+        __asm__ __volatile__ ("pause" : : : "memory");
     }
 }
 
@@ -454,7 +454,7 @@ static void EnterHandler(uint uIrq)
         (void)AtomicAdd(&gRunning[uIrq], (uint)-1);
         while(IoApic::IsHeld(uIrq) && !Locks_InPanic())
         {
-            __asm__ __volatile__ ("pause");
+            __asm__ __volatile__ ("pause" : : : "memory");
         }
     }
 }

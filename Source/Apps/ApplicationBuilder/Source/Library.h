@@ -53,7 +53,8 @@ class BuildTarget {
 public:
 	//Adds what a line of the list says: a project or all projects of a solution, with options after it, or else the kernel or an application that has no
 	//	project: "C:\TediOS\Source\Apps\Notepad\" Notepad Forms Imaging
-	static void Read(const String &Line, List<BuildTarget *> *pOut);
+	//bDebug: which of the two builds it is when the line does not say it.
+	static void Read(const String &Line, bool bDebug, List<BuildTarget *> *pOut);
 	~BuildTarget(void);
 	bool IsKernel(void) const { return this->Name.IsSameName("Kernel"); }
 	String SourceDirectory(void) const { return this->Directory + "\\Source"; }
@@ -61,6 +62,7 @@ public:
 	String SourceRoot(void) const;
 
 	Project *pProject;				//Its settings and files. NULL without one.
+	bool bDebug;					//It belongs to the Debug build, with the libraries of that.
 	bool bRebuild;					//Everything of it is compiled again, but not the libraries.
 	String Output;					//The complete path, from the project. Empty without one.
 	String Directory;
@@ -71,12 +73,17 @@ public:
 	List<String> Objects;			//To link, in this order.
 
 private:
-	BuildTarget(void) : pProject(NULL), bRebuild(false) { }
+	BuildTarget(void) : pProject(NULL), bDebug(false), bRebuild(false) { }
 	BuildTarget(const BuildTarget &);
 	BuildTarget &operator=(const BuildTarget &);
 
-	static void ReadProjects(const String &Path, const char *sOptions, List<BuildTarget *> *pOut);
+	static void ReadProjects(const String &Path, const char *sOptions, bool bDebug, List<BuildTarget *> *pOut);
+	void FindDebugOutput(void);
 };
+
+//The part of the disk that a repository brings, which gets what is built from its Source: TediOS has one, and so have applications outside of it.
+//	Images\Build.bat combines them. For Debug it only has what is built, and the image takes the rest from the one of Release.
+String FileSystemOf(const String &SourceDirectory, bool bDebug);
 
 //A driver that the kernel loads: a directory in Source\Drivers.
 class Driver {

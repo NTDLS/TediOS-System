@@ -187,19 +187,16 @@ static SPINLOCK gReasonsLock;		//PORT_IS and uReasons of all ports.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//The compiler may not move reads and writes of memory over this. The processor does not do that with those that matter here.
-static inline void KeepOrder(void)
-{
-	__asm__ __volatile__ ("" : : : "memory");
-}
-
 static uint Read(volatile byte *pRegisters, uint uRegister)
 {
-	return *(volatile uint *)(pRegisters + uRegister);
+	const uint uValue = *(volatile uint *)(pRegisters + uRegister);
+	KeepOrder();
+	return uValue;
 }
 
 static void Write(volatile byte *pRegisters, uint uRegister, uint uValue)
 {
+	KeepOrder();
 	*(volatile uint *)(pRegisters + uRegister) = uValue;
 }
 

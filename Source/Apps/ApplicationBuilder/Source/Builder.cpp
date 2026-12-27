@@ -40,16 +40,19 @@ static const char *const KernelAssemblies[] = { "Start", "BIOS", "ApStart" };	//
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-Builder::Builder(const String &Root)
-	: ApplicationTools("CFLAGS"), KernelTools("KERNEL_CFLAGS"), DriverTools("DRIVER_CFLAGS"), CompileOutputs(true)
+Builder::Builder(const String &Root, bool bDebug)
+	: bDebug(bDebug), ApplicationTools("CFLAGS"), KernelTools("KERNEL_CFLAGS"), DriverTools("DRIVER_CFLAGS"), CompileOutputs(true)
 {
 	this->SourceDirectory = Root + "\\Source";
 	this->CommonDirectory = this->SourceDirectory + "\\Common";
-	this->ObjectsDirectory = Root + "\\Obj";
-	this->SystemDirectory = Root + "\\FileSystem";
+	this->SharedDirectory = Root + "\\Obj";
+	this->ObjectsDirectory = bDebug ? this->SharedDirectory + "\\Debug" : this->SharedDirectory;
+	this->SystemOptions = Toolchain::GetSystemOptions(bDebug);
+	this->SystemDirectory = this->GetFileSystem(this->SourceDirectory);
 	this->DriverSourcesDirectory = Root + "\\Source\\Drivers";
 	this->DriversDirectory = this->SystemDirectory + "\\" DRIVER_DIRECTORY;
 	this->VersionsDirectory = this->ObjectsDirectory + "\\Libraries";
+	this->ArchivesDirectory = this->SharedDirectory + "\\Libraries";
 	this->DevelopmentDirectory = this->SystemDirectory + "\\Development\\Libraries";
 	this->StartObject = this->ObjectsDirectory + "\\start.obj";
 	this->LinkerScript = this->CommonDirectory + "\\Application\\link.ld";
@@ -119,7 +122,7 @@ void Builder::Build(List<BuildTarget *> &AllTargets, bool bAll, bool bClean)
 	{
 		this->AddLibraries(Targets);
 		this->AddAssembly(this->ApplicationTools, this->StartObject, this->CommonDirectory + "\\Application\\Start.asm");
-		this->NoteObjects.Add(this->AddCommon(this->ApplicationTools, "Common", "Application", COMPILEROPTIONS()));
+		this->NoteObjects.Add(this->AddCommon(this->ApplicationTools, "Common", "Application"));
 	}
 	for(uint uTarget = 0; uTarget < Targets.Count(); uTarget++)
 	{
@@ -160,14 +163,15 @@ void Builder::Build(List<BuildTarget *> &AllTargets, bool bAll, bool bClean)
 		this->WriteDevelopmentFiles();
 	}
 
+	const char *sWhat = this->bDebug ? "Debug build" : "Build";
 	const uint uTenths = (GetTickCount() - uStart) / 100;
 	if(Targets.Count() == 1)
 	{
-		printf("Build succeeded: %s, %u.%u seconds\n", Files::Name(this->GetOutput(Targets[0])).Text(), uTenths / 10, uTenths % 10);
+		printf("%s succeeded: %s, %u.%u seconds\n", sWhat, Files::Name(this->GetOutput(Targets[0])).Text(), uTenths / 10, uTenths % 10);
 	}
 	else{
 		uint uApplications = Targets.Count();
-		printf("Build succeeded: ");
+		printf("%s succeeded: ", sWhat);
 		for(uint uTarget = 0; uTarget < Targets.Count(); uTarget++)
 		{
 			if(Targets[uTarget]->IsKernel())
@@ -257,10 +261,14 @@ static bool HasText(byte *pData, uint uBytes, const String &Text)
 	return false;
 }
 
-//The kernel does not start an application that was linked with another version of a library.
+//The kernel does not start an application that was linked with another version of a library. The images of Debug have that of Release when there is no other.
 void Builder::CheckOnDemand(const BuildTarget *pTarget)
 {
-	const String Output = this->GetOutput(pTarget);
+	String Output = this->GetOutput(pTarget);
+	if(this->bDebug && !Files::Exists(Output))
+	{
+		Output = FileSystemOf(pTarget->SourceRoot(), false) + Output.From(this->GetFileSystem(pTarget->SourceRoot()).Length());
+	}
 	if(!Files::Exists(Output))
 	{
 		return;
@@ -326,16 +334,15 @@ void Builder::Compile(const List<BuildTarget *> &Cleaned)
 	Job::RunAll(this->AssembleJobs);
 }
 
-//The part of the disk that a repository brings, which gets what is built from its Source: TediOS has one, and so have applications outside of it.
-//	Images\Build.bat combines them.
-static String GetFileSystem(const String &SourceDirectory)
+//Of the build that this makes, see FileSystemOf().
+String Builder::GetFileSystem(const String &SourceDirectory)
 {
-	return Files::Directory(SourceDirectory) + "\\FileSystem";
+	return FileSystemOf(SourceDirectory, this->bDebug);
 }
 
-static String GetFileSystem(const Library *pLibrary)
+String Builder::GetFileSystem(const Library *pLibrary)
 {
-	return GetFileSystem(Files::Directory(pLibrary->CommonDirectory));
+	return this->GetFileSystem(Files::Directory(pLibrary->CommonDirectory));
 }
 
 static void DeleteFiles(const String &Directory, const char *sExtension)
@@ -367,10 +374,11 @@ static void DeleteApplicationsIn(const String &Directory)
 void Builder::DeleteApplications(const List<BuildTarget *> &Targets, const List<BuildTarget *> &Complete)
 {
 	Files::MakeDirectory(this->VersionsDirectory);
+	Files::MakeDirectory(this->ArchivesDirectory);
 	StringSet Done(true);
 	for(uint uTarget = 0; uTarget < Complete.Count(); uTarget++)
 	{
-		const String FileSystem = GetFileSystem(Complete[uTarget]->SourceRoot());
+		const String FileSystem = this->GetFileSystem(Complete[uTarget]->SourceRoot());
 		if(Done.Add(FileSystem.Text()))
 		{
 			DeleteApplicationsIn(FileSystem + "\\" APPS_DIRECTORY);
@@ -393,14 +401,14 @@ void Builder::DeleteApplications(const List<BuildTarget *> &Targets, const List<
 String Builder::GetOutput(const BuildTarget *pTarget)
 {
 	return pTarget->pProject ? pTarget->Output : pTarget->IsKernel() ? this->SystemDirectory + "\\KERNEL.BIN"
-		: GetFileSystem(pTarget->SourceRoot()) + "\\" + pTarget->OutputDirectory + "\\" + pTarget->Name + APPLICATION_EXTENSION;
+		: this->GetFileSystem(pTarget->SourceRoot()) + "\\" + pTarget->OutputDirectory + "\\" + pTarget->Name + APPLICATION_EXTENSION;
 }
 
 //The file for the kernel, and also for the linker, when something uses the library.
 String Builder::GetOutput(const Library *pLibrary)
 {
-	return pLibrary->bArchive ? this->VersionsDirectory + "\\" + pLibrary->Name + ".a"
-		: GetFileSystem(pLibrary) + "\\" LIBRARIES_DIRECTORY "\\" + pLibrary->Name + LIBRARY_EXTENSION;
+	return pLibrary->bArchive ? this->ArchivesDirectory + "\\" + pLibrary->Name + ".a"
+		: this->GetFileSystem(pLibrary) + "\\" LIBRARIES_DIRECTORY "\\" + pLibrary->Name + LIBRARY_EXTENSION;
 }
 
 String Builder::GetOutput(const Driver *pDriver)
@@ -464,7 +472,7 @@ void Builder::AddLibrary(const String &Common, const String &Name, const List<Bu
 		delete pFile;
 		return;
 	}
-	this->AddCopiedDirectories(pFile->CopiedDirectories, GetFileSystem(Files::Directory(Common)));
+	this->AddCopiedDirectories(pFile->CopiedDirectories, this->GetFileSystem(Files::Directory(Common)));
 	const List<String> Own = Files::InDirectory(Common + "\\" + Name);
 	bool bSources = pFile->SourceDirectories.Count() != 0;
 	for(uint uFile = 0; uFile < Own.Count(); uFile++)
@@ -520,33 +528,38 @@ void Builder::AddLibrary(const String &Common, const String &Name, const List<Bu
 	delete pFile;
 }
 
-//Once all libraries are known: the options can come from another one.
+//Once all libraries are known: the options can come from another one. An archive has its own options for how it is optimized, and both builds use the same.
 void Builder::AddLibrarySources(Library *pLibrary)
 {
+	const String &AllObjects = pLibrary->bArchive ? this->SharedDirectory : this->ObjectsDirectory;
+	const String How = pLibrary->bArchive ? String() : this->SystemOptions;
 	COMPILEROPTIONS Options;
 	Options.All = pLibrary->CompilerOptions;
 	Options.Add(this->GetCLibraryOptions(pLibrary->NamedLibraries, pLibrary->bSeparate));
 	Options.Add(pLibrary->LastOptions);
 	const String &Common = pLibrary->CommonDirectory;
 	Options.All += Common.Is(this->CommonDirectory.Text()) ? String() : this->GetNeighborOption();
+	Options.All += How;
 	for(uint uDirectory = 0; uDirectory < pLibrary->Directories.Count(); uDirectory++)
 	{
 		const SOURCEPATH &Directory = pLibrary->Directories[uDirectory];
-		pLibrary->Objects.Add(this->AddSources(this->ApplicationTools, Common, Directory.Path, this->GetCommonObjects("Common", Directory.Path), Options,
-			Directory.Options, pLibrary->ExcludedFiles));
+		pLibrary->Objects.Add(this->AddSources(this->ApplicationTools, Common, Directory.Path, this->GetCommonObjects(AllObjects, "Common", Directory.Path),
+			Options, Directory.Options, pLibrary->ExcludedFiles));
 	}
 	for(uint uFile = 0; uFile < pLibrary->SourceFiles.Count(); uFile++)
 	{
 		const SOURCEPATH &File = pLibrary->SourceFiles[uFile];
 		pLibrary->Objects.Add(this->AddSource(this->ApplicationTools, Common, File.Path,
-			this->GetCommonObjects("Common", Files::Directory(File.Path)), Options, File.Options));
+			this->GetCommonObjects(AllObjects, "Common", Files::Directory(File.Path)), Options, File.Options));
 	}
 	pLibrary->Objects.Sort(CompareFileNames);
+	COMPILEROPTIONS UserOptions = pLibrary->UserOptions;
+	UserOptions.All += How;
 	for(uint uDirectory = 0; uDirectory < pLibrary->UserDirectories.Count(); uDirectory++)
 	{
 		const SOURCEPATH &Directory = pLibrary->UserDirectories[uDirectory];
-		pLibrary->UserObjects.Add(this->AddSources(this->ApplicationTools, Common, Directory.Path, this->GetCommonObjects("Common", Directory.Path),
-			pLibrary->UserOptions, Directory.Options));
+		pLibrary->UserObjects.Add(this->AddSources(this->ApplicationTools, Common, Directory.Path, this->GetCommonObjects(AllObjects, "Common", Directory.Path),
+			UserOptions, Directory.Options));
 	}
 	pLibrary->UserObjects.Sort(CompareFileNames);
 }
@@ -602,8 +615,11 @@ List<Library *> Builder::FindSeparate(const List<String> &Names)
 //	application.
 void Builder::AddTarget(BuildTarget *pTarget)
 {
-	const bool bRelease = !pTarget->pProject || pTarget->pProject->Configuration().Name.IsSameName("Release");
-	const String Directory = this->ObjectsDirectory + "\\" + (bRelease ? String() : pTarget->pProject->Configuration().Name + "\\") + pTarget->Name;
+	//A project can have more configurations than the two of TediOS. An application without one is from others, and the same in both.
+	const String Configuration = pTarget->pProject ? pTarget->pProject->Configuration().Name : String();
+	const bool bOther = !Configuration.IsEmpty() && !Configuration.IsSameName("Release") && !Configuration.IsSameName("Debug");
+	const String &AllObjects = (pTarget->pProject || pTarget->IsKernel()) ? this->ObjectsDirectory : this->SharedDirectory;
+	const String Directory = AllObjects + "\\" + (bOther ? Configuration + "\\" : String()) + pTarget->Name;
 	Files::MakeDirectory(Directory);
 	if(pTarget->bRebuild)
 	{
@@ -638,11 +654,11 @@ void Builder::AddKernel(BuildTarget *pTarget, const String &ObjectDirectory)
 	List<String> Objects;
 	for(uint uDirectory = 0; uDirectory < COUNT(KernelDirectories); uDirectory++)
 	{
-		Objects.Add(this->AddSources(this->KernelTools, pTarget->SourceDirectory(), KernelDirectories[uDirectory], ObjectDirectory, COMPILEROPTIONS()));
+		Objects.Add(this->AddSources(this->KernelTools, pTarget->SourceDirectory(), KernelDirectories[uDirectory], ObjectDirectory, this->GetSystemOptions()));
 	}
 	for(uint uLibrary = 0; uLibrary < COUNT(KernelLibraries); uLibrary++)
 	{
-		Objects.Add(this->AddCommon(this->KernelTools, "KernelCommon", KernelLibraries[uLibrary], COMPILEROPTIONS()));
+		Objects.Add(this->AddCommon(this->KernelTools, "KernelCommon", KernelLibraries[uLibrary]));
 	}
 	Objects.Sort(CompareFileNames);
 	pTarget->Objects.Add(Objects);
@@ -672,6 +688,7 @@ void Builder::AddDriver(const String &Name)
 	COMPILEROPTIONS Options;
 	Options.All = pFile->CompilerOptions;
 	Options.Add(pFile->LastOptions);
+	Options.All += this->SystemOptions;
 
 	Driver *pDriver = new Driver();
 	pDriver->Name = Name;
@@ -700,7 +717,7 @@ void Builder::AddApplication(BuildTarget *pTarget, const String &ObjectDirectory
 	//From the directory above, like Apps, so that errors say which application they are in.
 	const String Apps = Files::Directory(pTarget->Directory);
 	SourcesFile *pFile = GetSourcesFile(pTarget);
-	this->AddCopiedDirectories(pFile->CopiedDirectories, GetFileSystem(pTarget->SourceRoot()));
+	this->AddCopiedDirectories(pFile->CopiedDirectories, this->GetFileSystem(pTarget->SourceRoot()));
 	COMPILEROPTIONS Options;
 	Options.All = pFile->CompilerOptions;
 	Options.Add(this->GetCLibraryOptions(pTarget->Libraries, false));
@@ -738,6 +755,7 @@ void Builder::AddProject(BuildTarget *pTarget, const String &ObjectDirectory)
 	COMPILEROPTIONS Options = this->GetCLibraryOptions(pTarget->Libraries, false);
 	Options.All += this->GetSourceOptions(pTarget->SourceRoot());
 	Options.All += (How.eOptimize == OPTIMIZE_SPEED) ? " -O2" : (How.eOptimize == OPTIMIZE_SIZE) ? " -Os" : "";
+	Options.All += (How.eOptimize == OPTIMIZE_NONE) ? "" : " -fno-omit-frame-pointer";	//See SYS_THREAD_TRACE.
 	Options.All += pProject->bWarnings ? " -Wall" : "";
 	Options.All += How.bDebug ? " -g" : "";
 	const List<String> Defines = pProject->AllDefines();
@@ -814,15 +832,22 @@ void Builder::AddAssembly(const Toolchain &Tools, const String &Output, const St
 }
 
 //A directory in Common of TediOS, or Common itself without a name. The kernel has objects of its own, which do not use the registers of the FPU and SSE.
-List<String> Builder::AddCommon(const Toolchain &Tools, const char *sObjectDirectory, const String &Name, const COMPILEROPTIONS &Options,
-	const String &LastOptions, const StringSet *pExcluded)
+List<String> Builder::AddCommon(const Toolchain &Tools, const char *sObjectDirectory, const String &Name)
 {
-	return this->AddSources(Tools, this->CommonDirectory, Name, this->GetCommonObjects(sObjectDirectory, Name), Options, LastOptions, pExcluded);
+	return this->AddSources(Tools, this->CommonDirectory, Name, this->GetCommonObjects(this->ObjectsDirectory, sObjectDirectory, Name), this->GetSystemOptions());
 }
 
-String Builder::GetCommonObjects(const char *sObjectDirectory, const String &Name)
+COMPILEROPTIONS Builder::GetSystemOptions(void)
 {
-	const String Directory = Files::Combine(this->ObjectsDirectory + "\\" + sObjectDirectory, Name);
+	COMPILEROPTIONS Options;
+	Options.All = this->SystemOptions;
+	return Options;
+}
+
+//Objects: those of this build, or of both.
+String Builder::GetCommonObjects(const String &Objects, const char *sObjectDirectory, const String &Name)
+{
+	const String Directory = Files::Combine(Objects + "\\" + sObjectDirectory, Name);
 	Files::MakeDirectory(Directory);
 	return Directory;
 }
@@ -1314,8 +1339,8 @@ Job *Builder::GetArchiveJob(const Library *pLibrary)
 	pJob->Name = pLibrary->Name;
 	pJob->Executable = this->ApplicationTools.Archiver;
 	pJob->Arguments = String(pLibrary->ArchivePath.IsEmpty() ? "qcsDT " : "qcsD ") + Quoted(Files::Name(Output)) + " ";
-	AddPaths(this->VersionsDirectory, pLibrary->Objects, &pJob->Arguments);
-	pJob->Directory = this->VersionsDirectory;
+	AddPaths(this->ArchivesDirectory, pLibrary->Objects, &pJob->Arguments);
+	pJob->Directory = this->ArchivesDirectory;
 	pJob->Output = Output;
 	return pJob;
 }
@@ -1334,12 +1359,14 @@ Job *Builder::GetLinkJob(const Library *pLibrary)
 		pLibrary->bSeparate || pLibrary->NamedLibraries.Count() != 0);
 }
 
-//The kernel has no symbols, because it is only its code and data. The same once more as an ELF file has them: for finding the function of an address.
+//The kernel has no symbols, because it is only its code and data. The same once more as an ELF file has them: for finding the function of an address. That of
+//	Debug also has the lines.
 Job *Builder::GetSymbolsJob(const BuildTarget *pKernel)
 {
 	const String Output = this->SystemDirectory + "\\" KERNEL_SYMBOLS;
 	Files::MakeDirectory(Files::Directory(Output));
-	return this->GetLinkJob(Files::Name(Output), Output, pKernel->SourceDirectory() + "\\link.ld", "--oformat elf64-x86-64 --strip-debug ", pKernel->Objects, String());
+	return this->GetLinkJob(Files::Name(Output), Output, pKernel->SourceDirectory() + "\\link.ld",
+		this->bDebug ? "--oformat elf64-x86-64 " : "--oformat elf64-x86-64 --strip-debug ", pKernel->Objects, String());
 }
 
 Job *Builder::GetLinkJob(const BuildTarget *pTarget)
@@ -1391,7 +1418,7 @@ Job *Builder::GetSharedLinkJob(const String &Name, const String &Output, const S
 	String AllOptions = Options + " " SHARED_OPTIONS " ";
 	for(uint uCommon = 0; uCommon < this->CommonDirectories.Count(); uCommon++)
 	{
-		const String FileSystem = GetFileSystem(Files::Directory(this->CommonDirectories[uCommon]));
+		const String FileSystem = this->GetFileSystem(Files::Directory(this->CommonDirectories[uCommon]));
 		AllOptions += String("-rpath-link ") + Quoted(FileSystem + "\\" LIBRARIES_DIRECTORY) + " ";
 	}
 	return this->GetLinkJob(Name, Output, this->LinkerScript, AllOptions, AllObjects, Last);
@@ -1405,9 +1432,9 @@ Job *Builder::GetLinkJob(const String &Name, const String &Output, const String 
 	pJob->Name = Name;
 	pJob->Executable = this->ApplicationTools.Linker;
 	pJob->Arguments = this->ApplicationTools.LinkerOptions + " " + Options + "-T " + Quoted(Script) + " -o " + Quoted(Output) + " ";
-	AddPaths(this->ObjectsDirectory, Objects, &pJob->Arguments);
+	AddPaths(this->SharedDirectory, Objects, &pJob->Arguments);
 	pJob->Arguments += Last;
-	pJob->Directory = this->ObjectsDirectory;
+	pJob->Directory = this->SharedDirectory;
 	pJob->Output = Output;
 	return pJob;
 }
@@ -1481,7 +1508,7 @@ void Builder::WriteDevelopmentFiles(void)
 	{
 		if(!this->Libraries[uLibrary]->ArchivePath.IsEmpty())
 		{
-			const String Target = Files::Combine(GetFileSystem(this->Libraries[uLibrary]), this->Libraries[uLibrary]->ArchivePath);
+			const String Target = Files::Combine(this->GetFileSystem(this->Libraries[uLibrary]), this->Libraries[uLibrary]->ArchivePath);
 			Files::MakeDirectory(Files::Directory(Target));
 			Files::CopyIfChanged(this->GetOutput(this->Libraries[uLibrary]), Target);
 		}
@@ -1534,7 +1561,7 @@ void Builder::CopyDirectories(void)
 	}
 	for(uint uCommon = 0; uCommon < this->CommonDirectories.Count(); uCommon++)
 	{
-		const String HeadersDirectory = GetFileSystem(Files::Directory(this->CommonDirectories[uCommon])) + "\\" HEADERS_DIRECTORY;
+		const String HeadersDirectory = this->GetFileSystem(Files::Directory(this->CommonDirectories[uCommon])) + "\\" HEADERS_DIRECTORY;
 		const List<String> Headers = Files::DirectoryExists(HeadersDirectory) ? Files::InTree(HeadersDirectory) : List<String>();
 		for(uint uPath = 0; uPath < Headers.Count(); uPath++)
 		{

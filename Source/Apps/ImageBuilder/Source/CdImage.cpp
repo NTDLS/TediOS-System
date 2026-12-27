@@ -35,9 +35,9 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void CdImage::Create(const String &Path, const List<String> &Sources)
+void CdImage::Create(const String &Path, const List<String> &Sources, const List<String> &Over)
 {
-	CdImage Cd(new ImageFiles(Sources, true));
+	CdImage Cd(new ImageFiles(Sources, Over, true));
 	List<ImageItem *> Loaded;
 	Loaded.Add(Cd.pFiles->GetFile(KERNEL_FILE));
 	for(uint uFile = 0; uFile < BOOT_FILES; uFile++)

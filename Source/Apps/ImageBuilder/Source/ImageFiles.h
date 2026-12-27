@@ -41,15 +41,19 @@ class ImageFiles {
 public:
 	//Finds all files. The contents of the directories are combined into the root of the image. A USB stick can have every name that the Simple File System
 	//	allows, like with spaces. A CD allows fewer names, and what has another one is left out with a warning.
-	ImageFiles(const List<String> &Sources, bool bForCd);
+	//Over: directories after them. A file in one of these replaces another with its name, which is otherwise an error.
+	ImageFiles(const List<String> &Sources, const List<String> &Over, bool bForCd);
 	ImageItem *GetFile(const char *sPath);	//Ends the application if it is not there.
 
 	List<ImageItem *> Directories;	//The root comes first. The others are by depth, then by name, like the CD needs them.
 	List<ImageItem *> AllFiles;		//Those of all directories, in the order of the directories.
 
 private:
+	bool IsOver(const String &Source);
 	void ReadDirectory(ImageItem *pDirectory, bool bForCd);
 	void AddItem(ImageItem *pDirectory, const String &Source, bool bDirectory, bool bForCd);
+
+	List<String> Over;
 };
 
 //Numbers as they are on a disk. The processor stores them like the little one.

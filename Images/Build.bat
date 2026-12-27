@@ -1,6 +1,8 @@
 @ECHO OFF
 REM Creates the bootable CD image TediOS.iso and the image for a USB stick TediOS.img:
-REM   Build.bat [directories of repositories with other applications, like ..\..\TediOS-Games]
+REM   Build.bat [debug] [directories of repositories with other applications, like ..\..\TediOS-Games]
+REM With "debug", they are in the directory Debug, and have what the Debug build made instead of the same files of Release. It is in Obj\Debug\FileSystem of
+REM each repository. What the Debug build does not make, like clangd, is that of Release.
 REM Both get everything in the directory FileSystem, at the same place: put a file there, and it is on the disks. Each of the others has
 REM a FileSystem too, with its own part. All are combined, and no file can be in two of them. This one has at least:
 REM   KERNEL.BIN     The kernel, from its Build.bat. The boot loader loads it, it is not an application.
@@ -20,8 +22,18 @@ SETLOCAL
 CALL "%~dp0..\Source\Common\Toolchain.bat"
 
 SET IMAGES=%~dp0
+SET BUILT=FileSystem
+SET OUTPUT_DIRECTORY=
+IF "%USB_SIZE%"=="" SET USB_SIZE=288
+IF /I NOT "%~1"=="debug" GOTO HaveConfiguration
+SET BUILT=Obj\Debug\FileSystem
+SET OUTPUT_DIRECTORY=Debug\
+IF %USB_SIZE% LSS 384 SET USB_SIZE=384
+SHIFT
+:HaveConfiguration
 SET REPOSITORIES=".."
 SET PARTS="..\FileSystem"
+SET OVER="..\%BUILT%"
 :NextRepository
 IF "%~1"=="" GOTO HaveRepositories
 IF NOT EXIST "%~f1\FileSystem" (
@@ -30,18 +42,20 @@ IF NOT EXIST "%~f1\FileSystem" (
 )
 SET REPOSITORIES=%REPOSITORIES% "%~f1"
 SET PARTS=%PARTS% "%~f1\FileSystem"
+IF EXIST "%~f1\%BUILT%" SET OVER=%OVER% "%~f1\%BUILT%"
 SHIFT
 GOTO NextRepository
 :HaveRepositories
 
 CD /D "%IMAGES%" || EXIT /B 1
 SET FILES=..\FileSystem
-IF "%USB_SIZE%"=="" SET USB_SIZE=288
+IF DEFINED OUTPUT_DIRECTORY SET PARTS=%PARTS% --over %OVER%
+IF DEFINED OUTPUT_DIRECTORY IF NOT EXIST Debug MD Debug
 SET EFI_FLAGS=-m64 -std=gnu++98 -O2 -Wall -ffreestanding -nostdlib -fno-builtin -fno-rtti -fno-exceptions -fno-stack-protector -fpie -fvisibility=hidden -mno-red-zone -mgeneral-regs-only
 SET IMAGEBUILDER=..\Tools\Bin\ImageBuilder.exe
 IF NOT EXIST "%IMAGEBUILDER%" CALL ..\BuildTools.bat builders || GOTO Failed
 
-IF NOT EXIST "%FILES%\KERNEL.BIN" (
+IF NOT EXIST "..\%BUILT%\KERNEL.BIN" (
 	Echo The kernel has not been built yet.
 	GOTO Failed
 )
@@ -67,15 +81,15 @@ x86_64-elf-objcopy.exe -O binary Temp\EfiLoader.elf Temp\CD\boot\bootx64.efi || 
 "%IMAGEBUILDER%" efi "%FILES%\boot\efiboot.bin" Temp\CD\boot\bootx64.efi || GOTO Failed
 
 Echo Creating the USB image...
-"%IMAGEBUILDER%" usb TediOS.img %USB_SIZE% %PARTS% || GOTO Failed
+"%IMAGEBUILDER%" usb %OUTPUT_DIRECTORY%TediOS.img %USB_SIZE% %PARTS% || GOTO Failed
 
 Echo Creating the CD image...
-"%IMAGEBUILDER%" cd TediOS.iso Temp\CD %PARTS% || GOTO Failed
+"%IMAGEBUILDER%" cd %OUTPUT_DIRECTORY%TediOS.iso Temp\CD %PARTS% || GOTO Failed
 
 Echo Cleaning...
 RD /S /Q Temp
 
-Echo Build succeeded: Images\TediOS.iso and Images\TediOS.img
+Echo Build succeeded: Images\%OUTPUT_DIRECTORY%TediOS.iso and Images\%OUTPUT_DIRECTORY%TediOS.img
 EXIT /B 0
 
 :Failed
@@ -100,14 +114,14 @@ REM of the repository %2, or where "output" in its Application.txt says. The Bui
 SET OUTPUT=
 SET NAME=
 FOR %%B IN ("%~1\*.vdproj") DO SET NAME=%%~nB
-IF NOT DEFINED NAME FOR /F "usebackq tokens=1,3,4" %%B IN ("%~1\Build.bat") DO IF /I "%%B"=="CALL" IF NOT "%%C"=="||" SET NAME=%%D
+IF NOT DEFINED NAME FOR /F "usebackq tokens=1,3,4" %%B IN ("%~1\Build.bat") DO IF /I "%%B"=="CALL" IF NOT "%%C"=="%%*" SET NAME=%%D
 IF NOT DEFINED NAME (
 	CALL :CheckApplications "%~2" "%~1"
 	EXIT /B
 )
 IF EXIST "%~1\Application.txt" FOR /F "usebackq tokens=1,2" %%B IN ("%~1\Application.txt") DO IF "%%B"=="output" SET OUTPUT=%%C
-IF DEFINED OUTPUT IF EXIST "%~2\FileSystem\%OUTPUT%\%NAME%.bxe" EXIT /B 0
-IF NOT DEFINED OUTPUT IF EXIST "%~2\FileSystem\Apps\%NAME%\%NAME%.bxe" EXIT /B 0
-IF NOT DEFINED OUTPUT IF EXIST "%~2\FileSystem\Apps\Utility\%NAME%.bxe" EXIT /B 0
+IF DEFINED OUTPUT IF EXIST "%~2\%BUILT%\%OUTPUT%\%NAME%.bxe" EXIT /B 0
+IF NOT DEFINED OUTPUT IF EXIST "%~2\%BUILT%\Apps\%NAME%\%NAME%.bxe" EXIT /B 0
+IF NOT DEFINED OUTPUT IF EXIST "%~2\%BUILT%\Apps\Utility\%NAME%.bxe" EXIT /B 0
 Echo %NAME% has not been built yet.
 EXIT /B 1

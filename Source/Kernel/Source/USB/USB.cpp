@@ -203,7 +203,7 @@ bool UsbSubmitLocked(USBTRANSFER *pTransfer)
 	pTransfer->pNext = pHost->pPending;
 	pHost->pPending = pTransfer;
 	pPipe->pActive = pTransfer;
-	UsbKeepOrder(); //All of it must be in memory before the controller starts.
+	KeepOrder(); //All of it must be in memory before the controller starts.
 	if(!pHost->pDriver->Submit(pTransfer))
 	{
 		pHost->pPending = pTransfer->pNext;

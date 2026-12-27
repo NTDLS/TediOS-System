@@ -233,7 +233,7 @@ void Kill(PROCESS *pProcess)
 //Ends the current thread. The last thread of a process exits the process: its parent or the reaper frees it.
 void ExitProcessThread(int iExitCode)
 {
-	__asm__ __volatile__ ("sti"); //Also when a fault ended it: the code that failed never continues.
+	__asm__ __volatile__ ("sti" : : : "memory"); //Also when a fault ended it: the code that failed never continues.
 	PROCESS *pProcess = CurrentProcess();
 	if(pProcess == &gKernelProcess)
 	{

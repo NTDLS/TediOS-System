@@ -277,7 +277,7 @@ const byte *Scheduler::FpuState(THREAD *pThread)
 
 static void WriteThreadBase(uintptr_t uBase)
 {
-	__asm__ __volatile__ ("wrmsr" : : "c" (MSR_FS_BASE), "a" ((uint)uBase), "d" ((uint)(uBase >> 32)));
+	__asm__ __volatile__ ("wrmsr" : : "c" (MSR_FS_BASE), "a" ((uint)uBase), "d" ((uint)(uBase >> 32)) : "memory");
 }
 
 //The processor does not accept every number, and crashes in the kernel instead of the process.
@@ -372,7 +372,7 @@ static void Switch(void)
 		{
 			SaveFpu(pCurrent);
 			pCurrent->bFpuUsed = true;
-			__asm__ __volatile__ ("movq %0, %%cr0" : : "r" (uCr0 | 0x08u));
+			__asm__ __volatile__ ("movq %0, %%cr0" : : "r" (uCr0 | 0x08u) : "memory");
 		}
 
 		pCpu->pCurrent = pNext;
@@ -424,7 +424,7 @@ static void ThreadStart(void)
 	{
 		Bkl::Reacquire(1); //A thread of the kernel gives it back itself, if it works without it.
 	}
-	__asm__ __volatile__ ("sti");
+	__asm__ __volatile__ ("sti" : : : "memory");
 	pThread->pEntry(pThread->pArgument);
 	Die();
 }
@@ -436,16 +436,16 @@ static void IdleThread(void *pArgument)
 	PERCPU *pCpu = Scheduler::Cpu();
 	for(;;)
 	{
-		__asm__ __volatile__ ("cli");
+		__asm__ __volatile__ ("cli" : : : "memory");
 		pCpu->bKicked = false;
 		if((pCpu->uIndex == 0 && gKernelQueue.pFirst) || gProcessQueue.pFirst)
 		{
 			Schedule();
-			__asm__ __volatile__ ("sti");
+			__asm__ __volatile__ ("sti" : : : "memory");
 		}
 		else{
 			//Interrupts only start after the next instruction, so a wake can not come between the check and the halt.
-			__asm__ __volatile__ ("sti; hlt");
+			__asm__ __volatile__ ("sti; hlt" : : : "memory");
 		}
 	}
 }
@@ -977,14 +977,14 @@ void Scheduler::DumpThreads(void)
 //	stopped running. Interrupts are off. The kernel does not use the FPU in interrupt handlers.
 void Scheduler::HandleFpuTrap(void)
 {
-	__asm__ __volatile__ ("clts");
+	__asm__ __volatile__ ("clts" : : : "memory");
 	THREAD *pThread = Current();
 	if(pThread->bFpuUsed)
 	{
 		RestoreFpu(pThread);
 	}
 	else{
-		__asm__ __volatile__ ("fninit");
+		__asm__ __volatile__ ("fninit" : : : "memory");
 		const uint uControl = 0x1F80u; //Like the FPU: nothing that goes wrong is an exception.
 		__asm__ __volatile__ ("ldmxcsr %0" : : "m" (uControl));
 		pThread->bFpuUsed = true;

@@ -352,7 +352,7 @@ static void Link(HOST *pHost, UHCIPIPE *pPipe)
 	UHCIPIPE *pFirst = ((UHCI *)pHost->pData)->Lists[pPipe->uList];
 	pPipe->pNext = pFirst->pNext;
 	pPipe->uNextQueue = pFirst->uNextQueue;
-	UsbKeepOrder();
+	KeepOrder();
 	pFirst->uNextQueue = QueueLink(pPipe);
 	pFirst->pNext = pPipe;
 	KLock_Release(&pHost->Lock, uFlags);
@@ -502,7 +502,7 @@ static bool Uhci_Submit(USBTRANSFER *pTransfer)
 		//It leads to itself: whenever the controller writes to the queue, it writes the same. Bochs also does that when the device has nothing to send yet.
 		pPipe->Packets[0].uNext = DeviceAddress(&pPipe->Packets[0]);
 	}
-	UsbKeepOrder();
+	KeepOrder();
 	pPipe->uFirst = DeviceAddress(&pPipe->Packets[0]);
 	return true;
 }

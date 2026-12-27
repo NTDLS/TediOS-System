@@ -71,7 +71,7 @@
 
 static void WriteMsr(uint uRegister, ui64 uValue)
 {
-	__asm__ __volatile__ ("wrmsr" : : "c" (uRegister), "a" ((uint)uValue), "d" ((uint)(uValue >> 32)));
+	__asm__ __volatile__ ("wrmsr" : : "c" (uRegister), "a" ((uint)uValue), "d" ((uint)(uValue >> 32)) : "memory");
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

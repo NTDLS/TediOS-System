@@ -1,10 +1,13 @@
 @ECHO OFF
 REM Builds everything, then starts the boot CD in Bochs.
+REM With "debug", it is the Debug build instead of Release, see Build.bat.
 SETLOCAL
 CD /D "%~dp0"
 SET PATH=%PATH%;C:\Program Files\Bochs-3.1
 
-CALL "%~dp0BuildEverything.bat" || GOTO Failed
+SET CD_IMAGE=../../Images/TediOS.iso
+FOR %%W IN (release %*) DO IF /I "%%~W"=="debug" SET CD_IMAGE=../../Images/Debug/TediOS.iso
+CALL "%~dp0BuildEverything.bat" %* || GOTO Failed
 
 REM Empty disks, not formatted. The cylinders, heads and sectors must be the same as in Bochs.bxrc.
 CD Emulators\BOCHS
@@ -13,7 +16,7 @@ IF NOT EXIST ata0_Disk0.img "%IMAGEBUILDER%" bochs ata0_Disk0.img 65 16 63 || GO
 IF NOT EXIST ata1_Disk1.img "%IMAGEBUILDER%" bochs ata1_Disk1.img 4161 16 63 || GOTO Failed
 
 Echo Starting Bochs...
-bochs.exe -q -f Bochs.bxrc
+bochs.exe -q -f Bochs.bxrc "ata1-slave: type=cdrom, path=%CD_IMAGE%, status=inserted"
 EXIT /B 0
 
 :Failed

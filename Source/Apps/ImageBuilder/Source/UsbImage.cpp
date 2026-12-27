@@ -22,13 +22,13 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void UsbImage::Create(const String &Path, uint uMegabytes, const List<String> &Sources)
+void UsbImage::Create(const String &Path, uint uMegabytes, const List<String> &Sources, const List<String> &Over)
 {
 	if(uMegabytes < 2)
 	{
 		FailBuild("The disk must be at least 2 MB.");
 	}
-	ImageFiles *pFiles = new ImageFiles(Sources, false);
+	ImageFiles *pFiles = new ImageFiles(Sources, Over, false);
 	(void)pFiles->GetFile(KERNEL_FILE);
 	for(uint uFile = 0; uFile < BOOT_FILES; uFile++)
 	{

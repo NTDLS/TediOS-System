@@ -375,7 +375,7 @@ static uint TakeSection(QUEUE *pQueue)
 		{
 			return uFound;
 		}
-		__asm__ __volatile__ ("pause");
+		__asm__ __volatile__ ("pause" : : : "memory");
 	} while(GetTickCount() - uStart < SEND_TIME);
 	return NO_SECTION;
 }

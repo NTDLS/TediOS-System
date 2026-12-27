@@ -19,8 +19,15 @@ SET STRIP=x86_64-elf-strip.exe
 SET LDFLAGS=-m elf_x86_64
 SET NASMFLAGS=-f elf64
 
-REM Files are compiled without optimization, except those with "#pragma GCC optimize". Those need -finline: without it, GCC calls even the
-REM smallest function for each pixel, whatever the pragma says. It changes nothing for the others.
+REM Release is optimized, and Debug is not, except the files with "#pragma GCC optimize". Those need -finline: without it, GCC calls even the
+REM smallest function for each pixel, whatever the pragma says. It changes nothing for the others. RELEASE_FLAGS and DEBUG_FLAGS are for the kernel, the
+REM drivers and the libraries, after all other options. The projects of applications say it themselves.
+REM   -fno-omit-frame-pointer          The kernel and the debugger find with it who called a function.
+REM   -fno-strict-aliasing             Packets, sectors and tables are read as the structures that they have.
+REM   -fwrapv                          Numbers that become too large start again, like the CPU does it.
+REM   -fno-delete-null-pointer-checks  There is memory at address 0, and the kernel reads what the BIOS has there.
+SET RELEASE_FLAGS=-O2 -fno-omit-frame-pointer -fno-strict-aliasing -fwrapv -fno-delete-null-pointer-checks
+SET DEBUG_FLAGS=-O0 -g
 SET CFLAGS=-m64 -std=gnu++98 -finline -Wno-write-strings -Wformat -ffreestanding -nostdlib -fno-builtin -fno-rtti -fno-exceptions
 
 REM The kernel must not use the registers of the FPU and SSE, they belong to the application that was interrupted. And an interrupt uses

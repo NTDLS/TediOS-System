@@ -73,24 +73,48 @@ images.
 
 The first time, it also builds the [two tools](#the-tools) that do all this.
 
+## Release and Debug
+
+```bat
+BuildEverything.bat
+BuildEverything.bat debug
+```
+
+Without `debug`, it is the *Release* build: the one to use, to install and to measure. `debug` is the one to look for errors in, with the lines and variables of everything:
+
+| | Release | Debug |
+|---|---|---|
+| The code | Optimized with `-O2` | Not optimized, so every step of the debugger is the next line, and every variable has its value |
+| Information for the debugger | None. Functions and call stacks still have names | Everywhere: [Visual Dev](VisualDev.md#debugging) steps from an application into `Forms` or another library, and [call stacks](McpServ.md) have lines, those of the kernel too |
+| What is built | `FileSystem` of each repository | `Obj\Debug\FileSystem` of each repository |
+| The images | `Images\TediOS.iso`, `Images\TediOS.img` | `Images\Debug\TediOS.iso`, `Images\Debug\TediOS.img` |
+
+Both are kept next to each other, with objects of their own, so changing between them compiles nothing again. All batch files that build or start TediOS take `debug`, like
+`BuildAndRunHyperV.bat debug`, `Source\Apps\Notepad\Build.bat debug` and `Source\Kernel\Build.bat debug`.
+
+An application or a library of one build also runs on the disk of the other: copy only `FORMS.BXL` of *Debug* to a system of *Release*, for example, to step into `Forms` there.
+
+Some things are the same in both, and optimized: the libraries that are linked into applications, like `libstdc++` and those of GCC and LLVM, the compilers themselves, and the
+files with `#pragma GCC optimize`, which draw, encrypt or calculate hashes. The images of *Debug* have what only *Release* makes, like clangd.
+
 ## The batch files
 
 | File | What it does |
 |---|---|
-| `Build.bat [clean]` | Builds `TediOS-System`, but not the tools, and makes the images with it alone |
-| `BuildEverything.bat [clean]` | The same with all repositories next to it |
+| `Build.bat [debug] [clean]` | Builds `TediOS-System`, but not the tools, and makes the images with it alone |
+| `BuildEverything.bat [debug] [clean]` | The same with all repositories next to it |
 | `BuildTools.bat [builders]` | Builds the [tools for Windows](#the-tools) into `Tools\Bin`. With `builders`, only `ApplicationBuilder` and `ImageBuilder`. The others only do this when a tool is missing: run it again after changing one, or one of the libraries `BuildTools`, `CodeTools`, `FormFiles` and `Text` |
 | `BuildProject.bat <file> [options]` | Builds a [project or a solution](#the-project-of-an-application), in the configuration that you want, like `vdbuild` in TediOS |
-| `BuildAndRunHyperV.bat` | Builds everything and starts it in Hyper-V |
-| `BuildAndChangeCD.bat` | Builds everything and puts the new CD in the running Hyper-V machine |
-| `BuildAndRunVirtualBox.bat` | Builds everything and starts it in VirtualBox |
-| `BuildAndRunBOCHS.bat` | Builds everything and starts it in Bochs |
+| `BuildAndRunHyperV.bat [debug]` | Builds everything and starts it in Hyper-V |
+| `BuildAndChangeCD.bat [debug]` | Builds everything and puts the new CD in the running Hyper-V machine |
+| `BuildAndRunVirtualBox.bat [debug]` | Builds everything and starts it in VirtualBox |
+| `BuildAndRunBOCHS.bat [debug]` | Builds everything and starts it in Bochs |
 | `SendFile.bat <file> [port]` | Sends a file to TediOS over a serial port |
 | `Source\Apps\<Name>\Build.bat`<br>`Source\TestApps\<Name>\Build.bat` | Builds only that application, or what `BuildProject.bat` could with the same options. Not the images |
-| `Source\Kernel\Build.bat` | Builds only the kernel and its drivers. Not the images |
-| `Images\Build.bat` | Makes only the images, from the directory `FileSystem`. Also with [other repositories](#images-with-several-repositories) |
-| `Emulators\HyperV\Run.bat` | Starts Hyper-V without building |
-| `Emulators\VirtualBox\Run.bat` | Starts VirtualBox without building |
+| `Source\Kernel\Build.bat [debug]` | Builds only the kernel and its drivers. Not the images |
+| `Images\Build.bat [debug]` | Makes only the images, from the directory `FileSystem`. Also with [other repositories](#images-with-several-repositories) |
+| `Emulators\HyperV\Run.bat [--debug]` | Starts Hyper-V without building |
+| `Emulators\VirtualBox\Run.bat [--debug]` | Starts VirtualBox without building |
 
 ## The directory FileSystem
 
@@ -154,8 +178,8 @@ compiled and where it goes. The build on Windows, `Build.bat` in TediOS, Visual 
 | `name` | The name of the application. The file and the directory have it too, with the same capitals |
 | `system` | Always `true` for what is built like TediOS |
 | `libraries` | The libraries that it uses: directories of `Source\Common` |
-| `optimize` | `speed` is `-O2`, and `none` is best for the debugger. It is only for the code of the application: the libraries are the same for both configurations |
-| `output` | *Release* is what goes on the disk: `FileSystem\Apps\Notepad\Notepad.bxe`, or `FileSystem\Apps\Utility\Notepad.bxe` for an application without forms. *Debug* stays next to the source, and is not in the images |
+| `optimize` | `speed` is `-O2`, and `none` is best for the debugger. Libraries follow the [build](#release-and-debug), not the project |
+| `output` | *Release* is what goes on the disk: `FileSystem\Apps\Notepad\Notepad.bxe`, or `FileSystem\Apps\Utility\Notepad.bxe` for an application without forms. The `output` of *Debug* is only for Visual Dev and `vdbuild` in TediOS. The build puts it in `Obj\Debug\FileSystem`, at the same place as *Release* |
 
 There is no list of source files. All that are in its directory are compiled, except what [`ignore` and `exclude`](VisualDev.md#the-project-file) say.
 
@@ -177,19 +201,20 @@ The applications are in solutions, which Visual Dev opens and `BuildProject.bat`
 
 ```bat
 BuildProject.bat Source\Apps\Apps.vdsln
-BuildProject.bat Source\Apps\Notepad\Notepad.vdproj /configuration Debug /define TEST=1
+BuildProject.bat Source\Apps\Notepad\Notepad.vdproj debug /define TEST=1
 ```
 
 | Option | What it does |
 |---|---|
-| `/configuration <name>` | *Debug* or *Release*. Without it, *Release* |
+| `debug` | The [Debug build](#release-and-debug) of the projects and all libraries. Without it, *Release* |
+| `/configuration <name>` | The same with *Debug*, or another configuration of the project |
 | `/rebuild` | Compiles everything of these projects again |
 | `/optimize <none, speed or size>` | Instead of what the project says. The next build without it compiles everything again |
 | `/debug on` | With information for the debugger |
 | `/define <NAME[=value]>` | More than one is possible |
 | `/option <option>` | For the compiler, like `-Wextra`. More than one is possible |
 
-The full build finds the applications by their `Build.bat`, and always makes *Release*. A new application also has to be in the solution to be displayed in Visual Dev.
+The full build finds the applications by their `Build.bat`. A new application also has to be in the solution to be displayed in Visual Dev.
 
 In TediOS, Visual Dev and `vdbuild` link with the libraries that TediOS runs with, and only compile the application. `Build.bat` compiles the libraries too, so use that one after a change in `Source\Common`.
 
@@ -293,12 +318,14 @@ Images\Build.bat ..\TediOS-Games ..\TediOS-VisualDev
 Directories that are in several of them become one, like `Apps`. A file can only be in one of them: the build fails and says which two there are. It also fails when an
 application of any of them has not been built. Without directories, the images have TediOS alone. So do those that `Build.bat` makes. `BuildEverything.bat` names all repositories next to it.
 
+With `debug` as the first word, a file in `Obj\Debug\FileSystem` of a repository takes the place of the same one in its `FileSystem`.
+
 ## How it works
 
 `BuildApplication.bat` gives the application to `Tools\Bin\ApplicationBuilder.exe`. In a full build, each `Build.bat` only adds its application to a list
 (the file in `BUILD_LIST`), and they are built together.
 
-The objects are in the directory `Obj`, which can always be deleted. Next to each object is a list of the headers it was made from and the
+The objects are in the directory `Obj`, and those of [Debug](#release-and-debug) in `Obj\Debug`. Both can always be deleted. Next to each object is a list of the headers it was made from and the
 command that made it. It is compiled again when one of them has changed, or when a new header takes the place of one because its directory is searched earlier.
 
 Every directory of `Source\Common` with sources is a library, also in [another directory](#applications-in-another-directory), and the build always makes all of them, except those that are
@@ -316,7 +343,9 @@ The compiler settings are in `Source\Common\Toolchain.bat`:
 | `-std=gnu++98` | C++98, with the extensions of GCC |
 | `-ffreestanding -nostdlib -fno-builtin` | No standard library. [What there is instead](../API/Text.md) |
 | `-fno-rtti -fno-exceptions` | No `dynamic_cast`, `typeid`, `try` or `throw` |
-| `-finline` | Only for files of the libraries and the kernel with `#pragma GCC optimize`: without it, they still call every small function. The others there are not optimized. Applications are, as [their projects](#the-project-of-an-application) say |
+| `RELEASE_FLAGS` | For the kernel, the drivers and the libraries in *Release*. `-O2`, without what is not safe in a kernel: `-fno-strict-aliasing`, `-fwrapv` and `-fno-delete-null-pointer-checks`. `-fno-omit-frame-pointer` is for call stacks, which go from one function to the next with that register. Applications have it too, and are optimized as [their projects](#the-project-of-an-application) say |
+| `DEBUG_FLAGS` | The same for *Debug*: `-O0 -g` |
+| `-finline` | Only for files with `#pragma GCC optimize` in *Debug*: without it, they still call every small function |
 | `C_FLAGS` | For `.c` files, which are only from others: zlib, SQLite, Mbed TLS, newlib, binutils, TinyCC and GCC. They find the headers of [CRuntime](../Libraries/CRuntime.md), or those of [Newlib](../Libraries/Newlib.md) if they use that |
 | `-m64`, `LDFLAGS`, `NASMFLAGS` | 64-bit code, for the kernel and the applications |
 | `LIBRARY_FLAGS` | Only for applications and libraries. `-fpie`: code that works at every address, because the kernel decides where a library goes. `-fno-plt -mno-direct-extern-access`: what is in a library is found through a [table](../Kernel/Libraries.md). `-fno-asynchronous-unwind-tables`: only code that uses exceptions has tables for them |
@@ -332,9 +361,9 @@ These two build TediOS. They are applications of TediOS, in `Source\Apps`, and `
 
 | Tool | What it does |
 |---|---|
-| `ApplicationBuilder <directory> <list> [--all] [--clean]` | Compiles and links the applications in the list, which has their projects and solutions, and all libraries. The kernel is in the list too, and brings its [drivers](../Kernel/Drivers.md#the-build) |
+| `ApplicationBuilder <directory> <list> [--all] [--clean] [--debug]` | Compiles and links the applications in the list, which has their projects and solutions, and all libraries. The kernel is in the list too, and brings its [drivers](../Kernel/Drivers.md#the-build) |
 | `ImageBuilder cd <iso> <directory>...` | Makes the CD |
-| `ImageBuilder usb <img> <MB> <directory>...` | Makes the USB image, with the [Simple File System](../Kernel/SFS-Format.md) |
+| `ImageBuilder usb <img> <MB> <directory>...` | Makes the USB image, with the [Simple File System](../Kernel/SFS-Format.md). With `--over <directory>...` at the end, as for the CD, files of these take the place of the same ones |
 | `ImageBuilder efi <file> <loader>` | Makes the partition for UEFI, `efiboot.bin` |
 | `ImageBuilder bochs <img> <cylinders> <heads> <sectors>` | Makes an empty disk for Bochs |
 
@@ -396,7 +425,7 @@ The files are the same as those of the PC, byte for byte, with these exceptions:
 | `GCC_HOME` | `Toolchain.bat` | Where the compiler is |
 | `NASM_EXE` | `Toolchain.bat` | The assembler |
 | `MINGW_HOME` | `Toolchain.bat` | Where the compiler for Windows is, for `BuildTools.bat` |
-| `USB_SIZE` | `Images\Build.bat` | The size of the USB image in MB, 288 if not set |
+| `USB_SIZE` | `Images\Build.bat` | The size of the USB image in MB, 288 if not set, and at least 384 for *Debug* |
 | `BUILD_LIST` | `Build.bat` | Only for itself. Do not set it |
 
 ## When it fails

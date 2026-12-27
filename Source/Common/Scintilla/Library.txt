@@ -12,7 +12,6 @@ include Original\scintilla\src
 include Original\lexilla\include
 include Original\lexilla\lexlib
 
-option -O2
 cpp-option -std=gnu++20
 # Only what ScintillaEditor.h has is for others. Without this, the library would also give them its parts of the C++ library.
 cpp-option -fvisibility=hidden

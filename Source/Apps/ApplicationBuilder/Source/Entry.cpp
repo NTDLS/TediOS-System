@@ -19,17 +19,19 @@
 static const char HelpText[] =
 	"ApplicationBuilder: compiles the kernel, applications and libraries of TediOS.\n"
 	"\n"
-	"Usage: ApplicationBuilder <directory of TediOS> <list> [--all] [--clean]\n"
+	"Usage: ApplicationBuilder <directory of TediOS> <list> [--debug] [--all] [--clean]\n"
 	"\n"
 	"The list is a text file with a line for each project or solution of Visual Dev: \"file.vdproj\" [options].\n"
 	"Or, for the kernel and what has no project: \"directory\" NAME [directories in Common that it also uses]. Kernel is the kernel.\n"
 	"The list is deleted.\n"
 	"\n"
-	"Options of a project: /configuration <name>, which is Release without it, /rebuild, /optimize <none | speed | size>, /debug on,\n"
+	"After it, debug or release says which of the two builds it is. All in the list must be of the same one.\n"
+	"Options of a project: /configuration <name> for another one of its configurations, /rebuild, /optimize <none | speed | size>, /debug on,\n"
 	"/define <NAME=value> and /option <option for the compiler>.\n"
 	"\n"
 	"Every directory in Common with sources is a library, all of them are always built.\n"
 	"\n"
+	"  --debug    The Debug build, for all lines that do not say it. Otherwise they are Release.\n"
 	"  --all      The list has every application of its repositories. Others in their FileSystem do not exist anymore, and are deleted.\n"
 	"  --clean    Compiles everything in the repositories of the list again.\n"
 	"\n"
@@ -82,11 +84,16 @@ extern "C" int ApplicationMain(void)
 	char sList[APPLICATION_MAX_PATH];
 	char sOption[16];
 	bool bValid = NextArgument(&sArguments, sRoot, sizeof(sRoot)) && NextArgument(&sArguments, sList, sizeof(sList));
+	bool bDebug = false;
 	bool bAll = false;
 	bool bClean = false;
 	while(bValid && NextArgument(&sArguments, sOption, sizeof(sOption)))
 	{
-		if(strcmp(sOption, "--all") == 0)
+		if(strcmp(sOption, "--debug") == 0)
+		{
+			bDebug = true;
+		}
+		else if(strcmp(sOption, "--all") == 0)
 		{
 			bAll = true;
 		}
@@ -112,13 +119,20 @@ extern "C" int ApplicationMain(void)
 	List<BuildTarget *> Targets;
 	for(uint uLine = 0; uLine < Lines.Count(); uLine++)
 	{
-		BuildTarget::Read(Lines[uLine], &Targets);
+		BuildTarget::Read(Lines[uLine], bDebug, &Targets);
 	}
 	if(!Targets.Count())
 	{
 		FailBuild("There is nothing in the list %s", sListPath);
 	}
-	Builder *pBuilder = new Builder(Root);
+	for(uint uTarget = 1; uTarget < Targets.Count(); uTarget++)
+	{
+		if(Targets[uTarget]->bDebug != Targets[0]->bDebug)
+		{
+			FailBuild("%s and %s can not be built together, only one of them is Debug.", Targets[0]->Name.Text(), Targets[uTarget]->Name.Text());
+		}
+	}
+	Builder *pBuilder = new Builder(Root, Targets[0]->bDebug);
 	pBuilder->Build(Targets, bAll, bClean);
 	(void)FileSystem::DeleteFile(sListPath);
 	return 0;

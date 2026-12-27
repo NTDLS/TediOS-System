@@ -16,6 +16,7 @@
 #include "../../../Common/Types.H"
 
 #include "../Core/Locks.h"
+#include "../Core/Paging.H"
 #include "../Drivers/PCI.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -267,18 +268,15 @@ uint Hub_WaitTime(uint uTime);				//How long it can sleep: uTime, or less if a h
 
 inline uint UsbRead(volatile byte *pRegisters, uint uRegister)
 {
-	return *(volatile uint *)(pRegisters + uRegister);
+	const uint uValue = *(volatile uint *)(pRegisters + uRegister);
+	KeepOrder();
+	return uValue;
 }
 
 inline void UsbWrite(volatile byte *pRegisters, uint uRegister, uint uValue)
 {
+	KeepOrder();
 	*(volatile uint *)(pRegisters + uRegister) = uValue;
-}
-
-//The compiler may not move reads and writes of memory over this. The processor does not do that with those that matter here.
-inline void UsbKeepOrder(void)
-{
-	__asm__ __volatile__ ("" : : : "memory");
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

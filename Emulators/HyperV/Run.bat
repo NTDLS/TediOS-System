@@ -2,6 +2,7 @@
 REM Starts TediOS in the Hyper-V virtual machine "TediOS", without building it first, and displays its log:
 REM   Run.bat                Starts from the CD, Images\TediOS.iso.
 REM   Run.bat --from-disk    Starts from its hard disk, after "install".
+REM   Run.bat --debug        The Debug build: the images in Images\Debug.
 REM   Run.bat --cpus 1       With one processor instead of 4.
 REM   Run.bat --change-cd    Only gives the running machine the new CD.
 REM   Run.bat --legacy-network  With the slow network adapter, to test its driver.

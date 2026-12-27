@@ -25,6 +25,8 @@ public:
 	String Archiver;
 	String Stripper;
 	String CompilerLibrary;		//libgcc.a: functions that the compiler calls for what the CPU has no instruction for.
+
+	static String GetSystemOptions(bool bDebug);	//DEBUG_FLAGS or RELEASE_FLAGS, after all others for what has no project.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -104,12 +104,12 @@ static uint gFailed;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-static byte Read8(uint uRegister) { return *(gRegisters + uRegister); }
-static ushort Read16(uint uRegister) { return *(volatile ushort *)(gRegisters + uRegister); }
-static uint Read32(uint uRegister) { return *(volatile uint *)(gRegisters + uRegister); }
-static void Write8(uint uRegister, byte uValue) { *(gRegisters + uRegister) = uValue; }
-static void Write16(uint uRegister, ushort uValue) { *(volatile ushort *)(gRegisters + uRegister) = uValue; }
-static void Write32(uint uRegister, uint uValue) { *(volatile uint *)(gRegisters + uRegister) = uValue; }
+static byte Read8(uint uRegister) { const byte uValue = *(gRegisters + uRegister); KeepOrder(); return uValue; }
+static ushort Read16(uint uRegister) { const ushort uValue = *(volatile ushort *)(gRegisters + uRegister); KeepOrder(); return uValue; }
+static uint Read32(uint uRegister) { const uint uValue = *(volatile uint *)(gRegisters + uRegister); KeepOrder(); return uValue; }
+static void Write8(uint uRegister, byte uValue) { KeepOrder(); *(gRegisters + uRegister) = uValue; }
+static void Write16(uint uRegister, ushort uValue) { KeepOrder(); *(volatile ushort *)(gRegisters + uRegister) = uValue; }
+static void Write32(uint uRegister, uint uValue) { KeepOrder(); *(volatile uint *)(gRegisters + uRegister) = uValue; }
 
 //Waits until some bits of a register are set, or are not.
 static bool WaitBits(uint uRegister, byte uBits, bool bSet)

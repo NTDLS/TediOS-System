@@ -53,6 +53,13 @@ inline void *RegistersToPointer(uintptr_t uPhysicalAddress)
 	return (void *)(uPhysicalAddress < PROCESS_IMAGE_ADDRESS ? uPhysicalAddress : uPhysicalAddress + REGISTERS_OFFSET);
 }
 
+//The compiler may not move reads and writes of memory over this. The processor does not do that with those that matter here. The registers of a device
+//	need it: before a write, which can start it, and after a read, which can say that something is there.
+inline void KeepOrder(void)
+{
+	__asm__ __volatile__ ("" : : : "memory");
+}
+
 //For a device that reads and writes memory by itself. Those that we have only take 32 bits, so their memory must be below 4 GB.
 //	malloc() gives out the lowest memory first: what a driver takes while the kernel starts always is.
 inline uint DeviceAddress(const volatile void *pMemory)

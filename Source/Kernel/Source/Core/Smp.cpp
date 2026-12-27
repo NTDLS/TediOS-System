@@ -174,7 +174,7 @@ static void SendIpi(uint uApicId, uint uCommand)
 	const uint uFlags = Irq_Save();
 	while(ReadApic(APIC_ICR_LOW) & ICR_PENDING)
 	{
-		__asm__ __volatile__ ("pause");
+		__asm__ __volatile__ ("pause" : : : "memory");
 	}
 	WriteApic(APIC_ICR_HIGH, uApicId << 24);
 	WriteApic(APIC_ICR_LOW, uCommand);
@@ -333,13 +333,13 @@ static void CalibrateTimer(void)
 	uint uStart = GetTickCount();
 	while(GetTickCount() == uStart)
 	{
-		__asm__ __volatile__ ("pause");
+		__asm__ __volatile__ ("pause" : : : "memory");
 	}
 	WriteApic(APIC_TIMER_INITIAL, 0xFFFFFFFF);
 	const ui64 uBegin = GetMicroseconds();
 	while(GetMicroseconds() - uBegin < CALIBRATE_TIME * 1000)
 	{
-		__asm__ __volatile__ ("pause");
+		__asm__ __volatile__ ("pause" : : : "memory");
 	}
 	const uint uCounted = 0xFFFFFFFF - ReadApic(APIC_TIMER_CURRENT);
 	const ui64 uPassed = GetMicroseconds() - uBegin; //A virtual machine can stand still meanwhile, so it can be more than that.
@@ -396,7 +396,7 @@ static void ApEntry(void)
 	//The FPU starts clean, and TS is set: the first thread that uses it traps, see Scheduler::HandleFpuTrap().
 	uintptr_t uCr0;
 	__asm__ __volatile__ ("fninit; movq %%cr0, %0" : "=r" (uCr0));
-	__asm__ __volatile__ ("movq %0, %%cr0" : : "r" (uCr0 | 0x08u));
+	__asm__ __volatile__ ("movq %0, %%cr0" : : "r" (uCr0 | 0x08u) : "memory");
 
 	WriteApic(APIC_SVR, APIC_ENABLED | APIC_SPURIOUS_VECTOR);
 	WriteApic(APIC_TPR, TPR_DEVICES); //The BIOS has left nothing waiting on this CPU.
@@ -565,7 +565,7 @@ void Smp::HandleInterrupt(uint uVector)
 		case APIC_STOP_VECTOR:
 			for(;;)
 			{
-				__asm__ __volatile__ ("cli; hlt");
+				__asm__ __volatile__ ("cli; hlt" : : : "memory");
 			}
 		case APIC_SPURIOUS_VECTOR:
 			return; //Gets no end of interrupt.
@@ -653,7 +653,7 @@ void Smp::FlushOthers(void)
 	SendIpi(0, ICR_OTHERS | ICR_FIXED | ICR_ASSERT | APIC_FLUSH_VECTOR);
 	while(gFlushesLeft > 0)
 	{
-		__asm__ __volatile__ ("pause");
+		__asm__ __volatile__ ("pause" : : : "memory");
 	}
 	Bkl::Leave();
 }

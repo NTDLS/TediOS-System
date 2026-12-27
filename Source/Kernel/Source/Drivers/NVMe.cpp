@@ -182,19 +182,16 @@ static SPINLOCK gLineLock;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//The compiler may not move reads and writes of memory over this. The processor does not do that with those that matter here.
-static inline void KeepOrder(void)
-{
-	__asm__ __volatile__ ("" : : : "memory");
-}
-
 static uint Read(const CONTROLLER *pController, uint uRegister)
 {
-	return *(volatile uint *)(pController->pRegisters + uRegister);
+	const uint uValue = *(volatile uint *)(pController->pRegisters + uRegister);
+	KeepOrder();
+	return uValue;
 }
 
 static void Write(CONTROLLER *pController, uint uRegister, uint uValue)
 {
+	KeepOrder();
 	*(volatile uint *)(pController->pRegisters + uRegister) = uValue;
 }
 

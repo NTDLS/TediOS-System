@@ -32,14 +32,6 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//The compiler may not move reads and writes of memory over this. The processor does not do that with those that matter here.
-static inline void KeepOrder(void)
-{
-	asm volatile("" : : : "memory");
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
 bool RealtekRings::Allocate(void)
 {
 	byte *pRings = (byte *)calloc((RX_COUNT + TX_COUNT) * sizeof(REALTEKDESC) + RING_ALIGN, 1);

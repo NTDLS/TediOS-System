@@ -414,7 +414,7 @@ static void Link(EHCI *pEhci, EHCIPIPE *pPipe)
 	EHCIPIPE *pFirst = pEhci->Lists[pPipe->uList];
 	pPipe->pNext = pFirst->pNext;
 	pPipe->Queue.uNextQueue = pFirst->Queue.uNextQueue;
-	UsbKeepOrder();
+	KeepOrder();
 	pFirst->Queue.uNextQueue = QueueLink(pPipe);
 	pFirst->pNext = pPipe;
 }
@@ -435,7 +435,7 @@ static void Unlink(HOST *pHost, EHCIPIPE *pPipe)
 		pBefore->pNext = pPipe->pNext;
 		pBefore->Queue.uNextQueue = pPipe->Queue.uNextQueue;
 	}
-	UsbKeepOrder();
+	KeepOrder();
 	if(pPipe->uList == PERIODS && pHost->bRunning)
 	{
 		UsbWrite(pEhci->pOperational, OP_STATUS, STATUS_DOORBELL);
@@ -611,10 +611,10 @@ static bool Ehci_Submit(USBTRANSFER *pTransfer)
 	//The queue must not go on from the last transfer while the pieces change.
 	const uint uToggle = pPipe->Queue.uToken & TOKEN_TOGGLE;
 	pPipe->Queue.uNext = LINK_END;
-	UsbKeepOrder();
+	KeepOrder();
 	pPipe->Queue.uShort = LINK_END;
 	pPipe->Queue.uToken = uToggle;
-	UsbKeepOrder();
+	KeepOrder();
 
 	pPipe->uPieces = 0;
 	if(pUsbPipe->uType == USB_CONTROL)
@@ -643,7 +643,7 @@ static bool Ehci_Submit(USBTRANSFER *pTransfer)
 			uDone += uPart;
 		} while(uDone < pTransfer->uBytes);
 	}
-	UsbKeepOrder();
+	KeepOrder();
 	pPipe->Queue.uNext = DeviceAddress(&pPipe->Pieces[0]);
 	return true;
 }

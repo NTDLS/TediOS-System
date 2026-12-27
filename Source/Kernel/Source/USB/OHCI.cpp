@@ -384,7 +384,7 @@ static void Link(HOST *pHost, OHCIPIPE *pPipe)
 	OHCIPIPE *pFirst = ((OHCI *)pHost->pData)->Lists[pPipe->uList];
 	pPipe->pNext = pFirst->pNext;
 	pPipe->Queue.uNextQueue = pFirst->Queue.uNextQueue;
-	UsbKeepOrder();
+	KeepOrder();
 	pFirst->Queue.uNextQueue = DeviceAddress(pPipe);
 	pFirst->pNext = pPipe;
 	KLock_Release(&pHost->Lock, uFlags);
@@ -556,9 +556,9 @@ static bool Ohci_Submit(USBTRANSFER *pTransfer)
 			uDone += uPart;
 		} while(uDone < pTransfer->uBytes);
 	}
-	UsbKeepOrder();
+	KeepOrder();
 	pPipe->Queue.uLast = DeviceAddress(&pPipe->Pieces[pPipe->uUnused]);
-	UsbKeepOrder();
+	KeepOrder();
 	if(pUsbPipe->uType != USB_INTERRUPT)
 	{
 		UsbWrite(pRegisters, REG_COMMAND, (pUsbPipe->uType == USB_CONTROL) ? COMMAND_CONTROL : COMMAND_BULK);

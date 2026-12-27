@@ -41,12 +41,14 @@ byte *ImageItem::Load(void) const
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-ImageFiles::ImageFiles(const List<String> &Sources, bool bForCd)
+ImageFiles::ImageFiles(const List<String> &Sources, const List<String> &Over, bool bForCd)
 {
+	this->Over = Over;
 	ImageItem *pRoot = new ImageItem();
 	pRoot->bDirectory = true;
 	pRoot->uNumber = 1;
 	pRoot->Sources = Sources;
+	pRoot->Sources.Add(Over);
 	this->Directories.Add(pRoot);
 
 	//The list grows while this reads the directories.
@@ -134,6 +136,30 @@ static bool IsUsbName(const String &Name)
 	return true;
 }
 
+static uint GetFileSize(const String &Source)
+{
+	SYSFILEINFO Info;
+	if(!Files::GetInfo(Source, &Info) || Info.uSize >= 0xFFFFFFFFu)
+	{
+		FailBuild("%s can not be on an image.", Source.Text());
+	}
+	return (uint)Info.uSize;
+}
+
+//If it is in one of the directories that replace files.
+bool ImageFiles::IsOver(const String &Source)
+{
+	for(uint uOver = 0; uOver < this->Over.Count(); uOver++)
+	{
+		const String Start = this->Over[uOver] + "\\";
+		if(Source.Length() > Start.Length() && Source.Start(Start.Length()).IsSameName(Start.Text()))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 void ImageFiles::AddItem(ImageItem *pDirectory, const String &Source, bool bDirectory, bool bForCd)
 {
 	const String DisplayName = Files::Name(Source);
@@ -160,6 +186,12 @@ void ImageFiles::AddItem(ImageItem *pDirectory, const String &Source, bool bDire
 		ImageItem *pItem = pDirectory->Items[uItem];
 		if(pItem->Name.Is(Name.Text()))
 		{
+			if(!bDirectory && !pItem->bDirectory && this->IsOver(Source) && !this->IsOver(pItem->Source))
+			{
+				pItem->uSize = GetFileSize(Source);
+				pItem->Source = Source;
+				return;
+			}
 			if(!bDirectory || !pItem->bDirectory)
 			{
 				FailBuild("The image can only have one %s, but there are two: %s and %s", Path.Text(),
@@ -181,12 +213,7 @@ void ImageFiles::AddItem(ImageItem *pDirectory, const String &Source, bool bDire
 		pItem->Sources.Add(Source);
 	}
 	else{
-		SYSFILEINFO Info;
-		if(!Files::GetInfo(Source, &Info) || Info.uSize >= 0xFFFFFFFFu)
-		{
-			FailBuild("%s can not be on an image.", Source.Text());
-		}
-		pItem->uSize = (uint)Info.uSize;
+		pItem->uSize = GetFileSize(Source);
 		pItem->Source = Source;
 	}
 	pDirectory->Items.Add(pItem);

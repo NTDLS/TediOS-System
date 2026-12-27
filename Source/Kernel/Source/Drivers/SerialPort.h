@@ -48,6 +48,7 @@ public:
 private:
 	void WriteByte(uchar c);
 	bool Pump(void);
+	bool PumpUnlocked(uint uFlags);
 	void Drain(void);
 	void Add(byte uByte, uint *pFlags);
 	void AddCh(uchar c, uint *pFlags);
