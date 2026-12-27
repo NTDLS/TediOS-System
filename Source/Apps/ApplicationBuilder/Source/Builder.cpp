@@ -1375,7 +1375,7 @@ void Builder::WriteDevelopmentFiles(void)
 		Files::WriteText(this->DevelopmentDirectory + "\\Main.rsp", Start + Objects + LIBRARIES "/" + pCLibrary->Name + LIBRARY_EXTENSION "\n" + System);
 	}
 
-	//The functions of the compiler, without their debug information, which is most of the file.
+	//The functions of the compiler, without their debug information, which is most of the file, and without the time (-D): the same files give the same disk.
 	const String Functions = this->DevelopmentDirectory + "\\" + Files::Name(this->ApplicationTools.CompilerLibrary);
 	if(!Functions.IsSameName(this->ApplicationTools.CompilerLibrary.Text()))
 	{
@@ -1383,7 +1383,7 @@ void Builder::WriteDevelopmentFiles(void)
 		Job *pJob = new Job();
 		pJob->Name = Files::Name(Functions);
 		pJob->Executable = this->ApplicationTools.Stripper;
-		pJob->Arguments = String("-g -o ") + Quoted(Functions) + " " + Quoted(this->ApplicationTools.CompilerLibrary);
+		pJob->Arguments = String("-g -D -o ") + Quoted(Functions) + " " + Quoted(this->ApplicationTools.CompilerLibrary);
 		pJob->Directory = this->ObjectsDirectory;
 		pJob->Output = Functions;
 		Jobs.Add(pJob);

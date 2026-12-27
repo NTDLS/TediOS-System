@@ -458,7 +458,7 @@ static void SetOldAddress(byte *pOut, uint uSector)
 	pOut[2] = (uCylinder > 1023) ? 0xFF : uCylinder & 0xFF;
 }
 
-//An entry of the partition table, like WritePartition() in Tools/ImageBuilder/UsbImage.cs.
+//An entry of the partition table, like WritePartition() in UsbImage.cpp of ImageBuilder.
 static void SetPartition(byte *pEntry, bool bActive, byte uType, uint uStart, uint uCount)
 {
 	pEntry[0] = bActive ? 0x80 : 0;
@@ -471,7 +471,7 @@ static void SetPartition(byte *pEntry, bool bActive, byte uType, uint uStart, ui
 
 /*
 	Writes the partition that UEFI starts TediOS from, in the room that formatting has left for it at the end of the disk. It is "boot\efiboot.bin" on
-		the CD, whole sectors, see FatImage.cs of Tools/ImageBuilder. The partition table gets it, and the file system as the other partition: UEFI
+		the CD, whole sectors, see FatImage.cpp of ImageBuilder. The partition table gets it, and the file system as the other partition: UEFI
 		does not accept partitions that overlap. Without bytes, it only looks whether there is room.
 */
 bool SimpleFileSystem::WriteEfiPartition(const char *sPath, const byte *pPartition, uint uBytes)

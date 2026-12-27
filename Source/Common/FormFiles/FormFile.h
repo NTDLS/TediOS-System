@@ -26,8 +26,6 @@
 
         A form can also have a Type and an Include: the class that it inherits from, when that is not Form itself but another one that does.
 
-        The ApplicationBuilder for Windows has this in C#, in Tools/ApplicationBuilder: a change of one belongs in the other too.
-
         ControlTypes.h says which properties and events there are.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

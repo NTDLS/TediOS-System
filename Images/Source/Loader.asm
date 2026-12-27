@@ -10,7 +10,7 @@
 ;	3. Switches to 32-bit protected mode and jumps to the kernel, with EAX = BOOTINFO_MAGIC and EBX = the BOOTINFO.
 ;
 ; Where the files are:
-;	- On a CD or a USB stick, in the list after the header. Tools\ImageBuilder fills it in, because it knows
+;	- On a CD or a USB stick, in the list after the header. ImageBuilder fills it in, because it knows
 ;	  where it puts each file. Then the file system of the CD or the stick does not matter.
 ;	- On a hard disk, the list is empty. The disk has the Simple File System (see Documentation/Kernel/SFS-Format.md), and the
 ;	  files are \kernel.bin and those in SfsFiles: the shell and the library that it needs. Its first sector, DiskBoot.asm and
@@ -87,7 +87,7 @@ ATTRIBUTE_USED		EQU 0x0001
 	TIMES 4 - ($ - $$) DB 0
 
 ; ============================================================
-; The header. Tools\ImageBuilder finds it by its "TLDR", and fills in the rest.
+; The header. ImageBuilder finds it by its "TLDR", and fills in the rest.
 
 	DB 'TLDR'
 SectorSize	DW 512		; Of the boot drive: 2048 on a CD.
@@ -739,7 +739,7 @@ TooManyText		DB 13, 10, "There are too many files to load.", 0
 
 KernelName		DB "kernel.bin", 0
 
-; For disk X:. Tools\ImageBuilder has the same files for the CD, see BootFilePaths in ImageFiles.cs.
+; For disk X:. ImageBuilder has the same files for the CD, see BootFiles in its ImageFiles.cpp.
 SfsFiles		DB "apps/shell.bxe", 0
 				DB "system/libraries/tedios.bxl", 0
 				DB 0

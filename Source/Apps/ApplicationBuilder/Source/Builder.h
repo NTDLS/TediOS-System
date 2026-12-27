@@ -6,7 +6,6 @@
     Compiles and links the kernel with its drivers, the libraries and the applications. Each file is compiled once, and only when something has changed (see ObjectState.h). The objects
         stay in the directory Obj, which can always be deleted. Assembling and linking take no time, so they are always done, and for all libraries: also
         for one application.
-    Tools\ApplicationBuilder\Builder.cs does the same on Windows, and makes exactly the same files.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

@@ -14,8 +14,7 @@
               Welcome: "Hello!"
 
     Generate() makes Resources.h and Resources.cpp next to it, which have all of it by its name. The compiler reads the files itself (#embed), so it
-        also knows when one has changed. Visual Dev, vdbuild and ApplicationBuilder use this. The one for
-        Windows has it in C#, in Tools/ApplicationBuilder: a change of one belongs in the other too.
+        also knows when one has changed. Visual Dev, vdbuild and ApplicationBuilder use this.
 
     Paths are from the directory of the file. In the file they have "/", in memory "\".
 */

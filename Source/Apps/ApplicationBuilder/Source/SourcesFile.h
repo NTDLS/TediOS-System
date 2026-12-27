@@ -3,9 +3,37 @@
 #define _SOURCESFILE_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Library.txt in the directory of a library, or Application.txt in that of an application, for code from others that is in several directories. A library
-        without it only has the sources of its own directory, and an application those in Source.
-    Tools\ApplicationBuilder\SourcesFile.cs says what can be in it: this reads the same files.
+    Library.txt in the directory of a library, or Application.txt in that of an application, for code from others that is in several directories, like
+        mbedTLS. A library without it only has the sources of its own directory, and an application those in Source. Driver.txt is the same for a driver.
+        Each line is one of these, with a path from the directory that the file is in:
+        sources Original\library       Compiles the sources in that directory too. Options for the compiler can follow.
+        source Original\library\a.c -O2  Compiles that file. When its directory is also here, only the options are for this file.
+        exclude Original\library\a.c   Does not compile that file: another one includes it.
+        include Original\include       Where #include looks, in this order.
+        define NAME=value              A macro.
+        option -O2                     An option for the compiler, after those of the libraries that it uses.
+        cpp-option -std=gnu++14        The same, but only for C++.
+        copy Original\include Development\X  What is in it also goes to that directory of TediOS, except files that an
+                                       earlier line has put there. It can also be one file.
+        copy-headers ..\Forms Development\X  The same, but only the headers, and not those of the directories in it.
+    Only for an application:
+        output Development\X           Goes to that directory of TediOS instead of Apps.
+        link-option --gc-sections      An option for the linker.
+    Only for a library:
+        archive                        What uses it gets its own copy of the parts that it needs. There is no file for it in TediOS.
+        archive Development\X\libx.a   The same, and the linker in TediOS finds it there.
+        on-demand                      It takes very long: only the Build.bat of an application that names it builds it. The build of everything
+                                       leaves it and those applications out, and keeps what is there of them.
+    Only for a library that applications have to name, like a C library that they can use instead of CRuntime:
+        separate                       Only what names it uses it: its functions have the same names as those of CRuntime.
+        user-include Include           Where #include looks in the applications that use it. Also in the library itself.
+        user-option -fhosted           An option for the compiler, for the applications that use it.
+        user-cpp-option -frtti         The same, but only for C++.
+        user-sources Application       Compiled once, and linked into each application that uses it, like the start of a C application.
+    And for a library that needs that one:
+        uses Newlib
+        constructors                   It can have global objects with a constructor, and calls those itself. In all others nothing would.
+    An empty line and a line that starts with # are nothing.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
