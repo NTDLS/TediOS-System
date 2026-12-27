@@ -15,6 +15,7 @@ Start with [Control](Control.md): what is there works on every other control.
 | [Label](Label.md) | Text that the user can not change |
 | [Button](Button.md) | Does something when it is clicked |
 | [CheckBox](CheckBox.md) | Something that is on or off |
+| [RadioButton](RadioButton.md) | One of a few things, all of which are displayed |
 | [TextBox](TextBox.md) | One line of text to type |
 | [TextEditor](TextEditor.md) | Many lines of text, with undo, find and a clipboard. `TextDocument` is its text |
 | [ScintillaEditor](ScintillaEditor.md) | An editor for source code, with much more. In a library of its own, `Scintilla` |
@@ -48,5 +49,5 @@ of `formtest`, `Source\Apps\FormTest`, is the largest example.
 
 ## Which ones can have the focus
 
-Tab stops at `Button`, `CheckBox`, `TextBox`, `TextEditor`, `ScintillaEditor`, `ListBox`, `ListView`, `DataGrid`, `TabStrip`, `ComboBox`, `TreeView`, `TreeList`, `Slider`, `ImageBox` and `ConsoleView`. The others
+Tab stops at `Button`, `CheckBox`, `RadioButton`, `TextBox`, `TextEditor`, `ScintillaEditor`, `ListBox`, `ListView`, `DataGrid`, `TabStrip`, `ComboBox`, `TreeView`, `TreeList`, `Slider`, `ImageBox` and `ConsoleView`. The others
 do not get keys, unless `SetTabStop(true)` says so and a class of your own handles them.

@@ -87,4 +87,5 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" HELLO Forms Imaging
 | `FormClosing` | Override `OnClosing()`, return `false` to stay open |
 | `GroupBox` | `Panel` with `PANELBORDER_GROUP` |
 | `PictureBox` | `Picture`, or `ImageBox` to zoom |
-| `RadioButton`, `TabControl`, `DataGridView` | Do not exist |
+| `TabControl` | Does not exist. A `TabStrip` is only its row of tabs |
+| `DataGridView` | `DataGrid` |

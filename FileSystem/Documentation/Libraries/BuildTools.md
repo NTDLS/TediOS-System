@@ -95,6 +95,8 @@ A text that copies itself. Where a `const char *` is needed, `Name.Text()` gives
 | Member | What it does |
 |---|---|
 | `void Add(const T &Item)`<br>`void Add(const List &Other)` | Adds an item, or all of another list, at the end |
+| `void Insert(uint uIndex, const T &Item)` | Adds it before the item `uIndex`. `Count()` is the end |
+| `void Remove(uint uIndex)` | The items after it move up |
 | `uint Count() const` | How many there are |
 | `void Clear()` | Makes it empty |
 | `void Sort(int (*Compare)(const T &First, const T &Second))` | Sorts it. `Compare` gives less than 0, 0 or more than 0. Items that are the same stay in their order |

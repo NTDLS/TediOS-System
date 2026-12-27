@@ -79,6 +79,7 @@ All in pixels, relative to the client area of the parent. For a form they are on
 | `void SetContextMenu(ContextMenu *pMenu)`<br>`ContextMenu *GetContextMenu()` | The [ContextMenu](Menu.md) for a right click |
 | `void PerformClick()` | Does what a click does. Nothing if it is disabled |
 | `void SetMouseThrough(bool bThrough)`<br>`bool MouseThrough()` | The mouse goes to what is under the control, as if it was not there. For a tip |
+| `void SetPreview(bool bPreview)`<br>`bool Preview()` | The controls on it are only displayed: they do not get the mouse, keys or the focus, and look as always. For an application that displays a form which is not at work, like the designer of [Visual Dev](../Guide/VisualDev.md) |
 | `void SetAllowDrop(bool bAllow)`<br>`bool AllowDrop()` | Things of the same form can be dropped on it. See [Drag and drop](../Forms/DragAndDrop.md) |
 | `void SetAllowDropFiles(bool bAllow)`<br>`bool AllowDropFiles()` | [Files](../Forms/DragAndDrop.md#files) can be dropped on it, from any form |
 
