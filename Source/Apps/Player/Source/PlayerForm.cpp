@@ -17,12 +17,9 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define FORM_WIDTH			440
 #define MARGIN				12
-#define TICK_TIME			50		//Milliseconds.
 #define BUFFER_TIME			1000
 #define FRAMES_AT_ONCE		2048
-#define TIME_WIDTH			96
 #define STEP_FRAMES			(SOUND_RATE / 10)	//A step of the slider.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -32,73 +29,7 @@ PlayerForm::PlayerForm(void)
 	this->sPath[0] = '\0';
 	this->bLoaded = false;
 	this->bPlaying = false;
-	this->SetText(TOS_APP_NAME);
-	this->SetBorderStyle(FORMBORDER_FIXED);
-	this->SetCanMaximize(false);
-
-	ContextMenu *pFile = this->Menu.Add("&File");
-	pFile->Add("&Open...", this, &PlayerForm::OnOpen)->SetShortcut(KEY_O, KEYMOD_CTRL);
-	pFile->AddSeparator();
-	pFile->Add("&Previous file", this, &PlayerForm::OnPrevious)->SetShortcut(KEY_P, KEYMOD_CTRL);
-	pFile->Add("&Next file", this, &PlayerForm::OnNext)->SetShortcut(KEY_N, KEYMOD_CTRL);
-	pFile->AddSeparator();
-	pFile->Add("E&xit", this, &PlayerForm::OnExit);
-	ContextMenu *pHelp = this->Menu.Add("&Help");
-	pHelp->Add("&About " TOS_APP_NAME, this, &PlayerForm::OnAbout);
-	this->SetMainMenu(&this->Menu);
-	this->SetStatusBar(&this->Status);
-
-	this->Tools.Add("Open", "Open a file (Ctrl+O)", this, &PlayerForm::OnOpen);
-	this->Tools.AddSeparator();
-	this->pPlayButton = this->Tools.Add("ButtonPlay", "Play (Space)", this, &PlayerForm::OnPlayPause);
-	this->pPauseButton = this->Tools.Add("ButtonPause", "Pause (Space)", this, &PlayerForm::OnPlayPause);
-	this->pStopButton = this->Tools.Add("Stop", "Stop, and back to the start", this, &PlayerForm::OnStop);
-	this->Tools.AddSeparator();
-	this->Tools.Add("ButtonBack", "The previous file of the directory (Ctrl+P)", this, &PlayerForm::OnPrevious);
-	this->Tools.Add("ButtonNext", "The next file of the directory (Ctrl+N)", this, &PlayerForm::OnNext);
-	this->Tools.HintChanged.Add(this, &PlayerForm::OnHint);
-
-	const int iLine = Painter::LineHeight();
-	this->SetClientSize(FORM_WIDTH, 300);
-	const Rect rBefore = this->ContentRect();
-	this->SetClientSize(FORM_WIDTH, 300 - rBefore.iHeight + TOOLBAR_DEFAULT_HEIGHT + 2 * iLine + 2 * 24 + 5 * MARGIN);
-	const Rect rContent = this->ContentRect();
-	int iY = rContent.iY;
-	this->Tools.SetBounds(rContent.iX, iY, rContent.iWidth, TOOLBAR_DEFAULT_HEIGHT);
-	iY += TOOLBAR_DEFAULT_HEIGHT + MARGIN;
-	this->Name.SetAutoSize(false);
-	this->Name.SetBounds(MARGIN, iY, FORM_WIDTH - 2 * MARGIN, iLine);
-	this->Name.SetText("Ctrl+O opens a WAV file.");
-	iY += iLine + MARGIN / 2;
-	this->Details.SetAutoSize(false);
-	this->Details.SetForeColor(COLOR_GRAY_TEXT);
-	this->Details.SetBounds(MARGIN, iY, FORM_WIDTH - 2 * MARGIN, iLine);
-	iY += iLine + MARGIN;
-	this->Place.SetBounds(MARGIN - 4, iY, FORM_WIDTH - 2 * MARGIN - TIME_WIDTH, 24);
-	this->Place.SetSteps(50, 300);
-	this->Place.SetEnabled(false);
-	this->Place.Changed.Add(this, &PlayerForm::OnPlaceChanged);
-	this->Place.Chosen.Add(this, &PlayerForm::OnPlaceChosen);
-	this->Time.SetAutoSize(false);
-	this->Time.SetTextAlign(TEXTALIGN_RIGHT);
-	this->Time.SetBounds(FORM_WIDTH - MARGIN - TIME_WIDTH, iY + (24 - iLine) / 2, TIME_WIDTH, iLine);
-	iY += 24 + MARGIN;
-	this->VolumeName.SetText("Volume:");
-	this->VolumeName.SetLocation(MARGIN, iY + (24 - iLine) / 2);
-	this->Volume.SetBounds(MARGIN + this->VolumeName.Width() + MARGIN, iY, 140, 24);
-	this->Volume.SetSteps(5, 20);
 	this->Volume.SetValue(SOUND_MAX_VOLUME);
-	this->Volume.Changed.Add(this, &PlayerForm::OnVolume);
-
-	this->Add(&this->Tools);
-	this->Add(&this->Name);
-	this->Add(&this->Details);
-	this->Add(&this->Place);
-	this->Add(&this->Time);
-	this->Add(&this->VolumeName);
-	this->Add(&this->Volume);
-	this->Ticker.SetInterval(TICK_TIME);
-	this->Ticker.Tick.Add(this, &PlayerForm::OnTick);
 	this->Display();
 }
 
@@ -263,9 +194,9 @@ void PlayerForm::Display(void)
 		AddTime(sText, sizeof(sText), this->Wave.Frames());
 	}
 	this->Time.SetText(sText);
-	this->pPlayButton->SetEnabled(this->bLoaded && !this->bPlaying);
-	this->pPauseButton->SetEnabled(this->bPlaying);
-	this->pStopButton->SetEnabled(this->bPlaying || uPosition > 0);
+	this->PlayButton->SetEnabled(this->bLoaded && !this->bPlaying);
+	this->PauseButton->SetEnabled(this->bPlaying);
+	this->StopButton->SetEnabled(this->bPlaying || uPosition > 0);
 }
 
 void PlayerForm::OnPlaceChanged(Component *pSender)

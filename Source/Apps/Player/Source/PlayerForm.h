@@ -10,12 +10,12 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Common/Forms/Forms.h"
+#include "PlayerFormDesign.h"
 #include "Common/Sound/WaveFile.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-class PlayerForm : public Form {
+class PlayerForm : public PlayerFormDesign {
 public:
 	PlayerForm(void);
 	void Start(const char *sPath);		//"" for none.
@@ -46,19 +46,6 @@ private:
 	void OnVolume(Component *pSender);
 	void OnHint(Component *pSender);
 
-	MainMenu Menu;
-	ToolBar Tools;
-	ToolBarButton *pPlayButton;
-	ToolBarButton *pPauseButton;
-	ToolBarButton *pStopButton;
-	Label Name;
-	Label Details;
-	Slider Place;						//In tenths of a second.
-	Label Time;
-	Label VolumeName;
-	Slider Volume;						//Only of this application.
-	StatusBar Status;
-	Timer Ticker;
 
 	WaveFile Wave;
 	SoundStream Stream;

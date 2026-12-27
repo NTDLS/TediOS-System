@@ -1,0 +1,143 @@
+ClientSize: [792, 528]
+MinimumSize: [480, 430]
+Controls:
+  Menu:
+    Type: MainMenu
+    Items:
+      FileMenu:
+        Text: "&File"
+        Items:
+          NewItem:
+            Text: "&New"
+            Shortcut: Ctrl+N
+            Click: OnNew
+          OpenItem:
+            Text: "&Open..."
+            Shortcut: Ctrl+O
+            Click: OnOpen
+          SaveItem:
+            Text: "&Save"
+            Shortcut: Ctrl+S
+            Click: OnSave
+          SaveAsItem:
+            Text: Save &as...
+            Click: OnSaveAs
+          Separator1:
+            Type: Separator
+          ExitItem:
+            Text: E&xit
+            Click: OnExit
+      EditMenu:
+        Text: "&Edit"
+        Opening: OnEditOpening
+        Items:
+          UndoItem:
+            Text: "&Undo"
+            Shortcut: Ctrl+Z
+            Click: OnUndo
+          RedoItem:
+            Text: "&Redo"
+            Shortcut: Ctrl+Y
+            Click: OnRedo
+          Separator2:
+            Type: Separator
+          CopyItem:
+            Text: "&Copy the picture"
+            Shortcut: Ctrl+C
+            Click: OnCopy
+          PasteItem:
+            Text: "&Paste a picture"
+            Shortcut: Ctrl+V
+            Click: OnPaste
+          Separator3:
+            Type: Separator
+          SizeItem:
+            Text: Picture &size...
+            Click: OnSize
+      ViewMenu:
+        Text: "&View"
+        Items:
+          ZoomInItem:
+            Text: Zoom &in
+            Click: OnZoomIn
+          ZoomOutItem:
+            Text: Zoom &out
+            Click: OnZoomOut
+          ActualItem:
+            Text: "&Actual size"
+            Click: OnActual
+      ToolsMenu:
+        Text: "&Tools"
+        Opening: OnToolsOpening
+        Items:
+          PencilItem:
+            Text: "&Pencil"
+            Shortcut: P
+            Click: OnToolItem
+          EraserItem:
+            Text: "&Eraser"
+            Shortcut: E
+            Click: OnToolItem
+          LineItem:
+            Text: "&Line"
+            Shortcut: L
+            Click: OnToolItem
+          RectangleItem:
+            Text: "&Rectangle"
+            Shortcut: R
+            Click: OnToolItem
+          EllipseItem:
+            Text: Ellip&se
+            Shortcut: S
+            Click: OnToolItem
+          FillItem:
+            Text: "&Fill"
+            Shortcut: F
+            Click: OnToolItem
+          PickItem:
+            Text: Pic&k color
+            Shortcut: K
+            Click: OnToolItem
+      HelpMenu:
+        Text: "&Help"
+        Items:
+          KeysItem:
+            Text: "&Keys"
+            Shortcut: F1
+            Click: OnKeys
+          Separator4:
+            Type: Separator
+          AboutItem:
+            Text: "&About Paint"
+            Click: OnAbout
+  Status:
+    Type: StatusBar
+    Panels:
+      PlacePanel:
+        Width: 100
+      SizePanel:
+        Width: 110
+      ZoomPanel:
+        Width: 60
+  Tools:
+    Type: ToolBox
+    Include: Controls.h
+    Location: [4, 26]
+    Size: [112, 182]
+  Widths:
+    Type: WidthBox
+    Include: Controls.h
+    Location: [4, 212]
+    Size: [112, 102]
+  Colors:
+    Type: Palette
+    Include: Controls.h
+    Location: [0, 458]
+    Size: [792, 48]
+    Anchor: [Left, Right, Bottom]
+  View:
+    Type: PaintView
+    Include: Controls.h
+    Location: [120, 22]
+    Size: [672, 436]
+    Anchor: [Left, Top, Right, Bottom]

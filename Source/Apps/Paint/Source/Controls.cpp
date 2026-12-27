@@ -9,8 +9,8 @@
 
 #include "Common/STDLib.H"
 #include "Common/sprintf.H"
-#include "Common/Imaging/Icons.h"
 #include "Controls.h"
+#include "Resources.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -41,9 +41,9 @@ static const uint gColors[] = {
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //PaintView:
 
-PaintView::PaintView(Drawing *pDrawing)
+PaintView::PaintView(void)
 {
-	this->pDrawing = pDrawing;
+	this->pDrawing = NULL;
 	this->uTool = TOOL_PENCIL;
 	this->iLineWidth = 1;
 	this->uColors[0] = FIRST_COLOR;
@@ -206,11 +206,6 @@ ToolBox::ToolBox(void)
 	this->uSelected = TOOL_PENCIL;
 }
 
-int ToolBox::BoxHeight(void)
-{
-	return TOOL_COUNT * TOOL_HEIGHT;
-}
-
 void ToolBox::Select(uint uTool)
 {
 	this->uSelected = uTool;
@@ -222,9 +217,9 @@ void ToolBox::DrawTool(Painter *pPainter, uint uTool, int iX, int iY)
 	const Image *pIcon = NULL;
 	switch(uTool)
 	{
-		case TOOL_PENCIL:	pIcon = Icons::Get("Pencil");	break;
-		case TOOL_FILL:		pIcon = Icons::Get("Paint1");	break;
-		case TOOL_PICK:		pIcon = Icons::Get("Colors");	break;
+		case TOOL_PENCIL:	pIcon = Resources::Pencil.GetImage();	break;
+		case TOOL_FILL:		pIcon = Resources::Paint1.GetImage();	break;
+		case TOOL_PICK:		pIcon = Resources::Colors.GetImage();	break;
 		case TOOL_ERASER:
 			pPainter->FillRect(iX + 1, iY + 5, 14, 7, RGB(240, 150, 160));
 			pPainter->FillRect(iX + 1, iY + 5, 5, 7, COLOR_CONTENT);
@@ -281,11 +276,6 @@ WidthBox::WidthBox(void)
 	this->iSelected = 0;
 }
 
-int WidthBox::BoxHeight(void)
-{
-	return WIDTH_COUNT * WIDTH_HEIGHT + 2;
-}
-
 void WidthBox::OnPaint(Painter *pPainter)
 {
 	pPainter->FillRect(0, 0, this->iWidth, this->iHeight, COLOR_CONTENT);
@@ -321,11 +311,6 @@ Palette::Palette(void)
 {
 	this->uColors[0] = FIRST_COLOR;
 	this->uColors[1] = SECOND_COLOR;
-}
-
-int Palette::BoxHeight(void)
-{
-	return CELL_ROWS * CELL_SIZE + 2 * CELLS_TOP;
 }
 
 void Palette::SetColors(uint uFirst, uint uSecond)
@@ -393,40 +378,8 @@ SizeForm::SizeForm(void)
 	char sText[48];
 	this->iNewWidth = 0;
 	this->iNewHeight = 0;
-	this->SetText("Picture size");
-	this->SetBorderStyle(FORMBORDER_FIXED);
-	this->SetCanMinimize(false);
-	this->SetCanMaximize(false);
-	this->SetShowInTaskbar(false);
-	this->SetClientSize(260, 146);
-
-	this->WidthLabel.SetText("Width:");
-	this->WidthLabel.SetLocation(14, 19);
-	this->Add(&this->WidthLabel);
-	this->WidthText.SetBounds(90, 14, 80, 24);
-	this->WidthText.SetMaxLength(5);
-	this->Add(&this->WidthText);
-	this->HeightLabel.SetText("Height:");
-	this->HeightLabel.SetLocation(14, 49);
-	this->Add(&this->HeightLabel);
-	this->HeightText.SetBounds(90, 44, 80, 24);
-	this->HeightText.SetMaxLength(5);
-	this->Add(&this->HeightText);
 	snprintf(sText, sizeof(sText), "In pixels, 1 to %d.", IMAGE_MAX_SIZE);
 	this->Hint.SetText(sText);
-	this->Hint.SetLocation(14, 78);
-	this->Add(&this->Hint);
-
-	this->Ok.SetText("OK");
-	this->Ok.SetBounds(78, 106, 80, 26);
-	this->Ok.Click.Add(this, &SizeForm::OnOk);
-	this->Add(&this->Ok);
-	this->Cancel.SetText("Cancel");
-	this->Cancel.SetBounds(166, 106, 80, 26);
-	this->Cancel.SetDialogResult(DIALOG_CANCEL);
-	this->Add(&this->Cancel);
-	this->SetAcceptButton(&this->Ok);
-	this->SetCancelButton(&this->Cancel);
 }
 
 bool SizeForm::Ask(Form *pOwner, int *pWidth, int *pHeight)

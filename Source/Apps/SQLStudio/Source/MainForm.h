@@ -10,12 +10,13 @@
 
 #include "Common/Scintilla/ScintillaEditor.h"
 #include "Database.h"
+#include "MainFormDesign.h"
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define TABLE_NAME_SIZE		256
 
-class MainForm : public Form {
+class MainForm : public MainFormDesign {
 public:
 	MainForm(void);
 	virtual ~MainForm(void);
@@ -27,8 +28,6 @@ protected:
 
 private:
 	//The form.
-	void AddMenus(void);
-	void AddControls(void);
 	void AddButton(Button *pButton, const char *sText, int iWidth, void (MainForm::*pMethod)(Component *));
 	void PlaceControls(void);
 	void UpdateState(void);			//The title, the status bar and what can be clicked.
@@ -97,7 +96,6 @@ private:
 	void OnCopyRow(Component *pSender);
 
 	Database Data;
-	Timer JobTimer;
 	bool bFilling;					//The tree is being filled: its events mean nothing.
 
 	char sSchema[8];				//Of the table that is browsed.
@@ -111,51 +109,6 @@ private:
 
 	int iTreeWidth;
 	int iEditorHeight;
-
-	MainMenu Menu;
-	MenuItem *pNewItem;
-	MenuItem *pOpenItem;
-	MenuItem *pSaveItem;
-	MenuItem *pRollbackItem;
-	MenuItem *pRefreshItem;
-	MenuItem *pRunItem;
-	MenuItem *pStopItem;
-	StatusBar Status;
-	int iStatePanel;
-
-	Button OpenButton;
-	Button SaveButton;
-	Button RollbackButton;
-	Button RunButton;
-	Button StopButton;
-
-	TreeView Tree;
-	ContextMenu TreeMenu;
-	MenuItem *pBrowseObjectItem;
-	MenuItem *pSelectStatementItem;
-	MenuItem *pShowStatementItem;
-	Splitter Bar;
-	TabStrip Tabs;
-
-	Panel BrowsePage;
-	DataGrid Rows;
-	Button FirstButton;
-	Button PreviousButton;
-	Button NextButton;
-	Button LastButton;
-	Label RowsLabel;
-
-	Panel QueryPage;
-	ScintillaEditor Editor;
-	Splitter QueryBar;
-	TabStrip ResultTabs;
-	DataGrid Results;
-	TextEditor Messages;
-
-	ContextMenu GridMenu;
-	MenuItem *pShowValueItem;
-	MenuItem *pCopyValueItem;
-	MenuItem *pCopyRowItem;
 };
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

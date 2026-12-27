@@ -8,14 +8,14 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Common/Forms/Forms.h"
+#include "NotepadFormDesign.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define NOTEPAD_MAX_FILE_SIZE	(8 * 1024 * 1024)
 #define NOTEPAD_MAX_FIND		128
 
-class NotepadForm : public Form {
+class NotepadForm : public NotepadFormDesign {
 public:
 	NotepadForm(void);
 
@@ -61,21 +61,6 @@ private:
 	void OnCursorMoved(Component *pSender);
 	void OnChanged(Component *pSender);
 
-	MainMenu Menu;
-	MenuItem *UndoItem;
-	MenuItem *RedoItem;
-	MenuItem *CutItem;
-	MenuItem *CopyItem;
-	MenuItem *PasteItem;
-	MenuItem *LineNumbersItem;
-	ContextMenu TextMenu;	//On the text.
-	MenuItem *TextCutItem;
-	MenuItem *TextCopyItem;
-	MenuItem *TextPasteItem;
-	TextEditor Editor;
-	StatusBar Status;
-	int iPositionPanel;
-	int iModePanel;
 	bool bWasModified;		//To change the title only when it changes.
 
 	char sPath[APPLICATION_MAX_PATH];	//Empty for a new file that was never saved.

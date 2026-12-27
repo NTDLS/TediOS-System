@@ -1,0 +1,112 @@
+Text: Player
+BorderStyle: Fixed
+ClientSize: [440, 220]
+CanMaximize: false
+Controls:
+  Menu:
+    Type: MainMenu
+    Items:
+      FileMenu:
+        Text: "&File"
+        Items:
+          OpenItem:
+            Text: "&Open..."
+            Shortcut: Ctrl+O
+            Click: OnOpen
+          Separator1:
+            Type: Separator
+          PreviousItem:
+            Text: "&Previous file"
+            Shortcut: Ctrl+P
+            Click: OnPrevious
+          NextItem:
+            Text: "&Next file"
+            Shortcut: Ctrl+N
+            Click: OnNext
+          Separator2:
+            Type: Separator
+          ExitItem:
+            Text: E&xit
+            Click: OnExit
+      HelpMenu:
+        Text: "&Help"
+        Items:
+          AboutItem:
+            Text: "&About Player"
+            Click: OnAbout
+  Status:
+    Type: StatusBar
+  Tools:
+    Type: ToolBar
+    HintChanged: OnHint
+    Buttons:
+      OpenButton:
+        Icon: Icons/Open_16.png
+        Hint: Open a file (Ctrl+O)
+        Click: OnOpen
+      Separator3:
+        Type: Separator
+      PlayButton:
+        Icon: Icons/ButtonPlay_16.png
+        Hint: Play (Space)
+        Click: OnPlayPause
+      PauseButton:
+        Icon: Icons/ButtonPause_16.png
+        Hint: Pause (Space)
+        Click: OnPlayPause
+      StopButton:
+        Icon: Icons/Stop_16.png
+        Hint: Stop, and back to the start
+        Click: OnStop
+      Separator4:
+        Type: Separator
+      PreviousButton:
+        Icon: Icons/ButtonBack_16.png
+        Hint: The previous file of the directory (Ctrl+P)
+        Click: OnPrevious
+      NextButton:
+        Icon: Icons/ButtonNext_16.png
+        Hint: The next file of the directory (Ctrl+N)
+        Click: OnNext
+  Name:
+    Type: Label
+    Text: Ctrl+O opens a WAV file.
+    AutoSize: false
+    Location: [12, 62]
+    Size: [416, 20]
+  Details:
+    Type: Label
+    AutoSize: false
+    Location: [12, 88]
+    Size: [416, 20]
+    ForeColor: COLOR_GRAY_TEXT
+  # In tenths of a second.
+  Place:
+    Type: Slider
+    Steps: [50, 300]
+    Location: [8, 120]
+    Size: [320, 24]
+    Enabled: false
+    Changed: OnPlaceChanged
+    Chosen: OnPlaceChosen
+  Time:
+    Type: Label
+    AutoSize: false
+    TextAlign: Right
+    Location: [332, 122]
+    Size: [96, 20]
+  VolumeName:
+    Type: Label
+    Text: "Volume:"
+    Location: [12, 158]
+  # Only of this application.
+  Volume:
+    Type: Slider
+    Steps: [5, 20]
+    Location: [82, 156]
+    Size: [140, 24]
+    Changed: OnVolume
+  Ticker:
+    Type: Timer
+    Interval: 50
+    Tick: OnTick
