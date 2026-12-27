@@ -427,6 +427,8 @@ enum SYSCALLNUMBER {
 								//	not answer. Any form: its process gets a FORMEVENT_DESCRIBE. See FormDescription.h for the text.
 	SYS_FORM_ANSWER,			//(uint uId, const char *pIn, uint uBytes) -> bool, the answer to that event. False if nobody waits for it any more.
 	SYS_FORM_REQUESTCLOSE,		//(uint uForm) -> bool. As if the user closes it: it can ask a question first. Any form.
+	SYS_FORM_SETICON,			//(uint uForm, const uint *pIn) -> bool. FORM_ICON_SIZE * FORM_ICON_SIZE pixels of 0xAARRGGBB, for the taskbar. NULL for none.
+	SYS_FORM_GETICON,			//(uint uForm, uint *pOut) -> bool, false if it has none. Any form of the desktop.
 	SYS_SHUTDOWN				//(bool bRestart) Returns at once. Every form is asked to close, so that changes can be saved, and after at most 15
 								//	seconds the processes are terminated. Then the system turns off, or restarts.
 };
@@ -808,6 +810,7 @@ typedef struct _tag_Graphics_Image {
 //Desktops and forms:
 
 #define FORM_TITLE_SIZE			64
+#define FORM_ICON_SIZE			16		//Width and height, see SYS_FORM_SETICON.
 
 //Flags of a form.
 #define FORM_BOTTOM				0x0001	//Always below the others, like the background of Desktop.
@@ -858,6 +861,7 @@ typedef struct _tag_Form_Info {
 	uint uHeight;
 	uint uFlags;		//FORM_*
 	uint uState;		//FORMSTATE_*
+	uint uIcon;			//Another number after each SYS_FORM_SETICON, 0 if it has none.
 	bool bActive;		//It gets the keys.
 	char sTitle[FORM_TITLE_SIZE];
 } SYSFORMINFO, *LPSYSFORMINFO;

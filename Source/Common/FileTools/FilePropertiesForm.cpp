@@ -19,9 +19,6 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define FORM_WIDTH			480
-#define LIST_HEIGHT			220
-#define UPDATE_TIME			250
 
 struct FILEFACTS {
 	volatile uint uUsers;		//The form and the thread.
@@ -86,22 +83,6 @@ FilePropertiesForm::FilePropertiesForm(const PathList *pPaths)
 	pPaths->Describe(sWhat, sizeof(sWhat));
 	snprintf(sText, sizeof(sText), "Properties of %s", sWhat);
 	this->SetText(sText);
-	this->SetBorderStyle(FORMBORDER_FIXED);
-	this->SetCanMinimize(false);
-	this->SetCanMaximize(false);
-	this->SetShowInTaskbar(false);
-	this->SetClientSize(FORM_WIDTH, 12 + LIST_HEIGHT + 48);
-	this->Facts.SetBounds(12, 12, FORM_WIDTH - 24, LIST_HEIGHT);
-	this->CloseButton.SetText("Close");
-	this->CloseButton.SetLocation(FORM_WIDTH - 12 - this->CloseButton.Width(), 12 + LIST_HEIGHT + 12);
-	this->CloseButton.Click.Add(this, &FilePropertiesForm::OnClose);
-	this->Add(&this->Facts);
-	this->Add(&this->Hidden);
-	this->Add(&this->CloseButton);
-	this->SetCancelButton(&this->CloseButton);
-	this->SetAcceptButton(&this->CloseButton);
-	this->Clock.SetInterval(UPDATE_TIME);
-	this->Clock.Tick.Add(this, &FilePropertiesForm::OnTimer);
 
 	//The box is checked when all of them are hidden. A disk that can not be written, and the Trash Bin with what is in it, stay as they are.
 	this->bChanged = false;
@@ -115,11 +96,8 @@ FilePropertiesForm::FilePropertiesForm(const PathList *pPaths)
 		bHidden = bHidden && FileSystem::GetFileInfo(sPath, &Item) && (Item.uAttributes & FILEATTRIB_HIDDEN);
 		bFixed = bFixed || FilePaths::IsReadOnly(sPath) || TrashBin::IsTrash(sPath) || TrashBin::IsInside(sPath);
 	}
-	this->Hidden.SetText("Hidden");
-	this->Hidden.SetLocation(12, 12 + LIST_HEIGHT + 14);
 	this->Hidden.SetChecked(bHidden);
 	this->Hidden.SetEnabled(!bFixed);
-	this->Hidden.CheckedChanged.Add(this, &FilePropertiesForm::OnHidden);
 
 	const char *sFirst = pPaths->Get(0);
 	SYSFILEINFO Info;

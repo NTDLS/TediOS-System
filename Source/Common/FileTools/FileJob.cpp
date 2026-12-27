@@ -17,9 +17,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define SHOW_AFTER		400			//Milliseconds. What is faster displays nothing.
-#define UPDATE_TIME		100
 #define JOB_STACK		(256 * 1024)
-#define FORM_WIDTH		400
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -37,26 +35,6 @@ FileJob::FileJob(const char *sCaption)
 	this->sError = NULL;
 
 	this->SetText(sCaption);
-	this->SetBorderStyle(FORMBORDER_FIXED);
-	this->SetCanMinimize(false);
-	this->SetCanMaximize(false);
-	this->SetShowInTaskbar(false);
-	const int iLine = Painter::LineHeight();
-	this->SetClientSize(FORM_WIDTH, 2 * iLine + 92);
-	this->What.SetLocation(12, 12);
-	this->Name.SetLocation(12, 14 + iLine);
-	this->Bar.SetBounds(12, 22 + 2 * iLine, FORM_WIDTH - 24, 20);
-	this->Bar.SetRange(0, 100);
-	this->Cancel.SetText("Cancel");
-	this->Cancel.SetLocation(FORM_WIDTH - 12 - this->Cancel.Width(), 54 + 2 * iLine);
-	this->Cancel.Click.Add(this, &FileJob::OnCancel);
-	this->Add(&this->What);
-	this->Add(&this->Name);
-	this->Add(&this->Bar);
-	this->Add(&this->Cancel);
-	this->SetCancelButton(&this->Cancel);
-	this->Clock.SetInterval(UPDATE_TIME);
-	this->Clock.Tick.Add(this, &FileJob::OnTimer);
 }
 
 FileJob::~FileJob(void)

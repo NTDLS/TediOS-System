@@ -50,6 +50,11 @@ public:
 	void SetCanMaximize(bool bCan) { this->bCanMaximize = bCan; }
 	void SetCanClose(bool bCan) { this->bCanClose = bCan; }
 	void SetShowInTaskbar(bool bShow) { this->bShowInTaskbar = bShow; }
+	//At the left of the title, and in the taskbar. FORM_ICON_SIZE pixels, others are drawn in that size. The image has to stay as long as the form uses
+	//	it, like GetImage() of a Resource. Without one, a form that is in the taskbar has the icon of its application, and a dialog has none.
+	void SetIcon(const Image *pIcon);
+	const Image *Icon(void);								//The one that it has, NULL for none.
+	void SetShowIcon(bool bShow);							//False: only the taskbar has it.
 	void SetLayer(uint uLayer) { this->uLayer = uLayer; }		//0, FORM_BOTTOM or FORM_TOPMOST.
 	void SetCanActivate(bool bCan) { this->bCanActivate = bCan; }	//False: a click leaves the keys where they are.
 
@@ -160,6 +165,7 @@ private:
 	int TitleHeight(void);
 	uint HitTest(int iX, int iY);					//HIT_*, in the form.
 	Rect TitleButton(uint uHit);					//HIT_MINIMIZE, HIT_MAXIMIZE or HIT_CLOSE.
+	void SendIcon(void);							//To the kernel, for the taskbar.
 	void PaintFrame(Painter *pPainter);
 	void PaintTitleButton(Painter *pPainter, uint uHit);
 	void SetHotButton(uint uHit);
@@ -181,6 +187,8 @@ private:
 	bool bCanMaximize;
 	bool bCanClose;
 	bool bShowInTaskbar;
+	bool bShowIcon;
+	const Image *pIcon;		//NULL for that of the application.
 	bool bCanActivate;
 	bool bPlaced;			//It has a position, else Show() picks one.
 	int iMinWidth;

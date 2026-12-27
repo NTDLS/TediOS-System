@@ -14,14 +14,6 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define CLIENT_WIDTH	420
-#define CLIENT_HEIGHT	372
-#define MARGIN			12
-#define LIST_TOP		32
-#define LIST_HEIGHT		152
-#define SIZES_WIDTH		90
-#define SAMPLE_HEIGHT	108
-#define BUTTON_WIDTH	88
 #define DEFAULT_SIZE	12
 
 static const int gSizes[] = { 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36, 48, 72 };
@@ -53,46 +45,6 @@ FontDialog::FontDialog(void)
 	this->bLoaded = false;
 	this->pSelected = NULL;
 	this->pCurrent = NULL;
-	this->SetText("Font");
-	this->SetBorderStyle(FORMBORDER_FIXED);
-	this->SetShowInTaskbar(false);
-	this->SetCanMinimize(false);
-	this->SetCanMaximize(false);
-	this->SetClientSize(CLIENT_WIDTH, CLIENT_HEIGHT);
-
-	const int iSizesLeft = CLIENT_WIDTH - MARGIN - SIZES_WIDTH;
-	this->FontLabel.SetText("Font:");
-	this->FontLabel.SetLocation(MARGIN, MARGIN);
-	this->Fonts.SetBounds(MARGIN, LIST_TOP, iSizesLeft - 2 * MARGIN, LIST_HEIGHT);
-	this->Fonts.SelectedIndexChanged.Add(this, &FontDialog::OnChanged);
-	this->SizeLabel.SetText("Size:");
-	this->SizeLabel.SetLocation(iSizesLeft, MARGIN);
-	this->Sizes.SetBounds(iSizesLeft, LIST_TOP, SIZES_WIDTH, LIST_HEIGHT);
-	this->Sizes.SelectedIndexChanged.Add(this, &FontDialog::OnChanged);
-	this->Bold.SetText("Bold");
-	this->Bold.SetLocation(MARGIN, LIST_TOP + LIST_HEIGHT + 8);
-	this->Bold.CheckedChanged.Add(this, &FontDialog::OnChanged);
-	this->Sample.SetBounds(MARGIN, LIST_TOP + LIST_HEIGHT + 34, CLIENT_WIDTH - 2 * MARGIN, SAMPLE_HEIGHT);
-
-	const int iButtonsTop = CLIENT_HEIGHT - MARGIN - 26;
-	this->Ok.SetText("OK");
-	this->Ok.SetLocation(CLIENT_WIDTH - MARGIN - 2 * BUTTON_WIDTH - 8, iButtonsTop);
-	this->Ok.Click.Add(this, &FontDialog::OnOk);
-	this->Cancel.SetText("Cancel");
-	this->Cancel.SetLocation(CLIENT_WIDTH - MARGIN - BUTTON_WIDTH, iButtonsTop);
-	this->Cancel.SetDialogResult(DIALOG_CANCEL);
-
-	this->Add(&this->FontLabel);
-	this->Add(&this->Fonts);
-	this->Add(&this->SizeLabel);
-	this->Add(&this->Sizes);
-	this->Add(&this->Bold);
-	this->Add(&this->Sample);
-	this->Add(&this->Ok);
-	this->Add(&this->Cancel);
-	this->SetAcceptButton(&this->Ok);
-	this->SetCancelButton(&this->Cancel);
-	this->Activated.Add(this, &FontDialog::OnShown);
 }
 
 void FontDialog::OnShown(Component *pSender)

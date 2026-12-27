@@ -21,10 +21,6 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define FORM_WIDTH			520
-#define CHART_HEIGHT		132
-#define LIST_HEIGHT			300
-#define UPDATE_TIME			250
 #define PIE_SAMPLES			4		//In each direction, for smooth edges.
 #define PIE_PI				3.14159265f
 
@@ -255,27 +251,17 @@ DiskPropertiesForm::DiskPropertiesForm(const SYSDISKINFO *pInfo)
 	this->pFacts = NULL;
 	snprintf(sText, sizeof(sText), "Properties of disk %c:", pInfo->cLetter);
 	this->SetText(sText);
-	this->SetBorderStyle(FORMBORDER_FIXED);
-	this->SetCanMinimize(false);
-	this->SetCanMaximize(false);
-	this->SetShowInTaskbar(false);
 
 	//A disk with an unknown size has no chart.
-	const int iChart = pInfo->uCapacity ? CHART_HEIGHT : 0;
-	this->SetClientSize(FORM_WIDTH, 12 + iChart + LIST_HEIGHT + 48);
-	this->Usage.SetBounds(12, 8, FORM_WIDTH - 24, CHART_HEIGHT);
-	this->Usage.SetVisible(iChart > 0);
 	this->Usage.SetUsage(pInfo->uCapacity - pInfo->uFree, pInfo->uCapacity);
-	this->Facts.SetBounds(12, 12 + iChart, FORM_WIDTH - 24, LIST_HEIGHT);
-	this->CloseButton.SetText("Close");
-	this->CloseButton.SetLocation(FORM_WIDTH - 12 - this->CloseButton.Width(), 12 + iChart + LIST_HEIGHT + 12);
-	this->CloseButton.Click.Add(this, &DiskPropertiesForm::OnClose);
-	this->Add(&this->Usage);
-	this->Add(&this->Facts);
-	this->Add(&this->CloseButton);
-	this->SetCancelButton(&this->CloseButton);
-	this->Clock.SetInterval(UPDATE_TIME);
-	this->Clock.Tick.Add(this, &DiskPropertiesForm::OnTimer);
+	if(!pInfo->uCapacity)
+	{
+		const int iChart = this->Usage.Height();
+		this->Usage.SetVisible(false);
+		this->Facts.SetLocation(this->Facts.Left(), this->Facts.Top() - iChart);
+		this->CloseButton.SetLocation(this->CloseButton.Left(), this->CloseButton.Top() - iChart);
+		this->SetClientSize(this->ClientRect().iWidth, this->ClientRect().iHeight - iChart);
+	}
 
 	this->Facts.Set("Type", TypeOf(pInfo));
 	if(pInfo->sName[0])

@@ -53,14 +53,7 @@ public:
 	ToolBar(void);
 	virtual ~ToolBar(void);
 
-	ToolBarButton *Add(const char *sIcon, const char *sHint);
 	ToolBarButton *Add(const Image *pImage, const char *sHint);	//One of 16 pixels that stays, like that of a Resource.
-	template <class TObject> ToolBarButton *Add(const char *sIcon, const char *sHint, TObject *pObject, void (TObject::*pMethod)(Component *))
-	{
-		ToolBarButton *pButton = this->Add(sIcon, sHint);
-		pButton->Click.Add(pObject, pMethod);
-		return pButton;
-	}
 	template <class TObject> ToolBarButton *Add(const Image *pImage, const char *sHint, TObject *pObject, void (TObject::*pMethod)(Component *))
 	{
 		ToolBarButton *pButton = this->Add(pImage, sHint);

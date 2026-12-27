@@ -14,7 +14,8 @@
 #include "FormDescription.h"
 #include "Painter.h"
 #include "Application.h"
-#include "../Imaging/Icons.h"
+#include "../Imaging/Image.h"
+#include "Resources.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -439,21 +440,21 @@ void Painter::FillCircle(int iCenterX, int iCenterY, int iRadius, uint uColor)
 	}
 }
 
-//The name in System\Icons of an ICON_*, NULL for none.
-static const char *IconName(uint uIcon)
+//The picture of an ICON_*, NULL for none.
+static const Image *IconImage(uint uIcon)
 {
 	switch(uIcon)
 	{
-		case ICON_DIRECTORY: return "Folder";
-		case ICON_FILE: return "Document";
-		case ICON_APPLICATION: return "Form";
-		case ICON_DISK: return "HardDisk";
-		case ICON_CD: return "CDROM";
-		case ICON_TRASH: return "TrashEmpty";
-		case ICON_INFORMATION: return "Information";
-		case ICON_WARNING: return "Warning";
-		case ICON_ERROR: return "Abort";
-		case ICON_QUESTION: return "QuestionMark";
+		case ICON_DIRECTORY: return Resources::Folder.GetImage();
+		case ICON_FILE: return Resources::Document.GetImage();
+		case ICON_APPLICATION: return Resources::Form.GetImage();
+		case ICON_DISK: return Resources::HardDisk.GetImage();
+		case ICON_CD: return Resources::CDROM.GetImage();
+		case ICON_TRASH: return Resources::TrashEmpty.GetImage();
+		case ICON_INFORMATION: return Resources::Information.GetImage();
+		case ICON_WARNING: return Resources::Warning.GetImage();
+		case ICON_ERROR: return Resources::Abort.GetImage();
+		case ICON_QUESTION: return Resources::QuestionMark.GetImage();
 		default: return NULL;
 	}
 }
@@ -462,15 +463,11 @@ static const char *IconName(uint uIcon)
 
 void Painter::DrawIcon(int iX, int iY, uint uIcon)
 {
-	const char *sName = IconName(uIcon);
-	if(sName)
+	const Image *pImage = IconImage(uIcon);
+	if(pImage)
 	{
-		const Image *pImage = Icons::Get(sName, uIcon >= ICON_INFORMATION ? ICON_LARGE_SIZE : ICON_SIZE);
-		if(pImage)
-		{
-			this->DrawImage(iX, iY, pImage);
-			return;
-		}
+		this->DrawImage(iX, iY, pImage);
+		return;
 	}
 
 	switch(uIcon)

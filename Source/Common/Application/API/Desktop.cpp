@@ -67,6 +67,11 @@ bool Desktop::Activate(uint uForm)
 	return SysCall(SYS_FORM_ACTIVATE, uForm) != 0;
 }
 
+bool Desktop::GetIcon(uint uForm, uint *pOut)
+{
+	return SysCall(SYS_FORM_GETICON, uForm, (uintptr_t)pOut) != 0;
+}
+
 bool Desktop::SetState(uint uForm, uint uState)
 {
 	return SysCall(SYS_FORM_SETSTATE, uForm, uState) != 0;

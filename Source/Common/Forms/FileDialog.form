@@ -1,0 +1,58 @@
+ClientSize: [540, 390]
+MinimumSize: [420, 300]
+CanMinimize: false
+ShowInTaskbar: false
+AcceptButton: Ok
+CancelButton: Cancel
+Activated: OnShown
+Controls:
+  DirectoryLabel:
+    Type: Label
+    Text: "Disk:"
+    Location: [12, 16]
+  Disks:
+    Type: ComboBox
+    Location: [60, 11]
+    Size: [72, 24]
+    SelectedIndexChanged: OnDisk
+  Up:
+    Type: Button
+    Text: "&Up"
+    Location: [140, 10]
+    Size: [56, 26]
+    Click: OnUp
+  Path:
+    Type: Label
+    AutoSize: false
+    Location: [206, 16]
+    Size: [322, 20]
+    Anchor: [Left, Top, Right]
+  Files:
+    Type: ListBox
+    AlignUnits: true
+    Location: [12, 44]
+    Size: [516, 260]
+    Anchor: [Left, Top, Right, Bottom]
+    SelectedIndexChanged: OnSelected
+    ItemActivated: OnActivated
+  NameLabel:
+    Type: Label
+    Text: "File name:"
+    Location: [12, 320]
+    Anchor: [Left, Bottom]
+  Name:
+    Type: TextBox
+    Location: [100, 316]
+    Size: [428, 24]
+    Anchor: [Left, Right, Bottom]
+  Ok:
+    Type: Button
+    Location: [344, 352]
+    Anchor: [Right, Bottom]
+    Click: OnOk
+  Cancel:
+    Type: Button
+    Text: Cancel
+    DialogResult: Cancel
+    Location: [440, 352]
+    Anchor: [Right, Bottom]

@@ -24,12 +24,13 @@
 #include "TextBox.h"
 #include "ListBox.h"
 #include "ComboBox.h"
+#include "FileDialogDesign.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define FILEDIALOG_MAX_DISKS	26
 
-class FileDialog : public Form {
+class FileDialog : public FileDialogDesign {
 public:
 	virtual const char *TypeName(void) { return "FileDialog"; }
 	void SetDirectory(const char *sDirectory);	//Where it starts. A relative path is from the current directory.
@@ -61,16 +62,6 @@ private:
 	char sDirectory[APPLICATION_MAX_PATH];
 	char sResult[APPLICATION_MAX_PATH];
 	char cDisks[FILEDIALOG_MAX_DISKS];
-
-	Label DirectoryLabel;
-	ComboBox Disks;
-	Button Up;
-	Label Path;
-	ListBox Files;
-	Label NameLabel;
-	TextBox Name;
-	Button Ok;
-	Button Cancel;
 };
 
 class OpenFileDialog : public FileDialog {

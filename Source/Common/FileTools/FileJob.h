@@ -20,13 +20,14 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "../Forms/Forms.h"
+#include "FileJobDesign.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 class FileJob;
 typedef void (*FILEWORK)(FileJob *pJob, void *pArgument);
 
-class FileJob : public Form {
+class FileJob : public FileJobDesign {
 public:
 	//Returns when the work has ended. Displays its error. False if it failed or was canceled.
 	static bool Run(Form *pOwner, const char *sCaption, FILEWORK pWork, void *pArgument, bool *pCanceled = NULL);
@@ -60,12 +61,6 @@ private:
 	char sName[FILE_MAX_NAME];
 	uint uPercent;
 	char *sError;					//NULL if there is none.
-
-	Label What;
-	Label Name;
-	ProgressBar Bar;
-	Button Cancel;
-	Timer Clock;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

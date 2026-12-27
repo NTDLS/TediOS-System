@@ -15,12 +15,13 @@
 #include "../Forms/Forms.h"
 #include "FilePaths.h"
 #include "PropertyList.h"
+#include "FilePropertiesFormDesign.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 struct FILEFACTS;
 
-class FilePropertiesForm : public Form {
+class FilePropertiesForm : public FilePropertiesFormDesign {
 public:
 	static bool Show(Form *pOwner, const PathList *pPaths);	//Returns when the user closes it. True if the user has changed something.
 
@@ -38,10 +39,6 @@ private:
 	FILEFACTS *pFacts;						//NULL without memory.
 	PathList Paths;
 	bool bChanged;
-	PropertyList Facts;
-	CheckBox Hidden;
-	Button CloseButton;
-	Timer Clock;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

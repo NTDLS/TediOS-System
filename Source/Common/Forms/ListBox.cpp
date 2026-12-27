@@ -579,7 +579,7 @@ void ListBox::OnPaint(Painter *pPainter)
 		int iTextX = rInside.iX + TEXT_LEFT;
 		if(pItem->pImage)
 		{
-			pPainter->DrawImage(iTextX, iY + (Painter::RowHeight() - ICON_SIZE) / 2, pItem->pImage);
+			pPainter->DrawImage(Rect(iTextX, iY + (Painter::RowHeight() - ICON_SIZE) / 2, ICON_SIZE, ICON_SIZE), pItem->pImage);
 			iTextX += ICON_SIZE + ICON_GAP;
 		}
 		else if(pItem->uIcon)

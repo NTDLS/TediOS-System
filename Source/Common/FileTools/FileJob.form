@@ -1,0 +1,27 @@
+BorderStyle: Fixed
+ClientSize: [400, 132]
+CanMinimize: false
+CanMaximize: false
+ShowInTaskbar: false
+CancelButton: Cancel
+Controls:
+  What:
+    Type: Label
+    Location: [12, 12]
+  Name:
+    Type: Label
+    Location: [12, 34]
+  Bar:
+    Type: ProgressBar
+    Range: [0, 100]
+    Location: [12, 62]
+    Size: [376, 20]
+  Cancel:
+    Type: Button
+    Text: Cancel
+    Location: [300, 94]
+    Click: OnCancel
+  Clock:
+    Type: Timer
+    Interval: 100
+    Tick: OnTimer

@@ -1,0 +1,27 @@
+BorderStyle: Fixed
+ClientSize: [480, 280]
+CanMinimize: false
+CanMaximize: false
+ShowInTaskbar: false
+AcceptButton: CloseButton
+CancelButton: CloseButton
+Controls:
+  Facts:
+    Type: PropertyList
+    Include: PropertyList.h
+    Location: [12, 12]
+    Size: [456, 220]
+  Hidden:
+    Type: CheckBox
+    Text: Hidden
+    Location: [12, 246]
+    CheckedChanged: OnHidden
+  CloseButton:
+    Type: Button
+    Text: Close
+    Location: [380, 244]
+    Click: OnClose
+  Clock:
+    Type: Timer
+    Interval: 250
+    Tick: OnTimer
