@@ -28,6 +28,8 @@
 #define SETTLE_TIME			200			//For what a click opens.
 #define DRAG_STEPS			12
 #define MAX_TYPED			100000
+#define TYPED_AT_ONCE		64		//Characters. Then a pause, or the queue of a busy application is full and it loses some.
+#define TYPE_PAUSE			20		//Milliseconds.
 #define WAIT_STEP			100
 
 static Mutex gInputLock;		//The keys of two calls do not mix.
@@ -592,6 +594,10 @@ static bool TypeText(ToolCall *pCall)
 	FormChanges Changes;
 	for(const char *pChar = sText; *pChar; pChar++)
 	{
+		if(pChar > sText && (pChar - sText) % TYPED_AT_ONCE == 0)
+		{
+			Sleep(TYPE_PAUSE);
+		}
 		if(*pChar == '\n' || *pChar == '\t')
 		{
 			SendKey((*pChar == '\n') ? KEY_RETURN : KEY_TAB, true);

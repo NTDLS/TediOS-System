@@ -50,6 +50,8 @@ void WaveFile::Close(void)
 	this->Data.Close();
 	free(this->pBuffer);
 	this->pBuffer = NULL;
+	this->pMemory = NULL;
+	this->uSize = 0;
 	this->sError = "";
 	this->uRate = 0;
 	this->uChannels = 0;
@@ -78,6 +80,20 @@ bool WaveFile::Open(const char *sPath)
 	{
 		return this->Fail("The file could not be read.");
 	}
+	this->uSize = this->Data.Size();
+	return this->Start();
+}
+
+bool WaveFile::OpenMemory(const void *pData, uint uBytes)
+{
+	this->Close();
+	this->pMemory = (const byte *)pData;
+	this->uSize = uBytes;
+	return this->Start();
+}
+
+bool WaveFile::Start(void)
+{
 	if(!this->ReadHeader())
 	{
 		return false;
@@ -88,13 +104,26 @@ bool WaveFile::Open(const char *sPath)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+uint WaveFile::ReadAt(ui64 uAt, void *pOut, uint uBytes)
+{
+	if(this->pMemory)
+	{
+		const ui64 uThere = (uAt < this->uSize) ? this->uSize - uAt : 0;
+		uBytes = (uBytes > uThere) ? (uint)uThere : uBytes;
+		memcpy(pOut, this->pMemory + (uBytes ? uAt : 0), uBytes);
+		return uBytes;
+	}
+	const uint uRead = this->Data.Seek(uAt) ? this->Data.Read(pOut, uBytes) : FILE_ERROR;
+	return (uRead == FILE_ERROR) ? 0 : uRead;
+}
+
 //The "fmt " part.
-bool WaveFile::ReadFormat(uint uBytes)
+bool WaveFile::ReadFormat(ui64 uAt, uint uBytes)
 {
 	byte Format[FORMAT_BYTES];
 	memset(Format, 0, sizeof(Format));
 	uBytes = (uBytes > sizeof(Format)) ? sizeof(Format) : uBytes;
-	if(uBytes < 16 || this->Data.Read(Format, uBytes) != uBytes)
+	if(uBytes < 16 || this->ReadAt(uAt, Format, uBytes) != uBytes)
 	{
 		return this->Fail("The file is damaged.");
 	}
@@ -122,17 +151,16 @@ static bool HasName(const byte *pIn, const char *sName)
 bool WaveFile::ReadHeader(void)
 {
 	byte Header[12];
-	const ui64 uSize = this->Data.Size();
-	if(this->Data.Read(Header, 12) != 12 || !HasName(Header, "RIFF") || !HasName(Header + 8, "WAVE"))
+	if(this->ReadAt(0, Header, 12) != 12 || !HasName(Header, "RIFF") || !HasName(Header + 8, "WAVE"))
 	{
 		return this->Fail("This is not a WAV file.");
 	}
 	ui64 uAt = 12;
-	while(this->Data.Seek(uAt) && this->Data.Read(Header, 8) == 8)
+	while(this->ReadAt(uAt, Header, 8) == 8)
 	{
 		const ui64 uBytes = Dword(Header + 4);
 		uAt += 8;
-		if(HasName(Header, "fmt ") && !this->ReadFormat((uint)uBytes))
+		if(HasName(Header, "fmt ") && !this->ReadFormat(uAt, (uint)uBytes))
 		{
 			return false;
 		}
@@ -143,7 +171,7 @@ bool WaveFile::ReadHeader(void)
 				break;
 			}
 			//The length can be wrong when the file was cut off, or written while it was recorded.
-			const ui64 uThere = (uBytes > uSize - uAt) ? uSize - uAt : uBytes;
+			const ui64 uThere = (uBytes > this->uSize - uAt) ? this->uSize - uAt : uBytes;
 			this->uStart = uAt;
 			this->uFileFrames = (uint)(uThere / this->uFrameBytes);
 			const ui64 uPlayed = (ui64)this->uFileFrames * SOUND_RATE / this->uRate;
@@ -183,12 +211,8 @@ bool WaveFile::Frame(uint uFrame, short *pOut)
 	if(uFrame < this->uBuffered || uFrame - this->uBuffered >= this->uInBuffer)
 	{
 		this->uInBuffer = 0;
-		if(!this->Data.Seek(this->uStart + (ui64)uFrame * this->uFrameBytes))
-		{
-			return false;
-		}
-		const uint uRead = this->Data.Read(this->pBuffer, BUFFER_FRAMES * this->uFrameBytes);
-		if(uRead == FILE_ERROR || uRead < this->uFrameBytes)
+		const uint uRead = this->ReadAt(this->uStart + (ui64)uFrame * this->uFrameBytes, this->pBuffer, BUFFER_FRAMES * this->uFrameBytes);
+		if(uRead < this->uFrameBytes)
 		{
 			return false;
 		}

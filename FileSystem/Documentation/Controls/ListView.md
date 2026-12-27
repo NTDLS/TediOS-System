@@ -53,6 +53,7 @@ extern "C" int ApplicationMain(void)
 | `void SetColumnWidth(int iColumn, int iWidth)`<br>`int ColumnWidth(int iColumn)` | The user changes it by dragging the line in the head |
 | `void SetColumnUnits(int iColumn)` | For a column at the right with numbers like `12 KB`: the units get a column of their own |
 | `void SetRowIcon(int iRow, uint uIcon)` | An `ICON_*` before the first cell |
+| `void SetRowImage(int iRow, const Image *pImage)` | A picture of 16 x 16 pixels instead of the icon. The list does not own it: it has to stay. `NULL` displays the icon again |
 | `void SetRowDim(int iRow, bool bDim)` | Its text is gray, like that of a hidden file |
 | `void SetRowTag(int iRow, uint uTag)`<br>`uint RowTag(int iRow)` | A number of the application for each row, like an id |
 | `void SetCheckBoxes(bool bCheckBoxes)` | Each row starts with a check box |

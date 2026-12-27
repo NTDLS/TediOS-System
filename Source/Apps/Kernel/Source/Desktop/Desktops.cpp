@@ -40,7 +40,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define INPUT_STACK_SIZE	16384
-#define MAX_EVENTS			64		//In the queue of one process. Then the oldest ones are dropped.
+#define MAX_EVENTS			512		//In the queue of one process. Then the oldest ones are dropped: a client of RDP can type a lot while it is busy.
 #define MAX_FORM_SIZE		4096	//Width and height, in pixels.
 #define PREVIEW_OPACITY		80		//Of 256.
 #define PREVIEW_BORDER		2

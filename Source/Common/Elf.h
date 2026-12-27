@@ -57,6 +57,20 @@ typedef struct _tag_Elf_Segment {
 #define ELFSEGMENT_NOTE		4		//ELFNOTEs.
 #define ELFFLAG_WRITE		2
 
+//Only tools read these: the debugger, and Imaging/ApplicationIcon.cpp.
+typedef struct _tag_Elf_Section {
+	uint uName;
+	uint uType;
+	ui64 uFlags;
+	ui64 uAddress;
+	ui64 uOffset;
+	ui64 uBytes;
+	uint uLink;
+	uint uInfo;
+	ui64 uAlignment;
+	ui64 uEntryBytes;
+} ELFSECTION;
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //After it come the name and the data, each filled up to a multiple of 4 bytes.

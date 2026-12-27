@@ -24,6 +24,7 @@ public:
 	~SoundEffect(void) { free(this->pSamples); }
 
 	bool Load(const char *sPath);								//At most SOUND_MAX_BUFFER frames of it, 5 seconds.
+	bool LoadMemory(const void *pData, uint uBytes);			//The same from a file in memory, like a Resource. It is copied.
 	bool Load(const char *sApplicationName, const char *sFile);	//Of its directory in AppData.
 	void Play(uint uVolume = SOUND_MAX_VOLUME) const;
 
@@ -32,6 +33,7 @@ private:
 	SoundEffect(const SoundEffect &);
 	SoundEffect &operator=(const SoundEffect &);
 
+	bool Take(WaveFile *pWave);	//What is open there.
 	short *pSamples;
 	uint uFrames;
 };

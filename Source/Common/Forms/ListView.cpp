@@ -213,6 +213,16 @@ void ListView::SetRowIcon(int iRow, uint uIcon)
 	}
 }
 
+void ListView::SetRowImage(int iRow, const Image *pImage)
+{
+	if(iRow >= 0 && iRow < this->iRows && this->pRows[iRow].pImage != pImage)
+	{
+		this->pRows[iRow].pImage = pImage;
+		this->bIcons = true;
+		this->InvalidateRow(iRow);
+	}
+}
+
 void ListView::SetRowDim(int iRow, bool bDim)
 {
 	if(iRow >= 0 && iRow < this->iRows && this->pRows[iRow].bDim != bDim)
@@ -458,21 +468,26 @@ void ListView::OnScroll(Component *pSender)
 	this->Invalidate();
 }
 
-void ListView::PaintCell(Painter *pPainter, int iX, int iY, int iColumn, const char *sText, uint uColor, uint uIcon, bool bHead)
+void ListView::PaintCell(Painter *pPainter, int iX, int iY, int iColumn, const char *sText, uint uColor, const ROW *pRow)
 {
 	int iBefore = (this->bCheckBoxes && iColumn == 0) ? CHECK_WIDTH : 0;
-	if(this->bIcons && iColumn == 0 && !bHead)
+	if(this->bIcons && iColumn == 0 && pRow)
 	{
-		if(uIcon)
+		const int iIconY = iY + (Painter::LineHeight() - ICON_SIZE) / 2;
+		if(pRow->pImage)
 		{
-			pPainter->DrawIcon(iX + CELL_LEFT + iBefore, iY + (Painter::LineHeight() - ICON_SIZE) / 2, uIcon);
+			pPainter->DrawImage(iX + CELL_LEFT + iBefore, iIconY, pRow->pImage);
+		}
+		else if(pRow->uIcon)
+		{
+			pPainter->DrawIcon(iX + CELL_LEFT + iBefore, iIconY, pRow->uIcon);
 		}
 		iBefore += ICON_WIDTH;
 	}
 	const COLUMN *pColumn = &this->Columns[iColumn];
 	const int iRoom = this->ColumnWidth(iColumn) - 2 * CELL_LEFT - iBefore;
 	int iText = Painter::TextWidth(sText);
-	if(pColumn->bUnits && !bHead && sText[0])
+	if(pColumn->bUnits && pRow && sText[0])
 	{
 		//The numbers end where the units start.
 		const int iSpace = LastIndexOf(sText, ' ');
@@ -489,7 +504,7 @@ void ListView::PaintHead(Painter *pPainter)
 	for(int iColumn = 0; iColumn < this->iColumns; iColumn++)
 	{
 		const int iWidth = this->ColumnWidth(iColumn);
-		this->PaintCell(pPainter, iX, 1 + (HEAD_HEIGHT - Painter::LineHeight()) / 2, iColumn, this->Columns[iColumn].sText, COLOR_TEXT, ICON_NONE, true);
+		this->PaintCell(pPainter, iX, 1 + (HEAD_HEIGHT - Painter::LineHeight()) / 2, iColumn, this->Columns[iColumn].sText, COLOR_TEXT, NULL);
 		if(iColumn == this->iSort)
 		{
 			//A small arrow at the top, in the middle of the column.
@@ -546,8 +561,7 @@ void ListView::OnPaint(Painter *pPainter)
 		int iX = 1;
 		for(int iColumn = 0; iColumn < this->iColumns; iColumn++)
 		{
-			this->PaintCell(pPainter, iX, iY + (Painter::RowHeight() - Painter::LineHeight()) / 2, iColumn, this->Cell(iRow, iColumn), uColor, this->pRows[iRow].uIcon,
-				false);
+			this->PaintCell(pPainter, iX, iY + (Painter::RowHeight() - Painter::LineHeight()) / 2, iColumn, this->Cell(iRow, iColumn), uColor, &this->pRows[iRow]);
 			iX += this->ColumnWidth(iColumn);
 		}
 	}

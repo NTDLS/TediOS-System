@@ -31,6 +31,7 @@ Everything about the kernel can be skipped when writing an application.
 | [The SDK](SDK.md) | Applications made in TediOS, in `C:\Development` |
 | [McpServ](McpServ.md) | A language model debugs TediOS and develops for it, over the network |
 | [Visual Dev](VisualDev.md) | Writes, builds and runs them, with projects and the keys of Visual C++ 6.0 |
+| [Resources](Resources.md) | Pictures, strings and other files in the application itself, and its icon |
 | [Programming for TediOS](Programming.md) | What every application has to know: the compiler, memory, limits, paths |
 | [Code style](CodeStyle.md) | Names, files and comments |
 | [The shell](Shell.md) | All commands, variables, `Startup.yaml` |

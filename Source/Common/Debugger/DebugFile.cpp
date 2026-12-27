@@ -26,19 +26,6 @@
 #define SYMBOL_OBJECT		1			//A variable.
 #define SECTIONTYPE_NOBITS	8
 
-typedef struct _tag_Elf_Section {
-	uint uName;
-	uint uType;
-	ui64 uFlags;
-	ui64 uAddress;
-	ui64 uOffset;
-	ui64 uBytes;
-	uint uLink;
-	uint uInfo;
-	ui64 uAlignment;
-	ui64 uEntryBytes;
-} ELFSECTION;
-
 //In the order of SECTIONNAME.
 static const char * const gSectionNames[] = { ".debug_info", ".debug_abbrev", ".debug_line", ".debug_str", ".debug_line_str", ".debug_str_offsets", ".debug_addr",
 	".debug_loc", ".debug_loclists", ".debug_ranges", ".debug_rnglists", ".eh_frame", ".symtab", ".strtab" };

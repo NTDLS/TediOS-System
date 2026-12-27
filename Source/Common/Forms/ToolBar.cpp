@@ -21,10 +21,10 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-ToolBarButton::ToolBarButton(ToolBar *pBar, const char *sIcon, const char *sHint)
+ToolBarButton::ToolBarButton(ToolBar *pBar, const Image *pImage, const char *sHint)
 {
 	this->pBar = pBar;
-	this->pImage = sIcon ? Icons::Get(sIcon, ICONS_SMALL) : NULL;
+	this->pImage = pImage;
 	this->sHint = sHint ? (char *)malloc(strlen(sHint) + 1) : NULL;
 	if(this->sHint)
 	{
@@ -88,7 +88,12 @@ ToolBarButton *ToolBar::Append(ToolBarButton *pButton)
 
 ToolBarButton *ToolBar::Add(const char *sIcon, const char *sHint)
 {
-	return this->Append(new ToolBarButton(this, sIcon, sHint));
+	return this->Append(new ToolBarButton(this, sIcon ? Icons::Get(sIcon, ICONS_SMALL) : NULL, sHint));
+}
+
+ToolBarButton *ToolBar::Add(const Image *pImage, const char *sHint)
+{
+	return this->Append(new ToolBarButton(this, pImage, sHint));
 }
 
 void ToolBar::AddSeparator(void)

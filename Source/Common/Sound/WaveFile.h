@@ -28,6 +28,7 @@ public:
 	~WaveFile(void);
 
 	bool Open(const char *sPath);					//A complete path. False: ErrorText() says why.
+	bool OpenMemory(const void *pData, uint uBytes);	//The same from a file in memory, like a Resource. Not copied: it has to stay until Close().
 	void Close(void);
 	const char *ErrorText(void) const { return this->sError; }
 
@@ -47,12 +48,16 @@ private:
 	WaveFile &operator=(const WaveFile &);
 
 	bool Fail(const char *sText);
+	bool Start(void);								//The file is open.
 	bool ReadHeader(void);
-	bool ReadFormat(uint uBytes);
+	bool ReadFormat(ui64 uAt, uint uBytes);
+	uint ReadAt(ui64 uAt, void *pOut, uint uBytes);	//Of the file or the memory. The bytes read.
 	short Sample(const byte *pIn) const;
 	bool Frame(uint uFrame, short *pOut);			//Of the file.
 
 	File Data;
+	const byte *pMemory;							//Instead of Data. NULL for a file.
+	ui64 uSize;
 	const char *sError;
 	uint uRate;
 	uint uChannels;

@@ -34,6 +34,8 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+class Image;
+
 #define LISTVIEW_MAX_COLUMNS	10
 
 class ListView : public Control {
@@ -51,6 +53,7 @@ public:
 	void SetColumnWidth(int iColumn, int iWidth);
 	void SetColumnUnits(int iColumn);
 	void SetRowIcon(int iRow, uint uIcon);	//ICON_*, before the text of the first column.
+	void SetRowImage(int iRow, const Image *pImage);	//16 pixels, instead of the icon. Not owned: it has to stay. NULL for the icon.
 	void SetRowDim(int iRow, bool bDim);	//Its text is gray, like that of a hidden file.
 	void SetRowTag(int iRow, uint uTag);
 	uint RowTag(int iRow);					//0 if there is no such row.
@@ -114,6 +117,7 @@ private:
 		bool bSelected;						//With MultiSelect().
 		bool bBefore;						//It was selected when the button was pressed, for the box.
 		uint uIcon;
+		const Image *pImage;				//Instead of uIcon.
 		char *sCells[LISTVIEW_MAX_COLUMNS];	//NULL is "".
 	} ROW;
 
@@ -134,7 +138,7 @@ private:
 	void FreeRow(int iRow);
 	void InvalidateRow(int iRow);
 	void ToggleCheck(void);					//Of the selected row.
-	void PaintCell(Painter *pPainter, int iX, int iY, int iColumn, const char *sText, uint uColor, uint uIcon, bool bHead);
+	void PaintCell(Painter *pPainter, int iX, int iY, int iColumn, const char *sText, uint uColor, const ROW *pRow);	//NULL: the head.
 	void PaintHead(Painter *pPainter);
 	void OnScroll(Component *pSender);
 

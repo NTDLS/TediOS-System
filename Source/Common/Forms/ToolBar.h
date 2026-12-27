@@ -6,6 +6,7 @@
     ToolBar: a row of buttons with small pictures. The form gives it its place, usually at the top of ContentRect():
 
             this->pSaveButton = this->Tools.Add("Save", "Save", this, &MainForm::OnSave);	//A picture of System\Icons, and what it does.
+            this->Tools.Add(Resources::Stamp.GetImage(), "Stamp", this, &MainForm::OnStamp);	//One of its own, see Imaging/Resource.h.
             this->Tools.AddSeparator();
             this->pSaveButton->SetEnabled(false);
 
@@ -33,7 +34,7 @@ public:
 private:
 	friend class ToolBar;
 
-	ToolBarButton(ToolBar *pBar, const char *sIcon, const char *sHint);
+	ToolBarButton(ToolBar *pBar, const Image *pImage, const char *sHint);
 	virtual ~ToolBarButton(void);
 	int Width(void);
 
@@ -53,9 +54,16 @@ public:
 	virtual ~ToolBar(void);
 
 	ToolBarButton *Add(const char *sIcon, const char *sHint);
+	ToolBarButton *Add(const Image *pImage, const char *sHint);	//One of 16 pixels that stays, like that of a Resource.
 	template <class TObject> ToolBarButton *Add(const char *sIcon, const char *sHint, TObject *pObject, void (TObject::*pMethod)(Component *))
 	{
 		ToolBarButton *pButton = this->Add(sIcon, sHint);
+		pButton->Click.Add(pObject, pMethod);
+		return pButton;
+	}
+	template <class TObject> ToolBarButton *Add(const Image *pImage, const char *sHint, TObject *pObject, void (TObject::*pMethod)(Component *))
+	{
+		ToolBarButton *pButton = this->Add(pImage, sHint);
 		pButton->Click.Add(pObject, pMethod);
 		return pButton;
 	}
