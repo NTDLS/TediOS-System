@@ -123,25 +123,25 @@ The kernel sends the mouse to the form under the pointer meanwhile, see [`Deskto
 
 | Member | What it does |
 |---|---|
-| `DoDragDrop(pSource)` | Starts dragging. Only from a handler of `ItemDrag`, while a button is down. It returns at once, the events come later |
-| `DoDragFiles(pSource, sPaths, uCount)` | The same for files, with complete paths. It copies them |
-| `DragFileCount()`, `DragFiles()` | The files, for the form that they are over. 0 after `DoDragDrop()`. The paths stay until the next drag |
-| `SetDragText(sText)` | In `DragOver`: a text at the pointer, displayed while there is an effect |
-| `DragSource()` | The control that the drag started from. `NULL` when it is in another form |
-| `DragButton()` | `MOUSEBUTTON_LEFT` or `MOUSEBUTTON_RIGHT` |
-| `DragX()`, `DragY()` | The mouse, in the control under it |
-| `DragModifiers()` | The `KEYMOD_*` that are down: `KEYMOD_CTRL` and `KEYMOD_SHIFT` |
-| `SetDragEffect(uEffect)`, `DragEffect()` | `DRAG_NONE`, `DRAG_COPY` or `DRAG_MOVE` |
+| `void DoDragDrop(Control *pSource)` | Starts dragging. Only from a handler of `ItemDrag`, while a button is down. It returns at once, the events come later |
+| `void DoDragFiles(Control *pSource, const char *const *sPaths, uint uCount)` | The same for files, with complete paths. It copies them |
+| `uint DragFileCount()`<br>`const char *const *DragFiles()` | The files, for the form that they are over. 0 after `DoDragDrop()`. The paths stay until the next drag |
+| `void SetDragText(const char *sText)` | In `DragOver`: a text at the pointer, displayed while there is an effect |
+| `Control *DragSource()` | The control that the drag started from. `NULL` when it is in another form |
+| `uint DragButton()` | `MOUSEBUTTON_LEFT` or `MOUSEBUTTON_RIGHT` |
+| `int DragX()`<br>`int DragY()` | The mouse, in the control under it |
+| `uint DragModifiers()` | The `KEYMOD_*` that are down: `KEYMOD_CTRL` and `KEYMOD_SHIFT` |
+| `void SetDragEffect(uint uEffect)`<br>`uint DragEffect()` | `DRAG_NONE`, `DRAG_COPY` or `DRAG_MOVE` |
 
 ## Members of the controls
 
 | Member | What it does |
 |---|---|
-| `Control::SetAllowDrop(bAllow)`, `AllowDrop()` | It takes drops of `DoDragDrop()` |
-| `Control::SetAllowDropFiles(bAllow)`, `AllowDropFiles()` | It takes files |
-| `ListBox::DropIndex()` | The item under the mouse, or -1 |
-| `ListView::DropRow()` | The row under the mouse, or -1 |
-| `TreeView::DropNode()` | The node under the mouse, or `NULL` |
+| `void Control::SetAllowDrop(bool bAllow)`<br>`bool AllowDrop()` | It takes drops of `DoDragDrop()` |
+| `void Control::SetAllowDropFiles(bool bAllow)`<br>`bool AllowDropFiles()` | It takes files |
+| `int ListBox::DropIndex()` | The item under the mouse, or -1 |
+| `int ListView::DropRow()` | The row under the mouse, or -1 |
+| `TreeNode *TreeView::DropNode()` | The node under the mouse, or `NULL` |
 
 ## With the right button
 

@@ -41,19 +41,34 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `Font::Get(sName, iSize, bBold = false)` | The font, with a size in points from 6 to 72 (`FONT_MIN_SIZE`, `FONT_MAX_SIZE`): 12 points are 16 pixels. `NULL` if it is not there, or the file is damaged. The normal one if there is no bold one |
-| `Font::List(pOut, uMaxCount)` | Fills in a `FONTINFO` for each font: `sName`, `bFixedWidth` and `bHasBold`. Returns how many |
-| `Name()`, `Size()`, `IsBold()` | What it is |
-| `IsFixedWidth()` | Every character is as wide as the others. [TextEditor](../Controls/TextEditor.md) needs that |
-| `Height()` | Of a line, in pixels |
-| `CharWidth(cChar)`, `TextWidth(sText, iLength = -1)` | In pixels |
-| `Glyph(cChar)` | The picture of a character, to draw it in another way |
+| `static const Font *Font::Get(const char *sName, int iSize, bool bBold = false)` | The font, with a size in points from 6 to 72 (`FONT_MIN_SIZE`, `FONT_MAX_SIZE`): 12 points are 16 pixels. `NULL` if it is not there, or the file is damaged. The normal one if there is no bold one |
+| `static uint Font::List(FONTINFO *pOut, uint uMaxCount)` | Fills in a `FONTINFO` for each font: `sName`, `bFixedWidth` and `bHasBold`. Returns how many |
+| `const char *Name() const`<br>`int Size() const`<br>`bool IsBold() const` | What it is |
+| `bool IsFixedWidth() const` | Every character is as wide as the others. [TextEditor](../Controls/TextEditor.md) needs that |
+| `int Height() const` | Of a line, in pixels |
+| `int CharWidth(char cChar) const`<br>`int TextWidth(const char *sText, int iLength = -1) const` | In pixels |
+| `const FONTGLYPH *Glyph(char cChar) const` | The picture of a character, to draw it in another way |
 
 - `NULL` as the font draws with the one of the BIOS, so the result of `Get()` can be used as it is.
 - Get a font as often as you like, also in `OnPaint()`: the same one is made only once in each process. It is never deleted, and any thread can use it.
 - Text is in code page 437, like everywhere in TediOS. Characters that a font does not have, like the ones for drawing lines, come from DejaVu Sans Mono.
 
 [FontDialog](../Forms/Dialogs.md#fontdialog) lets the user choose one.
+
+| Member of `FONTINFO` | Meaning |
+|---|---|
+| `char sName[FONT_MAX_NAME]` | For `Font::Get()`, at most `FONT_MAX_NAME` (64) characters with the zero |
+| `bool bFixedWidth` | Every character is as wide as the others |
+| `bool bHasBold` | It has a file for bold. `Get()` with `bBold` only makes sense then |
+
+| Member of `FONTGLYPH` | Meaning |
+|---|---|
+| `const byte *pAlpha` | `iWidth` x `iHeight` bytes: how much of each pixel the character covers, 255 being all of it |
+| `short iLeft`<br>`short iTop` | Where the picture is, from the start of the character and the top of the line. It can be outside of both |
+| `short iWidth`<br>`short iHeight` | Its size in pixels. A width of 0 when there is nothing to draw, like for a space |
+| `short iAdvance` | Pixels to the start of the next character |
+
+A font has `FONT_CHARACTERS` (256) characters.
 
 ## The fonts
 

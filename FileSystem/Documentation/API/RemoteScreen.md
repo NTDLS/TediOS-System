@@ -36,11 +36,11 @@ extern "C" int ApplicationMain(void)
 
 | Function | What it does |
 |---|---|
-| `Start()` | `false` if another application does this. In the one that does it already, everything counts as changed again |
-| `Stop()` | Ends it, and releases the keys and the buttons that are down. This also happens when the application ends |
-| `Read(&State, pPixels, uWidth, uHeight, pText)` | What is on the screen now. It does not wait for a change. `false` without `Start()` or without memory |
-| `SetSize(uWidth, uHeight)` | Gives the desktops this size, from 200 x 200 to 4096 x 4096. 0, 0 gives them their own size again, and so does `Stop()` |
-| `Send(&Input, bForce)` | A key or the mouse. `false` if nobody has taken the last ones yet: try it again soon. With `bForce`, the oldest is lost then |
+| `bool Start()` | `false` if another application does this. In the one that does it already, everything counts as changed again |
+| `void Stop()` | Ends it, and releases the keys and the buttons that are down. This also happens when the application ends |
+| `bool Read(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText)` | What is on the screen now. It does not wait for a change. `false` without `Start()` or without memory |
+| `bool SetSize(uint uWidth, uint uHeight)` | Gives the desktops this size, from 200 x 200 to 4096 x 4096. 0, 0 gives them their own size again, and so does `Stop()` |
+| `bool Send(const SCREENINPUT *pIn, bool bForce = false)` | A key or the mouse. `false` if nobody has taken the last ones yet: try it again soon. With `bForce`, the oldest is lost then |
 
 ## The picture
 

@@ -57,20 +57,25 @@ The rows are counted from 0, in the order in which they are displayed. A row bel
 
 | Member | What it does |
 |---|---|
-| `AddColumn(sText, iWidth)` | At most `TREELIST_MAX_COLUMNS` (6). The user can drag their borders |
-| `InsertRow(iBefore, iLevel, pTag)` | Returns its index. `RowCount()` puts it at the end. Level 0 is the outermost |
-| `RemoveRows(iFrom, iCount)`, `Clear()` | The tags are for the application to free |
-| `RowCount()`, `RowTag(iRow)`, `RowLevel(iRow)` | |
-| `SetCell(iRow, iColumn, sText)`, `Cell(iRow, iColumn)` | Text of any length. What does not fit ends in `...` |
-| `SetExpandable(iRow, bExpandable)` | It has a `+` |
-| `Expand(iRow)`, `Collapse(iRow)`, `IsExpanded(iRow)` | The first two raise `RowToggled` |
-| `RowsBelow(iRow)` | How many rows are displayed below it, because it is open |
-| `SetMarked(iRow, iColumn)` | The text of this column has the color of errors, for something that has changed. -1 for none |
-| `SetSelectedRow(iRow)`, `SelectedRow()` | -1 for none |
-| `SetTopRow(iRow)`, `TopRow()`, `EnsureVisible(iRow)` | Scrolls |
-| `SetEditable(iColumn, bEditable)` | The user can type in this column |
-| `Edit(iRow, iColumn)` | Displays the box to type in |
-| `Editor()` | The box as an `EditTarget`, for the items *Cut*, *Copy* and *Paste* of a menu. `NULL` when nothing is edited |
+| `void AddColumn(const char *sText, int iWidth)` | At most `TREELIST_MAX_COLUMNS` (6). The user can drag their borders |
+| `int InsertRow(int iBefore, int iLevel, void *pTag)` | Returns its index. `RowCount()` puts it at the end. Level 0 is the outermost |
+| `void RemoveRows(int iFrom, int iCount)`<br>`void Clear()` | The tags are for the application to free |
+| `int RowCount()`<br>`void *RowTag(int iRow)`<br>`int RowLevel(int iRow)` | |
+| `void SetCell(int iRow, int iColumn, const char *sText)`<br>`const char *Cell(int iRow, int iColumn)` | Text of any length. What does not fit ends in `...` |
+| `void SetExpandable(int iRow, bool bExpandable)` | It has a `+` |
+| `void Expand(int iRow)`<br>`void Collapse(int iRow)`<br>`bool IsExpanded(int iRow)` | The first two raise `RowToggled` |
+| `int RowsBelow(int iRow)` | How many rows are displayed below it, because it is open |
+| `void SetMarked(int iRow, int iColumn)` | The text of this column has the color of errors, for something that has changed. -1 for none |
+| `void SetSelectedRow(int iRow)`<br>`int SelectedRow()` | -1 for none |
+| `void SetTopRow(int iRow)`<br>`int TopRow()`<br>`void EnsureVisible(int iRow)` | Scrolls |
+| `void SetEditable(int iColumn, bool bEditable)` | The user can type in this column |
+| `void Edit(int iRow, int iColumn)` | Displays the box to type in |
+| `EditTarget *Editor()` | The box as an `EditTarget`, for the items *Cut*, *Copy* and *Paste* of a menu. `NULL` when nothing is edited |
+
+| Member | During which event |
+|---|---|
+| `int ToggledRow()` | `RowToggled`: the row that was opened or closed |
+| `int EditedRow()`<br>`int EditedColumn()`<br>`const char *EditedText()` | `CellEdited`: the cell, and what the user has typed. The text is only good until the event is over |
 
 | Event | When |
 |---|---|
@@ -85,3 +90,21 @@ The rows are counted from 0, in the order in which they are displayed. A row bel
 | F2, a letter, or a double click | Edits. Enter takes the text, Escape does not |
 
 *Variables* and *Watch* of [Visual Dev](../Guide/VisualDev.md#debugging) are made with it, see `Source\Apps\VisualDev\IDE\Source\ValueList.cpp` in the repository `TediOS-VisualDev`.
+
+## From Control
+
+`TreeList` is a [Control](Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text, not displayed by this control](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](Control.md#parent-and-children) | `Add(pChild)`, `Remove(pChild)`, `Parent()`, `FindForm()` |
+| [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |

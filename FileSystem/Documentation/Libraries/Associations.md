@@ -100,7 +100,7 @@ private:
 
 	void OnOpening(Component *pSender) { this->OpenWith.SetFile(this, this->Selected()); }
 
-	void OnOpenWith(Component *pSender) { this->Start(this->OpenWith.Process(), this->OpenWith.File()); }
+	void OnOpenWith(Component *pSender) { this->Start(this->OpenWith.ApplicationPath(), this->OpenWith.File()); }
 
 	void Start(const char *sApplication, const char *sFile)
 	{
@@ -129,8 +129,8 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `OpenWithDialog::Find(pOwner, sFile, sOut)` | The application for a file: the one of `Associations.yaml`, or else the one that the user chooses. `false` if the user cancels |
-| `OpenWithDialog::Ask(pOwner, sFile, sOut)` | Always displays the form |
+| `static bool OpenWithDialog::Find(Form *pOwner, const char *sFile, char *sOut)` | The application for a file: the one of `Associations.yaml`, or else the one that the user chooses. `false` if the user cancels |
+| `static bool OpenWithDialog::Ask(Form *pOwner, const char *sFile, char *sOut)` | Always displays the form |
 
 `sOut` gets a complete path, and needs room for `APPLICATION_MAX_PATH` characters.
 
@@ -138,10 +138,10 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `AddTo(pMenu)` | Adds the two items to a menu |
-| `SetFile(pOwner, sFile)` | Which file it is for, in `Opening` of the menu. `NULL` makes the items gray |
+| `void AddTo(ContextMenu *pMenu)` | Adds the two items to a menu |
+| `void SetFile(Form *pOwner, const char *sFile)` | Which file it is for, in `Opening` of the menu. `NULL` makes the items gray |
 | `Chosen` | Event: the user chose an application |
-| `ApplicationPath()`, `File()` | During `Chosen`: the complete path of the application, and the file |
+| `const char *ApplicationPath()`<br>`const char *File()` | During `Chosen`: the complete path of the application, and the file |
 
 The submenu has up to `OPENWITH_MAX_APPLICATIONS` (16) applications.
 
@@ -151,13 +151,13 @@ Reads and changes the file, without asking anything. `FileAssociations.h` only n
 
 | Function | What it does |
 |---|---|
-| `Find(sFile, sOut, sWhy)` | The application that a file opens with, as a complete path. `false` if there is none: `sWhy` has what is wrong, or is empty if there is just no application |
-| `SetDefault(sFile, sApplication, sWhy)` | From now on this application opens all files with this extension. `false` with the reason in `sWhy` |
-| `Load(&Document, sWhy)` | The whole file, as a [DataDocument](Text.md). Empty when there is no file |
-| `ApplicationsFor(&Document, sFile)` | The applications for a file, `NULL` if there are none |
-| `FirstValue(pNode)`, `NextValue(pNode, pValue)` | Goes through them, whether it is one value or a list |
-| `ExtensionOf(sFile)` | `txt` of `C:\Notes.txt` |
-| `SameApplication(s1, s2)` | `Paint` and `C:\Apps\Paint.bxe` are the same |
+| `bool Find(const char *sFile, char *sOut, char *sWhy)` | The application that a file opens with, as a complete path. `false` if there is none: `sWhy` has what is wrong, or is empty if there is just no application |
+| `bool SetDefault(const char *sFile, const char *sApplication, char *sWhy)` | From now on this application opens all files with this extension. `false` with the reason in `sWhy` |
+| `bool Load(DataDocument *pDocument, char *sWhy)` | The whole file, as a [DataDocument](Text.md). Empty when there is no file |
+| `const DataNode *ApplicationsFor(const DataDocument *pDocument, const char *sFile)` | The applications for a file, `NULL` if there are none |
+| `const DataNode *FirstValue(const DataNode *pNode)`<br>`const DataNode *NextValue(const DataNode *pNode, const DataNode *pValue)` | Goes through them, whether it is one value or a list |
+| `const char *ExtensionOf(const char *sFile)` | `txt` of `C:\Notes.txt` |
+| `bool SameApplication(const char *sOne, const char *sOther)` | `Paint` and `C:\Apps\Paint.bxe` are the same |
 
 `sWhy` needs `ASSOCIATIONS_WHY_SIZE` (512) characters.
 

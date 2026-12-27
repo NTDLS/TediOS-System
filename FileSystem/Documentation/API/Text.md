@@ -33,10 +33,10 @@ extern "C" int ApplicationMain(void)
 
 | Function | What it does |
 |---|---|
-| `printf(sFormat, ...)` | To the screen of the application, and the log |
-| `vsnprintf(sOut, uMaxSize, sFormat, args)` | `snprintf()` for a function that has a `...` itself |
-| `snprintf(sOut, uMaxSize, sFormat, ...)` | To a buffer, never more than `uMaxSize` with the 0. Returns the length of the whole text: it was cut off if that is `uMaxSize` or more |
-| `FormatText(Writer, pContext, sFormat, args)` | Calls `Writer(sText, pContext)`, a `TEXTWRITER`, with pieces of the text. For a `printf()` of your own |
+| `void printf(const char *fmt, ...)` | To the screen of the application, and the log |
+| `int vsnprintf(char *sOut, uint uMaxSize, const char *fmt, va_list args)` | `snprintf()` for a function that has a `...` itself |
+| `int snprintf(char *sOut, uint uMaxSize, const char *fmt, ...)` | To a buffer, never more than `uMaxSize` with the 0. Returns the length of the whole text: it was cut off if that is `uMaxSize` or more |
+| `int FormatText(TEXTWRITER Writer, void *pContext, const char *sFormat, va_list args)` | Calls `Writer(sText, pContext)`, a `TEXTWRITER`, with pieces of the text. For a `printf()` of your own |
 
 | Format | For |
 |---|---|
@@ -60,16 +60,16 @@ extern "C" int ApplicationMain(void)
 
 | Function | What it does |
 |---|---|
-| `strlen(sText)` | The length. 0 for `NULL` |
-| `strcpy(sTo, sFrom)`, `strncpy(sTo, sFrom, uMax)` | Copies. `snprintf(sTo, sizeof(sTo), "%s", sFrom)` is safer |
-| `strcat(sTo, sFrom)`, `strncat(sTo, sFrom, uMax)` | Adds at the end |
-| `strcmp(s1, s2)`, `strncmp(s1, s2, uMax)` | Compares. 0 if they are the same |
-| `strcmpi(s1, s2)`, `strnicmp(s1, s2, uMax)` | The same, and capitals do not matter |
-| `memcpy(pTo, pFrom, uBytes)`, `memmove(...)`, `memset(pTo, iByte, uBytes)`, `memsetw(pTo, uValue, iCount)` | Memory. `memmove()` when they overlap, `memsetw()` sets `ushort` values |
-| `memcmp(p1, p2, iBytes)` | Compares memory |
-| `atoi(sText)`, `HexToDec(sText)` | A number from text, and from hexadecimal text |
-| `itoa(iValue, sOut)`, `utoa(uValue, sOut)` | Text from a number. Returns its length |
-| `isdigit(c)`, `isalpha(c)`, `isxdigit(c)` | What a character is. `isalnum()` only knows letters |
+| `uint strlen(const char *str)` | The length. 0 for `NULL` |
+| `char *strcpy(char *to, const char *from)`<br>`char *strncpy(char *dst, const char *src, uint n)` | Copies. `snprintf(sTo, sizeof(sTo), "%s", sFrom)` is safer |
+| `char *strcat(char *s, const char *append)`<br>`char *strncat(char *dst, const char *src, uint n)` | Adds at the end |
+| `int strcmp(const char *s1, const char *s2)`<br>`int strncmp(const char *s1, const char *s2, uint n)` | Compares. 0 if they are the same |
+| `int strcmpi(const char *s1, const char *s2)`<br>`int strnicmp(const char *s1, const char *s2, uint n)` | The same, and capitals do not matter |
+| `void *memcpy(void *dest, const void *src, size_t count)`<br>`void *memmove(void *dest, const void *source, size_t num)`<br>`void *memset(void *buffer, int ch, size_t num)`<br>`ushort *memsetw(ushort *dest, ushort val, int count)` | Memory. `memmove()` when they overlap, `memsetw()` sets `ushort` values |
+| `char memcmp(void *_m1, void *_m2, int n)` | Compares memory |
+| `int atoi(const char *sInValue)`<br>`int HexToDec(const char *sHexString)` | A number from text, and from hexadecimal text |
+| `int itoa(int iValue, char *sOutValue)`<br>`int utoa(unsigned int uValue, char *sOutValue)` | Text from a number. Returns its length |
+| `int isdigit(int c)`<br>`int isalpha(int c)`<br>`int isalnum(int c)`<br>`int isxdigit(int c)` | What a character is. `isalnum()` only knows letters |
 | `CHECK_FLAG(uFlags, uBit)` | This bit is set |
 
 ## String.H
@@ -79,27 +79,28 @@ left out.
 
 | Function | What it does |
 |---|---|
-| `IndexOf(sText[, iLength], c)`, `LastIndexOf(...)`, `CharIndex(...)` | Where a character is |
-| `InStr(sFind, sText[, iLength, iStart])`, `InStrI(...)` | Where a text is. `InStrI()` ignores capitals |
-| `CountOccurrences(sFind, sText[, iLength])` | How often a text is in it |
-| `UCase(sText[, iLength])`, `LCase(...)` | Capitals, or none |
-| `ToUpper(c)`, `ToLower(c)`, `IsUpper(c)`, `IsLower(c)` | The same for a character |
-| `Trim(sText[, iLength])`, `LTrim(...)`, `RTrim(...)` | Removes spaces at both ends, the start or the end. Returns the new length |
-| `CleanWhiteSpaces(sText[, iLength])` | Makes one space of several. Returns the new length |
-| `Left(sOut, iMaxSize, sText, iLength, iCount)`, `Right(...)` | The first or last characters. Returns the length, -1 if `sOut` is too small. Gives `""` if `iCount` is larger than the text |
-| `Mid(sText, iLength, iStart, iCount, sOut, iMaxSize)` | A part. An `iCount` of 0 or less is all the rest. Returns the length, -1 if `sOut` is too small |
-| `PadLeft(sText, c, iWidth)`, `PadRight(...)` | Adds a character until it is this long. There must be room for it |
-| `ReverseString(sText, iLength)` | Turns it around |
-| `IsNumeric(sText)`, `IsNumeric(c)` | Only digits |
-| `IsWhiteSpace(c)` | A space, tab or line break, and also the 0 at the end |
-| `GetFirstCharPos(sText[, iLength])`, `GetLastCharPos(...)` | The first and last character that is no white space |
-| `SkipWhiteSpaces(sText, iLength, &iPosition)` | Moves the position to the next one |
-| `GetToken(sText, iLength, sOut, iMaxSize[, sStops, iStopCount])` | The first word. `sOut` needs one more than `iMaxSize`. Returns its length |
-| `GetNextToken(sText, iLength, sOut, iMaxSize, &iPosition[, sStops, iStopCount])` | The word at the position, which moves past it |
-| `FormatNumeric(sOut, iMaxSize, iValue)`, `FormatNumeric(sOut, iMaxSize, dValue, iDecimals)` | `1,234,567`. `NULL` if it does not fit |
-| `FormatIString(sOut, iMaxSize, sNumber)`, `FormatDString(...)` | The same for a number that is text already |
-| `FriendlySize(sOut, iMaxSize, uBytes, iDecimals)` | `1.50 KB` |
-| `FileSizeText(sOut, iMaxSize, uBytes)` | The size of a file for a list: `1,031 B` below 10 KB, then `188.2 KB` or `66.2 MB` |
+| `int IndexOf(const char *sBuf, const char cCharacter)`<br>`int IndexOf(const char *sBuf, int iBufSz, const char cCharacter)`<br>`int LastIndexOf(const char *sBuf, const char cCharacter)`<br>`int LastIndexOf(const char *sBuf, int iBufSz, const char cCharacter)`<br>`int CharIndex(const char *sBuf, const char cChar)`<br>`int CharIndex(const char *sBuf, int iBufSz, const char cChar)` | Where a character is |
+| `int InStr(const char *sSearchFor, int sSearchForSz, const char *sInBuf, const int iBufSz, const int iStartPos)`<br>`int InStr(const char *sSearchFor, const char *sInBuf, const int iBufSz, const int iStartPos)`<br>`int InStr(const char *sSearchFor, const char *sInBuf)`<br>`int InStrI(const char *sSearchFor, int sSearchForSz, const char *sInBuf, const int iBufSz, const int iStartPos)`<br>`int InStrI(const char *sSearchFor, const char *sInBuf, const int iBufSz, const int iStartPos)`<br>`int InStrI(const char *sSearchFor, const char *sInBuf)` | Where a text is. `InStrI()` ignores capitals |
+| `int CountOccurrences(const char *sLookFor, const char *sString, int sStringSz)`<br>`int CountOccurrences(const char *sLookFor, const char *sString)` | How often a text is in it |
+| `char *UCase(char *sBuf, int iBufSz)`<br>`char *UCase(char *sBuf)`<br>`char *LCase(char *sBuf, int iBufSz)`<br>`char *LCase(char *sBuf)` | Capitals, or none |
+| `char ToUpper(char cIn)`<br>`char ToLower(char cIn)`<br>`bool IsUpper(char cIn)`<br>`bool IsLower(char cIn)` | The same for a character |
+| `int Trim(char *sInOutBuf, int iLen)`<br>`int Trim(char *sInOutBuf)`<br>`int LTrim(char *sInOutBuf, int iLen)`<br>`int LTrim(char *sInOutBuf)`<br>`int RTrim(char *sInOutBuf, int iLen)`<br>`int RTrim(char *sInOutBuf)` | Removes spaces at both ends, the start or the end. Returns the new length |
+| `int CleanWhiteSpaces(char *sInOutBuf, int iLen)`<br>`int CleanWhiteSpaces(char *sInOutBuf)` | Makes one space of several. Returns the new length |
+| `int Left(char *sOutBuf, int iMaxSz, const char *sInBuf, int iInLen, int iLeft)`<br>`int Right(char *sOutBuf, int iMaxSz, const char *sInBuf, int iInLen, int iRight)` | The first or last characters. Returns the length, -1 if `sOutBuf` is too small. Gives `""` if `iCount` is larger than the text |
+| `int Mid(const char *sInBuf, int iInBufSz, int iStartPos, int iRChars, char *sOutBuf, int iMaxSz)` | A part. An `iRChars` of 0 or less is all the rest. Returns the length, -1 if `sOutBuf` is too small |
+| `char *PadLeft(char *sBuffer, const char cPadWith, int iPadTo)`<br>`char *PadRight(char *sBuffer, const char cPadWith, int iPadTo)` | Adds a character until it is this long. There must be room for it |
+| `char *ReverseString(char *sBuf, int iBufSz)` | Turns it around |
+| `bool IsNumeric(char *sText)`<br>`bool IsNumeric(char cIn)` | Only digits |
+| `bool IsWhiteSpace(char cChar)` | A space, tab or line break, and also the 0 at the end |
+| `bool IsCharInArray(const unsigned char cTokChar, const unsigned char *sChars, uint iChars)` | It is one of the `iChars` characters |
+| `int GetFirstCharPos(const char *sInBuf, int iInBufSz)`<br>`int GetFirstCharPos(const char *sInBuf)`<br>`int GetLastCharPos(const char *sInBuf, int iInBufSz)`<br>`int GetLastCharPos(const char *sInBuf)` | The first and last character that is no white space |
+| `int SkipWhiteSpaces(const char *sBuf, int iBufSz, int *iRPos)` | Moves the position to the next one |
+| `int GetToken(const char *sBuf, int iBufSz, char *sOutToken, int iMaxTokSz, const char *sInvalidChars, int iInvalidCount)`<br>`int GetToken(const char *sBuf, int iBufSz, char *sOutToken, int iMaxTokSz)` | The first word. `sOut` needs one more than `iMaxSize`. Returns its length |
+| `int GetNextToken(const char *sBuf, int iBufSz, char *sOutToken, int iMaxTokSz, int *iInOutRPos, const char *sInvalidChars, int iInvalidCount)`<br>`int GetNextToken(const char *sBuf, int iBufSz, char *sOutToken, int iMaxTokSz, int *iInOutRPos)`<br>`int GetNextToken(const char *sBuf, int iBufSz, char *sOutToken, int iMaxTokSz, int iStartPos, const char *sInvalidChars, int iInvalidCount)`<br>`int GetNextToken(const char *sBuf, int iBufSz, char *sOutToken, int iMaxTokSz, int iStartPos)` | The word at the position, which moves past it |
+| `char *FormatNumeric(char *sOut, int iMaxSz, int iValue)`<br>`char *FormatNumeric(char *sOut, int iMaxSz, double dValue, int iDecimalPlaces)` | `1,234,567`. `NULL` if it does not fit |
+| `char *FormatIString(char *sOut, int iMaxSz, const char *sIn)`<br>`char *FormatDString(char *sOut, int iMaxSz, const char *sIn)` | The same for a number that is text already |
+| `char *FriendlySize(char *sOut, int iMaxOut, ui64 uFileSize, int iDecimalPlaces)` | `1.50 KB` |
+| `char *FileSizeText(char *sOut, int iMaxOut, ui64 uFileSize)` | The size of a file for a list: `1,031 B` below 10 KB, then `188.2 KB` or `66.2 MB` |
 
 `KILOBYTE`, `MEGABYTE`, `GIGABYTE`, `TERABYTE` and `PETABYTE` are numbers of bytes. The last two are 64 bits.
 
@@ -109,10 +110,10 @@ To take the arguments of the application apart, [NextArgument()](Applications.md
 
 | Function | What it does |
 |---|---|
-| `floor(d)`, `ceil(d)` | Rounds down, or up |
-| `fabs(d)` | Without its sign |
-| `modf(d, &dWhole)` | The part after the point, and the whole part |
-| `ftoa(d, iDecimals, sOut)` | Text, with at most `FTOA_MAX_DECIMALS` (15) decimals. Returns its length |
+| `double floor(double x)`<br>`double ceil(double x)` | Rounds down, or up |
+| `double fabs(double dValue)` | Without its sign |
+| `double modf(double value, double *iptr)` | The part after the point, and the whole part |
+| `int ftoa(double dValue, ushort iDeciPlaces, char *sOut)` | Text, with at most `FTOA_MAX_DECIMALS` (15) decimals. Returns its length |
 
 There is no `sin()`, `sqrt()` or `pow()`. `Source/Apps/Clock` has a small table instead of a sine.
 
@@ -125,15 +126,15 @@ more than `_CVTBUFSIZE` (349) characters.
 | Name | What it does |
 |---|---|
 | `SetBit(uValue, uBit)`, `ClearBit(uValue, uBit)`, `IsBitSet(uValue, uBit)` | One bit, from 0. The first two change the variable |
-| `labs(iValue)` | Without its sign |
-| `BCD2BIN(uBcd)` | A number of the clock of the PC |
+| `int labs(int iValue)` | Without its sign |
+| `int BCD2BIN(byte bcd)` | A number of the clock of the PC |
 
 `MAKEWORD`, `MAKELONG`, `LOWORD`, `HIWORD`, `LOBYTE` and `HIBYTE` use types that TediOS does not define, so they do not compile. `LinAddress`
 and `FarAddress` are for real mode. Nothing uses them.
 
 ## VAList.H
 
-`va_list`, `va_start(args, Last)`, `va_arg(args, Type)` and `va_end(args)`, like everywhere else. Small types arrive as an `int` or `double`: `(char)va_arg(args, int)`.
+`va_list`, `va_start(args, Last)`, `va_arg(args, Type)`, `va_copy(To, args)` and `va_end(args)`, like everywhere else. Small types arrive as an `int` or `double`: `(char)va_arg(args, int)`.
 
 ```cpp
 static void Put(const char *sText, void *pContext)
@@ -152,7 +153,12 @@ static void WriteFormat(File *pFile, const char *sFormat, ...)
 
 ## setjmp.h
 
-`setjmp(Buffer)` and `longjmp(Buffer, iValue)` with a `jmp_buf`, to jump out of many functions at once. Destructors do not run.
+Jumps out of many functions at once. Destructors do not run. A `jmp_buf` keeps the registers of the place, `uintptr_t uRegisters[8]`.
+
+| Function | What it does |
+|---|---|
+| `int setjmp(jmp_buf Place)` | Remembers this place, and returns 0. When `longjmp()` comes back to it, it returns again, with that value |
+| `void longjmp(jmp_buf Place, int iValue)` | Goes back to the place. A value of 0 becomes 1. The function that called `setjmp()` must not have returned |
 
 ## Types.h
 

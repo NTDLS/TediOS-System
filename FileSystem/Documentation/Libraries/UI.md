@@ -45,17 +45,17 @@ An image of the whole screen in the memory of the process. Colors are `0x00RRGGB
 
 | Member | What it does |
 |---|---|
-| `Canvas::PickMode(&iWidth, &iHeight)` | The largest of 1024 x 768, 800 x 600 and 640 x 480 that the screen has |
-| `Initialize(iWidth, iHeight)`, `Destroy()` | Its memory, and the font |
-| `Width()`, `Height()` | |
-| `SetPixel(iX, iY, uColor)` | |
-| `FillRect(...)`, `DrawRect(iX, iY, iWidth, iHeight, uColor)` | A filled rectangle, or only its line |
-| `DrawLine(iX1, iY1, iX2, iY2, uColor)`, `DrawCircle(iX, iY, iRadius, uColor)` | |
-| `DrawText(iX, iY, sText, uColor, iScale)`, `DrawChar(iX, iY, c, uColor, iScale)` | Text. Each pixel of the font becomes `iScale` pixels |
-| `DrawTextFit(iX, iY, sText, uColor, iMaxWidth)` | Ends with `...` when it is too wide |
-| `DrawCell(iX, iY, c, uColor, uBackground)` | A character with its background, the fast way to draw a grid of text |
-| `SaveRect(iX, iY, iWidth, iHeight, pBuffer)`, `RestoreRect(...)` | Copies a part to memory, and back |
-| `Show()`, `Show(iX, iY, iWidth, iHeight)` | Displays all of it, or a part |
+| `static bool Canvas::PickMode(int *pWidth, int *pHeight)` | The largest of 1024 x 768, 800 x 600 and 640 x 480 that the screen has |
+| `bool Initialize(int iWidth, int iHeight)`<br>`void Destroy()` | Its memory, and the font |
+| `int Width()`<br>`int Height()` | |
+| `void SetPixel(int iX, int iY, uint uColor)` | |
+| `void FillRect(int iX, int iY, int iRectWidth, int iRectHeight, uint uColor)`<br>`void DrawRect(int iX, int iY, int iRectWidth, int iRectHeight, uint uColor)` | A filled rectangle, or only its line |
+| `void DrawLine(int iX1, int iY1, int iX2, int iY2, uint uColor)`<br>`void DrawCircle(int iCenterX, int iCenterY, int iRadius, uint uColor)` | |
+| `void DrawText(int iX, int iY, const char *sText, uint uColor, int iScale)`<br>`void DrawChar(int iX, int iY, unsigned char cCharacter, uint uColor, int iScale)` | Text. Each pixel of the font becomes `iScale` pixels |
+| `void DrawTextFit(int iX, int iY, const char *sText, uint uColor, int iMaxWidth)` | Ends with `...` when it is too wide |
+| `void DrawCell(int iX, int iY, unsigned char cCharacter, uint uColor, uint uBackground)` | A character with its background, the fast way to draw a grid of text |
+| `void SaveRect(int iX, int iY, int iRectWidth, int iRectHeight, uint *pBuffer)`<br>`void RestoreRect(int iX, int iY, int iRectWidth, int iRectHeight, const uint *pBuffer)` | Copies a part to memory, and back |
+| `bool Show()`<br>`bool Show(int iX, int iY, int iRectWidth, int iRectHeight)` | Displays all of it, or a part |
 
 ## Dialogs
 
@@ -63,17 +63,17 @@ They are drawn over what is on the canvas and wait for an answer. The applicatio
 
 | Member | What it does |
 |---|---|
-| `Initialize(pCanvas)` | Where to draw |
-| `Message(sTitle, sText)` | A text with OK |
-| `Confirm(sTitle, sText)` | Yes or No |
-| `Ask(sTitle, sText, sButtons, iCount)` | Buttons of your own. Returns the index, -1 for Esc. The first letter of a button also chooses it |
-| `InputText(sTitle, sPrompt, sValue, iMaxSize, bExact = false)` | A line of text. `false` if it was cancelled or left empty. With `bExact`, spaces at the ends stay and it can be empty |
-| `Menu(iX, iY, sItems, pEnabled, iCount)` | A menu. An item is `"Text"`, `"Text\tShortcut"` or `"-"`. Returns the index, or one of `MENU_*` |
-| `MenuWidth(sItems, iCount)` | How wide that would be |
-| `LastEvent` | The click outside of a menu that closed it |
-| `ShowProgress(sTitle, sText, uDone, uTotal)` | Displays how far something is. Does not wait |
-| `ResetCancel()`, `Cancelled()` | Esc or Ctrl+C was pressed since then |
-| `DrawDialog(...)`, `DrawButton(...)` | Only the drawing, for a dialog of your own |
+| `void Initialize(Canvas *pScreen)` | Where to draw |
+| `void Message(const char *sTitle, const char *sText)` | A text with OK |
+| `bool Confirm(const char *sTitle, const char *sText)` | Yes or No |
+| `int Ask(const char *sTitle, const char *sText, const char **sButtons, int iButtons)` | Buttons of your own. Returns the index, -1 for Esc. The first letter of a button also chooses it |
+| `bool InputText(const char *sTitle, const char *sPrompt, char *sInOut, int iMaxSize, bool bExact = false)` | A line of text. `false` if it was cancelled or left empty. With `bExact`, spaces at the ends stay and it can be empty |
+| `int Menu(int iX, int iY, const char **sItems, const bool *pEnabled, int iCount)` | A menu. An item is `"Text"`, `"Text\tShortcut"` or `"-"`. Returns the index, or one of `MENU_*` |
+| `int MenuWidth(const char **sItems, int iCount)` | How wide that would be |
+| `MOUSEEVENT LastEvent` | The click outside of a menu that closed it |
+| `void ShowProgress(const char *sTitle, const char *sText, ui64 uDone, ui64 uTotal)` | Displays how far something is. Does not wait |
+| `void ResetCancel()`<br>`bool Cancelled()` | Esc or Ctrl+C was pressed since then |
+| `void DrawDialog(int iX, int iY, int iWidth, int iHeight, const char *sTitle)`<br>`void DrawButton(int iX, int iY, int iWidth, int iHeight, const char *sText, bool bEnabled, bool bDefault)` | Only the drawing, for a dialog of your own |
 
 | Constant | Value | Meaning |
 |---|---|---|

@@ -23,17 +23,17 @@ extern "C" int ApplicationMain(void)
 
 | Function | What it does |
 |---|---|
-| `SetText(pText, uLength)` | Replaces what is in it. `false` if it is longer than `CLIPBOARD_MAX_SIZE` (80 MB), or without memory. A length of 0 makes it empty |
-| `GetText(&uLength)` | A copy, with a null at the end. Release it with `free()`. `NULL` if it is empty, or without memory |
-| `HasText()` | There is a text to paste |
-| `SetFiles(sPaths, uCount, bMove)` | Files and directories, with complete paths, instead of a text. `bMove` is for *Cut*. `false` if it is too much, or without memory |
-| `GetFiles(&uCount, &bMove)` | The paths. Release them with one `free()`. `NULL` if it has none, or without memory |
-| `HasFiles()` | There are files to paste |
-| `SetPicture(pPixels, iWidth, iHeight)` | A picture, with pixels of 0xAARRGGBB, line by line. `false` if it is too large, or without memory |
-| `GetPicture(&iWidth, &iHeight)` | Its pixels. Release them with `free()`. `NULL` if it has none, or without memory |
-| `HasPicture()` | There is a picture to paste |
-| `Clear()` | Makes it empty |
-| `Changes()` | A number that is another one after each change by any application. With that you notice a copy, without comparing the text. `SetText(pText, uLength, &uChange)` gives the one of your own, and so do `SetFiles()` and `SetPicture()` |
+| `bool SetText(const char *pText, uint uLength, uint *pChange = NULL)` | Replaces what is in it. `false` if it is longer than `CLIPBOARD_MAX_SIZE` (80 MB), or without memory. A length of 0 makes it empty |
+| `char *GetText(uint *pLength)` | A copy, with a null at the end. Release it with `free()`. `NULL` if it is empty, or without memory |
+| `bool HasText()` | There is a text to paste |
+| `bool SetFiles(const char *const *sPaths, uint uCount, bool bMove, uint *pChange = NULL)` | Files and directories, with complete paths, instead of a text. `bMove` is for *Cut*. `false` if it is too much, or without memory |
+| `char **GetFiles(uint *pCount, bool *pMove)` | The paths. Release them with one `free()`. `NULL` if it has none, or without memory |
+| `bool HasFiles()` | There are files to paste |
+| `bool SetPicture(const uint *pPixels, int iWidth, int iHeight, uint *pChange = NULL)` | A picture, with pixels of 0xAARRGGBB, line by line. `false` if it is too large, or without memory |
+| `uint *GetPicture(int *pWidth, int *pHeight)` | Its pixels. Release them with `free()`. `NULL` if it has none, or without memory |
+| `bool HasPicture()` | There is a picture to paste |
+| `void Clear()` | Makes it empty |
+| `uint Changes()` | A number that is another one after each change by any application. With that you notice a copy, without comparing the text. `SetText(pText, uLength, &uChange)` gives the one of your own, and so do `SetFiles()` and `SetPicture()` |
 
 Lines end with `\n`. It has a text, files or a picture, only one of them.
 
@@ -51,5 +51,21 @@ Only the paths of files are copied. Whoever pastes them reads the files then: `F
 - [Desktop](../Guide/Desktop.md#keys) copies a picture of the screen with Print Screen, and [Paint](../Guide/Applications.md#paint) copies and pastes pictures. `rdpserv` does not pass them on.
 - The application `edit`, and the application `clip`: `dir | clip` copies, `clip` displays it.
 
-For a control of your own, `EditMenu` in `Forms/EditMenu.h` is the menu with *Cut*, *Copy*, *Paste* and *Select all*. The control is an `EditTarget`, and
-returns the menu from `ClickMenu()`: see `TextBox.cpp`.
+## EditMenu
+
+For a control of your own, `Forms/EditMenu.h` has the menu with *Cut*, *Copy*, *Paste* and *Select all*. `EditMenu(EditTarget *pTarget)` makes it. The control is an
+`EditTarget`, and returns the menu from `ClickMenu()`: see `TextBox.cpp`.
+
+| To override in an `EditTarget` | What it does |
+|---|---|
+| `bool CanCut()`<br>`bool CanCopy()`<br>`bool CanPaste()` | Asked when the menu opens. What is `false` is gray |
+| `void Cut()`<br>`void Copy()`<br>`void Paste()`<br>`void SelectAll()` | The user has chosen it |
+
+## PackedPaths
+
+For the API itself: how the paths of files are kept in the clipboard, in one piece.
+
+| Function | What it does |
+|---|---|
+| `char *Pack(const char *const *sPaths, uint uCount, bool bMove, uint *pBytes)` | One block with all paths. `pBytes` gets its size. Release it with `free()`. `NULL` if there are none, or without memory |
+| `char **Unpack(const char *pData, uint uBytes, uint *pCount)` | The paths of such a block. One `free()` releases all of them |

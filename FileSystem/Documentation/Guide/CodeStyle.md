@@ -77,3 +77,6 @@ designer, not in code.
 
 A change of something that this documentation describes changes the page as well. The directory of a page says what it is about, see the
 [table of contents](README.md).
+
+The pages about the API, the forms, the controls and the libraries are complete: every public member, constant and structure of a header is there, with the same signature as in the header,
+and what a control gets from `Control` is listed too. What is not on the page does not exist, so add a new member to the page with the same change.

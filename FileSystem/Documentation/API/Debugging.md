@@ -40,18 +40,18 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `Expect(sPath)` | Debugs the next process with this file. `sPath` is complete. `false` if 16 are debugged already |
-| `Wait(uTimeout, &Event)` | The next thing that happens. `false` if the time was up. All threads of the process are stopped after it |
-| `Continue()` | All threads go on |
-| `Step(uThread, uFrom, uTo, bOnly)` | One instruction of this thread. With a range: until it is outside of it, so that a line with a loop is one step. `bOnly`: the other threads stay stopped |
-| `Break()` | Stops it. `false` if it is stopped already |
-| `End(bTerminate)` | Ends the process, or lets it go on by itself. Remove the breakpoints first then |
-| `IsOpen()` | Between `Expect()` and `End()`, or the end of the process |
-| `Read(uAddress, pOut, uBytes)` | Returns how many bytes there are. Memory that the process does not have is no error |
-| `Write(uAddress, pIn, uBytes)` | Also to code, and to values that can not be changed otherwise |
-| `GetRegisters(uThread, &Registers)`, `SetRegisters(uThread, &Registers)` | Those of the FPU can only be read, and none can be changed before the first instruction of a thread |
-| `ListThreads(pOut, uMaxCount)` | The newest first |
-| `ListModules(pOut, uMaxCount)` | The application, and then its libraries, with the place of each in the memory |
+| `bool Expect(const char *sPath)` | Debugs the next process with this file. `sPath` is complete. `false` if 16 are debugged already |
+| `bool Wait(uint uTimeout, DEBUGEVENT *pOut)` | The next thing that happens. `false` if the time was up. All threads of the process are stopped after it |
+| `bool Continue()` | All threads go on |
+| `bool Step(uint uThread, ui64 uFrom = 0, ui64 uTo = 0, bool bOnly = false)` | One instruction of this thread. With a range: until it is outside of it, so that a line with a loop is one step. `bOnly`: the other threads stay stopped |
+| `bool Break()` | Stops it. `false` if it is stopped already |
+| `void End(bool bTerminate = true)` | Ends the process, or lets it go on by itself. Remove the breakpoints first then |
+| `bool IsOpen() const` | Between `Expect()` and `End()`, or the end of the process |
+| `uint Read(ui64 uAddress, void *pOut, uint uBytes)` | Returns how many bytes there are. Memory that the process does not have is no error |
+| `bool Write(ui64 uAddress, const void *pIn, uint uBytes)` | Also to code, and to values that can not be changed otherwise |
+| `bool GetRegisters(uint uThread, DEBUGREGISTERS *pOut)`<br>`bool SetRegisters(uint uThread, const DEBUGREGISTERS *pIn)` | Those of the FPU can only be read, and none can be changed before the first instruction of a thread |
+| `uint ListThreads(DEBUGTHREAD *pOut, uint uMaxCount)` | The newest first |
+| `uint ListModules(DEBUGMODULE *pOut, uint uMaxCount)` | The application, and then its libraries, with the place of each in the memory |
 
 The process can be started in any way after `Expect()`: with `StartApplication()`, with [`PipedProcess`](Applications.md), or by another application that this one has started, like `Cmd`.
 **It is terminated when the process that debugs it exits.**

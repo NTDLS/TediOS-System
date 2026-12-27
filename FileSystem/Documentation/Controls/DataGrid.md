@@ -56,21 +56,21 @@ extern "C" int ApplicationMain(void)
 
 | Function | What it gives |
 |---|---|
-| `RowCount()`, `ColumnCount()` | How many there are. The grid asks once, in `SetSource()` |
-| `ColumnName(iColumn)` | The text in the head |
-| `CellText(iRow, iColumn)` | The text of a cell. It only has to stay until the next call. Never `NULL` |
-| `IsRight(iColumn)` | `true` for a column with numbers, which are at the right. `false` by default |
-| `IsGray(iRow, iColumn)` | `true` for something that is not a value, like NULL. `false` by default |
+| `int RowCount()`<br>`int ColumnCount()` | How many there are. The grid asks once, in `SetSource()` |
+| `const char *ColumnName(int iColumn)` | The text in the head |
+| `const char *CellText(int iRow, int iColumn)` | The text of a cell. It only has to stay until the next call. Never `NULL` |
+| `bool IsRight(int iColumn)` | `true` for a column with numbers, which are at the right. `false` by default |
+| `bool IsGray(int iRow, int iColumn)` | `true` for something that is not a value, like NULL. `false` by default |
 
 ## Members
 
 | Member | What it does |
 |---|---|
-| `SetSource(pSource)`, `Source()` | Displays it, from the top. Call it again when the data has changed, and with `NULL` before the source is deleted: the grid does not own it |
-| `SetFirstNumber(iNumber)` | The number of the first row, in the gray column at the left. For a part of something longer. 1 after `SetSource()` |
-| `SelectCell(iRow, iColumn)`, `SelectedRow()`, `SelectedColumn()` | The selected cell, -1 for none. Scrolls to it |
-| `CopyCell()`, `CopyRow()` | To the [clipboard](../API/Clipboard.md). A row has tabs between its cells |
-| `SetSort(iColumn, bDown)`, `SortColumn()`, `SortDown()` | The arrow in the head. The application sorts the rows. -1 for none, also after `SetSource()` |
+| `void SetSource(GridSource *pSource)`<br>`GridSource *Source()` | Displays it, from the top. Call it again when the data has changed, and with `NULL` before the source is deleted: the grid does not own it |
+| `void SetFirstNumber(int iNumber)` | The number of the first row, in the gray column at the left. For a part of something longer. 1 after `SetSource()` |
+| `void SelectCell(int iRow, int iColumn)`<br>`int SelectedRow()`<br>`int SelectedColumn()` | The selected cell, -1 for none. Scrolls to it |
+| `void CopyCell()`<br>`void CopyRow()` | To the [clipboard](../API/Clipboard.md). A row has tabs between its cells |
+| `void SetSort(int iColumn, bool bDown)`<br>`int SortColumn()`<br>`bool SortDown()` | The arrow in the head. The application sorts the rows. -1 for none, also after `SetSource()` |
 
 | Event | When |
 |---|---|
@@ -91,3 +91,21 @@ A column starts as wide as its first and last 1000 rows need, up to 320 pixels. 
 | Enter, a double click | `CellActivated` |
 | Dragging a line in the head | The width of the column at its left |
 | The wheel, with Shift | Scrolls, to the side |
+
+## From Control
+
+`DataGrid` is a [Control](Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text, not displayed by this control](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](Control.md#parent-and-children) | `Add(pChild)`, `Remove(pChild)`, `Parent()`, `FindForm()` |
+| [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |

@@ -5,6 +5,10 @@ functions of the [API](README.md), which make these calls. This page is for chan
 
 ## A call
 
+| Function | What it does |
+|---|---|
+| `uintptr_t SysCall(uint uNumber, uintptr_t uP1 = 0, uintptr_t uP2 = 0, uintptr_t uP3 = 0, uintptr_t uP4 = 0, uintptr_t uP5 = 0)` | Calls the kernel. A parameter and the result can be a number or an address. It exists in `SystemCall.S` |
+
 A process calls the kernel with the instruction `syscall`: the number in EAX, up to five parameters in RSI, RDX, R10, R8 and R9. The result
 comes back in RAX. RCX and R11 are lost, because the processor uses them for the way back. All other registers stay as they were. An unknown
 number gives `SYSCALL_INVALID`. `API/SystemCall.h` has the function for it:

@@ -37,27 +37,27 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `GetText(sOut, iMaxSize, &iLength)` | Lets the user type a line, until Enter. Returns `sOut`, or `NULL` after Ctrl+C, or Ctrl+Z on an empty line, which is the end of the input. Ctrl+V pastes, see [Clipboard](Clipboard.md). If the application has [an input](Applications.md#giving-an-application-its-input), the next line of that, and `NULL` at its end |
-| `GetLine(&uLength)` | The same for a line of any length. Release it with `free()`. One that is typed has at most `KEYBOARD_LINE_SIZE` characters, 1536 with the 0: it has to fit on the screen. The length can be left out |
-| `GetLine(&uLength, pComplete, pUserData)` | The same, and calls `pComplete(pUserData, sLine, uMaxSize, &iPosition, bBack)` when Tab is pressed. It can change the line and the position of the cursor, and returns `true` if it did. `bBack` is Shift+Tab |
-| `GetKey()` | Waits for a key and returns its character, 0 for keys like the arrows |
-| `GetKey(&Key)` | Waits for a key, with all about it |
-| `TryGetKey(&Key)` | `false` at once if no key was pressed |
-| `GetAnswer(sKeys)` | Waits for one of these capital letters and displays it. 0 after Ctrl+C |
-| `Pause(sText)` | Displays a text and waits for a key |
-| `GetState(&State)` | The keys that are down now, in a `KEYSTATE`. `false`, and no keys, if another application has the keyboard |
-| `IsDown(&State, uKey)` | One of them |
-| `KillCommand()` | Ctrl+C was pressed |
-| `KillCommand(bValue)` | Sets that, and returns what it was. `false` forgets a Ctrl+C |
-| `SetBreakAsKey(bKey)` | `true`: Ctrl+C is a key like all others, see [below](#ctrlc). Returns what it was |
+| `char *GetText(char *sOutBuf, int iMaxSize, int *iOutSize)` | Lets the user type a line, until Enter. Returns `sOut`, or `NULL` after Ctrl+C, or Ctrl+Z on an empty line, which is the end of the input. Ctrl+V pastes, see [Clipboard](Clipboard.md). If the application has [an input](Applications.md#giving-an-application-its-input), the next line of that, and `NULL` at its end |
+| `char *GetLine(uint *pOutLength = NULL, COMPLETEPROC pComplete = NULL, void *pUserData = NULL)` | The same for a line of any length. Release it with `free()`. One that is typed has at most `KEYBOARD_LINE_SIZE` characters, 1536 with the 0: it has to fit on the screen. The length can be left out |
+| `char *GetLine(uint *pOutLength = NULL, COMPLETEPROC pComplete = NULL, void *pUserData = NULL)` | The same, and calls `pComplete(pUserData, sLine, uMaxSize, &iPosition, bBack)` when Tab is pressed. It can change the line and the position of the cursor, and returns `true` if it did. `bBack` is Shift+Tab |
+| `char GetKey()` | Waits for a key and returns its character, 0 for keys like the arrows |
+| `void GetKey(KEYPRESS *pOut)` | Waits for a key, with all about it |
+| `bool TryGetKey(KEYPRESS *pOut)` | `false` at once if no key was pressed |
+| `char GetAnswer(const char *sKeys)` | Waits for one of these capital letters and displays it. 0 after Ctrl+C |
+| `void Pause(const char *sText)` | Displays a text and waits for a key |
+| `bool GetState(KEYSTATE *pOut)` | The keys that are down now, in a `KEYSTATE`. `false`, and no keys, if another application has the keyboard |
+| `bool IsDown(const KEYSTATE *pState, uint uKey)` | One of them |
+| `bool KillCommand()` | Ctrl+C was pressed |
+| `bool KillCommand(bool bValue)` | Sets that, and returns what it was. `false` forgets a Ctrl+C |
+| `bool SetBreakAsKey(bool bKey)` | `true`: Ctrl+C is a key like all others, see [below](#ctrlc). Returns what it was |
 
 ## KEYPRESS
 
 | Member | Meaning |
 |---|---|
-| `cCharacter` | What the key types, with Shift and Caps Lock in it. 0 if it types nothing, and always 0 while Ctrl or Alt is down |
-| `uKey` | Which key it is, see below |
-| `uModifiers` | `KEYMOD_SHIFT` (1), `KEYMOD_CTRL` (2), `KEYMOD_ALT` (4) and `KEYMOD_WIN` (8) that were down |
+| `uchar cCharacter` | What the key types, with Shift and Caps Lock in it. 0 if it types nothing, and always 0 while Ctrl or Alt is down |
+| `ushort uKey` | Which key it is, see below |
+| `ushort uModifiers` | `KEYMOD_SHIFT` (1), `KEYMOD_CTRL` (2), `KEYMOD_ALT` (4) and `KEYMOD_WIN` (8) that were down |
 
 Use `cCharacter` for text, and `uKey` for everything else. A shortcut like Ctrl+S is
 `Key.uKey == KEY_S && (Key.uModifiers & KEYMOD_CTRL)`.

@@ -30,31 +30,37 @@ extern "C" int ApplicationMain(void)
 
 | Member of `TrashBin` | What it does |
 |---|---|
-| `Directory(sOut)` | The directory of the trash, like `C:\Trash`, also when it is not there yet. Room for `APPLICATION_MAX_PATH` |
-| `Prepare()` | Makes that directory if it is not there |
-| `IsTrash(sPath)`, `IsInside(sPath)` | Is it that directory, or something in it? |
-| `CanPut(sPath)` | Can it go to the trash? Not what is there already, not a directory that has the trash in it, and nothing when the disk of the trash can not be written |
-| `Put(sPath, pOperation)` | Moves a file, or a directory with everything in it, to the trash |
-| `List(&Items)` | What is in it, the newest first |
-| `IsEmpty()` | Quick, for an icon |
-| `Signature()` | Another number when something was added or taken away. Quick, for a timer |
-| `Restore(pItem, sTo, pOperation)` | Moves it back to where it was, or to `sTo`. Makes directories of the path that are gone. Never replaces anything: that is `SFSERROR_EXISTS` |
-| `FreePath(sPath, sOut)` | A name that is free: `Notes (2).txt` when `Notes.txt` is there |
-| `Delete(pItem, pOperation)`, `Empty(pOperation)` | Deletes one, or everything, for good |
+| `void Directory(char *sOut)` | The directory of the trash, like `C:\Trash`, also when it is not there yet. Room for `APPLICATION_MAX_PATH` |
+| `bool Prepare()` | Makes that directory if it is not there |
+| `bool IsTrash(const char *sPath)`<br>`bool IsInside(const char *sPath)` | Is it that directory, or something in it? |
+| `bool CanPut(const char *sPath)` | Can it go to the trash? Not what is there already, not a directory that has the trash in it, and nothing when the disk of the trash can not be written |
+| `bool Put(const char *sPath, FILEOPERATION *pOperation = NULL)` | Moves a file, or a directory with everything in it, to the trash |
+| `bool List(TrashList *pOut)` | What is in it, the newest first |
+| `bool IsEmpty()` | Quick, for an icon |
+| `uint Signature()` | Another number when something was added or taken away. Quick, for a timer |
+| `bool Restore(const TRASHITEM *pItem, const char *sTo = NULL, FILEOPERATION *pOperation = NULL)` | Moves it back to where it was, or to `sTo`. Makes directories of the path that are gone. Never replaces anything: that is `SFSERROR_EXISTS` |
+| `bool FreePath(const char *sPath, char *sOut)` | A name that is free: `Notes (2).txt` when `Notes.txt` is there |
+| `bool Delete(const TRASHITEM *pItem, FILEOPERATION *pOperation = NULL)`<br>`bool Empty(FILEOPERATION *pOperation = NULL)` | Deletes one, or everything, for good |
 
 All paths are complete ones. `pOperation` is a [`FILEOPERATION`](Files.md#copying-moving-and-deleting), and can be left out: it has the reason when the result is `false`, and its
 `OnProgress()` can display how far it is, or stop it. What is on another disk than the trash is copied and then deleted, which can take long.
 
 | Member of `TRASHITEM` | Meaning |
 |---|---|
-| `uId` | Its number. No other one ever gets it |
-| `sOriginal` | The complete path that it had |
-| `sPath` | Where it is now |
-| `bDirectory` | Is it a directory? |
-| `uSize` | In bytes. Of a directory: of everything in it |
-| `Deleted` | When it was put there, a `SYSFILETIME` |
+| `uint uId` | Its number. No other one ever gets it |
+| `char sOriginal[APPLICATION_MAX_PATH]` | The complete path that it had |
+| `char sPath[APPLICATION_MAX_PATH]` | Where it is now |
+| `bool bDirectory` | Is it a directory? |
+| `ui64 uSize` | In bytes. Of a directory: of everything in it |
+| `SYSFILETIME Deleted` | When it was put there, a `SYSFILETIME` |
 
-`TrashList` has `Count()`, `Get(uIndex)` and `Find(sPath)`, which looks for a path in the trash.
+| Member of `TrashList` | What it does |
+|---|---|
+| `uint Count() const` | How many there are |
+| `const TRASHITEM *Get(uint uIndex) const` | One of them, from 0 to `Count() - 1` |
+| `const TRASHITEM *Find(const char *sPath) const` | By where it is now. `NULL` if there is none |
+| `TRASHITEM *Add()` | For `TrashBin` itself: a new one, all zeros. `NULL` without memory |
+| `void Clear()` | Makes the list empty |
 
 `FileSystem::DeleteFile()`, `DeleteTree()` and the commands of the shell do not use the trash: they delete for good.
 

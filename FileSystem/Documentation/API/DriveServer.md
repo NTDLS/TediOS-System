@@ -63,13 +63,13 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `Create(sName, cWantedLetter, bReadOnly, bHidden)` | Makes the disk. It gets that letter if it is free, and otherwise the next free one from `M` on. Up to 47 characters of the name are displayed next to the letter. `false` if there is no letter left |
-| `Remove()` | The disk is gone. Whoever waits for an answer gets `SFSERROR_NO_DISK`. The destructor does this too, and the kernel when the process ends |
-| `Letter()`, `IsCreated()` | What it is |
-| `SetSpace(uCapacity, uFree)` | In bytes. The [list of disks](Files.md#sysdiskinfo) has these, and does not ask each time |
-| `Next(&Request, pData, uTimeout)` | The next request. `pData` has `DRIVE_MAX_DATA` (256 KB) bytes, for what is written. `false` if the time is up, or the disk was removed |
-| `Answer(uRequest, uFile, uSize, pData, uBytes)` | It worked. What of this is needed depends on the request. `false` if nobody waits for it any more: close the file then, if the request was to open one |
-| `Fail(uRequest, uError)` | It did not work, with one of the [`SFSERROR_*`](Files.md#errors) |
+| `bool Create(const char *sName, char cWantedLetter = 0, bool bReadOnly = false, bool bHidden = false)` | Makes the disk. It gets that letter if it is free, and otherwise the next free one from `M` on. Up to 47 characters of the name are displayed next to the letter. `false` if there is no letter left |
+| `void Remove()` | The disk is gone. Whoever waits for an answer gets `SFSERROR_NO_DISK`. The destructor does this too, and the kernel when the process ends |
+| `char Letter() const`<br>`bool IsCreated() const` | What it is |
+| `bool SetSpace(ui64 uCapacity, ui64 uFree)` | In bytes. The [list of disks](Files.md#sysdiskinfo) has these, and does not ask each time |
+| `bool Next(DRIVEREQUEST *pOut, void *pData, uint uTimeout)` | The next request. `pData` has `DRIVE_MAX_DATA` (256 KB) bytes, for what is written. `false` if the time is up, or the disk was removed |
+| `bool Answer(uint uRequest, uint uFile = 0, ui64 uSize = 0, const void *pData = NULL, uint uBytes = 0)` | It worked. What of this is needed depends on the request. `false` if nobody waits for it any more: close the file then, if the request was to open one |
+| `bool Fail(uint uRequest, uint uError)` | It did not work, with one of the [`SFSERROR_*`](Files.md#errors) |
 
 A hidden disk is not in the list of disks, and its letter is a digit. Whoever has a path on it can use it. `rdpserv` does this for files on the clipboard.
 

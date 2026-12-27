@@ -61,14 +61,14 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `Load(sPath)` | Reads a file into an image that the picture owns. `false`: it displays nothing, and `LoadError()` says why |
-| `LoadError()` | An [IMAGE_* code](../Libraries/Imaging.md#errors) of the last `Load()` |
-| `LoadErrorText()` | The same as a text |
-| `SetImage(pImage)` | Displays an image that the application owns. Many pictures can share one. It must stay until the picture displays something else. Call `Invalidate()` after changing its pixels. `NULL` displays nothing |
-| `GetImage()` | What it displays, `NULL` for nothing |
-| `SetSizeMode(uMode)`, `SizeMode()` | Where the picture goes, see below |
-| `SetBorder(bBorder)`, `Border()` | A line around it. `false` by default |
-| `ImageRect()` | Where the picture is drawn, in the control. Empty if it displays nothing |
+| `bool Load(const char *sPath)` | Reads a file into an image that the picture owns. `false`: it displays nothing, and `LoadError()` says why |
+| `uint LoadError()` | An [IMAGE_* code](../Libraries/Imaging.md#errors) of the last `Load()` |
+| `const char *LoadErrorText()` | The same as a text |
+| `void SetImage(Image *pImage)` | Displays an image that the application owns. Many pictures can share one. It must stay until the picture displays something else. Call `Invalidate()` after changing its pixels. `NULL` displays nothing |
+| `Image *GetImage()` | What it displays, `NULL` for nothing |
+| `void SetSizeMode(uint uMode)`<br>`uint SizeMode()` | Where the picture goes, see below |
+| `void SetBorder(bool bBorder)`<br>`bool Border()` | A line around it. `false` by default |
+| `Rect ImageRect()` | Where the picture is drawn, in the control. Empty if it displays nothing |
 
 | Size mode | Value | Where the picture goes |
 |---|---|---|
@@ -80,6 +80,24 @@ extern "C" int ApplicationMain(void)
 
 A scaled picture takes the nearest pixel. That keeps icons sharp, but a large photo made small looks rough. A disabled picture is drawn
 half transparent.
+
+## From Control
+
+`Picture` is a [Control](Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text, not displayed by this control](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](Control.md#parent-and-children) | `Add(pChild)`, `Remove(pChild)`, `Parent()`, `FindForm()` |
+| [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
 
 ## Defaults
 

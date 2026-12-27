@@ -47,24 +47,24 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `AddColumn(sText, iWidth, bRight = false)` | Returns its index. At most `LISTVIEW_MAX_COLUMNS` (10) |
-| `SetRowCount(iRows)`, `RowCount()` | New rows are empty |
-| `SetCell(iRow, iColumn, sText)`, `Cell(iRow, iColumn)` | The same text again draws nothing |
-| `SetColumnWidth(iColumn, iWidth)`, `ColumnWidth(iColumn)` | The user changes it by dragging the line in the head |
-| `SetColumnUnits(iColumn)` | For a column at the right with numbers like `12 KB`: the units get a column of their own |
-| `SetRowIcon(iRow, uIcon)` | An `ICON_*` before the first cell |
-| `SetRowDim(iRow, bDim)` | Its text is gray, like that of a hidden file |
-| `SetRowTag(iRow, uTag)`, `RowTag(iRow)` | A number of the application for each row, like an id |
-| `SetCheckBoxes(bCheckBoxes)` | Each row starts with a check box |
-| `SetRowChecked(iRow, bChecked)`, `RowChecked(iRow)` | The check box of a row. Raises no event |
-| `SetSelectedRow(iRow)`, `SelectedRow()` | -1 for none |
-| `SetMultiSelect(bMulti)` | More than one row can be selected, like in a [ListBox](ListBox.md), and with a [box](SelectionBox.md) that is dragged beside the text of the first column. `SelectedRow()` is then the current row |
-| `IsSelected(iRow)`, `SelectedCount()`, `SelectAll()` | |
-| `SetRowSelected(iRow, bSelected)`, `SetCurrentRow(iRow)` | With more than one, for rows that were sorted again. Raise no event |
-| `DropRow()` | During `DragOver` and `DragDrop`: the row under the mouse, or -1. See [Drag and drop](../Forms/DragAndDrop.md) |
-| `SelectTag(uTag)` | Selects the row with this tag, for rows that were sorted again. Does not scroll |
-| `EnsureVisible(iRow)` | Scrolls to it |
-| `SetSort(iColumn, bDown)`, `SortColumn()`, `SortDown()` | The arrow in the head. The application sorts the rows |
+| `int AddColumn(const char *sText, int iWidth, bool bRight = false)` | Returns its index. At most `LISTVIEW_MAX_COLUMNS` (10) |
+| `void SetRowCount(int iRows)`<br>`int RowCount()` | New rows are empty |
+| `void SetCell(int iRow, int iColumn, const char *sText)`<br>`const char *Cell(int iRow, int iColumn)` | The same text again draws nothing |
+| `void SetColumnWidth(int iColumn, int iWidth)`<br>`int ColumnWidth(int iColumn)` | The user changes it by dragging the line in the head |
+| `void SetColumnUnits(int iColumn)` | For a column at the right with numbers like `12 KB`: the units get a column of their own |
+| `void SetRowIcon(int iRow, uint uIcon)` | An `ICON_*` before the first cell |
+| `void SetRowDim(int iRow, bool bDim)` | Its text is gray, like that of a hidden file |
+| `void SetRowTag(int iRow, uint uTag)`<br>`uint RowTag(int iRow)` | A number of the application for each row, like an id |
+| `void SetCheckBoxes(bool bCheckBoxes)` | Each row starts with a check box |
+| `void SetRowChecked(int iRow, bool bChecked)`<br>`bool RowChecked(int iRow)` | The check box of a row. Raises no event |
+| `void SetSelectedRow(int iRow)`<br>`int SelectedRow()` | -1 for none |
+| `void SetMultiSelect(bool bMulti)` | More than one row can be selected, like in a [ListBox](ListBox.md), and with a [box](SelectionBox.md) that is dragged beside the text of the first column. `SelectedRow()` is then the current row |
+| `bool IsSelected(int iRow)`<br>`int SelectedCount()`<br>`void SelectAll()` | |
+| `void SetRowSelected(int iRow, bool bSelected)`<br>`void SetCurrentRow(int iRow)` | With more than one, for rows that were sorted again. Raise no event |
+| `int DropRow()` | During `DragOver` and `DragDrop`: the row under the mouse, or -1. See [Drag and drop](../Forms/DragAndDrop.md) |
+| `void SelectTag(uint uTag)` | Selects the row with this tag, for rows that were sorted again. Does not scroll |
+| `void EnsureVisible(int iRow)` | Scrolls to it |
+| `void SetSort(int iColumn, bool bDown)`<br>`int SortColumn()`<br>`bool SortDown()` | The arrow in the head. The application sorts the rows |
 
 | Event | When |
 |---|---|
@@ -77,3 +77,21 @@ extern "C" int ApplicationMain(void)
 A letter selects the next row that starts with it.
 
 `Source\Apps\TaskMan` displays a list that changes every second, `Source\Apps\Startup` one with check boxes, and `Source\Apps\Explore` one with icons and more than one selected row.
+
+## From Control
+
+`ListView` is a [Control](Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text, not displayed by this control](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](Control.md#parent-and-children) | `Add(pChild)`, `Remove(pChild)`, `Parent()`, `FindForm()` |
+| [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |

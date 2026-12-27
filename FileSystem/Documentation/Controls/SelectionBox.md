@@ -91,13 +91,13 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `Press(iX, iY, bAdds)` | The button went down where there is no item to drag. With `bAdds`, usually for Ctrl, what was selected before stays, and the box takes out what it touches of that |
-| `Move(iX, iY)` | The mouse moved. `true` if it is a box now: after 4 pixels, before that it is a click |
-| `End()` | The button was released |
-| `IsPressed()`, `IsBox()`, `Adds()` | |
-| `Area()` | The box, a [Rect](../Forms/Painter.md#rect). Empty when there is none |
-| `Selects(rItem, bBefore)` | Should this item be selected now? `bBefore` is whether it was when the button went down |
-| `Paint(pPainter, iScrolled = 0)` | Draws it, after the items |
+| `void Press(int iX, int iY, bool bAdds)` | The button went down where there is no item to drag. With `bAdds`, usually for Ctrl, what was selected before stays, and the box takes out what it touches of that |
+| `bool Move(int iX, int iY)` | The mouse moved. `true` if it is a box now: after 4 pixels, before that it is a click |
+| `void End()` | The button was released |
+| `bool IsPressed()`<br>`bool IsBox()`<br>`bool Adds()` | |
+| `Rect Area()` | The box, a [Rect](../Forms/Painter.md#rect). Empty when there is none |
+| `bool Selects(const Rect &rItem, bool bBefore)` | Should this item be selected now? `bBefore` is whether it was when the button went down |
+| `void Paint(Painter *pPainter, int iScrolled = 0)` | Draws it, after the items |
 
 A control that scrolls gives positions in all of what it displays, so with what is scrolled away above added to them, and the same number to `Paint()`. Then the
 first corner of the box stays at its item.

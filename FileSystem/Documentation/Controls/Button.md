@@ -59,11 +59,11 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `SetText(sText)` | The text, in the middle. A `&` underlines the next letter, and Alt with that letter clicks the button. `&&` is one `&` |
-| `SetImage(pImage)` | A picture at the left of the text, both in the middle. The button does not own it: it has to stay, like one of `Icons::Get()`. `NULL` for none |
-| `ContentWidth()` | Of the picture and the text, to make the button wide enough |
-| `SetDialogResult(iResult)` | A click also closes the form, after the handlers of `Click`, and `Form::ShowDialog()` returns this. `DIALOG_NONE`, the default, leaves the form open |
-| `DialogResult()` | What was set |
+| `void SetText(const char *sText)`<br>`const char *Text()` | The text, in the middle. A `&` underlines the next letter, and Alt with that letter clicks the button. `&&` is one `&` |
+| `void SetImage(const Image *pImage)` | A picture at the left of the text, both in the middle. The button does not own it: it has to stay, like one of `Icons::Get()`. `NULL` for none |
+| `int ContentWidth()` | Of the picture and the text, to make the button wide enough |
+| `void SetDialogResult(int iResult)` | A click also closes the form, after the handlers of `Click`, and `Form::ShowDialog()` returns this. `DIALOG_NONE`, the default, leaves the form open |
+| `int DialogResult()` | What was set |
 | `Click` | Event of [Control](Control.md#events) |
 
 The results are `DIALOG_NONE`, `DIALOG_OK`, `DIALOG_CANCEL`, `DIALOG_YES` and `DIALOG_NO`, see [Dialogs](../Forms/Dialogs.md).
@@ -75,6 +75,24 @@ The results are `DIALOG_NONE`, `DIALOG_OK`, `DIALOG_CANCEL`, `DIALOG_YES` and `D
 | Space, Enter | Clicks it, while it has the focus |
 | Alt + the `&` letter | Clicks it from anywhere on the form |
 | Enter, Escape | Clicks the `AcceptButton` or `CancelButton` of the form from anywhere, unless another control uses the key |
+
+## From Control
+
+`Button` is a [Control](Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](Control.md#parent-and-children) | `Add(pChild)`, `Remove(pChild)`, `Parent()`, `FindForm()` |
+| [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
 
 ## Defaults
 

@@ -45,15 +45,33 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `SetColors(pColors, iCount)` | The squares, at most 16. The array is not copied. Without this they are the 16 colors that every PC had |
-| `SetColor(uColor)`, `Color()` | `0x00RRGGBB`. It does not have to be one of the squares. For one of the [theme](../Guide/Themes.md), use `Theme::Color()` |
-| `IsValid()` | `false` while what is typed is no color. `Color()` is still the last one then |
+| `void SetColors(const uint *pColors, int iCount)` | The squares, at most 16: `COLORPICKER_COLUMNS` (8) in each of `COLORPICKER_ROWS` (2) rows. The array is not copied. Without this they are the 16 colors that every PC had |
+| `void SetColor(uint uColor)`<br>`uint Color()` | `0x00RRGGBB`. It does not have to be one of the squares. For one of the [theme](../Guide/Themes.md), use `Theme::Color()` |
+| `bool IsValid()` | `false` while what is typed is no color. `Color()` is still the last one then |
 
 | Event | When |
 |---|---|
 | `ColorChanged` | It is another color, also by `SetColor()` |
 
 The arrow keys choose a square while the squares have the focus.
+
+## From Control
+
+`ColorPicker` is a [Control](Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text, not displayed by this control](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](Control.md#parent-and-children) | `Add(pChild)`, `Remove(pChild)`, `Parent()`, `FindForm()` |
+| [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
 
 ## Defaults
 

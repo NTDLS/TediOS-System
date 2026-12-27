@@ -62,17 +62,17 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `Add(sText, pTag = NULL, uIcon = ICON_NONE)` | Adds an item at the end, and returns its index. The text is copied |
-| `Insert(iIndex, sText, pTag = NULL, uIcon = ICON_NONE)` | Adds it before another one |
-| `Remove(iIndex)`, `Clear()` | Removes one item, or all. The application frees what the tags point to |
-| `Count()` | How many there are |
-| `ItemText(iIndex)`, `SetItemText(iIndex, sText)` | The text. `""` if there is no such item |
-| `SetItemDetail(iIndex, sDetail)` | A text at the right, like the size of a file. `NULL` for none |
-| `SetAlignUnits(bAlign)` | The details are numbers with a unit, like those of `FileSizeText()`: the units get a column of their own, and the numbers end at it. `false` by default |
-| `ItemTag(iIndex)`, `SetItemTag(iIndex, pTag)` | Any pointer, for the application |
-| `SetItemIcon(iIndex, uIcon)` | `ICON_NONE`, `ICON_DIRECTORY`, `ICON_FILE`, `ICON_APPLICATION`, `ICON_DISK`, `ICON_CD` or `ICON_TRASH` |
-| `SetItemImage(iIndex, pImage)` | A picture in place of the icon, like `Icons::Get("Folder")`. It is not copied: it must stay as long as the item. `NULL` for none |
-| `IndexOf(sText)` | The index of the item with this text, -1 if there is none. Capitals do not matter |
+| `int Add(const char *sText, void *pTag = NULL, uint uIcon = ICON_NONE)` | Adds an item at the end, and returns its index. The text is copied |
+| `int Insert(int iIndex, const char *sText, void *pTag = NULL, uint uIcon = ICON_NONE)` | Adds it before another one |
+| `void Remove(int iIndex)`<br>`void Clear()` | Removes one item, or all. The application frees what the tags point to |
+| `int Count()` | How many there are |
+| `const char *ItemText(int iIndex)`<br>`void SetItemText(int iIndex, const char *sText)` | The text. `""` if there is no such item |
+| `void SetItemDetail(int iIndex, const char *sDetail)` | A text at the right, like the size of a file. `NULL` for none |
+| `void SetAlignUnits(bool bAlign)` | The details are numbers with a unit, like those of `FileSizeText()`: the units get a column of their own, and the numbers end at it. `false` by default |
+| `void *ItemTag(int iIndex)`<br>`void SetItemTag(int iIndex, void *pTag)` | Any pointer, for the application |
+| `void SetItemIcon(int iIndex, uint uIcon)` | `ICON_NONE`, `ICON_DIRECTORY`, `ICON_FILE`, `ICON_APPLICATION`, `ICON_DISK`, `ICON_CD` or `ICON_TRASH` |
+| `void SetItemImage(int iIndex, const Image *pImage)` | A picture in place of the icon, like `Icons::Get("Folder")`. It is not copied: it must stay as long as the item. `NULL` for none |
+| `int IndexOf(const char *sText)` | The index of the item with this text, -1 if there is none. Capitals do not matter |
 
 `LISTITEM` is how the list keeps an item. Applications use the functions above instead.
 
@@ -80,14 +80,14 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `SetSelectedIndex(iIndex)` | Selects only this one. -1 for none |
-| `SelectedIndex()` | The selected item, or -1. With `SetMultiSelect(true)`: the current item, the one with the focus, which is not always a selected one |
-| `SelectedText()` | Its text, `""` for none |
-| `SetMultiSelect(bMulti)`, `MultiSelect()` | More than one item can be selected. `false` by default |
-| `IsSelected(iIndex)` | Whether this one is selected. Works in both modes |
-| `SetItemSelected(iIndex, bSelected)` | Selects or unselects one, the others stay |
-| `SelectedCount()` | How many are selected |
-| `SelectAll()`, `ClearSelection()` | All or none |
+| `void SetSelectedIndex(int iIndex)` | Selects only this one. -1 for none |
+| `int SelectedIndex()` | The selected item, or -1. With `SetMultiSelect(true)`: the current item, the one with the focus, which is not always a selected one |
+| `const char *SelectedText()` | Its text, `""` for none |
+| `void SetMultiSelect(bool bMulti)`<br>`bool MultiSelect()` | More than one item can be selected. `false` by default |
+| `bool IsSelected(int iIndex)` | Whether this one is selected. Works in both modes |
+| `void SetItemSelected(int iIndex, bool bSelected)` | Selects or unselects one, the others stay |
+| `int SelectedCount()` | How many are selected |
+| `void SelectAll()`<br>`void ClearSelection()` | All or none |
 
 All selected items:
 
@@ -105,11 +105,11 @@ for(int iItem = 0; iItem < this->List.Count(); iItem++)
 
 | Member | What it does |
 |---|---|
-| `EnsureVisible(iIndex)` | Scrolls so that this item can be seen |
-| `SetBorder(bBorder)` | The line around it. `true` by default |
-| `RowHeight()` | The height of an item, `UI_ROW_HEIGHT` (18) |
-| `ItemWidth(iIndex)` | The pixels that the row needs, with the picture and the detail |
-| `DropIndex()` | During `DragOver` and `DragDrop`: the item under the mouse, or -1. See [Drag and drop](../Forms/DragAndDrop.md) |
+| `void EnsureVisible(int iIndex)` | Scrolls so that this item can be seen |
+| `void SetBorder(bool bBorder)` | The line around it. `true` by default |
+| `int RowHeight()` | The height of an item, `UI_ROW_HEIGHT` (18) |
+| `int ItemWidth(int iIndex)` | The pixels that the row needs, with the picture and the detail |
+| `int DropIndex()` | During `DragOver` and `DragDrop`: the item under the mouse, or -1. See [Drag and drop](../Forms/DragAndDrop.md) |
 
 ## Events
 
@@ -132,6 +132,24 @@ for(int iItem = 0; iItem < this->List.Count(); iItem++)
 | Ctrl+A | Selects all (multi-select) |
 | Ctrl+Space | Adds or removes the current item (multi-select) |
 
+## From Control
+
+`ListBox` is a [Control](Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text, not displayed by this control](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](Control.md#parent-and-children) | `Parent()`, `FindForm()` |
+| [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
+
 ## Defaults
 
 160 x 120 pixels, a border, a tab stop, `COLOR_CONTENT`. A [ScrollBar](ScrollBar.md) is displayed when not all items fit.
@@ -139,6 +157,15 @@ for(int iItem = 0; iItem < this->List.Count(); iItem++)
 ## Constants
 
 Private, in `ListBox.cpp`:
+
+How an item is kept, a `LISTITEM`. Applications use the functions above:
+
+| Member | Meaning |
+|---|---|
+| `char *sText`<br>`char *sDetail` | The text, and the one at the right. `sDetail` is `NULL` if it has none |
+| `void *pTag` | For the application |
+| `uint uIcon`<br>`const Image *pImage` | An `ICON_*`, or the picture in place of it. `pImage` is `NULL` if it has none |
+| `bool bSelected` | With `SetMultiSelect(true)` |
 
 | Constant | Value | Meaning |
 |---|---|---|

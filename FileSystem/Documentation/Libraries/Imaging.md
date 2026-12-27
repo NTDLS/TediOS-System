@@ -54,15 +54,15 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `Load(sPath)` | Reads a PNG or BMP file. `false` if it failed, and the image is empty |
-| `LoadMemory(pData, uSize)` | The same from the bytes of a file, like one built into an application |
-| `Create(iWidth, iHeight, uColor = 0)` | Makes one to draw on. 0 is transparent |
-| `Clear()`, `IsEmpty()` | Frees the pixels |
-| `Width()`, `Height()` | Its size |
-| `Pixels()` | All pixels, `NULL` when it is empty |
-| `GetPixel(iX, iY)`, `SetPixel(iX, iY, uColor)` | One pixel. 0, or nothing, outside of it |
-| `Error()`, `ErrorText()` | Why the last `Load()`, `LoadMemory()` or `Create()` failed |
-| `Image::ErrorText(uError)` | A message for an error |
+| `bool Load(const char *sPath)` | Reads a PNG or BMP file. `false` if it failed, and the image is empty |
+| `bool LoadMemory(const void *pData, uint uSize)` | The same from the bytes of a file, like one built into an application |
+| `bool Create(int iWidth, int iHeight, uint uColor = 0)` | Makes one to draw on. 0 is transparent |
+| `void Clear()`<br>`bool IsEmpty() const` | Frees the pixels |
+| `int Width() const`<br>`int Height() const` | Its size |
+| `uint *Pixels()`<br>`const uint *Pixels() const` | All pixels, `NULL` when it is empty |
+| `uint GetPixel(int iX, int iY) const`<br>`void SetPixel(int iX, int iY, uint uColor)` | One pixel. 0, or nothing, outside of it |
+| `uint Error() const`<br>`const char *ErrorText() const` | Why the last `Load()`, `LoadMemory()` or `Create()` failed |
+| `static const char *Image::ErrorText(uint uError)` | A message for an error |
 
 An `Image` owns its pixels and frees them when it is destroyed. It can not be copied: pass a pointer. After changing the pixels of an image that
 a control displays, call `Invalidate()` of the control.
@@ -108,8 +108,8 @@ AddressSanitizer.
 
 | Function | What it does |
 |---|---|
-| `ImageWriter::Save(&Image, sPath, &sError)` | Saves it. The path must be complete. `false` with the reason in `sError` |
-| `ImageWriter::CanSave(sPath)` | The name ends in `.png` or `.bmp` |
+| `bool ImageWriter::Save(const Image *pImage, const char *sPath, const char **sError)` | Saves it. The path must be complete. `false` with the reason in `sError` |
+| `bool ImageWriter::CanSave(const char *sPath)` | The name ends in `.png` or `.bmp` |
 
 The extension says which kind it is. PNG files are RGB, or RGBA when something is transparent. BMP files have 24 bits and no alpha: what is
 transparent gets mixed with white. The file is written under another name first, so the old one stays when the disk is full.
@@ -134,8 +134,8 @@ if(pIcon)
 
 | Member | What it does |
 |---|---|
-| `Icons::Get(sName, iSize = ICONS_SMALL)` | The icon, `NULL` if there is none. `ICONS_SMALL` is 16 and `ICONS_LARGE` is 32. Those of the taskbar are 24: `Icons::Get("Taskbar\\TaskButton", 24)` |
-| `Icons::Directory()` | The directory, `NULL` if there is none |
+| `const Image *Icons::Get(const char *sName, int iSize = ICONS_SMALL)` | The icon, `NULL` if there is none. `ICONS_SMALL` is 16 and `ICONS_LARGE` is 32. Those of the taskbar are 24: `Icons::Get("Taskbar\\TaskButton", 24)` |
+| `const char *Icons::Directory()` | The directory, `NULL` if there is none |
 
 - Each icon is read once and kept until the process exits. All callers get the same `Image`: do not change or delete it.
 - A name that is not there gives `NULL` every time, without reading the disk again. Always look at the result.
@@ -155,9 +155,9 @@ To see which there are, look in `FileSystem\System\Icons` of the source. To add 
 
 | Function | What it does |
 |---|---|
-| `Inflate(pIn, uInSize, pOut, uOutSize, &uWritten)` | Raw deflate data (RFC 1951) |
-| `ZlibInflate(...)` | The same in the zlib format (RFC 1950), and checks the checksum |
-| `Adler32(uAdler, pData, uSize)` | The checksum of the zlib format. Start with 1 |
+| `uint Inflate(const byte *pIn, uint uInSize, byte *pOut, uint uOutSize, uint *pWritten)` | Raw deflate data (RFC 1951) |
+| `uint ZlibInflate(const byte *pIn, uint uInSize, byte *pOut, uint uOutSize, uint *pWritten)` | The same in the zlib format (RFC 1950), and checks the checksum |
+| `uint Adler32(uint uAdler, const byte *pData, uint uSize)` | The checksum of the zlib format. Start with 1 |
 
 | Result | Value | Meaning |
 |---|---|---|

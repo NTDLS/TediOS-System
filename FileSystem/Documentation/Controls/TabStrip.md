@@ -53,15 +53,15 @@ For pages with more than one control, put the controls of each page on a [Panel]
 
 | Member | What it does |
 |---|---|
-| `Add(sText)` | Returns its index, -1 without memory. Up to 63 characters |
-| `Remove(iIndex)` | If it was selected, the one after it is, or the last one. That raises `SelectedIndexChanged` |
-| `SetTabText(iIndex, sText)`, `TabText(iIndex)` | |
-| `SetCloseButtons(bShow)` | The selected tab and the one under the mouse have a "x". `false` by default |
-| `ClosingIndex()` | During `CloseClicked`: which one |
-| `Clear()` | Removes all tabs. The first one that is added after it is selected |
-| `Count()` | How many there are |
-| `TabsWidth()` | Of all tabs together, in pixels |
-| `SetSelectedIndex(iIndex)`, `SelectedIndex()` | The selected tab |
+| `int Add(const char *sText)` | Returns its index, -1 without memory. Up to 63 characters |
+| `void Remove(int iIndex)` | If it was selected, the one after it is, or the last one. That raises `SelectedIndexChanged` |
+| `void SetTabText(int iIndex, const char *sText)`<br>`const char *TabText(int iIndex)` | |
+| `void SetCloseButtons(bool bShow)` | The selected tab and the one under the mouse have a "x". `false` by default |
+| `int ClosingIndex()` | During `CloseClicked`: which one |
+| `void Clear()` | Removes all tabs. The first one that is added after it is selected |
+| `int Count()` | How many there are |
+| `int TabsWidth()` | Of all tabs together, in pixels |
+| `void SetSelectedIndex(int iIndex)`<br>`int SelectedIndex()` | The selected tab |
 
 | Event | When |
 |---|---|
@@ -70,4 +70,22 @@ For pages with more than one control, put the controls of each page on a [Panel]
 
 When there is no room for all tabs, there are two arrows at the right, and the wheel moves the tabs too. A right click also selects the tab, before the menu.
 
-Left and Right select another tab while it has the focus. `TABSTRIP_HEIGHT` is 24 pixels.
+Left and Right select another tab while it has the focus. `TABSTRIP_HEIGHT` is 24 pixels. A text has at most `TABSTRIP_TEXT_SIZE` (64) characters, with the zero at the end.
+
+## From Control
+
+`TabStrip` is a [Control](Control.md), so it also has these. The links say what they do.
+
+| For | Members |
+|---|---|
+| [Text, not displayed by this control](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
+| [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
+| [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |
+| [Anything of the application](Control.md#state) | `SetTag(pTag)`, `Tag()` |
+| [Focus](Control.md#focus-and-input) | `SetTabStop(bTabStop)`, `TabStop()`, `CanFocus()`, `Focus()`, `Focused()` |
+| [Clicks and the mouse](Control.md#focus-and-input) | `PerformClick()`, `SetContextMenu(pMenu)`, `GetContextMenu()`, `SetMouseThrough(bThrough)`, `MouseThrough()` |
+| [Drag and drop](Control.md#focus-and-input) | `SetAllowDrop(bAllow)`, `AllowDrop()`, `SetAllowDropFiles(bAllow)`, `AllowDropFiles()` |
+| [Parent and children](Control.md#parent-and-children) | `Parent()`, `FindForm()` |
+| [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
+| [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |

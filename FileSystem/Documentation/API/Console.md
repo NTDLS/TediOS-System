@@ -28,22 +28,31 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `PutS(sText)` | Writes text. `\n` starts a new line |
-| `PutCh(cCharacter, bScroll = true)` | Writes one character. With `false`, one in the last place of the screen does not scroll it |
-| `Clear()` | Clears the screen in the current color, and goes to the top left |
-| `SetColor(uForeColor, uBackColor)` | The color of what is written next |
-| `GetAttributes()`, `SetAttributes(uAttributes)` | Both colors in one value: the background times 16, and the text. To change them and put them back |
-| `GetXY(&uX, &uY)`, `GotoXY(uX, uY)` | Where the cursor is, from 0, 0 |
-| `ShowCursor()`, `HideCursor()` | The blinking cursor |
-| `Width()`, `Height()` | The size in characters, usually 80 x 25. Do not count on it |
-| `FillLine(uX, uY, cChar, uLength)` | Writes a character a number of times |
-| `ClearLine(uX, uY, uLength)` | The same with spaces |
-| `TakeSnapshot()` | Keeps all that is on the screen, with the cursor and the color, as a `VIDEOSNAPSHOT` |
-| `RestoreSnapshot(pSnapshot)`, `DeleteSnapshot(pSnapshot)`, `RestoreAndDeleteSnapshot(pSnapshot)` | Displays it again, and frees it |
+| `void PutS(const char *sText)` | Writes text. `\n` starts a new line |
+| `void PutCh(uchar c, bool bScroll = true)` | Writes one character. With `false`, one in the last place of the screen does not scroll it |
+| `void Clear()` | Clears the screen in the current color, and goes to the top left |
+| `void SetColor(uchar uForeColor, uchar uBackColor)` | The color of what is written next |
+| `ushort GetAttributes()`<br>`void SetAttributes(ushort uAttributes)` | Both colors in one value: the background times 16, and the text. To change them and put them back |
+| `void GetXY(ushort *uX, ushort *uY)`<br>`void GotoXY(ushort uX, ushort uY)` | Where the cursor is, from 0, 0 |
+| `void ShowCursor()`<br>`void HideCursor()` | The blinking cursor |
+| `ushort Width()`<br>`ushort Height()` | The size in characters, usually 80 x 25. Do not count on it |
+| `void FillLine(ushort uX, ushort uY, uchar cChar, ushort uLength)` | Writes a character a number of times |
+| `void ClearLine(ushort uX, ushort uY, ushort uLength)` | The same with spaces |
+| `VIDEOSNAPSHOT *TakeSnapshot()` | Keeps all that is on the screen, with the cursor and the color, as a `VIDEOSNAPSHOT` |
+| `void RestoreSnapshot(VIDEOSNAPSHOT *pVS)`<br>`void DeleteSnapshot(VIDEOSNAPSHOT *pVS)`<br>`void RestoreAndDeleteSnapshot(VIDEOSNAPSHOT *pVS)` | Displays it again, and frees it |
+
+| Member of `VIDEOSNAPSHOT` | Meaning |
+|---|---|
+| `SYSSCREENINFO Info` | The size of the screen, the cursor and the color |
+| `byte *pPage` | The characters and their colors, two bytes for each |
 
 ## printf()
 
-`Common/sprintf.H` has `printf(sFormat, ...)`. `Console.h` has one that starts at a place: `printf(uX, uY, sFormat, ...)`.
+| Function | Header | What it does |
+|---|---|---|
+| `void printf(const char *fmt, ...)` | `sprintf.H` | Writes where the cursor is |
+| `void printf(ushort uX, ushort uY, const char *fmt, ...)` | `API/Console.h` | The same, but starts at a place on the screen |
+
 [What the formats can be](Text.md#printf-and-snprintf) is less than in other systems.
 
 The numbers of the second one have to be `ushort` or a constant. The applications of TediOS start their text with `\n` and not end with it,
@@ -77,5 +86,10 @@ while(!Text.Stopped() && NextLine(sLine))
 	Text.Write(sLine);			//With its "\n".
 }
 ```
+
+| Member | What it does |
+|---|---|
+| `void Write(const char *sText)` | Prints a text, which can end in the middle of a line. Nothing once it was stopped |
+| `bool Stopped() const` | The user has pressed Q or Ctrl+C |
 
 Space is the next screen, Enter the next line, and Q or Ctrl+C stop. Do not use it when `IsOutputPiped()` is `true`.

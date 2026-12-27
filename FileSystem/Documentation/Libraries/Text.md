@@ -114,22 +114,24 @@ ends removed, and `""` when there is none.
 
 | Member | What it does |
 |---|---|
-| `Load(sPath, uFormat = DATA_FORMAT_AUTO)` | Reads a file. `false` if it failed, and the document is empty |
-| `Parse(sText, uLength, uFormat = DATA_FORMAT_AUTO)` | Reads a text |
-| `Root()` | The document, `NULL` when it is empty |
-| `Find(sPath)`, `GetText()`, `GetInt()`, `GetBool()`, `Count()` | See [Paths](#paths) |
-| `Format()` | Which format it was |
-| `Error()`, `ErrorLine()`, `ErrorText()` | See [Errors](#errors) |
-| `Clear()` | Empties it |
+| `bool Load(const char *sPath, uint uFormat = DATA_FORMAT_AUTO)` | Reads a file. `false` if it failed, and the document is empty |
+| `bool Parse(const char *sText, uint uLength, uint uFormat = DATA_FORMAT_AUTO)` | Reads a text |
+| `const DataNode *Root() const` | The document, `NULL` when it is empty |
+| `const DataNode *Find(const char *sPath) const` | What is at a [path](#paths), `NULL` if there is nothing. An empty path is the document |
+| `const char *GetText(const char *sPath, const char *sDefault = NULL) const`<br>`int GetInt(const char *sPath, int iDefault = 0) const`<br>`bool GetBool(const char *sPath, bool bDefault = false) const` | The value at a path. The default when there is none, or it is null, an object or a list. For a `bool`, `true`, `yes`, `on` and 1 are the same, and so are `false`, `no`, `off` and 0 |
+| `uint Count(const char *sPath) const` | How many there are of `sPath[n]`: the items of a list, or the elements of that name in XML |
+| `uint Format() const` | Which format it was |
+| `uint Error() const`<br>`uint ErrorLine() const`<br>`const char *ErrorText() const`<br>`static const char *ErrorText(uint uError)` | See [Errors](#errors). The line is 0 when the error is not on a line |
+| `void Clear()` | Empties it |
 
 ## DataNode
 
 | Member | What it does |
 |---|---|
-| `Name()`, `Text()`, `Kind()` | See [the tree](#the-tree). `DATA_VALUE` is 0, `DATA_OBJECT` 1 and `DATA_LIST` 2 |
-| `Count()` | How many children it has |
-| `First()`, `Next()`, `Parent()` | Around it in the tree, `NULL` if there is none |
-| `Item(uIndex)`, `Child(sName)`, `Find(sPath)` | A child by its place or name, or anything below it by a path |
+| `const char *Name() const`<br>`const char *Text() const`<br>`uint Kind() const` | See [the tree](#the-tree). `DATA_VALUE` is 0, `DATA_OBJECT` 1 and `DATA_LIST` 2 |
+| `uint Count() const` | How many children it has |
+| `const DataNode *First() const`<br>`const DataNode *Next() const`<br>`const DataNode *Parent() const` | Around it in the tree, `NULL` if there is none |
+| `const DataNode *Item(uint uIndex) const`<br>`const DataNode *Child(const char *sName) const`<br>`const DataNode *Find(const char *sPath) const` | A child by its place or name, or anything below it by a path |
 
 Nodes belong to the document, and are gone when it loads something else or is destroyed.
 
@@ -161,24 +163,37 @@ read whole first, so `Load()` needs its size once more while it reads.
 
 | Member | What it does |
 |---|---|
-| `Add(cChar)`, `Add(sText)`, `Add(pText, uLength)`, `AddNumber(uValue)` | Adds to the end |
-| `AddHtml(sText)` | Adds text for HTML, with entities for `<`, `>`, `&`, `"` and what is not ASCII |
-| `Text()`, `Length()` | What is in it |
-| `Clear()`, `Cut(uLength)` | Empties it, or makes it shorter |
-| `Take()` | The text, for the caller to `free()`. The buffer is empty then |
-| `Reserve(uMore)`, `Data()`, `SetLength(uLength)` | Room to write into directly |
+| `void Add(char cChar)`<br>`void Add(const char *sText)`<br>`void Add(const char *pText, uint uLength)`<br>`void AddNumber(uint uValue)` | Adds to the end |
+| `void AddHtml(const char *sText)` | Adds text for HTML, with entities for `<`, `>`, `&`, `"` and what is not ASCII |
+| `const char *Text() const`<br>`uint Length() const` | What is in it |
+| `void Clear()`<br>`void Cut(uint uLength)` | Empties it, or makes it shorter |
+| `char *Take()` | The text, for the caller to `free()`. The buffer is empty then |
+| `bool Reserve(uint uMore)`<br>`char *Data()`<br>`void SetLength(uint uLength)` | Room to write into directly |
 
 `Charset` converts text. The fonts of TediOS have the characters of code page 437, and most files are UTF-8:
 
 | Function | What it does |
 |---|---|
-| `UTF8ToFont(&Out, sText)`, `FontToUTF8(&Out, sText)` | A whole text |
-| `NextUTF8(&pText, pEnd)` | The next character of UTF-8, and moves past it. A byte that is not UTF-8 is taken as Windows-1252 |
-| `AddForFont(&Out, uCode)`, `AddUTF8(&Out, uCode)` | Adds a character. For the font it is the closest one, or more than one, like `...` |
-| `Entity(&pText, pEnd)` | The character of an entity of HTML, like `&eacute;` or `&#233;`, and moves past it. 0 if it is none |
-| `FromWindows(uByte)`, `FromFont(uByte)` | A byte of Windows-1252 or code page 437 as Unicode |
+| `void UTF8ToFont(TextBuffer *pOut, const char *sText)`<br>`void FontToUTF8(TextBuffer *pOut, const char *sText)` | A whole text |
+| `uint NextUTF8(const char **ppText, const char *pEnd)` | The next character of UTF-8, and moves past it. A byte that is not UTF-8 is taken as Windows-1252 |
+| `void AddForFont(TextBuffer *pOut, uint uCode)`<br>`void AddUTF8(TextBuffer *pOut, uint uCode)` | Adds a character. For the font it is the closest one, or more than one, like `...` |
+| `uint Entity(const char **ppText, const char *pTextEnd)` | The character of an entity of HTML, like `&eacute;` or `&#233;`, and moves past it. 0 if it is none |
+| `uint FromWindows(byte uByte)`<br>`uint FromFont(byte uByte)` | A byte of Windows-1252 or code page 437 as Unicode |
 
 ## Testing
 
 `datatest` runs the tests that are built in, in `Source/Apps/DataTest/Source/Entry.cpp`, and displays the ones that fail.
 `datatest <file>` displays the tree of a file, and `datatest <file> <path>` the value at the path.
+
+## Small functions
+
+`Text/TextBuffer.h`, which `Text/Text.h` does not include.
+
+| Function | What it does |
+|---|---|
+| `bool IsLetter(char cChar)`<br>`bool IsLetterOrDigit(char cChar)` | Only the 52 letters of ASCII, unlike `isalpha()`, and the digits |
+| `bool IsSpace(char cChar)` | A space, a tab or the end of a line |
+| `char *CopyString(const char *sText)` | A copy, for `free()`. `NULL` without memory |
+| `void CopyText(char *sOut, uint uSize, const char *sText)` | Copies to `sOut`, cut off at `uSize`, always with a 0 at the end |
+
+`CHAR_NBSP` (0xFF) is a space where no new line starts.
