@@ -77,14 +77,17 @@ in the font are not displayed right, but they stay as they are.
 | Member | What it does |
 |---|---|
 | `bool SetLanguage(const char *sName)` | One of the names below, or of any lexer of Lexilla. `NULL` for none. `false` when there is no such language |
-| `static const char *LanguageOfFile(const char *sFileName)` | The name for a file by its extension, or `NULL`. Static |
+| `static const char *LanguageOfFile(const char *sFileName)` | The name for a file by its extension, or a name like `Makefile` or `CMakeLists.txt`. `NULL` if it is not known. Static |
 | `void SetKeywords(int iList, const char *sWords)` | With spaces between the words. The lists differ between the languages |
 | `void SetLineNumbers(bool bShow)`<br>`bool LineNumbers()` | |
+| `void SetFolding(bool bShow)`<br>`bool Folding()` | Boxes at the left of the text, that close and open a block. `false` at first. Going to a line in a closed block opens it |
+| `void SetCursorLine(bool bShow)` | The line with the cursor has a color of its own, as at first |
 | `void SetFont(const Font *pFont)` | `NULL`, as at first, is the font of the user if it has a fixed width, or else the one of the BIOS |
 | `void SetStyleColors(int iStyle, uint uFore, uint uBack = COLOR_CONTENT)`<br>`void SetStyleBold(int iStyle, bool bBold)` | Another look for one style, until the next `SetLanguage()`. `SCE_*` of `Scintilla/Original/lexilla/include/SciLexer.h`, or `STYLE_*` |
 
-These have keywords: `cpp`, `csharp`, `java`, `javascript`, `json`, `sql`, `markdown`, `yaml`, `html`, `xml`, `css`, `python`, `lua`, `rust`, `bash`,
-`batch`, `asm` (NASM), `gas` (the assembler of GNU), `makefile`, `diff` and `ini`. The colors are those of the [theme](../Forms/README.md), and change with it.
+These have keywords: `cpp`, `csharp`, `java`, `javascript`, `json`, `sql`, `markdown`, `yaml`, `html`, `xml`, `css`, `scss`, `less`, `python`, `lua`,
+`rust`, `bash`, `batch`, `asm` (NASM), `gas` (the assembler of GNU), `makefile`, `diff`, `ini`, `toml`, `powershell`, `cmake`, `docker`, `registry`, `resource` (`.rc`), `linker` (`.ld`),
+`go`, `kotlin`, `swift`, `php`, `perl`, `ruby`, `vb`, `pascal`, `fsharp`, `dart`, `zig`, `r`, `tcl`, `latex`, `shader` (GLSL and HLSL) and `protobuf`. The colors are those of the [theme](../Forms/README.md), and change with it.
 
 ## Marks
 
@@ -128,10 +131,17 @@ A text under the mouse, about what is there. The editor says when the mouse rest
 | `MouseRested` | Raised when the mouse rests on a character without a squiggle. Not while there is a list to choose from |
 | `long RestPosition()` | That character, or -1 when the mouse has moved on or a key was pressed. Look at it again when the answer took some time |
 | `void ShowTip(const EDITORHINT *pTip, long iStart, long iLength)` | Displays an `EDITORHINT` under these characters, until the mouse leaves them or the next key. The editor copies the texts |
+| `void ShowTip(Control *pControl, long iStart, long iLength)` | Displays a control of the application in place of a text |
+| `void PlaceTip()` | After the control got another size |
+| `bool HasTip(Control *pControl)` | This control is displayed now |
 | `void HideTip()` | Closes it, also the text of a squiggle |
 | `Rect TipArea()` | Where a tip or the text of a squiggle is, in the form. Empty without one |
 
 Visual Dev displays [what a name is](../Guide/VisualDev.md#descriptions-at-the-mouse) that way.
+
+A control is for more than a text: the user can move the mouse to it and click in it. It stays while the mouse is on it or on the characters, and while something in it has the focus.
+A key in the editor, or a click there, closes it. It is on the form as long as it is displayed, and still belongs to the application. Set its size before `ShowTip()`: it gets less when
+the form has no room for that. The [values](../Guide/VisualDev.md#values) of Visual Dev are such a control, a [TreeList](TreeList.md).
 
 ## A link
 

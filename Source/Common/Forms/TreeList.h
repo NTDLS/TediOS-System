@@ -67,6 +67,10 @@ public:
 	virtual ~TreeList(void);
 
 	int AddColumn(const char *sText, int iWidth);	//Returns its index. 0 for the one that gets what is left. The user can drag their borders.
+	void SetColumnWidth(int iColumn, int iWidth);
+	int WantedWidth(int iColumn);					//So that the widest text in it fits.
+	void SetHead(bool bShow);						//The names of the columns, displayed at first. Without them, the user can not drag the borders.
+	int WantedHeight(int iRows);					//So that so many rows fit.
 	Rect ColumnArea(int iColumn);					//Its part of the head, in the control. Empty if there is no such column.
 	int InsertRow(int iBefore, int iLevel, void *pTag);	//Returns its index. RowCount() for the end, level 0 for the outermost.
 	void RemoveRows(int iFrom, int iCount);
@@ -107,6 +111,7 @@ public:
 	EventHandler RowToggled;			//See IsExpanded().
 	EventHandler CellEdited;
 	EventHandler ButtonClicked;			//Also by Alt+Down.
+	EventHandler EditEnded;				//The box had the focus until now. This control has it again, if it is a tab stop.
 
 protected:
 	virtual void OnPaint(Painter *pPainter);
@@ -145,6 +150,7 @@ private:
 
 	bool IsRow(int iRow) { return iRow >= 0 && iRow < this->iRows; }
 	void Layout(void);					//The scroll bar.
+	int HeadHeight(void);
 	int VisibleRows(void);
 	int ColumnWidth(int iColumn);
 	int ColumnLeft(int iColumn);
@@ -162,6 +168,7 @@ private:
 
 	COLUMN Columns[TREELIST_MAX_COLUMNS];
 	int iColumns;
+	bool bHead;
 	ROW *pRows;
 	int iRows;
 	int iCapacity;

@@ -19,6 +19,8 @@
 #define MIN_DIGITS		3		//Room for the line numbers.
 #define MARK_MARGIN		0		//The margins of Scintilla, from the left.
 #define NUMBER_MARGIN	1
+#define FOLD_MARGIN		2
+#define FOLDS_WIDTH		14
 #define MARKS_WIDTH		18
 #define MARK_LINE		LINEMARK_COUNT	//The first of the marks that color a line, one for each of gLineMarks.
 #define MAX_INDENT		256		//Of a new line, in bytes.
@@ -31,6 +33,10 @@
 #define HINT_NOTE_LINES	4
 #define TIP_NOTE_LINES	12				//The same for ShowTip().
 #define REST_TIME		400				//Milliseconds that the mouse is still before it displays the text of a squiggle, or raises MouseRested.
+#define TIP_TIME		100				//Milliseconds between two looks at where the mouse is, while a control is the tip.
+#define TIP_AWAY		4				//So often it can be somewhere else, on its way from the text to the tip.
+#define TIP_MIN_WIDTH	360				//At the right edge of the form, a control moves to the left to have that.
+#define TIP_ROOM		220				//With less under the line, a control goes over it if there is more.
 #define LINK_INDICATOR	29
 #define FIRST_SQUIGGLE	30				//The indicator of SQUIGGLE_WARNING.
 #define CHOICE_ROWS		10
@@ -50,6 +56,20 @@ static const struct {
 	{ SC_MARK_CIRCLE, COLOR_MARK_BREAKPOINT },
 	{ SC_MARK_ARROW, COLOR_MARK_CALLER },
 	{ SC_MARK_ARROW, COLOR_MARK_CURRENT }
+};
+
+//Those of SetFolding().
+static const struct {
+	int iMark;
+	int iSymbol;
+} gFolds[] = {
+	{ SC_MARKNUM_FOLDER, SC_MARK_BOXPLUS },
+	{ SC_MARKNUM_FOLDEROPEN, SC_MARK_BOXMINUS },
+	{ SC_MARKNUM_FOLDERSUB, SC_MARK_VLINE },
+	{ SC_MARKNUM_FOLDERTAIL, SC_MARK_LCORNER },
+	{ SC_MARKNUM_FOLDEREND, SC_MARK_BOXPLUSCONNECTED },
+	{ SC_MARKNUM_FOLDEROPENMID, SC_MARK_BOXMINUSCONNECTED },
+	{ SC_MARKNUM_FOLDERMIDTAIL, SC_MARK_TCORNER }
 };
 
 //Those that also give the line a color.
@@ -574,6 +594,8 @@ ScintillaEditor::ScintillaEditor(void)
 	this->uThemeSum = 0;
 	this->bLineNumbers = false;
 	this->iNumberDigits = 0;
+	this->bFolding = false;
+	this->bWantCursorLine = true;
 	this->bCursorLine = true;
 	this->bTextChanged = false;
 	this->bMarkClicked = false;
@@ -596,6 +618,11 @@ ScintillaEditor::ScintillaEditor(void)
 	this->iRestPosition = -1;
 	this->iTipStart = 0;
 	this->iTipLength = 0;
+	this->pTipControl = NULL;
+	this->bTipOver = false;
+	this->iTipAway = 0;
+	this->TipTimer.SetInterval(TIP_TIME);
+	this->TipTimer.Tick.Add(this, &ScintillaEditor::OnTipTimer);
 	this->Rest.SetInterval(REST_TIME);
 	this->Rest.Tick.Add(this, &ScintillaEditor::OnMouseRests);
 	this->iWidth = 200;
@@ -622,6 +649,15 @@ ScintillaEditor::ScintillaEditor(void)
 	this->Send(SCI_SETMARGINTYPEN, NUMBER_MARGIN, SC_MARGIN_NUMBER);
 	this->Send(SCI_SETMARGINMASKN, NUMBER_MARGIN, 0);
 	this->Send(SCI_SETMARGINWIDTHN, NUMBER_MARGIN, 0);
+	this->Send(SCI_SETMARGINTYPEN, FOLD_MARGIN, SC_MARGIN_SYMBOL);
+	this->Send(SCI_SETMARGINMASKN, FOLD_MARGIN, (long)(uint)SC_MASK_FOLDERS);
+	this->Send(SCI_SETMARGINSENSITIVEN, FOLD_MARGIN, true);
+	this->Send(SCI_SETMARGINWIDTHN, FOLD_MARGIN, 0);
+	this->Send(SCI_SETAUTOMATICFOLD, SC_AUTOMATICFOLD_SHOW | SC_AUTOMATICFOLD_CLICK | SC_AUTOMATICFOLD_CHANGE);
+	for(uint uFold = 0; uFold < sizeof(gFolds) / sizeof(gFolds[0]); uFold++)
+	{
+		this->Send(SCI_MARKERDEFINE, gFolds[uFold].iMark, gFolds[uFold].iSymbol);
+	}
 	for(int iMark = 0; iMark < LINEMARK_COUNT; iMark++)
 	{
 		this->Send(SCI_MARKERDEFINE, iMark, gMarks[iMark].iSymbol);
@@ -642,6 +678,7 @@ ScintillaEditor::ScintillaEditor(void)
 
 ScintillaEditor::~ScintillaEditor(void)
 {
+	this->HideTip();
 	this->ClearSquiggles();
 	free(this->pSquiggles);
 	delete this->pEngine;
@@ -1167,7 +1204,7 @@ const char *ScintillaEditor::SquiggleText(long iPosition)
 
 Rect ScintillaEditor::TipArea(void)
 {
-	HintPane *pPane = (this->iShownSquiggle >= 0 || this->iTipLength) ? this->pHost->MouseTip(false) : NULL;
+	Control *pPane = this->pTipControl ? this->pTipControl : (this->iShownSquiggle >= 0 || this->iTipLength) ? this->pHost->MouseTip(false) : NULL;
 	return (pPane && pPane->Parent()) ? Rect(pPane->FormX(), pPane->FormY(), pPane->Width(), pPane->Height()) : Rect();
 }
 
@@ -1192,7 +1229,7 @@ void ScintillaEditor::ShowSquiggleText(long iPosition)
 	if(iSquiggle >= 0)
 	{
 		const EDITORHINT Tip = { this->pSquiggles[iSquiggle].sText, 0, 0, this->pSquiggles[iSquiggle].sNote };
-		this->iShownSquiggle = this->PlaceTip(&Tip, iPosition, this->Send(SCI_INDICATORSTART, FIRST_SQUIGGLE + eKind, iPosition)) ? iSquiggle : -1;
+		this->iShownSquiggle = this->PlaceTipText(&Tip, iPosition, this->Send(SCI_INDICATORSTART, FIRST_SQUIGGLE + eKind, iPosition)) ? iSquiggle : -1;
 	}
 }
 
@@ -1201,7 +1238,7 @@ void ScintillaEditor::ShowTip(const EDITORHINT *pTip, long iStart, long iLength)
 	const long iRest = this->iRestPosition;
 	this->HideTip();
 	this->iRestPosition = iRest;
-	if(iLength > 0 && this->PlaceTip(pTip, (iRest >= iStart && iRest < iStart + iLength) ? iRest : iStart, iStart))
+	if(iLength > 0 && this->PlaceTipText(pTip, (iRest >= iStart && iRest < iStart + iLength) ? iRest : iStart, iStart))
 	{
 		this->iTipStart = iStart;
 		this->iTipLength = iLength;
@@ -1209,7 +1246,7 @@ void ScintillaEditor::ShowTip(const EDITORHINT *pTip, long iStart, long iLength)
 }
 
 //Under the line of iPosition, or over it if there is no room. False without memory.
-bool ScintillaEditor::PlaceTip(const EDITORHINT *pTip, long iPosition, long iStart)
+bool ScintillaEditor::PlaceTipText(const EDITORHINT *pTip, long iPosition, long iStart)
 {
 	Form *pForm = this->FindForm();
 	HintPane *pPane = (this->pHost && pForm) ? this->pHost->MouseTip(true) : NULL;
@@ -1217,19 +1254,13 @@ bool ScintillaEditor::PlaceTip(const EDITORHINT *pTip, long iPosition, long iSta
 	{
 		return false;
 	}
-	//It can have started in a line before this one.
-	const long iLine = this->Send(SCI_LINEFROMPOSITION, iPosition);
-	const long iFrom = (this->Send(SCI_LINEFROMPOSITION, iStart) == iLine) ? iStart : iPosition;
-	const int iLeft = (int)this->Send(SCI_POINTXFROMPOSITION, 0, iFrom);
-	const int iTop = (int)this->Send(SCI_POINTYFROMPOSITION, 0, iPosition);
-	const int iRow = (int)this->Send(SCI_TEXTHEIGHT, iLine);
-	const Rect rText = this->pHost->Area();
+	const Rect rLine = this->TipLine(iPosition, iStart);
 	const Rect rClient = pForm->ClientRect();
 	int iPaneWidth;
 	int iPaneHeight;
 	pPane->Measure((rClient.iWidth < HINT_WIDTH) ? rClient.iWidth : HINT_WIDTH, &iPaneWidth, &iPaneHeight);
-	Rect rPane(rText.iX + ((iLeft > 0) ? iLeft : 0), rText.iY + iTop + iRow + HINT_GAP, iPaneWidth, iPaneHeight);
-	const int iOver = rText.iY + iTop - HINT_GAP - iPaneHeight;
+	Rect rPane(rLine.iX, rLine.Bottom() + HINT_GAP, iPaneWidth, iPaneHeight);
+	const int iOver = rLine.iY - HINT_GAP - iPaneHeight;
 	if((rPane.Bottom() > rClient.Bottom() || !rPane.Intersect(this->HintArea()).IsEmpty()) && iOver >= rClient.iY)
 	{
 		rPane.iY = iOver;
@@ -1239,8 +1270,79 @@ bool ScintillaEditor::PlaceTip(const EDITORHINT *pTip, long iPosition, long iSta
 	return true;
 }
 
+Rect ScintillaEditor::TipLine(long iPosition, long iStart)
+{
+	//It can have started in a line before this one.
+	const long iLine = this->Send(SCI_LINEFROMPOSITION, iPosition);
+	const long iFrom = (this->Send(SCI_LINEFROMPOSITION, iStart) == iLine) ? iStart : iPosition;
+	const int iLeft = (int)this->Send(SCI_POINTXFROMPOSITION, 0, iFrom);
+	const int iTop = (int)this->Send(SCI_POINTYFROMPOSITION, 0, iPosition);
+	const Rect rText = this->pHost->Area();
+	return Rect(rText.iX + ((iLeft > 0) ? iLeft : 0), rText.iY + iTop, 0, (int)this->Send(SCI_TEXTHEIGHT, iLine));
+}
+
+void ScintillaEditor::ShowTip(Control *pControl, long iStart, long iLength)
+{
+	const long iRest = this->iRestPosition;
+	this->HideTip();
+	Form *pForm = this->FindForm();
+	if(!this->pHost || !pForm || iLength <= 0)
+	{
+		return;
+	}
+	const Rect rClient = pForm->ClientRect();
+	this->rTipLine = this->TipLine((iRest >= iStart && iRest < iStart + iLength) ? iRest : iStart, iStart);
+	const int iUnder = rClient.Bottom() - this->rTipLine.Bottom();
+	this->bTipOver = iUnder < TIP_ROOM && this->rTipLine.iY - rClient.iY > iUnder; //It stays on this side, also when it grows.
+	this->pTipControl = pControl;
+	this->iTipStart = iStart;
+	this->iTipLength = iLength;
+	this->iTipAway = 0;
+	this->PlaceTip();
+	DisplayPane(pControl, this, true);
+	this->TipTimer.Start();
+}
+
+void ScintillaEditor::PlaceTip(void)
+{
+	Form *pForm = this->FindForm();
+	if(!this->pTipControl || !pForm)
+	{
+		return;
+	}
+	const Rect rClient = pForm->ClientRect();
+	const int iRoom = (this->bTipOver ? this->rTipLine.iY - rClient.iY : rClient.Bottom() - this->rTipLine.Bottom()) - HINT_GAP;
+	const int iTipHeight = (this->pTipControl->Height() < iRoom) ? this->pTipControl->Height() : iRoom;
+	//It rather gets narrower than that it moves to the left: what is under the mouse stays there.
+	const int iRight = rClient.Right() - this->rTipLine.iX;
+	const int iWidest = (iRight >= TIP_MIN_WIDTH) ? iRight : (rClient.iWidth < TIP_MIN_WIDTH) ? rClient.iWidth : TIP_MIN_WIDTH;
+	const int iTipWidth = (this->pTipControl->Width() < iWidest) ? this->pTipControl->Width() : iWidest;
+	const int iTop = this->bTipOver ? this->rTipLine.iY - HINT_GAP - iTipHeight : this->rTipLine.Bottom() + HINT_GAP;
+	PlacePane(this->pTipControl, this, Rect(this->rTipLine.iX, iTop, iTipWidth, iTipHeight));
+}
+
+//Hides the control when the mouse has left it. On the way from the text to it, the mouse is on neither for a moment.
+void ScintillaEditor::OnTipTimer(Component *pSender)
+{
+	if(!this->pTipControl)
+	{
+		this->TipTimer.Stop();
+		return;
+	}
+	const bool bWanted = this->IsOnTip() || this->pTipControl->HasMouse() || this->pTipControl->HasFocus();
+	this->iTipAway = bWanted ? 0 : this->iTipAway + 1;
+	if(this->iTipAway >= TIP_AWAY || !this->IsShown())
+	{
+		this->HideTip();
+	}
+}
+
 bool ScintillaEditor::IsOnTip(void)
 {
+	if(this->iMouseX < 0)
+	{
+		return false;
+	}
 	const long iPosition = (this->iShownSquiggle >= 0 || this->iTipLength) ? this->Send(SCI_CHARPOSITIONFROMPOINTCLOSE, this->iMouseX, this->iMouseY) : -1;
 	return iPosition >= 0 && ((this->iShownSquiggle >= 0) ? this->SquiggleAt(iPosition) == this->iShownSquiggle
 		: iPosition >= this->iTipStart && iPosition < this->iTipStart + this->iTipLength);
@@ -1250,7 +1352,20 @@ void ScintillaEditor::HideTip(void)
 {
 	this->Rest.Stop();
 	this->iRestPosition = -1;
-	if(this->iShownSquiggle >= 0 || this->iTipLength)
+	if(this->pTipControl)
+	{
+		Control *pControl = this->pTipControl;
+		const bool bFocused = pControl->HasFocus();
+		this->pTipControl = NULL;
+		this->iTipLength = 0;
+		this->TipTimer.Stop();
+		DisplayPane(pControl, this, false);
+		if(bFocused)
+		{
+			(void)this->Focus();
+		}
+	}
+	else if(this->iShownSquiggle >= 0 || this->iTipLength)
 	{
 		this->iShownSquiggle = -1;
 		this->iTipLength = 0;
@@ -1276,7 +1391,16 @@ bool ScintillaEditor::SetLanguage(const char *sName)
 	this->Send(SCI_SETPROPERTY, (size_t)"lexer.cpp.track.preprocessor", "0");
 	this->Send(SCI_SETPROPERTY, (size_t)"lexer.markdown.header.eolfill", "1"); //All of a header, not only the "#".
 	this->Send(SCI_SETPROPERTY, (size_t)"lexer.sql.backticks.identifier", "1");
+	this->Send(SCI_SETPROPERTY, (size_t)"lexer.json.allow.comments", "1");
+	this->Send(SCI_SETPROPERTY, (size_t)"lexer.json.escape.sequence", "1");
 	this->Send(SCI_SETPROPERTY, (size_t)"fold", "1");
+	this->Send(SCI_SETPROPERTY, (size_t)"fold.comment", "1");
+	this->Send(SCI_SETPROPERTY, (size_t)"fold.html", "1");
+	this->Send(SCI_SETPROPERTY, (size_t)"fold.compact", "0"); //The empty lines after a block are not a part of it.
+	if(pLanguage && pLanguage->sProperty)
+	{
+		this->Send(SCI_SETPROPERTY, (size_t)pLanguage->sProperty, "1");
+	}
 
 	const char *sKinds = bFound ? Languages::Styles((int)this->Send(SCI_GETLEXER)) : NULL;
 	for(int iStyle = 0; iStyle < SCINTILLA_STYLES; iStyle++)
@@ -1398,8 +1522,15 @@ void ScintillaEditor::ApplyStyles(void)
 	this->Send(SCI_SETELEMENTCOLOUR, SC_ELEMENT_CARET, ElementColor(COLOR_TEXT));
 	this->Send(SCI_SETELEMENTCOLOUR, SC_ELEMENT_CARET_ADDITIONAL, ElementColor(COLOR_GRAY_TEXT));
 	this->Send(SCI_SETELEMENTCOLOUR, SC_ELEMENT_CARET_LINE_BACK, ElementColor(COLOR_CURRENT_LINE));
+	this->Send(SCI_SETELEMENTCOLOUR, SC_ELEMENT_WHITE_SPACE, ElementColor(COLOR_GRAY_TEXT));
+	this->Send(SCI_SETEDGECOLOUR, ScintillaColor(COLOR_LINE));
 	this->bCursorLine = true;
 	this->UpdateCursorLine();
+	for(uint uFold = 0; uFold < sizeof(gFolds) / sizeof(gFolds[0]); uFold++)
+	{
+		this->Send(SCI_MARKERSETFORE, gFolds[uFold].iMark, ScintillaColor(COLOR_CONTENT));
+		this->Send(SCI_MARKERSETBACK, gFolds[uFold].iMark, ScintillaColor(COLOR_GRAY_TEXT));
+	}
 	for(int iMark = 0; iMark < LINEMARK_COUNT; iMark++)
 	{
 		this->Send(SCI_MARKERSETFORE, iMark, ScintillaColor(gMarks[iMark].uColor));
@@ -1429,7 +1560,7 @@ void ScintillaEditor::UpdateCursorLine(void)
 {
 	const bool bBefore = this->bAsking;
 	this->bAsking = true;
-	const bool bShow = !(this->Mark(this->CursorLine()) & (LINEMARK_CURRENT | LINEMARK_CALLER));
+	const bool bShow = this->bWantCursorLine && !(this->Mark(this->CursorLine()) & (LINEMARK_CURRENT | LINEMARK_CALLER));
 	if(bShow != this->bCursorLine)
 	{
 		this->bCursorLine = bShow;
@@ -1450,6 +1581,22 @@ void ScintillaEditor::SetLineNumbers(bool bShow)
 	this->iNumberDigits = 0;
 	this->Send(SCI_SETMARGINWIDTHN, NUMBER_MARGIN, 0);
 	this->UpdateNumberWidth();
+}
+
+void ScintillaEditor::SetFolding(bool bShow)
+{
+	this->bFolding = bShow;
+	if(!bShow)
+	{
+		this->Send(SCI_FOLDALL, SC_FOLDACTION_EXPAND); //Nobody could open it any more.
+	}
+	this->Send(SCI_SETMARGINWIDTHN, FOLD_MARGIN, bShow ? FOLDS_WIDTH : 0);
+}
+
+void ScintillaEditor::SetCursorLine(bool bShow)
+{
+	this->bWantCursorLine = bShow;
+	this->UpdateCursorLine();
 }
 
 //When the last line gets another number of digits.
@@ -1650,7 +1797,13 @@ void ScintillaEditor::OnMouseMove(const MOUSEEVENT *pMouse)
 		this->iMouseY = pMouse->iY - BORDER;
 		if(!this->IsOnTip())
 		{
-			this->HideTip();
+			if(this->pTipControl)
+			{
+				this->iRestPosition = -1; //The mouse can be on its way to it, see OnTipTimer().
+			}
+			else{
+				this->HideTip();
+			}
 			if(!pMouse->uButtons)
 			{
 				this->Rest.Start();
@@ -1669,7 +1822,14 @@ void ScintillaEditor::OnMouseUp(const MOUSEEVENT *pMouse)
 
 void ScintillaEditor::OnMouseLeave(void)
 {
-	this->HideTip();
+	if(this->pTipControl)
+	{
+		this->Rest.Stop();
+		this->iRestPosition = -1;
+	}
+	else{
+		this->HideTip();
+	}
 	this->iMouseX = -1;
 	if(this->pEngine)
 	{
@@ -1693,7 +1853,12 @@ bool ScintillaEditor::OnMouseWheel(const MOUSEEVENT *pMouse)
 
 bool ScintillaEditor::OnKeyDown(const KEYPRESS *pKey)
 {
+	const bool bTip = this->pTipControl != NULL;
 	this->HideTip();
+	if(bTip && pKey->uKey == KEY_ESCAPE)
+	{
+		return true;
+	}
 	if(pKey->uKey == KEY_RETURN && !(pKey->uModifiers & (KEYMOD_CTRL | KEYMOD_ALT)) && this->NewLine())
 	{
 		return true;

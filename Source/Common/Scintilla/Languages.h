@@ -12,13 +12,14 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define LANGUAGE_WORD_LISTS		4
+#define LANGUAGE_WORD_LISTS		5
 
 typedef struct _tag_Language {
 	const char *sName;							//For SetLanguage().
 	const char *sLexer;							//Of Lexilla. More than one language can use the same.
 	const char *sExtensions;					//Of its files, with a space before and after each: " .c .h ".
 	const char *sWords[LANGUAGE_WORD_LISTS];	//The keywords, with spaces between them. What each list is for differs between the lexers.
+	const char *sProperty;						//Of the lexer, that is 1 for this language. NULL for none.
 } LANGUAGE;
 
 namespace Languages {

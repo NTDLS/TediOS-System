@@ -52,6 +52,7 @@ void TreeListBox::OnLostFocus(void)
 TreeList::TreeList(void)
 {
 	this->iColumns = 0;
+	this->bHead = true;
 	this->pRows = NULL;
 	this->iRows = 0;
 	this->iCapacity = 0;
@@ -101,9 +102,43 @@ int TreeList::AddColumn(const char *sText, int iWidth)
 	return this->iColumns++;
 }
 
+void TreeList::SetColumnWidth(int iColumn, int iWidth)
+{
+	if(iColumn >= 0 && iColumn < this->iColumns && this->Columns[iColumn].iWidth != iWidth)
+	{
+		this->EndEdit();
+		this->Columns[iColumn].iWidth = iWidth;
+		this->Invalidate();
+	}
+}
+
+int TreeList::WantedWidth(int iColumn)
+{
+	int iWidest = this->bHead ? Painter::TextWidth(this->Columns[iColumn].sText) + 2 * CELL_LEFT : MIN_COLUMN;
+	for(int iRow = 0; iRow < this->iRows; iRow++)
+	{
+		const int iText = (iColumn ? CELL_LEFT : this->TextLeft(iRow)) + Painter::TextWidth(this->Cell(iRow, iColumn)) + CELL_LEFT + 1;
+		iWidest = (iText > iWidest) ? iText : iWidest;
+	}
+	return iWidest;
+}
+
+void TreeList::SetHead(bool bShow)
+{
+	this->EndEdit();
+	this->bHead = bShow;
+	this->Layout();
+	this->Invalidate();
+}
+
+int TreeList::WantedHeight(int iRows)
+{
+	return 2 + this->HeadHeight() + iRows * Painter::RowHeight();
+}
+
 Rect TreeList::ColumnArea(int iColumn)
 {
-	return (iColumn >= 0 && iColumn < this->iColumns) ? Rect(this->ColumnLeft(iColumn), 1, this->ColumnWidth(iColumn), HEAD_HEIGHT) : Rect();
+	return (this->bHead && iColumn >= 0 && iColumn < this->iColumns) ? Rect(this->ColumnLeft(iColumn), 1, this->ColumnWidth(iColumn), HEAD_HEIGHT) : Rect();
 }
 
 int TreeList::InsertRow(int iBefore, int iLevel, void *pTag)
@@ -316,9 +351,14 @@ void TreeList::EnsureVisible(int iRow)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Where everything is.
 
+int TreeList::HeadHeight(void)
+{
+	return this->bHead ? HEAD_HEIGHT : 0;
+}
+
 int TreeList::VisibleRows(void)
 {
-	const int iVisible = (this->iHeight - 2 - HEAD_HEIGHT) / Painter::RowHeight();
+	const int iVisible = (this->iHeight - 2 - this->HeadHeight()) / Painter::RowHeight();
 	return (iVisible > 1) ? iVisible : 1;
 }
 
@@ -326,7 +366,7 @@ void TreeList::Layout(void)
 {
 	const int iVisible = this->VisibleRows();
 	this->Bar.SetVisible(this->iRows > iVisible);
-	this->Bar.SetBounds(this->iWidth - 1 - SCROLLBAR_SIZE, 1 + HEAD_HEIGHT, SCROLLBAR_SIZE, this->iHeight - 2 - HEAD_HEIGHT);
+	this->Bar.SetBounds(this->iWidth - 1 - SCROLLBAR_SIZE, 1 + this->HeadHeight(), SCROLLBAR_SIZE, this->iHeight - 2 - this->HeadHeight());
 	this->Bar.SetRange(this->iRows, iVisible);
 	this->Bar.SetValue(this->iTop);
 	this->iTop = this->Bar.Value();
@@ -380,7 +420,7 @@ Rect TreeList::CellArea(int iRow, int iColumn)
 	{
 		return Rect();
 	}
-	return Rect(this->ColumnLeft(iColumn), 1 + HEAD_HEIGHT + (iRow - this->iTop) * Painter::RowHeight(), this->ColumnWidth(iColumn), Painter::RowHeight());
+	return Rect(this->ColumnLeft(iColumn), 1 + this->HeadHeight() + (iRow - this->iTop) * Painter::RowHeight(), this->ColumnWidth(iColumn), Painter::RowHeight());
 }
 
 Rect TreeList::ButtonArea(int iRow)
@@ -399,21 +439,21 @@ Rect TreeList::ButtonArea(int iRow)
 void TreeList::OnPaint(Painter *pPainter)
 {
 	Control::OnPaint(pPainter);
-	int iY = 1 + HEAD_HEIGHT;
+	int iY = 1 + this->HeadHeight();
 	for(int iRow = this->iTop; iRow < this->iRows && iY < this->iHeight - 1; iRow++, iY += Painter::RowHeight())
 	{
 		this->PaintRow(pPainter, iRow, iY);
 	}
 
-	pPainter->FillRect(1, 1, this->iWidth - 2, HEAD_HEIGHT, COLOR_HEADER);
-	for(int iColumn = 0; iColumn < this->iColumns; iColumn++)
+	pPainter->FillRect(1, 1, this->iWidth - 2, this->HeadHeight(), COLOR_HEADER);
+	for(int iColumn = 0; iColumn < this->iColumns && this->bHead; iColumn++)
 	{
 		const int iX = this->ColumnLeft(iColumn);
 		const int iWidth = this->ColumnWidth(iColumn);
 		pPainter->DrawTextFit(iX + CELL_LEFT, 1 + (HEAD_HEIGHT - Painter::LineHeight()) / 2, this->Columns[iColumn].sText, COLOR_TEXT, iWidth - 2 * CELL_LEFT);
 		pPainter->FillRect(iX + iWidth - 1, 4, 1, HEAD_HEIGHT - 6, COLOR_BORDER);
 	}
-	pPainter->FillRect(1, HEAD_HEIGHT, this->iWidth - 2, 1, COLOR_BORDER);
+	pPainter->FillRect(1, this->HeadHeight(), this->iWidth - 2, this->bHead ? 1 : 0, COLOR_BORDER);
 	pPainter->DrawRect(0, 0, this->iWidth, this->iHeight, this->ShowsFocus() ? COLOR_SELECT : COLOR_BORDER);
 }
 
@@ -490,7 +530,7 @@ void TreeList::OnMouseDown(const MOUSEEVENT *pMouse)
 	{
 		return;
 	}
-	if(pMouse->iY <= HEAD_HEIGHT)
+	if(this->bHead && pMouse->iY <= HEAD_HEIGHT)
 	{
 		for(int iColumn = 0; iColumn < this->iColumns && (pMouse->uChanged & MOUSEBUTTON_LEFT); iColumn++)
 		{
@@ -502,7 +542,7 @@ void TreeList::OnMouseDown(const MOUSEEVENT *pMouse)
 		}
 		return;
 	}
-	const int iRow = this->iTop + (pMouse->iY - 1 - HEAD_HEIGHT) / Painter::RowHeight();
+	const int iRow = this->iTop + (pMouse->iY - 1 - this->HeadHeight()) / Painter::RowHeight();
 	this->SetSelectedRow(iRow);
 	if(!this->IsRow(iRow))
 	{
@@ -699,7 +739,7 @@ void TreeList::Edit(int iRow, int iColumn)
 	const int iRight = this->ColumnLeft(iColumn) + this->ColumnWidth(iColumn) - ((eButton != TREELISTBUTTON_NONE) ? BUTTON_WIDTH : 0);
 	const int iBoxWidth = (iRight - iLeft > MIN_COLUMN) ? iRight - iLeft : MIN_COLUMN;
 	const int iBoxHeight = Painter::LineHeight() + 6;
-	this->EditBox.SetBounds(iLeft, 1 + HEAD_HEIGHT + (iRow - this->iTop) * Painter::RowHeight() + (Painter::RowHeight() - iBoxHeight) / 2, iBoxWidth, iBoxHeight);
+	this->EditBox.SetBounds(iLeft, 1 + this->HeadHeight() + (iRow - this->iTop) * Painter::RowHeight() + (Painter::RowHeight() - iBoxHeight) / 2, iBoxWidth, iBoxHeight);
 	this->EditBox.SetText(this->Cell(iRow, iColumn));
 	this->EditBox.SetVisible(true);
 	this->iEditRow = iRow;
@@ -718,6 +758,7 @@ void TreeList::EndEdit(void)
 		if(bFocused)
 		{
 			(void)this->Focus();
+			this->EditEnded.Raise(this);
 		}
 	}
 }

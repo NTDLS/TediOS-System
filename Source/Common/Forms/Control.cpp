@@ -363,6 +363,18 @@ bool Control::ShowsFocus(void)
 	return pForm && pForm->pFocus == this && pForm->IsDrawnActive();
 }
 
+bool Control::HasFocus(void)
+{
+	Form *pForm = this->FindForm();
+	return pForm && pForm->pFocus && this->Contains(pForm->pFocus);
+}
+
+bool Control::HasMouse(void)
+{
+	Form *pForm = this->FindForm();
+	return pForm && pForm->pHover && this->Contains(pForm->pHover);
+}
+
 bool Control::IsMouseOver(void)
 {
 	Form *pForm = this->FindForm();

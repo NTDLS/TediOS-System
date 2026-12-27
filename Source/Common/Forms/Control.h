@@ -95,6 +95,8 @@ public:
 	bool CanFocus(void);		//A tab stop that is displayed and enabled.
 	bool Focus(void);			//It gets the keys. False if it can not.
 	bool Focused(void);
+	bool HasFocus(void);		//The same, also for a control in it.
+	bool HasMouse(void);		//The mouse is over it, or over a control in it.
 
 	void SetContextMenu(ContextMenu *pMenu) { this->pContextMenu = pMenu; }	//Displayed on a right click.
 	ContextMenu *GetContextMenu(void) { return this->pContextMenu; }

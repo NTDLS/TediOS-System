@@ -128,7 +128,9 @@ static long StyleOf(ScintillaEditor *pEditor, const char *sWord)
 static void TestLanguages(ScintillaEditor *pEditor)
 {
 	static const char *const sLanguages[] = { "cpp", "csharp", "java", "javascript", "json", "sql", "markdown", "yaml", "html", "xml", "css", "python", "lua", "rust",
-		"bash", "batch", "asm", "gas", "makefile", "diff", "ini", "perl", "fortran", "haskell" };
+		"bash", "batch", "asm", "gas", "makefile", "diff", "ini", "perl", "fortran", "haskell",
+		"scss", "less", "toml", "powershell", "cmake", "docker", "registry", "resource", "linker", "go", "kotlin", "swift", "php", "ruby", "vb", "pascal", "fsharp", "dart",
+		"zig", "r", "tcl", "latex", "shader", "protobuf" };
 	for(uint uLanguage = 0; uLanguage < sizeof(sLanguages) / sizeof(sLanguages[0]); uLanguage++)
 	{
 		if(!pEditor->SetLanguage(sLanguages[uLanguage]))
@@ -140,6 +142,8 @@ static void TestLanguages(ScintillaEditor *pEditor)
 	}
 	CHECK(!pEditor->SetLanguage("no such language") && pEditor->SetLanguage(NULL));
 	CHECK(strcmp(ScintillaEditor::LanguageOfFile("C:\\a.b\\Main.CPP"), "cpp") == 0 && strcmp(ScintillaEditor::LanguageOfFile("x.h"), "cpp") == 0);
+	CHECK(strcmp(ScintillaEditor::LanguageOfFile("C:\\a\\CMakeLists.txt"), "cmake") == 0 && strcmp(ScintillaEditor::LanguageOfFile("a/makefile"), "makefile") == 0);
+	CHECK(strcmp(ScintillaEditor::LanguageOfFile("C:\\a\\.gitignore"), "ini") == 0 && strcmp(ScintillaEditor::LanguageOfFile("Tools.vb"), "vb") == 0);
 	CHECK(!ScintillaEditor::LanguageOfFile("C:\\a.cpp\\name") && !ScintillaEditor::LanguageOfFile("x.hp"));
 
 	CHECK(pEditor->SetLanguage("cpp") && Load(pEditor, "#include <a.h>\nint iNumber = 1234; //Comment.\nconst char *s = \"text\";\n/*block\nstill*/\n"));
@@ -150,6 +154,33 @@ static void TestLanguages(ScintillaEditor *pEditor)
 	CHECK(StyleOf(pEditor, "SELECT") == SCE_SQL_WORD && StyleOf(pEditor, "Users") == SCE_SQL_IDENTIFIER && StyleOf(pEditor, "why") == SCE_SQL_COMMENTLINE);
 	CHECK(Load(pEditor, "SELECT `one`, \"two\", 'three' FROM t\n"));
 	CHECK(StyleOf(pEditor, "one") == SCE_SQL_QUOTEDIDENTIFIER && StyleOf(pEditor, "two") == SCE_SQL_STRING && StyleOf(pEditor, "three") == SCE_SQL_CHARACTER);
+	CHECK(Load(pEditor, "CREATE TABLE t (Id nvarchar(20))\n") && StyleOf(pEditor, "nvarchar") == SCE_SQL_WORD2);
+	CHECK(pEditor->SetLanguage("json") && Load(pEditor, "{ //Why\n\"Name\": \"Text\", \"On\": true, \"Size\": 12 }\n"));
+	CHECK(StyleOf(pEditor, "Name") == SCE_JSON_PROPERTYNAME && StyleOf(pEditor, "Text") == SCE_JSON_STRING && StyleOf(pEditor, "true") == SCE_JSON_KEYWORD);
+	CHECK(StyleOf(pEditor, "12") == SCE_JSON_NUMBER && StyleOf(pEditor, "Why") == SCE_JSON_LINECOMMENT);
+	CHECK(pEditor->SetLanguage("yaml") && Load(pEditor, "#Why\nName: Text\nOn: true\nSize: 12\n"));
+	CHECK(StyleOf(pEditor, "Name") == SCE_YAML_IDENTIFIER && StyleOf(pEditor, "true") == SCE_YAML_KEYWORD && StyleOf(pEditor, "12") == SCE_YAML_NUMBER);
+	CHECK(StyleOf(pEditor, "Why") == SCE_YAML_COMMENT);
+	CHECK(pEditor->SetLanguage("batch") && Load(pEditor, "@echo off\nREM Why\nif exist a.txt goto End\nset A=%B%\n:End\n"));
+	CHECK(StyleOf(pEditor, "echo") == SCE_BAT_WORD && StyleOf(pEditor, "Why") == SCE_BAT_COMMENT && StyleOf(pEditor, "exist") == SCE_BAT_WORD);
+	CHECK(StyleOf(pEditor, "%B%") == SCE_BAT_IDENTIFIER && StyleOf(pEditor, ":End") == SCE_BAT_LABEL);
+	CHECK(pEditor->SetLanguage("toml") && Load(pEditor, "[package]\nname = \"Text\" #Why\n") && StyleOf(pEditor, "Why") == SCE_TOML_COMMENT);
+	CHECK(StyleOf(pEditor, "package") == SCE_TOML_TABLE && StyleOf(pEditor, "name") == SCE_TOML_KEY);
+	CHECK(pEditor->SetLanguage("cmake") && Load(pEditor, "add_library(Name STATIC a.cpp) #Why\n") && StyleOf(pEditor, "add_library") == SCE_CMAKE_COMMANDS);
+	CHECK(pEditor->SetLanguage("php") && Load(pEditor, "<b>x</b><?php function Name() { return 1; } ?>\n") && StyleOf(pEditor, "function") == SCE_HPHP_WORD);
+	CHECK(pEditor->SetLanguage("scss") && Load(pEditor, "$size: 1px;\n") && StyleOf(pEditor, "$size") == SCE_CSS_VARIABLE);
+
+	//Folding: the line of the function is still there, what is in it is not, until something goes there.
+	CHECK(pEditor->SetLanguage("cpp") && Load(pEditor, "void Name(void)\n{\n\tint i;\n}\nint j;\n"));
+	pEditor->SetFolding(true);
+	pEditor->Send(SCI_COLOURISE, 0, -1);
+	pEditor->Send(SCI_FOLDLINE, 1, SC_FOLDACTION_CONTRACT);
+	CHECK(pEditor->Send(SCI_GETLINEVISIBLE, 1) && !pEditor->Send(SCI_GETLINEVISIBLE, 2) && pEditor->Send(SCI_GETLINEVISIBLE, 4));
+	pEditor->GoToLine(2);
+	CHECK(pEditor->Send(SCI_GETLINEVISIBLE, 2) != 0);
+	pEditor->Send(SCI_FOLDLINE, 1, SC_FOLDACTION_CONTRACT);
+	pEditor->SetFolding(false);
+	CHECK(pEditor->Send(SCI_GETLINEVISIBLE, 2) != 0);
 	CHECK(pEditor->SetLanguage("markdown") && Load(pEditor, "# Title\n\nSome **bold** text\n"));
 	CHECK(StyleOf(pEditor, "Title") == SCE_MARKDOWN_HEADER1 && StyleOf(pEditor, "bold") == SCE_MARKDOWN_STRONG1);
 }

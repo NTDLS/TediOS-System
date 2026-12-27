@@ -76,6 +76,8 @@ All in pixels, relative to the client area of the parent. For a form they are on
 | `bool CanFocus()` | It is a tab stop that is displayed and enabled |
 | `bool Focus()` | Gives it the keys. `false` if it can not have them |
 | `bool Focused()` | It has the focus of its form |
+| `bool HasFocus()` | The same, also for a control in it |
+| `bool HasMouse()` | The mouse is over it, or over a control in it |
 | `void SetContextMenu(ContextMenu *pMenu)`<br>`ContextMenu *GetContextMenu()` | The [ContextMenu](Menu.md) for a right click, and for Shift+F10 |
 | `void PerformClick()` | Does what a click does. Nothing if it is disabled |
 | `void SetMouseThrough(bool bThrough)`<br>`bool MouseThrough()` | The mouse goes to what is under the control, as if it was not there. For a tip |

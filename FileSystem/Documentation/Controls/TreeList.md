@@ -73,6 +73,10 @@ The rows are counted from 0, in the order in which they are displayed. A row bel
 | `void SetEditable(int iColumn, bool bEditable)` | The user can type in this column |
 | `void Edit(int iRow, int iColumn)` | Displays the box to type in |
 | `EditTarget *Editor()` | The box as an `EditTarget`, for the items *Cut*, *Copy* and *Paste* of a menu. `NULL` when nothing is edited |
+| `void SetColumnWidth(int iColumn, int iWidth)` | 0 gets what is left |
+| `int WantedWidth(int iColumn)` | So that the widest text in it fits |
+| `void SetHead(bool bShow)` | The names of the columns, displayed at first. Without them, the user can not drag the borders |
+| `int WantedHeight(int iRows)` | So that so many rows fit |
 | `Rect ColumnArea(int iColumn)` | Its part of the head, in the control. Empty if there is no such column |
 | `Rect CellArea(int iRow, int iColumn)` | Where a cell is in the control, for a menu under it |
 
@@ -96,6 +100,7 @@ The rows are counted from 0, in the order in which they are displayed. A row bel
 | `RowActivated` | A double click or Enter, where nothing can be edited |
 | `CellEdited` | The user has typed `EditedText()` for `EditedRow()` and `EditedColumn()`. The cell stays as it is, unless the application changes it |
 | `ButtonClicked` | The button of `ButtonRow()` was clicked. Show the menu or the dialog, and change the cell |
+| `EditEnded` | The box for typing had the focus until now. The list has it again, if it is a tab stop |
 
 | Key | What it does |
 |---|---|

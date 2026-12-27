@@ -123,6 +123,9 @@ public:
 	bool Overwrite(void) { return this->Send(SCI_GETOVERTYPE) != 0; }	//Typing replaces what is after the cursor. The Insert key changes it.
 	void SetLineNumbers(bool bShow);
 	bool LineNumbers(void) { return this->bLineNumbers; }
+	void SetFolding(bool bShow);				//Boxes at the left of the text, that close and open what is between two braces, or whatever the language has.
+	bool Folding(void) { return this->bFolding; }
+	void SetCursorLine(bool bShow);				//The line with the cursor has a color of its own, as at first.
 
 	//Marks at the left of the lines, like bookmarks and errors: LINEMARK_*. They move with their lines, and LoadText() removes them.
 	//	They are the marks 0 to 7 of Scintilla.
@@ -146,6 +149,12 @@ public:
 	long RestPosition(void) { return this->iRestPosition; }
 	//A text under these characters, until the mouse leaves them, or the next key. Like that of a squiggle. The texts are copied.
 	void ShowTip(const EDITORHINT *pTip, long iStart, long iLength);
+	//A control in place of the text, for more than a text: the user can move the mouse to it, and click in it. It stays while the mouse is on it or on
+	//	these characters, and while something in it has the focus. The control belongs to the application, and is on the form as long as it is displayed.
+	//	Set its size before that. When it wants another one later, set that and call PlaceTip(). It gets less if the form has no room for that.
+	void ShowTip(Control *pControl, long iStart, long iLength);
+	void PlaceTip(void);
+	bool HasTip(Control *pControl) { return pControl && this->pTipControl == pControl; }
 	void HideTip(void);							//Also the text of a squiggle.
 	Rect TipArea(void);							//Where one of both is, in the form. Empty without one.
 
@@ -166,11 +175,12 @@ public:
 	int Choice(void);						//The selected one, -1 if there is none. During Chosen: that one.
 	char ChoiceKey(void) { return this->cChoiceKey; }		//During Chosen: the one of SetChoiceKeys(), or 0.
 
-	//One of Languages.cpp, with its keywords: "cpp", "csharp", "java", "javascript", "json", "sql", "markdown", "yaml", "html", "xml", "css", "python", "lua",
-	//	"rust", "bash", "batch", "asm", "makefile", "diff" and "ini". Or the name of any lexer of Lexilla, which has no keywords until SetKeywords().
+	//One of Languages.cpp, with its keywords: "cpp", "csharp", "java", "javascript", "json", "sql", "markdown", "yaml", "html", "xml", "css", "scss", "less",
+	//	"python", "lua", "rust", "bash", "batch", "asm", "gas", "makefile", "diff", "ini", "toml", "powershell", "cmake", "docker", "registry", "resource",
+	//	"linker", "go", "kotlin", "swift", "php", "perl", "ruby", "vb", "pascal", "fsharp", "dart", "zig", "r", "tcl", "latex", "shader" and "protobuf". Or the name of any lexer of Lexilla, which has no keywords until SetKeywords().
 	//	NULL for none. False if there is no such language.
 	bool SetLanguage(const char *sName);
-	static const char *LanguageOfFile(const char *sFileName);	//By its extension, NULL if it is not known.
+	static const char *LanguageOfFile(const char *sFileName);	//By its extension, or a name like "Makefile". NULL if it is not known.
 	void SetKeywords(int iList, const char *sWords);			//With spaces between them. What each list is for differs between the languages.
 
 	//One of System\Fonts. NULL, as at first, is the font of the user if that one has a fixed width, or else the one of the BIOS.
@@ -236,7 +246,9 @@ private:
 	int SquiggleAt(long iPosition, SQUIGGLE *peKind = NULL);	//Its index in pSquiggles, or -1.
 	void OnMouseRests(Component *pSender);
 	void ShowSquiggleText(long iPosition);
-	bool PlaceTip(const EDITORHINT *pTip, long iPosition, long iStart);
+	bool PlaceTipText(const EDITORHINT *pTip, long iPosition, long iStart);
+	Rect TipLine(long iPosition, long iStart);	//The part of its line that a tip is placed at, in the form.
+	void OnTipTimer(Component *pSender);
 	bool IsOnTip(void);				//The mouse is on what the tip is about.
 
 	EditorEngine *pEngine;			//NULL without memory: then it stays empty.
@@ -252,7 +264,9 @@ private:
 	uint uThemeSum;					//Of the colors that Scintilla has now.
 	bool bLineNumbers;
 	int iNumberDigits;
-	bool bCursorLine;				//The line with the cursor has a color of its own.
+	bool bFolding;
+	bool bWantCursorLine;			//What SetCursorLine() got.
+	bool bCursorLine;				//The line with the cursor has a color of its own now.
 	bool bTextChanged;				//For the events, see Settled().
 	bool bMarkClicked;
 	int iClickedLine;
@@ -275,6 +289,11 @@ private:
 	long iRestPosition;
 	long iTipStart;					//Of ShowTip().
 	long iTipLength;				//0 without one.
+	Control *pTipControl;			//Displayed now, or NULL.
+	Rect rTipLine;					//What it is placed at.
+	bool bTipOver;					//And not under it.
+	Timer TipTimer;
+	int iTipAway;					//How often this timer has found the mouse somewhere else.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
