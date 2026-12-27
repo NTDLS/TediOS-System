@@ -47,6 +47,8 @@ private:
 	List<String> AddCommon(const Toolchain &Tools, const char *sObjectDirectory, const String &Name, const COMPILEROPTIONS &Options,
 		const String &LastOptions = String(), const StringSet *pExcluded = NULL);
 	String GetCommonObjects(const char *sObjectDirectory, const String &Name);
+	bool MakeCode(const String &Directory);
+	String GetMadeOptions(void);
 	List<String> AddSources(const Toolchain &Tools, const String &Base, const String &Name, const String &ObjectDirectory, const COMPILEROPTIONS &Options,
 		const String &LastOptions = String(), const StringSet *pExcluded = NULL);
 	String AddSource(const Toolchain &Tools, const String &Base, const String &Source, const String &ObjectDirectory, const COMPILEROPTIONS &Options,

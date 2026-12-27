@@ -300,7 +300,12 @@ namespace ApplicationBuilder
             {
                 return [directory.Source];
             }
-            return directory.HeadersOnly ? Directory.GetFiles(directory.Source, "*.h") : Directory.GetFiles(directory.Source, "*", SearchOption.AllDirectories);
+            if (directory.HeadersOnly)
+            {
+                //The resources are only for the library.
+                return [.. Directory.GetFiles(directory.Source, "*.h").Where(path => Path.GetFileName(path) != ResourceFile.Name + ".h")];
+            }
+            return Directory.GetFiles(directory.Source, "*", SearchOption.AllDirectories);
         }
 
         /// <summary>The start of all applications is start.obj, and that of those with a main() is Start.o. Here the last one is Main.o.</summary>
@@ -680,15 +685,53 @@ namespace ApplicationBuilder
             string lastOptions = "", HashSet<string>? excluded = null)
         {
             var objects = new List<string>();
+            options ??= new CompilerOptions();
+            if (MakeCode(Path.Combine(baseDirectory, subDirectory)))
+            {
+                //Libraries do not have the first one otherwise. Only here, because every other command stays the same without them.
+                options = options with { All = $"{options.All} -I\"{_sourceDirectory}\"" };
+            }
             foreach (string path in Directory.GetFiles(Path.Combine(baseDirectory, subDirectory)))
             {
                 string source = Path.GetRelativePath(baseDirectory, path);
                 if (IsSource(path) && excluded?.Contains(source) != true)
                 {
-                    objects.Add(AddSource(tools, baseDirectory, source, objectDirectory, options ?? new CompilerOptions(), lastOptions));
+                    objects.Add(AddSource(tools, baseDirectory, source, objectDirectory, options, lastOptions));
                 }
             }
             return objects;
+        }
+
+        /// <summary>Makes the sources of Resources.yaml and of all forms in a directory, next to them. False if there are none.</summary>
+        private bool MakeCode(string directory)
+        {
+            string resources = Path.Combine(directory, ResourceFile.FileName);
+            bool hasResources = File.Exists(resources);
+            if (hasResources)
+            {
+                MakeCode(resources, () => new ResourceFile(resources).Generate());
+            }
+            //Of TediOS, or of applications outside of it.
+            bool isLibrary = string.Equals(Path.GetFileName(Path.GetDirectoryName(directory)), "Common", StringComparison.OrdinalIgnoreCase);
+            string[] forms = Directory.GetFiles(directory, "*" + FormFile.Extension);
+            foreach (string form in forms)
+            {
+                MakeCode(form, () => new FormGenerator(form, hasResources ? resources : null, isLibrary).Generate());
+            }
+            return hasResources || forms.Length > 0;
+        }
+
+        /// <summary>The error has the file and the line, like one of the compiler.</summary>
+        private static void MakeCode(string path, Action make)
+        {
+            try
+            {
+                make();
+            }
+            catch (CodeException ex)
+            {
+                throw new BuildException($"{path}:{Math.Max(ex.Line, 1)}: error: {ex.Message}");
+            }
         }
 
         /// <summary>Adds one file, and returns its object. See AddSources.</summary>

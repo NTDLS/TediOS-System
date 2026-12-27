@@ -16,6 +16,8 @@
 #include "ElfFile.h"
 #include "Common/BuildTools/Files.h"
 #include "Common/BuildTools/ObjectState.h"
+#include "Common/FormFiles/FormFile.h"
+#include "Common/FormFiles/ResourceFile.h"
 
 static const char *const KernelDirectories[] = { "Core", "Drivers", "FileSystems", "HyperV", "Network", "Desktop", "USB", "Sound" };
 static const char *const KernelLibraries[] = { "", "Crypto" };
@@ -738,12 +740,62 @@ String Builder::GetCommonObjects(const char *sObjectDirectory, const String &Nam
 	return Directory;
 }
 
+static void FailCode(const String &Path, uint uLine, const String &Why)
+{
+	FailBuild("%s:%u: error: %s", Path.Text(), uLine ? uLine : 1, Why.Text());
+}
+
+//Makes the sources of Resources.yaml and of all forms in a directory, next to them. False if there are none.
+bool Builder::MakeCode(const String &Directory)
+{
+	CODEOPTIONS Options;
+	Options.bSystem = true;
+	Options.bLibrary = Files::Name(Files::Directory(Directory)).IsSameName("Common"); //Of TediOS, or of applications outside of it.
+	String Why;
+	uint uLine = 0;
+	bool bAny = false;
+	const String Resources = Directory + "\\" RESOURCES_FILE;
+	const bool bResources = Files::Exists(Resources);
+	if(bResources)
+	{
+		ResourceFile File;
+		if(!File.Load(Resources, &Why, &uLine) || !File.Generate(Options, &Why, &uLine))
+		{
+			FailCode(Resources, uLine, Why);
+		}
+		bAny = true;
+	}
+	const List<String> Paths = Files::InDirectory(Directory);
+	for(uint uPath = 0; uPath < Paths.Count(); uPath++)
+	{
+		if(FormFile::IsFormFile(Paths[uPath]))
+		{
+			FormFile Form;
+			if(!Form.Load(Paths[uPath], &Why, &uLine) || !Form.Generate(bResources ? Resources : String(), Options, &Why, &uLine))
+			{
+				FailCode(Paths[uPath], uLine, Why);
+			}
+			bAny = true;
+		}
+	}
+	return bAny;
+}
+
+//What is made needs these: libraries do not have the first one otherwise. Only for directories with something that is made, because every other
+//	command stays the same without them.
+String Builder::GetMadeOptions(void)
+{
+	return String(" -I") + Quoted(this->SourceDirectory);
+}
+
 //Adds the sources in a directory, and returns their objects. Base: where the compiler runs, __FILE__ and errors have the path from there. LastOptions:
 //	after all others. pExcluded: files that are not compiled, from Base.
 List<String> Builder::AddSources(const Toolchain &Tools, const String &Base, const String &Name, const String &ObjectDirectory,
 	const COMPILEROPTIONS &Options, const String &LastOptions, const StringSet *pExcluded)
 {
 	List<String> Objects;
+	COMPILEROPTIONS AllOptions = Options;
+	AllOptions.All += this->MakeCode(Files::Combine(Base, Name)) ? this->GetMadeOptions() : String();
 	const List<String> Paths = Files::InDirectory(Files::Combine(Base, Name));
 	for(uint uPath = 0; uPath < Paths.Count(); uPath++)
 	{
@@ -752,7 +804,7 @@ List<String> Builder::AddSources(const Toolchain &Tools, const String &Base, con
 			const String Source = Files::Relative(Base, Paths[uPath]);
 			if(!pExcluded || !pExcluded->Has(Source.Text()))
 			{
-				Objects.Add(this->AddSource(Tools, Base, Source, ObjectDirectory, Options, LastOptions));
+				Objects.Add(this->AddSource(Tools, Base, Source, ObjectDirectory, AllOptions, LastOptions));
 			}
 		}
 	}
@@ -1365,7 +1417,7 @@ static List<String> GetCopiedFiles(const COPIEDDIRECTORY &Directory)
 	const List<String> All = Files::InDirectory(Directory.Source);
 	for(uint uPath = 0; uPath < All.Count(); uPath++)
 	{
-		if(Files::Extension(All[uPath]).IsSameName(".h"))
+		if(Files::Extension(All[uPath]).IsSameName(".h") && !Files::Name(All[uPath]).IsSameName(RESOURCES_NAME ".h"))	//The resources are only for the library.
 		{
 			Paths.Add(All[uPath]);
 		}
