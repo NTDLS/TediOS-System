@@ -69,6 +69,7 @@ public:
 	}
 	void AddSeparator(void);
 	const char *Hint(void);
+	Rect PartArea(int iIndex);		//Of a button or a separator, in the bar. Empty if there are not that many.
 
 	EventHandler HintChanged;
 

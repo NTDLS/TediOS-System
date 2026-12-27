@@ -80,6 +80,11 @@ int MainMenu::LeftOf(int iIndex)
 	return iLeft;
 }
 
+Rect MainMenu::MenuArea(int iIndex)
+{
+	return this->Menu(iIndex) ? Rect(this->LeftOf(iIndex), 0, this->WidthOf(iIndex), this->iHeight) : Rect();
+}
+
 int MainMenu::MenuAt(int iX)
 {
 	int iLeft = FIRST_LEFT;

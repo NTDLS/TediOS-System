@@ -445,6 +445,16 @@ void ListView::Layout(void)
 	this->iTop = this->Bar.Value();
 }
 
+Rect ListView::ColumnArea(int iColumn)
+{
+	int iLeft = 1;
+	for(int iBefore = 0; iBefore < iColumn && iBefore < this->iColumns; iBefore++)
+	{
+		iLeft += this->ColumnWidth(iBefore);
+	}
+	return (iColumn >= 0 && iColumn < this->iColumns) ? Rect(iLeft, 1, this->ColumnWidth(iColumn), HEAD_HEIGHT) : Rect();
+}
+
 //The first one with a width of 0 gets what the others leave.
 //The columns after it can be off the list at the right when it is narrow.
 int ListView::ColumnWidth(int iColumn)

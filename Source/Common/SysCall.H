@@ -706,8 +706,14 @@ typedef struct _tag_Key_State {
 #define KEY_DELETE      211
 
 #define KEY_0            11
-#define KEY_1             2 // And so on until KEY_9.
+#define KEY_1             2
 #define KEY_2             3
+#define KEY_3             4
+#define KEY_4             5
+#define KEY_5             6
+#define KEY_6             7
+#define KEY_7             8
+#define KEY_8             9
 #define KEY_9            10
 #define KEY_MINUS        12
 #define KEY_BRACKET_LEFT 26

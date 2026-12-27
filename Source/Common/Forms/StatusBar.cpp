@@ -61,6 +61,16 @@ void StatusBar::SetPanelText(int iPanel, const char *sText)
 	}
 }
 
+Rect StatusBar::PanelArea(int iPanel)
+{
+	int iLeft = this->iWidth - RIGHT_MARGIN;
+	for(int iOther = iPanel; iOther >= 0 && iOther < this->iPanelCount; iOther++)
+	{
+		iLeft -= this->iPanelWidths[iOther];
+	}
+	return (iPanel >= 0 && iPanel < this->iPanelCount) ? Rect(iLeft, 0, this->iPanelWidths[iPanel], this->iHeight) : Rect();
+}
+
 const char *StatusBar::PanelText(int iPanel)
 {
 	return (iPanel >= 0 && iPanel < this->iPanelCount && this->sPanelTexts[iPanel]) ? this->sPanelTexts[iPanel] : "";
@@ -73,7 +83,7 @@ void StatusBar::OnPaint(Painter *pPainter)
 	Control::OnPaint(pPainter);
 	pPainter->FillRect(0, 0, this->iWidth, 1, COLOR_BORDER);
 	const int iTextY = (this->iHeight - Painter::LineHeight()) / 2 + 1;
-	int iRight = this->iWidth - 4;
+	int iRight = this->iWidth - RIGHT_MARGIN;
 	for(int iPanel = this->iPanelCount - 1; iPanel >= 0; iPanel--)
 	{
 		const int iLeft = iRight - this->iPanelWidths[iPanel];

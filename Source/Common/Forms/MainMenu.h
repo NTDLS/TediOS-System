@@ -34,6 +34,7 @@ public:
 	ContextMenu *Add(const char *sText);	//A menu, owned by the bar. NULL if there are too many.
 	ContextMenu *Menu(int iIndex);
 	int Count(void) { return this->iCount; }
+	Rect MenuArea(int iIndex);				//Where its text is, in the bar. Empty if there is no such menu.
 
 	bool HandleKey(const KEYPRESS *pKey);	//For Form: Alt with a letter, F10, and the shortcuts.
 	void OpenNext(ContextMenu *pFrom, bool bForward);	//For the open menu: Left and Right.

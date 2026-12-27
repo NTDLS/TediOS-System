@@ -357,6 +357,7 @@ MenuItem::MenuItem(const char *sText)
 	this->bSeparator = (sText == NULL);
 	this->pTag = NULL;
 	this->pImage = NULL;
+	this->pMenu = NULL;
 	this->pSubMenu = NULL;
 	this->uShortcutKey = 0;
 	this->uShortcutModifiers = 0;
@@ -410,7 +411,9 @@ void MenuItem::ShortcutText(char *sOut)
 		{ KEY_ARROWLEFT, "Left" }, { KEY_ARROWRIGHT, "Right" }, { KEY_ARROWUP, "Up" }, { KEY_ARROWDOWN, "Down" },
 		{ KEY_HOME, "Home" }, { KEY_END, "End" }, { KEY_PAGEUP, "PgUp" }, { KEY_PAGEDOWN, "PgDn" },
 		{ KEY_DELETE, "Del" }, { KEY_INSERT, "Ins" }, { KEY_SPACE, "Space" }, { KEY_RETURN, "Enter" },
-		{ KEY_BREAK, "Break" }, { KEY_BRACKET_RIGHT, "]" }, { KEY_MINUS, "-" }, { KEY_0, "0" }, { KEY_2, "2" }
+		{ KEY_BACKSPACE, "Backspace" }, { KEY_TAB, "Tab" }, { KEY_BREAK, "Break" },
+		{ KEY_BRACKET_LEFT, "[" }, { KEY_BRACKET_RIGHT, "]" }, { KEY_MINUS, "-" }, { KEY_0, "0" }, { KEY_1, "1" }, { KEY_2, "2" },
+		{ KEY_3, "3" }, { KEY_4, "4" }, { KEY_5, "5" }, { KEY_6, "6" }, { KEY_7, "7" }, { KEY_8, "8" }, { KEY_9, "9" }
 	};
 	for(uint uName = 0; uName < sizeof(gNames) / sizeof(gNames[0]); uName++)
 	{
@@ -419,6 +422,16 @@ void MenuItem::ShortcutText(char *sOut)
 			strcat(sOut, gNames[uName].sName);
 		}
 	}
+}
+
+ContextMenu *MenuItem::AddSubMenu(void)
+{
+	if(!this->pSubMenu)
+	{
+		this->pSubMenu = new ContextMenu();
+		this->pSubMenu->pParentMenu = this->pMenu;
+	}
+	return this->pSubMenu;
 }
 
 MenuItem::~MenuItem(void)
@@ -461,6 +474,7 @@ ContextMenu::~ContextMenu(void)
 MenuItem *ContextMenu::Add(const char *sText)
 {
 	MenuItem *pItem = new MenuItem(sText ? sText : "");
+	pItem->pMenu = this;
 	MenuItem **ppLast = &this->pFirst;
 	while(*ppLast)
 	{
@@ -472,10 +486,7 @@ MenuItem *ContextMenu::Add(const char *sText)
 
 ContextMenu *ContextMenu::AddSubMenu(const char *sText)
 {
-	MenuItem *pItem = this->Add(sText);
-	pItem->pSubMenu = new ContextMenu();
-	pItem->pSubMenu->pParentMenu = this;
-	return pItem->pSubMenu;
+	return this->Add(sText)->AddSubMenu();
 }
 
 ContextMenu *ContextMenu::Root(void)
