@@ -36,7 +36,6 @@ enum{
 
 //The names in Settings.yaml. The first column gets the rest of the width.
 static const char *gWidthSettings[COLUMNS] = { "", "sizeWidth", "typeWidth", "modifiedWidth" };
-static const int gWidths[COLUMNS] = { 0, 90, 110, 0 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -51,35 +50,14 @@ ExploreForm::ExploreForm(void)
 	this->sListed[0] = '\0';
 	this->uSettingChecked = GetTickCount();
 	(void)ViewSettings::Check();	//Before the threads use them.
-	this->SetText("Explore");
-	this->SetSize(800, 540);
-	this->SetMinimumSize(480, 300);
 
 	//The menus. The commands for files are the same ones on the menu bar and on the menus of the right button.
 	this->Files.SetView(this);
-	ContextMenu *pFile = this->Menu.Add("&File");
-	this->Files.AddTo(pFile, FILECOMMAND_OPEN | FILECOMMAND_OPEN_WITH | FILECOMMAND_NEW_DIRECTORY | FILECOMMAND_RESTORE | FILECOMMAND_RENAME
+	this->Files.AddTo(this->FileMenu, FILECOMMAND_OPEN | FILECOMMAND_OPEN_WITH | FILECOMMAND_NEW_DIRECTORY | FILECOMMAND_RESTORE | FILECOMMAND_RENAME
 		| FILECOMMAND_DELETE | FILECOMMAND_DELETE_FOREVER | FILECOMMAND_EMPTY_TRASH | FILECOMMAND_EXTRACT | FILECOMMAND_ADD_TO_ZIP | FILECOMMAND_DISK_PROPERTIES | FILECOMMAND_PROPERTIES, true);
-	pFile->AddSeparator();
-	pFile->Add("E&xit", this, &ExploreForm::OnExit);
-
-	ContextMenu *pEdit = this->Menu.Add("&Edit");
-	this->Files.AddTo(pEdit, FILECOMMAND_CUT | FILECOMMAND_COPY | FILECOMMAND_PASTE | FILECOMMAND_COPY_NAME | FILECOMMAND_COPY_PATH, true);
-
-	ContextMenu *pView = this->Menu.Add("&View");
-	pView->Opening.Add(this, &ExploreForm::OnViewOpening);
-	pView->Add("&Up one directory", this, &ExploreForm::OnUp);
-	pView->Add("&Go to a path", this, &ExploreForm::OnAddress)->SetShortcut(KEY_L, KEYMOD_CTRL);
-	pView->Add("&Refresh", this, &ExploreForm::OnRefresh)->SetShortcut(KEY_F5, 0);
-	pView->AddSeparator();
-	this->pExtensionsItem = pView->Add("&Extensions of shortcuts", this, &ExploreForm::OnShowExtensions);
-	this->pHiddenItem = pView->Add("&Hidden files", this, &ExploreForm::OnShowHidden);
-
-	ContextMenu *pHelp = this->Menu.Add("&Help");
-	pHelp->Add("&Keys", this, &ExploreForm::OnKeys)->SetShortcut(KEY_F1, 0);
-	pHelp->AddSeparator();
-	pHelp->Add("&About " TOS_APP_NAME, this, &ExploreForm::OnAbout);
-	this->SetMainMenu(&this->Menu);
+	this->FileMenu->AddSeparator();
+	this->FileMenu->Add("E&xit", this, &ExploreForm::OnExit);
+	this->Files.AddTo(this->EditMenu, FILECOMMAND_CUT | FILECOMMAND_COPY | FILECOMMAND_PASTE | FILECOMMAND_COPY_NAME | FILECOMMAND_COPY_PATH, true);
 
 	this->Files.AddTo(&this->ItemMenu, FILECOMMANDS_ITEM, false);
 	this->Files.AddTo(&this->DiskMenu, FILECOMMAND_OPEN | FILECOMMAND_PASTE | FILECOMMAND_COPY_PATH | FILECOMMAND_NEW_DIRECTORY
@@ -87,83 +65,21 @@ ExploreForm::ExploreForm(void)
 	this->Files.AddTo(&this->TrashMenu, FILECOMMANDS_TRASH, false);
 	this->Files.AddTo(&this->TrashItemMenu, FILECOMMANDS_IN_TRASH, false);
 
-	this->Status.SetText("Ready");
-	this->iCountPanel = this->Status.AddPanel(110);
-	this->iDiskPanel = this->Status.AddPanel(170);
-	this->SetStatusBar(&this->Status);
-
-	//The bar with Up, Refresh and the path, then the tree and the list.
-	const Rect rContent = this->ContentRect();
-	this->Up.SetText("&Up");
-	this->Up.SetBounds(rContent.iX + 6, rContent.iY + 4, 60, 24);
-	this->Up.SetTabStop(false);
-	this->Up.Click.Add(this, &ExploreForm::OnUp);
-	this->Reload.SetText("&Refresh");
-	this->Reload.SetBounds(rContent.iX + 70, rContent.iY + 4, 72, 24);
-	this->Reload.SetTabStop(false);
-	this->Reload.Click.Add(this, &ExploreForm::OnRefresh);
-	this->Restore.SetText("Re&store");
-	this->Restore.SetBounds(rContent.iX + ADDRESS_LEFT, rContent.iY + 4, 72, 24);
-	this->Restore.SetTabStop(false);
-	this->Restore.Click.Add(this, &ExploreForm::OnRestore);
-	this->Restore.SetVisible(false);
-	this->Empty.SetText("E&mpty");
-	this->Empty.SetBounds(rContent.iX + ADDRESS_LEFT + 76, rContent.iY + 4, 60, 24);
-	this->Empty.SetTabStop(false);
-	this->Empty.Click.Add(this, &ExploreForm::OnEmpty);
-	this->Empty.SetVisible(false);
-	this->Address.SetMaxLength(MAX_PATH_SIZE - 1);
-
 	AppSettings Settings("Explore");
 	this->iTreeWidth = Settings.Get("treeWidth", TREE_WIDTH);
-	this->Bar.Moved.Add(this, &ExploreForm::OnBar);
-	this->Tree.AfterSelect.Add(this, &ExploreForm::OnTreeSelect);
-	this->DiskTimer.Tick.Add(this, &ExploreForm::OnDiskTimer);
-	this->DiskTimer.SetInterval(DISK_TIME);
-	this->DiskTimer.Start();
-	this->Tree.BeforeExpand.Add(this, &ExploreForm::OnTreeExpand);
 	this->Tree.SetContextMenu(&this->ItemMenu);
-	this->Tree.SetAllowDropFiles(true);
-	this->Tree.SetMultiSelect(true);
-	this->Tree.ItemDrag.Add(this, &ExploreForm::OnItemDrag);
-	this->Tree.DragOver.Add(this, &ExploreForm::OnDragOver);
-	this->Tree.DragDrop.Add(this, &ExploreForm::OnDragDrop);
 	const int iTimeWidth = Painter::TextWidth("0") * (Application::Prefs()->FileTimeWidth() + 2) + 8;
-	this->List.AddColumn("Name", 0);
-	this->List.AddColumn("Size", Settings.Get(gWidthSettings[COLUMN_SIZE], gWidths[COLUMN_SIZE]), true);
-	this->List.AddColumn("Type", Settings.Get(gWidthSettings[COLUMN_TYPE], gWidths[COLUMN_TYPE]));
-	this->List.AddColumn("Modified", Settings.Get(gWidthSettings[COLUMN_MODIFIED], iTimeWidth));
 	this->List.SetColumnUnits(COLUMN_SIZE);
+	for(int iColumn = COLUMN_SIZE; iColumn < COLUMNS; iColumn++)
+	{
+		this->List.SetColumnWidth(iColumn, Settings.Get(gWidthSettings[iColumn], (iColumn == COLUMN_MODIFIED) ? iTimeWidth : this->List.ColumnWidth(iColumn)));
+	}
 	const int iSort = Settings.Get("sortColumn", COLUMN_NAME);
 	this->List.SetSort((iSort >= 0 && iSort < COLUMNS) ? iSort : COLUMN_NAME, Settings.Get("sortDown", 0) != 0);
-	this->List.SelectedRowChanged.Add(this, &ExploreForm::OnListSelect);
-	this->List.RowActivated.Add(this, &ExploreForm::OnListActivate);
-	this->List.SortClicked.Add(this, &ExploreForm::OnListSort);
-	this->List.ColumnResized.Add(this, &ExploreForm::OnColumnResized);
 	this->List.SetContextMenu(&this->ItemMenu);
-	this->List.SetMultiSelect(true);
-	this->List.SetAllowDropFiles(true);
-	this->List.ItemDrag.Add(this, &ExploreForm::OnItemDrag);
-	this->List.DragOver.Add(this, &ExploreForm::OnDragOver);
-	this->List.DragDrop.Add(this, &ExploreForm::OnDragDrop);
 	this->Trash.SelectedRowChanged.Add(this, &ExploreForm::OnListSelect);
 	this->Trash.RowActivated.Add(this, &ExploreForm::OnTrashActivate);
 	this->Trash.SetContextMenu(&this->TrashItemMenu);
-	this->Trash.SetAllowDropFiles(true);
-	this->Trash.ItemDrag.Add(this, &ExploreForm::OnItemDrag);
-	this->Trash.DragOver.Add(this, &ExploreForm::OnDragOver);
-	this->Trash.DragDrop.Add(this, &ExploreForm::OnDragDrop);
-	this->Trash.SetVisible(false);
-
-	this->Add(&this->Up);
-	this->Add(&this->Reload);
-	this->Add(&this->Restore);
-	this->Add(&this->Empty);
-	this->Add(&this->Address);
-	this->Add(&this->Tree);
-	this->Add(&this->Bar);
-	this->Add(&this->List);
-	this->Add(&this->Trash);
 	this->PlaceControls();
 	this->StartWatching();
 }
@@ -201,7 +117,7 @@ void ExploreForm::ShowTrash(bool bShow)
 	this->bTrash = bShow;
 	this->List.SetVisible(!bShow);
 	this->Trash.SetVisible(bShow);
-	this->Restore.SetVisible(bShow);
+	this->RestoreButton.SetVisible(bShow);
 	this->Empty.SetVisible(bShow);
 	this->PlaceControls();
 	if(bFocused)
@@ -729,10 +645,10 @@ void ExploreForm::UpdatePanels(void)
 {
 	char sText[MAX_PATH_SIZE];
 	const int iItems = this->bTrash ? this->Trash.RowCount() : this->iItemCount;
-	this->Restore.SetEnabled(this->Trash.SelectedCount() > 0);
+	this->RestoreButton.SetEnabled(this->Trash.SelectedCount() > 0);
 	this->Empty.SetEnabled(this->Trash.RowCount() > 0);
 	snprintf(sText, sizeof(sText), (iItems == 1) ? "%d item" : "%d items", iItems);
-	this->Status.SetPanelText(this->iCountPanel, sText);
+	this->Status.SetPanelText(this->CountPanel, sText);
 
 	const SYSDISKINFO *pDisk = this->DiskOf(this->sDirectory);
 	if(!pDisk)
@@ -749,7 +665,7 @@ void ExploreForm::UpdatePanels(void)
 		FileSizeText(sFree, sizeof(sFree), pDisk->uFree);
 		snprintf(sText, sizeof(sText), "%c: %s free", pDisk->cLetter, sFree);
 	}
-	this->Status.SetPanelText(this->iDiskPanel, sText);
+	this->Status.SetPanelText(this->DiskPanel, sText);
 }
 
 void ExploreForm::OnListSelect(Component *pSender)
@@ -789,8 +705,8 @@ bool ExploreForm::TreeIsSource(void)
 
 void ExploreForm::OnViewOpening(Component *pSender)
 {
-	this->pExtensionsItem->SetChecked(ViewSettings::ShowExtensions());
-	this->pHiddenItem->SetChecked(ViewSettings::ShowHidden());
+	this->ExtensionsItem->SetChecked(ViewSettings::ShowExtensions());
+	this->HiddenItem->SetChecked(ViewSettings::ShowHidden());
 }
 
 //These two are for Desktop too: the settings are its own.

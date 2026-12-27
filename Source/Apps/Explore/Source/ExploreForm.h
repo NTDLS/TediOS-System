@@ -16,7 +16,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Common/Forms/Forms.h"
+#include "ExploreFormDesign.h"
 #include "Common/FileTools/FileCommands.h"
 #include "Common/FileTools/TrashView.h"
 
@@ -30,7 +30,7 @@
 
 struct DIRECTORYWATCH;
 
-class ExploreForm : public Form, private FileView {
+class ExploreForm : public ExploreFormDesign, private FileView {
 public:
 	ExploreForm(void);
 	virtual ~ExploreForm(void);
@@ -94,8 +94,8 @@ private:
 	void OnKeys(Component *pSender);
 	void OnAbout(Component *pSender);
 	void OnItemDrag(Component *pSender);
-	void OnDragOver(Component *pSender);
-	void OnDragDrop(Component *pSender);
+	void OnFilesOver(Component *pSender);
+	void OnFilesDrop(Component *pSender);
 
 protected:
 	virtual bool OnKeyDown(const KEYPRESS *pKey);
@@ -121,32 +121,16 @@ private:
 	void FreeNames(char **sNames, int iCount);
 	void Fail(const char *sWhat, const char *sPath);	//Displays the last error of the file system.
 
-	MainMenu Menu;
 	FileCommands Files;
 	ContextMenu ItemMenu;		//On the list and the tree.
 	ContextMenu DiskMenu;		//On a disk in the tree.
 	ContextMenu TrashMenu;		//On the directory of the Trash Bin,
 	ContextMenu TrashItemMenu;	//and on what is in it.
-	MenuItem *pExtensionsItem;
-	MenuItem *pHiddenItem;
-	Button Up;
-	Button Reload;
-	Button Restore;				//These two are only displayed for the Trash Bin.
-	Button Empty;
-	TextBox Address;
-	TreeView Tree;
-	Splitter Bar;
-	ListView List;
-	TrashView Trash;			//At the same place.
 	bool bTrash;				//It is displayed.
-	StatusBar Status;
-	int iCountPanel;
-	int iDiskPanel;
 	int iTreeWidth;
 
 	SYSDISKINFO Disks[MAX_DISKS];
 	int iDiskCount;
-	Timer DiskTimer;			//Looks whether something has changed.
 	bool bSyncing;				//The tree is being changed by Navigate(), not by the user.
 
 	char sDirectory[MAX_PATH_SIZE];

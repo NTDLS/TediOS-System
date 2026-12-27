@@ -1,0 +1,81 @@
+Text: ImageView
+ClientSize: [712, 508]
+MinimumSize: [360, 240]
+Activated: OnActivated
+Controls:
+  Menu:
+    Type: MainMenu
+    Items:
+      FileMenu:
+        Text: "&File"
+        Opening: OnFileOpening
+        Items:
+          OpenItem:
+            Text: "&Open..."
+            Shortcut: Ctrl+O
+            Click: OnOpen
+          EditItem:
+            Text: "&Edit in Paint"
+            Shortcut: Ctrl+E
+            Click: OnEdit
+          Separator1:
+            Type: Separator
+          PreviousItem:
+            Text: "&Previous picture"
+            Shortcut: Left
+            Click: OnPrevious
+          NextItem:
+            Text: "&Next picture"
+            Shortcut: Right
+            Click: OnNext
+          Separator2:
+            Type: Separator
+          ExitItem:
+            Text: E&xit
+            Click: OnExit
+      ViewMenu:
+        Text: "&View"
+        Opening: OnViewOpening
+        Items:
+          ZoomInItem:
+            Text: Zoom &in
+            Click: OnZoomIn
+          ZoomOutItem:
+            Text: Zoom &out
+            Click: OnZoomOut
+          Separator3:
+            Type: Separator
+          ActualItem:
+            Text: "&Actual size"
+            Click: OnActual
+          FitItem:
+            Text: "&Fit to the form"
+            Shortcut: F
+            Click: OnFit
+      HelpMenu:
+        Text: "&Help"
+        Items:
+          KeysItem:
+            Text: "&Keys"
+            Shortcut: F1
+            Click: OnKeys
+          Separator4:
+            Type: Separator
+          AboutItem:
+            Text: "&About ImageView"
+            Click: OnAbout
+  Status:
+    Type: StatusBar
+    Panels:
+      PlacePanel:
+        Width: 100
+      SizePanel:
+        Width: 110
+      ZoomPanel:
+        Width: 60
+  View:
+    Type: PictureView
+    Include: PictureView.h
+    Location: [0, 22]
+    Size: [712, 464]
+    Anchor: [Left, Top, Right, Bottom]

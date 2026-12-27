@@ -1,5 +1,6 @@
 Text: Cmd
 Controls:
+  # No "&" in the names of the menus: Alt and a letter are for the application in the form.
   Bar:
     Type: MainMenu
     Items:

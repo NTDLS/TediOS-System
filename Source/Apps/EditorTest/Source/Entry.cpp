@@ -16,6 +16,7 @@
 
 #include "TOSVersion.H"
 #include "SelfTest.h"
+#include "MainFormDesign.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -49,42 +50,13 @@ static const char *sSample =
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-class MainForm : public Form {
+class MainForm : public MainFormDesign {
 public:
 	MainForm(void)
 	{
-		this->SetText(TOS_APP_NAME);
-		this->SetSize(800, 560);
-		this->SetMinimumSize(300, 200);
-
-		ContextMenu *pView = this->Menu.Add("&View");
-		this->NumbersItem = pView->Add("&Line numbers", this, &MainForm::OnNumbers);
-		this->FoldingItem = pView->Add("&Folding", this, &MainForm::OnFolding);
-		this->WrapItem = pView->Add("&Wrap lines", this, &MainForm::OnWrap);
-		this->SpacesItem = pView->Add("&Spaces and tabs", this, &MainForm::OnSpaces);
-		this->ReadOnlyItem = pView->Add("&Read only", this, &MainForm::OnReadOnly);
-		this->EnabledItem = pView->Add("&Enabled", this, &MainForm::OnEnabled);
-		pView->AddSeparator();
-		pView->Add("F&ont...", this, &MainForm::OnFont);
-		ContextMenu *pTry = this->Menu.Add("&Try");
-		pTry->Add("&Complete the word", this, &MainForm::OnComplete)->SetShortcut(KEY_SPACE, KEYMOD_CTRL);
-		pTry->Add("Call &tip", this, &MainForm::OnTip)->SetShortcut(KEY_T, KEYMOD_CTRL | KEYMOD_SHIFT);
-		pTry->Add("&Find...", this, &MainForm::OnFind)->SetShortcut(KEY_F, KEYMOD_CTRL);
-		pTry->Add("&Squiggle under the selection", this, &MainForm::OnSquiggle);
-		pTry->AddSeparator();
-		pTry->Add("S&elf test", this, &MainForm::OnSelfTest);
-		this->SetMainMenu(&this->Menu);
-		this->iPositionPanel = this->Status.AddPanel(160);
-		this->iChangePanel = this->Status.AddPanel(80);
-		this->SetStatusBar(&this->Status);
-
-		const Rect rContent = this->ContentRect();
-		this->Editor.SetBounds(rContent.iX, rContent.iY, rContent.iWidth, rContent.iHeight);
-		this->Editor.SetAnchor(ANCHOR_LEFT | ANCHOR_TOP | ANCHOR_RIGHT | ANCHOR_BOTTOM);
 		this->Editor.CursorMoved.Add(this, &MainForm::OnCursorMoved);
 		this->Editor.Changed.Add(this, &MainForm::OnChanged);
 		this->Editor.Notified.Add(this, &MainForm::OnNotified);
-		this->Add(&this->Editor);
 		this->Editor.SetLanguage("cpp");
 		this->Editor.SetLineNumbers(true);
 		this->Editor.Send(SCI_SETMULTIPLESELECTION, true);
@@ -217,12 +189,12 @@ private:
 	{
 		char sText[64];
 		snprintf(sText, sizeof(sText), "Ln %d, Col %d", this->Editor.CursorLine() + 1, this->Editor.CursorColumn() + 1);
-		this->Status.SetPanelText(this->iPositionPanel, sText);
+		this->Status.SetPanelText(this->PositionPanel, sText);
 	}
 
 	void OnChanged(Component *pSender)
 	{
-		this->Status.SetPanelText(this->iChangePanel, this->Editor.IsModified() ? "Changed" : "");
+		this->Status.SetPanelText(this->ChangePanel, this->Editor.IsModified() ? "Changed" : "");
 	}
 
 	//Displays what was clicked in the call tip, or chosen from the list.
@@ -241,17 +213,6 @@ private:
 		}
 	}
 
-	MainMenu Menu;
-	MenuItem *NumbersItem;
-	MenuItem *FoldingItem;
-	MenuItem *WrapItem;
-	MenuItem *SpacesItem;
-	MenuItem *ReadOnlyItem;
-	MenuItem *EnabledItem;
-	ScintillaEditor Editor;
-	StatusBar Status;
-	int iPositionPanel;
-	int iChangePanel;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

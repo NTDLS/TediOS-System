@@ -1,0 +1,46 @@
+Text: Pictures
+ClientSize: [640, 460]
+MinimumSize: [480, 320]
+Controls:
+  Status:
+    Type: StatusBar
+    Text: Open a PNG picture.
+  Open:
+    Type: Button
+    Text: "&Open..."
+    Location: [12, 8]
+    Size: [90, 26]
+    Click: OnOpen
+  Mode:
+    Type: ComboBox
+    Items: [Normal, Center, Stretch, Zoom, Auto size]
+    SelectedIndex: 3
+    Location: [110, 9]
+    Size: [120, 24]
+    SelectedIndexChanged: OnMode
+  Back:
+    Type: ComboBox
+    Items: [Form color, White, Dark]
+    SelectedIndex: 0
+    Location: [238, 9]
+    Size: [120, 24]
+    SelectedIndexChanged: OnBack
+  ShowBorder:
+    Type: CheckBox
+    Text: Border
+    Checked: true
+    Location: [372, 12]
+    CheckedChanged: OnBorder
+  Enable:
+    Type: CheckBox
+    Text: Enabled
+    Checked: true
+    Location: [460, 12]
+    CheckedChanged: OnEnable
+  Large:
+    Type: Picture
+    SizeMode: Zoom
+    Border: true
+    Location: [12, 44]
+    Size: [528, 382]
+    Anchor: [Left, Top, Right, Bottom]

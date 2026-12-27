@@ -1,0 +1,69 @@
+Text: EditorTest
+ClientSize: [792, 528]
+MinimumSize: [300, 200]
+Controls:
+  Menu:
+    Type: MainMenu
+    Items:
+      ViewMenu:
+        Text: "&View"
+        Items:
+          NumbersItem:
+            Text: "&Line numbers"
+            Click: OnNumbers
+          FoldingItem:
+            Text: "&Folding"
+            Click: OnFolding
+          WrapItem:
+            Text: "&Wrap lines"
+            Click: OnWrap
+          SpacesItem:
+            Text: "&Spaces and tabs"
+            Click: OnSpaces
+          ReadOnlyItem:
+            Text: "&Read only"
+            Click: OnReadOnly
+          EnabledItem:
+            Text: "&Enabled"
+            Click: OnEnabled
+          Separator1:
+            Type: Separator
+          FontItem:
+            Text: F&ont...
+            Click: OnFont
+      TryMenu:
+        Text: "&Try"
+        Items:
+          CompleteItem:
+            Text: "&Complete the word"
+            Shortcut: Ctrl+Space
+            Click: OnComplete
+          TipItem:
+            Text: Call &tip
+            Shortcut: Ctrl+Shift+T
+            Click: OnTip
+          FindItem:
+            Text: "&Find..."
+            Shortcut: Ctrl+F
+            Click: OnFind
+          SquiggleItem:
+            Text: "&Squiggle under the selection"
+            Click: OnSquiggle
+          Separator2:
+            Type: Separator
+          SelfTestItem:
+            Text: S&elf test
+            Click: OnSelfTest
+  Status:
+    Type: StatusBar
+    Panels:
+      PositionPanel:
+        Width: 160
+      ChangePanel:
+        Width: 80
+  Editor:
+    Type: ScintillaEditor
+    Include: Common/Scintilla/ScintillaEditor.h
+    Location: [0, 22]
+    Size: [792, 484]
+    Anchor: [Left, Top, Right, Bottom]

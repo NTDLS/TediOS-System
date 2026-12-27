@@ -4,10 +4,10 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "Common/STDLib.H"
-#include "Common/Imaging/Icons.h"
 #include "Common/Text/TextBuffer.h"
 #include "Common/Scintilla/Original/lexilla/include/SciLexer.h"
 
+#include "Resources.h"
 #include "SelfTest.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -326,7 +326,7 @@ public:
 
 static void TestChoices(Form *pForm)
 {
-	const EDITORCHOICE Choices[] = { { "zeta", "int (void)", NULL }, { "alpha", NULL, Icons::Get("Box") }, { "operator bool", "", NULL }, { "what?1", "x", NULL } };
+	const EDITORCHOICE Choices[] = { { "zeta", "int (void)", NULL }, { "alpha", NULL, Resources::Choice.GetImage() }, { "operator bool", "", NULL }, { "what?1", "x", NULL } };
 	KeyEditor *pEditor = new KeyEditor();
 	ChoiceTester Tester;
 	pForm->Add(pEditor);

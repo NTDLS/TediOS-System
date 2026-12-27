@@ -1,0 +1,140 @@
+Text: Explore
+ClientSize: [792, 508]
+MinimumSize: [480, 300]
+Controls:
+  Menu:
+    Type: MainMenu
+    Items:
+      FileMenu:
+        Text: "&File"
+      EditMenu:
+        Text: "&Edit"
+      ViewMenu:
+        Text: "&View"
+        Opening: OnViewOpening
+        Items:
+          UpItem:
+            Text: "&Up one directory"
+            Click: OnUp
+          AddressItem:
+            Text: "&Go to a path"
+            Shortcut: Ctrl+L
+            Click: OnAddress
+          RefreshItem:
+            Text: "&Refresh"
+            Shortcut: F5
+            Click: OnRefresh
+          Separator1:
+            Type: Separator
+          ExtensionsItem:
+            Text: "&Extensions of shortcuts"
+            Click: OnShowExtensions
+          HiddenItem:
+            Text: "&Hidden files"
+            Click: OnShowHidden
+      HelpMenu:
+        Text: "&Help"
+        Items:
+          KeysItem:
+            Text: "&Keys"
+            Shortcut: F1
+            Click: OnKeys
+          Separator2:
+            Type: Separator
+          AboutItem:
+            Text: "&About Explore"
+            Click: OnAbout
+  Status:
+    Type: StatusBar
+    Text: Ready
+    Panels:
+      CountPanel:
+        Width: 110
+      DiskPanel:
+        Width: 170
+  Up:
+    Type: Button
+    Text: "&Up"
+    Location: [6, 26]
+    Size: [60, 24]
+    TabStop: false
+    Click: OnUp
+  Reload:
+    Type: Button
+    Text: "&Refresh"
+    Location: [70, 26]
+    Size: [72, 24]
+    TabStop: false
+    Click: OnRefresh
+  # These two are only displayed for the Trash Bin.
+  RestoreButton:
+    Type: Button
+    Text: Re&store
+    Location: [150, 26]
+    Size: [72, 24]
+    Visible: false
+    TabStop: false
+    Click: OnRestore
+  Empty:
+    Type: Button
+    Text: E&mpty
+    Location: [226, 26]
+    Size: [60, 24]
+    Visible: false
+    TabStop: false
+    Click: OnEmpty
+  Address:
+    Type: TextBox
+    MaxLength: 511
+  Tree:
+    Type: TreeView
+    MultiSelect: true
+    AllowDropFiles: true
+    AfterSelect: OnTreeSelect
+    BeforeExpand: OnTreeExpand
+    ItemDrag: OnItemDrag
+    DragOver: OnFilesOver
+    DragDrop: OnFilesDrop
+  Bar:
+    Type: Splitter
+    Moved: OnBar
+  List:
+    Type: ListView
+    MultiSelect: true
+    AllowDropFiles: true
+    SelectedRowChanged: OnListSelect
+    RowActivated: OnListActivate
+    SortClicked: OnListSort
+    ColumnResized: OnColumnResized
+    ItemDrag: OnItemDrag
+    DragOver: OnFilesOver
+    DragDrop: OnFilesDrop
+    Columns:
+      NameColumn:
+        Text: Name
+        Width: 0
+      SizeColumn:
+        Text: Size
+        Width: 90
+        Right: true
+      TypeColumn:
+        Text: Type
+        Width: 110
+      ModifiedColumn:
+        Text: Modified
+        Width: 140
+  # At the same place.
+  Trash:
+    Type: TrashView
+    Include: Common/FileTools/TrashView.h
+    Visible: false
+    AllowDropFiles: true
+    ItemDrag: OnItemDrag
+    DragOver: OnFilesOver
+    DragDrop: OnFilesDrop
+  # Looks whether something has changed.
+  DiskTimer:
+    Type: Timer
+    Interval: 500
+    Enabled: true
+    Tick: OnDiskTimer

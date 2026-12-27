@@ -12,85 +12,17 @@
 
 #include "Common/STDLib.H"
 #include "Common/sprintf.H"
-#include "Common/Forms/Forms.h"
+#include "ControlsFormDesign.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define LIST_ITEMS		30
 
-class ControlsForm : public Form {
+class ControlsForm : public ControlsFormDesign {
 public:
 	ControlsForm(void)
 	{
-		this->SetText("All controls");
-		this->SetClientSize(600, 420);
-		this->SetMinimumSize(480, 360);
 		this->uTicks = 0;
-
-		//The menu bar.
-		ContextMenu *pFile = this->Menu.Add("&File");
-		pFile->Add("&Open...", this, &ControlsForm::OnOpen)->SetShortcut(KEY_O, KEYMOD_CTRL);
-		pFile->Add("Save &as...", this, &ControlsForm::OnSave)->SetShortcut(KEY_S, KEYMOD_CTRL);
-		pFile->AddSeparator();
-		pFile->Add("&Close", this, &ControlsForm::OnClose)->SetShortcut(KEY_W, KEYMOD_CTRL);
-		ContextMenu *pDialogs = this->Menu.Add("&Dialogs");
-		pDialogs->Add("&Message", this, &ControlsForm::OnMessage)->SetShortcut(KEY_F2, 0);
-		pDialogs->Add("&Question", this, &ControlsForm::OnQuestion);
-		pDialogs->Add("&Input", this, &ControlsForm::OnInput)->SetShortcut(KEY_F3, 0);
-		ContextMenu *pView = this->Menu.Add("&View");
-		this->StatusItem = pView->Add("&Status bar", this, &ControlsForm::OnToggleStatus);
-		this->StatusItem->SetChecked(true);
-		this->SetMainMenu(&this->Menu);
-
-		this->Status.SetText("Ready");
-		this->iTimePanel = this->Status.AddPanel(90);
-		this->SetStatusBar(&this->Status);
-
-		const Rect rContent = this->ContentRect();
-		const int iTop = rContent.iY + 10;
-
-		//Options in a group.
-		this->Options.SetText("Options");
-		this->Options.SetBorderStyle(PANELBORDER_GROUP);
-		this->Options.SetBounds(12, iTop, 200, 128);
-		this->ShowProgress.SetText("Display the progress");
-		this->ShowProgress.SetChecked(true);
-		this->ShowProgress.SetLocation(6, 4);
-		this->ShowProgress.CheckedChanged.Add(this, &ControlsForm::OnShowProgress);
-		this->EnableList.SetText("Enable the list");
-		this->EnableList.SetChecked(true);
-		this->EnableList.SetLocation(6, 30);
-		this->EnableList.CheckedChanged.Add(this, &ControlsForm::OnEnableList);
-		this->Colors.SetBounds(6, 60, 170, 24);
-		this->Colors.Add("Gray");
-		this->Colors.Add("Red");
-		this->Colors.Add("Green");
-		this->Colors.Add("Blue");
-		this->Colors.SetSelectedIndex(0);
-		this->Colors.SelectedIndexChanged.Add(this, &ControlsForm::OnColor);
-		this->Options.Add(&this->ShowProgress);
-		this->Options.Add(&this->EnableList);
-		this->Options.Add(&this->Colors);
-
-		this->Progress.SetBounds(12, iTop + 140, 200, 20);
-		this->Progress.SetShowText(true);
-
-		this->MessageButton.SetText("&Message");
-		this->MessageButton.SetBounds(12, iTop + 172, 96, 26);
-		this->MessageButton.Click.Add(this, &ControlsForm::OnMessage);
-		this->InputButton.SetText("&Input");
-		this->InputButton.SetBounds(116, iTop + 172, 96, 26);
-		this->InputButton.Click.Add(this, &ControlsForm::OnInput);
-		this->OpenButton.SetText("&Open...");
-		this->OpenButton.SetBounds(12, iTop + 204, 96, 26);
-		this->OpenButton.Click.Add(this, &ControlsForm::OnOpen);
-		this->SaveButton.SetText("Sa&ve...");
-		this->SaveButton.SetBounds(116, iTop + 204, 96, 26);
-		this->SaveButton.Click.Add(this, &ControlsForm::OnSave);
-
-		//A list with more items than fit.
-		this->List.SetBounds(224, iTop, 170, rContent.iHeight - 20);
-		this->List.SetAnchor(ANCHOR_LEFT | ANCHOR_TOP | ANCHOR_BOTTOM);
 		for(int iItem = 1; iItem <= LIST_ITEMS; iItem++)
 		{
 			char sItem[16];
@@ -99,14 +31,6 @@ public:
 			snprintf(sItem, sizeof(sItem), "%d", iItem * 10);
 			this->List.SetItemDetail(iIndex, sItem);
 		}
-		this->List.SelectedIndexChanged.Add(this, &ControlsForm::OnListSelect);
-		this->List.ItemActivated.Add(this, &ControlsForm::OnListActivate);
-		this->List.SetMultiSelect(true);
-		this->List.ItemDrag.Add(this, &ControlsForm::OnListDrag);
-
-		//A tree, of which one part is filled when it opens.
-		this->Tree.SetBounds(404, iTop, 184, rContent.iHeight - 20);
-		this->Tree.SetAnchor(ANCHOR_LEFT | ANCHOR_TOP | ANCHOR_RIGHT | ANCHOR_BOTTOM);
 		TreeNode *pFruits = this->Tree.Add("Fruits", NULL, ICON_DIRECTORY);
 		pFruits->Add("Apple", NULL, ICON_FILE);
 		pFruits->Add("Banana", NULL, ICON_FILE);
@@ -116,29 +40,6 @@ public:
 		this->DropNode = NULL;
 		this->Later->SetHasChildren(true);
 		this->Tree.Add("Nuts", NULL, ICON_DIRECTORY)->Add("Walnut", NULL, ICON_FILE);
-		this->Tree.AfterSelect.Add(this, &ControlsForm::OnTreeSelect);
-		this->Tree.BeforeExpand.Add(this, &ControlsForm::OnTreeExpand);
-		this->Tree.SetAllowDrop(true);
-		this->Tree.SetMultiSelect(true);
-		this->Tree.DragOver.Add(this, &ControlsForm::OnTreeDragOver);
-		this->Tree.DragDrop.Add(this, &ControlsForm::OnTreeDrop);
-		this->DropMenu.Add("&Move here", this, &ControlsForm::OnDropMove);
-		this->DropMenu.Add("&Copy here", this, &ControlsForm::OnDropCopy);
-		this->DropMenu.AddSeparator();
-		this->DropMenu.Add("Cancel");
-
-		this->Add(&this->Options);
-		this->Add(&this->Progress);
-		this->Add(&this->MessageButton);
-		this->Add(&this->InputButton);
-		this->Add(&this->OpenButton);
-		this->Add(&this->SaveButton);
-		this->Add(&this->List);
-		this->Add(&this->Tree);
-
-		this->Ticker.SetInterval(250);
-		this->Ticker.Tick.Add(this, &ControlsForm::OnTick);
-		this->Ticker.Start();
 	}
 
 private:
@@ -156,7 +57,7 @@ private:
 		GetTime(&Time);
 		char sTime[PREFERENCES_TEXT_SIZE];
 		Application::Prefs()->FormatTime(&Time, true, sTime, sizeof(sTime));
-		this->Status.SetPanelText(this->iTimePanel, sTime);
+		this->Status.SetPanelText(this->TimePanel, sTime);
 	}
 
 	void OnShowProgress(Component *pSender)
@@ -327,25 +228,8 @@ private:
 		this->Close();
 	}
 
-	MainMenu Menu;
-	MenuItem *StatusItem;
-	StatusBar Status;
-	int iTimePanel;
-	Panel Options;
-	CheckBox ShowProgress;
-	CheckBox EnableList;
-	ComboBox Colors;
-	ProgressBar Progress;
-	Button MessageButton;
-	Button InputButton;
-	Button OpenButton;
-	Button SaveButton;
-	ListBox List;
-	TreeView Tree;
 	TreeNode *Later;
 	TreeNode *DropNode;			//Where the right button dropped, while its menu is open.
-	ContextMenu DropMenu;
-	Timer Ticker;
 	uint uTicks;
 };
 

@@ -56,53 +56,11 @@ ImageViewForm::ImageViewForm(void)
 {
 	this->sPath[0] = '\0';
 	memset(&this->Loaded, 0, sizeof(this->Loaded));
-	this->SetText("ImageView");
-	this->SetSize(720, 540);
-	this->SetMinimumSize(360, 240);
-
-	ContextMenu *pFile = this->Menu.Add("&File");
-	pFile->Opening.Add(this, &ImageViewForm::OnFileOpening);
-	pFile->Add("&Open...", this, &ImageViewForm::OnOpen)->SetShortcut(KEY_O, KEYMOD_CTRL);
-	this->EditItem = pFile->Add("&Edit in Paint", this, &ImageViewForm::OnEdit);
-	this->EditItem->SetShortcut(KEY_E, KEYMOD_CTRL);
-	pFile->AddSeparator();
-	this->PreviousItem = pFile->Add("&Previous picture", this, &ImageViewForm::OnPrevious);
-	this->PreviousItem->SetShortcut(KEY_ARROWLEFT, 0);
-	this->NextItem = pFile->Add("&Next picture", this, &ImageViewForm::OnNext);
-	this->NextItem->SetShortcut(KEY_ARROWRIGHT, 0);
-	pFile->AddSeparator();
-	pFile->Add("E&xit", this, &ImageViewForm::OnExit);
-
-	ContextMenu *pView = this->Menu.Add("&View");
-	pView->Opening.Add(this, &ImageViewForm::OnViewOpening);
-	pView->Add("Zoom &in", this, &ImageViewForm::OnZoomIn);
-	pView->Add("Zoom &out", this, &ImageViewForm::OnZoomOut);
-	pView->AddSeparator();
-	this->ActualItem = pView->Add("&Actual size", this, &ImageViewForm::OnActual);
-	this->FitItem = pView->Add("&Fit to the form", this, &ImageViewForm::OnFit);
-	this->FitItem->SetShortcut(KEY_F, 0);
-
-	ContextMenu *pHelp = this->Menu.Add("&Help");
-	pHelp->Add("&Keys", this, &ImageViewForm::OnKeys)->SetShortcut(KEY_F1, 0);
-	pHelp->AddSeparator();
-	pHelp->Add("&About " TOS_APP_NAME, this, &ImageViewForm::OnAbout);
-	this->SetMainMenu(&this->Menu);
-
-	this->iPlacePanel = this->Status.AddPanel(100);
-	this->iSizePanel = this->Status.AddPanel(110);
-	this->iZoomPanel = this->Status.AddPanel(60);
-	this->SetStatusBar(&this->Status);
-
-	const Rect rContent = this->ContentRect();
-	this->View.SetBounds(rContent.iX, rContent.iY, rContent.iWidth, rContent.iHeight);
-	this->View.SetAnchor(ANCHOR_LEFT | ANCHOR_TOP | ANCHOR_RIGHT | ANCHOR_BOTTOM);
 	this->View.SetImage(&this->Shown);
 	this->View.SetFit();
 	this->View.SetMessage("Ctrl+O opens a picture.");
 	this->View.ZoomChanged.Add(this, &ImageViewForm::OnZoomChanged);
-	this->Add(&this->View);
 	this->View.Focus();
-	this->Activated.Add(this, &ImageViewForm::OnActivated);
 }
 
 void ImageViewForm::Start(const char *sPath)
@@ -160,7 +118,7 @@ void ImageViewForm::UpdateStatus(void)
 	{
 		snprintf(sText, sizeof(sText), "%d x %d", this->Shown.Width(), this->Shown.Height());
 	}
-	this->Status.SetPanelText(this->iSizePanel, sText);
+	this->Status.SetPanelText(this->SizePanel, sText);
 	this->Status.SetText(this->sPath);
 
 	//Which one of the directory it is.
@@ -193,7 +151,7 @@ void ImageViewForm::UpdateStatus(void)
 	{
 		snprintf(sText, sizeof(sText), "%u of %u", uBefore + 1, uCount);
 	}
-	this->Status.SetPanelText(this->iPlacePanel, sText);
+	this->Status.SetPanelText(this->PlacePanel, sText);
 	this->OnZoomChanged(this);
 }
 
@@ -307,7 +265,7 @@ void ImageViewForm::OnZoomChanged(Component *pSender)
 	{
 		snprintf(sText, sizeof(sText), "%d%%", this->View.Percent());
 	}
-	this->Status.SetPanelText(this->iZoomPanel, sText);
+	this->Status.SetPanelText(this->ZoomPanel, sText);
 }
 
 void ImageViewForm::OnKeys(Component *pSender)
