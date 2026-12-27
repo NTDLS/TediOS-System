@@ -96,6 +96,26 @@ public:
 		this->uSize = 0;
 	}
 
+	void Insert(uint uIndex, const T &Item)			//Count() for the end.
+	{
+		this->Add(Item);
+		for(uint uItem = this->uCount - 1; uItem > uIndex; uItem--)
+		{
+			const T Copy(this->pItems[uItem]);
+			this->pItems[uItem] = this->pItems[uItem - 1];
+			this->pItems[uItem - 1] = Copy;
+		}
+	}
+
+	void Remove(uint uIndex)
+	{
+		for(uint uItem = uIndex; uItem + 1 < this->uCount; uItem++)
+		{
+			this->pItems[uItem] = this->pItems[uItem + 1];
+		}
+		this->pItems[--this->uCount] = T();				//What it had is free now.
+	}
+
 	uint Count(void) const { return this->uCount; }
 	T &operator[](uint uIndex) { return this->pItems[uIndex]; }
 	const T &operator[](uint uIndex) const { return this->pItems[uIndex]; }

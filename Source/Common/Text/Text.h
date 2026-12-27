@@ -60,6 +60,7 @@ public:
 	const char *Text(void) const { return this->sText; }	//The value as it was written, NULL if there is none.
 	uint Kind(void) const { return this->uKind; }			//DATA_VALUE, DATA_OBJECT or DATA_LIST.
 	uint Count(void) const { return this->uCount; }			//The children.
+	uint Line(void) const { return this->uLine; }			//Where it is in the file, from 1. 0 for the document.
 
 	const DataNode *First(void) const { return this->pFirst; }	//The first child, NULL if there is none.
 	const DataNode *Next(void) const { return this->pNext; }	//The next child of the same parent.
@@ -76,6 +77,7 @@ private:
 	char *sText;
 	uint uKind;
 	uint uCount;
+	uint uLine;
 	DataNode *pParent;
 	DataNode *pFirst;
 	DataNode *pLast;

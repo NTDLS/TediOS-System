@@ -45,6 +45,7 @@
 #include "TextFile.h"
 #include "CheckBox.h"
 #include "ProgressBar.h"
+#include "RadioButton.h"
 #include "ScrollBar.h"
 #include "SelectionBox.h"
 #include "Slider.h"

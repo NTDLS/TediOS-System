@@ -90,6 +90,7 @@ bool Keys::Parse(const char *sKeys, KEYPRESS *pOut)
 		}
 	}
 	pOut->uKey = 0;
+	pOut->uModifiers = 0;
 	pOut->cCharacter = 0;
 	if(sKeys[0] && !sKeys[1])
 	{

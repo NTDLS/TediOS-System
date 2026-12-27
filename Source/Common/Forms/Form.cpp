@@ -1624,7 +1624,7 @@ void Form::MoveFocus(bool bForward)
 
 Control *Form::NextInTree(Control *pControl)
 {
-	if(pControl->pFirstChild)
+	if(pControl->pFirstChild && !pControl->bPreview)
 	{
 		return pControl->pFirstChild;
 	}

@@ -63,6 +63,17 @@ static void Count(TESTS *pTests, DataDocument *pDocument, const char *sPath, uin
 	Report(pTests, uGot == uExpected, sWhat, sGot, sExpected);
 }
 
+static void Line(TESTS *pTests, DataDocument *pDocument, const char *sPath, uint uExpected)
+{
+	const DataNode *pNode = pDocument->Find(sPath);
+	char sGot[16], sExpected[16];
+	utoa(pNode ? pNode->Line() : 0, sGot);
+	utoa(uExpected, sExpected);
+	char sWhat[96];
+	snprintf(sWhat, sizeof(sWhat), "Line of %s", sPath);
+	Report(pTests, pNode && pNode->Line() == uExpected, sWhat, sGot, sExpected);
+}
+
 static bool Parse(TESTS *pTests, DataDocument *pDocument, const char *sName, const char *sText, uint uFormat)
 {
 	pTests->sName = sName;
@@ -268,6 +279,10 @@ static void TestYAML(TESTS *pTests)
 		Number(pTests, &Document, "[1].c", 2);
 		Text(pTests, &Document, "[2][1]", "y");
 		Count(pTests, &Document, "", 3);
+		Line(pTests, &Document, "[0]", 1);
+		Line(pTests, &Document, "[1].b", 2);
+		Line(pTests, &Document, "[1].c", 3);
+		Line(pTests, &Document, "[2][1]", 4);
 	}
 	if(Parse(pTests, &Document, "yaml top flow", "{a: 1, b: two}", DATA_FORMAT_YAML))
 	{
@@ -277,6 +292,9 @@ static void TestYAML(TESTS *pTests)
 	{
 		Text(pTests, &Document, "a.b", "c");
 		Text(pTests, &Document, "d", "e\n");
+		Line(pTests, &Document, "a", 1);
+		Line(pTests, &Document, "a.b", 2);
+		Line(pTests, &Document, "d", 3);
 	}
 	if(Parse(pTests, &Document, "yaml empty", "# only a comment\n", DATA_FORMAT_YAML))
 	{
