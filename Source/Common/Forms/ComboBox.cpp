@@ -9,6 +9,7 @@
 
 #include "../STDLib.H"
 #include "ComboBox.h"
+#include "FormDescription.h"
 #include "ListBox.h"
 #include "Form.h"
 #include "Application.h"
@@ -210,6 +211,12 @@ void ComboBox::CloseList(void)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void ComboBox::OnDescribe(FormDescription *pOut)
+{
+	pOut->SetText(this->SelectedText());
+	pOut->AddState("item %d of %d", this->iSelected + 1, this->Count());
+}
 
 void ComboBox::OnPaint(Painter *pPainter)
 {

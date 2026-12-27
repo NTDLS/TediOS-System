@@ -69,3 +69,4 @@ The bar never gets the focus, so the editor keeps it when a button is clicked. `
 | [Parent and children](Control.md#parent-and-children) | `Remove(pChild)`, `Parent()`, `FindForm()` |
 | [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
 | [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
+| `const char *TypeName()` | `"ToolBar"`, for the form [as text](../Forms/FormDescription.md) |

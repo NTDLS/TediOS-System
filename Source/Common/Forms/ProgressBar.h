@@ -14,6 +14,7 @@
 
 class ProgressBar : public Control {
 public:
+	virtual const char *TypeName(void) { return "ProgressBar"; }
 	ProgressBar(void);
 
 	void SetRange(int iMinimum, int iMaximum);
@@ -24,6 +25,7 @@ public:
 	void SetShowText(bool bShow) { this->bShowText = bShow; this->Invalidate(); }
 
 protected:
+	virtual void OnDescribe(FormDescription *pOut);
 	virtual void OnPaint(Painter *pPainter);
 
 private:

@@ -84,33 +84,7 @@ bool WebRequest::Read(void)
 
 bool WebRequest::GetHeader(const char *sName, char *sOut, uint uSize) const
 {
-	return FindHeader(this->pHeaders, sName, sOut, uSize);
-}
-
-bool WebRequest::FindHeader(const char *pHeaders, const char *sName, char *sOut, uint uSize)
-{
-	const uint uName = strlen(sName);
-	for(const char *p = pHeaders; *p; p++)
-	{
-		if(*p != '\n' || strnicmp(p + 1, sName, uName) != 0 || p[1 + uName] != ':')
-		{
-			continue;
-		}
-		p += uName + 2;
-		while(*p == ' ' || *p == '\t')
-		{
-			p++;
-		}
-		uint uLength = 0;
-		while(p[uLength] && p[uLength] != '\r' && p[uLength] != '\n' && uLength + 1 < uSize)
-		{
-			sOut[uLength] = p[uLength];
-			uLength++;
-		}
-		sOut[uLength] = '\0';
-		return true;
-	}
-	return false;
+	return HttpFindHeader(this->pHeaders, sName, sOut, uSize);
 }
 
 bool WebRequest::GetValue(const char *sName, char *sOut, uint uSize) const
@@ -141,11 +115,11 @@ bool WebRequest::FindValue(const char *pText, uint uLength, const char *sName, c
 			uEqual++;
 		}
 		char sFound[64];
-		Decode(pText + uAt, uEqual - uAt, sFound, sizeof(sFound));
+		HttpDecode(pText + uAt, uEqual - uAt, sFound, sizeof(sFound));
 		if(strcmp(sFound, sName) == 0)
 		{
 			const uint uValue = (uEqual < uEnd) ? uEqual + 1 : uEnd;
-			Decode(pText + uValue, uEnd - uValue, sOut, uSize);
+			HttpDecode(pText + uValue, uEnd - uValue, sOut, uSize);
 			return true;
 		}
 		uAt = uEnd + 1;
@@ -155,39 +129,4 @@ bool WebRequest::FindValue(const char *pText, uint uLength, const char *sName, c
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-uint WebRequest::Decode(const char *pText, uint uLength, char *sOut, uint uSize)
-{
-	uint uOut = 0;
-	for(uint uAt = 0; uAt < uLength && uOut + 1 < uSize; uAt++)
-	{
-		char c = pText[uAt];
-		if(c == '+')
-		{
-			c = ' ';
-		}
-		else if(c == '%' && uAt + 2 < uLength && HexValue(pText[uAt + 1]) >= 0 && HexValue(pText[uAt + 2]) >= 0)
-		{
-			c = (char)(HexValue(pText[uAt + 1]) * 16 + HexValue(pText[uAt + 2]));
-			uAt += 2;
-		}
-		if(c) //A null would end the text too early.
-		{
-			sOut[uOut++] = c;
-		}
-	}
-	sOut[uOut] = '\0';
-	return uOut;
-}
-
-int HexValue(char c)
-{
-	if(c >= '0' && c <= '9')
-	{
-		return c - '0';
-	}
-	c = ToLower(c);
-	return (c >= 'a' && c <= 'f') ? c - 'a' + 10 : -1;
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

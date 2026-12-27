@@ -39,6 +39,7 @@ typedef struct _tag_List_Item {
 
 class ListBox : public Control {
 public:
+	virtual const char *TypeName(void) { return "ListBox"; }
 	ListBox(void);
 	virtual ~ListBox(void);
 
@@ -79,6 +80,7 @@ public:
 	EventHandler ItemActivated;			//A double click on an item, or Enter: the SelectedIndex().
 
 protected:
+	virtual void OnDescribe(FormDescription *pOut);
 	virtual void OnPaint(Painter *pPainter);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
 	virtual void OnMouseUp(const MOUSEEVENT *pMouse);

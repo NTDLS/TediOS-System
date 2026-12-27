@@ -9,6 +9,7 @@
 
 #include "../STDLib.H"
 #include "../String.H"
+#include "FormDescription.h"
 #include "ListBox.h"
 #include "Application.h"
 
@@ -538,6 +539,12 @@ void ListBox::OnDragLeave(void)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void ListBox::OnDescribe(FormDescription *pOut)
+{
+	Control::OnDescribe(pOut);
+	pOut->AddState("item %d of %d", this->iSelected + 1, this->iCount);
+}
 
 void ListBox::OnPaint(Painter *pPainter)
 {

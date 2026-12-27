@@ -27,6 +27,7 @@
 
 class ImageBox : public Control {
 public:
+	virtual const char *TypeName(void) { return "ImageBox"; }
 	ImageBox(void);
 
 	void SetImage(Image *pImage);		//Owned by the application. NULL displays nothing.

@@ -1,65 +1,64 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#ifndef _BROWSER_CONNECTIONS_CPP_
-#define _BROWSER_CONNECTIONS_CPP_
+#ifndef _HTTP_HTTPCONNECTIONS_CPP_
+#define _HTTP_HTTPCONNECTIONS_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The functions of Connections.h.
+    The functions of HttpConnections.h.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Common/STDLib.H"
-#include "Common/String.H"
-#include "Common/sprintf.H"
+#include "../STDLib.H"
+#include "../String.H"
+#include "../sprintf.H"
 
-#include "Connections.h"
+#include "HttpConnections.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define CONNECT_TIMEOUT		8000
-#define SECURE_TIMEOUT		15000	//Also for agreeing on the keys.
 #define KEEP_TIME			15000	//Many servers close them after 15 seconds or more.
 #define MAX_KEPT			8
 
 static Mutex gLock;					//The list. Never while something is sent or received.
-static WEBCONNECTION *gFirst;		//The newest first.
+static HTTPCONNECTION *gFirst;		//The newest first.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //Takes the connections out of the list that are too old, or too many. The caller closes them.
-static WEBCONNECTION *TakeOld(void)
+static HTTPCONNECTION *TakeOld(void)
 {
 	MutexGuard Guard(&gLock);
 	uint uCount = 0;
-	WEBCONNECTION **ppNext = &gFirst;
+	HTTPCONNECTION **ppNext = &gFirst;
 	while(*ppNext && uCount < MAX_KEPT && GetTickCount() - (*ppNext)->uKeptAt < KEEP_TIME)
 	{
 		ppNext = &(*ppNext)->pNext;
 		uCount++;
 	}
-	WEBCONNECTION *pOld = *ppNext; //All after it are older.
+	HTTPCONNECTION *pOld = *ppNext; //All after it are older.
 	*ppNext = NULL;
 	return pOld;
 }
 
-void Connections::CloseOld(void)
+void HttpConnections::CloseOld(void)
 {
-	WEBCONNECTION *pOld = TakeOld();
+	HTTPCONNECTION *pOld = TakeOld();
 	while(pOld)
 	{
-		WEBCONNECTION *pNext = pOld->pNext;
+		HTTPCONNECTION *pNext = pOld->pNext;
 		Close(pOld);
 		pOld = pNext;
 	}
 }
 
 //Takes one to this server out of the list, NULL if there is none.
-static WEBCONNECTION *TakeFromList(bool bSecure, const char *sHost, uint uPort)
+static HTTPCONNECTION *TakeFromList(const WEBADDRESS *pAddress)
 {
 	MutexGuard Guard(&gLock);
-	for(WEBCONNECTION **ppNext = &gFirst; *ppNext; ppNext = &(*ppNext)->pNext)
+	for(HTTPCONNECTION **ppNext = &gFirst; *ppNext; ppNext = &(*ppNext)->pNext)
 	{
-		WEBCONNECTION *pConnection = *ppNext;
-		if((pConnection->pSecure != NULL) == bSecure && pConnection->uPort == uPort && strcmp(pConnection->sHost, sHost) == 0)
+		HTTPCONNECTION *pConnection = *ppNext;
+		if((pConnection->pSecure != NULL) == pAddress->bSecure && pConnection->uPort == pAddress->uPort
+			&& strcmpi(pConnection->sHost, pAddress->sHost) == 0)
 		{
 			*ppNext = pConnection->pNext;
 			return pConnection;
@@ -68,11 +67,11 @@ static WEBCONNECTION *TakeFromList(bool bSecure, const char *sHost, uint uPort)
 	return NULL;
 }
 
-WEBCONNECTION *Connections::TakeKept(bool bSecure, const char *sHost, uint uPort)
+HTTPCONNECTION *HttpConnections::TakeKept(const WEBADDRESS *pAddress)
 {
 	CloseOld();
-	WEBCONNECTION *pConnection;
-	while((pConnection = TakeFromList(bSecure, sHost, uPort)) != NULL)
+	HTTPCONNECTION *pConnection;
+	while((pConnection = TakeFromList(pAddress)) != NULL)
 	{
 		//Nothing was asked, so nothing should have come. If something did, it is the end, or an answer to nothing.
 		char cUnexpected;
@@ -86,17 +85,17 @@ WEBCONNECTION *Connections::TakeKept(bool bSecure, const char *sHost, uint uPort
 	return NULL;
 }
 
-WEBCONNECTION *Connections::Open(bool bSecure, const char *sHost, uint uPort, char *sError, uint uErrorSize)
+HTTPCONNECTION *HttpConnections::Open(const WEBADDRESS *pAddress, uint uTimeout, char *sError, uint uErrorSize)
 {
 	uint uIp;
-	if(!Network::Resolve(sHost, &uIp))
+	if(!Network::Resolve(pAddress->sHost, &uIp))
 	{
-		snprintf(sError, uErrorSize, "There is no server named %s, or the network is not connected.", sHost);
+		snprintf(sError, uErrorSize, "There is no server named %s, or the network is not connected.", pAddress->sHost);
 		return NULL;
 	}
-	WEBCONNECTION *pConnection = new WEBCONNECTION;
-	TlsConnection *pSecure = bSecure ? new TlsConnection() : NULL;
-	TcpConnection *pStream = bSecure ? pSecure : new TcpConnection();
+	HTTPCONNECTION *pConnection = new HTTPCONNECTION;
+	TlsConnection *pSecure = pAddress->bSecure ? new TlsConnection() : NULL;
+	TcpConnection *pStream = pAddress->bSecure ? pSecure : new TcpConnection();
 	if(!pConnection || !pStream)
 	{
 		delete pConnection;
@@ -107,27 +106,27 @@ WEBCONNECTION *Connections::Open(bool bSecure, const char *sHost, uint uPort, ch
 	pConnection->pStream = pStream;
 	pConnection->pSecure = pSecure;
 	pConnection->bUsedBefore = false;
-	CopyText(pConnection->sHost, sizeof(pConnection->sHost), sHost);
-	pConnection->uPort = uPort;
+	CopyText(pConnection->sHost, sizeof(pConnection->sHost), pAddress->sHost);
+	pConnection->uPort = pAddress->uPort;
 	pConnection->uKeptAt = 0;
 	pConnection->pNext = NULL;
 
-	if(bSecure && !pSecure->Connect(sHost, uIp, uPort, SECURE_TIMEOUT))
+	if(pSecure && !pSecure->Connect(pAddress->sHost, uIp, pAddress->uPort, uTimeout))
 	{
 		CopyText(sError, uErrorSize, pSecure->ErrorText());
 		Close(pConnection);
 		return NULL;
 	}
-	if(!bSecure && !pStream->Connect(uIp, uPort, CONNECT_TIMEOUT))
+	if(!pSecure && !pStream->Connect(uIp, pAddress->uPort, uTimeout))
 	{
-		snprintf(sError, uErrorSize, "%s does not answer.", sHost);
+		snprintf(sError, uErrorSize, "%s does not answer on port %u.", pAddress->sHost, pAddress->uPort);
 		Close(pConnection);
 		return NULL;
 	}
 	return pConnection;
 }
 
-void Connections::Keep(WEBCONNECTION *pConnection)
+void HttpConnections::Keep(HTTPCONNECTION *pConnection)
 {
 	{
 		MutexGuard Guard(&gLock);
@@ -138,7 +137,7 @@ void Connections::Keep(WEBCONNECTION *pConnection)
 	CloseOld();
 }
 
-void Connections::Close(WEBCONNECTION *pConnection)
+void HttpConnections::Close(HTTPCONNECTION *pConnection)
 {
 	delete pConnection->pStream;
 	delete pConnection;

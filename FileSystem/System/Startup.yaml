@@ -24,6 +24,10 @@ startup:
     application: rdpserv
     enabled: false
 
+  - name: MCP server
+    application: mcpserv
+    enabled: false
+
   # Ends at once when TediOS is installed on a disk, and displays the installer when it is not, like on the CD.
   - name: Installer
     application: install

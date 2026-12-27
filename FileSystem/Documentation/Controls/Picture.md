@@ -105,3 +105,4 @@ half transparent.
 
 `formtest C:\Pictures\Logo.png` opens the Pictures form of FormTest with a file. It tries every size mode, background and the disabled
 look, with one image made in code that three pictures share.
+| `const char *TypeName()` | `"Picture"`, for the form [as text](../Forms/FormDescription.md) |

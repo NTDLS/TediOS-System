@@ -28,6 +28,7 @@
 
 class FontSample : public Control {
 public:
+	virtual const char *TypeName(void) { return "FontSample"; }
 	FontSample(void) { this->pFont = NULL; }
 	void SetFont(const Font *pFont) { this->pFont = pFont; this->Invalidate(); }
 
@@ -40,6 +41,7 @@ private:
 
 class FontDialog : public Form {
 public:
+	virtual const char *TypeName(void) { return "FontDialog"; }
 	FontDialog(void);
 
 	void SetFixedWidthOnly(bool bFixedOnly) { this->bFixedOnly = bFixedOnly; }	//Not the others. False at first.

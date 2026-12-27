@@ -71,6 +71,7 @@ class HintPane;
 
 class ScintillaEditor : public Control, public EditTarget {
 public:
+	virtual const char *TypeName(void) { return "ScintillaEditor"; }
 	ScintillaEditor(void);
 	virtual ~ScintillaEditor(void);
 

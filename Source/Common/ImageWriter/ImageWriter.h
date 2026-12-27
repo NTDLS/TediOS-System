@@ -27,6 +27,8 @@ namespace ImageWriter {
 	bool CanSave(const char *sPath);	//It has the extension of a kind that Save() makes.
 	//The path must be complete. False with the reason in *sError.
 	bool Save(const Image *pImage, const char *sPath, const char **sError);
+	//The bytes of a PNG file, for free(). NULL with the reason in *sError.
+	byte *MakePNG(const Image *pImage, uint *pBytes, const char **sError);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

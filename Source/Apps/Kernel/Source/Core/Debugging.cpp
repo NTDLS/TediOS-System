@@ -32,6 +32,7 @@
 typedef struct _tag_Debug_Session {
 	uint uId;							//0 for a free one.
 	uint uOwner;						//The process that debugs.
+	bool bAttached;						//It ran already: it goes on when the debugger ends.
 	char sPath[APPLICATION_MAX_PATH];
 	bool bStarted;						//There was a process.
 	PROCESS *pProcess;					//NULL before it starts, and after it ended.
@@ -167,7 +168,7 @@ void Debugging::CloseProcess(uint uId)
 	{
 		if(gSessions[uSession].uId && gSessions[uSession].uOwner == uId)
 		{
-			Release(&gSessions[uSession], true);
+			Release(&gSessions[uSession], !gSessions[uSession].bAttached);
 		}
 	}
 	KLock_Release(&gProcessLock, uFlags);
@@ -347,14 +348,10 @@ void Debugging::BeforeCrash(const char *sReason, const struct regs *r, uintptr_t
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //The debugger.
 
-uint Debugging::Expect(const char *sPath)
+//A free session for the current process, NULL if there is none. With gProcessLock.
+static DEBUGSESSION *NewSession(const char *sPath)
 {
-	char sCopy[APPLICATION_MAX_PATH];
-	strncpy(sCopy, sPath, sizeof(sCopy) - 1);
-	sCopy[sizeof(sCopy) - 1] = '\0';
-	uint uId = 0;
-	const uint uFlags = KLock_Acquire(&gProcessLock);
-	for(uint uSession = 0; uSession < MAX_SESSIONS && !uId; uSession++)
+	for(uint uSession = 0; uSession < MAX_SESSIONS; uSession++)
 	{
 		DEBUGSESSION *pSession = &gSessions[uSession];
 		if(!pSession->uId)
@@ -362,12 +359,44 @@ uint Debugging::Expect(const char *sPath)
 			const WAITQUEUE Changed = pSession->Changed; //Somebody can still be on the way out of it.
 			memset(pSession, 0, sizeof(*pSession));
 			pSession->Changed = Changed;
-			strcpy(pSession->sPath, sCopy);
+			strcpy(pSession->sPath, sPath);
 			pSession->uOwner = CurrentProcessId();
-			uId = gNextSession++;
-			pSession->uId = uId;
+			pSession->uId = gNextSession++;
+			return pSession;
 		}
 	}
+	return NULL;
+}
+
+uint Debugging::Attach(uint uProcess)
+{
+	uint uId = 0;
+	const uint uFlags = KLock_Acquire(&gProcessLock);
+	PROCESS *pProcess = uProcess ? FindProcess(uProcess) : NULL;
+	if(pProcess && pProcess != CurrentProcess() && !pProcess->bDebugged && !pProcess->bKilled && !pProcess->bEnding)
+	{
+		DEBUGSESSION *pSession = NewSession(pProcess->sPath);
+		if(pSession)
+		{
+			pSession->bAttached = true;
+			pSession->bStarted = true;
+			pSession->pProcess = pProcess;
+			pProcess->bDebugged = true;
+			uId = pSession->uId;
+		}
+	}
+	KLock_Release(&gProcessLock, uFlags);
+	return uId;
+}
+
+uint Debugging::Expect(const char *sPath)
+{
+	char sCopy[APPLICATION_MAX_PATH];
+	strncpy(sCopy, sPath, sizeof(sCopy) - 1);
+	sCopy[sizeof(sCopy) - 1] = '\0';
+	const uint uFlags = KLock_Acquire(&gProcessLock);
+	const DEBUGSESSION *pSession = NewSession(sCopy);
+	const uint uId = pSession ? pSession->uId : 0;
 	KLock_Release(&gProcessLock, uFlags);
 	return uId;
 }
@@ -541,6 +570,36 @@ bool Debugging::Write(uint uId, uintptr_t uAddress, const void *pIn, uint uBytes
 	return bOK;
 }
 
+static void CopyOut(const struct regs *r, DEBUGREGISTERS *pOut)
+{
+	const uintptr_t uGeneral[DEBUG_REGISTERS] = { r->rax, r->rdx, r->rcx, r->rbx, r->rsi, r->rdi, r->rbp, r->rsp, r->r8, r->r9, r->r10, r->r11, r->r12,
+		r->r13, r->r14, r->r15 };
+	memcpy(pOut->uGeneral, uGeneral, sizeof(uGeneral));
+	pOut->uAddress = r->rip;
+	pOut->uFlags = r->rflags & ~(uintptr_t)FLAG_TRAP;
+	memset(pOut->Xmm, 0, sizeof(pOut->Xmm));
+}
+
+bool Debugging::CopyRegisters(THREAD *pThread, DEBUGREGISTERS *pOut)
+{
+	const struct regs *r = RegistersOf(pThread);
+	if(r)
+	{
+		CopyOut(r, pOut);
+	}
+	return r != NULL;
+}
+
+//If it runs, these are the ones from when it was in the kernel for the last time.
+bool Debugging::CopyRegisters(PROCESS *pProcess, uint uThread, DEBUGREGISTERS *pOut)
+{
+	const uint uFlags = KLock_Acquire(&gProcessLock);
+	THREAD *pThread = FindThread(pProcess, uThread);
+	const bool bOK = pThread && CopyRegisters(pThread, pOut);
+	KLock_Release(&gProcessLock, uFlags);
+	return bOK;
+}
+
 bool Debugging::GetRegisters(uint uId, uint uThread, DEBUGREGISTERS *pOut)
 {
 	const uint uFlags = KLock_Acquire(&gProcessLock);
@@ -549,12 +608,7 @@ bool Debugging::GetRegisters(uint uId, uint uThread, DEBUGREGISTERS *pOut)
 	const struct regs *r = pThread ? RegistersOf(pThread) : NULL;
 	if(r)
 	{
-		const uintptr_t uGeneral[DEBUG_REGISTERS] = { r->rax, r->rdx, r->rcx, r->rbx, r->rsi, r->rdi, r->rbp, r->rsp, r->r8, r->r9, r->r10, r->r11, r->r12,
-			r->r13, r->r14, r->r15 };
-		memcpy(pOut->uGeneral, uGeneral, sizeof(uGeneral));
-		pOut->uAddress = r->rip;
-		pOut->uFlags = r->rflags & ~(uintptr_t)FLAG_TRAP;
-		memset(pOut->Xmm, 0, sizeof(pOut->Xmm));
+		CopyOut(r, pOut);
 		if(pThread->bFpuUsed)
 		{
 			memcpy(pOut->Xmm, Scheduler::FpuState(pThread) + FXSAVE_XMM, sizeof(pOut->Xmm));

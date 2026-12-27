@@ -57,6 +57,7 @@ A directory for each [driver](../Kernel/Drivers.md) that the kernel loads from `
 | `setjmp`, `memcpy.S`, `memset.S`, `memmove.S` | Parts in assembly | |
 | `Crc32` | CRC-32 | [Hashes](../Libraries/Hashes.md) |
 | `Base64` | Bytes as text | [Base64](../Libraries/Crypto.md#base64) |
+| `HttpText` | Reads the headers and addresses of HTTP | [Http](../Libraries/Http.md#httptext) |
 | `OS.h` | `OS_NAME` and `OS_VERSION` | |
 | `Toolchain.bat`, `BuildApplication.bat` | For the build | [Building](Building.md) |
 
@@ -69,7 +70,7 @@ Libraries, which an application names in its `Build.bat`. Each is a file in `Sys
 | `Imaging` | PNG and BMP pictures, icons | [Imaging](../Libraries/Imaging.md) |
 | `Sound` | WAV files | [Sound](../Libraries/Sound.md) |
 | `ImageWriter` | Saving pictures | [Imaging](../Libraries/Imaging.md#saving) |
-| `Text` | JSON, YAML and XML | [Text](../Libraries/Text.md) |
+| `Text` | JSON, YAML and XML. `JsonWriter` makes JSON | [Text](../Libraries/Text.md) |
 | `DiskTools` | `DiskChecker` finds and repairs problems on a disk. `BlockMap` reads the map of a disk in pieces. `PhysicalDisks` lists the hard disks and formats or wipes one, with the check that TediOS does not erase the disk it runs from. `Installer` copies TediOS to a formatted disk and marks it as installed | [Checking a disk](../Kernel/SFS-Format.md#checking-a-disk) |
 | `TextUI` | `TextScreen`, the base of full screen applications in text mode: buttons, boxes and a progress bar, like the tools of MS-DOS | [scandisk](Applications.md#scandisk), [defrag](Applications.md#defrag) |
 | `Zip`, `Zlib` | Zip files. [zlib](https://zlib.net/) is from others, unchanged | [Zip](../Libraries/Zip.md) |
@@ -83,6 +84,7 @@ Libraries, which an application names in its `Build.bat`. Each is a file in `Sys
 | `SHA1` | SHA1 hashes | [Hashes](../Libraries/Hashes.md) |
 | `TweetNaCl` | Keys, signatures and passwords. [TweetNaCl](https://tweetnacl.cr.yp.to/) is from others, unchanged | [Crypto](../Libraries/Crypto.md) |
 | `Tls` | Encrypted connections. `Original` is [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) from others, unchanged | [TLS](../Libraries/Tls.md) |
+| `Http` | A client and a server for HTTP, for `browser`, `git`, `fetch` and `webserv` | [Http](../Libraries/Http.md) |
 | `Crypto` | SHA-256 and ChaCha20, also in the kernel | [Crypto](../Libraries/Crypto.md) |
 | `Ssh` | SSH and SFTP, for `ssh`, `scp` and `sshserv` | [SSH](../Libraries/Ssh.md) |
 | `ServiceLog` | The log of an application in the background | [ServiceLog](../Libraries/README.md#the-log-of-a-service) |
@@ -90,6 +92,7 @@ Libraries, which an application names in its `Build.bat`. Each is a file in `Sys
 | `Associations` | Which application opens a file | [Associations](../Libraries/Associations.md) |
 | `FileTools` | The menu for files, shortcuts, the properties of a disk, for Explore and Desktop | [FileTools](../Libraries/FileTools.md) |
 | `BuildTools` | Runs compilers, for `ApplicationBuilder`, `ImageBuilder` and Visual Dev | [BuildTools](../Libraries/BuildTools.md) |
+| `Debugger` | Debugs by the source, for Visual Dev and `mcpserv` | [Debugger](../Libraries/Debugger.md) |
 | `StartupFile` | What runs when TediOS starts | [StartupFile](../Libraries/StartupFile.md) |
 | `UI` | The whole screen, without forms | [UI](../Libraries/UI.md) |
 | `SDK` | Not a library: what goes in `\Development` of TediOS, for applications that are made there | [The SDK](SDK.md) |

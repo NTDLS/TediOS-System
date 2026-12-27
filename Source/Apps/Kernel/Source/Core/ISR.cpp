@@ -12,6 +12,7 @@
 
 #include "ISR.H"
 #include "Debugging.h"
+#include "Diagnostics.h"
 #include "BSOD.h"
 #include "DriverLoader.h"
 #include "GDT.H"
@@ -25,7 +26,6 @@
 #include "../Drivers/GraphicsScreen.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#define MAX_KERNEL_STACK		32768	//The largest stack of a kernel thread, see Loader.cpp and Network.cpp.
 
 /*
     This is a simple string array. It contains the message that
@@ -104,18 +104,6 @@ void ISR_Install(BootStatusMsg bootStatusMsg)
 
 static void HandleFault(struct regs *r);
 
-//Prints an address of kernel code. With where it is in the file of a driver, if it is in one: "objdump -d" displays that place.
-static void PrintCodeAddress(uintptr_t uAddress)
-{
-	uint uOffset;
-	const char *sDriver = DriverLoader::FindAddress(uAddress, &uOffset);
-	printf(" %p", (void *)uAddress);
-	if(sDriver)
-	{
-		printf(" (%s at 0x%x)", sDriver, uOffset);
-	}
-}
-
 extern "C" void ISR_FaultHandler(struct regs *r)
 {
     if(r->int_no == INT_DEVICE_NOT_AVAILABLE)
@@ -166,6 +154,10 @@ static void HandleFault(struct regs *r)
 			CrashProcess(bStack ? "Stack Overflow" : (const char *)gsISR_Msssages[r->int_no], r, uFaultAddress); //Does not return.
 		}
 
+		if(Diagnostics::HandleFault(r))
+		{
+			return;
+		}
 		const uintptr_t uFaultAddress = Paging_FaultAddress();
 		if(IsFaultOfProcess(r, uFaultAddress))
 		{
@@ -187,21 +179,10 @@ static void HandleFault(struct regs *r)
 			(void *)r->rax, (void *)r->rbx, (void *)r->rcx, (void *)r->rdx, (void *)r->rsi, (void *)r->rdi, (void *)r->rbp, (void *)r->rsp);
 		printf("\nR8 %p R9 %p R10 %p R11 %p R12 %p R13 %p R14 %p R15 %p",
 			(void *)r->r8, (void *)r->r9, (void *)r->r10, (void *)r->r11, (void *)r->r12, (void *)r->r13, (void *)r->r14, (void *)r->r15);
-		printf("\nCalled from:");
-		//The frame of a caller is higher on the same stack. The first one that is not belongs to the process that called the
-		//	kernel, whose stack can not be trusted.
-		uintptr_t uFrame = r->rbp;
-		uintptr_t uLowest = r->rsp;
-		for(int iFrame = 0; iFrame < 8 && !(uFrame % sizeof(uintptr_t)) && uFrame >= uLowest && uFrame - r->rsp < MAX_KERNEL_STACK; iFrame++)
-		{
-			const uintptr_t *pFrame = (const uintptr_t *)uFrame;
-			PrintCodeAddress(pFrame[1]);
-			uLowest = uFrame + sizeof(uintptr_t);
-			uFrame = pFrame[0];
-		}
+		PrintCallers(r->rbp, r->rsp);
 
 		//Home-Brew Blue Screen of Death
-		BSOD((const char *)gsISR_Msssages[r->int_no]);
+		BSODEx(__FILE__, __FUNCTION__, __LINE__, (const char *)gsISR_Msssages[r->int_no], false);
 	}
 }
 

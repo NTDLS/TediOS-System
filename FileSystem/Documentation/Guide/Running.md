@@ -93,6 +93,9 @@ for it. In the kernel, `Serial->Log()` writes to the log only.
 
 The log stops while an application uses COM1, like `comrecv` does.
 
+**On a PC without a serial port**, the kernel also keeps the log in memory, and that of the time before a restart: see [Diagnostics](../Kernel/Diagnostics.md). [`mcpserv`](McpServ.md) gets both over the
+network. With it, a language model can also debug applications and the kernel.
+
 ## When a process crashes
 
 The kernel terminates the process, and goes on. The screen of the application and the log say why: the kind of error, the address of the

@@ -87,3 +87,4 @@ extern "C" int ApplicationMain(void)
 ## Defaults
 
 160 x 24 pixels, 0. A tab stop.
+| `const char *TypeName()` | `"Slider"`, for the form [as text](../Forms/FormDescription.md) |

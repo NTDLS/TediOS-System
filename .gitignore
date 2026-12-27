@@ -12,6 +12,7 @@
 *.lock
 
 *.BIN
+*.sym
 *.bxe
 *.BXL
 *.bxd

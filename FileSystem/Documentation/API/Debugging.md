@@ -3,7 +3,8 @@
 `API/ProcessDebugger.h`. `ProcessDebugger` stops another process, looks at its memory and registers, and lets it go on. The debugger of
 [Visual Dev](../Guide/VisualDev.md#debugging) is made with it.
 
-It knows nothing about source: only addresses. `Source\Apps\VisualDev\Debugger`, in the repository `TediOS-VisualDev`, has what finds the lines and variables.
+It knows nothing about source: only addresses. The library [Debugger](../Libraries/Debugger.md) finds the lines and variables. To look at a process without stopping it, use
+[Diagnostics](Diagnostics.md).
 
 ## Example
 
@@ -41,12 +42,13 @@ extern "C" int ApplicationMain(void)
 | Member | What it does |
 |---|---|
 | `bool Expect(const char *sPath)` | Debugs the next process with this file. `sPath` is complete. `false` if 16 are debugged already |
+| `bool Attach(uint uProcess)` | Debugs a process that runs already, by its id. It goes on until `Break()` or a breakpoint, and there is no `DEBUGEVENT_STARTED`. `false` if there is none, or something debugs it already |
 | `bool Wait(uint uTimeout, DEBUGEVENT *pOut)` | The next thing that happens. `false` if the time was up. All threads of the process are stopped after it |
 | `bool Continue()` | All threads go on |
 | `bool Step(uint uThread, ui64 uFrom = 0, ui64 uTo = 0, bool bOnly = false)` | One instruction of this thread. With a range: until it is outside of it, so that a line with a loop is one step. `bOnly`: the other threads stay stopped |
 | `bool Break()` | Stops it. `false` if it is stopped already |
 | `void End(bool bTerminate = true)` | Ends the process, or lets it go on by itself. Remove the breakpoints first then |
-| `bool IsOpen() const` | Between `Expect()` and `End()`, or the end of the process |
+| `bool IsOpen() const` | Between `Expect()` or `Attach()` and `End()`, or the end of the process |
 | `uint Read(ui64 uAddress, void *pOut, uint uBytes)` | Returns how many bytes there are. Memory that the process does not have is no error |
 | `bool Write(ui64 uAddress, const void *pIn, uint uBytes)` | Also to code, and to values that can not be changed otherwise |
 | `bool GetRegisters(uint uThread, DEBUGREGISTERS *pOut)`<br>`bool SetRegisters(uint uThread, const DEBUGREGISTERS *pIn)` | Those of the FPU can only be read, and none can be changed before the first instruction of a thread |
@@ -54,7 +56,7 @@ extern "C" int ApplicationMain(void)
 | `uint ListModules(DEBUGMODULE *pOut, uint uMaxCount)` | The application, and then its libraries, with the place of each in the memory |
 
 The process can be started in any way after `Expect()`: with `StartApplication()`, with [`PipedProcess`](Applications.md), or by another application that this one has started, like `Cmd`.
-**It is terminated when the process that debugs it exits.**
+**It is terminated when the process that debugs it exits**, but not after `Attach()`: then it goes on.
 
 ## What happens
 

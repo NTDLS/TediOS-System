@@ -180,6 +180,41 @@ read whole first, so `Load()` needs its size once more while it reads.
 | `uint Entity(const char **ppText, const char *pTextEnd)` | The character of an entity of HTML, like `&eacute;` or `&#233;`, and moves past it. 0 if it is none |
 | `uint FromWindows(byte uByte)`<br>`uint FromFont(byte uByte)` | A byte of Windows-1252 or code page 437 as Unicode |
 
+## JsonWriter
+
+`Text/JsonWriter.h`. Makes JSON at the end of a `TextBuffer`:
+
+```cpp
+#include "Common/sprintf.H"
+#include "Common/Text/JsonWriter.h"
+
+extern "C" int ApplicationMain(void)
+{
+	TextBuffer Out;
+	JsonWriter Json(&Out);
+	Json.BeginObject();
+	Json.AddText("name", "TediOS");
+	Json.BeginList("ports");
+	Json.AddNumber(NULL, 80);
+	Json.AddNumber(NULL, 8080);
+	Json.EndList();
+	Json.EndObject();
+	printf("%s\n", Out.Text());		//{"name":"TediOS","ports":[80,8080]}
+	return 0;
+}
+```
+
+What is in an object has a name, and what is in a list has `NULL` instead.
+
+| Member | What it does |
+|---|---|
+| `JsonWriter(TextBuffer *pOut)` | It must stay |
+| `void BeginObject(const char *sName = NULL)`<br>`void EndObject()`<br>`void BeginList(const char *sName = NULL)`<br>`void EndList()` | An object or a list |
+| `void AddText(const char *sName, const char *sText)` | Text in the characters of the font, as all text of TediOS. `NULL` becomes `null` |
+| `void AddUTF8(const char *sName, const char *pText, uint uLength)` | Text that is UTF-8. Bytes that are not are taken as Windows-1252 |
+| `void AddNumber(const char *sName, si64 iValue)`<br>`void AddBool(const char *sName, bool bValue)` | |
+| `void AddRaw(const char *sName, const char *sJson)` | Something that is JSON already, like `null` or `1.5` |
+
 ## Testing
 
 `datatest` runs the tests that are built in, in `Source/Apps/DataTest/Source/Entry.cpp`, and displays the ones that fail.

@@ -67,6 +67,7 @@ private:
 	Job *GetLinkJob(const Driver *pDriver);
 	Job *GetLinkJob(const Library *pLibrary);
 	Job *GetLinkJob(const BuildTarget *pTarget);
+	Job *GetSymbolsJob(const BuildTarget *pKernel);
 	Job *GetSharedLinkJob(const String &Name, const String &Output, const String &Options, const List<String> &Objects, const List<Library *> &Libraries,
 		bool bForOthers);
 	Job *GetLinkJob(const String &Name, const String &Output, const String &Script, const String &Options, const List<String> &Objects, const String &Last);

@@ -28,6 +28,7 @@ class ColorPicker;
 //The squares.
 class ColorSquares : public Control {
 public:
+	virtual const char *TypeName(void) { return "ColorSquares"; }
 	ColorSquares(ColorPicker *pPicker);
 
 	const uint *pColors;		//0x00RRGGBB
@@ -47,6 +48,7 @@ private:
 
 class ColorPicker : public Control {
 public:
+	virtual const char *TypeName(void) { return "ColorPicker"; }
 	ColorPicker(void);
 
 	void SetColors(const uint *pColors, int iCount);	//0x00RRGGBB, not copied. At most COLORPICKER_COLUMNS * COLORPICKER_ROWS.

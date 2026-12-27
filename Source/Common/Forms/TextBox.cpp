@@ -9,6 +9,7 @@
 
 #include "../STDLib.H"
 #include "../Application/API/Clipboard.h"
+#include "FormDescription.h"
 #include "TextBox.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -279,6 +280,21 @@ void TextBox::OnFontChanged(void)
 {
 	this->ScrollToCaret();
 	Control::OnFontChanged();
+}
+
+void TextBox::OnDescribe(FormDescription *pOut)
+{
+	if(this->cPassword)
+	{
+		pOut->AddState("password");
+	}
+	else{
+		Control::OnDescribe(pOut);
+	}
+	if(this->bReadOnly)
+	{
+		pOut->AddState("read-only");
+	}
 }
 
 void TextBox::OnPaint(Painter *pPainter)

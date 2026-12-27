@@ -127,3 +127,4 @@ Enter, Escape and Tab are not used: they go to the form, for its `AcceptButton`,
 | Constant | Where | Value | Meaning |
 |---|---|---|---|
 | `TEXT_MARGIN` | `TextBox.cpp` | 4 | Pixels between the border and the text |
+| `const char *TypeName()` | `"TextBox"`, for the form [as text](../Forms/FormDescription.md) |

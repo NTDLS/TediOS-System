@@ -73,6 +73,9 @@ PAGEENTRY *Paging_KernelSpace(void);	//For the kernel threads.
 //	enough memory. uBytes is what Paging_MapImage() will take, without the shared ones.
 PAGEENTRY *Paging_CreateSpace(uint uBytes);
 
+//Is this page mapped in the kernel, so that it can be used at this address? Memory, and registers of a device that has a driver.
+bool Paging_IsKernelPage(uintptr_t uAddress);
+
 //Adds an application or a library. The first uSharedBytes of pMemory are used as they are, and the process can not write to them. It gets a copy of the
 //	rest up to uDataBytes, and zeros up to uMemoryBytes. All pages of pMemory must stay until the address space is gone. False if there is not enough
 //	memory.

@@ -9,6 +9,7 @@
 
 #include "../STDLib.H"
 #include "../sprintf.H"
+#include "FormDescription.h"
 #include "TabStrip.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -211,6 +212,12 @@ void TabStrip::PaintArrow(Painter *pPainter, int iX, bool bLeft)
 	const int iBack = iX + (bLeft ? 11 : ARROW_WIDTH - 12);
 	pPainter->FillRect(iX, 0, ARROW_WIDTH, this->iHeight, this->BackColor());
 	pPainter->FillTriangle(iTip, iMiddle, iBack, iMiddle - 5, iBack, iMiddle + 5, bMore ? this->ForeColor() : COLOR_BORDER);
+}
+
+void TabStrip::OnDescribe(FormDescription *pOut)
+{
+	Control::OnDescribe(pOut);
+	pOut->AddState("tab %d of %d", this->iSelected + 1, this->iCount);
 }
 
 void TabStrip::OnPaint(Painter *pPainter)

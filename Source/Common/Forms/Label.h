@@ -14,6 +14,7 @@
 
 class Label : public Control {
 public:
+	virtual const char *TypeName(void) { return "Label"; }
 	Label(void);
 
 	void SetAutoSize(bool bAutoSize);

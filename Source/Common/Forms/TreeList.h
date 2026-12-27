@@ -40,6 +40,7 @@
 //The box for a cell that is being changed.
 class TreeListBox : public TextBox {
 public:
+	virtual const char *TypeName(void) { return "TreeListBox"; }
 	EventHandler Done;					//Enter, or it has lost the focus.
 	EventHandler Stopped;				//Escape.
 
@@ -50,6 +51,7 @@ protected:
 
 class TreeList : public Control {
 public:
+	virtual const char *TypeName(void) { return "TreeList"; }
 	TreeList(void);
 	virtual ~TreeList(void);
 

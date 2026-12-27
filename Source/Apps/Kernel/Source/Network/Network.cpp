@@ -464,7 +464,7 @@ bool NetStack::SendIp(byte *pFrame, uint uFrom, uint uTo, byte uProtocol, uint u
 {
 	byte uMac[6];
 	memcpy(uMac, gBroadcastMac, 6);
-	const bool bToSelf = uIp && uTo == uIp;
+	const bool bToSelf = IsSelf(uTo);
 	if(!bToSelf && !IsBroadcast(uTo))
 	{
 		const uint uHop = NextHop(uTo);
@@ -507,7 +507,7 @@ bool NetStack::SendIp(byte *pFrame, uint uFrom, uint uTo, byte uProtocol, uint u
 
 bool NetStack::Resolve(uint uAddress, uint uTimeout)
 {
-	if(IsBroadcast(uAddress) || (uIp && uAddress == uIp))
+	if(IsBroadcast(uAddress) || IsSelf(uAddress))
 	{
 		return true;
 	}
@@ -548,7 +548,7 @@ static void ReceiveIcmp(const IPHEADER *pIp, const byte *pData, uint uBytes)
 	}
 	const ICMPHEADER *pIcmp = (const ICMPHEADER *)pData;
 
-	if(pIcmp->uType == 8 && pIcmp->uCode == 0 && pIp->uTo == uIp && uBytes <= IP_MAX_DATA)
+	if(pIcmp->uType == 8 && pIcmp->uCode == 0 && IsSelf(pIp->uTo) && uBytes <= IP_MAX_DATA)
 	{
 		byte *pReply = gTxFrame + IP_DATA_OFFSET;
 		memcpy(pReply, pData, uBytes);
@@ -556,7 +556,7 @@ static void ReceiveIcmp(const IPHEADER *pIp, const byte *pData, uint uBytes)
 		pHeader->uType = 0;
 		pHeader->uChecksum = 0;
 		pHeader->uChecksum = ChecksumEnd(ChecksumAdd(0, pReply, uBytes));
-		SendIp(gTxFrame, uIp, pIp->uFrom, IPPROTO_ICMP, uBytes, 0);
+		SendIp(gTxFrame, pIp->uTo, pIp->uFrom, IPPROTO_ICMP, uBytes, 0);
 	}
 	else if(pIcmp->uType == 0 && pIcmp->uId == Swap16(PING_ID) && pIcmp->uSequence == Swap16(gPingSequence) && !gPingReplied)
 	{
@@ -853,7 +853,8 @@ static void Hold(HELD *pHeld, NETLANE *pLane)
 	}
 }
 
-static void ReceiveIp(NETLANE *pLane, HELD *pHeld, const byte *pFrame, const byte *pData, uint uBytes)
+//bSelf: this system has sent it to itself.
+static void ReceiveIp(NETLANE *pLane, HELD *pHeld, const byte *pFrame, const byte *pData, uint uBytes, bool bSelf)
 {
 	const IPHEADER *pIp = (const IPHEADER *)pData;
 	if(uBytes < sizeof(IPHEADER) || (pIp->uVersionLength >> 4) != 4)
@@ -868,9 +869,14 @@ static void ReceiveIp(NETLANE *pLane, HELD *pHeld, const byte *pFrame, const byt
 	{
 		return;
 	}
-	//Without an address, everything could be the answer of DHCP.
 	const uint uOwn = uIp;
-	if(uOwn && pIp->uTo != uOwn && !IsBroadcast(pIp->uTo))
+	const bool bLoopback = IsLoopback(pIp->uTo) || IsLoopback(pIp->uFrom);
+	if(bLoopback && !bSelf)
+	{
+		return; //Somebody wants to look like this system.
+	}
+	//Without an address, everything could be the answer of DHCP.
+	if(!bLoopback && uOwn && pIp->uTo != uOwn && !IsBroadcast(pIp->uTo))
 	{
 		return;
 	}
@@ -884,7 +890,7 @@ static void ReceiveIp(NETLANE *pLane, HELD *pHeld, const byte *pFrame, const byt
 
 	if(pIp->uProtocol == IPPROTO_TCP)
 	{
-		if(uOwn && pIp->uTo == uOwn && uTotal - uHeader >= sizeof(TCPHEADER))
+		if(IsSelf(pIp->uTo) && uTotal - uHeader >= sizeof(TCPHEADER))
 		{
 			NETLANE *pOwner = &Lanes[LaneOfPacket(pIp)];
 			pLane->uForeign += (pOwner != pLane) ? 1 : 0;
@@ -929,7 +935,8 @@ static bool HasQueue(const NETLANE *pLane)
 static bool Poll(NETLANE *pLane, HELD *pHeld)
 {
 	uint uBytes = ReceiveFromSelf(pLane, pLane->RxFrame);
-	if(!uBytes)
+	const bool bSelf = uBytes != 0;
+	if(!bSelf)
 	{
 		if(HasQueue(pLane))
 		{
@@ -953,7 +960,7 @@ static bool Poll(NETLANE *pLane, HELD *pHeld)
 	}
 	else if(uType == ETHERTYPE_IP)
 	{
-		ReceiveIp(pLane, pHeld, pLane->RxFrame, pLane->RxFrame + sizeof(ETHHEADER), uBytes - sizeof(ETHHEADER));
+		ReceiveIp(pLane, pHeld, pLane->RxFrame, pLane->RxFrame + sizeof(ETHHEADER), uBytes - sizeof(ETHHEADER), bSelf);
 	}
 	return true;
 }
@@ -1226,6 +1233,61 @@ const char *Network::SettingsError(void)
 	return gSettingsError;
 }
 
+//The connections, and the threads that handle their packets. They do not run yet.
+static bool MakeThreads(BootStatusMsg bootStatusMsg)
+{
+	bool bThreads = InitializeTcp();
+	for(uint uLane = 0; uLane < uLanes && bThreads; uLane++)
+	{
+		Lanes[uLane].pThread = Scheduler::CreateThread("Network", LaneThread, &Lanes[uLane], 32768, NULL, NULL, false);
+		bThreads = (Lanes[uLane].pThread != NULL);
+	}
+	if(!bThreads)
+	{
+		bootStatusMsg(BMS_FAIL, "Could not start the network threads.");
+		Serial->Log("Network: could not start the network threads.");
+	}
+	return bThreads;
+}
+
+static void StartThreads(void)
+{
+	for(uint uLane = 0; uLane < uLanes; uLane++)
+	{
+		Scheduler::StartThread(Lanes[uLane].pThread);
+	}
+}
+
+//The card of a system without one: nothing comes, and nothing can be sent.
+static bool NoCardSend(const byte *pFrame, uint uLength, uint uQueue)
+{
+	return false;
+}
+
+static uint NoCardReceive(byte *pOut, uint uQueue)
+{
+	return 0;
+}
+
+//Processes can still connect to 127.0.0.1, which is this system.
+static bool StartWithoutCard(BootStatusMsg bootStatusMsg)
+{
+	memset(&gDevice, 0, sizeof(gDevice)); //A driver that found nothing can have left something there.
+	gDevice.sName = "None";
+	gDevice.uIrq = NO_IRQ;
+	gDevice.uQueues = 1;
+	gDevice.Send = NoCardSend;
+	gDevice.Receive = NoCardReceive;
+	InitializeUdp();
+	gIpId = GetTickCount();
+	if(!MakeThreads(bootStatusMsg))
+	{
+		return false;
+	}
+	StartThreads();
+	return true;
+}
+
 bool Network::Initialize(BootStatusMsg bootStatusMsg)
 {
     char sText[255];
@@ -1250,10 +1312,11 @@ bool Network::Initialize(BootStatusMsg bootStatusMsg)
 			snprintf(sText, sizeof(sText), "Network: no driver works with the card %04x:%04x.", Card.uVendor, Card.uDeviceId);
 			bootStatusMsg(BMS_VERBOSE, sText);
 			Serial->Log("%s", sText);
-			return true;
 		}
-		Serial->Log("Network: no network card was found.");
-		return true; //This is NOT an error.
+		else{
+			Serial->Log("Network: no network card was found.");
+		}
+		return StartWithoutCard(bootStatusMsg); //This is NOT an error.
 	}
 
 	const byte *pMac = gDevice.uMac;
@@ -1280,16 +1343,8 @@ bool Network::Initialize(BootStatusMsg bootStatusMsg)
 	}
 
 	gPolling = !gDevice.bOwnInterrupts && (gDevice.uIrq == NO_IRQ || gDevice.uIrq < 3 || gDevice.uIrq > 15 || IRQ_InUse(gDevice.uIrq));
-	bool bThreads = InitializeTcp();
-	for(uint uLane = 0; uLane < uLanes && bThreads; uLane++)
+	if(!MakeThreads(bootStatusMsg))
 	{
-		Lanes[uLane].pThread = Scheduler::CreateThread("Network", LaneThread, &Lanes[uLane], 32768, NULL, NULL, false);
-		bThreads = (Lanes[uLane].pThread != NULL);
-	}
-	if(!bThreads)
-	{
-	    bootStatusMsg(BMS_FAIL, "Could not start the network threads.");
-		Serial->Log("Network: could not start the network threads.");
 		gHaveDevice = false;
 		return false;
 	}
@@ -1324,10 +1379,7 @@ bool Network::Initialize(BootStatusMsg bootStatusMsg)
 	}
 
 	SetAddress(&Settings); //The answers of DHCP come while the system starts.
-	for(uint uLane = 0; uLane < uLanes; uLane++)
-	{
-		Scheduler::StartThread(Lanes[uLane].pThread);
-	}
+	StartThreads();
 	return true;
 }
 
@@ -1382,13 +1434,13 @@ bool Network::Configure(const SYSNETINFO *pIn)
 
 uint Network::Ping(uint uAddress, uint uTimeout, uint uSequence)
 {
+	if(IsSelf(uAddress))
+	{
+		return 0;
+	}
 	if(!gHaveDevice || !uIp)
 	{
 		return NET_ERROR;
-	}
-	if(RealAddress(uAddress) == uIp)
-	{
-		return 0;
 	}
 
 	const uint uStart = Now();

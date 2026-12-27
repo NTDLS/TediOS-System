@@ -278,17 +278,17 @@ static bool StartsWith(const char *sText, const char *sStart)
 
 void BrowserForm::PageDone(LOADJOB *pJob)
 {
-	const HttpResponse *pResponse = &pJob->Response;
+	const WebFile *pFile = &pJob->Result;
 	this->bPageLoading = false;
-	if(pResponse->Failed())
+	if(pFile->Failed())
 	{
-		this->ShowError(pResponse->sUrl, pResponse);
+		this->ShowError(pFile->sUrl, pFile);
 		return;
 	}
 
 	//Where it was sent on to, with the part of the page that was asked.
 	char sUrl[URL_MAX];
-	strcpy(sUrl, pResponse->sUrl);
+	strcpy(sUrl, pFile->sUrl);
 	const char *sPart = Url::Fragment(pJob->sUrl);
 	if(sPart && !Url::Fragment(sUrl) && strlen(sUrl) + strlen(sPart) + 2 < URL_MAX)
 	{
@@ -296,9 +296,9 @@ void BrowserForm::PageDone(LOADJOB *pJob)
 		strcat(sUrl, sPart);
 	}
 
-	const char *sType = pResponse->sType;
-	const char *pBody = pResponse->Body.Text();
-	const uint uLength = pResponse->Body.Length();
+	const char *sType = pFile->sType;
+	const char *pBody = pFile->Body.Text();
+	const uint uLength = pFile->Body.Length();
 	const bool bLocal = Url::Is(sUrl, "file");
 	bool bBinary = false;
 	bool bTags = false;
@@ -315,7 +315,7 @@ void BrowserForm::PageDone(LOADJOB *pJob)
 	{
 		this->Source.Clear();
 		this->Source.Add(pBody, uLength);
-		this->Show(sUrl, pBody, uLength, pResponse->sCharset, bLocal);
+		this->Show(sUrl, pBody, uLength, pFile->sCharset, bLocal);
 		char sNext[URL_MAX];
 		uint uSeconds;
 		if(this->View.Refresh(&uSeconds, sNext) && uSeconds < 3600 && (!Url::Is(sNext, "file") || bLocal) && !Url::Is(sNext, "about"))
@@ -414,7 +414,7 @@ void BrowserForm::AddVisit(const char *sUrl)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void BrowserForm::ShowError(const char *sUrl, const HttpResponse *pResponse)
+void BrowserForm::ShowError(const char *sUrl, const WebFile *pFile)
 {
 	TextBuffer Html;
 	TextBuffer Address;
@@ -422,7 +422,7 @@ void BrowserForm::ShowError(const char *sUrl, const HttpResponse *pResponse)
 	Html.Add("<title>No page</title>");
 	Html.Add(gPageStyle);
 	Html.Add("<h1>The page can not be displayed</h1><p>");
-	Html.AddHtml(pResponse->sError);
+	Html.AddHtml(pFile->sError);
 	Html.Add("<p class=g>");
 	Html.AddHtml(Address.Text());
 	this->Source.Clear();

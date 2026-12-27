@@ -47,6 +47,7 @@ namespace Network {
 	uint Receive(uint uHandle, void *pOut, uint uBytes, uint uTimeout, uint uProcess);
 	bool Close(uint uHandle, uint uProcess);
 	bool GetPeer(uint uHandle, SYSNETPEER *pOut, uint uProcess);
+	uint List(NETCONNECTIONINFO *pOut, uint uMaxCount);	//See SYS_NET_LIST. pOut must be memory of the kernel. It takes the locks itself.
 
 	//UDP, all with gNetworkLock. Its handles start at UDP_HANDLE_BASE, so Close() and GetPeer() know which kind they get.
 	uint UdpOpen(uint uPort, uint uProcess);
@@ -54,6 +55,7 @@ namespace Network {
 	uint UdpReceive(uint uHandle, void *pOut, uint uBytes, uint uTimeout, SYSNETPEER *pFrom, uint uProcess);
 	bool UdpClose(uint uHandle, uint uProcess);
 	bool UdpGetPeer(uint uHandle, SYSNETPEER *pOut, uint uProcess);
+	uint UdpList(NETCONNECTIONINFO *pOut, uint uMaxCount);
 	void UdpCloseProcess(uint uProcess);
 }
 

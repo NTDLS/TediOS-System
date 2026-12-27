@@ -102,3 +102,4 @@ The results are `DIALOG_NONE`, `DIALOG_OK`, `DIALOG_CANCEL`, `DIALOG_YES` and `D
 
 `COLOR_BUTTON`, `COLOR_BUTTON_BORDER`, `COLOR_BUTTON_HOT` (the mouse is over it) and `COLOR_BUTTON_PRESSED`, from
 the [theme](../Guide/Themes.md). `SetBackColor()` does not change them.
+| `const char *TypeName()` | `"Button"`, for the form [as text](../Forms/FormDescription.md) |

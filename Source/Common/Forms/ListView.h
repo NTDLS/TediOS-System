@@ -38,6 +38,7 @@
 
 class ListView : public Control {
 public:
+	virtual const char *TypeName(void) { return "ListView"; }
 	ListView(void);
 	virtual ~ListView(void);
 
@@ -81,6 +82,7 @@ public:
 	EventHandler ColumnResized;				//By the user, when the button is released.
 
 protected:
+	virtual void OnDescribe(FormDescription *pOut);
 	virtual void OnPaint(Painter *pPainter);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
 	virtual void OnMouseMove(const MOUSEEVENT *pMouse);

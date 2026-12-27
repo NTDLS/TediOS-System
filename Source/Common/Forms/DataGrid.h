@@ -48,6 +48,7 @@ public:
 
 class DataGrid : public Control {
 public:
+	virtual const char *TypeName(void) { return "DataGrid"; }
 	DataGrid(void);
 	virtual ~DataGrid(void);
 

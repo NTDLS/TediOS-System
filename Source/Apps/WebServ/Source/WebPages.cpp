@@ -11,6 +11,7 @@
 #include "Common/String.H"
 #include "Common/sprintf.H"
 #include "Common/Application/API.h"
+#include "Common/Http/HttpServer.h"
 #include "WebPages.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -21,33 +22,6 @@ static const char gStyle[] = "<style>body{font-family:sans-serif;margin:2em;colo
 	"td+td{text-align:right;color:#666}a{color:#0057a0;text-decoration:none}a:hover{text-decoration:underline}</style>";
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-const char *StatusText(uint uStatus)
-{
-	switch(uStatus)
-	{
-		case 200: return "OK";
-		case 201: return "Created";
-		case 204: return "No Content";
-		case 301: return "Moved Permanently";
-		case 302: return "Found";
-		case 303: return "See Other";
-		case 304: return "Not Modified";
-		case 400: return "Bad Request";
-		case 403: return "Forbidden";
-		case 404: return "Not Found";
-		case 405: return "Method Not Allowed";
-		case 411: return "Length Required";
-		case 413: return "Content Too Large";
-		case 414: return "URI Too Long";
-		case 431: return "Request Header Fields Too Large";
-		case 500: return "Internal Server Error";
-		case 503: return "Service Unavailable";
-		case 504: return "Gateway Timeout";
-		case 505: return "HTTP Version Not Supported";
-	}
-	return (uStatus < 400) ? "OK" : "Error"; //Any other one comes from an application.
-}
 
 static void WriteStart(WebText *pPage, const char *sTitle)
 {
@@ -63,7 +37,7 @@ static void WriteStart(WebText *pPage, const char *sTitle)
 void WriteErrorPage(WebText *pPage, uint uStatus)
 {
 	char sTitle[64];
-	snprintf(sTitle, sizeof(sTitle), "%u %s", uStatus, StatusText(uStatus));
+	snprintf(sTitle, sizeof(sTitle), "%u %s", uStatus, HttpStatusText(uStatus));
 	WriteStart(pPage, sTitle);
 	pPage->Add("<p>TediOS</p></body></html>\n");
 }

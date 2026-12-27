@@ -198,3 +198,4 @@ Private, in `TreeView.cpp`:
 | `GLYPH_WIDTH` | 16 | The room for the `+` or `-` |
 | `ICON_GAP` | 4 | Pixels between the icon and the text |
 | `TREESELECT_*` | | How `Select()` changes the selection, the same as the `SELECT_*` of [ListBox](ListBox.md#constants) |
+| `const char *TypeName()` | `"TreeView"`, for the form [as text](../Forms/FormDescription.md) |

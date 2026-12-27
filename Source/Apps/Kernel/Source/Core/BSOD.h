@@ -13,7 +13,9 @@
 
 #define BSOD(sText) BSODEx(__FILE__, __FUNCTION__, __LINE__, sText)
 
-void BSODEx(const char *sFile, const char *sProc, uint ulLine, const char *sText); //Does not return.
+void BSODEx(const char *sFile, const char *sProc, uint ulLine, const char *sText, bool bCallers = true); //Does not return. bCallers: also from where it was called.
+void PrintCodeAddress(uintptr_t uAddress);
+void PrintCallers(uintptr_t uFrame, uintptr_t uStack);	//The return addresses from a frame on, and where the stack is now.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

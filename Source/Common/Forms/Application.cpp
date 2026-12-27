@@ -12,6 +12,7 @@
 #include "../sprintf.H"
 #include "Application.h"
 #include "Form.h"
+#include "FormDescription.h"
 #include "Timer.h"
 #include "Menu.h"
 
@@ -329,7 +330,13 @@ bool ApplicationLoop::HandleOne(void)
 	{
 		if(pForm->IsOpen() && pForm->Surface.Handle() == Event.uForm)
 		{
-			pForm->HandleEvent(&Event);
+			if(Event.uType == FORMEVENT_DESCRIBE)
+			{
+				FormDescription::Answer(pForm, Event.uData);
+			}
+			else{
+				pForm->HandleEvent(&Event);
+			}
 			break;
 		}
 	}

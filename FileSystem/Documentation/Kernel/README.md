@@ -6,6 +6,7 @@ desktops and the drivers for disks, screens and keyboards are in it. The [driver
 | Page | What is in it |
 |---|---|
 | [Changing the kernel](Extending.md) | A new system call or message, and the rules for kernel code |
+| [Diagnostics](Diagnostics.md) | The log in memory, the blue screen, crashes, and looking into everything while it runs |
 | [Drivers](Drivers.md) | `System\Drivers`: how the kernel finds and loads them, and how to write one for a network card or a sound card |
 | [Boot](Boot.md) | From the BIOS or UEFI to the kernel: CD, hard disk and USB stick |
 | [Libraries](Libraries.md) | The files of applications and libraries, and how processes share libraries |
@@ -41,6 +42,7 @@ desktops and the drivers for disks, screens and keyboards are in it. The [driver
 | | `BIOS` | Calls of the BIOS, for the screen and some disks |
 | | `Efi` | What the loader for [UEFI](Boot.md#uefi) passed on, and restarting with the firmware |
 | | `BSOD` | The blue screen |
+| | `KernelLog`, `Diagnostics` | [The log in memory](Diagnostics.md), crashes, call stacks, and the memory of any process |
 | | `LineEditor` | Typing a line, with the last 10 lines |
 | | `Processor`, `System`, `Startup`, `BootInfo.h`, `Ports.h` | Smaller things |
 | `Drivers` | `Console`, `Consoles` | A text screen, and one for each process |
@@ -247,12 +249,13 @@ read last. `BIOSDISK_INSTEAD_OF_ATA` in `BiosDisks.h` uses the BIOS for every di
 ## When something goes wrong
 
 A process that does something wrong is terminated with `CrashProcess()`, and everything goes on. The same in the kernel is `BSOD()`: the blue screen,
-with the registers and the return addresses of the last functions, also in the log. The other CPUs are stopped, and the PC has to be restarted.
+with the registers and the return addresses of the last functions, also in the log. The other CPUs are stopped, and the PC has to be restarted. It can also
+[restart by itself](Diagnostics.md#the-blue-screen), and the log stays for the next time.
 
-To find the function of an address of the kernel:
+To find the function and the line of an address of the kernel:
 
 ```bat
-x86_64-elf-objdump -d -C Obj\KERNEL\Loader.o
+x86_64-elf-addr2line -f -C -e FileSystem\System\Kernel.sym 0x10A2F0
 ```
 
 Scroll Lock writes every thread to the log, with what it waits for and the system call that it is in. That tells why something hangs.

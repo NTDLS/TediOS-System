@@ -228,3 +228,4 @@ Private ones in `MainMenu.cpp`:
 |---|---|---|
 | `ITEM_PADDING` | 10 | The room at each side of the text of a menu in the bar |
 | `FIRST_LEFT` | 2 | Where the first menu starts |
+| `const char *TypeName()` | `"MainMenu"`, for the form [as text](../Forms/FormDescription.md) |

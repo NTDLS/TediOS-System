@@ -27,6 +27,7 @@
 
 class TextEditor : public Control, public EditTarget {
 public:
+	virtual const char *TypeName(void) { return "TextEditor"; }
 	TextEditor(void);
 	virtual ~TextEditor(void);
 

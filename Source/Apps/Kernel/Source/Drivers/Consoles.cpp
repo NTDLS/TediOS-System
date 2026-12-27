@@ -328,6 +328,19 @@ VCONSOLE *Consoles::FindHosted(uint uProcessId)
 	return NULL;
 }
 
+VCONSOLE *Consoles::FindShown(uint uProcessId)
+{
+	VCONSOLE *pConsole = FindHosted(uProcessId);
+	if(!pConsole)
+	{
+		const uint uFlags = KLock_Acquire(&gProcessLock);
+		const PROCESS *pProcess = uProcessId ? FindProcess(uProcessId) : NULL;
+		pConsole = pProcess ? pProcess->pConsole : NULL; //That stays as long as gDisplayLock.
+		KLock_Release(&gProcessLock, uFlags);
+	}
+	return pConsole;
+}
+
 bool Consoles::SendKey(VCONSOLE *pConsole, const KEYPRESS *pKey)
 {
 	const uint uFlags = KLock_Acquire(&gInputLock);

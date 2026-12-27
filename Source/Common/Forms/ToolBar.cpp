@@ -9,6 +9,7 @@
 
 #include "../STDLib.H"
 #include "../Imaging/Icons.h"
+#include "FormDescription.h"
 #include "ToolBar.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -125,6 +126,21 @@ void ToolBar::SetHot(ToolBarButton *pButton)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//The hint is the only text of a button.
+void ToolBar::OnDescribe(FormDescription *pOut)
+{
+	Control::OnDescribe(pOut);
+	int iLeft = BAR_MARGIN;
+	for(ToolBarButton *pButton = this->pFirst; pButton; pButton = pButton->pNext)
+	{
+		if(pButton->sHint)
+		{
+			pOut->AddPart(Rect(iLeft, 0, pButton->Width(), this->iHeight), pButton->sHint);
+		}
+		iLeft += pButton->Width();
+	}
+}
 
 void ToolBar::OnPaint(Painter *pPainter)
 {

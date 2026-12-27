@@ -89,3 +89,4 @@ Left and Right select another tab while it has the focus. `TABSTRIP_HEIGHT` is 2
 | [Parent and children](Control.md#parent-and-children) | `Parent()`, `FindForm()` |
 | [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
 | [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
+| `const char *TypeName()` | `"TabStrip"`, for the form [as text](../Forms/FormDescription.md) |

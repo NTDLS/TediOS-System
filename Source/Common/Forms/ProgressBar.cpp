@@ -9,6 +9,7 @@
 
 #include "../STDLib.H"
 #include "../sprintf.H"
+#include "FormDescription.h"
 #include "ProgressBar.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -41,6 +42,12 @@ void ProgressBar::SetValue(int iValue)
 		this->iValue = iValue;
 		this->Invalidate();
 	}
+}
+
+void ProgressBar::OnDescribe(FormDescription *pOut)
+{
+	Control::OnDescribe(pOut);
+	pOut->AddState("value %d from %d to %d", this->iValue, this->iMinimum, this->iMaximum);
 }
 
 void ProgressBar::OnPaint(Painter *pPainter)

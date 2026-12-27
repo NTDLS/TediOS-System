@@ -71,6 +71,11 @@ extern "C" int ApplicationMain(void)
 | `char **GetDrag(uint uId, uint *pCount)` | The paths that are dragged, `uId` is the `uData` of the event. Release them with one `free()`. `NULL` when something else is dragged since then |
 | `bool Activate(uint uForm)`<br>`bool SetState(uint uForm, uint uState)` | Any form, for the owner of the desktop, like a taskbar |
 | `bool Capture(uint uForm, uint *pOut, uint uWidth, uint uHeight)` | The pixels of any form, 0x00RRGGBB, also when others cover it or when it is minimized. With 0 instead of a form: the whole screen, without the pointer. `false` if it has another size than this |
+| `bool RequestClose(uint uForm)` | Any form, as if the user closes it: it can ask a question first |
+| `uint Describe(uint uForm, char *pOut, uint uBytes, uint uTimeout)` | What is on any form, [as text](../Forms/FormDescription.md). Returns the length, also if it did not fit. 0 if its application does not answer in time, in milliseconds |
+| `bool AnswerDescribe(uint uId, const char *pText, uint uBytes)` | The answer to `FORMEVENT_DESCRIBE`. The Forms library does it. `false` if nobody waits for it any more |
+
+`List()`, `Activate()`, `Capture()`, `RequestClose()` and `Describe()` also work for an application that is on no desktop, like a server.
 
 | Member of `SYSDESKTOPINFO` | Meaning |
 |---|---|
@@ -135,6 +140,7 @@ extern "C" int ApplicationMain(void)
 | `FORMEVENT_DROP` | 14 | They were dropped on it, the same |
 | `FORMEVENT_DRAGLEAVE` | 15 | They are not over it any more, or Esc was pressed |
 | `FORMEVENT_DRAGEND` | 16 | For the form that called `StartDrag()`: it is over |
+| `FORMEVENT_DESCRIBE` | 17 | Somebody wants to know what is on it. `uData` is the `uId` for `AnswerDescribe()` |
 
 There is no event to draw: the kernel has the pixels of every form.
 

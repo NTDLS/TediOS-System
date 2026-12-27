@@ -18,6 +18,7 @@
 
 class Panel : public Control {
 public:
+	virtual const char *TypeName(void) { return "Panel"; }
 	Panel(void);
 
 	void SetBorderStyle(uint uBorder) { this->uBorder = uBorder; this->Invalidate(); }	//PANELBORDER_*

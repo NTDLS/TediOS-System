@@ -162,6 +162,23 @@ static DESKTOP *CurrentDesktop(void)
 	return uId ? FindDesktop(uId) : NULL;
 }
 
+//The desktop in front, or else the first one. NULL if there is none.
+static DESKTOP *FrontDesktop(void)
+{
+	DESKTOP *pFound = gDesktops;
+	for(DESKTOP *pDesktop = gDesktops; pDesktop; pDesktop = pDesktop->pNext)
+	{
+		pFound = (pDesktop->pConsole == Consoles::Front()) ? pDesktop : pFound;
+	}
+	return pFound;
+}
+
+//For looking at a desktop, and bringing its forms to the front: a process that is on none can do that with the one in front.
+static DESKTOP *SeenDesktop(void)
+{
+	return CurrentProcess()->uDesktop ? CurrentDesktop() : FrontDesktop();
+}
+
 static KFORM *FindForm(uint uId)
 {
 	for(DESKTOP *pDesktop = gDesktops; pDesktop; pDesktop = pDesktop->pNext)
@@ -1002,15 +1019,10 @@ bool Desktops::GetInfo(SYSDESKTOPINFO *pOut)
 	return true;
 }
 
-//The desktop in front, or else the first one.
 bool Desktops::Join(bool bJoin)
 {
 	MutexGuard Guard(&gDisplayLock);
-	const DESKTOP *pFound = gDesktops;
-	for(const DESKTOP *pDesktop = gDesktops; pDesktop; pDesktop = pDesktop->pNext)
-	{
-		pFound = (pDesktop->pConsole == Consoles::Front()) ? pDesktop : pFound;
-	}
+	const DESKTOP *pFound = FrontDesktop();
 	PROCESS *pProcess = CurrentProcess();
 	if(bJoin && pFound && !pProcess->uDesktop)
 	{
@@ -1200,7 +1212,7 @@ bool Desktops::PreferencesChanged(void)
 uint Desktops::List(SYSFORMINFO *pOut, uint uMaxCount)
 {
 	MutexGuard Guard(&gDisplayLock);
-	DESKTOP *pDesktop = CurrentDesktop();
+	DESKTOP *pDesktop = SeenDesktop();
 	if(!pDesktop)
 	{
 		return 0;
@@ -1365,6 +1377,106 @@ void Desktops::AskToClose(void)
 		}
 	}
 }
+
+bool Desktops::RequestClose(uint uForm)
+{
+	MutexGuard Guard(&gDisplayLock);
+	const KFORM *pForm = FindForm(uForm);
+	if(pForm)
+	{
+		PostSimple(pForm, FORMEVENT_CLOSE, 0);
+	}
+	return pForm != NULL;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+bool Desktops::ReadScreen(const VCONSOLE *pConsole, uint *pWidth, uint *pHeight, uint *pOut)
+{
+	const DESKTOP *pDesktop = pConsole->pDesktop;
+	if(!pDesktop)
+	{
+		return false;
+	}
+	*pWidth = pDesktop->uWidth;
+	*pHeight = pDesktop->uHeight;
+	if(pOut)
+	{
+		memcpy(pOut, pDesktop->pScreen, pDesktop->uWidth * pDesktop->uHeight * sizeof(uint));
+	}
+	return true;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//What is on a form: one question at a time.
+static MUTEX gDescribeLock;		//For the whole question. Before gDisplayLock.
+static MUTEX gAnswerLock;		//For the variables below. Nothing else is locked with it.
+static uint gDescribeId;		//Another one for each question, 0 when nobody waits.
+static uint gLastDescribeId;
+static char *gAnswer;			//Allocated. NULL until it is there.
+static uint gAnswerBytes;
+static WAITQUEUE gAnswered;
+
+//Only from the process that has the form: that is the one that got the id.
+bool Desktops::Answer(uint uId, const char *pIn, uint uBytes)
+{
+	MutexGuard Guard(&gAnswerLock);
+	if(!uId || uId != gDescribeId || gAnswer || !(gAnswer = (char *)malloc(uBytes + 1)))
+	{
+		return false;
+	}
+	memcpy(gAnswer, pIn, uBytes);
+	gAnswerBytes = uBytes;
+	Scheduler::WakeAll(&gAnswered);
+	return true;
+}
+
+uint Desktops::Describe(uint uForm, char *pOut, uint uBytes, uint uTimeout)
+{
+	MutexGuard Guard(&gDescribeLock);
+	uint uId;
+	{
+		MutexGuard AnswerGuard(&gAnswerLock);
+		gLastDescribeId += (gLastDescribeId == 0xFFFFFFFFu) ? 2 : 1;
+		gDescribeId = gLastDescribeId;
+		uId = gDescribeId;
+	}
+	uint uProcess = 0;
+	{
+		MutexGuard DisplayGuard(&gDisplayLock);
+		const KFORM *pForm = FindForm(uForm);
+		if(pForm)
+		{
+			uProcess = pForm->uProcessId;
+			PostSimple(pForm, FORMEVENT_DESCRIBE, uId);
+		}
+	}
+	const uint uStart = GetTickCount();
+	bool bWait = uProcess != 0 && uProcess != CurrentProcessId();
+	while(bWait)
+	{
+		const uint uSeen = gAnswered.uGeneration;
+		{
+			MutexGuard AnswerGuard(&gAnswerLock);
+			bWait = gAnswer == NULL;
+		}
+		const uint uPassed = GetTickCount() - uStart;
+		bWait = bWait && uPassed < uTimeout && Scheduler::Wait(&gAnswered, uSeen, uTimeout - uPassed, true) != WAKE_KILLED;
+	}
+	MutexGuard AnswerGuard(&gAnswerLock);
+	const uint uLength = gAnswer ? gAnswerBytes : 0;
+	if(gAnswer)
+	{
+		memcpy(pOut, gAnswer, (uLength < uBytes) ? uLength : uBytes);
+		free(gAnswer);
+	}
+	gAnswer = NULL;
+	gDescribeId = 0;
+	return uLength;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 bool Desktops::HasProcessForms(void)
 {
@@ -1563,7 +1675,7 @@ bool Desktops::Activate(uint uForm)
 	MutexGuard Guard(&gDisplayLock);
 	//Any process of the desktop can do this, like the Task Manager.
 	KFORM *pForm = FindForm(uForm);
-	if(!pForm || pForm->pDesktop != CurrentDesktop())
+	if(!pForm || pForm->pDesktop != SeenDesktop())
 	{
 		return false;
 	}
@@ -1642,7 +1754,7 @@ bool Desktops::SetPreview(uint uForm, const FORMPREVIEW *pPreview)
 bool Desktops::Capture(uint uForm, uint *pOut, uint uWidth, uint uHeight)
 {
 	MutexGuard Guard(&gDisplayLock);
-	const DESKTOP *pDesktop = CurrentDesktop();
+	const DESKTOP *pDesktop = SeenDesktop();
 	const KFORM *pForm = uForm ? FindForm(uForm) : NULL;
 	if(!pDesktop || (uForm && (!pForm || pForm->pDesktop != pDesktop)))
 	{

@@ -95,3 +95,4 @@ A letter selects the next row that starts with it.
 | [Parent and children](Control.md#parent-and-children) | `Add(pChild)`, `Remove(pChild)`, `Parent()`, `FindForm()` |
 | [Drawing it again](Control.md#drawing) | `Invalidate()`, `Invalidate(rArea)` |
 | [Events](Control.md#events) | `Click`, `DoubleClick`, `TextChanged`, `Resize`, `GotFocus`, `LostFocus`, `ItemDrag`, `DragOver`, `DragLeave`, `DragDrop` |
+| `const char *TypeName()` | `"ListView"`, for the form [as text](../Forms/FormDescription.md) |

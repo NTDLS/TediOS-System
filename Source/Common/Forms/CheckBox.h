@@ -16,6 +16,7 @@
 
 class CheckBox : public Control {
 public:
+	virtual const char *TypeName(void) { return "CheckBox"; }
 	CheckBox(void);
 
 	void SetChecked(bool bChecked);
@@ -28,6 +29,7 @@ public:
 	EventHandler CheckedChanged;
 
 protected:
+	virtual void OnDescribe(FormDescription *pOut);
 	virtual void OnPaint(Painter *pPainter);
 	virtual void OnClick(void);
 	virtual bool OnKeyDown(const KEYPRESS *pKey);

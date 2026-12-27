@@ -1,25 +1,22 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#ifndef _BROWSER_URL_CPP_
-#define _BROWSER_URL_CPP_
+#ifndef _HTTP_URL_CPP_
+#define _HTTP_URL_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     The functions of Url.h.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Common/STDLib.H"
-#include "Common/String.H"
+#include "../STDLib.H"
+#include "../String.H"
+#include "../sprintf.H"
+#include "../HttpText.h"
 
 #include "Url.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 static const char gHex[] = "0123456789ABCDEF";
-
-static int HexDigit(char cChar)
-{
-	return (cChar >= '0' && cChar <= '9') ? cChar - '0' : (ToUpper(cChar) >= 'A' && ToUpper(cChar) <= 'F') ? ToUpper(cChar) - 'A' + 10 : -1;
-}
 
 static void AddPercent(TextBuffer *pOut, char cChar)
 {
@@ -260,9 +257,9 @@ bool Url::ToPath(const char *sUrl, char *sOut)
 	while(*pPath && *pPath != '?' && *pPath != '#' && uLength < APPLICATION_MAX_PATH - 1)
 	{
 		char cChar = *pPath++;
-		if(cChar == '%' && HexDigit(pPath[0]) >= 0 && HexDigit(pPath[1]) >= 0)
+		if(cChar == '%' && HexValue(pPath[0]) >= 0 && HexValue(pPath[1]) >= 0)
 		{
-			cChar = (char)(HexDigit(pPath[0]) * 16 + HexDigit(pPath[1]));
+			cChar = (char)(HexValue(pPath[0]) * 16 + HexValue(pPath[1]));
 			pPath += 2;
 		}
 		sOut[uLength++] = (cChar == '/') ? '\\' : cChar;
@@ -276,40 +273,126 @@ uint Url::DefaultPort(const char *sUrl)
 	return Is(sUrl, "https") ? 443 : 80;
 }
 
-bool Url::Split(const char *sUrl, char *sHost, uint *pPort, char *sPath)
+//The user or password of an address, where "%40" is a "@". False if it is too long.
+static bool DecodeUser(const char *pFrom, uint uLength, char *sOut)
 {
-	if(!IsWeb(sUrl))
+	uint uOut = 0;
+	for(uint uChar = 0; uChar < uLength; uChar++)
+	{
+		char c = pFrom[uChar];
+		if(c == '%' && uChar + 2 < uLength && HexValue(pFrom[uChar + 1]) >= 0 && HexValue(pFrom[uChar + 2]) >= 0)
+		{
+			c = (char)(HexValue(pFrom[uChar + 1]) * 16 + HexValue(pFrom[uChar + 2]));
+			uChar += 2;
+		}
+		if(uOut + 1 >= URL_MAX_USER || !c)
+		{
+			return false;
+		}
+		sOut[uOut++] = c;
+	}
+	sOut[uOut] = '\0';
+	return true;
+}
+
+bool Url::Parse(const char *sUrl, WEBADDRESS *pOut)
+{
+	memset(pOut, 0, sizeof(WEBADDRESS));
+	const uint uScheme = SchemeLength(sUrl);
+	if(!IsWeb(sUrl) || sUrl[uScheme + 1] != '/' || sUrl[uScheme + 2] != '/')
 	{
 		return false;
 	}
-	const uint uPath = PathStart(sUrl);
-	const char *pName = sUrl + SchemeLength(sUrl) + 3; //After "://".
-	const char *pEnd = sUrl + uPath;
-	for(const char *pChar = pName; pChar < pEnd; pChar++) //"user:password@" is not used.
+	pOut->bSecure = Is(sUrl, "https");
+	const char *pName = sUrl + uScheme + 3;
+	const char *pPath = sUrl + PathStart(sUrl);
+
+	//"user:password@" is before the last "@".
+	for(const char *pAt = pPath; pAt-- > pName; )
 	{
-		if(*pChar == '@')
+		if(*pAt != '@')
 		{
-			pName = pChar + 1;
+			continue;
+		}
+		const char *pColon = pName;
+		while(pColon < pAt && *pColon != ':')
+		{
+			pColon++;
+		}
+		if(!DecodeUser(pName, pColon - pName, pOut->sUser) || (pColon < pAt && !DecodeUser(pColon + 1, pAt - pColon - 1, pOut->sPassword)))
+		{
+			return false;
+		}
+		pName = pAt + 1;
+		break;
+	}
+
+	uint uHost = 0;
+	for(; pName < pPath && *pName != ':'; pName++)
+	{
+		if((!IsLetterOrDigit(*pName) && *pName != '.' && *pName != '-' && *pName != '_') || uHost + 1 >= URL_MAX_HOST)
+		{
+			return false;
+		}
+		pOut->sHost[uHost++] = *pName;
+	}
+	pOut->uPort = pOut->bSecure ? 443 : 80;
+	if(pName + 1 < pPath) //A ":" without a number is allowed.
+	{
+		pOut->uPort = 0;
+		for(pName++; pName < pPath; pName++)
+		{
+			if(!isdigit(*pName) || pOut->uPort > 65535)
+			{
+				return false;
+			}
+			pOut->uPort = pOut->uPort * 10 + (uint)(*pName - '0');
 		}
 	}
-	uint uLength = 0;
-	while(pName < pEnd && *pName != ':' && uLength < URL_MAX_HOST - 1)
+	if(!uHost || !pOut->uPort || pOut->uPort > 65535)
 	{
-		sHost[uLength++] = *pName++;
+		return false;
 	}
-	sHost[uLength] = '\0';
-	*pPort = DefaultPort(sUrl);
-	if(pName < pEnd && *pName == ':' && pName + 1 < pEnd)
+
+	//What does not belong into an address would end up in the request.
+	uint uOut = 0;
+	if(*pPath != '/')
 	{
-		*pPort = atoi(pName + 1);
+		pOut->sPath[uOut++] = '/';
 	}
-	CopyText(sPath, URL_MAX, sUrl + uPath);
-	const int iFragment = IndexOf(sPath, '#');
-	if(iFragment >= 0)
+	for(; *pPath && *pPath != '#'; pPath++)
 	{
-		sPath[iFragment] = '\0';
+		if(uOut + 4 > URL_MAX)
+		{
+			return false;
+		}
+		if((byte)*pPath <= ' ' || (byte)*pPath >= 0x7F)
+		{
+			pOut->sPath[uOut++] = '%';
+			pOut->sPath[uOut++] = gHex[(byte)*pPath >> 4];
+			pOut->sPath[uOut++] = gHex[(byte)*pPath & 15];
+		}
+		else{
+			pOut->sPath[uOut++] = *pPath;
+		}
 	}
-	return uLength > 0 && *pPort > 0 && *pPort < 65536;
+	pOut->sPath[uOut] = '\0';
+	return true;
+}
+
+void Url::Format(const WEBADDRESS *pAddress, char *sOut, uint uSize)
+{
+	char sPort[16] = "";
+	if(pAddress->uPort != (pAddress->bSecure ? 443u : 80u))
+	{
+		snprintf(sPort, sizeof(sPort), ":%u", pAddress->uPort);
+	}
+	snprintf(sOut, uSize, "%s%s%s%s", pAddress->bSecure ? "https://" : "http://", pAddress->sHost, sPort, pAddress->sPath);
+}
+
+bool Url::SameServer(const WEBADDRESS *pFirst, const WEBADDRESS *pSecond)
+{
+	return pFirst->bSecure == pSecond->bSecure && pFirst->uPort == pSecond->uPort && strcmpi(pFirst->sHost, pSecond->sHost) == 0;
 }
 
 const char *Url::Fragment(const char *sUrl)

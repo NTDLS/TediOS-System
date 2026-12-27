@@ -24,6 +24,7 @@
 #include "LoadFiles.h"
 #include "BSOD.h"
 #include "Debugging.h"
+#include "Diagnostics.h"
 #include "ISR.H"
 #include "MemoryManager.h"
 #include "Paging.H"
@@ -672,6 +673,21 @@ static void StopWaiting(PROCESS *pProcess)
 	}
 }
 
+PROCESS *HoldProcess(uint uId)
+{
+	const uint uFlags = KLock_Acquire(&gProcessLock);
+	PROCESS *pProcess = uId ? FindProcess(uId) : NULL;
+	if(pProcess && pProcess->pDirectory)
+	{
+		pProcess->uWaiters++;
+	}
+	else{
+		pProcess = NULL;
+	}
+	KLock_Release(&gProcessLock, uFlags);
+	return pProcess;
+}
+
 void ReleaseProcess(PROCESS *pProcess)
 {
 	const uint uFlags = KLock_Acquire(&gProcessLock);
@@ -1147,6 +1163,7 @@ void CrashProcess(const char *sReason, struct regs *r, uintptr_t uFaultAddress)
 {
 	Scheduler::AbandonAll(); //The system call that it crashed in does not go on, and what follows takes the locks in their order.
 	Debugging::BeforeCrash(sReason, r, uFaultAddress);
+	Diagnostics::ProcessCrashed(sReason, r, uFaultAddress);
 	SerialPort::CloseAll(CurrentProcessId()); //The reason belongs in the log.
 	{
 		MutexGuard Guard(&gDisplayLock);

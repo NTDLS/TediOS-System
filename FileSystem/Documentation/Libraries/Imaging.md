@@ -109,6 +109,7 @@ AddressSanitizer.
 | Function | What it does |
 |---|---|
 | `bool ImageWriter::Save(const Image *pImage, const char *sPath, const char **sError)` | Saves it. The path must be complete. `false` with the reason in `sError` |
+| `byte *ImageWriter::MakePNG(const Image *pImage, uint *pBytes, const char **sError)` | The bytes of a PNG file, to send them. Release them with `free()`. `NULL` with the reason in `sError` |
 | `bool ImageWriter::CanSave(const char *sPath)` | The name ends in `.png` or `.bmp` |
 
 The extension says which kind it is. PNG files are RGB, or RGBA when something is transparent. BMP files have 24 bits and no alpha: what is

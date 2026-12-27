@@ -49,6 +49,13 @@ namespace Desktops {
 	bool SetPreview(uint uForm, const FORMPREVIEW *pPreview);	//See SYS_FORM_SETPREVIEW.
 	bool Capture(uint uForm, uint *pOut, uint uWidth, uint uHeight);	//See SYS_DESKTOP_CAPTURE.
 
+	//See SYS_FORM_DESCRIBE, ANSWER and REQUESTCLOSE. pOut and pIn must be memory of the kernel.
+	uint Describe(uint uForm, char *pOut, uint uBytes, uint uTimeout);
+	bool Answer(uint uId, const char *pIn, uint uBytes);
+	bool RequestClose(uint uForm);
+	//The screen of the desktop on a console, and its size. pOut can be NULL. False if there is no desktop on it. With gDisplayLock.
+	bool ReadScreen(const struct _tag_Virtual_Console *pConsole, uint *pWidth, uint *pHeight, uint *pOut);
+
 	//For shutting down: asks every form but those of the owner of its desktop to close, with FORMEVENT_CLOSE.
 	void AskToClose(void);
 	bool HasProcessForms(void);		//Is one of them still there?

@@ -145,6 +145,7 @@ extern "C" int ApplicationMain(void)
   calculate it again in `OnFontChanged()`.
 - **Set the size in the constructor**, so that the control works without `SetBounds()`.
 - **Set every member in the constructor.** Memory from `new` is not cleared, and neither is the stack.
+- **Override `TypeName()`**, so that others who read the form [as text](FormDescription.md) know what it is. A state that is not in a text goes in `OnDescribe()`.
 - A control can have children of its own. Add them in its constructor and place them in `OnResize()`, like `ListBox` does with its
   `ScrollBar`. See the example in [ScrollBar](../Controls/ScrollBar.md#example).
 

@@ -26,6 +26,8 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#define BOOT_START			0x100000u		//Of the kernel, see link.ld.
+#define BOOT_STACK_LIMIT	65536			//The boot thread has the stack of "Start.asm", which is not larger.
 #define STACK_GUARD			0x5AFE57ACu	//At the bottom of each stack, to catch an overflow.
 #define IDLE_STACK_SIZE		8192
 #define MUTEX_SPIN_TIME		50				//Microseconds to try to get a mutex before the thread stops running.
@@ -822,56 +824,101 @@ void Scheduler::FreeThread(THREAD *pThread)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//A copy of what the log needs of a thread. The list can only be read with the scheduler's lock, and writing to the log takes others.
-typedef struct _tag_Thread_Text {
-	uint uId;
-	const char *sName;
-	uint uProcessId;
-	uint uState;
-	uint uCpu;
-	uint uCpuTime;
-	uint uSysCall;
-	const WAITQUEUE *pQueue;
-	uint uGeneration;
-	bool bInterruptible;
-	bool bTimed;
-	uint uWakeTime;
-	uint uMutexCount;
-} THREADTEXT;
-
-#define MAX_DUMPED_THREADS	128
-
-static uint CopyThreads(THREADTEXT *pOut)
+//A copy: the list can only be read with the scheduler's lock, and writing to the log or to a process takes others.
+uint Scheduler::ListThreads(THREADINFO *pOut, uint uMaxCount)
 {
 	uint uCount = 0;
+	const uint uNow = GetTickCount();
 	const uint uFlags = Irq_Save();
 	Spin_Acquire(&gSchedulerLock);
-	for(const THREAD *pThread = gAllThreads; pThread && uCount < MAX_DUMPED_THREADS; pThread = pThread->pNextOfAll)
+	for(const THREAD *pThread = gAllThreads; pThread; pThread = pThread->pNextOfAll, uCount++)
 	{
-		THREADTEXT *pText = &pOut[uCount++];
-		pText->uId = pThread->uId;
-		pText->sName = pThread->sName;
-		pText->uProcessId = pThread->pProcess ? pThread->pProcess->uId : 0;
-		pText->uState = pThread->uState;
-		pText->uCpu = pThread->uCpu;
-		pText->uCpuTime = (uint)(pThread->uCpuMicroseconds / 1000);
-		pText->uSysCall = pThread->uSysCall;
-		pText->pQueue = (pThread->uState == THREAD_BLOCKED) ? pThread->pWaitingOn : NULL;
-		pText->uGeneration = pText->pQueue ? pText->pQueue->uGeneration : 0;
-		pText->bInterruptible = pThread->bInterruptible;
-		pText->bTimed = pThread->bTimed;
-		pText->uWakeTime = pThread->uWakeTime;
-		pText->uMutexCount = pThread->uMutexCount;
+		if(uCount >= uMaxCount)
+		{
+			continue;
+		}
+		THREADINFO *pInfo = &pOut[uCount];
+		memset(pInfo, 0, sizeof(*pInfo));
+		const WAITQUEUE *pQueue = (pThread->uState == THREAD_BLOCKED) ? pThread->pWaitingOn : NULL;
+		pInfo->uId = pThread->uId;
+		pInfo->uProcess = pThread->pProcess ? pThread->pProcess->uId : 0;
+		pInfo->uState = pThread->uState; //THREADSTATE_* are the same numbers.
+		pInfo->uCpu = pThread->uCpu;
+		pInfo->uCpuTime = (uint)(pThread->uCpuMicroseconds / 1000);
+		pInfo->uSysCall = pThread->uSysCall;
+		pInfo->uMutexes = pThread->uMutexCount;
+		pInfo->uQueue = (uintptr_t)pQueue;
+		pInfo->uGeneration = pQueue ? pQueue->uGeneration : 0;
+		pInfo->bInterruptible = pQueue && pThread->bInterruptible;
+		pInfo->bTimed = pQueue && pThread->bTimed;
+		pInfo->iTimeLeft = pInfo->bTimed ? (int)(pThread->uWakeTime - uNow) : 0;
+		strncpy(pInfo->sName, pThread->sName, sizeof(pInfo->sName) - 1);
 	}
 	Spin_Release(&gSchedulerLock);
 	Irq_Restore(uFlags);
 	return uCount;
 }
 
+//The registers that SwitchTo() has saved, from where the stack ends.
+#define SAVED_RBP		6
+#define SAVED_ADDRESS	7
+
+uint Scheduler::TraceThread(uint uThread, ui64 *pOut, uint uMaxCount, uint *pProcess)
+{
+	uint uCount = 0;
+	*pProcess = 0;
+	const uint uFlags = Irq_Save();
+	Spin_Acquire(&gSchedulerLock);
+	const THREAD *pThread = gAllThreads;
+	while(pThread && pThread->uId != uThread)
+	{
+		pThread = pThread->pNextOfAll;
+	}
+	if(pThread && pThread->uState != THREAD_DEAD)
+	{
+		*pProcess = pThread->pProcess ? pThread->pProcess->uId : 0;
+		uintptr_t uFrame = 0;
+		uintptr_t uLowest = 0;
+		if(pThread == Current())
+		{
+			uFrame = (uintptr_t)__builtin_frame_address(0);
+			uLowest = uFrame;
+		}
+		else if(pThread->uState != THREAD_RUNNING)
+		{
+			const uintptr_t *pSaved = (const uintptr_t *)pThread->uStack;
+			uLowest = pThread->uStack;
+			uFrame = pSaved[SAVED_RBP];
+			if(uMaxCount)
+			{
+				pOut[uCount++] = pSaved[SAVED_ADDRESS];
+			}
+		}
+		//The first frame that is not higher on the same stack belongs to the process, or to nobody.
+		const uintptr_t uEnd = pThread->pStack ? (uintptr_t)pThread->pStack + pThread->uStackSize : uLowest + BOOT_STACK_LIMIT;
+		while(uCount < uMaxCount && !(uFrame % sizeof(uintptr_t)) && uFrame > uLowest && uFrame + 2 * sizeof(uintptr_t) <= uEnd)
+		{
+			const uintptr_t *pFrame = (const uintptr_t *)uFrame;
+			if(pFrame[1] < BOOT_START || pFrame[1] >= PROCESS_IMAGE_ADDRESS)
+			{
+				break;
+			}
+			pOut[uCount++] = pFrame[1];
+			uLowest = uFrame;
+			uFrame = pFrame[0];
+		}
+	}
+	Spin_Release(&gSchedulerLock);
+	Irq_Restore(uFlags);
+	return uCount;
+}
+
+#define MAX_DUMPED_THREADS	128
+
 void Scheduler::DumpThreads(void)
 {
 	static const char *sStates[] = { "?", "ready", "running", "blocked", "dead" };
-	static THREADTEXT Threads[MAX_DUMPED_THREADS];
+	static THREADINFO Threads[MAX_DUMPED_THREADS];
 	static volatile uint uBusy;
 	if(AtomicExchange(&uBusy, 1))
 	{
@@ -899,28 +946,28 @@ void Scheduler::DumpThreads(void)
 	}
 	KLock_Dump();
 	SysCall_DumpStats();
-	const uint uCount = CopyThreads(Threads);
-	for(uint uThread = 0; uThread < uCount; uThread++)
+	const uint uCount = ListThreads(Threads, MAX_DUMPED_THREADS);
+	for(uint uThread = 0; uThread < uCount && uThread < MAX_DUMPED_THREADS; uThread++)
 	{
-		const THREADTEXT *pText = &Threads[uThread];
+		const THREADINFO *pText = &Threads[uThread];
 		char sSysCall[16] = "-";
 		if(pText->uSysCall != NO_SYSCALL)
 		{
 			snprintf(sSysCall, sizeof(sSysCall), "%u", pText->uSysCall);
 		}
 		char sWait[96] = "";
-		if(pText->pQueue)
+		if(pText->uQueue)
 		{
-			snprintf(sWait, sizeof(sWait), ", on %p (generation %u)%s", pText->pQueue, pText->uGeneration, pText->bInterruptible ? ", CTRL+C ends it" : "");
+			snprintf(sWait, sizeof(sWait), ", on %p (generation %u)%s", (void *)pText->uQueue, pText->uGeneration, pText->bInterruptible ? ", CTRL+C ends it" : "");
 			if(pText->bTimed)
 			{
 				char sTime[24];
-				snprintf(sTime, sizeof(sTime), ", %d ms left", (int)(pText->uWakeTime - uNow));
+				snprintf(sTime, sizeof(sTime), ", %d ms left", pText->iTimeLeft);
 				strcat(sWait, sTime);
 			}
 		}
-		Serial->Log("  %u %s, process %u, %s on CPU %u, %u ms CPU, system call %s, %u mutexes%s", pText->uId, pText->sName, pText->uProcessId,
-			sStates[pText->uState <= THREAD_DEAD ? pText->uState : 0], pText->uCpu, pText->uCpuTime, sSysCall, pText->uMutexCount, sWait);
+		Serial->Log("  %u %s, process %u, %s on CPU %u, %u ms CPU, system call %s, %u mutexes%s", pText->uId, pText->sName, pText->uProcess,
+			sStates[pText->uState <= THREAD_DEAD ? pText->uState : 0], pText->uCpu, pText->uCpuTime, sSysCall, pText->uMutexes, sWait);
 	}
 	AtomicStore(&uBusy, 0);
 }

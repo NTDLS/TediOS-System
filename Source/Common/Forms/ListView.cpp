@@ -9,6 +9,7 @@
 
 #include "../STDLib.H"
 #include "../String.H"
+#include "FormDescription.h"
 #include "ListView.h"
 #include "Application.h"
 #include "CheckBox.h"
@@ -502,6 +503,12 @@ void ListView::PaintHead(Painter *pPainter)
 		pPainter->FillRect(bHot ? iX - 2 : iX - 1, bHot ? 1 : 4, bHot ? 3 : 1, bHot ? HEAD_HEIGHT - 1 : HEAD_HEIGHT - 6, bHot ? COLOR_SELECT : COLOR_BORDER);
 	}
 	pPainter->FillRect(1, HEAD_HEIGHT, this->iWidth - 2, 1, COLOR_BORDER);
+}
+
+void ListView::OnDescribe(FormDescription *pOut)
+{
+	Control::OnDescribe(pOut);
+	pOut->AddState("row %d of %d", this->iSelected + 1, this->iRows);
 }
 
 void ListView::OnPaint(Painter *pPainter)

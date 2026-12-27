@@ -31,6 +31,7 @@
 
 class FileDialog : public Form {
 public:
+	virtual const char *TypeName(void) { return "FileDialog"; }
 	void SetDirectory(const char *sDirectory);	//Where it starts. A relative path is from the current directory.
 	void SetFileName(const char *sName);	//The name it suggests, for Save.
 	void SetExtension(const char *sExtension) { this->sExtension = sExtension; }	//Only displays files that end in it, like ".bxe". NULL for all.

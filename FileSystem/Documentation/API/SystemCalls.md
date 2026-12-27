@@ -96,6 +96,9 @@ See [Desktop and forms](Desktop.md). A process belongs to the desktop of the pro
 | 188 | `SYS_DRAG_GET` | `(uint uId, void *pOut, uint uBytes)` -> how many bytes were dragged, also if they did not fit. 0 if something else is dragged since then |
 | 189 | `SYS_FORM_SETPREVIEW` | `(uint uForm, const FORMPREVIEW *pIn)` -> bool. Displays where a form that is dragged would go, below it and over all other forms. `NULL` or the end of the form removes it. A desktop has one |
 | 190 | `SYS_DESKTOP_CAPTURE` | `(uint uForm, uint *pOut, uint uWidth, uint uHeight)` -> bool. The pixels of any form of the desktop, also when others cover it or when it is minimized. 0 for the whole screen, without the pointer. False if it has another size than that |
+| 206 | `SYS_FORM_DESCRIBE` | `(uint uForm, char *pOut, uint uBytes, uint uTimeout)` -> the length of the [text](../Forms/FormDescription.md), also if it did not fit. 0 if the form does not answer. Any form: its process gets a `FORMEVENT_DESCRIBE`. |
+| 207 | `SYS_FORM_ANSWER` | `(uint uId, const char *pIn, uint uBytes)` -> bool, the answer to that event. `false` if nobody waits for it any more. |
+| 208 | `SYS_FORM_REQUESTCLOSE` | `(uint uForm)` -> bool. As if the user closes it: it can ask a question first. Any form. |
 | 150 | `SYS_DESKTOP_SETSIZE` | `(uint uWidth, uint uHeight)` -> bool. For the owner of the desktop: another size of `SYS_GRAPHICS_GETMODE`. The forms stay, and get a `FORMEVENT_SCREENSIZE`. False if it could not be set: it keeps the size that it had. |
 | 153 | `SYS_DESKTOP_PREFERENCES` | `()` -> bool, false if this process is on no desktop. Each process with a form on it gets a `FORMEVENT_PREFERENCES`. |
 | 137 | `SYS_DESKTOP_JOIN` | `(bool bJoin)` -> bool, false if no desktop runs. With `bJoin`, a process that is on no desktop gets on the one that runs, else it only looks. |
@@ -280,6 +283,7 @@ See [Remote screen](RemoteScreen.md).
 | 156 | `SYS_REMOTE_READ` | `(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText)` -> bool. `pPixels` has `uWidth * uHeight` of them, and `pText` `SCREEN_TEXT_BYTES`. |
 | 157 | `SYS_REMOTE_INPUT` | `(const SCREENINPUT *pIn, bool bForce)` -> bool, false if there is no room for more keys, but not with `bForce`. |
 | 159 | `SYS_REMOTE_SETSIZE` | `(uint uWidth, uint uHeight)` -> bool. The size of the desktops, 0 for their own one. False if this process does not have the screen, or for a size that is not possible. |
+| 205 | `SYS_REMOTE_CAPTURE` | `(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText)` -> bool. All of the screen, with the parameters of `SYS_REMOTE_READ`, but without `SYS_REMOTE_START`. The pixels only if the size is right. `uTiles` is not used. |
 
 ### Sound
 
@@ -357,6 +361,7 @@ TCP/IP over the first network card that is found. An IP address is a `uint` with
 | 130 | `SYS_NET_UDP_OPEN` | `(uint uPort)` -> handle for UDP on this local port, 0 picks a free one. 0 if it failed. `SYS_NET_CLOSE` closes it. |
 | 131 | `SYS_NET_UDP_SEND` | `(uint uHandle, uint uIp, uint uPort, const void *pIn, uint uBytes)` -> uBytes, `NET_TIMEOUT` if the receiver was not found, or `NET_ERROR`. At most `NET_UDP_MAX_DATA` bytes. |
 | 132 | `SYS_NET_UDP_RECEIVE` | `(uint uHandle, void *pOut, uint uMaxBytes, uint uTimeout, SYSNETPEER *pFrom)` -> bytes of one datagram, cut off at uMaxBytes, or `NET_TIMEOUT` / `NET_ERROR`. pFrom can be NULL. |
+| 203 | `SYS_NET_LIST` | `(NETCONNECTIONINFO *pOut, uint uMaxCount)` -> count, also those that did not fit. TCP and UDP of all processes. |
 
 ### System
 
@@ -366,7 +371,7 @@ TCP/IP over the first network card that is found. An IP address is a `uint` with
 | 134 | `SYS_REBOOT` | `()` At once, without asking the forms. Does not return. |
 | 135 | `SYS_EXIT` | `(int iExitCode)` Terminates the process, does not return. |
 | 136 | `SYS_ABORT` | `(const char *sReason)` Terminates the process as crashed, does not return. |
-| 191 | `SYS_SHUTDOWN` | `(bool bRestart)` Returns at once. Every form is asked to close, and the processes are terminated after at most 15 seconds. Then the system turns off, or restarts. |
+| 209 | `SYS_SHUTDOWN` | `(bool bRestart)` Returns at once. Every form is asked to close, and the processes are terminated after at most 15 seconds. Then the system turns off, or restarts. |
 
 ### Debugging
 
@@ -385,6 +390,26 @@ TCP/IP over the first network card that is found. An IP address is a `uint` with
 | 182 | `SYS_DEBUG_SETREGISTERS` | `(uint uId, uint uThread, const DEBUGREGISTERS *pIn)` Not those of the FPU. |
 | 183 | `SYS_DEBUG_LISTTHREADS` | `(uint uId, DEBUGTHREAD *pOut, uint uMaxCount)` Result: how many there are, also those that did not fit. The newest is first. |
 | 184 | `SYS_DEBUG_LISTMODULES` | `(uint uId, DEBUGMODULE *pOut, uint uMaxCount)` The application, and then its libraries. |
+| 204 | `SYS_DEBUG_ATTACH` | `(uint uProcess)` A process that runs. Result: an id like that of `SYS_DEBUG_EXPECT`, 0 if it is debugged already, ends, or is this one. It goes on until `SYS_DEBUG_BREAK`, and is not terminated when this process exits. |
+
+### Looking into the system
+
+See [Looking into the system](Diagnostics.md), which has a function for each. They are for any process.
+
+| Number | Call | Parameters, result and notes |
+|---|---|---|
+| 191 | `SYS_LOG_READ` | `(uint uLog, ui64 uFrom, char *pOut, uint uBytes, KERNELLOGINFO *pInfo)` -> bytes. `KERNELLOG_CURRENT`, or `KERNELLOG_PREVIOUS` for the time before the last restart. The bytes are counted from the start of the system: `uFrom` before the oldest one that is left reads from that. |
+| 192 | `SYS_CRASH_LIST` | `(CRASHINFO *pOut, uint uMaxCount)` -> how many there are, at most `MAX_CRASHES`. The newest first. |
+| 193 | `SYS_CRASH_SETRESTART` | `(uint uSeconds)` Restart this long after an error of the kernel. 0 stays at the blue screen, as at the start. |
+| 194 | `SYS_CRASH_KERNEL` | `(const char *sReason)` The blue screen, for a test. Does not return. |
+| 195 | `SYS_THREAD_LIST` | `(THREADINFO *pOut, uint uMaxCount)` -> count, also those that did not fit. Those of the kernel too. |
+| 196 | `SYS_THREAD_TRACE` | `(uint uThread, ui64 *pOut, uint uMaxCount)` -> count. Where the thread is, then the return addresses of its callers: first in the kernel, then in the process. |
+| 197 | `SYS_MODULE_LIST` | `(uint uProcess, DEBUGMODULE *pOut, uint uMaxCount)` -> count, the application first. Like `SYS_DEBUG_LISTMODULES` for any process. |
+| 198 | `SYS_MEMORY_READ` | `(uint uSpace, ui64 uAddress, void *pOut, uint uBytes)` -> bytes, less if not all of it is there. A process, also while it runs, or `MEMORYSPACE_*`. At most `DEBUG_MAX_DATA`. |
+| 199 | `SYS_MEMORY_WRITE` | `(uint uSpace, ui64 uAddress, const void *pIn, uint uBytes)` -> bool |
+| 200 | `SYS_PCI_LIST` | `(PCIINFO *pOut, uint uMaxCount)` -> count, also those that did not fit. |
+| 201 | `SYS_HARDWARE_READ` | `(uint uWhat, uint uAddress, ui64 *pOut)` -> bool, `HARDWARE_*`. `false` if there is nothing like that. |
+| 202 | `SYS_HARDWARE_WRITE` | `(uint uWhat, uint uAddress, ui64 uValue)` -> bool |
 
 ## Applications and libraries
 
@@ -420,10 +445,11 @@ They are on the page of the part that uses them:
 | `DRIVEREQUEST`, `DRIVEANSWER`, `DRIVE_*` | [A disk of your own](DriveServer.md) |
 | `SYSIOCACHESETTINGS`, `SYSIOCACHEINFO`, `IOCACHE_*` | [The write cache](../Kernel/DiskCache.md) |
 | `PROCESSINFO`, `PROCESSRESULT`, `PROCESSSTATE`, `APPLICATION_MAX_*`, `ENV_MAX_*` | [Processes](Applications.md) |
+| `KERNELLOGINFO`, `CRASHINFO`, `CRASHFRAME`, `THREADINFO`, `PCIINFO`, `KERNELLOG_*`, `THREADSTATE_*`, `MEMORYSPACE_*`, `HARDWARE_*` | [Looking into the system](Diagnostics.md) |
 | `DEBUGEVENT`, `DEBUGCONTINUE`, `DEBUGREGISTERS`, `DEBUGTHREAD`, `DEBUGMODULE`, `DEBUG_*` | [Debugging](Debugging.md) |
 | `SYSMEMORYINFO` | [Memory and system](System.md) |
 | `SystemTime`, `SystemDate` | [Time](Time.md) |
-| `SYSNETINFO`, `SYSNETPEER`, `NET_*` | [Network](Network.md) |
+| `SYSNETINFO`, `SYSNETPEER`, `NETCONNECTIONINFO`, `NET_*`, `NETSTATE_*` | [Network](Network.md) |
 | `GRAPHICSMODE`, `GRAPHICS_FONT_*` | [Graphics](Graphics.md) |
 | `SYSDESKTOPINFO`, `SYSFORMINFO`, `FORMEVENT`, `SYSCONSOLEINFO`, `SYSCONSOLESTART`, `FORM_*`, `FORMSTATE_*` | [Desktop and forms](Desktop.md) |
 

@@ -176,3 +176,4 @@ How an item is kept, a `LISTITEM`. Applications use the functions above:
 | `SELECT_RANGE_ADD` | 2 | That range as well as what was selected |
 | `SELECT_TOGGLE` | 3 | Adds or removes the new item |
 | `SELECT_CURRENT` | 4 | Only moves the focus, the selection stays |
+| `const char *TypeName()` | `"ListBox"`, for the form [as text](../Forms/FormDescription.md) |

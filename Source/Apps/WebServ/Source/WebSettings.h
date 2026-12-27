@@ -14,6 +14,7 @@
 
 #define WEB_NAME				"WebServ"	//The directory in AppData.
 #define WEB_DEFAULT_PORT		80
+#define WEB_ALLOW_SIZE			24
 #define WEB_DEFAULT_ROOT		"Site"
 #define WEB_DEFAULT_CLIENTS		32
 #define WEB_MAX_CLIENTS			256
@@ -49,6 +50,7 @@ public:
 	const WEBAPPLICATION *ApplicationOf(const char *sName) const;
 
 	uint uPort;
+	char sAllow[WEB_ALLOW_SIZE];					//Who can connect, see HttpServer::SetAllowed().
 	char sRoot[APPLICATION_MAX_PATH];				//The directory of the site, without a \ at the end.
 	char sIndexes[WEB_MAX_INDEXES][FILE_MAX_NAME];	//The files that are the page of a directory, the first one that is there.
 	uint uIndexCount;

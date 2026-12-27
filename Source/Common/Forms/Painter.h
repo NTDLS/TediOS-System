@@ -54,6 +54,8 @@ public:
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+class FormDescription;
+
 class Painter {
 public:
 	Painter(uint *pPixels, int iWidth, int iHeight);
@@ -76,6 +78,7 @@ public:
 	void SetOrigin(int iX, int iY);
 	void SetClip(const Rect &rClip);
 	Rect Clip(void);	//Relative to the origin.
+	void SetRecorder(FormDescription *pRecorder) { this->pRecorder = pRecorder; }	//It gets every text that is drawn.
 
 	void SetPixel(int iX, int iY, uint uColor);
 	void FillRect(int iX, int iY, int iWidth, int iHeight, uint uColor);
@@ -124,6 +127,7 @@ public:
 	void DrawPixels(const Rect &rTarget, const uint *pPixels, int iWidth, int iHeight);
 
 private:
+	void Record(int iX, int iY, const char *sText, int iLength, int iHeight, int iWidth);
 	int DrawBiosText(int iX, int iY, const char *sText, uint uColor, int iLength);
 
 	uint *pPixels;
@@ -132,6 +136,7 @@ private:
 	int iOriginX;
 	int iOriginY;
 	Rect rClip;			//In the form.
+	FormDescription *pRecorder;	//NULL for none.
 };
 
 #define TEXTALIGN_LEFT		0

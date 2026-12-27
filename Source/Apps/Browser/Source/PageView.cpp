@@ -327,12 +327,12 @@ void PageView::FindResources(void)
 
 void PageView::ResourceDone(LOADJOB *pJob)
 {
-	const HttpResponse *pResponse = &pJob->Response;
+	const WebFile *pFile = &pJob->Result;
 	if(pJob->uKind == LOAD_STYLE && pJob->uIndex < (uint)this->iSheetCount)
 	{
-		if(!pResponse->Failed() && pResponse->uStatus < 400 && !this->pSheets[pJob->uIndex].sText)
+		if(!pFile->Failed() && pFile->uStatus < 400 && !this->pSheets[pJob->uIndex].sText)
 		{
-			this->pSheets[pJob->uIndex].sText = CopyString(pResponse->Body.Text());
+			this->pSheets[pJob->uIndex].sText = CopyString(pFile->Body.Text());
 			this->bStylesChanged = true;
 		}
 	}

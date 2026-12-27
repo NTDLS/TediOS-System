@@ -86,3 +86,4 @@ Private, in `CheckBox.cpp`:
 | `TEXT_GAP` | 6 | Pixels between the box and the text |
 
 There is no radio button. Use a [ComboBox](ComboBox.md) or a [ListBox](ListBox.md) to choose one of several things.
+| `const char *TypeName()` | `"CheckBox"`, for the form [as text](../Forms/FormDescription.md) |

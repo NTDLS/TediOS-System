@@ -11,6 +11,7 @@
 #include "Common/String.H"
 #include "Common/sprintf.H"
 #include "Common/Text/Text.h"
+#include "Common/Http/HttpServer.h"
 #include "WebSettings.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -61,6 +62,7 @@ static void CopyText(char *sOut, uint uSize, const char *sText)
 WebSettings::WebSettings(void)
 {
 	this->uPort = WEB_DEFAULT_PORT;
+	strcpy(this->sAllow, HTTP_EVERYONE);
 	this->sRoot[0] = '\0';
 	this->uIndexCount = 0;
 	this->bListing = false;
@@ -114,6 +116,7 @@ bool WebSettings::Load(void)
 	this->uApplicationTime = iSeconds * 1000;
 	this->uMaxUpload = iUpload * 1024;
 	this->uPort = iPort;
+	CopyText(this->sAllow, sizeof(this->sAllow), Data.GetText("allow", HTTP_EVERYONE));
 	this->uMaxClients = iClients;
 	this->uIdleTime = iIdle * 1000;
 	this->bListing = Data.GetBool("listing", false);

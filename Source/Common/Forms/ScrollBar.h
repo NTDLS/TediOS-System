@@ -21,6 +21,7 @@
 
 class ScrollBar : public Control {
 public:
+	virtual const char *TypeName(void) { return "ScrollBar"; }
 	ScrollBar(bool bVertical = true);
 
 	void SetRange(int iMaximum, int iPage);
@@ -35,6 +36,7 @@ public:
 	EventHandler Scroll;
 
 protected:
+	virtual void OnDescribe(FormDescription *pOut);
 	virtual void OnPaint(Painter *pPainter);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
 	virtual void OnMouseMove(const MOUSEEVENT *pMouse);

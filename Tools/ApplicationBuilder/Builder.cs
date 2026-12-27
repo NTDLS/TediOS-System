@@ -17,6 +17,7 @@ namespace ApplicationBuilder
 
         private const string AppsDirectory = "Apps";                                         //These are from FileSystem.
         private const string LibrariesDirectory = @"System\Libraries";
+        private const string KernelSymbols = @"System\Kernel.sym";
         private const string HeadersDirectory = @"Development\Includes";
 
         private readonly Toolchain _applicationTools;
@@ -99,7 +100,7 @@ namespace ApplicationBuilder
             {
                 AddSymbols(kernel);
             }
-            Job.RunAll(targets.Select(GetLinkJob).Concat(_drivers.Select(GetLinkJob)));
+            Job.RunAll(targets.Select(GetLinkJob).Concat(_drivers.Select(GetLinkJob)).Concat(targets.Where(target => target.IsKernel).Select(GetSymbolsJob)));
             _drivers.ForEach(driver => CheckConstructors(driver.Name, GetOutput(driver)));
             Parallel.ForEach(targets.Where(target => !target.IsKernel && GetUserObjects(target).Count == 0),
                 target => CheckConstructors(target.Name, GetOutput(target)));
@@ -792,6 +793,15 @@ namespace ApplicationBuilder
             string output = GetOutput(driver);
             string options = $"-shared -Bsymbolic -Ttext-segment=0 -soname {Path.GetFileName(output)} --version-script \"{DriverVersion}\" {LoadOptions} ";
             return GetLinkJob(driver.Name, output, LinkerScript, options, driver.Objects, "");
+        }
+
+        /// <summary>
+        /// The kernel has no symbols, because it is only its code and data. The same once more as an ELF file has them: for finding the function of an address.
+        /// </summary>
+        private Job GetSymbolsJob(BuildTarget kernel)
+        {
+            string output = Path.Combine(_systemDirectory, KernelSymbols);
+            return GetLinkJob(Path.GetFileName(output), output, Path.Combine(kernel.SourceDirectory, "link.ld"), "--oformat elf64-x86-64 --strip-debug ", kernel.Objects, "");
         }
 
         private Job GetLinkJob(BuildTarget target)

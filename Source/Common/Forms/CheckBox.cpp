@@ -9,6 +9,7 @@
 
 #include "../STDLib.H"
 #include "CheckBox.h"
+#include "FormDescription.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -65,6 +66,12 @@ void CheckBox::DrawBox(Painter *pPainter, int iX, int iY, bool bChecked, bool bE
 			pPainter->DrawLine(iX + 5, iY + 8 + iThick, iX + 10, iY + 3 + iThick, uMark);
 		}
 	}
+}
+
+void CheckBox::OnDescribe(FormDescription *pOut)
+{
+	Control::OnDescribe(pOut);
+	pOut->AddState(this->bChecked ? "checked" : "unchecked");
 }
 
 void CheckBox::OnPaint(Painter *pPainter)

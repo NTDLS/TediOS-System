@@ -112,3 +112,4 @@ In the open list:
 | `COMBOBOX_MAX_ROWS` | `ComboBox.h` | 8 | The most items that the open list displays at once. It scrolls when there are more |
 | `ARROW_WIDTH` | `ComboBox.cpp` | 20 | The width of the part with the arrow |
 | `REOPEN_TIME` | `ComboBox.cpp` | 250 | Milliseconds. A click on the control that closed the list does not open it again within this time |
+| `const char *TypeName()` | `"ComboBox"`, for the form [as text](../Forms/FormDescription.md) |

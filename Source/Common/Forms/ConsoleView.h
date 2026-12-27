@@ -29,6 +29,7 @@
 
 class ConsoleView : public Control, public EditTarget {
 public:
+	virtual const char *TypeName(void) { return "ConsoleView"; }
 	ConsoleView(void);
 	virtual ~ConsoleView(void);
 

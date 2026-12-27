@@ -29,6 +29,7 @@ Everything about the kernel can be skipped when writing an application.
 | [Running and debugging](Running.md) | Emulators, the log, crashes, putting a new application in a running TediOS |
 | [Your first app](FirstApp.md) | Step by step: an application with a form, and one for the command line |
 | [The SDK](SDK.md) | Applications made in TediOS, in `C:\Development` |
+| [McpServ](McpServ.md) | A language model debugs TediOS and develops for it, over the network |
 | [Visual Dev](VisualDev.md) | Writes, builds and runs them, with projects and the keys of Visual C++ 6.0 |
 | [Programming for TediOS](Programming.md) | What every application has to know: the compiler, memory, limits, paths |
 | [Code style](CodeStyle.md) | Names, files and comments |
@@ -51,6 +52,7 @@ Everything about the kernel can be skipped when writing an application.
 | [Dialogs](../Forms/Dialogs.md) | `MessageBox`, `InputBox`, the file dialogs, and your own |
 | [Painter](../Forms/Painter.md) | Drawing, icons, and all colors |
 | [Custom controls](../Forms/CustomControls.md) | A control of your own |
+| [FormDescription](../Forms/FormDescription.md) | A form as text |
 | [Drag and drop](../Forms/DragAndDrop.md) | Inside a form, and files to other applications |
 | [How it works](../Forms/Design.md) | The design, down to the kernel |
 
@@ -87,6 +89,7 @@ Everything about the kernel can be skipped when writing an application.
 | [Remote screen](../API/RemoteScreen.md) | The picture, the keys and the mouse for a server like `rdpserv` |
 | [Drive server](../API/DriveServer.md) | A drive letter that an application answers for |
 | [Debugging](../API/Debugging.md) | Stopping another process and looking into it |
+| [Looking into the system](../API/Diagnostics.md) | The log of the kernel, crashes, threads, memory and hardware |
 | [Text and numbers](../API/Text.md) | Strings, formatting, math |
 | [System calls](../API/SystemCalls.md) | All of them, with their structures |
 
@@ -109,12 +112,14 @@ Everything about the kernel can be skipped when writing an application.
 | [StartupFile](../Libraries/StartupFile.md) | What runs when TediOS starts |
 | [DiskTools](../Libraries/DiskTools.md) | Checking, repairing and formatting disks, installing TediOS |
 | [BuildTools](../Libraries/BuildTools.md) | Runs compilers, and knows what has changed |
+| [Debugger](../Libraries/Debugger.md) | Debugs by the source |
 | [UI](../Libraries/UI.md) | Drawing the whole screen yourself |
 | [TextUI](../Libraries/TextUI.md) | Full screen applications in text mode |
 | [SHA1 and CRC-32](../Libraries/Hashes.md) | Hashes |
 | [Crypto](../Libraries/Crypto.md) | Keys, signatures and encryption |
 | [Ssh](../Libraries/Ssh.md) | Commands and files on another system |
 | [Tls](../Libraries/Tls.md) | Encrypted connections, like for HTTPS |
+| [Http](../Libraries/Http.md) | Asks web servers for something, and is one |
 | [Web](../Libraries/Web.md) | Applications that make a page of the web server |
 | [CRuntime](../Libraries/CRuntime.md), [Newlib](../Libraries/Newlib.md) | The C library, for code from others |
 
@@ -127,6 +132,7 @@ Everything about the kernel can be skipped when writing an application.
 | [Boot](../Kernel/Boot.md) | The boot loader and the images |
 | [Scheduler](../Kernel/Scheduler-Design.md) | Processes, threads and CPUs |
 | [Simple File System](../Kernel/SFS-Format.md) | The format of the disks |
+| [Diagnostics](../Kernel/Diagnostics.md) | The log, the blue screen, crashes |
 | [Networking](../Kernel/Networking.md) | The drivers and TCP/IP |
 
 ### [Protocols](../Protocols/FileServ-Protocol.md)

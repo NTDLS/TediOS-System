@@ -21,6 +21,11 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+uint Network::ListConnections(NETCONNECTIONINFO *pOut, uint uMaxCount)
+{
+	return SysCall(SYS_NET_LIST, (uintptr_t)pOut, uMaxCount);
+}
+
 bool Network::GetInfo(SYSNETINFO *pOut)
 {
 	return SysCall(SYS_NET_GETINFO, (uintptr_t)pOut) != 0;

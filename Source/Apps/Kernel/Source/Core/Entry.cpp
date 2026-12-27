@@ -27,6 +27,7 @@
 #include "Paging.H"
 #include "Power.h"
 #include "IoApic.h"
+#include "KernelLog.h"
 #include "Processor.h"
 #include "Scheduler.h"
 #include "Smp.h"
@@ -98,7 +99,12 @@ int main(const BOOTINFO *pBootInfo, uint uMagic)
 		{
 			BSOD("The kernel is too large, it overlaps the memory of MemoryManager.");
 		}
-		EndInitText(&ist, Mem->Initialize(BootStatusMsgCallbak, pBoot) ? BSR_SUCCESS : BSR_HALT);
+		bInitResult = Mem->Initialize(BootStatusMsgCallbak, pBoot);
+		if(bInitResult)
+		{
+			KernelLog::UseMemory(Mem->KeptMemory());
+		}
+		EndInitText(&ist, bInitResult ? BSR_SUCCESS : BSR_HALT);
 
 		//----------------------------------------------------------------------------------------------
 		BeginInitText(&ist, "Global Descriptor Table (GDT)");

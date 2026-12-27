@@ -17,6 +17,7 @@
 
 class TextBox : public Control, public EditTarget {
 public:
+	virtual const char *TypeName(void) { return "TextBox"; }
 	TextBox(void);
 	virtual ~TextBox(void);
 
@@ -39,6 +40,7 @@ public:
 
 protected:
 	virtual ContextMenu *ClickMenu(void);
+	virtual void OnDescribe(FormDescription *pOut);
 	virtual void OnPaint(Painter *pPainter);
 	virtual bool OnKeyDown(const KEYPRESS *pKey);
 	virtual bool TakesKey(const KEYPRESS *pKey);

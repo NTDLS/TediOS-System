@@ -18,74 +18,35 @@
 
 bool WebSession::SendApplication(const WEBAPPLICATION *pApplication)
 {
-	if(this->bUnknownSize)
+	uint uBody, uStatus;
+	char *pBody = this->ReadAll(this->pSettings->uMaxUpload, &uBody, &uStatus);
+	if(!pBody)
 	{
-		return this->SendError(411);
-	}
-	if(this->uBodySize > this->pServer->pSettings->uMaxUpload)
-	{
-		return this->SendError(413);
+		return this->SendError(uStatus);
 	}
 
 	//The request again, with the address of the browser as the first header, so that the browser can not send another one.
 	char sStart[64];
-	snprintf(sStart, sizeof(sStart), " HTTP/1.1\r\nX-Remote-Address: %s\r\n", this->sPeer);
-	const char *Parts[] = { this->sMethod, " ", this->sTarget, *this->sQuery ? "?" : "", this->sQuery, sStart, this->pHeaders + 1 };
-	const uint uParts = sizeof(Parts) / sizeof(Parts[0]);
-	uint uInput = 0;
-	for(uint uPart = 0; uPart < uParts; uPart++)
-	{
-		uInput += strlen(Parts[uPart]);
-	}
-	char *pInput = (char *)malloc(uInput + this->uBodySize);
-	if(!pInput)
+	snprintf(sStart, sizeof(sStart), " HTTP/1.1\r\nX-Remote-Address: %s\r\n", this->Peer());
+	WebText Input;
+	Input.Add(this->Method());
+	Input.Add(" ");
+	Input.Add(this->Path());
+	Input.Add(*this->Query() ? "?" : "");
+	Input.Add(this->Query());
+	Input.Add(sStart);
+	Input.Add(this->Headers() + 1);
+	Input.Add("\r\n");
+	Input.AddBytes(pBody, uBody);
+	free(pBody);
+	if(Input.Failed())
 	{
 		return this->SendError(503);
 	}
-	uInput = 0;
-	for(uint uPart = 0; uPart < uParts; uPart++)
-	{
-		const uint uLength = strlen(Parts[uPart]);
-		memcpy(pInput + uInput, Parts[uPart], uLength);
-		uInput += uLength;
-	}
-	if(!this->ReadBody(pInput + uInput))
-	{
-		free(pInput);
-		return false;
-	}
 
 	WebText Output;
-	const uint uStatus = this->RunApplication(pApplication, pInput, uInput + this->uBodySize, &Output);
-	free(pInput);
+	uStatus = this->RunApplication(pApplication, Input.Text(), Input.Length(), &Output);
 	return uStatus ? this->SendError(uStatus) : this->SendOutput(pApplication, &Output);
-}
-
-//The first part can have come together with the headers.
-bool WebSession::ReadBody(char *pOut)
-{
-	uint uGot = this->uReceived - this->uRequestSize;
-	uGot = (uGot > this->uBodySize) ? this->uBodySize : uGot;
-	if(uGot)
-	{
-		memcpy(pOut, this->Request + this->uRequestSize, uGot);
-		pOut[0] = this->cNext;
-	}
-	char sExpect[32];
-	if(uGot < this->uBodySize && WebRequest::FindHeader(this->pHeaders, "Expect", sExpect, sizeof(sExpect)))
-	{
-		this->Connection.SendText("HTTP/1.1 100 Continue\r\n\r\n"); //It waits for this.
-	}
-	while(uGot < this->uBodySize)
-	{
-		const uint uPart = this->Connection.Receive(pOut + uGot, this->uBodySize - uGot, this->pServer->pSettings->uIdleTime);
-		if(uPart == 0 || uPart == NET_TIMEOUT || uPart == NET_ERROR)
-		{
-			return false;
-		}
-		uGot += uPart;
-	}
-	return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -103,11 +64,11 @@ uint WebSession::RunApplication(const WEBAPPLICATION *pApplication, const char *
 	}
 
 	const uint uStart = GetTickCount();
-	const uint uLimit = this->pServer->pSettings->uApplicationTime;
+	const uint uLimit = this->pSettings->uApplicationTime;
 	for(;;)
 	{
 		const uint uPassed = GetTickCount() - uStart;
-		const uint uGot = (uPassed < uLimit) ? Process.Read(this->Buffer, sizeof(this->Buffer), uLimit - uPassed) : PIPE_TIMEOUT;
+		const uint uGot = (uPassed < uLimit) ? Process.Read(this->Piece, sizeof(this->Piece), uLimit - uPassed) : PIPE_TIMEOUT;
 		if(uGot == 0)
 		{
 			break;
@@ -118,7 +79,7 @@ uint WebSession::RunApplication(const WEBAPPLICATION *pApplication, const char *
 			const bool bStopped = GetTickCount() - uStart < uLimit;
 			return this->ApplicationFailed(pApplication, bStopped ? "was terminated with the server" : "took too long", bStopped ? 503 : 504);
 		}
-		pOutput->AddBytes((const char *)this->Buffer, uGot);
+		pOutput->AddBytes(this->Piece, uGot);
 		if(pOutput->Length() > WEB_MAX_PAGE || pOutput->Failed())
 		{
 			return this->ApplicationFailed(pApplication, "made a page that is too large", 500);
@@ -148,7 +109,7 @@ uint WebSession::ApplicationFailed(const WEBAPPLICATION *pApplication, const cha
 {
 	char sLine[APPLICATION_MAX_PATH + 128];
 	snprintf(sLine, sizeof(sLine), "%s %s", pApplication->sPath, sWhy);
-	this->pServer->pLog->Write(sLine, true);
+	this->pLog->Write(sLine, true);
 	return uStatus;
 }
 
@@ -204,12 +165,12 @@ bool WebSession::SendOutput(const WEBAPPLICATION *pApplication, WebText *pOutput
 	}
 	if(!HeaderValue(pText, "Content-Type:") && !HeaderValue(pText, "Status:") && !HeaderValue(pText, "Location:"))
 	{
-		return this->SendPage(200, "Cache-Control: no-store\r\n", pText, pEnd - pText, "text/plain; charset=utf-8");
+		return this->Send(200, "text/plain; charset=utf-8", pText, pEnd - pText, "Cache-Control: no-store\r\n");
 	}
 
 	uint uStatus = 0;
 	char sType[WEB_TYPE_SIZE] = "text/html; charset=utf-8";
-	char sHeaders[WEB_HEADER_SIZE / 2] = "";
+	char sHeaders[WEB_HEADERS_SIZE] = "";
 	uint uHeaders = 0;
 	bool bCache = false;
 	const char *sLine;
@@ -251,7 +212,7 @@ bool WebSession::SendOutput(const WEBAPPLICATION *pApplication, WebText *pOutput
 	{
 		strcat(sHeaders, "Cache-Control: no-store\r\n");
 	}
-	return this->SendPage(uStatus ? uStatus : 200, sHeaders, pText, pEnd - pText, sType);
+	return this->Send(uStatus ? uStatus : 200, sType, pText, pEnd - pText, sHeaders);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

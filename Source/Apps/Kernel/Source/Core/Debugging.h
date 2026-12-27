@@ -38,10 +38,13 @@ namespace Debugging {
 	uintptr_t ThreadStarts(uintptr_t uEntry, uintptr_t uStack, uintptr_t uArgument, bool bFirst);	//Right before its first instruction. Returns flags for StartUserMode().
 	bool HandleTrap(struct regs *r);	//Exceptions 1 and 3 of a process. False if nobody debugs it.
 	void BeforeCrash(const char *sReason, const struct regs *r, uintptr_t uFaultAddress);
+	bool CopyRegisters(struct _tag_Thread *pThread, DEBUGREGISTERS *pOut);	//Those that it has in its process, without Xmm. False if it never was there.
+	bool CopyRegisters(struct _tag_Process *pProcess, uint uThread, DEBUGREGISTERS *pOut);
 	void BeforeReturn(void);			//On the way back to the process: waits here while it is stopped. After it, interrupts are off.
 
 	//The system calls, see SYS_DEBUG_*:
 	uint Expect(const char *sPath);
+	uint Attach(uint uProcess);
 	bool Wait(uint uId, uint uTimeout, DEBUGEVENT *pOut);
 	bool Continue(uint uId, const DEBUGCONTINUE *pIn);
 	bool Break(uint uId);

@@ -73,3 +73,4 @@ As large as the text in the [font of all forms](../API/Preferences.md), not a ta
 - Call `SetAutoSize(false)` before `SetBounds()`: with `AutoSize`, the next change of the text sets the size again.
 - A label that is anchored at the right does not move when its text gets longer. Use `SetAutoSize(false)` and `TEXTALIGN_RIGHT`.
 - For a label that can be clicked like a link, add a handler to `Click`. It works on every control.
+| `const char *TypeName()` | `"Label"`, for the form [as text](../Forms/FormDescription.md) |

@@ -100,6 +100,7 @@ the next build.
 | `System\Libraries` | `\System\Libraries` | The [libraries](../Kernel/Libraries.md) that applications share. Built, not in git |
 | `boot` | `\boot` | The boot loaders for hard disks. Built, not in git |
 | `Development` | `\Development` | [The SDK](SDK.md): headers, compilers and what is linked into applications, for `gcc`, `tcc` and `ld` in TediOS. Built, not in git |
+| `System\Kernel.sym` | `\System\Kernel.sym` | The [names and lines](../Kernel/Diagnostics.md#the-blue-screen) of the kernel, for finding errors. Built together with it, not in git |
 | `System\Drivers` | `\System\Drivers` | The [drivers](../Kernel/Drivers.md) that the kernel loads. Built together with it, not in git |
 | `System\Icons` | `\System\Icons` | [Icons](../Libraries/Imaging.md#icons) |
 | `System\Fonts` | `\System\Fonts` | [Fonts](../Libraries/Fonts.md) |
@@ -125,7 +126,7 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" Notepad Forms Imaging
 |---|---|
 | `"%~dp0"` | The directory of the application. Always this |
 | `Notepad` | The name: `FileSystem\Apps\Notepad.bxe`. It must be the name of the directory, with the same capitals |
-| `Forms Imaging` | The libraries that it uses: directories of `Source\Common`, at most seven |
+| `Forms Imaging` | The libraries that it uses: directories of `Source\Common` |
 
 | To use | Add | Page |
 |---|---|---|

@@ -63,6 +63,7 @@ All in pixels, relative to the client area of the parent. For a form they are on
 | `void SetBackColor(uint uColor)`<br>`uint BackColor()` | `0x00RRGGBB`, like `RGB(255, 255, 255)` or a name of [Theme.h](../Forms/Painter.md#colors) |
 | `void SetForeColor(uint uColor)`<br>`uint ForeColor()` | The color of the text |
 | `void SetTag(void *pTag)`<br>`void *Tag()` | Any pointer, for the application |
+| `const char *TypeName()` | The name of the class, for the form [as text](../Forms/FormDescription.md). Override it in a control of your own |
 
 `COLOR_PARENT` (0xFF000000) as a color means: the color of the parent. It is the default of most controls. Without a parent it is
 `COLOR_FACE` behind and `COLOR_TEXT` in front.
@@ -136,6 +137,7 @@ relative to the control.
 | `void OnTextChanged()`<br>`void OnResize()` | Raise `TextChanged` and `Resize` |
 | `void OnFontChanged()` | The user chose another font for all forms: measure the text again. Draws it again |
 | `void OnGotFocus()`<br>`void OnLostFocus()` | Draw it again, and raise `GotFocus` and `LostFocus` |
+| `void OnDescribe(FormDescription *pOut)` | Somebody wants to know what is on the form [as text](../Forms/FormDescription.md): add its state. Gives its text |
 | `void OnDragOver(int iX, int iY)`<br>`void OnDragLeave()` | Before `DragOver` and `DragLeave`: display where a drop would go, and stop displaying it |
 
 An override usually calls the one of the base class as well: without it, the event is not raised.

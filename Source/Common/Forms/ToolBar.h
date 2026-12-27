@@ -48,6 +48,7 @@ private:
 
 class ToolBar : public Control {
 public:
+	virtual const char *TypeName(void) { return "ToolBar"; }
 	ToolBar(void);
 	virtual ~ToolBar(void);
 
@@ -65,6 +66,7 @@ public:
 
 protected:
 	virtual void OnPaint(Painter *pPainter);
+	virtual void OnDescribe(FormDescription *pOut);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
 	virtual void OnMouseUp(const MOUSEEVENT *pMouse);
 	virtual void OnMouseMove(const MOUSEEVENT *pMouse);

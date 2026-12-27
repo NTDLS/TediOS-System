@@ -129,3 +129,4 @@ Vertical, 16 x 100 pixels, or 100 x 16 for a horizontal one. Not a tab stop.
 | `SCROLLBAR_SIZE` | `ScrollBar.h` | 16 | The width of a vertical one, the height of a horizontal one |
 | `ARROW_SIZE` | `ScrollBar.cpp` | `SCROLLBAR_SIZE` | The length of the part with an arrow |
 | `MIN_THUMB` | `ScrollBar.cpp` | 12 | The thumb never gets shorter than this, however much there is |
+| `const char *TypeName()` | `"ScrollBar"`, for the form [as text](../Forms/FormDescription.md) |

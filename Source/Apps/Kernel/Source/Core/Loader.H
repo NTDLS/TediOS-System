@@ -65,6 +65,7 @@ uint CurrentProcessId(void);			//Files and sockets belong to it.
 extern KLOCK gProcessLock;				//The lock of the processes, only for Loader.cpp and Debugging.cpp. The caller of these two has it:
 PROCESS *FindProcess(uint uId);			//NULL if there is none.
 void Kill(PROCESS *pProcess);			//And the processes that it runs. Each thread ends on its way back to the process.
+PROCESS *HoldProcess(uint uId);			//Without the lock: it is not freed until ReleaseProcess(). NULL if there is none.
 void ReleaseProcess(PROCESS *pProcess);	//Without the lock: after uWaiters++, it can be freed again.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -12,6 +12,7 @@
 #include "../../../../Common/String.H"
 
 
+#include "KernelLog.h"
 #include "MemoryManager.h"
 #include "BSOD.h"
 #include "Locks.h"
@@ -219,6 +220,15 @@ bool MemoryManager::Initialize(BootStatusMsg bootStatusMsg, const BOOTINFO *pBoo
 	if(((sizeof(byte) * Pages.uCount) % Pages.uSize) > 0)
 	{
 		Pages.uManagerPages++;
+	}
+
+	//Behind them is the log of the kernel. The map of the memory is the same after a restart, so this is the same place then.
+	const ui64 uLog = (uAttributes + Pages.uCount + MEMORY_PAGE_SIZE - 1) & ~(ui64)(MEMORY_PAGE_SIZE - 1);
+	this->pKeptMemory = NULL;
+	if(uLog + KERNELLOG_MEMORY + ONEMEGABYTE < uAttributes + uRoom)
+	{
+		this->pKeptMemory = (void *)(uintptr_t)uLog;
+		Pages.uManagerPages = (uint)((uLog + KERNELLOG_MEMORY - uAttributes) / Pages.uSize);
 	}
 
 	//Only what the map says is memory can be used, and what it also has as something else is not.

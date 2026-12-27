@@ -76,3 +76,4 @@ The arrow keys choose a square while the squares have the focus.
 ## Defaults
 
 `COLORPICKER_WIDTH` x `COLORPICKER_HEIGHT` (312 x 52) pixels, black. Its size does not change what is in it.
+| `const char *TypeName()` | `"ColorPicker"`, for the form [as text](../Forms/FormDescription.md) |

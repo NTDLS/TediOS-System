@@ -93,16 +93,16 @@ static bool IsEmptyDirectory(const char *sPath)
 //The address for the settings: without a password, and a path is complete.
 static bool CleanAddress(const char *sAddress, char *sOut, uint uSize)
 {
-	if(!IsUrl(sAddress))
+	if(!IsAddress(sAddress))
 	{
 		return FullPath(sAddress, sOut) || Fail("The path is too long: %s", sAddress);
 	}
-	URL Url;
-	if(!ParseUrl(sAddress, &Url))
+	WEBADDRESS Address;
+	if(!ParseAddress(sAddress, &Address))
 	{
 		return false;
 	}
-	FormatUrl(&Url, sOut, uSize);
+	Url::Format(&Address, sOut, uSize);
 	return true;
 }
 
@@ -241,7 +241,7 @@ static bool FillClone(Repository *pRepository, const char *sAddress, const char 
 
 int CommandClone(Arguments *pArguments)
 {
-	char sPath[APPLICATION_MAX_PATH], sName[FILE_MAX_NAME], sClean[URL_MAX_PATH + URL_MAX_HOST + 32];
+	char sPath[APPLICATION_MAX_PATH], sName[FILE_MAX_NAME], sClean[URL_MAX + URL_MAX_HOST + 32];
 	const char *sBranch = pArguments->Value("-b", "--branch");
 	const uint uDepth = pArguments->Number(NULL, "--depth", 0);
 	const bool bQuiet = pArguments->Option("-q", "--quiet");
@@ -268,7 +268,7 @@ int CommandClone(Arguments *pArguments)
 	Output::Print("Cloning into %s\n", sPath);
 	Repository *pRepository = new Repository;
 	const bool bOk = MakeDirectories(sPath) && Repository::Create(sPath, DEFAULT_BRANCH, false) && pRepository->Open(sPath)
-		&& FillClone(pRepository, IsUrl(sAddress) ? sAddress : sClean, sClean, sBranch, uDepth, bQuiet);
+		&& FillClone(pRepository, IsAddress(sAddress) ? sAddress : sClean, sClean, sBranch, uDepth, bQuiet);
 	delete pRepository;		//It has files open.
 	if(!bOk)
 	{
@@ -394,9 +394,11 @@ int CommandPull(Arguments *pArguments)
 	{
 		return COMMAND_FAILED;
 	}
+	char sShown[URL_MAX];
+	const char *sFrom = WithoutLogin(sRemote, sShown);
 	if(!Options.sBranch && !Here.Refs.Read(sTracking, &Theirs))
 	{
-		Fail("There is no branch %s in %s anymore.", sMerge, sRemote);
+		Fail("There is no branch %s in %s anymore.", sMerge, sFrom);
 		return COMMAND_FAILED;
 	}
 	if(!Here.Peel(&Theirs, OBJECT_COMMIT, &Theirs))
@@ -404,7 +406,7 @@ int CommandPull(Arguments *pArguments)
 		return COMMAND_FAILED;
 	}
 	const char *sShort = strncmp(sMerge, REF_HEADS, sizeof(REF_HEADS) - 1) == 0 ? sMerge + sizeof(REF_HEADS) - 1 : sMerge;
-	snprintf(sMessage, sizeof(sMessage), "Merge branch '%s' of %s", sShort, sRemote);
+	snprintf(sMessage, sizeof(sMessage), "Merge branch '%s' of %s", sShort, sFrom);
 	const uint uResult = MergeCommit(&Here, &Theirs, sShort, sMessage, bOnlyForward, !bNoCommit);
 	return (uResult == MERGE_DONE) ? COMMAND_OK : (uResult == MERGE_CONFLICT) ? COMMAND_NO : COMMAND_FAILED;
 }
@@ -549,7 +551,7 @@ static bool RemoveRemote(Repository *pRepository, const char *sRemote)
 int CommandRemote(Arguments *pArguments)
 {
 	Repository Here;
-	char sName[REF_MAX_NAME + 32], sClean[URL_MAX_PATH + URL_MAX_HOST + 32], sRule[REF_MAX_NAME + 64];
+	char sName[REF_MAX_NAME + 32], sClean[URL_MAX + URL_MAX_HOST + 32], sRule[REF_MAX_NAME + 64];
 	const bool bAddress = pArguments->Option("-v", "--verbose");
 	if(!pArguments->Check(0, 3) || !OpenHere(&Here, NULL))
 	{
