@@ -87,16 +87,23 @@ TreeList::~TreeList(void)
 	free(this->pRows);
 }
 
-void TreeList::AddColumn(const char *sText, int iWidth)
+int TreeList::AddColumn(const char *sText, int iWidth)
 {
-	if(this->iColumns < TREELIST_MAX_COLUMNS)
+	if(this->iColumns == TREELIST_MAX_COLUMNS)
 	{
-		COLUMN *pColumn = &this->Columns[this->iColumns++];
-		memset(pColumn, 0, sizeof(*pColumn));
-		strncpy(pColumn->sText, sText, sizeof(pColumn->sText) - 1);
-		pColumn->iWidth = iWidth;
-		this->Invalidate();
+		return -1;
 	}
+	COLUMN *pColumn = &this->Columns[this->iColumns];
+	memset(pColumn, 0, sizeof(*pColumn));
+	strncpy(pColumn->sText, sText, sizeof(pColumn->sText) - 1);
+	pColumn->iWidth = iWidth;
+	this->Invalidate();
+	return this->iColumns++;
+}
+
+Rect TreeList::ColumnArea(int iColumn)
+{
+	return (iColumn >= 0 && iColumn < this->iColumns) ? Rect(this->ColumnLeft(iColumn), 1, this->ColumnWidth(iColumn), HEAD_HEIGHT) : Rect();
 }
 
 int TreeList::InsertRow(int iBefore, int iLevel, void *pTag)

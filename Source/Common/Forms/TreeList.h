@@ -66,7 +66,7 @@ public:
 	TreeList(void);
 	virtual ~TreeList(void);
 
-	int AddColumn(const char *sText, int iWidth);	//Returns its index, -1 if there are too many. 0 for the one that gets what is left. The user can drag their borders.
+	int AddColumn(const char *sText, int iWidth);	//Returns its index. 0 for the one that gets what is left. The user can drag their borders.
 	Rect ColumnArea(int iColumn);					//Its part of the head, in the control. Empty if there is no such column.
 	int InsertRow(int iBefore, int iLevel, void *pTag);	//Returns its index. RowCount() for the end, level 0 for the outermost.
 	void RemoveRows(int iFrom, int iCount);
