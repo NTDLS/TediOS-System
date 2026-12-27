@@ -93,6 +93,9 @@ for it. In the kernel, `Serial->Log()` writes to the log only.
 
 The log stops while an application uses COM1, like `comrecv` does.
 
+**To build a kernel that sends nothing to the port**, set `KERNEL_LOG_TO_SERIAL` to 0 in `Source\Kernel\Source\Drivers\SerialPort.h`, and build again. It is 1 by default, in *Release* and in *Debug*. With 0,
+`TediOS.log` stays empty. The log is still in memory, and applications can still use the ports.
+
 **On a PC without a serial port**, the kernel also keeps the log in memory, and that of the time before a restart: see [Diagnostics](../Kernel/Diagnostics.md). [`mcpserv`](McpServ.md) gets both over the
 network. With it, a language model can also debug applications and the kernel.
 

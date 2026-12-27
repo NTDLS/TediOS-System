@@ -54,13 +54,15 @@ SerialPort SerialPorts[SERIAL_PORTS];
 SerialPort *Serial = &SerialPorts[0];
 
 static SPINLOCK gPortLock;			//For everything in this file. Nothing else is locked with it.
+static uint gLogConsole;			//The console that wrote to the log last.
+#if KERNEL_LOG_TO_SERIAL
 static byte gLog[LOG_SIZE];			//A circle, for COM1.
 static uint gLogFirst;
 static uint gLogCount;
-static uint gLogConsole;			//The console that wrote to the log last.
 static WAITQUEUE gLogQueue;			//Woken when there is something in the log again.
 static volatile bool gLogRuns;		//The thread sends it.
 static volatile uint gLogSending;	//1: the thread writes bytes to the port that it has taken out of the log, without gPortLock.
+#endif
 
 static uint LockPorts(void)
 {
@@ -134,6 +136,8 @@ void SerialPort::WriteByte(uchar c)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+#if KERNEL_LOG_TO_SERIAL
 
 //Is the thread writing to the port now? In a panic, its CPU may have been stopped while it did.
 static bool ThreadSends(void)
@@ -223,15 +227,19 @@ void SerialPort::Add(byte uByte, uint *pFlags)
 	gLogCount++;
 }
 
+#endif
+
 //Adds a character to the log in memory, and to the one for the port if there is one that no process has.
 void SerialPort::AddCh(uchar c, uint *pFlags)
 {
+#if KERNEL_LOG_TO_SERIAL
 	const bool bPort = this->bAvailable && !this->bOpen;
 	if(c == '\n' && bPort)
 	{
 		this->Add('\r', pFlags);
 	}
-	else if(c == 196 || c == 205) //Horizontal lines.
+#endif
+	if(c == 196 || c == 205) //Horizontal lines.
 	{
 		c = '-';
 	}
@@ -241,10 +249,12 @@ void SerialPort::AddCh(uchar c, uint *pFlags)
 	}
 
 	KernelLog::Add((char)c);
+#if KERNEL_LOG_TO_SERIAL
 	if(bPort)
 	{
 		this->Add(c, pFlags);
 	}
+#endif
 	this->bLineStart = (c == '\n' || c == '\r');
 }
 
@@ -259,6 +269,7 @@ void SerialPort::AddText(const char *pText, uint uLength, uint *pFlags)
 //After something was added: gives the lock back, and has it sent.
 void SerialPort::Finish(uint uFlags)
 {
+#if KERNEL_LOG_TO_SERIAL
 	const bool bDirect = !gLogRuns || Locks_InPanic();
 	if(!this->bAvailable || this->bOpen)
 	{
@@ -274,6 +285,9 @@ void SerialPort::Finish(uint uFlags)
 	{
 		Scheduler::WakeAll(&gLogQueue);
 	}
+#else
+	UnlockPorts(uFlags); //It is only in the memory.
+#endif
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -358,11 +372,19 @@ void SerialPort::Flush(void)
 	const uint uFlags = LockPorts();
 	if(this->bAvailable && !this->bOpen)
 	{
+#if KERNEL_LOG_TO_SERIAL
 		this->Drain();
-		for(uint uWait = 0; uWait < SERIAL_MAX_WAIT && (!(inportb(this->uBase + SERIAL_STATUS) & SERIAL_IS_DONE) || ThreadSends()); uWait++);
+		for(uint uWait = 0; uWait < SERIAL_MAX_WAIT && ThreadSends(); uWait++)
+		{
+			(void)inportb(this->uBase + SERIAL_STATUS); //Takes some time.
+		}
+#endif
+		for(uint uWait = 0; uWait < SERIAL_MAX_WAIT && !(inportb(this->uBase + SERIAL_STATUS) & SERIAL_IS_DONE); uWait++);
 	}
 	UnlockPorts(uFlags);
 }
+
+#if KERNEL_LOG_TO_SERIAL
 
 //Sends the log. While the port is busy, it looks again every millisecond: that is about the time of one FIFO.
 void SerialPort::LogThread(void *pArgument)
@@ -408,10 +430,16 @@ void SerialPort::LogThread(void *pArgument)
 	}
 }
 
+#endif
+
 bool SerialPort::StartLog(void)
 {
+#if KERNEL_LOG_TO_SERIAL
 	gLogRuns = Scheduler::CreateThread("Log", LogThread, NULL, LOG_STACK_SIZE) != NULL;
 	return gLogRuns;
+#else
+	return true;
+#endif
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -471,10 +499,12 @@ bool SerialPort::Open(void)
 		UnlockPorts(uFlags);
 		return bMine;
 	}
+#if KERNEL_LOG_TO_SERIAL
 	if(this == Serial)
 	{
 		gLogCount = 0;
 	}
+#endif
 	this->bAvailable = true;
 	this->bOpen = true;
 	this->uOwner = CurrentProcessId();

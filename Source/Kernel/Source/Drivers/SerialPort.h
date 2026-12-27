@@ -5,7 +5,7 @@
 /*
     The serial ports, at 115,200 bits per second.
 
-    COM1 gets a log, which another system or the emulator can read. It contains all text that is displayed on the screen,
+    COM1 gets a log, unless KERNEL_LOG_TO_SERIAL below is 0, which another system or the emulator can read. It contains all text that is displayed on the screen,
         even in graphics mode, and the messages of Serial->Log(). The log stops while a process has opened the port.
     A character takes 87 microseconds, so nobody waits for the port: the text goes to a buffer, and the "Log" thread writes that to the
         port. Only when the buffer is full, before that thread runs, and on the blue screen, whoever writes sends it itself.
@@ -15,6 +15,15 @@
 
 #include "../../../Common/Types.H"
 #include "../../../Common/SysCall.H"
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//*** THE SWITCH FOR THE LOG ON THE SERIAL PORT ***
+//	1: the kernel sends its log to COM1, in Release and in Debug. This is the default.
+//	0: it does not, and the code, the buffer and the thread for that are not compiled. TediOS.log of the emulators stays empty then.
+//	After changing it, run Source\Kernel\Build.bat and Images\Build.bat, or BuildEverything.bat.
+//	Either way the log is also in memory, where mcpserv reads it, see KernelLog.h. Applications can use the ports either way too.
+#define KERNEL_LOG_TO_SERIAL	1
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -47,14 +56,16 @@ public:
 
 private:
 	void WriteByte(uchar c);
+#if KERNEL_LOG_TO_SERIAL
 	bool Pump(void);
 	bool PumpUnlocked(uint uFlags);
 	void Drain(void);
 	void Add(byte uByte, uint *pFlags);
+	static void LogThread(void *pArgument);
+#endif
 	void AddCh(uchar c, uint *pFlags);
 	void AddText(const char *pText, uint uLength, uint *pFlags);
 	void Finish(uint uFlags);
-	static void LogThread(void *pArgument);
 
 	uint uBase;			//First I/O port.
 	uint uFifo;			//Bytes that it takes at once.
