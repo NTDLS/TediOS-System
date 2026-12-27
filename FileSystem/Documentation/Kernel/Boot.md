@@ -10,7 +10,7 @@ prepared, on a PC with a BIOS and on one with [UEFI](#uefi). With a BIOS, all th
 | Hard disk | `DiskBoot.asm`, `boot\diskboot.bin` written by `install` | with the Simple File System, by their path | the shell |
 
 The shell is `apps\shell.bxe` with the library that it uses, `system\libraries\tedios.bxl`. Both lists are in `SfsFiles` in `Loader.asm` and
-`BootFilePaths` in `ImageFiles.cs` of `ImageBuilder`.
+`BootFiles` in `ImageFiles.cpp` of `ImageBuilder`.
 
 ## Steps with a BIOS
 

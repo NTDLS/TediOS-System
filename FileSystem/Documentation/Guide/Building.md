@@ -284,7 +284,7 @@ The others are only for Windows, in C#, in `Tools\TOSTools.slnx`:
 | `RunVirtualBox <directory> [options]` | The same in VirtualBox, see [Running](Running.md#virtualbox) |
 | `SendFile <file> [port]` | Sends a file over a serial port |
 | `tft [options] <command>` | Files over the network, from the command line |
-| `FileTransfer` | The same, with windows |
+| `FileTransfer` | The same, with forms |
 
 ## In TediOS
 
