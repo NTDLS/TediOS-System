@@ -178,7 +178,7 @@ void Builder::Build(List<BuildTarget *> &AllTargets, bool bAll, bool bClean)
 	}
 }
 
-//Applications outside of TediOS can bring libraries of their own, in the Source\Common next to their Source\Apps.
+//Applications outside of TediOS can bring libraries of their own, in the Source\Common next to their applications.
 void Builder::FindCommonDirectories(const List<BuildTarget *> &Targets)
 {
 	List<String> Others;
@@ -682,7 +682,7 @@ void Builder::AddApplication(BuildTarget *pTarget, const String &ObjectDirectory
 	pTarget->Objects.Add(this->StartObject);
 	pTarget->Objects.Add(this->GetUserObjects(pTarget));
 
-	//From the directory Apps, so that errors say which application they are in.
+	//From the directory above, like Apps, so that errors say which application they are in.
 	const String Apps = Files::Directory(pTarget->Directory);
 	SourcesFile *pFile = GetSourcesFile(pTarget);
 	this->AddCopiedDirectories(pFile->CopiedDirectories, GetFileSystem(pTarget->SourceRoot()));

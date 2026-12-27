@@ -52,7 +52,7 @@ public:
 	BuildTarget(const String &Line);	//Like: "C:\TediOS\Source\Apps\Notepad\" Notepad Forms Imaging
 	bool IsKernel(void) const { return this->Name.IsSameName("Kernel"); }
 	String SourceDirectory(void) const { return this->Directory + "\\Source"; }
-	//The directory Source with Apps and Common that it belongs to. An application outside of TediOS has another one than TediOS.
+	//The directory Source that it is in, with Apps and Common. An application outside of TediOS has another one than TediOS.
 	String SourceRoot(void) const;
 
 	String Directory;

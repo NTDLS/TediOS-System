@@ -5,7 +5,7 @@ five times faster.
 
 Each write to a disk is a command that takes about as long for 512 bytes as for 64 KB. So the kernel keeps what is written to a disk in memory
 for a while, and writes many pieces in one command later. The code is
-`Source/Apps/Kernel/Source/FileSystems/DiskCache.cpp`, below `SimpleFileSystem::ReadSectors` and `WriteSectors`, which all disk I/O of the
+`Source/Kernel/Source/FileSystems/DiskCache.cpp`, below `SimpleFileSystem::ReadSectors` and `WriteSectors`, which all disk I/O of the
 file system goes through.
 
 ## When it writes

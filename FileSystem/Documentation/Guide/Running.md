@@ -194,5 +194,5 @@ when all of it has arrived. Ctrl+C stops it on either side. This does not work i
 `@Crash` and `@Crash2` in the shell crash it on purpose, the second one on another CPU. The kernel displays why and starts the shell again.
 `prints` prints a lot of text.
 
-`ATA_DESTRUCTIVE_TEST` in `Source\Apps\Kernel\Source\Core\Entry.cpp` is a test of the disk driver, off by default. Defining it
+`ATA_DESTRUCTIVE_TEST` in `Source\Kernel\Source\Core\Entry.cpp` is a test of the disk driver, off by default. Defining it
 **overwrites the first ATA disk** at every start.

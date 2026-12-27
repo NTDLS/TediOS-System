@@ -10,9 +10,13 @@ FileSystem                       What is on the disks of TediOS
 Images                           The boot loaders, and the CD and USB images
 Obj                              Compiled objects, can be deleted
 Source
+    Kernel                       The operating system itself
+    Drivers                      What the kernel loads for devices
     Apps                         A directory for each application
-        Kernel                   The operating system itself
         Shell                    The command line
+        ...
+    TestApps                     The same for applications that test TediOS
+        DataTest
         ...
     Common                       What applications share
         Application              The library for applications: the start, and API
@@ -21,7 +25,7 @@ Source
 Tools                            The tools for Windows
 ```
 
-## Source\Apps\Kernel\Source
+## Source\Kernel\Source
 
 | Directory | What is in it |
 |---|---|
@@ -43,6 +47,10 @@ A directory for each [driver](../Kernel/Drivers.md) that the kernel loads from `
 ## Source\Apps
 
 [Applications](Applications.md) describes each of them. Like all applications, the shell runs in user mode.
+
+## Source\TestApps
+
+Applications that only test TediOS, like `datatest`, `formtest` and `iostress`. They are built like the others, and are in the same directories on the disk.
 
 ## Source\Common
 

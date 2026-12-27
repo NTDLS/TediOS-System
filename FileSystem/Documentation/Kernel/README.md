@@ -1,6 +1,6 @@
 # Kernel
 
-The kernel of TediOS is `KERNEL.BIN`, in `Source/Apps/Kernel/Source`. File systems, the network, the
+The kernel of TediOS is `KERNEL.BIN`, in `Source/Kernel/Source`. File systems, the network, the
 desktops and the drivers for disks, screens and keyboards are in it. The [drivers](Drivers.md) for network cards and sound are files of their own, which it loads when the PC has the device. It is 64-bit, like the applications. These run in user mode, and ask it for everything with [system calls](../API/SystemCalls.md).
 
 | Page | What is in it |

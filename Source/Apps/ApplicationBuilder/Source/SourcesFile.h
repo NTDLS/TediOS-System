@@ -52,7 +52,7 @@ typedef struct _tag_Compiler_Options {
 } COMPILEROPTIONS;
 
 typedef struct _tag_Source_Path {
-	String Path;		//Of a directory or a file, from Source\Common or from Source\Apps.
+	String Path;		//Of a directory or a file, from Source\Common, or from the directory above that of the application, like Source\Apps.
 	String Options;		//For the compiler, only for this one. Starts with a space, unless there are none.
 } SOURCEPATH;
 
@@ -66,7 +66,7 @@ typedef struct _tag_Copied_Directory {
 
 class SourcesFile {
 public:
-	//Base: Source\Common, Source\Drivers or Source\Apps, where the compiler runs. Name: of the directory of the library, driver or application in it.
+	//Base: Source\Common, Source\Drivers, or like Source\Apps, where the compiler runs. Name: of the directory of the library, driver or application in it.
 	SourcesFile(const String &Base, const String &Name, const char *sFileName);
 
 	List<SOURCEPATH> SourceDirectories;

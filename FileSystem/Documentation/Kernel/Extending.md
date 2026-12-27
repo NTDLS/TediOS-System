@@ -30,7 +30,7 @@
    SYS_TIME_GETUPTIME,			//(SYSUPTIME *pOut) -> bool, how long the PC has been on
    ```
 
-2. **`Source/Apps/Kernel/Source/Core/SysCall.cpp`**: add a `case`. The parameters are `uP1` to `uP5`, the result is `uResult`. Check every pointer
+2. **`Source/Kernel/Source/Core/SysCall.cpp`**: add a `case`. The parameters are `uP1` to `uP5`, the result is `uResult`. Check every pointer
    first: `RequireText()` for text, `RequireOutput()` with the size for what the kernel writes, and `RequireInput()` for what it only reads.
    A wrong one terminates the process. `RequireOutput()` also refuses the code of a [library](Libraries.md), which every process shares.
 

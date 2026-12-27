@@ -1,6 +1,6 @@
 # Simple File System
 
-The disk format of TediOS. The driver is `Source/Apps/Kernel/Source/FileSystems/SimpleFileSystem.cpp`.
+The disk format of TediOS. The driver is `Source/Kernel/Source/FileSystems/SimpleFileSystem.cpp`.
 
 This is version 3. Version 2 had 32-bit file sizes and version 1 only had names. Disks of an older version get no drive letter, and have to
 be formatted again with `diskman`.

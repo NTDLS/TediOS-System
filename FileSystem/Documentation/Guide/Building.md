@@ -85,7 +85,8 @@ The first time, it also builds the [two tools](#the-tools) that do all this.
 | `BuildAndRunVirtualBox.bat` | Builds everything and starts it in VirtualBox |
 | `BuildAndRunBOCHS.bat` | Builds everything and starts it in Bochs |
 | `SendFile.bat <file> [port]` | Sends a file to TediOS over a serial port |
-| `Source\Apps\<Name>\Build.bat` | Builds only that application, or the kernel. Not the images |
+| `Source\Apps\<Name>\Build.bat`<br>`Source\TestApps\<Name>\Build.bat` | Builds only that application. Not the images |
+| `Source\Kernel\Build.bat` | Builds only the kernel and its drivers. Not the images |
 | `Images\Build.bat` | Makes only the images, from the directory `FileSystem`. Also with [other repositories](#images-with-several-repositories) |
 | `Emulators\HyperV\Run.bat` | Starts Hyper-V without building |
 | `Emulators\VirtualBox\Run.bat` | Starts VirtualBox without building |
@@ -184,7 +185,7 @@ same directories:
 
 | In the other directory | What it is |
 |---|---|
-| `Source\Apps\<Name>` | The applications, each with a [Build.bat](#the-buildbat-of-an-application) that is no different |
+| `Source\Apps\<Name>` | The applications, each with a [Build.bat](#the-buildbat-of-an-application) that is no different. `Source\TestApps\<Name>` works too |
 | `Source\Common\<Name>` | Libraries of its own, if there are any. The applications name them like the others. The name must be a new one |
 | `Source\Common\BuildApplication.bat` | Passes everything on to TediOS, see below |
 | `Build.bat` | Builds all of it, like the one of `TediOS-Games`. `BuildEverything.bat` includes the directories that have it, and a name that starts with `TediOS-` |

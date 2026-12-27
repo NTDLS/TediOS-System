@@ -1,6 +1,6 @@
 # Networking
 
-TCP/IP is in `Source/Apps/Kernel/Source/Network`. What processes use is in [Network](../API/Network.md).
+TCP/IP is in `Source/Kernel/Source/Network`. What processes use is in [Network](../API/Network.md).
 
 | File | What it does |
 |---|---|

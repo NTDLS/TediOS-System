@@ -228,7 +228,7 @@ this->Editor.Send(SCI_AUTOCSHOW, 3, "print printf private");	//A list of words. 
 this->Editor.Send(SCI_CALLTIPSHOW, this->Editor.CursorPosition(), "int abs(int iValue)");
 ```
 
-`Source\Apps\EditorTest` has examples of folding, a list of words, a call tip and an indicator of its own. SQL Studio, MarkDown and Visual Dev use the control too.
+`Source\TestApps\EditorTest` has examples of folding, a list of words, a call tip and an indicator of its own. SQL Studio, MarkDown and Visual Dev use the control too.
 
 What differs from other systems:
 

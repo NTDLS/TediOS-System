@@ -59,7 +59,7 @@ A driver stays in memory until TediOS ends.
 2. Put a `.cpp` file in it that includes `Driver.h`. That has the headers of the kernel, and the rest that a driver needs:
 
 ```cpp
-#include "../../Apps/Kernel/Source/Core/Driver.h"
+#include "../../Kernel/Source/Core/Driver.h"
 
 static const DRIVERNOTE gNote DRIVER_NOTE = { DRIVER_HEADER, "Realtek 8139", DRIVERKIND_NETWORK, {
 	{ DRIVERBUS_PCI, { 0x10EC, 0x8139 } }
@@ -74,7 +74,7 @@ bool StartDriver(DRIVERSTART *pStart)
 }
 ```
 
-3. Run `Source\Apps\Kernel\Build.bat`, or `Build.bat`. The file is in `FileSystem\System\Drivers` then, and in the images.
+3. Run `Source\Kernel\Build.bat`, or `Build.bat`. The file is in `FileSystem\System\Drivers` then, and in the images.
 
 | Kind | What `StartDriver()` fills in |
 |---|---|

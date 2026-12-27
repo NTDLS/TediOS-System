@@ -22,7 +22,7 @@ The shell is `apps\Utility\shell.bxe` with the library that it uses, `system\lib
 4. It loads the files for disk `X:` after that, each at the start of a page. They must end below 4 MB, where the memory
    manager starts. The kernel copies them to a disk in memory at once, so this is only room for the boot. The build checks this for the CD, and the loader for all three.
 5. It switches to 32-bit protected mode and jumps to the kernel, with `EAX = 'BOOT'` and `EBX` = the address of the
-   `BOOTINFO` (`Source/Apps/Kernel/Source/Core/BootInfo.h`, at `0x1000`).
+   `BOOTINFO` (`Source/Kernel/Source/Core/BootInfo.h`, at `0x1000`).
 6. `Start.asm` clears the zeroed data of the kernel, and looks whether the processor is 64-bit. If not, it says so in red and stops. It makes
    page tables for the first 4 GB of addresses, switches to 64-bit mode and calls `main()`, which makes better ones later.
 7. The kernel looks for the disk or CD that it started from (`CreateBootDisk()` in `SimpleFileSystem.cpp`), and starts `Apps\Utility\shell.bxe` of it. Only when

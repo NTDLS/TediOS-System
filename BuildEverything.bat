@@ -15,7 +15,7 @@ EXIT /B %ERRORLEVEL%
 
 REM Only TediOS has a kernel: this one, or another copy.
 :AddRepository
-IF EXIST "%~1\Source\Apps\Kernel" EXIT /B 0
+IF EXIST "%~1\Source\Kernel" EXIT /B 0
 IF NOT EXIST "%~1\Source\Common\BuildApplication.bat" EXIT /B 0
 IF NOT EXIST "%~1\Build.bat" EXIT /B 0
 SET OTHERS=%OTHERS% "%~1"

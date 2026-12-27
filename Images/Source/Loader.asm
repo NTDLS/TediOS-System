@@ -17,7 +17,7 @@
 ;	  the superblock, is still at 0x7C00.
 ;
 ; BIOS disk functions read the sectors to a buffer below 1 MB, and CopyHigh copies them to their place.
-; The layout of BOOTINFO must stay the same as in Source/Apps/Kernel/Source/Core/BootInfo.h.
+; The layout of BOOTINFO must stay the same as in Source/Kernel/Source/Core/BootInfo.h.
 ;
 ; Designed for use with NASM, as a flat binary.
 ; ============================================================

@@ -13,7 +13,7 @@
 
 #include "Efi.h"
 
-#include "../../Source/Apps/Kernel/Source/Core/BootInfo.h"
+#include "../../Source/Kernel/Source/Core/BootInfo.h"
 #include "../../Source/Common/SFSFormat.H"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

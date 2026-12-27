@@ -68,7 +68,7 @@ namespace RunHyperV
 
         /// <summary>
         /// Writes everything that the machine sends to its first serial port to the log, until it is turned off. See
-        /// Source\Apps\Kernel\Source\Drivers\SerialPort.cpp.
+        /// Source\Kernel\Source\Drivers\SerialPort.cpp.
         /// </summary>
         public void SaveLog()
         {

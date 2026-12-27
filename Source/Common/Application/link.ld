@@ -1,4 +1,4 @@
-/* For applications and libraries. The result is an ordinary ELF file, which the kernel loads: see Source/Apps/Kernel/Source/Core/ElfImage.h. */
+/* For applications and libraries. The result is an ordinary ELF file, which the kernel loads: see Source/Kernel/Source/Core/ElfImage.h. */
 PHDRS
 {
   shared PT_LOAD FILEHDR PHDRS FLAGS(5); /* Read, execute. */

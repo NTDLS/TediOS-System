@@ -5,7 +5,7 @@ changing it. Writing an application does not need it.
 
 There are three layers:
 
-1. **Desktops in the kernel** (`Source/Apps/Kernel/Source/Desktop`). The kernel owns the screen and the input. It keeps the pixels of every form,
+1. **Desktops in the kernel** (`Source/Kernel/Source/Desktop`). The kernel owns the screen and the input. It keeps the pixels of every form,
    puts them together on the screen, and sends the mouse and the keys to the right form. It draws nothing of its own but the background color and the
    mouse pointer.
 2. **[FormSurface and Desktop](../API/Desktop.md)** in the API: thin classes around the system calls.

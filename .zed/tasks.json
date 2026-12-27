@@ -21,7 +21,7 @@
     "label": "TediOS: Build kernel only",
     "command": "cmd",
     "args": ["/c", ".\\Build.bat"],
-    "cwd": "$ZED_WORKTREE_ROOT/Source/Apps/Kernel",
+    "cwd": "$ZED_WORKTREE_ROOT/Source/Kernel",
     "allow_concurrent_runs": false,
     "reveal": "always",
     "save": "all"

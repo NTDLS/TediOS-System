@@ -47,6 +47,7 @@ IF NOT EXIST "%FILES%\KERNEL.BIN" (
 )
 REM Each application that can be built must be there. The other way around, Build.bat removes applications that are gone.
 FOR %%R IN (%REPOSITORIES%) DO CALL :CheckApplications "%%~R" "%%~R\Source\Apps" || GOTO Failed
+FOR %%R IN (%REPOSITORIES%) DO CALL :CheckApplications "%%~R" "%%~R\Source\TestApps" || GOTO Failed
 
 REM Temp\CD has the files that only the CD needs: its boot loaders.
 IF EXIST Temp RD /S /Q Temp
@@ -84,11 +85,11 @@ Echo *** BUILD FAILED ***
 EXIT /B 1
 
 REM ----------------------------------------------------------------------------------------------------------------------
-REM Fails if an application of the repository %1 is not there. %2 is the directory with their directories. The kernel is not an application, and clangd
-REM takes long, so only its own Build.bat builds it.
+REM Fails if an application of the repository %1 is not there. %2 is the directory with their directories. clangd takes long, so only its
+REM own Build.bat builds it.
 :CheckApplications
 FOR /D %%A IN ("%~2\*") DO (
-	IF /I NOT "%%~nxA"=="Kernel" IF /I NOT "%%~nxA"=="Clangd" IF EXIST "%%A\Build.bat" CALL :CheckApplication "%%A" "%~1" || EXIT /B 1
+	IF /I NOT "%%~nxA"=="Clangd" IF EXIST "%%A\Build.bat" CALL :CheckApplication "%%A" "%~1" || EXIT /B 1
 	IF /I "%%~nxA"=="Clangd" IF NOT EXIST "%~1\FileSystem\Development\Compilers\clang\bin\Clangd.bxe" Echo The images are without clangd: %%A\Build.bat has not built it yet.
 )
 EXIT /B 0

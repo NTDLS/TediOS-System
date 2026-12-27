@@ -60,19 +60,16 @@ BuildTarget::BuildTarget(const String &Line)
 
 String BuildTarget::SourceRoot(void) const
 {
+	//Upwards: Source\Apps\Notepad, Source\TestApps\DataTest, Source\Kernel.
 	const char *sText = this->Directory.Text();
 	for(uint uEnd = this->Directory.Length(); uEnd > 0; uEnd--)
 	{
-		if(sText[uEnd - 1] == '\\' && Files::Name(this->Directory.Start(uEnd - 1)).IsSameName("Apps"))
+		if(sText[uEnd - 1] == '\\' && Files::Name(this->Directory.Start(uEnd - 1)).IsSameName("Source"))
 		{
-			const String Root = Files::Directory(this->Directory.Start(uEnd - 1));
-			if(Files::Name(Root).IsSameName("Source"))
-			{
-				return Root;
-			}
+			return this->Directory.Start(uEnd - 1);
 		}
 	}
-	FailBuild("%s is not in a directory Source\\Apps.", sText);
+	FailBuild("%s is not in a directory Source, like Source\\Apps.", sText);
 	return String();
 }
 

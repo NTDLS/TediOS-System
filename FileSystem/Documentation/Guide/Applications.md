@@ -1,6 +1,7 @@
 # Applications
 
-Every application that comes with TediOS. The source of each is in `Source\Apps\<Name>`, and is also an example.
+Every application that comes with TediOS. The source of each is in `Source\Apps\<Name>`, and is also an example. Those that test TediOS, like `datatest` and
+`iostress`, are in `Source\TestApps\<Name>`.
 
 ## On the desktop
 

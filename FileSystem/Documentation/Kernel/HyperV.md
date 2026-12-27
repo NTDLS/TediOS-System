@@ -1,7 +1,7 @@
 # Hyper-V and shutting down
 
 In a virtual machine of Hyper-V, the kernel talks to Hyper-V itself. Anywhere else this part does nothing. It is in
-`Source/Apps/Kernel/Source/HyperV`:
+`Source/Kernel/Source/HyperV`:
 
 | File | What it does |
 |---|---|

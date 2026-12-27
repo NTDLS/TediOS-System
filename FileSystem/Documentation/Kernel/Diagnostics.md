@@ -3,7 +3,7 @@
 What the kernel has to find out why something hangs or crashes, also without a serial port and without a second PC that displays the log. Applications use it with
 [Diagnostics](../API/Diagnostics.md), and [`mcpserv`](../Guide/McpServ.md) gives it to a language model.
 
-| File in `Source/Apps/Kernel/Source/Core` | What it does |
+| File in `Source/Kernel/Source/Core` | What it does |
 |---|---|
 | `KernelLog` | The log in memory |
 | `Diagnostics` | Crashes, call stacks, memory and hardware for a process |

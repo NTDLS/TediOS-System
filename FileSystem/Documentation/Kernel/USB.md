@@ -1,6 +1,6 @@
 # USB
 
-TediOS has drivers of its own for USB keyboards, mice, hubs and disks, on all four kinds of controllers. They are in `Source/Apps/Kernel/Source/USB`:
+TediOS has drivers of its own for USB keyboards, mice, hubs and disks, on all four kinds of controllers. They are in `Source/Kernel/Source/USB`:
 
 | File | What it does |
 |---|---|

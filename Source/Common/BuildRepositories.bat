@@ -1,5 +1,6 @@
 @ECHO OFF
-REM Builds everything in one or more repositories: each directory in their Source\Apps that has a Build.bat, and the libraries.
+REM Builds everything in one or more repositories: each directory in their Source\Apps and Source\TestApps that has a Build.bat, the
+REM kernel in Source\Kernel, and the libraries.
 REM   BuildRepositories.bat [clean] <directories of the repositories>
 REM What is built goes to the FileSystem of each. With "clean", everything in them is compiled again.
 SETLOCAL
@@ -20,7 +21,8 @@ SET BUILD_LIST=%TEMP%\TediOS-%RANDOM%.txt
 IF EXIST "%BUILD_LIST%" Del "%BUILD_LIST%"
 :NextRepository
 IF "%~1"=="" GOTO HaveList
-FOR /D %%A IN ("%~1\Source\Apps\*") DO (
+IF EXIST "%~1\Source\Kernel\Build.bat" CALL "%~1\Source\Kernel\Build.bat" || EXIT /B 1
+FOR /D %%A IN ("%~1\Source\Apps\*" "%~1\Source\TestApps\*") DO (
 	IF EXIST "%%A\Build.bat" CALL "%%A\Build.bat" || EXIT /B 1
 )
 SHIFT

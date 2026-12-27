@@ -265,7 +265,7 @@ There are no groups to get out, and no `\1` or `(?=...)`. In return, the time on
 
 ## Testing
 
-`datatest` runs the tests that are built in, in `Source/Apps/DataTest/Source/Entry.cpp`, and displays the ones that fail.
+`datatest` runs the tests that are built in, in `Source/TestApps/DataTest/Source/Entry.cpp`, and displays the ones that fail.
 `datatest <file>` displays the tree of a file, and `datatest <file> <path>` the value at the path.
 
 ## Small functions
