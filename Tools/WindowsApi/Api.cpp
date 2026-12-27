@@ -400,12 +400,21 @@ uint FileSystem::LastError(void)
 	return HostIsInUse(HostError()) ? SFSERROR_IN_USE : SFSERROR_DISK_ERROR;
 }
 
+//Finding a variable of a thread (__thread) makes the error of Windows 0. So this is a function of its own, which gets the error before that.
+static const char *TextOfError(uint uError) __attribute__((noinline));
+static const char *TextOfError(uint uError)
+{
+	static __thread char sText[512];
+	char *sOut = sText;
+	HostSetError(uError);
+	HostErrorText(sOut, sizeof(sText));
+	return sOut;
+}
+
 //Says more than the texts of TediOS do.
 const char *FileSystem::LastErrorText(void)
 {
-	static __thread char sText[512];
-	HostErrorText(sText, sizeof(sText));
-	return sText;
+	return TextOfError(HostError());
 }
 
 //Of the last CopyFile() of this thread.
@@ -456,12 +465,14 @@ uint FileSystem::ReadDirectory(const char *sPath, uint *uPosition, SYSFILEINFO *
 		if(pFind)
 		{
 			HostFindClose(pFind);
+			pFind = NULL;
 		}
-		pFind = HostFindFirst(sPath, &Next);
-		if(!pFind)
+		void *pFirst = HostFindFirst(sPath, &Next);
+		if(!pFirst)
 		{
 			return FILE_ERROR;
 		}
+		pFind = pFirst;
 	}
 	uint uCount = 0;
 	while(pFind && uCount < uMaxCount)
