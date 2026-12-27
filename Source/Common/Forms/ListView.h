@@ -50,6 +50,7 @@ public:
 	void SetColumnWidth(int iColumn, int iWidth);
 	void SetColumnUnits(int iColumn);
 	void SetRowIcon(int iRow, uint uIcon);	//ICON_*, before the text of the first column.
+	void SetRowDim(int iRow, bool bDim);	//Its text is gray, like that of a hidden file.
 	void SetRowTag(int iRow, uint uTag);
 	uint RowTag(int iRow);					//0 if there is no such row.
 
@@ -106,6 +107,7 @@ private:
 
 	typedef struct _tag_List_Row {
 		uint uTag;
+		bool bDim;
 		bool bChecked;
 		bool bSelected;						//With MultiSelect().
 		bool bBefore;						//It was selected when the button was pressed, for the box.

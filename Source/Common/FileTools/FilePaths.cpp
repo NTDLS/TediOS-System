@@ -13,6 +13,7 @@
 
 #include "FilePaths.h"
 #include "Shortcut.h"
+#include "ViewSettings.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -110,7 +111,7 @@ bool FilePaths::IsReadOnly(const char *sPath)
 void FilePaths::DisplayName(const char *sName, char *sOut)
 {
 	strcpy(sOut, sName);
-	if(IsShortcut(sName) && !Shortcut::ShowExtensions())
+	if(IsShortcut(sName) && !ViewSettings::ShowExtensions())
 	{
 		sOut[strlen(sOut) - strlen(SHORTCUT_EXTENSION)] = '\0';
 	}

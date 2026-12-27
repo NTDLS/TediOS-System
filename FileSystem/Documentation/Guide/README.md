@@ -77,6 +77,7 @@ Everything about the kernel can be skipped when writing an application.
 | [Sound](../API/Sound.md) | Playing samples, and the volume |
 | [Time](../API/Time.md) | The clock and waiting |
 | [Network](../API/Network.md) | TCP, UDP, names, ping |
+| [Trash Bin](../API/Trash.md) | Deleted files that can be restored |
 | [Serial ports](../API/SerialPort.md) | COM1 and COM2 |
 | [Graphics](../API/Graphics.md) | The whole screen, without forms |
 | [Desktop and forms](../API/Desktop.md) | What the Forms library is built on |

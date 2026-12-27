@@ -212,6 +212,15 @@ void ListView::SetRowIcon(int iRow, uint uIcon)
 	}
 }
 
+void ListView::SetRowDim(int iRow, bool bDim)
+{
+	if(iRow >= 0 && iRow < this->iRows && this->pRows[iRow].bDim != bDim)
+	{
+		this->pRows[iRow].bDim = bDim;
+		this->InvalidateRow(iRow);
+	}
+}
+
 void ListView::InvalidateRow(int iRow)
 {
 	if(iRow >= this->iTop)
@@ -508,7 +517,7 @@ void ListView::OnPaint(Painter *pPainter)
 		{
 			continue;
 		}
-		uint uColor = this->Enabled() ? this->ForeColor() : COLOR_GRAY_TEXT;
+		uint uColor = (this->Enabled() && !this->pRows[iRow].bDim) ? this->ForeColor() : COLOR_GRAY_TEXT;
 		if(this->IsSelected(iRow))
 		{
 			pPainter->FillRect(1, iY, iRight - 1, Painter::RowHeight(), bFocused ? COLOR_SELECT : COLOR_SELECT_DIM);

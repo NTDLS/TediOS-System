@@ -29,6 +29,7 @@
 #define RECORD_NAME_LENGTH	32
 #define RECORD_NAME			33
 
+#define RECORDFLAG_HIDDEN		0x01
 #define RECORDFLAG_DIRECTORY	0x02
 #define RECORDFLAG_SPECIAL	0x04	//Extra data of another file.
 
@@ -142,7 +143,7 @@ bool CDFileSystem::ParseEntry(const byte *pRecord, uint uMaxBytes, CDENTRY *pOut
 	pOut->uSector = GetNumber(pRecord + RECORD_SECTOR);
 	pOut->uBytes = GetNumber(pRecord + RECORD_BYTES);
 
-	pOut->Info.uAttributes = FILEATTRIB_USED | FILEATTRIB_READONLY;
+	pOut->Info.uAttributes = FILEATTRIB_USED | FILEATTRIB_READONLY | ((pRecord[RECORD_FLAGS] & RECORDFLAG_HIDDEN) ? FILEATTRIB_HIDDEN : 0);
 	if(pRecord[RECORD_FLAGS] & RECORDFLAG_DIRECTORY)
 	{
 		pOut->Info.uAttributes |= FILEATTRIB_DIRECTORY;

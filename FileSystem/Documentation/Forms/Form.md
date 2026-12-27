@@ -181,7 +181,7 @@ control has it yet: call `Focus()` in the constructor, after `Add()`, for anothe
 ## Mouse
 
 - The title bar moves the form, the frame and corners resize it, and a double click on the title maximizes it.
-- The control that a button is pressed on gets the mouse until all buttons are released.
+- The control that a button is pressed on gets the mouse until all buttons are released. The left and the right button also give it the focus, if it can have it.
 - A release of the left button over that control is a `Click`. A release of the right button displays its context menu, or the one of the
   nearest parent that has one.
 

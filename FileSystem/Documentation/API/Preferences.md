@@ -18,6 +18,7 @@ doubleClickTime: 500
 wheelLines: 3
 font: Roboto
 fontSize: 10
+trashDirectory: C:\Trash
 ```
 
 | Name | Default | What it is |
@@ -34,6 +35,7 @@ fontSize: 10
 | `wheelLines` | `3` | How many lines one step of the wheel scrolls. From 1 to 100 |
 | `font` | `System` | The [font](../Libraries/Fonts.md) of all forms, one of `System\Fonts` by its name: `Roboto`, `Cascadia Mono`. `System` is the one of the BIOS. TediOS comes with `Roboto` in the file |
 | `fontSize` | `10` | Its size in points, from 8 to 12. The font of the BIOS has only one size |
+| `trashDirectory` | `C:\Trash` | The directory of the [Trash Bin](Trash.md), a complete path. What was deleted before stays in the old directory |
 
 The time zone does not change the clock of the PC, which already has the time of the user. It is for times that come in UTC, like in `ntptime`, and in the certificates of [HTTPS](../Libraries/Tls.md#who-the-server-is).
 

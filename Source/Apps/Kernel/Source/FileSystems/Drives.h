@@ -54,6 +54,7 @@ namespace Drives {
 	uint ReadDirectory(const char *sPath, uint *uPosition, SYSFILEINFO *pOut, uint uMaxCount);
 	bool Rename(const char *sFrom, const char *sTo);
 	bool SetFileTime(const char *sPath, const SYSFILETIME *pModified);
+	bool SetAttributes(const char *sPath, uint uAttributes);
 	bool GetFreeSpace(const char *sPath, ui64 *uBytes);
 
 	void CloseProcess(uint uProcess);		//Its files, and the drives that it has. Does not wait.

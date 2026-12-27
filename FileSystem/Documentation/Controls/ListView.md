@@ -53,6 +53,7 @@ extern "C" int ApplicationMain(void)
 | `SetColumnWidth(iColumn, iWidth)`, `ColumnWidth(iColumn)` | The user changes it by dragging the line in the head |
 | `SetColumnUnits(iColumn)` | For a column at the right with numbers like `12 KB`: the units get a column of their own |
 | `SetRowIcon(iRow, uIcon)` | An `ICON_*` before the first cell |
+| `SetRowDim(iRow, bDim)` | Its text is gray, like that of a hidden file |
 | `SetRowTag(iRow, uTag)`, `RowTag(iRow)` | A number of the application for each row, like an id |
 | `SetCheckBoxes(bCheckBoxes)` | Each row starts with a check box |
 | `SetRowChecked(iRow, bChecked)`, `RowChecked(iRow)` | The check box of a row. Raises no event |

@@ -52,7 +52,8 @@ The disks and directories in a tree, the selected directory in a list.
 | The right button | The menu for files, which the [desktop](Desktop.md) has too. On a disk in the tree it has *Disk properties* |
 | Ctrl+X, Ctrl+C, Ctrl+V | Cut, copy and paste |
 | Ctrl+Shift+C | Copies the complete path as text. *Copy name* in the menu copies only the name |
-| Del, F2 | Delete, rename |
+| Del, F2 | Move to the [Trash Bin](Desktop.md#the-trash-bin), rename |
+| Shift+Del | Delete for good |
 | Alt+Enter | *Properties*: the type, the size and the dates, and what is in a directory. Without a selection, of the directory itself |
 | Ctrl+Shift+N | A new directory |
 | A click on the head of a column | Sorts by it, and again in the other direction. Directories always come first |
@@ -70,7 +71,7 @@ Nothing changes by itself while a dialog or a menu is open, or while you drag. A
 the other applications for a file. What takes longer than a moment displays how far it is, with a button to cancel it.
 
 A shortcut (`.lnk`) opens what it is for. Its extension is only displayed with *Extensions of shortcuts* in the View menu, a setting that
-[Desktop](Desktop.md) has too. The widths and the order of the list are kept in `AppData\Explore\Settings.yaml`.
+[Desktop](Desktop.md) has too. So is *Hidden files*, which displays [those](Desktop.md#hidden-files) in gray. The widths and the order of the list are kept in `AppData\Explore\Settings.yaml`.
 
 *Disk properties* displays how full a disk is, how many files and directories it has and the largest one, the blocks of its
 [file system](../Kernel/SFS-Format.md) with the fragmentation, and the drive itself. The files and the blocks are counted while the form is open.

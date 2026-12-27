@@ -57,6 +57,7 @@ class Taskbar;
 #define ENTRY_DIRECTORY		1
 #define ENTRY_APPLICATION	2	//A .bxe
 #define ENTRY_FILE			3	//Anything else: System\Associations.yaml says what opens it.
+#define ENTRY_TRASH			4	//The Trash Bin: it is not a file of Contents, but always on the desktop.
 
 //A file or a directory of Contents, Menu or Taskbar, as Desktop displays it.
 struct DesktopEntry {
@@ -66,6 +67,7 @@ struct DesktopEntry {
 	uint uKind;						//ENTRY_*
 	const Image *pIcon;				//NULL if there is none.
 	Image *pOwnIcon;				//A PNG file that a shortcut names, freed with the entry.
+	bool bHidden;					//It is only displayed because the user wants to see hidden files.
 	int iColumn;					//The place on the desktop, -1 when it has none yet.
 	int iRow;
 	bool bSelected;					//On the desktop.
@@ -94,6 +96,9 @@ namespace DesktopFiles {
 	//With bExtensions, the label of a shortcut is the whole name of its file. NULL and 0 when there are none. FreeEntries() frees them.
 	DesktopEntry *ReadEntries(const char *sDirectory, int iIconSize, uint *pCount, bool bExtensions = false);
 	void FreeEntries(DesktopEntry *pEntries, uint uCount);
+	//Adds the Trash Bin at the end. NULL without memory, then nothing has changed.
+	DesktopEntry *AddTrash(DesktopEntry *pEntries, uint *pCount);
+	const Image *TrashIcon(bool bEmpty);
 	//Changes when the files in a directory of AppData\Desktop change, and with bSubDirectories those in its directories. To see that
 	//without reading all of them again.
 	uint Signature(const char *sSub, bool bSubDirectories = false);
@@ -373,6 +378,8 @@ private:
 	uint SelectedCount(void);
 	int EntryInCell(int iColumn, int iRow);		//-1 if the cell is free.
 	int EntryOf(const char *sFile);				//-1 if there is none.
+	int EntryOfPath(const char *sPath);
+	void CheckTrash(void);						//Displays whether it is empty.
 	bool IsOwnDrag(void);						//Icons of it are dragged, to any form.
 	bool IsInGrid(int iColumn, int iRow);
 	void DropCell(int iX, int iY, int *pColumn, int *pRow);	//Where something goes that is dropped there.
@@ -396,11 +403,14 @@ private:
 	int iCurrent;			//The one that was clicked last, -1 for none.
 	uint uSignature;
 	uint uChanges;			//Of the disk when Contents was read, 0 if it does not tell.
+	uint uTrashChanges;		//Of its disk when CheckTrash() looked.
+	bool bTrashEmpty;
 	ui64 uSettingsSize;		//Of Settings.yaml when it was read, 0 without the file.
 	SYSFILETIME SettingsTime;
 	Timer Checker;			//Looks for new files in Contents, and at Settings.yaml.
 	ContextMenu Menu;		//Of the icons that are selected.
 	ContextMenu EmptyMenu;	//Where there is no icon.
+	ContextMenu TrashMenu;	//Of the Trash Bin.
 	FileCommands Files;
 
 	//Dragging, with the mouse in the control.

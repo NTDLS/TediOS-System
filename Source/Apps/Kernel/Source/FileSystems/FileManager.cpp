@@ -299,6 +299,11 @@ bool FileManager::SetFileTime(const char *sPath, const SYSFILETIME *pModified)
 	return this->IsCD(sPath) ? this->ReadOnly() : this->Result(SFS->SetFileTime(sPath, pModified), false);
 }
 
+bool FileManager::SetAttributes(const char *sPath, uint uAttributes)
+{
+	return this->IsCD(sPath) ? this->ReadOnly() : this->Result(SFS->SetAttributes(sPath, uAttributes), false);
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //The disks of SimpleFileSystem, the CD drive and those of processes, by letter.
 uint FileManager::ListDisks(SYSDISKINFO *pOut, uint uMaxCount)

@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     What there is to know about a file or a directory, or about several together: the type, where it is, how large it is and when it was changed. For
-        a shortcut also what it opens.
+        a shortcut also what it opens, and for something in the Trash Bin where it was. The check box Hidden changes FILEATTRIB_HIDDEN at once.
 
         FilePropertiesForm::Show(this, &Selected);
 
@@ -22,7 +22,7 @@ struct FILEFACTS;
 
 class FilePropertiesForm : public Form {
 public:
-	static void Show(Form *pOwner, const PathList *pPaths);	//Returns when the user closes it.
+	static bool Show(Form *pOwner, const PathList *pPaths);	//Returns when the user closes it. True if the user has changed something.
 
 private:
 	FilePropertiesForm(const PathList *pPaths);
@@ -33,9 +33,13 @@ private:
 	void Update(void);						//What the thread knows by now.
 	void OnTimer(Component *pSender);
 	void OnClose(Component *pSender);
+	void OnHidden(Component *pSender);
 
 	FILEFACTS *pFacts;						//NULL without memory.
+	PathList Paths;
+	bool bChanged;
 	PropertyList Facts;
+	CheckBox Hidden;
 	Button CloseButton;
 	Timer Clock;
 };

@@ -1402,7 +1402,8 @@ void Form::HandleMouse(const FORMEVENT *pEvent)
 		this->iPressX = pMouse->iX;
 		this->iPressY = pMouse->iY;
 		pUnder->bItemPressed = false;
-		if(this->bCaptureLeft && pUnder->CanFocus())
+		//Also with the right button: what its menu does is for this control.
+		if((uPressed & (MOUSEBUTTON_LEFT | MOUSEBUTTON_RIGHT)) && pUnder->CanFocus())
 		{
 			this->SetFocusTo(pUnder);
 		}

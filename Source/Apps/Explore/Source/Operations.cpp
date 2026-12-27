@@ -14,6 +14,8 @@
 
 #include "Common/sprintf.H"
 #include "Common/FileTools/Shortcut.h"
+#include "Common/FileTools/ViewSettings.h"
+#include "Common/Trash/Trash.h"
 #include "ExploreForm.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -29,7 +31,7 @@ void ExploreForm::Open(int iItem)
 	if(this->pItems[iItem].uAttributes & FILEATTRIB_DIRECTORY)
 	{
 		this->Navigate(sPath);
-		this->List.Focus();
+		this->FocusItems();
 		return;
 	}
 	this->OpenFile(sPath);
@@ -47,7 +49,7 @@ void ExploreForm::OpenFile(const char *sPath)
 		if(bDirectory)
 		{
 			this->Navigate(pShortcut->sFile);
-			this->List.Focus();
+			this->FocusItems();
 		}
 		delete pShortcut;
 		if(bDirectory)
@@ -93,13 +95,13 @@ void ExploreForm::OpenAddress(void)
 	if(!FilePaths::IsRoot(sPath) && FileSystem::GetFileInfo(sPath, &Info) && !(Info.uAttributes & FILEATTRIB_DIRECTORY))
 	{
 		this->Address.SetText(this->sDirectory);
-		this->List.Focus();
+		this->FocusItems();
 		this->OpenFile(sPath);
 		return;
 	}
 	if(this->Navigate(sPath)) //Else what was typed stays, to correct it.
 	{
-		this->List.Focus();
+		this->FocusItems();
 	}
 }
 
@@ -117,7 +119,7 @@ void ExploreForm::GoUp(void)
 	if(this->Navigate(sParent))
 	{
 		this->SelectName(sChild); //The directory that we came from.
-		this->List.Focus();
+		this->FocusItems();
 	}
 }
 
@@ -129,7 +131,11 @@ void ExploreForm::OpenSelected(void)
 	if(this->TreeIsSource())
 	{
 		TreeNode *pNode = this->Tree.SelectedNode();
-		if(pNode)
+		if(pNode && !pNode->HasChildren())
+		{
+			this->FocusItems();	//There is nothing to open in the tree, and the list displays it already.
+		}
+		else if(pNode)
 		{
 			pNode->Toggle();
 		}
@@ -169,6 +175,11 @@ void ExploreForm::SelectedFiles(PathList *pOut)
 				(void)pOut->Add(sPath);
 			}
 		}
+		return;
+	}
+	if(this->bTrash)
+	{
+		this->Trash.SelectedFiles(pOut);
 		return;
 	}
 	for(int iItem = 0; iItem < this->iItemCount; iItem++)
@@ -234,7 +245,7 @@ bool ExploreForm::DropDirectory(Component *pTarget, char *sOut)
 		this->NodePath(pNode, sOut);
 		return true;
 	}
-	const int iRow = this->List.DropRow();
+	const int iRow = this->bTrash ? -1 : this->List.DropRow();
 	if(iRow >= 0 && iRow < this->iItemCount && (this->pItems[iRow].uAttributes & FILEATTRIB_DIRECTORY))
 	{
 		FilePaths::Join(sOut, this->sDirectory, this->pItems[iRow].sName);
@@ -249,7 +260,7 @@ void ExploreForm::OnDragOver(Component *pSender)
 {
 	char sTarget[MAX_PATH_SIZE] = "";
 	const bool bAny = this->DropDirectory(pSender, sTarget);
-	this->Files.DragOver((Control *)pSender, bAny ? sTarget : NULL, FilePaths::IsRoot(sTarget) ? sTarget : FilePaths::NameOf(sTarget));
+	this->Files.DragOver((Control *)pSender, bAny ? sTarget : NULL, TrashBin::IsTrash(sTarget) ? "the Trash Bin" : FilePaths::IsRoot(sTarget) ? sTarget : FilePaths::NameOf(sTarget));
 }
 
 void ExploreForm::OnDragDrop(Component *pSender)
@@ -263,7 +274,7 @@ void ExploreForm::OnDragDrop(Component *pSender)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//The names in a directory, directories end with a '\'. Displays the error and returns NULL if it could not be read.
+//The names in a directory without the hidden ones, unless those are displayed. Directories end with a '\'. Displays the error and returns NULL if it could not be read.
 char **ExploreForm::ReadNames(const char *sDirectory, int *iCount)
 {
 	*iCount = 0;
@@ -288,6 +299,10 @@ char **ExploreForm::ReadNames(const char *sDirectory, int *iCount)
 
 		for(uint uItem = 0; uItem < uCount; uItem++)
 		{
+			if(!ViewSettings::IsDisplayed(&Batch[uItem]))
+			{
+				continue;
+			}
 			if(*iCount >= iSpace)
 			{
 				iSpace += 64;

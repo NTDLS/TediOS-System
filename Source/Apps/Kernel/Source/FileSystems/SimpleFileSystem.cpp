@@ -1863,6 +1863,32 @@ bool SimpleFileSystem::SetFileTime(const char *sPath, const SYSFILETIME *pModifi
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Also when it is read-only now, and while it is open: writing to it reads the entry again. When it was changed stays as it is.
+bool SimpleFileSystem::SetAttributes(const char *sPath, uint uAttributes)
+{
+	this->uLastError = SFSERROR_NONE;
+
+	SFSENUMDISK *pDisk;
+	SFSLOCATION Location;
+	INDEXENTRY Entry;
+	if(!this->FindPath(sPath, &pDisk, &Location, &Entry) || !this->IsWritable(pDisk))
+	{
+		return false;
+	}
+	if(Location.uBlock == 0)
+	{
+		return this->Fail(SFSERROR_INVALID_PARAMETER); //The root directory has no entry.
+	}
+	const uint uNew = (Entry.uAttributes & ~FILEATTRIB_CHANGEABLE) | (uAttributes & FILEATTRIB_CHANGEABLE);
+	if(uNew == Entry.uAttributes)
+	{
+		return true;
+	}
+	Entry.uAttributes = uNew;
+	return this->WriteEntry(pDisk, &Location, &Entry);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //The formatted disks, with their sizes. Counting the free space of a large disk is slow the first time.
 uint SimpleFileSystem::ListDisks(SYSDISKINFO *pOut, uint uMaxCount)
 {

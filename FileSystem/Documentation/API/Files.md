@@ -136,11 +136,12 @@ Data.Lock(0, 1, FILE_LOCK_NONE);
 | `GetFileInfo(sPath, &Info)` | Everything about a file or directory, a `SYSFILEINFO`. `false` if it does not exist |
 | `ReadDirectory(sPath, &uPosition, pInfo, uMaxCount)` | The next files of a directory: how many, 0 at the end, or `FILE_ERROR`. Start with `uPosition = 0`. In no particular order, without `.` and `..` |
 | `CreateDirectory(sPath)` | Makes a directory. The one it is in must exist |
-| `DeleteFile(sPath)` | Deletes a file, for good |
+| `DeleteFile(sPath)` | Deletes a file, for good. What a user deletes should go to the [Trash Bin](Trash.md) |
 | `DeleteDirectory(sPath)` | Deletes an empty directory |
 | `CopyFile()`, `CopyTree()`, `CountTree()`, `DeleteTree()`, `Move()` | [Files and whole directories](#copying-moving-and-deleting) |
 | `Rename(sFrom, sTo)` | Renames or moves a file or directory, on the same disk. Never replaces one that exists. `Move()` also goes to another disk |
 | `SetFileTime(sPath, &Time)` | When it was changed last. The file must be closed |
+| `SetAttributes(sPath, uAttributes)` | Which of `FILEATTRIB_HIDDEN` and `FILEATTRIB_READONLY` it has now. Take those of `GetFileInfo()` and change one |
 | `MakeTemporary(sPath, sOut)`, `Replace(sTemporary, sPath)` | [Saving safely](#saving-without-losing-the-old-file) |
 | `LastError()`, `LastErrorText()`, `ErrorText(uError)` | Why the last call failed, see [Errors](#errors) |
 | `ListDisks(pOut, uMaxCount)` | All disks with a letter, as `SYSDISKINFO`. Returns how many |
@@ -157,9 +158,12 @@ While a directory is read, do not make or delete files in it: collect the names 
 | Member | Meaning |
 |---|---|
 | `sName` | The name, without the path. Up to `FILE_MAX_NAME` (96) with the 0 |
-| `uAttributes` | `FILEATTRIB_DIRECTORY` (2), `FILEATTRIB_READONLY` (4). `FILEATTRIB_USED` (1) is always there |
+| `uAttributes` | `FILEATTRIB_DIRECTORY` (2), `FILEATTRIB_READONLY` (4), `FILEATTRIB_HIDDEN` (8). `FILEATTRIB_USED` (1) is always there |
 | `uSize` | In bytes, 0 for a directory |
 | `Created`, `Modified` | A `SYSFILETIME`: `uYear`, `uMonth`, `uDay`, `uHour`, `uMinute`, `uSecond` |
+
+Explore and Desktop only display a hidden file when the [user wants to see those](../Guide/Desktop.md#hidden-files). Nothing else treats it differently: it can be opened, and `dir` lists it.
+A copy of a hidden file is hidden too, and so is the new file after `Replace()`.
 
 ### SYSDISKINFO
 
@@ -211,6 +215,7 @@ static bool Backup(void)
 |---|---|
 | `OnProgress` | Called for every 64 KB of a copy, everything that is deleted, and every directory that is counted. Return `false` to stop. Can be `NULL` |
 | `pUserData` | For `OnProgress()` |
+| `bKeepTimes` | The copies get the times of what they are copied from, as if it was moved |
 | `uDone` | The bytes that were copied. It is only added to, so that one operation can count several calls |
 | `uTotal` | What `CountTree()` counted, in bytes |
 | `uError` | Why it failed. `SFSERROR_CANCELED` when `OnProgress()` stopped it |

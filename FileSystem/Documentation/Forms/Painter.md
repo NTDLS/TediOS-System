@@ -112,6 +112,7 @@ Pixels of an [Image](../Libraries/Imaging.md) that are not opaque are blended wi
 | `ICON_APPLICATION` | 3 | 16 | Form |
 | `ICON_DISK` | 4 | 16 | HardDisk |
 | `ICON_CD` | 5 | 16 | CDROM |
+| `ICON_TRASH` | 6 | 16 | TrashEmpty |
 | `ICON_INFORMATION` | 16 | 32 | Information |
 | `ICON_WARNING` | 17 | 32 | Warning |
 | `ICON_ERROR` | 18 | 32 | Abort |

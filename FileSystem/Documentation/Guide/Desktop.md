@@ -26,6 +26,17 @@ they have the whole name of their file, and not the one that they say:
 showShortcutExtensions: true
 ```
 
+### Hidden files
+
+A file or directory with *Hidden* in its *Properties* is not displayed on the desktop, in its menus and in Explore. *Hidden files* in the View menu of Explore displays them
+in gray, and is this setting:
+
+```yaml
+showHiddenFiles: true
+```
+
+It is no protection: everything else in TediOS, like the shell, still sees them.
+
 The [Preferences](#preferences) form changes the color, and the size of the screen.
 
 The size is in the same file, as the width and the height in pixels. A change that you make in the file counts the next time that Desktop starts:
@@ -135,6 +146,21 @@ icons:
 A file that is not in it gets the first free cell, down the first column and then the next, and is added. A cell that
 is off the screen at a smaller resolution is given again. Desktop looks at Contents twice a second, so a file that is
 copied there, renamed or deleted displays at once; F5 reads everything again.
+
+## The Trash Bin
+
+What is deleted on the desktop or in Explore goes to the Trash Bin. Its icon is always on the desktop, and displays whether something is in it. It can be moved like the others.
+
+| Input | What it does |
+|---|---|
+| Del, *Delete*, dropping files on the icon | Moves them to the Trash Bin, without a question |
+| Shift+Del, *Delete for good...* | Deletes them at once, after a question |
+| A double click on the icon | Displays what is in it: the name, the size, when it was deleted and where it was |
+| *Restore* there, with one or more selected | Moves them back. When another file has the name by now, it asks |
+| *Empty the Trash Bin...*, with the right button on the icon or on its directory | Deletes everything in it for good, after a question |
+
+It is the directory `C:\Trash`, which Explore also displays that way. `trashDirectory` in [`System\Preferences.yaml`](../API/Preferences.md) changes that. What can not go there, like
+when its disk can not be written, is only deleted after a question. The commands of the shell delete for good. Applications use the [same functions](../API/Trash.md).
 
 ## Keys
 

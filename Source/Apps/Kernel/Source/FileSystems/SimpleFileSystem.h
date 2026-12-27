@@ -146,6 +146,7 @@ public:
 	uint ReadDirectory(const char *sPath, uint *uPosition, SYSFILEINFO *pOut, uint uMaxCount);
 	bool Rename(const char *sFrom, const char *sTo);
 	bool SetFileTime(const char *sPath, const SYSFILETIME *pModified);
+	bool SetAttributes(const char *sPath, uint uAttributes);
 	uint ListDisks(SYSDISKINFO *pOut, uint uMaxCount);
 
 	//Each process can only use its own files. 0 is the kernel.

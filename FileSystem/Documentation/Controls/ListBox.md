@@ -70,7 +70,7 @@ extern "C" int ApplicationMain(void)
 | `SetItemDetail(iIndex, sDetail)` | A text at the right, like the size of a file. `NULL` for none |
 | `SetAlignUnits(bAlign)` | The details are numbers with a unit, like those of `FileSizeText()`: the units get a column of their own, and the numbers end at it. `false` by default |
 | `ItemTag(iIndex)`, `SetItemTag(iIndex, pTag)` | Any pointer, for the application |
-| `SetItemIcon(iIndex, uIcon)` | `ICON_NONE`, `ICON_DIRECTORY`, `ICON_FILE`, `ICON_APPLICATION`, `ICON_DISK` or `ICON_CD` |
+| `SetItemIcon(iIndex, uIcon)` | `ICON_NONE`, `ICON_DIRECTORY`, `ICON_FILE`, `ICON_APPLICATION`, `ICON_DISK`, `ICON_CD` or `ICON_TRASH` |
 | `SetItemImage(iIndex, pImage)` | A picture in place of the icon, like `Icons::Get("Folder")`. It is not copied: it must stay as long as the item. `NULL` for none |
 | `IndexOf(sText)` | The index of the item with this text, -1 if there is none. Capitals do not matter |
 

@@ -17,6 +17,7 @@ Every application gets this library. Nothing has to be named in its `Build.bat`.
 | [Sound](Sound.md) | `SoundStream`, `Sound`: playing samples, the volume, and hearing what is played |
 | [Mouse](Mouse.md) | `Mouse`, `WaitForInput()` |
 | [Files](Files.md) | `File`, `FileSystem`, names with `*`, `TextInput` |
+| [Trash Bin](Trash.md) | `TrashBin`: deleted files that can be restored. A library of its own, `Trash` in the `Build.bat` |
 | [Disks](Disks.md) | `ATADisks`, formatting |
 | [A disk of your own](DriveServer.md) | `DriveServer`: an application that provides a disk for all others |
 | [Applications](Applications.md) | Arguments, starting applications, `PipedProcess`, `ProcessInput`, variables, paths |

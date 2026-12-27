@@ -18,11 +18,14 @@
 #include "Common/String.H"
 #include "Common/sprintf.H"
 #include "Common/Text/Text.h"
+#include "Common/FileTools/ViewSettings.h"
+#include "Common/Trash/Trash.h"
 #include "Desktop.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define FILES_PER_READ	16	//Much faster than one at a time.
+#define TRASH_FILE			":Trash Bin"	//In Layout.yaml. No file can have this name.
 #define MIN_DESKTOP_WIDTH	640
 #define MIN_DESKTOP_HEIGHT	480
 
@@ -300,10 +303,15 @@ DesktopEntry *DesktopFiles::ReadEntries(const char *sDirectory, int iIconSize, u
 		for(uint uFile = 0; uFile < uFiles; uFile++)
 		{
 			const SYSFILEINFO *pInfo = &pFiles[uFile];
+			if(!ViewSettings::IsDisplayed(pInfo))
+			{
+				continue;
+			}
 			DesktopEntry *pEntry = &pEntries[*pCount];
 			memset(pEntry, 0, sizeof(DesktopEntry));
 			snprintf(pEntry->sPath, sizeof(pEntry->sPath), "%s\\%s", sDirectory, pInfo->sName);
 			CopyText(pEntry->sFile, sizeof(pEntry->sFile), pInfo->sName);
+			pEntry->bHidden = ViewSettings::IsHidden(pInfo);
 			pEntry->iColumn = -1;
 			pEntry->iRow = -1;
 			Describe(pEntry, pInfo, iIconSize, bExtensions);
@@ -327,6 +335,30 @@ DesktopEntry *DesktopFiles::ReadEntries(const char *sDirectory, int iIconSize, u
 	return pEntries;
 }
 
+const Image *DesktopFiles::TrashIcon(bool bEmpty)
+{
+	return FindIcon(bEmpty ? "TrashEmpty" : "TrashFull", ICONS_LARGE);
+}
+
+DesktopEntry *DesktopFiles::AddTrash(DesktopEntry *pEntries, uint *pCount)
+{
+	DesktopEntry *pNew = (DesktopEntry *)realloc(pEntries, (*pCount + 1) * sizeof(DesktopEntry));
+	if(!pNew)
+	{
+		return NULL;
+	}
+	DesktopEntry *pEntry = &pNew[(*pCount)++];
+	memset(pEntry, 0, sizeof(DesktopEntry));
+	TrashBin::Directory(pEntry->sPath);
+	strcpy(pEntry->sFile, TRASH_FILE);
+	strcpy(pEntry->sLabel, "Trash Bin");
+	pEntry->uKind = ENTRY_TRASH;
+	pEntry->pIcon = TrashIcon(TrashBin::IsEmpty());
+	pEntry->iColumn = -1;
+	pEntry->iRow = -1;
+	return pNew;
+}
+
 //Adds the files in a directory to the hash, and those in its directories down to uDepth.
 static uint AddSignature(const char *sDirectory, uint uDepth, uint uHash)
 {
@@ -346,7 +378,7 @@ static uint AddSignature(const char *sDirectory, uint uDepth, uint uHash)
 			{
 				uHash = uHash * 33 + (byte)*p;
 			}
-			uHash = uHash * 33 + (uint)pInfo->uSize;
+			uHash = (uHash * 33 + (uint)pInfo->uSize) * 33 + pInfo->uAttributes;
 			const byte *pTime = (const byte *)&pInfo->Modified;
 			for(uint i = 0; i < sizeof(pInfo->Modified); i++)
 			{
@@ -368,7 +400,7 @@ uint DesktopFiles::Signature(const char *sSub, bool bSubDirectories)
 {
 	char sDirectory[APPLICATION_MAX_PATH];
 	DesktopFiles::Directory(sSub, sDirectory);
-	return AddSignature(sDirectory, bSubDirectories ? MAX_MENU_DEPTH - 1 : 0, 5381);
+	return AddSignature(sDirectory, bSubDirectories ? MAX_MENU_DEPTH - 1 : 0, ViewSettings::ShowHidden() ? 5382 : 5381);
 }
 
 void DesktopFiles::FreeEntries(DesktopEntry *pEntries, uint uCount)
@@ -385,6 +417,10 @@ void DesktopFiles::FreeEntries(DesktopEntry *pEntries, uint uCount)
 bool DesktopFiles::Open(const DesktopEntry *pEntry, Form *pOwner, Taskbar *pTaskbar)
 {
 	uint uId;
+	if(pEntry->uKind == ENTRY_TRASH)
+	{
+		(void)TrashBin::Prepare();	//Until something is deleted it is not there.
+	}
 	if(!FileOpener::Open(pEntry->sPath, NULL, pOwner, &uId))
 	{
 		return false;

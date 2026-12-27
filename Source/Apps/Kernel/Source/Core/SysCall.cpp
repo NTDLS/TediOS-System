@@ -390,6 +390,7 @@ static bool IsServedCall(struct regs *r)
 		case SYS_FILE_GETINFO:
 		case SYS_FILE_DELETE:
 		case SYS_FILE_SETTIME:
+		case SYS_FILE_SETATTRIBUTES:
 		case SYS_DIR_CREATE:
 		case SYS_DIR_DELETE:
 		case SYS_DIR_READ:
@@ -441,6 +442,8 @@ static uintptr_t ServedCall(struct regs *r)
 		case SYS_FILE_SETTIME:
 			RequireInput(r, uP2, sizeof(SYSFILETIME));
 			return Drives::SetFileTime(sPath, (const SYSFILETIME *)uP2);
+		case SYS_FILE_SETATTRIBUTES:
+			return Drives::SetAttributes(sPath, uP2);
 		case SYS_DIR_READ:
 		{
 			const uint uMaxCount = (r->r8 < 1024) ? r->r8 : 1024; //The size of the buffer must not overflow.
@@ -1115,6 +1118,10 @@ static uintptr_t Dispatch(struct regs *r)
 			RequireText(r, uP1);
 			RequireInput(r, uP2, sizeof(SYSFILETIME));
 			uResult = Files->SetFileTime((const char *)uP1, (const SYSFILETIME *)uP2);
+			break;
+		case SYS_FILE_SETATTRIBUTES:
+			RequireText(r, uP1);
+			uResult = Files->SetAttributes((const char *)uP1, uP2);
 			break;
 		case SYS_DIR_READ:
 		{

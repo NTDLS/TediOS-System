@@ -91,6 +91,7 @@ The path has no letter, starts with `\`, and is a correct one: the kernel has ch
 | `DRIVE_DELETE`, `DRIVE_DELETEDIRECTORY`, `DRIVE_MAKEDIRECTORY` | `sPath` | |
 | `DRIVE_RENAME` | `sPath`, `sNewPath` | |
 | `DRIVE_SETTIME` | `sPath`, `Time` | |
+| `DRIVE_SETATTRIBUTES` | `sPath`, `uMode`: which of `FILEATTRIB_READONLY` and `FILEATTRIB_HIDDEN` it has now | |
 | `DRIVE_GETFREE` | | `uSize`: the free space in bytes |
 
 ## What to know

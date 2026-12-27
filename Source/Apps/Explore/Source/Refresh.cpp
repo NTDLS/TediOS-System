@@ -16,7 +16,8 @@
 #include "Common/String.H"
 #include "Common/sprintf.H"
 
-#include "Common/FileTools/Shortcut.h"
+#include "Common/FileTools/ViewSettings.h"
+#include "Common/Trash/Trash.h"
 #include "ExploreForm.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -27,7 +28,7 @@
 #define WATCH_MAX_REST		30000
 #define WATCH_SILENT		2000	//A drive that has not answered for so long is left out of Refresh().
 #define WATCH_BATCH			8
-#define SETTING_TIME		2000	//Milliseconds between two looks at the settings of Desktop, for the extensions.
+#define SETTING_TIME		2000	//Milliseconds between two looks at the settings of Desktop that Explore has too.
 
 enum{
 	WATCH_LOCAL,			//The disks of this PC.
@@ -41,7 +42,7 @@ struct WATCHED {
 	uint uChanges;			//Of its disk when it was read, 0 to read it again.
 	bool bRead;				//The rest is new.
 	uint uError;			//SFSERROR_*
-	uint uItems;			//The sum of ItemNumber() of everything in it.
+	uint uItems;			//The sum of ItemNumber() of everything that is displayed of it.
 	uint uDirectories;		//The sum of NameNumber() of its directories.
 };
 
@@ -107,6 +108,10 @@ static void ReadWatched(WATCHED *pWatched)
 		}
 		for(uint i = 0; i < uCount; i++)
 		{
+			if(!ViewSettings::IsDisplayed(&Batch[i]))
+			{
+				continue;
+			}
 			pWatched->uItems += ItemNumber(&Batch[i]);
 			pWatched->uDirectories += (Batch[i].uAttributes & FILEATTRIB_DIRECTORY) ? NameNumber(Batch[i].sName) : 0;
 		}
@@ -275,7 +280,10 @@ void ExploreForm::CheckChanges(void)
 		this->Refresh();
 	}
 
-	this->Watch(this->sDirectory);
+	if(!this->bTrash)	//That list looks itself.
+	{
+		this->Watch(this->sDirectory);
+	}
 	this->WatchOpen(this->Tree.FirstNode());
 	for(int iThread = 0; iThread < WATCH_THREADS; iThread++)
 	{
@@ -323,9 +331,18 @@ void ExploreForm::SyncNodes(TreeNode *pParent, char **sNames, const uint *pIcons
 		}
 		if(iCompare > 0)
 		{
-			const uint uIcon = pIcons ? pIcons[iName] : ICON_DIRECTORY;
+			bool bTrash = false;
+			if(pParent)
+			{
+				char sParent[MAX_PATH_SIZE];
+				char sPath[MAX_PATH_SIZE];
+				this->NodePath(pParent, sParent);
+				FilePaths::Join(sPath, sParent, sNames[iName]);
+				bTrash = TrashBin::IsTrash(sPath);
+			}
+			const uint uIcon = pIcons ? pIcons[iName] : bTrash ? ICON_TRASH : ICON_DIRECTORY;
 			TreeNode *pNew = pParent ? pParent->Insert(pNode, sNames[iName], NULL, uIcon) : this->Tree.Insert(pNode, sNames[iName], NULL, uIcon);
-			pNew->SetHasChildren(true);
+			pNew->SetHasChildren(!bTrash);
 		}
 		else{
 			if(strcmp(pNode->Text(), sNames[iName]) != 0)
@@ -344,6 +361,11 @@ void ExploreForm::UpdateDirectories(TreeNode *pNode)
 {
 	char sPath[MAX_PATH_SIZE];
 	this->NodePath(pNode, sPath);
+	if(TrashBin::IsTrash(sPath))
+	{
+		pNode->SetHasChildren(false);	//Its directories are not for the user.
+		return;
+	}
 	int iCount = 0;
 	char **sNames = this->ReadNames(sPath, &iCount);
 	if(!sNames)
@@ -419,6 +441,20 @@ void ExploreForm::UpdateDisks(void)
 //Reads the current directory again. What was selected stays selected. False if it could not be read.
 bool ExploreForm::UpdateList(void)
 {
+	if(this->bTrash)
+	{
+		if(!FilePaths::Exists(this->sDirectory))
+		{
+			return false;
+		}
+		const bool bRead = this->Trash.Load();
+		this->UpdateStatus();
+		if(!bRead)
+		{
+			this->Status.SetText("The Trash Bin could not be read.");
+		}
+		return true;
+	}
 	int iCount = 0;
 	SYSFILEINFO *pNew = NULL;
 	if(!this->ReadItems(&pNew, &iCount))
@@ -539,10 +575,14 @@ void ExploreForm::OnDiskTimer(Component *pSender)
 	if(GetTickCount() - this->uSettingChecked >= SETTING_TIME)
 	{
 		this->uSettingChecked = GetTickCount();
-		if(Shortcut::CheckSetting())
+		if(ViewSettings::Check())
 		{
-			this->FillList();
+			this->Refresh();
 		}
+	}
+	if(this->bTrash && this->Trash.Check())
+	{
+		this->UpdateStatus();
 	}
 	this->CheckChanges();
 }

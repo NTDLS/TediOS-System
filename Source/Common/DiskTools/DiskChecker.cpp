@@ -519,7 +519,7 @@ void DiskChecker::CheckEntry(const INDEXENTRY *pEntry, uint uBlock, uint uIndex)
 	{
 		this->AddProblem(CHECKAREA_DIRECTORIES, PROBLEM_NAME, uItem, 0, 0, 0, "%s: the name is not valid.", sPath);
 	}
-	if(pEntry->uAttributes & ~(FILEATTRIB_USED | FILEATTRIB_DIRECTORY | FILEATTRIB_READONLY))
+	if(pEntry->uAttributes & ~FILEATTRIB_ALL)
 	{
 		this->AddProblem(CHECKAREA_DIRECTORIES, PROBLEM_ATTRIBUTES, uItem, 0, 0, 0, "%s: it has attributes that do not exist.", sPath);
 	}

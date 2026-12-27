@@ -18,6 +18,7 @@ typedef struct _tag_File_Operation {
 	//	Return false to stop. Can be NULL.
 	bool (*OnProgress)(struct _tag_File_Operation *pOperation);
 	void *pUserData;				//For OnProgress().
+	bool bKeepTimes;				//The copies get the times of what they are copied from, as if it was moved.
 	ui64 uDone;						//The bytes that were copied. They are added, so one operation can count several calls.
 	ui64 uTotal;					//Only CountTree() adds to it.
 
@@ -51,9 +52,10 @@ namespace FileSystem {
 	uint ReadDirectory(const char *sPath, uint *uPosition, SYSFILEINFO *pOut, uint uMaxCount);
 	bool Rename(const char *sFrom, const char *sTo);	//Also moves, but only on the same disk.
 	bool SetFileTime(const char *sPath, const SYSFILETIME *pModified);	//When a file or directory was changed. The file must be closed.
+	bool SetAttributes(const char *sPath, uint uAttributes);	//FILEATTRIB_HIDDEN and FILEATTRIB_READONLY: which of them it has now.
 
 	//These clean up after a failure, which changes LastError(): use a FILEOPERATION to know the reason.
-	bool CopyFile(const char *sFrom, const char *sTo, FILEOPERATION *pOperation = NULL);	//Replaces sTo. Never leaves half a file.
+	bool CopyFile(const char *sFrom, const char *sTo, FILEOPERATION *pOperation = NULL);	//Replaces sTo. Never leaves half a file. The copy of a hidden file is hidden.
 	bool CopyTree(const char *sFrom, const char *sTo, FILEOPERATION *pOperation = NULL);	//Also directories, with everything in them. Adds to a directory that exists.
 	bool CountTree(const char *sPath, FILEOPERATION *pOperation);	//Adds the bytes of all files to uTotal, for displaying the progress of a copy.
 	bool DeleteTree(const char *sPath, FILEOPERATION *pOperation = NULL);					//Also directories, with everything in them.
@@ -62,7 +64,7 @@ namespace FileSystem {
 	//For saving a file without losing the old one when something goes wrong: write to a temporary file in the same directory, close
 	//	it, and then give it the name.
 	bool MakeTemporary(const char *sPath, char *sOut);	//A name next to sPath that does not exist. Room for APPLICATION_MAX_PATH. False if it is too long.
-	bool Replace(const char *sTemporary, const char *sPath);	//Gives sTemporary the name sPath, instead of the file that has it.
+	bool Replace(const char *sTemporary, const char *sPath);	//Gives sTemporary the name sPath, instead of the file that has it. Hidden stays hidden.
 
 	//Names with * for any characters, and ? for one: "*.txt". Capitals do not matter.
 	bool HasPattern(const char *sPath);

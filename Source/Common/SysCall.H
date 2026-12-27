@@ -23,7 +23,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define SYSCALL_VERSION			62
+#define SYSCALL_VERSION			63
 #define SYSCALL_INVALID			0xFFFFFFFFu //Returned for an unknown SYS_* number.
 #define PIPE_TIMEOUT			0xFFFFFFFFu //SYS_PIPE_READ
 #define PIPE_ERROR				0xFFFFFFFEu
@@ -176,6 +176,7 @@ enum SYSCALLNUMBER {
 	SYS_FILE_RENAME,			//(const char *sFrom, const char *sTo) -> bool, renames or moves a file or directory
 								//	Only on the same disk, and never into a file that exists.
 	SYS_FILE_SETTIME,			//(const char *sPath, const SYSFILETIME *pModified) -> bool, when a file or directory was changed
+	SYS_FILE_SETATTRIBUTES,		//(const char *sPath, uint uAttributes) -> bool, those of FILEATTRIB_CHANGEABLE. The others stay as they are.
 	SYS_FILE_GETSIZE,			//(uint uHandle) -> ui64, the size of the open file, also after another handle changed it, or
 								//	FILE_NO_SIZE
 	SYS_FILE_LOCK,				//(uint uHandle, ui64 uStart, ui64 uLength, uint uMode, uint uTimeout) -> bool. Locks bytes uStart to
@@ -1055,6 +1056,9 @@ typedef struct _tag_IO_Cache_Info {
 #define FILEATTRIB_USED			0x0001
 #define FILEATTRIB_DIRECTORY	0x0002
 #define FILEATTRIB_READONLY		0x0004
+#define FILEATTRIB_HIDDEN		0x0008	//Explore and Desktop only display it when the user wants to see hidden files. Nothing else treats it differently.
+#define FILEATTRIB_ALL			(FILEATTRIB_USED | FILEATTRIB_DIRECTORY | FILEATTRIB_READONLY | FILEATTRIB_HIDDEN)	//Any other bit is damage.
+#define FILEATTRIB_CHANGEABLE	(FILEATTRIB_READONLY | FILEATTRIB_HIDDEN)	//By SYS_FILE_SETATTRIBUTES.
 
 enum SFSERROR {
 	SFSERROR_NONE = 0,
@@ -1231,6 +1235,7 @@ enum DRIVEREQUESTTYPE {
 								//	SYSFILEINFOs as data.
 	DRIVE_RENAME,				//sPath, sNewPath
 	DRIVE_SETTIME,				//sPath, Time
+	DRIVE_SETATTRIBUTES,		//sPath, uMode: those of FILEATTRIB_CHANGEABLE that it has now
 	DRIVE_GETFREE				//The answer has uSize: the free space.
 };
 

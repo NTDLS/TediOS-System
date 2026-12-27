@@ -11,6 +11,8 @@
 | `FilePropertiesForm.h` | The same for files and directories |
 | `FileJob.h` | Work on files in a thread, with a form that displays how far it is |
 | `FilePaths.h` | Parts of paths, and lists of them |
+| `ViewSettings.h` | Whether the user wants to see hidden files, and the extensions of shortcuts |
+| `TrashView.h` | The list with what is in the Trash Bin |
 
 ## The menu for files
 
@@ -61,6 +63,23 @@ private:
 
 `FileMoved()`, `ShowStatus()`, `ProcessStarted()`, `CanArrange()` and `Arrange()` of `FileView` are optional, see the header. Questions like *Replace it?* all come before the work starts.
 
+## The Trash Bin
+
+`FILECOMMAND_DELETE` moves files to the [Trash Bin](../API/Trash.md), and only asks when they can not go there. `FILECOMMAND_DELETE_FOREVER` always asks. Dropping files on the
+directory of the trash deletes them too. There are two more sets of commands:
+
+| Set | For |
+|---|---|
+| `FILECOMMANDS_IN_TRASH` | What is in the trash: restore it, delete it for good, empty the trash. `SelectedFiles()` gives the paths that it has there |
+| `FILECOMMANDS_TRASH` | The trash itself: its icon, or its directory |
+
+```cpp
+this->Trash.Load();					//A TrashView, which is a ListView.
+this->Trash.SelectedFiles(&Paths);	//For FileView.
+```
+
+`TrashView::Check()` is for a timer: it reads the list again when another application has changed something.
+
 ## Opening files and shortcuts
 
 ```cpp
@@ -71,8 +90,12 @@ FileOpener::Open("C:\\Files\\Notes.txt", "C:\\Files", this, &uId);		//The second
 An application starts, a shortcut does what it says, a directory opens in Explore, and any other file in the application of
 [Associations](Associations.md). A message says why it failed.
 
-`Shortcut::Load()` reads a [`.lnk` file](../Guide/Desktop.md#shortcuts), and `Shortcut::Create()` makes one. `Shortcut::ShowExtensions()` is the setting `showShortcutExtensions` of Desktop:
-`FilePaths::DisplayName()` gives the name of a file as it has to be displayed with it.
+`Shortcut::Load()` reads a [`.lnk` file](../Guide/Desktop.md#shortcuts), and `Shortcut::Create()` makes one.
+
+## What the user wants to see
+
+`ViewSettings::ShowExtensions()` is the setting `showShortcutExtensions` of Desktop: `FilePaths::DisplayName()` gives the name of a file as it has to be displayed with it.
+`ViewSettings::IsDisplayed(&Info)` is `false` for a hidden file, unless `showHiddenFiles` is on: then display it in gray, like with `ListView::SetRowDim()`.
 
 ## Work that takes long
 
@@ -93,4 +116,4 @@ Paths.Add("C:\\Files\\Notes.txt");
 FilePropertiesForm::Show(this, &Paths);
 ```
 
-With several paths, or a directory, a thread counts what is in them while the form is open. `FILECOMMAND_PROPERTIES` of the menu does this for what is selected.
+The check box *Hidden* changes that attribute at once, and `Show()` is `true` then. With several paths, or a directory, a thread counts what is in them while the form is open. `FILECOMMAND_PROPERTIES` of the menu does this for what is selected.

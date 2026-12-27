@@ -1054,7 +1054,7 @@ static void CheckInfo(SYSFILEINFO *pInfo)
 	{
 		*sChar = (*sChar == '\\' || *sChar == '/' || *sChar == ':' || (byte)*sChar < ' ') ? '_' : *sChar;
 	}
-	pInfo->uAttributes = (pInfo->uAttributes & (FILEATTRIB_DIRECTORY | FILEATTRIB_READONLY)) | FILEATTRIB_USED;
+	pInfo->uAttributes = (pInfo->uAttributes & FILEATTRIB_ALL) | FILEATTRIB_USED;
 	pInfo->uSize = (pInfo->uAttributes & FILEATTRIB_DIRECTORY) ? 0 : pInfo->uSize;
 }
 
@@ -1178,6 +1178,18 @@ bool Drives::SetFileTime(const char *sPath, const SYSFILETIME *pModified)
 	}
 	pRequest->Data.Time = Time;
 	pRequest->Data.Time.uReserved = 0;
+	return Finish(uDrive, pRequest);
+}
+
+bool Drives::SetAttributes(const char *sPath, uint uAttributes)
+{
+	uint uDrive;
+	REQUEST *pRequest = PathRequest(DRIVE_SETATTRIBUTES, sPath, 0, true, &uDrive);
+	if(!pRequest)
+	{
+		return false;
+	}
+	pRequest->Data.uMode = uAttributes & FILEATTRIB_CHANGEABLE;
 	return Finish(uDrive, pRequest);
 }
 

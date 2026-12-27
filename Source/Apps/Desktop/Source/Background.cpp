@@ -11,6 +11,7 @@
                 column: 0
                 row: 0
 
+    The Trash Bin is ":Trash Bin" there. It is always displayed, and is not a file of Contents.
     A file of Contents that is not in it gets the first free cell, from the top of the first column, or the one where it was dropped or
         pasted. A dragged icon goes to the cell under its middle; an icon that was there gets the cell that the dragged one came from. Several
         that are dragged together keep their places to each other.
@@ -20,6 +21,8 @@
 #include "Common/STDLib.H"
 #include "Common/sprintf.H"
 #include "Common/Text/Text.h"
+#include "Common/FileTools/ViewSettings.h"
+#include "Common/Trash/Trash.h"
 #include "Desktop.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -31,6 +34,7 @@
 #define LABEL_TOP			44
 #define LABEL_WIDTH			(CELL_WIDTH - 6)
 #define DRAG_OPACITY		160
+#define HIDDEN_OPACITY		112
 #define CHECK_INTERVAL		500		//Milliseconds between looks at Contents.
 
 #define COLOR_ICON_SELECTED	RGB(88, 136, 176)
@@ -49,6 +53,8 @@ IconView::IconView(Taskbar *pTaskbar)
 	this->iCurrent = -1;
 	this->uSignature = 0;
 	this->uChanges = 0;
+	this->uTrashChanges = 0;
+	this->bTrashEmpty = true;
 	this->bPressed = false;
 	this->bDropping = false;
 	this->iDropX = this->iDropY = 0;
@@ -71,6 +77,7 @@ IconView::IconView(Taskbar *pTaskbar)
 	this->EmptyMenu.AddSeparator();
 	this->EmptyMenu.Add("&Refresh", this, &IconView::OnRefresh)->SetShortcut(KEY_F5, 0);
 	this->EmptyMenu.Add("Pre&ferences...", this, &IconView::OnPreferences);
+	this->Files.AddTo(&this->TrashMenu, FILECOMMANDS_TRASH, false);
 	this->SetAllowDropFiles(true);
 	this->ItemDrag.Add(this, &IconView::OnIconDrag);
 	this->DragOver.Add(this, &IconView::OnIconOver);
@@ -123,6 +130,18 @@ int IconView::EntryOf(const char *sFile)
 	for(uint i = 0; i < this->uCount; i++)
 	{
 		if(strcmpi(this->pEntries[i].sFile, sFile) == 0)
+		{
+			return (int)i;
+		}
+	}
+	return -1;
+}
+
+int IconView::EntryOfPath(const char *sPath)
+{
+	for(uint i = 0; i < this->uCount; i++)
+	{
+		if(strcmpi(this->pEntries[i].sPath, sPath) == 0)
 		{
 			return (int)i;
 		}
@@ -347,7 +366,9 @@ void IconView::Reload(bool bSave)
 	char sDirectory[APPLICATION_MAX_PATH];
 	DesktopFiles::Directory(DESKTOP_CONTENTS, sDirectory);
 	this->uChanges = FileSystem::GetChanges(sDirectory);	//Before reading: a change meanwhile is seen the next time.
-	this->pEntries = DesktopFiles::ReadEntries(sDirectory, ICONS_LARGE, &this->uCount, Shortcut::ShowExtensions());
+	this->pEntries = DesktopFiles::ReadEntries(sDirectory, ICONS_LARGE, &this->uCount, ViewSettings::ShowExtensions());
+	DesktopEntry *pWithTrash = DesktopFiles::AddTrash(this->pEntries, &this->uCount);
+	this->pEntries = pWithTrash ? pWithTrash : this->pEntries;
 	this->uSignature = DesktopFiles::Signature(DESKTOP_CONTENTS);
 	this->LoadLayout();
 
@@ -398,6 +419,30 @@ void IconView::OnRefresh(Component *pSender)
 	this->Reload();
 }
 
+void IconView::CheckTrash(void)
+{
+	char sTrash[APPLICATION_MAX_PATH];
+	TrashBin::Directory(sTrash);
+	const uint uNow = FileSystem::GetChanges(sTrash);
+	if(uNow && uNow == this->uTrashChanges)
+	{
+		return;
+	}
+	this->uTrashChanges = uNow;
+	const bool bEmpty = TrashBin::IsEmpty();
+	for(uint i = 0; i < this->uCount; i++)
+	{
+		DesktopEntry *pEntry = &this->pEntries[i];
+		if(pEntry->uKind == ENTRY_TRASH && (bEmpty != this->bTrashEmpty || strcmpi(pEntry->sPath, sTrash) != 0))
+		{
+			strcpy(pEntry->sPath, sTrash);
+			pEntry->pIcon = DesktopFiles::TrashIcon(bEmpty);
+			this->Invalidate(this->CellRect(pEntry->iColumn, pEntry->iRow));
+		}
+	}
+	this->bTrashEmpty = bEmpty;
+}
+
 //Not while a menu, a dialog or dragging works with the icons.
 void IconView::OnCheck(Component *pSender)
 {
@@ -406,16 +451,17 @@ void IconView::OnCheck(Component *pSender)
 	{
 		return;
 	}
+	this->CheckTrash();
 	char sDirectory[APPLICATION_MAX_PATH];
 	this->CurrentDirectory(sDirectory);
-	const bool bExtensions = Shortcut::CheckSetting();
+	const bool bSettings = ViewSettings::Check();
 	const uint uNow = FileSystem::GetChanges(sDirectory);
-	if(!bExtensions && uNow && uNow == this->uChanges)
+	if(!bSettings && uNow && uNow == this->uChanges)
 	{
 		return; //Nothing was written to the disk.
 	}
 	this->uChanges = uNow;
-	if(bExtensions || DesktopFiles::Signature(DESKTOP_CONTENTS) != this->uSignature)
+	if(bSettings || DesktopFiles::Signature(DESKTOP_CONTENTS) != this->uSignature)
 	{
 		this->Reload();
 	}
@@ -540,7 +586,7 @@ void IconView::OnPaint(Painter *pPainter)
 		const DesktopEntry *pEntry = &this->pEntries[i];
 		const Rect rCell = this->CellRect(pEntry->iColumn, pEntry->iRow);
 		const bool bDragged = bOwn && pEntry->bSelected;
-		this->DrawEntry(pPainter, pEntry, rCell.iX, rCell.iY, (int)i == iInto || (pEntry->bSelected && !bDragged), bDragged ? 96 : 255);
+		this->DrawEntry(pPainter, pEntry, rCell.iX, rCell.iY, (int)i == iInto || (pEntry->bSelected && !bDragged), bDragged ? 96 : pEntry->bHidden ? HIDDEN_OPACITY : 255);
 	}
 	if(bDrop && iInto < 0 && !bOwn)
 	{
@@ -686,6 +732,13 @@ void IconView::OnMouseUp(const MOUSEEVENT *pMouse)
 
 ContextMenu *IconView::ClickMenu(void)
 {
+	for(uint i = 0; i < this->uCount; i++)
+	{
+		if(this->pEntries[i].bSelected && this->pEntries[i].uKind == ENTRY_TRASH)
+		{
+			return &this->TrashMenu;
+		}
+	}
 	return this->SelectedCount() ? &this->Menu : &this->EmptyMenu;
 }
 
@@ -715,7 +768,8 @@ void IconView::DropCell(int iX, int iY, int *pColumn, int *pRow)
 bool IconView::DropDirectory(char *sOut)
 {
 	const int iEntry = this->EntryAt(this->iDropX, this->iDropY);
-	if(iEntry >= 0 && this->pEntries[iEntry].uKind == ENTRY_DIRECTORY && !(this->IsOwnDrag() && this->pEntries[iEntry].bSelected))
+	const uint uKind = (iEntry >= 0) ? this->pEntries[iEntry].uKind : ENTRY_FILE;
+	if((uKind == ENTRY_DIRECTORY || uKind == ENTRY_TRASH) && !(this->IsOwnDrag() && this->pEntries[iEntry].bSelected))
 	{
 		strcpy(sOut, this->pEntries[iEntry].sPath);
 		return true;
@@ -747,7 +801,7 @@ void IconView::OnIconOver(Component *pSender)
 {
 	char sDirectory[APPLICATION_MAX_PATH];
 	const bool bInto = this->DropDirectory(sDirectory);
-	this->Files.DragOver(this, sDirectory, bInto ? FilePaths::NameOf(sDirectory) : "the desktop");
+	this->Files.DragOver(this, sDirectory, !bInto ? "the desktop" : TrashBin::IsTrash(sDirectory) ? "the Trash Bin" : FilePaths::NameOf(sDirectory));
 }
 
 void IconView::OnIconDrop(Component *pSender)
@@ -784,7 +838,7 @@ void IconView::Arrange(const char *const *sPaths, uint uPaths)
 	}
 	for(uint uPath = 0; uPath < uPaths; uPath++)
 	{
-		const int iEntry = this->EntryOf(FilePaths::NameOf(sPaths[uPath]));
+		const int iEntry = this->EntryOfPath(sPaths[uPath]);
 		if(iEntry >= 0 && this->pEntries[iEntry].iColumn >= 0)
 		{
 			pCells[2 * iEntry] = this->pEntries[iEntry].iColumn;
