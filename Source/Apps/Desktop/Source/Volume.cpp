@@ -15,7 +15,6 @@
 
 #define FORM_WIDTH			256
 #define FORM_HEIGHT			76
-#define PERCENT_WIDTH		44
 #define VOLUME_STEP			5
 #define SPEAKER_SIZE			24
 
@@ -23,26 +22,7 @@
 
 VolumeForm::VolumeForm(void)
 {
-	this->SetText("Volume");
-	this->SetBorderStyle(FORMBORDER_NONE);
-	this->SetLayer(FORM_TOPMOST);
-	this->SetShowInTaskbar(false);
-	this->SetSize(FORM_WIDTH, FORM_HEIGHT);
-
 	this->Level.SetRange(0, SOUND_MAX_VOLUME);
-	this->Level.SetSteps(VOLUME_STEP, 4 * VOLUME_STEP);
-	this->Level.SetBounds(12, 12, FORM_WIDTH - 24 - PERCENT_WIDTH, 24);
-	this->Level.Changed.Add(this, &VolumeForm::OnLevel);
-	this->Percent.SetAutoSize(false);
-	this->Percent.SetTextAlign(TEXTALIGN_RIGHT);
-	this->Mute.SetText("Mute");
-	this->Mute.SetLocation(16, 44);
-	this->Mute.CheckedChanged.Add(this, &VolumeForm::OnMute);
-	this->Deactivated.Add(this, &VolumeForm::OnDeactivated);
-
-	this->Add(&this->Level);
-	this->Add(&this->Percent);
-	this->Add(&this->Mute);
 }
 
 //Above this place of the taskbar.
@@ -50,7 +30,6 @@ void VolumeForm::Open(int iRight, int iBottom)
 {
 	this->Update();
 	this->SetLocation(iRight - FORM_WIDTH, iBottom - FORM_HEIGHT);
-	this->Percent.SetBounds(FORM_WIDTH - 12 - PERCENT_WIDTH, 12 + (24 - Painter::LineHeight()) / 2, PERCENT_WIDTH, Painter::LineHeight());
 	this->Show();
 	this->Level.Focus();
 }

@@ -15,6 +15,7 @@
 char MenuKeyLetter(uint uKey); //In Menu.cpp.
 #include "Application.h"
 #include "Menu.h"
+#include "../Imaging/ApplicationIcon.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -60,6 +61,8 @@ Form::Form(void)
 	this->bCanMaximize = true;
 	this->bCanClose = true;
 	this->bShowInTaskbar = true;
+	this->bShowIcon = true;
+	this->pIcon = NULL;
 	this->bCanActivate = true;
 	this->bPlaced = false;
 	this->iMinWidth = 3 * TITLE_BUTTON_WIDTH + 60;
@@ -146,6 +149,60 @@ void Form::CenterToScreen(void)
 		const int iY = (Application::DesktopHeight() - this->iHeight) / 2;
 		this->SetLocation((iX > 0) ? iX : 0, (iY > 0) ? iY : 0);
 	}
+}
+
+void Form::SetIcon(const Image *pIcon)
+{
+	this->pIcon = pIcon;
+	if(this->IsOpen())
+	{
+		this->SendIcon();
+		this->InvalidateForm(Rect(0, 0, this->iWidth, this->Border() + this->TitleHeight()));
+	}
+}
+
+void Form::SetShowIcon(bool bShow)
+{
+	this->bShowIcon = bShow;
+	if(this->IsOpen())
+	{
+		this->InvalidateForm(Rect(0, 0, this->iWidth, this->Border() + this->TitleHeight()));
+	}
+}
+
+//That of the application, which is only looked for once. NULL if it has none.
+static const Image *OwnIcon(void)
+{
+	static bool bLooked;
+	static const Image *pFound;
+	if(!bLooked)
+	{
+		pFound = ApplicationIcon::Get(GetApplicationPath(), FORM_ICON_SIZE);
+		bLooked = true;
+	}
+	return pFound;
+}
+
+const Image *Form::Icon(void)
+{
+	return this->pIcon ? this->pIcon : this->bShowInTaskbar ? OwnIcon() : NULL;
+}
+
+void Form::SendIcon(void)
+{
+	const Image *pShown = this->bShowInTaskbar ? this->Icon() : NULL;
+	if(!pShown || !pShown->Pixels())
+	{
+		this->Surface.SetIcon(NULL);
+		return;
+	}
+	uint uPixels[FORM_ICON_SIZE * FORM_ICON_SIZE];
+	for(int iPixel = 0; iPixel < FORM_ICON_SIZE * FORM_ICON_SIZE; iPixel++)
+	{
+		uPixels[iPixel] = pShown->GetPixel((iPixel % FORM_ICON_SIZE) * pShown->Width() / FORM_ICON_SIZE,
+			(iPixel / FORM_ICON_SIZE) * pShown->Height() / FORM_ICON_SIZE);
+	}
+	this->Surface.SetIcon(uPixels);
 }
 
 int Form::Border(void)
@@ -253,6 +310,7 @@ bool Form::Show(void)
 		return false;
 	}
 
+	this->SendIcon();
 	this->uState = FORMSTATE_NORMAL;
 	if(!this->pFocus)
 	{
@@ -731,8 +789,15 @@ void Form::PaintFrame(Painter *pPainter)
 			iTextRight = rButton.iX;
 		}
 	}
-	pPainter->DrawTextFit(rTitle.iX + 8, rTitle.iY + (FORM_TITLE_HEIGHT - Painter::LineHeight()) / 2, this->Text(),
-		bActive ? COLOR_TITLE_TEXT : COLOR_TITLE_INACTIVE_TEXT, iTextRight - rTitle.iX - 16);
+	int iTextLeft = rTitle.iX + 8;
+	const Image *pShown = this->bShowIcon ? this->Icon() : NULL;
+	if(pShown)
+	{
+		pPainter->DrawImage(Rect(rTitle.iX + 5, rTitle.iY + (FORM_TITLE_HEIGHT - FORM_ICON_SIZE) / 2, FORM_ICON_SIZE, FORM_ICON_SIZE), pShown);
+		iTextLeft = rTitle.iX + 5 + FORM_ICON_SIZE + 5;
+	}
+	pPainter->DrawTextFit(iTextLeft, rTitle.iY + (FORM_TITLE_HEIGHT - Painter::LineHeight()) / 2, this->Text(),
+		bActive ? COLOR_TITLE_TEXT : COLOR_TITLE_INACTIVE_TEXT, iTextRight - iTextLeft - 8);
 }
 
 Rect Form::TitleButton(uint uHit)

@@ -8,12 +8,12 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Common/Forms/Forms.h"
+#include "PaintFormDesign.h"
 #include "Controls.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-class PaintForm : public Form {
+class PaintForm : public PaintFormDesign {
 public:
 	PaintForm(void);
 
@@ -61,19 +61,7 @@ private:
 	void OnMoved(Component *pSender);
 
 	Drawing Work;
-	MainMenu Menu;
-	MenuItem *UndoItem;
-	MenuItem *RedoItem;
-	MenuItem *PasteItem;
 	MenuItem *ToolItems[TOOL_COUNT];
-	ToolBox Tools;
-	WidthBox Widths;
-	Palette Colors;
-	PaintView View;
-	StatusBar Status;
-	int iPlacePanel;
-	int iSizePanel;
-	int iZoomPanel;
 
 	char sPath[APPLICATION_MAX_PATH];	//"" for a new picture that was never saved.
 };

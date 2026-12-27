@@ -9,7 +9,7 @@ Both are ordinary ELF files. `ld` makes them, and `readelf`, `objdump` and other
 | What | Where |
 |---|---|
 | The parts of ELF that TediOS uses | `Source/Common/Elf.h` |
-| How they are linked | `Source/Common/Application/link.ld`, `Tools/ApplicationBuilder/Builder.cs` |
+| How they are linked | `Source/Common/Application/link.ld`, `Source/Apps/ApplicationBuilder/Source/Builder.cpp` |
 | Reading a file and putting the addresses in it | `Source/Apps/Kernel/Source/Core/ElfImage.cpp` |
 | Finding, sharing and freeing libraries | `Source/Apps/Kernel/Source/Core/Libraries.cpp` |
 | The same for applications | `Source/Apps/Kernel/Source/Core/Images.cpp` |
@@ -43,7 +43,7 @@ table out again for what turns out to be in the same file. So the same options a
 To see what is in a file:
 
 ```bat
-x86_64-elf-readelf -lnVdW FileSystem\Apps\Calc.bxe
+x86_64-elf-readelf -lnVdW FileSystem\Apps\Calc\Calc.bxe
 ```
 
 A library uses its own functions, also when an application has one with the same name (`-Bsymbolic`). A global object with a constructor is not
@@ -57,7 +57,7 @@ The files also have the names of all functions, for tools. The kernel does not r
 When a process starts, the kernel opens its application. If that is in memory already, with the same build ID, and would still get the same libraries, only step 5
 is left. Otherwise the kernel reads it, and finds each library that it uses, and those that they use:
 
-1. Next to the application, then in `System\Libraries` next to the directory of the application (`C:\Apps\Calc.bxe` gives
+1. Next to the application, then in `System\Libraries` next to one of the directories that it is in (`C:\Apps\Calc\Calc.bxe` gives
    `C:\System\Libraries`), then in `\System\Libraries` of the disk that TediOS started from, `C:`, the CD (`D:`) and `X:`.
 2. It must have the version that the application was linked with, or the process does not start: `PROCESS_WRONG_LIBRARY`. A missing one gives
    `PROCESS_NO_LIBRARY`, and `SYS_LIBRARY_GETFAILED` gives its name.

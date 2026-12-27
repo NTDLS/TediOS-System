@@ -37,7 +37,7 @@ namespace FileAssociations {
 	//	sWhy then has what is wrong, or is empty if there is just no application for this kind of file.
 	bool Find(const char *sFile, char *sOut, char *sWhy);
 
-	//The two names are the same application: "Paint" and "C:\Apps\Paint.bxe".
+	//The two names are the same application: "Paint" and "C:\Apps\Paint\Paint.bxe".
 	bool SameApplication(const char *sOne, const char *sOther);
 
 	//From now on all files with the extension of sFile open with sApplication, a name or a complete path. The applications that they had stay in

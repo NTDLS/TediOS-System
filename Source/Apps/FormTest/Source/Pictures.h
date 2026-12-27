@@ -12,56 +12,21 @@
 
 #include "Common/STDLib.H"
 #include "Common/sprintf.H"
-#include "Common/Forms/Forms.h"
+#include "PicturesFormDesign.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define ORB_SIZE		64
 
-class PicturesForm : public Form {
+class PicturesForm : public PicturesFormDesign {
 public:
 	PicturesForm(void)
 	{
-		this->SetText("Pictures");
-		this->SetClientSize(640, 460);
-		this->SetMinimumSize(480, 320);
-
-		this->Status.SetText("Open a PNG picture.");
-		this->SetStatusBar(&this->Status);
 
 		const Rect rContent = this->ContentRect();
 		const int iTop = rContent.iY + 8;
-		this->Open.SetText("&Open...");
-		this->Open.SetBounds(12, iTop, 90, 26);
-		this->Open.Click.Add(this, &PicturesForm::OnOpen);
-		this->Mode.SetBounds(110, iTop + 1, 120, 24);
-		this->Mode.Add("Normal");
-		this->Mode.Add("Center");
-		this->Mode.Add("Stretch");
-		this->Mode.Add("Zoom");
-		this->Mode.Add("Auto size");
-		this->Mode.SetSelectedIndex(PICTURE_ZOOM);
-		this->Mode.SelectedIndexChanged.Add(this, &PicturesForm::OnMode);
-		this->Back.SetBounds(238, iTop + 1, 120, 24);
-		this->Back.Add("Form color");
-		this->Back.Add("White");
-		this->Back.Add("Dark");
-		this->Back.SetSelectedIndex(0);
-		this->Back.SelectedIndexChanged.Add(this, &PicturesForm::OnBack);
-		this->ShowBorder.SetText("Border");
-		this->ShowBorder.SetChecked(true);
-		this->ShowBorder.SetLocation(372, iTop + 4);
-		this->ShowBorder.CheckedChanged.Add(this, &PicturesForm::OnBorder);
-		this->Enable.SetText("Enabled");
-		this->Enable.SetChecked(true);
-		this->Enable.SetLocation(460, iTop + 4);
-		this->Enable.CheckedChanged.Add(this, &PicturesForm::OnEnable);
 
 		const int iPictureTop = iTop + 36;
-		this->Large.SetBounds(12, iPictureTop, rContent.iWidth - 112, rContent.Bottom() - iPictureTop - 12);
-		this->Large.SetAnchor(ANCHOR_LEFT | ANCHOR_TOP | ANCHOR_RIGHT | ANCHOR_BOTTOM);
-		this->Large.SetSizeMode(PICTURE_ZOOM);
-		this->Large.SetBorder(true);
 
 		//One image, made here, in three pictures: as it is, half, and a quarter of its size.
 		this->MakeOrb();
@@ -78,13 +43,6 @@ public:
 			this->Orbs[iOrb].SetAnchor(ANCHOR_TOP | ANCHOR_RIGHT);
 			this->Add(&this->Orbs[iOrb]);
 		}
-
-		this->Add(&this->Open);
-		this->Add(&this->Mode);
-		this->Add(&this->Back);
-		this->Add(&this->ShowBorder);
-		this->Add(&this->Enable);
-		this->Add(&this->Large);
 	}
 
 	//Loads a file into the large picture, and says how it went.
@@ -174,13 +132,6 @@ private:
 		}
 	}
 
-	StatusBar Status;
-	Button Open;
-	ComboBox Mode;
-	ComboBox Back;
-	CheckBox ShowBorder;
-	CheckBox Enable;
-	Picture Large;
 	Image Orb;
 	Picture Orbs[3];
 };

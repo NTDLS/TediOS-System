@@ -1,7 +1,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     Files by their path, and directories. A path can have / or \, be relative to the current directory, and start with a drive.
-    "/tmp" is AppData\<application>\Temp on the disk of the application, which is made when it is used. tmpfile(), tmpnam() and much code from
+    "/tmp" is the directory Temp of the application, see AppSettings.h (Gcc.bxe.Temp in Apps\Utility), which is made when it is used. tmpfile(), tmpnam() and much code from
         others use that directory.
     There are no users and no links: what is about those works as if everything belongs to the one user.
 */
@@ -25,7 +25,7 @@ static bool IsSeparator(char c)
 	return c == '/' || c == '\\';
 }
 
-//AppData\<application>\Temp, and what follows "/tmp" in the path. False if it is too long.
+//The directory Temp of the application, and what follows "/tmp" in the path. False if it is too long.
 static bool GetTempPath(const char *sRest, char *sOut)
 {
 	const char *sApplication = GetApplicationPath();
@@ -41,14 +41,7 @@ static bool GetTempPath(const char *sRest, char *sOut)
 	AppSettings::GetPath(sApp, "Temp", sDirectory);
 	if(!FileSystem::GetFileInfo(sDirectory, &Info))
 	{
-		//Each part that is not there yet. When it can not be made, like on a CD, whoever uses the path gets the error.
-		for(char *sPart = strchr(sDirectory, '\\'); sPart && (sPart = strchr(sPart + 1, '\\')) != NULL; )
-		{
-			*sPart = '\0';
-			FileSystem::CreateDirectory(sDirectory);
-			*sPart = '\\';
-		}
-		FileSystem::CreateDirectory(sDirectory);
+		FileSystem::CreateDirectory(sDirectory); //When it can not be made, like on a CD, whoever uses the path gets the error.
 	}
 	char sPath[APPLICATION_MAX_PATH * 2];
 	const int iPath = sniprintf(sPath, sizeof(sPath), "%s%s", sDirectory, sRest);

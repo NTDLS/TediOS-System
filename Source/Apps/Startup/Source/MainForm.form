@@ -1,0 +1,72 @@
+Text: Startup
+ClientSize: [660, 340]
+MinimumSize: [420, 290]
+Activated: OnActivated
+Controls:
+  Status:
+    Type: StatusBar
+  Explanation:
+    Type: Label
+    Text: The checked applications run when TediOS starts, from the first to the last.
+    Location: [10, 10]
+  List:
+    Type: ListView
+    CheckBoxes: true
+    Location: [10, 34]
+    Size: [530, 274]
+    Anchor: [Left, Top, Right, Bottom]
+    SelectedRowChanged: OnSelected
+    RowActivated: OnEdit
+    RowCheckChanged: OnChecked
+    Columns:
+      NameColumn:
+        Text: Name
+        Width: 190
+      ApplicationColumn:
+        Text: Application
+        Width: 120
+      ArgumentsColumn:
+        Text: Arguments
+        Width: 0
+      WaitColumn:
+        Text: Wait
+        Width: 48
+  AddButton:
+    Type: Button
+    Text: "&Add..."
+    Location: [550, 34]
+    Size: [100, 26]
+    Anchor: [Right, Top]
+    Click: OnAdd
+  EditButton:
+    Type: Button
+    Text: "&Edit..."
+    Location: [550, 66]
+    Size: [100, 26]
+    Anchor: [Right, Top]
+    Click: OnEdit
+  DeleteButton:
+    Type: Button
+    Text: "&Delete"
+    Location: [550, 98]
+    Size: [100, 26]
+    Anchor: [Right, Top]
+    Click: OnDelete
+  UpButton:
+    Type: Button
+    Text: Move &up
+    Location: [550, 130]
+    Size: [100, 26]
+    Anchor: [Right, Top]
+    Click: OnUp
+  DownButton:
+    Type: Button
+    Text: Move d&own
+    Location: [550, 162]
+    Size: [100, 26]
+    Anchor: [Right, Top]
+    Click: OnDown
+  # For changes to the file by another application.
+  Watch:
+    Type: Timer
+    Tick: OnTick

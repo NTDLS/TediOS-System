@@ -189,7 +189,7 @@ static const char *FilePath(uint uFile)
 	switch(uFile)
 	{
 		case 0: return "kernel.bin";
-		case 1: return "apps/shell.bxe";
+		case 1: return "apps/utility/shell.bxe";
 		case 2: return "system/libraries/tedios.bxl";
 		default: return NULL;
 	}

@@ -3,7 +3,7 @@
 #define _RDPSERV_RDPSETTINGS_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    What RDPSERV keeps in AppData\RdpServ:
+    What RDPSERV keeps next to it, with RdpServ.bxe. before each name (Settings.yaml is RdpServ.bxe.yaml):
 
         Settings.yaml       The settings. They are read once, at the start. What is not in it has its default.
         Password.yaml       The password as a hash, see ServicePassword.h. The server does not start without it.
@@ -18,7 +18,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define RDP_NAME				"RdpServ"	//The directory in AppData.
+#define RDP_NAME				"RdpServ"
 #define RDP_DEFAULT_PORT		3389
 #define RDP_DEFAULT_LOGIN		120			//Seconds
 

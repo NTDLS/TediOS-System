@@ -34,6 +34,7 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" MyApp Forms Imaging Text
 | [Associations](Associations.md) | Which application opens a file | `Forms Imaging Text Associations` | `Associations/OpenWith.h` |
 | [FileTools](FileTools.md) | The menu for files, dragging them, shortcuts, the Trash Bin, the properties of a disk | `Forms Imaging Text Associations FileTools` | `FileTools/FileCommands.h`, `FileTools/Shortcut.h` |
 | [StartupFile](StartupFile.md) | What runs when TediOS starts | `Text StartupFile` | `StartupFile/StartupFile.h` |
+| [FormFiles](FormFiles.md) | Reads and writes `.form` files and `Resources.yaml`, and makes C++ from them | `Text BuildTools FormFiles` | `FormFiles/FormFile.h`, `FormFiles/ResourceFile.h` |
 | [BuildTools](BuildTools.md) | Runs compilers, and knows what has changed. Texts, lists and paths for that | `BuildTools` | `BuildTools/Job.h`, `BuildTools/ObjectState.h`, `BuildTools/Files.h` |
 | [Debugger](Debugger.md) | Breakpoints on lines, steps, call stacks and variables | `BuildTools Debugger` | `Debugger/Debugger.h` |
 | [Web](Web.md) | Applications that make a page of the web server | `Web` | `Web/WebRequest.h` |
@@ -60,7 +61,7 @@ use another one, that is found by itself. Still name all of them, as in the tabl
 `ServiceLog` is for running processes in the background, like `webserv` and `sshserv`:
 
 ```cpp
-ServiceLog Log("MyServer", true);		//AppData\MyServer\Log.txt. With false, only the console.
+ServiceLog Log("MyServer", true);		//MyServer.bxe.Log.txt next to it. With false, only the console.
 Log.Write("Started", true);				//Adds the time. With false, not on the console.
 Log.Flush(false);						//Call this often: it writes to the file about once a second.
 Log.Flush(true);						//At the end: everything, now.
@@ -70,7 +71,7 @@ Several threads can use it. At 1 MB (`LOG_MAX_FILE`) the file becomes `LogOld.tx
 
 | Member | What it does |
 |---|---|
-| `ServiceLog(const char *sApplicationName, bool bFile)` | The directory in `AppData`, a text that has to stay |
+| `ServiceLog(const char *sApplicationName, bool bFile)` | [Whose file](../API/Settings.md#where-the-files-are) it is, a text that has to stay |
 | `void Write(const char *sText, bool bShow)` | A line, with the time. `bShow`: on the console too |
 | `void Flush(bool bNow)` | To the file, but only when the last time is `LOG_INTERVAL` (1000) milliseconds ago. With `bNow` in any case |
 
@@ -81,7 +82,7 @@ Lines that wait have `LOG_BUFFER` (16384) bytes. When the file has more than `LO
 `ServiceLogin` is for a server with one password for everybody, like `sshserv` and `rdpserv`:
 
 ```cpp
-ServicePassword Password("MyServer");	//AppData\MyServer\Password.yaml, as a hash.
+ServicePassword Password("MyServer");	//MyServer.bxe.Password.yaml next to it, as a hash.
 Password.Change("");					//Asks for a new one in the console. Or the text of it, for a startup file.
 Password.IsSet();						//Do not start without one.
 Password.Check(uIp, sPassword);			//Of a client at this address. Slower after each wrong one, up to 10 seconds.
@@ -91,7 +92,7 @@ Several threads can use `Check()`. It takes a while on purpose, so call it in th
 
 | Member | What it does |
 |---|---|
-| `ServicePassword(const char *sApplicationName)` | The directory in `AppData`, a text that has to stay |
+| `ServicePassword(const char *sApplicationName)` | [Whose file](../API/Settings.md#where-the-files-are) it is, a text that has to stay |
 | `bool IsSet() const` | There is a password. Nobody can log in without one |
 | `bool Set(const char *sPassword) const` | Stores a hash of it. `false` if the file can not be written |
 | `bool Check(uint uIp, const char *sPassword)` | Is it the password? Takes a good part of a second, on purpose, and longer after each wrong one from the same address. Any thread can call it |
@@ -156,4 +157,4 @@ A library can also change how its applications are built, like [Newlib](Newlib.m
 ## Headers that are not described
 
 Some headers are only for the library that they are in. Applications do not include them, so they have no reference: `Imaging/Inflate.h` and the readers of the formats, `Text/TextParser.h`, `Zip/ZipFormat.h`,
-`Ssh/SshTransport.h`, `Ssh/SshPacket.h`, `Ssh/SftpProtocol.h`, `FileTools/PropertyList.h` and `Scintilla/Bridge.h`. The headers of others, like `sqlite3.h`, have their own documentation.
+`Ssh/SshTransport.h`, `Ssh/SshPacket.h`, `Ssh/SftpProtocol.h`, `FileTools/PropertyList.h` and `Scintilla/Bridge.h`. `*Design.h` and `Resources.h` are made by the build. The headers of others, like `sqlite3.h`, have their own documentation.

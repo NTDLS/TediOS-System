@@ -154,7 +154,7 @@ static bool Start(const char *sApplication, const char *sArguments, const char *
 	char sPath[APPLICATION_MAX_PATH];
 	char sText[APPLICATION_MAX_PATH + 96];
 	*pId = 0;
-	if(!FindApplication(sApplication, sPath))
+	if(!FindInstalledApplication(sApplication, sPath))
 	{
 		snprintf(sText, sizeof(sText), "There is no application \"%s\".", sApplication);
 		return Refuse(pOwner, sText);

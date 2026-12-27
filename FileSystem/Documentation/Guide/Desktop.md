@@ -1,17 +1,16 @@
 # Desktop
 
-`desktop` starts the desktop: icons on the background, and a taskbar with the Task button, a button for each form,
-shortcuts and a clock. Its settings are files in `AppData\Desktop`, next to the directory `Apps` it was started from (`C:\AppData\Desktop`
-for `C:\Apps\Desktop.bxe`), otherwise on `C:`. The directory `AppData` of the source goes to the CD and the USB stick, and
-`install` copies it, only the files that are not there yet: once installed they are yours to change.
+`\Apps\Desktop\Desktop.bxe` is the desktop: icons on the background, and a taskbar with the Task button, a button for each form,
+shortcuts and a clock. Its settings are files next to it, in `Apps\Desktop`. That directory of the source goes to the CD and the USB stick, and
+`install` copies it. Except for `Desktop.bxe` itself, only the files that are not there yet: once installed they are yours to change.
 
 | | |
 |---|---|
-| `AppData\Desktop\Contents` | Everything in it is an icon on the desktop. |
-| `AppData\Desktop\Menu` | Everything in it is an item of the Task menu, a directory is a submenu, also in directories (8 deep). |
-| `AppData\Desktop\Taskbar` | Everything in it is an icon on the taskbar, beside the clock. |
-| `AppData\Desktop\Layout.yaml` | Where each icon is. Desktop writes it. |
-| `AppData\Desktop\Settings.yaml` | The color and the size of the desktop, and the [volume](#volume). |
+| `Apps\Desktop\Contents` | Everything in it is an icon on the desktop. |
+| `Apps\Desktop\Menu` | Everything in it is an item of the Task menu, a directory is a submenu, also in directories (8 deep). |
+| `Apps\Desktop\Taskbar` | Everything in it is an icon on the taskbar, beside the clock. |
+| `Apps\Desktop\Layout.yaml` | Where each icon is. Desktop writes it. |
+| `Apps\Desktop\Settings.yaml` | The color and the size of the desktop, and the [volume](#volume). |
 
 The color is red, green and blue, each from `00` to `FF`, in quotes because `#` starts a comment. Desktop sees a change within two seconds:
 
@@ -40,7 +39,7 @@ It is no protection: everything else in TediOS, like the shell, still sees them.
 The [Preferences](#preferences) form changes the color, and the size of the screen.
 
 The size is in the same file, as the width and the height in pixels. A change that you make in the file counts the next time that Desktop starts:
-*End Session*, *Exit* in the Task menu, then `desktop`.
+*End Session*, *Exit* in the Task menu, then `\apps\desktop\desktop`.
 
 ```yaml
 resolution: 1600x1200
@@ -67,7 +66,7 @@ After another size of the screen, a question asks whether to keep it: without a 
 The applications keep running. Forms that would be off the screen move back onto it, and so do icons. `Layout.yaml` keeps the old places of the icons, for when the
 larger size comes back.
 
-The color and the size of the desktop are in `AppData\Desktop\Settings.yaml`, and the rest is in `System\Preferences.yaml`, for [all applications](../API/Preferences.md). Only the lines
+The color and the size of the desktop are in `Apps\Desktop\Settings.yaml`, and the rest is in `System\Preferences.yaml`, for [all applications](../API/Preferences.md). Only the lines
 that change are written, so your comments in them stay. On the CD nothing can be saved.
 
 ## Shortcuts
@@ -218,7 +217,7 @@ A button is as wide as its title, up to 180 pixels. Without room for all of them
 
 The clock displays the time like `shortTime` in [`System\Preferences.yaml`](../API/Preferences.md), and follows a change within a second.
 
-At the left of the clock is the [volume](#volume), and then the shortcuts of `AppData\Desktop\Taskbar`, up to 16, in the order of their names. One click opens one. Desktop looks at the
+At the left of the clock is the [volume](#volume), and then the shortcuts of `Apps\Desktop\Taskbar`, up to 16, in the order of their names. One click opens one. Desktop looks at the
 directory every second, so a shortcut that is copied there or deleted displays at once. Task Manager comes with TediOS.
 
 ### Ending the session
@@ -244,7 +243,7 @@ it starts. Where the sound goes is in [Sound](../API/Sound.md).
 
 Ctrl+C does not end Desktop. Alt+F1 goes to the shell, and `switch` there comes back.
 
-What ships in `AppData\Desktop\Menu`, from `FileSystem\AppData` of the source: Cmd, Explore and Notepad, Task Manager, `Accessories` with Calculator, Clock, ImageView, [MarkDown](Applications.md#markdown), ModelView, Paint and [Player](Applications.md#player), `Games` with
+What ships in `Apps\Desktop\Menu`, from the `FileSystem` of the source: Cmd, Explore and Notepad, Task Manager, `Accessories` with Calculator, Clock, ImageView, [MarkDown](Applications.md#markdown), ModelView, Paint and [Player](Applications.md#player), `Games` with
 all the [games](Applications.md#games) and Cube, `Tools` with [SQL Studio](Applications.md#sqlstudio), [Startup](Applications.md#startup) and [Visual Dev](VisualDev.md), and `Tests` with the form test and the 3D demo.
 
 ## The code

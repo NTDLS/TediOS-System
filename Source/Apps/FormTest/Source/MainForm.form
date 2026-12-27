@@ -1,0 +1,103 @@
+ClientSize: [452, 288]
+MinimumSize: [320, 240]
+AcceptButton: Greet
+CancelButton: Quit
+ContextMenu: Menu
+Resize: OnResized
+Activated: OnActivated
+Controls:
+  NameLabel:
+    Type: Label
+    Text: "Your name:"
+    Location: [12, 16]
+  Name:
+    Type: TextBox
+    Location: [100, 12]
+    Size: [236, 24]
+    Anchor: [Left, Top, Right]
+  Greet:
+    Type: Button
+    Text: Greet
+    Location: [344, 11]
+    Size: [96, 26]
+    Anchor: [Top, Right]
+    Click: OnGreet
+  Greeting:
+    Type: Label
+    Text: Type your name and press Enter.
+    Location: [12, 50]
+  Count:
+    Type: Button
+    Text: Clicked 0 times
+    Location: [12, 80]
+    Size: [160, 26]
+    Click: OnCount
+  Second:
+    Type: Button
+    Text: Second form
+    Location: [180, 80]
+    Size: [120, 26]
+    Click: OnSecond
+  Another:
+    Type: Button
+    Text: Run another
+    Location: [308, 80]
+    Size: [120, 26]
+    Click: OnAnother
+  ShowControls:
+    Type: Button
+    Text: All controls
+    Location: [308, 120]
+    Size: [120, 26]
+    Click: OnShowControls
+  ShowPictures:
+    Type: Button
+    Text: Pictures
+    Location: [308, 160]
+    Size: [120, 26]
+    Click: OnShowPictures
+  Clock:
+    Type: Label
+    Text: Running for 0 seconds.
+    Location: [12, 124]
+  Size:
+    Type: Label
+    Location: [12, 146]
+  Hint:
+    Type: Label
+    Text: Right click for a menu. Drag the frame to resize.
+    Location: [12, 214]
+    Anchor: [Left, Bottom]
+  Quit:
+    Type: Button
+    Text: Close
+    Location: [344, 244]
+    Size: [96, 26]
+    Anchor: [Right, Bottom]
+    Click: OnQuit
+  Menu:
+    Type: ContextMenu
+    Items:
+      Blue:
+        Text: Blue background
+        Click: OnBlue
+      GrayItem:
+        Text: Gray background
+        Click: OnGray
+      Separator1:
+        Type: Separator
+      Disable:
+        Text: Disable the buttons
+        Click: OnDisable
+      Separator2:
+        Type: Separator
+      AboutItem:
+        Text: About FormTest
+        Click: OnAbout
+      QuitItem:
+        Text: Close
+        Click: OnQuit
+  Ticker:
+    Type: Timer
+    Enabled: true
+    Tick: OnTick

@@ -91,7 +91,7 @@ bool Application::Initialize(void)
 	{
 		if(!gToldNoDesktop)
 		{
-			printf("This application runs on Desktop: type desktop, then start it with Task, Run...\n");
+			printf("This application runs on Desktop: type \\Apps\\Desktop\\Desktop, then start it with Task, Run...\n");
 			gToldNoDesktop = true;
 		}
 		return false;

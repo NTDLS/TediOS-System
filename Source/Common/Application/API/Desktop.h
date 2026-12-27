@@ -32,6 +32,9 @@ namespace Desktop {
 	bool Activate(uint uForm);							//Any form, also of other applications. Displays it again if it is minimized.
 	bool SetState(uint uForm, uint uState);				//FORMSTATE_*. Any form, but only for the owner of the desktop: the taskbar.
 
+	//The icon of any form: FORM_ICON_SIZE * FORM_ICON_SIZE pixels of 0xAARRGGBB. False if it has none. SYSFORMINFO::uIcon says when it is another one.
+	bool GetIcon(uint uForm, uint *pOut);
+
 	//The pixels of any form as 0x00RRGGBB, also when others cover it, or of the whole screen with 0. The size has to be the one that it has now.
 	bool Capture(uint uForm, uint *pOut, uint uWidth, uint uHeight);
 

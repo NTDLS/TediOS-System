@@ -84,13 +84,6 @@ bool ServicePassword::Set(const char *sPassword) const
 	snprintf(sText, sizeof(sText), "# The password of %s, as a hash (PBKDF2, SHA-512). To change it: %s password\r\n"
 		"rounds: %u\r\nsalt: %s\r\nhash: %s\r\n", this->sApplicationName, this->sApplicationName, PASSWORD_ROUNDS, sSalt, sHash);
 
-	AppSettings::GetPath(this->sApplicationName, "", sPath);
-	const uint uDirectory = strlen(sPath);
-	if(uDirectory && sPath[uDirectory - 1] == '\\')
-	{
-		sPath[uDirectory - 1] = '\0';
-	}
-	FileSystem::CreateDirectory(sPath); //It can exist already.
 	AppSettings::GetPath(this->sApplicationName, PASSWORD_FILE, sPath);
 	File Output;
 	const uint uLength = strlen(sText);
@@ -254,7 +247,7 @@ int ServicePassword::Change(const char *sPassword) const
 	}
 	if(!this->Set(sPassword))
 	{
-		printf("It could not be written to AppData\\%s: %s\n", this->sApplicationName, FileSystem::LastErrorText());
+		printf("The file for it could not be written: %s\n", FileSystem::LastErrorText());
 		return 1;
 	}
 	printf("The password was changed.\n");

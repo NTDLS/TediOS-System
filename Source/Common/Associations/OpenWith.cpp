@@ -11,13 +11,10 @@
 #include "../String.H"
 #include "../sprintf.H"
 #include "OpenWith.h"
+#include "../Imaging/ApplicationIcon.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define CLIENT_WIDTH	400
-#define CLIENT_HEIGHT	312
-#define MARGIN			12
-#define BUTTON_WIDTH	88
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -26,7 +23,7 @@ static const char *NameOf(const char *sPath)
 	return sPath + LastIndexOf(sPath, '\\') + 1;
 }
 
-//"Paint" of "C:\Apps\Paint.bxe". sOut must have room for FILE_MAX_NAME characters.
+//"Paint" of "C:\Apps\Paint\Paint.bxe". sOut must have room for FILE_MAX_NAME characters.
 static void ShownName(const char *sApplication, char *sOut)
 {
 	snprintf(sOut, FILE_MAX_NAME, "%s", NameOf(sApplication));
@@ -47,39 +44,14 @@ static char *CopyOf(const char *sText)
 	return sCopy;
 }
 
-//The directory of this application, where the others are too.
-static void ApplicationDirectory(char *sOut)
-{
-	strcpy(sOut, GetApplicationPath());
-	sOut[LastIndexOf(sOut, '\\') + 1] = '\0';
-}
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 OpenWithDialog::OpenWithDialog(const char *sFile, const DataDocument *pDocument, bool bCanKeep)
 {
 	char sText[FILE_MAX_NAME + 48];
-	this->SetText("Open with");
-	this->SetShowInTaskbar(false);
-	this->SetCanMinimize(false);
-	this->SetClientSize(CLIENT_WIDTH, CLIENT_HEIGHT);
-	this->SetMinimumSize(320, 260);
 
 	snprintf(sText, sizeof(sText), "Choose an app to open %s:", NameOf(sFile));
-	this->Question.SetAutoSize(false);
 	this->Question.SetText(sText);
-	this->Question.SetBounds(MARGIN, MARGIN, CLIENT_WIDTH - 2 * MARGIN, Painter::LineHeight());
-	this->Question.SetAnchor(ANCHOR_LEFT | ANCHOR_TOP | ANCHOR_RIGHT);
-
-	this->Apps.SetBounds(MARGIN, 36, CLIENT_WIDTH - 2 * MARGIN, 164);
-	this->Apps.SetAnchor(ANCHOR_LEFT | ANCHOR_TOP | ANCHOR_RIGHT | ANCHOR_BOTTOM);
-	this->Apps.SelectedIndexChanged.Add(this, &OpenWithDialog::OnSelected);
-	this->Apps.ItemActivated.Add(this, &OpenWithDialog::OnActivated);
-
-	this->Search.SetText("&Search for app...");
-	this->Search.SetBounds(MARGIN, 208, 160, 26);
-	this->Search.SetAnchor(ANCHOR_LEFT | ANCHOR_BOTTOM);
-	this->Search.Click.Add(this, &OpenWithDialog::OnSearch);
 
 	//Only what has an extension can be remembered, and applications start by themselves.
 	const char *sExtension = FileAssociations::ExtensionOf(sFile);
@@ -92,28 +64,7 @@ OpenWithDialog::OpenWithDialog(const char *sFile, const DataDocument *pDocument,
 		snprintf(sText, sizeof(sText), "Always use this app");
 	}
 	this->Always.SetText(sText);
-	this->Always.SetLocation(MARGIN, 246);
-	this->Always.SetAnchor(ANCHOR_LEFT | ANCHOR_BOTTOM);
 	this->Always.SetEnabled(bKind && bCanKeep);
-
-	this->Ok.SetText("&Open");
-	this->Ok.SetLocation(CLIENT_WIDTH - MARGIN - 2 * BUTTON_WIDTH - 8, 274);
-	this->Ok.SetAnchor(ANCHOR_RIGHT | ANCHOR_BOTTOM);
-	this->Ok.SetDialogResult(DIALOG_OK);
-	this->Ok.SetEnabled(false);
-	this->Cancel.SetText("Cancel");
-	this->Cancel.SetLocation(CLIENT_WIDTH - MARGIN - BUTTON_WIDTH, 274);
-	this->Cancel.SetAnchor(ANCHOR_RIGHT | ANCHOR_BOTTOM);
-	this->Cancel.SetDialogResult(DIALOG_CANCEL);
-
-	this->Add(&this->Apps);
-	this->Add(&this->Question);
-	this->Add(&this->Search);
-	this->Add(&this->Always);
-	this->Add(&this->Ok);
-	this->Add(&this->Cancel);
-	this->SetAcceptButton(&this->Ok);
-	this->SetCancelButton(&this->Cancel);
 
 	//The applications for this kind of file first, then those for the others.
 	this->AddApps(FileAssociations::ApplicationsFor(pDocument, sFile));
@@ -161,7 +112,9 @@ int OpenWithDialog::AddApp(const char *sName)
 	if(iApp < 0)
 	{
 		free(sKept);
+		return -1;
 	}
+	this->Apps.SetItemImage(iApp, ApplicationIcon::Get(sPath, ICON_SIZE));
 	return iApp;
 }
 
@@ -189,10 +142,12 @@ void OpenWithDialog::OnActivated(Component *pSender)
 void OpenWithDialog::OnSearch(Component *pSender)
 {
 	char sDirectory[APPLICATION_MAX_PATH];
-	ApplicationDirectory(sDirectory);
 	OpenFileDialog Dialog;
 	Dialog.SetText("Search for app");
-	Dialog.SetDirectory(sDirectory);
+	if(FindSystemFile(APPS_DIRECTORY, sDirectory))
+	{
+		Dialog.SetDirectory(sDirectory);
+	}
 	Dialog.SetExtension(APPLICATION_EXTENSION);
 	if(Dialog.ShowDialog(this) != DIALOG_OK)
 	{
@@ -205,14 +160,10 @@ void OpenWithDialog::OnSearch(Component *pSender)
 		return;
 	}
 
-	//One next to this application goes by its name alone, which also works when TediOS is on another disk.
-	char sName[FILE_MAX_NAME];
+	//One that comes with TediOS goes by its name alone, which also works when TediOS is on another disk.
+	char sName[FILE_MAX_NAME], sSystem[APPLICATION_MAX_PATH];
 	ShownName(sPath, sName);
-	const uint uDirectory = NameOf(sPath) - sPath;
-	char sItsDirectory[APPLICATION_MAX_PATH];
-	memcpy(sItsDirectory, sPath, uDirectory);
-	sItsDirectory[uDirectory] = '\0';
-	const int iApp = this->AddApp((strcmpi(sDirectory, sItsDirectory) == 0) ? sName : sPath);
+	const int iApp = this->AddApp((FindSystemApplication(sName, sSystem) && strcmpi(sSystem, sPath) == 0) ? sName : sPath);
 	if(iApp >= 0)
 	{
 		this->Apps.SetSelectedIndex(iApp);

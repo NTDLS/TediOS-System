@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     Runs the applications of the tasks, each on a console of its own, and writes what happens on the screen and in
-        AppData\Scheduler\Log.txt. A thread for each process waits until it exits: the kernel only tells the exit code
+        Scheduler.bxe.Log.txt. A thread for each process waits until it exits: the kernel only tells the exit code
         to a process that already waits for it.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

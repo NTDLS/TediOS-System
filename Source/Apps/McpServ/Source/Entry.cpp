@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     MCPSERV: lets a language model debug TediOS and develop for it, over the network. See McpServer.h, and Documentation/Guide/McpServ.md. Its settings are in
-        AppData\McpServ\Settings.yaml. It runs until CTRL+C.
+        McpServ.bxe.yaml. It runs until CTRL+C.
 
     The server is a second process with the argument /Serve: when a tool makes it crash, the first one starts it again.
 */

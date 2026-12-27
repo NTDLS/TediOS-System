@@ -238,7 +238,7 @@ void WebSettings::AddIndex(const char *sName)
 	}
 }
 
-//A complete path like "C:\Site", or a directory in AppData\WebServ.
+//A complete path like "C:\Site", or a directory next to WebServ: "Site" is WebServ.bxe.Site.
 bool WebSettings::SetRoot(const char *sText)
 {
 	char sPath[APPLICATION_MAX_PATH];
@@ -263,7 +263,7 @@ bool WebSettings::SetRoot(const char *sText)
 	const bool bWholeDisk = strlen(this->sRoot) == 2;
 	if(!bWholeDisk && (!FileSystem::GetFileInfo(this->sRoot, &Info) || !(Info.uAttributes & FILEATTRIB_DIRECTORY)))
 	{
-		printf("There is no directory %s, see root in AppData\\%s\\Settings.yaml.\n", this->sRoot, WEB_NAME);
+		printf("There is no directory %s, see root in " WEB_NAME ".bxe.yaml.\n", this->sRoot);
 		return false;
 	}
 	return true;

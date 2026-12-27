@@ -9,7 +9,7 @@
         SshServ password            asks for the password that clients need, and stores it.
         SshServ password <text>     stores this one, for a startup file.
 
-    What it keeps is in AppData\SshServ, see SshSettings.h.
+    What it keeps is next to it, see SshSettings.h.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -30,7 +30,7 @@ static int RunServer(void)
 	if(!(Settings.bPasswordLogin && ServicePassword(SSH_NAME).IsSet()) && !(Settings.bKeyLogin && SshSettings::HasKeys()))
 	{
 		printf("Nobody could log in. Choose a password first:\n\n    sshserv password\n\n"
-			"Or put the public key of the client, a line with ssh-ed25519, in AppData\\" SSH_NAME "\\authorized_keys.\n");
+			"Or put the public key of the client, a line with ssh-ed25519, in " SSH_NAME ".bxe.authorized_keys, next to it.\n");
 		return 1;
 	}
 	SYSNETINFO Info;

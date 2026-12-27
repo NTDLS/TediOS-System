@@ -7,19 +7,16 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Common/Forms/Forms.h"
+#include "EntryFormDesign.h"
 #include "Common/StartupFile/StartupFile.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-class EntryForm : public Form {
+class EntryForm : public EntryFormDesign {
 public:
 	EntryForm(const char *sTitle, StartupEntry *pEntry);
 
 private:
-	void AddText(Label *pLabel, const char *sLabel, TextBox *pBox, const char *sText, uint uMaxLength, int iTop, int iWidth);
-	void AddCheck(CheckBox *pBox, const char *sText, bool bChecked, int iTop);
-	void AddButton(Button *pButton, const char *sText, int iLeft, int iTop);
 	bool Warn(const char *sText, TextBox *pBox);	//Always false.
 	bool Check(const char *sApplication, const char *sDirectory);
 
@@ -27,19 +24,6 @@ private:
 	void OnOk(Component *pSender);
 
 	StartupEntry *pEntry;
-	Label ApplicationLabel;
-	TextBox ApplicationBox;
-	Button Browse;
-	Label ArgumentsLabel;
-	TextBox ArgumentsBox;
-	Label NameLabel;
-	TextBox NameBox;
-	Label DirectoryLabel;
-	TextBox DirectoryBox;
-	CheckBox EnabledBox;
-	CheckBox WaitBox;
-	Button Ok;
-	Button Cancel;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

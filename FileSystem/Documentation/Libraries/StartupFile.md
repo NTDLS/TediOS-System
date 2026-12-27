@@ -59,7 +59,7 @@ new text is read before it replaces the file, to be sure that it gives the same 
 | `bool SetArguments(const char *sArguments)`<br>`const char *Arguments() const` | The arguments, of any length. `false` without memory |
 | `bool Copy(const StartupEntry *pFrom)` | Makes it the same as another one. `false` without memory |
 | `bool IsSame(const StartupEntry *pOther) const` | All of it is the same |
-| `void FillName()` | Without a name it gets that of its application: `Notepad` for `C:\Apps\Notepad.bxe` |
+| `void FillName()` | Without a name it gets that of its application: `Notepad` for `C:\Apps\Notepad\Notepad.bxe` |
 
 | Constant | Value | Meaning |
 |---|---|---|

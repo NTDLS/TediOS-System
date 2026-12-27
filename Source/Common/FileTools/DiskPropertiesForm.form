@@ -1,0 +1,26 @@
+BorderStyle: Fixed
+ClientSize: [520, 492]
+CanMinimize: false
+CanMaximize: false
+ShowInTaskbar: false
+CancelButton: CloseButton
+Controls:
+  Usage:
+    Type: UsageChart
+    Include: UsageChart.h
+    Location: [12, 8]
+    Size: [496, 132]
+  Facts:
+    Type: PropertyList
+    Include: PropertyList.h
+    Location: [12, 144]
+    Size: [496, 300]
+  CloseButton:
+    Type: Button
+    Text: Close
+    Location: [420, 456]
+    Click: OnClose
+  Clock:
+    Type: Timer
+    Interval: 250
+    Tick: OnTimer

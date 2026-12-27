@@ -1,0 +1,48 @@
+Text: Font
+BorderStyle: Fixed
+ClientSize: [420, 372]
+CanMinimize: false
+CanMaximize: false
+ShowInTaskbar: false
+AcceptButton: Ok
+CancelButton: Cancel
+Activated: OnShown
+Controls:
+  FontLabel:
+    Type: Label
+    Text: "Font:"
+    Location: [12, 12]
+  Fonts:
+    Type: ListBox
+    Location: [12, 32]
+    Size: [294, 152]
+    SelectedIndexChanged: OnChanged
+  SizeLabel:
+    Type: Label
+    Text: "Size:"
+    Location: [318, 12]
+  Sizes:
+    Type: ListBox
+    Location: [318, 32]
+    Size: [90, 152]
+    SelectedIndexChanged: OnChanged
+  Bold:
+    Type: CheckBox
+    Text: Bold
+    Location: [12, 192]
+    CheckedChanged: OnChanged
+  Sample:
+    Type: FontSample
+    Include: FontSample.h
+    Location: [12, 218]
+    Size: [396, 108]
+  Ok:
+    Type: Button
+    Text: OK
+    Location: [224, 334]
+    Click: OnOk
+  Cancel:
+    Type: Button
+    Text: Cancel
+    DialogResult: Cancel
+    Location: [320, 334]

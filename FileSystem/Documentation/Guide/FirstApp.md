@@ -258,7 +258,7 @@ Or only this application, with `Source\Apps\Todo\Build.bat`. That makes `FileSys
 `BuildAndRunHyperV.bat` builds and starts TediOS.
 
 - When it starts with the desktop: the Task button, *Run...*, `todo`.
-- When it starts with the shell: type `desktop` first. An application with forms only runs on the desktop.
+- When it starts with the shell: type `\apps\desktop\desktop` first. An application with forms only runs on the desktop.
 
 It saves to `C:`. From the CD, without a formatted disk, it says that it could not: see [Installing](Installing.md#on-a-hard-disk).
 
@@ -266,12 +266,19 @@ To try the next version in the TediOS that still runs, see [A new application in
 
 ## 5. Put it in the menu
 
-Make the file `FileSystem\AppData\Desktop\Menu\Accessories\Todo.lnk`:
+Make the file `FileSystem\Apps\Desktop\Menu\Accessories\Todo.lnk`:
 
 ```yaml
 name: Todo
 application: todo
 icon: Notes
+```
+
+`icon` is one of `System\Icons`. Without that line, it is the [icon of the application](Resources.md#the-icon-of-the-application), which Explore, the title bar and the taskbar display too. For that, put a
+picture in `Source\Apps\Todo\Source\Icons`, and name it in `Source\Apps\Todo\Source\Resources.yaml`:
+
+```yaml
+icon: [Icons/Todo_16.png, Icons/Todo_32.png]
 ```
 
 After the next build it is in the Task menu, under *Accessories*. In the directory `Contents` instead of `Menu`, it would be an icon on the

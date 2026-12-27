@@ -18,13 +18,6 @@
 
 #define MARGIN			12
 #define FORM_WIDTH		460
-#define FORM_HEIGHT		314
-#define INNER_WIDTH		(FORM_WIDTH - 2 * MARGIN)
-#define BOX_HEIGHT		24
-#define BUTTON_WIDTH	90
-#define BUTTON_HEIGHT	26
-#define ROW_STEP		50		//From one text box with its label to the next.
-#define MAX_ARGUMENTS	2000
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -32,61 +25,16 @@ EntryForm::EntryForm(const char *sTitle, StartupEntry *pEntry)
 {
 	this->pEntry = pEntry;
 	this->SetText(sTitle);
-	this->SetBorderStyle(FORMBORDER_FIXED);
-	this->SetClientSize(FORM_WIDTH, FORM_HEIGHT);
-	this->SetCanMinimize(false);
-	this->SetCanMaximize(false);
-	this->SetShowInTaskbar(false);
-
-	int iTop = MARGIN;
-	this->AddText(&this->ApplicationLabel, "Application, its name or its path:", &this->ApplicationBox, pEntry->sApplication, APPLICATION_MAX_PATH - 1,
-		iTop, INNER_WIDTH - BUTTON_WIDTH - 8);
-	this->AddButton(&this->Browse, "&Browse...", FORM_WIDTH - MARGIN - BUTTON_WIDTH, iTop + 17);
-	this->Browse.Click.Add(this, &EntryForm::OnBrowse);
-	iTop += ROW_STEP;
-	this->AddText(&this->ArgumentsLabel, "Arguments:", &this->ArgumentsBox, pEntry->Arguments(), MAX_ARGUMENTS, iTop, INNER_WIDTH);
-	iTop += ROW_STEP;
-	this->AddText(&this->NameLabel, "Name in the list:", &this->NameBox, pEntry->sName, STARTUPFILE_NAME_SIZE - 1, iTop, INNER_WIDTH);
-	iTop += ROW_STEP;
-	this->AddText(&this->DirectoryLabel, "Directory to start in:", &this->DirectoryBox, pEntry->sDirectory, APPLICATION_MAX_PATH - 1, iTop, INNER_WIDTH);
-	iTop += ROW_STEP;
-	this->AddCheck(&this->EnabledBox, "Enabled", pEntry->bEnabled, iTop);
-	this->AddCheck(&this->WaitBox, "Wait until it has exited before the next one starts", pEntry->bWait, iTop + 24);
-
-	const int iButtons = FORM_HEIGHT - MARGIN - BUTTON_HEIGHT;
-	this->AddButton(&this->Ok, "OK", FORM_WIDTH - 2 * (MARGIN + BUTTON_WIDTH), iButtons);
-	this->AddButton(&this->Cancel, "Cancel", FORM_WIDTH - MARGIN - BUTTON_WIDTH, iButtons);
-	this->Ok.Click.Add(this, &EntryForm::OnOk);
-	this->Cancel.SetDialogResult(DIALOG_CANCEL);
-	this->SetAcceptButton(&this->Ok);
-	this->SetCancelButton(&this->Cancel);
+	this->ApplicationBox.SetMaxLength(APPLICATION_MAX_PATH - 1);
+	this->ApplicationBox.SetText(pEntry->sApplication);
+	this->ArgumentsBox.SetText(pEntry->Arguments());
+	this->NameBox.SetMaxLength(STARTUPFILE_NAME_SIZE - 1);
+	this->NameBox.SetText(pEntry->sName);
+	this->DirectoryBox.SetMaxLength(APPLICATION_MAX_PATH - 1);
+	this->DirectoryBox.SetText(pEntry->sDirectory);
+	this->EnabledBox.SetChecked(pEntry->bEnabled);
+	this->WaitBox.SetChecked(pEntry->bWait);
 	this->ApplicationBox.Focus();
-}
-
-void EntryForm::AddText(Label *pLabel, const char *sLabel, TextBox *pBox, const char *sText, uint uMaxLength, int iTop, int iWidth)
-{
-	pLabel->SetText(sLabel);
-	pLabel->SetLocation(MARGIN, iTop);
-	this->Add(pLabel);
-	pBox->SetMaxLength(uMaxLength);
-	pBox->SetBounds(MARGIN, iTop + 18, iWidth, BOX_HEIGHT);
-	pBox->SetText(sText);
-	this->Add(pBox);
-}
-
-void EntryForm::AddCheck(CheckBox *pBox, const char *sText, bool bChecked, int iTop)
-{
-	pBox->SetText(sText);
-	pBox->SetLocation(MARGIN, iTop);
-	pBox->SetChecked(bChecked);
-	this->Add(pBox);
-}
-
-void EntryForm::AddButton(Button *pButton, const char *sText, int iLeft, int iTop)
-{
-	pButton->SetText(sText);
-	pButton->SetBounds(iLeft, iTop, BUTTON_WIDTH, BUTTON_HEIGHT);
-	this->Add(pButton);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -95,7 +43,7 @@ void EntryForm::OnBrowse(Component *pSender)
 {
 	OpenFileDialog *pDialog = new OpenFileDialog();
 	char sPath[APPLICATION_MAX_PATH];
-	if(FindInstalledApplication(this->ApplicationBox.Text(), sPath) || FindSystemFile("Apps\\Startup.bxe", sPath))
+	if(FindInstalledApplication(this->ApplicationBox.Text(), sPath) || FindSystemApplication("Shell", sPath))
 	{
 		sPath[LastIndexOf(sPath, '\\')] = '\0';
 		pDialog->SetDirectory(sPath);

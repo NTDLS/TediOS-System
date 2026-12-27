@@ -14,28 +14,13 @@
 
 #include "../Forms/Forms.h"
 #include "PropertyList.h"
+#include "DiskPropertiesFormDesign.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 struct DISKFACTS;
 
-//Two parts of a circle, and what they are.
-class UsageChart : public Control {
-public:
-	UsageChart(void);
-	void SetUsage(ui64 uUsed, ui64 uCapacity);
-
-protected:
-	virtual void OnPaint(Painter *pPainter);
-
-private:
-	void PaintLegend(Painter *pPainter, int iY, uint uColor, const char *sName, ui64 uBytes);
-
-	ui64 uUsed;
-	ui64 uCapacity;
-};
-
-class DiskPropertiesForm : public Form {
+class DiskPropertiesForm : public DiskPropertiesFormDesign {
 public:
 	static void Show(Form *pOwner, char cLetter);	//Returns when the user closes it.
 
@@ -50,10 +35,6 @@ private:
 
 	SYSDISKINFO Disk;
 	DISKFACTS *pFacts;								//NULL when nothing is counted.
-	UsageChart Usage;
-	PropertyList Facts;
-	Button CloseButton;
-	Timer Clock;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

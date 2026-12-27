@@ -71,7 +71,7 @@ extern "C" int ApplicationMain(void)
 | `void SetAlignUnits(bool bAlign)` | The details are numbers with a unit, like those of `FileSizeText()`: the units get a column of their own, and the numbers end at it. `false` by default |
 | `void *ItemTag(int iIndex)`<br>`void SetItemTag(int iIndex, void *pTag)` | Any pointer, for the application |
 | `void SetItemIcon(int iIndex, uint uIcon)` | `ICON_NONE`, `ICON_DIRECTORY`, `ICON_FILE`, `ICON_APPLICATION`, `ICON_DISK`, `ICON_CD` or `ICON_TRASH` |
-| `void SetItemImage(int iIndex, const Image *pImage)` | A picture in place of the icon, like `Icons::Get("Folder")`. It is not copied: it must stay as long as the item. `NULL` for none |
+| `void SetItemImage(int iIndex, const Image *pImage)` | A picture in place of the icon, like that of a [resource](../Guide/Resources.md), drawn in 16 x 16 pixels. It is not copied: it must stay as long as the item. `NULL` for none |
 | `int IndexOf(const char *sText)` | The index of the item with this text, -1 if there is none. Capitals do not matter |
 
 `LISTITEM` is how the list keeps an item. Applications use the functions above instead.

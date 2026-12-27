@@ -12,12 +12,10 @@
 #include "../sprintf.H"
 #include "FileDialog.h"
 #include "MessageBox.h"
+#include "../Imaging/ApplicationIcon.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define CLIENT_WIDTH	540
-#define CLIENT_HEIGHT	390
-#define MARGIN			12
 #define TAG_DIRECTORY	((void *)1)
 #define TAG_FILE		((void *)2)
 
@@ -74,56 +72,9 @@ FileDialog::FileDialog(bool bSave)
 	this->sDirectory[0] = 0;
 	this->sResult[0] = 0;
 	this->SetText(bSave ? "Save as" : "Open");
-	this->SetShowInTaskbar(false);
-	this->SetCanMinimize(false);
-	this->SetClientSize(CLIENT_WIDTH, CLIENT_HEIGHT);
-	this->SetMinimumSize(420, 300);
-
-	this->DirectoryLabel.SetText("Disk:");
-	this->DirectoryLabel.SetLocation(MARGIN, 16);
-	this->Disks.SetBounds(60, 11, 72, 24);
-	this->Disks.SelectedIndexChanged.Add(this, &FileDialog::OnDisk);
-	this->Up.SetText("&Up");
-	this->Up.SetBounds(140, 10, 56, 26);
-	this->Up.Click.Add(this, &FileDialog::OnUp);
-	this->Path.SetAutoSize(false);
-	this->Path.SetBounds(206, 16, CLIENT_WIDTH - 206 - MARGIN, Painter::LineHeight());
-	this->Path.SetAnchor(ANCHOR_LEFT | ANCHOR_TOP | ANCHOR_RIGHT);
-
-	this->Files.SetBounds(MARGIN, 44, CLIENT_WIDTH - 2 * MARGIN, 260);
-	this->Files.SetAnchor(ANCHOR_LEFT | ANCHOR_TOP | ANCHOR_RIGHT | ANCHOR_BOTTOM);
-	this->Files.SetAlignUnits(true);
-	this->Files.SelectedIndexChanged.Add(this, &FileDialog::OnSelected);
-	this->Files.ItemActivated.Add(this, &FileDialog::OnActivated);
-
-	this->NameLabel.SetText("File name:");
-	this->NameLabel.SetLocation(MARGIN, 320);
-	this->NameLabel.SetAnchor(ANCHOR_LEFT | ANCHOR_BOTTOM);
-	this->Name.SetBounds(100, 316, CLIENT_WIDTH - 100 - MARGIN, 24);
-	this->Name.SetAnchor(ANCHOR_LEFT | ANCHOR_RIGHT | ANCHOR_BOTTOM);
 	this->Name.SetMaxLength(FILE_MAX_NAME - 1);
 
 	this->Ok.SetText(bSave ? "&Save" : "&Open");
-	this->Ok.SetLocation(CLIENT_WIDTH - MARGIN - 2 * 88 - 8, 352);
-	this->Ok.SetAnchor(ANCHOR_RIGHT | ANCHOR_BOTTOM);
-	this->Ok.Click.Add(this, &FileDialog::OnOk);
-	this->Cancel.SetText("Cancel");
-	this->Cancel.SetLocation(CLIENT_WIDTH - MARGIN - 88, 352);
-	this->Cancel.SetAnchor(ANCHOR_RIGHT | ANCHOR_BOTTOM);
-	this->Cancel.SetDialogResult(DIALOG_CANCEL);
-
-	this->Add(&this->DirectoryLabel);
-	this->Add(&this->Disks);
-	this->Add(&this->Up);
-	this->Add(&this->Path);
-	this->Add(&this->Files);
-	this->Add(&this->NameLabel);
-	this->Add(&this->Name);
-	this->Add(&this->Ok);
-	this->Add(&this->Cancel);
-	this->SetAcceptButton(&this->Ok);
-	this->SetCancelButton(&this->Cancel);
-	this->Activated.Add(this, &FileDialog::OnShown);
 }
 
 void FileDialog::SetDirectory(const char *sDirectory)
@@ -223,6 +174,12 @@ void FileDialog::Load(const char *sDirectory)
 			}
 			const uint uIcon = bDirectory ? ICON_DIRECTORY : EndsWith(pInfo->sName, APPLICATION_EXTENSION) ? ICON_APPLICATION : ICON_FILE;
 			iAt = this->Files.Insert(iAt, pInfo->sName, bDirectory ? TAG_DIRECTORY : TAG_FILE, uIcon);
+			if(uIcon == ICON_APPLICATION && iAt >= 0)
+			{
+				char sPath[APPLICATION_MAX_PATH];
+				JoinPath(sPath, sNew, pInfo->sName);
+				this->Files.SetItemImage(iAt, ApplicationIcon::Get(sPath, ICON_SIZE));
+			}
 			if(bDirectory)
 			{
 				iDirectories++;

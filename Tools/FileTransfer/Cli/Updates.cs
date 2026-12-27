@@ -8,8 +8,10 @@ namespace FileTransfer.Cli
     {
         private const string LibrariesDirectory = @"System\Libraries";
 
-        /// <summary>What "install" replaces too. All else on the disk belongs to the user, like AppData.</summary>
-        private static readonly string[] ReplacedDirectories = ["Apps", "System", "Development", "Documentation"];
+        private const string ApplicationsDirectory = "Apps";
+
+        /// <summary>What "install" replaces too. All else on the disk belongs to the user.</summary>
+        private static readonly string[] ReplacedDirectories = ["System", "Development", "Documentation"];
 
         /// <summary>Copies what is not there or not the same, but nothing at all when an application could not start there.</summary>
         private async Task UpdateAsync(CommandLine line)
@@ -44,7 +46,7 @@ namespace FileTransfer.Cli
                 {
                     continue;
                 }
-                if (existing != null && !line.Replace && !ReplacedDirectories.Contains(file.Split('\\')[0], StringComparer.OrdinalIgnoreCase))
+                if (existing != null && !line.Replace && !IsReplaced(file))
                 {
                     _output.Info($"Kept {to}, which is not the same: -y replaces it");
                     kept++;
@@ -108,6 +110,15 @@ namespace FileTransfer.Cli
                 known[file] = version;
             }
             return version;
+        }
+
+        /// <summary>Of Apps, only the applications: the other files there are their settings and what they come with.</summary>
+        private static bool IsReplaced(string file)
+        {
+            string directory = file.Split('\\')[0];
+            return directory.Equals(ApplicationsDirectory, StringComparison.OrdinalIgnoreCase)
+                ? Path.GetExtension(file).Equals(".bxe", StringComparison.OrdinalIgnoreCase)
+                : ReplacedDirectories.Contains(directory, StringComparer.OrdinalIgnoreCase);
         }
 
         private static ElfVersions ReadLocal(string local, string file)

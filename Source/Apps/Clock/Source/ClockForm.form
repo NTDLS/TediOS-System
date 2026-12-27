@@ -1,0 +1,31 @@
+Text: Clock
+ClientSize: [220, 272]
+MinimumSize: [160, 212]
+Controls:
+  Bar:
+    Type: MainMenu
+    Items:
+      HelpMenu:
+        Text: "&Help"
+        Items:
+          AboutItem:
+            Text: "&About Clock"
+            Click: OnAbout
+  Face:
+    Type: ClockFace
+    Include: ClockFace.h
+    Location: [0, 22]
+    Size: [220, 220]
+    Anchor: [Left, Top, Right, Bottom]
+    BackColor: COLOR_CONTENT
+  Digital:
+    Type: Label
+    AutoSize: false
+    TextAlign: Center
+    Location: [0, 249]
+    Size: [220, 20]
+    Anchor: [Left, Right, Bottom]
+  Ticker:
+    Type: Timer
+    Enabled: true
+    Tick: OnTick

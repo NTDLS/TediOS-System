@@ -1,0 +1,21 @@
+Text: End Session
+BorderStyle: Fixed
+CanMinimize: false
+CanMaximize: false
+ShowInTaskbar: false
+Controls:
+  Exit:
+    Type: Button
+    Text: E&xit
+    Icon: Icons/Exit_24.png
+    Click: OnExit
+  Restart:
+    Type: Button
+    Text: "&Restart"
+    Icon: Icons/Restart_24.png
+    Click: OnRestart
+  ShutDown:
+    Type: Button
+    Text: "&Shutdown"
+    Icon: Icons/Shutdown_24.png
+    Click: OnShutDown

@@ -1,0 +1,143 @@
+ClientSize: [712, 488]
+MinimumSize: [360, 240]
+Controls:
+  Menu:
+    Type: MainMenu
+    Items:
+      FileMenu:
+        Text: "&File"
+        Items:
+          NewItem:
+            Text: "&New"
+            Shortcut: Ctrl+N
+            Click: OnNew
+          OpenItem:
+            Text: "&Open..."
+            Shortcut: Ctrl+O
+            Click: OnOpen
+          SaveItem:
+            Text: "&Save"
+            Shortcut: Ctrl+S
+            Click: OnSave
+          SaveAsItem:
+            Text: Save &as...
+            Click: OnSaveAs
+          Separator1:
+            Type: Separator
+          ExitItem:
+            Text: E&xit
+            Click: OnExit
+      EditMenu:
+        Text: "&Edit"
+        Opening: OnEditOpening
+        Items:
+          UndoItem:
+            Text: "&Undo"
+            Shortcut: Ctrl+Z
+            Click: OnUndo
+          RedoItem:
+            Text: "&Redo"
+            Shortcut: Ctrl+Y
+            Click: OnRedo
+          Separator2:
+            Type: Separator
+          CutItem:
+            Text: Cu&t
+            Shortcut: Ctrl+X
+            Click: OnCut
+          CopyItem:
+            Text: "&Copy"
+            Shortcut: Ctrl+C
+            Click: OnCopy
+          PasteItem:
+            Text: "&Paste"
+            Shortcut: Ctrl+V
+            Click: OnPaste
+          DeleteItem:
+            Text: "&Delete"
+            Click: OnDelete
+          Separator3:
+            Type: Separator
+          SelectAllItem:
+            Text: Select &all
+            Shortcut: Ctrl+A
+            Click: OnSelectAll
+      SearchMenu:
+        Text: "&Search"
+        Items:
+          FindItem:
+            Text: "&Find..."
+            Shortcut: Ctrl+F
+            Click: OnFind
+          FindNextItem:
+            Text: Find &next
+            Shortcut: F3
+            Click: OnFindNext
+          ReplaceItem:
+            Text: "&Replace all..."
+            Shortcut: Ctrl+H
+            Click: OnReplace
+          Separator4:
+            Type: Separator
+          GoToItem:
+            Text: "&Go to line..."
+            Shortcut: Ctrl+G
+            Click: OnGoTo
+      ViewMenu:
+        Text: "&View"
+        Items:
+          LineNumbersItem:
+            Text: "&Line numbers"
+            Shortcut: Ctrl+L
+            Click: OnLineNumbers
+          Separator5:
+            Type: Separator
+          FontItem:
+            Text: "&Font..."
+            Click: OnFont
+      HelpMenu:
+        Text: "&Help"
+        Items:
+          KeysItem:
+            Text: "&Keys"
+            Shortcut: F1
+            Click: OnKeys
+          Separator6:
+            Type: Separator
+          AboutItem:
+            Text: "&About Notepad"
+            Click: OnAbout
+  Status:
+    Type: StatusBar
+    Panels:
+      PositionPanel:
+        Width: 150
+      ModePanel:
+        Width: 40
+  Editor:
+    Type: TextEditor
+    Location: [0, 22]
+    Size: [712, 444]
+    Anchor: [Left, Top, Right, Bottom]
+    ContextMenu: TextMenu
+    CursorMoved: OnCursorMoved
+    Changed: OnChanged
+  # On the text.
+  TextMenu:
+    Type: ContextMenu
+    Opening: OnEditOpening
+    Items:
+      TextCutItem:
+        Text: Cu&t
+        Click: OnCut
+      TextCopyItem:
+        Text: "&Copy"
+        Click: OnCopy
+      TextPasteItem:
+        Text: "&Paste"
+        Click: OnPaste
+      Separator7:
+        Type: Separator
+      SelectAllItem2:
+        Text: Select &all
+        Click: OnSelectAll

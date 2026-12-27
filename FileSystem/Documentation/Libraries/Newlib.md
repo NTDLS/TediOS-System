@@ -65,7 +65,7 @@ The code of TediOS uses neither, it has the [API](../API/README.md).
 | What | How |
 |---|---|
 | Paths | With `/` or `\`, and with a drive or without |
-| `/tmp` | `AppData\<application>\Temp` on the disk of the application, made when it is used |
+| `/tmp` | The directory `Temp` [of the application](../API/Settings.md#where-the-files-are), like `Apps\Utility\Gcc.bxe.Temp`, made when it is used |
 | `/dev/null` | Is there. There are no others in `/dev` |
 | Text and binary files | The same: `"r"` and `"rb"` read every byte, also the `\r` of `\r\n` |
 | Input | [What the application was given](../API/Applications.md#giving-an-application-its-input), or else the keyboard, line by line. Ctrl+Z on an empty line is the end |

@@ -7,14 +7,12 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Common/Forms/Forms.h"
+#include "MainFormDesign.h"
 #include "Common/StartupFile/StartupFile.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-enum BUTTON { BUTTON_ADD, BUTTON_EDIT, BUTTON_DELETE, BUTTON_UP, BUTTON_DOWN, BUTTON_COUNT };
-
-class MainForm : public Form {
+class MainForm : public MainFormDesign {
 public:
 	MainForm(void);
 
@@ -22,7 +20,6 @@ protected:
 	virtual bool OnKeyDown(const KEYPRESS *pKey);
 
 private:
-	void AddButton(BUTTON Which, const char *sText, void (MainForm::*pMethod)(Component *));
 	void Load(void);							//The file, and displays it.
 	void Display(int iSelect);
 	void Save(int iSelect);						//What was changed. When that fails, displays the file as it still is.
@@ -43,11 +40,6 @@ private:
 
 	StartupFile Startup;
 	bool bLoaded;								//False when the file has a mistake: it is not replaced then.
-	Label Explanation;
-	ListView List;
-	Button Buttons[BUTTON_COUNT];
-	StatusBar Status;
-	Timer Watch;								//For changes to the file by another application.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

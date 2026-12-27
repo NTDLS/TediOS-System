@@ -22,8 +22,6 @@
 #define NEW_HEIGHT		400
 #define NEW_COLOR		0xFFFFFFFFu
 
-#define TOOLS_WIDTH		120
-#define MARGIN			4
 
 static const char *sKeysText =
 	"The left button draws with the first color, the right button with the second. The eraser uses the second color. Shift makes "
@@ -38,78 +36,23 @@ static const char *sKeysText =
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 PaintForm::PaintForm(void)
-	: View(&this->Work)
 {
 	this->sPath[0] = '\0';
-	this->SetSize(800, 560);
-	this->SetMinimumSize(480, 430);
-
-	ContextMenu *pFile = this->Menu.Add("&File");
-	pFile->Add("&New", this, &PaintForm::OnNew)->SetShortcut(KEY_N, KEYMOD_CTRL);
-	pFile->Add("&Open...", this, &PaintForm::OnOpen)->SetShortcut(KEY_O, KEYMOD_CTRL);
-	pFile->Add("&Save", this, &PaintForm::OnSave)->SetShortcut(KEY_S, KEYMOD_CTRL);
-	pFile->Add("Save &as...", this, &PaintForm::OnSaveAs);
-	pFile->AddSeparator();
-	pFile->Add("E&xit", this, &PaintForm::OnExit);
-
-	ContextMenu *pEdit = this->Menu.Add("&Edit");
-	pEdit->Opening.Add(this, &PaintForm::OnEditOpening);
-	this->UndoItem = pEdit->Add("&Undo", this, &PaintForm::OnUndo);
-	this->UndoItem->SetShortcut(KEY_Z, KEYMOD_CTRL);
-	this->RedoItem = pEdit->Add("&Redo", this, &PaintForm::OnRedo);
-	this->RedoItem->SetShortcut(KEY_Y, KEYMOD_CTRL);
-	pEdit->AddSeparator();
-	pEdit->Add("&Copy the picture", this, &PaintForm::OnCopy)->SetShortcut(KEY_C, KEYMOD_CTRL);
-	this->PasteItem = pEdit->Add("&Paste a picture", this, &PaintForm::OnPaste);
-	this->PasteItem->SetShortcut(KEY_V, KEYMOD_CTRL);
-	pEdit->AddSeparator();
-	pEdit->Add("Picture &size...", this, &PaintForm::OnSize);
-
-	ContextMenu *pView = this->Menu.Add("&View");
-	pView->Add("Zoom &in", this, &PaintForm::OnZoomIn);
-	pView->Add("Zoom &out", this, &PaintForm::OnZoomOut);
-	pView->Add("&Actual size", this, &PaintForm::OnActual);
-
-	static const uint gKeys[TOOL_COUNT] = { KEY_P, KEY_E, KEY_L, KEY_R, KEY_S, KEY_F, KEY_K };
-	ContextMenu *pTools = this->Menu.Add("&Tools");
-	pTools->Opening.Add(this, &PaintForm::OnToolsOpening);
-	for(int iTool = 0; iTool < TOOL_COUNT; iTool++)
-	{
-		this->ToolItems[iTool] = pTools->Add(gToolNames[iTool], this, &PaintForm::OnToolItem);
-		this->ToolItems[iTool]->SetShortcut(gKeys[iTool], 0);
-	}
-
-	ContextMenu *pHelp = this->Menu.Add("&Help");
-	pHelp->Add("&Keys", this, &PaintForm::OnKeys)->SetShortcut(KEY_F1, 0);
-	pHelp->AddSeparator();
-	pHelp->Add("&About " TOS_APP_NAME, this, &PaintForm::OnAbout);
-	this->SetMainMenu(&this->Menu);
-
-	this->iPlacePanel = this->Status.AddPanel(100);
-	this->iSizePanel = this->Status.AddPanel(110);
-	this->iZoomPanel = this->Status.AddPanel(60);
-	this->SetStatusBar(&this->Status);
-
-	const Rect rContent = this->ContentRect();
-	const int iPaletteHeight = Palette::BoxHeight();
-	this->Tools.SetBounds(MARGIN, rContent.iY + MARGIN, TOOLS_WIDTH - 2 * MARGIN, ToolBox::BoxHeight());
+	this->ToolItems[TOOL_PENCIL] = this->PencilItem;
+	this->ToolItems[TOOL_ERASER] = this->EraserItem;
+	this->ToolItems[TOOL_LINE] = this->LineItem;
+	this->ToolItems[TOOL_RECTANGLE] = this->RectangleItem;
+	this->ToolItems[TOOL_ELLIPSE] = this->EllipseItem;
+	this->ToolItems[TOOL_FILL] = this->FillItem;
+	this->ToolItems[TOOL_PICK] = this->PickItem;
 	this->Tools.Changed.Add(this, &PaintForm::OnToolChanged);
-	this->Add(&this->Tools);
-	this->Widths.SetBounds(MARGIN, rContent.iY + 2 * MARGIN + ToolBox::BoxHeight(), TOOLS_WIDTH - 2 * MARGIN, WidthBox::BoxHeight());
 	this->Widths.Changed.Add(this, &PaintForm::OnWidthChanged);
-	this->Add(&this->Widths);
-	this->Colors.SetBounds(0, rContent.Bottom() - iPaletteHeight, rContent.iWidth, iPaletteHeight);
-	this->Colors.SetAnchor(ANCHOR_LEFT | ANCHOR_RIGHT | ANCHOR_BOTTOM);
 	this->Colors.Changed.Add(this, &PaintForm::OnColorsChanged);
-	this->Add(&this->Colors);
-
-	this->View.SetBounds(TOOLS_WIDTH, rContent.iY, rContent.iWidth - TOOLS_WIDTH, rContent.iHeight - iPaletteHeight);
-	this->View.SetAnchor(ANCHOR_LEFT | ANCHOR_TOP | ANCHOR_RIGHT | ANCHOR_BOTTOM);
+	this->View.SetDrawing(&this->Work);
 	this->View.Moved.Add(this, &PaintForm::OnMoved);
 	this->View.ZoomChanged.Add(this, &PaintForm::OnMoved);
 	this->View.Drawn.Add(this, &PaintForm::OnDrawn);
 	this->View.Picked.Add(this, &PaintForm::OnPicked);
-	this->Add(&this->View);
 	this->View.Focus();
 	this->UpdateTitle();
 }
@@ -158,11 +101,11 @@ void PaintForm::UpdateStatus(void)
 	{
 		snprintf(sText, sizeof(sText), "%d, %d", this->View.iPixelX, this->View.iPixelY);
 	}
-	this->Status.SetPanelText(this->iPlacePanel, sText);
+	this->Status.SetPanelText(this->PlacePanel, sText);
 	snprintf(sText, sizeof(sText), "%d x %d", this->Work.Picture()->Width(), this->Work.Picture()->Height());
-	this->Status.SetPanelText(this->iSizePanel, sText);
+	this->Status.SetPanelText(this->SizePanel, sText);
 	snprintf(sText, sizeof(sText), "%d%%", this->View.Percent());
-	this->Status.SetPanelText(this->iZoomPanel, sText);
+	this->Status.SetPanelText(this->ZoomPanel, sText);
 }
 
 void PaintForm::Error(const char *sCaption, const char *sText)

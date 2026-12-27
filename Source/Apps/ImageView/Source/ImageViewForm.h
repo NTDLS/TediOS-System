@@ -8,26 +8,13 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Common/Forms/Forms.h"
+#include "ImageViewFormDesign.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//The picture, and why there is none instead of it.
-class PictureView : public ImageBox {
-public:
-	PictureView(void);
-	void SetMessage(const char *sText);		//"" for none.
-
-protected:
-	virtual void OnPaint(Painter *pPainter);
-
-private:
-	char sMessage[APPLICATION_MAX_PATH + 64];
-};
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-class ImageViewForm : public Form {
+class ImageViewForm : public ImageViewFormDesign {
 public:
 	ImageViewForm(void);
 	void Start(const char *sPath);		//"" for none.
@@ -53,17 +40,6 @@ private:
 	void OnZoomChanged(Component *pSender);
 	void OnActivated(Component *pSender);
 
-	MainMenu Menu;
-	MenuItem *PreviousItem;
-	MenuItem *NextItem;
-	MenuItem *EditItem;
-	MenuItem *ActualItem;
-	MenuItem *FitItem;
-	PictureView View;
-	StatusBar Status;
-	int iPlacePanel;
-	int iSizePanel;
-	int iZoomPanel;
 
 	Image Shown;
 	char sPath[APPLICATION_MAX_PATH];	//"" for none.

@@ -1,0 +1,31 @@
+Text: Cmd
+Controls:
+  # No "&" in the names of the menus: Alt and a letter are for the application in the form.
+  Bar:
+    Type: MainMenu
+    Items:
+      EditMenu:
+        Text: Edit
+        Opening: OnEditOpening
+        Items:
+          CopyItem:
+            Text: "&Copy"
+            Click: OnCopy
+          PasteItem:
+            Text: "&Paste"
+            Click: OnPaste
+          Separator1:
+            Type: Separator
+          SelectAllItem:
+            Text: Select &all
+            Click: OnSelectAll
+      HelpMenu:
+        Text: Help
+        Items:
+          AboutItem:
+            Text: "&About Cmd"
+            Click: OnAbout
+  View:
+    Type: ConsoleView
+    Anchor: [Left, Top, Right, Bottom]
+    Ended: OnEnded

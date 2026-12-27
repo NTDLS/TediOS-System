@@ -14,7 +14,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Common/Forms/Forms.h"
+#include "SizeFormDesign.h"
 #include "Drawing.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -37,8 +37,9 @@ extern const int gWidths[WIDTH_COUNT];
 
 class PaintView : public ImageBox {
 public:
-	PaintView(Drawing *pDrawing);
+	PaintView(void);
 
+	void SetDrawing(Drawing *pDrawing) { this->pDrawing = pDrawing; }	//Before it is displayed.
 	void Refresh(void);			//Displays what changed in the drawing. After everything that changes it.
 	void Stop(void);			//Ends what is being drawn now.
 
@@ -80,7 +81,6 @@ public:
 	ToolBox(void);
 	void Select(uint uTool);
 	uint Selected(void) { return this->uSelected; }
-	static int BoxHeight(void);
 
 	EventHandler Changed;		//By the user.
 
@@ -98,7 +98,6 @@ class WidthBox : public Control {
 public:
 	WidthBox(void);
 	int LineWidth(void) { return gWidths[this->iSelected]; }
-	static int BoxHeight(void);
 
 	EventHandler Changed;
 
@@ -115,7 +114,6 @@ public:
 	Palette(void);
 	void SetColors(uint uFirst, uint uSecond);	//ARGB.
 	uint Color(int iIndex) { return this->uColors[iIndex]; }	//0 or 1.
-	static int BoxHeight(void);
 
 	EventHandler Changed;
 
@@ -132,7 +130,7 @@ private:
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-class SizeForm : public Form {
+class SizeForm : public SizeFormDesign {
 public:
 	SizeForm(void);
 	bool Ask(Form *pOwner, int *pWidth, int *pHeight);	//Starts with these. False if the user cancelled.
@@ -140,13 +138,6 @@ public:
 private:
 	void OnOk(Component *pSender);
 
-	Label WidthLabel;
-	TextBox WidthText;
-	Label HeightLabel;
-	TextBox HeightText;
-	Label Hint;
-	Button Ok;
-	Button Cancel;
 	int iNewWidth;
 	int iNewHeight;
 };

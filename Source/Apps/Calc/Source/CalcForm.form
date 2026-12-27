@@ -1,0 +1,145 @@
+Text: Calculator
+BorderStyle: Fixed
+ClientSize: [246, 296]
+CanMaximize: false
+Controls:
+  Bar:
+    Type: MainMenu
+    Items:
+      HelpMenu:
+        Text: "&Help"
+        Items:
+          AboutItem:
+            Text: "&About Calc"
+            Click: OnAbout
+  Screen:
+    Type: Display
+    Include: Display.h
+    Location: [10, 32]
+    Size: [226, 40]
+  ClearButton:
+    Type: Button
+    Text: C
+    Location: [10, 82]
+    Size: [52, 36]
+    TabStop: false
+    Click: OnKey
+  BackButton:
+    Type: Button
+    Text: <-
+    Location: [68, 82]
+    Size: [52, 36]
+    TabStop: false
+    Click: OnKey
+  DivideButton:
+    Type: Button
+    Text: /
+    Location: [126, 82]
+    Size: [52, 36]
+    TabStop: false
+    Click: OnKey
+  MultiplyButton:
+    Type: Button
+    Text: "*"
+    Location: [184, 82]
+    Size: [52, 36]
+    TabStop: false
+    Click: OnKey
+  Button7:
+    Type: Button
+    Text: 7
+    Location: [10, 124]
+    Size: [52, 36]
+    TabStop: false
+    Click: OnKey
+  Button8:
+    Type: Button
+    Text: 8
+    Location: [68, 124]
+    Size: [52, 36]
+    TabStop: false
+    Click: OnKey
+  Button9:
+    Type: Button
+    Text: 9
+    Location: [126, 124]
+    Size: [52, 36]
+    TabStop: false
+    Click: OnKey
+  MinusButton:
+    Type: Button
+    Text: "-"
+    Location: [184, 124]
+    Size: [52, 36]
+    TabStop: false
+    Click: OnKey
+  Button4:
+    Type: Button
+    Text: 4
+    Location: [10, 166]
+    Size: [52, 36]
+    TabStop: false
+    Click: OnKey
+  Button5:
+    Type: Button
+    Text: 5
+    Location: [68, 166]
+    Size: [52, 36]
+    TabStop: false
+    Click: OnKey
+  Button6:
+    Type: Button
+    Text: 6
+    Location: [126, 166]
+    Size: [52, 36]
+    TabStop: false
+    Click: OnKey
+  PlusButton:
+    Type: Button
+    Text: +
+    Location: [184, 166]
+    Size: [52, 36]
+    TabStop: false
+    Click: OnKey
+  Button1:
+    Type: Button
+    Text: 1
+    Location: [10, 208]
+    Size: [52, 36]
+    TabStop: false
+    Click: OnKey
+  Button2:
+    Type: Button
+    Text: 2
+    Location: [68, 208]
+    Size: [52, 36]
+    TabStop: false
+    Click: OnKey
+  Button3:
+    Type: Button
+    Text: 3
+    Location: [126, 208]
+    Size: [52, 36]
+    TabStop: false
+    Click: OnKey
+  EqualsButton:
+    Type: Button
+    Text: =
+    Location: [184, 208]
+    Size: [52, 78]
+    TabStop: false
+    Click: OnKey
+  Button0:
+    Type: Button
+    Text: 0
+    Location: [10, 250]
+    Size: [110, 36]
+    TabStop: false
+    Click: OnKey
+  SignButton:
+    Type: Button
+    Text: +/-
+    Location: [126, 250]
+    Size: [52, 36]
+    TabStop: false
+    Click: OnKey

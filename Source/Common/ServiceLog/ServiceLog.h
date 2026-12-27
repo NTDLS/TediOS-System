@@ -3,7 +3,7 @@
 #define _SERVICELOG_SERVICELOG_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The log of a process that runs in the background, like WebServ and SshServ: on its console, and in AppData\<application>\Log.txt.
+    The log of a process that runs in the background, like WebServ and SshServ: on its console, and in the file Log.txt of the application, see AppSettings.h: SshServ.bxe.Log.txt.
         The file is written about once a second, with the lines that came meanwhile, so that nothing waits for the disk. When it
         gets too large, it becomes LogOld.txt and a new one starts.
 
@@ -21,7 +21,7 @@
 
 class ServiceLog {
 public:
-	ServiceLog(const char *sApplicationName, bool bFile);	//The directory in AppData, a text that stays.
+	ServiceLog(const char *sApplicationName, bool bFile);	//A text that stays.
 
 	void Write(const char *sText, bool bShow);	//Adds the time. bShow: on the console too.
 	void Flush(bool bNow);						//To the file. Without bNow, only once the interval has passed.

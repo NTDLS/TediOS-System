@@ -256,14 +256,14 @@ bool ExploreForm::DropDirectory(Component *pTarget, char *sOut)
 	return sOut[0] != '\0';
 }
 
-void ExploreForm::OnDragOver(Component *pSender)
+void ExploreForm::OnFilesOver(Component *pSender)
 {
 	char sTarget[MAX_PATH_SIZE] = "";
 	const bool bAny = this->DropDirectory(pSender, sTarget);
 	this->Files.DragOver((Control *)pSender, bAny ? sTarget : NULL, TrashBin::IsTrash(sTarget) ? "the Trash Bin" : FilePaths::IsRoot(sTarget) ? sTarget : FilePaths::NameOf(sTarget));
 }
 
-void ExploreForm::OnDragDrop(Component *pSender)
+void ExploreForm::OnFilesDrop(Component *pSender)
 {
 	char sTarget[MAX_PATH_SIZE];
 	if(this->DropDirectory(pSender, sTarget))

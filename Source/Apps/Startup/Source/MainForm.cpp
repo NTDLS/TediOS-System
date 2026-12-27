@@ -15,15 +15,6 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define MARGIN			10
-#define FORM_WIDTH		660
-#define FORM_HEIGHT		340
-#define LIST_TOP		34
-#define BUTTON_WIDTH	100
-#define BUTTON_HEIGHT	26
-#define BUTTON_STEP		(BUTTON_HEIGHT + 6)
-#define WATCH_TIME		1000	//Milliseconds.
-
 enum COLUMN { COLUMN_NAME, COLUMN_APPLICATION, COLUMN_ARGUMENTS, COLUMN_WAIT };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -31,48 +22,8 @@ enum COLUMN { COLUMN_NAME, COLUMN_APPLICATION, COLUMN_ARGUMENTS, COLUMN_WAIT };
 MainForm::MainForm(void)
 {
 	this->bLoaded = false;
-	this->SetText("Startup");
-	this->SetClientSize(FORM_WIDTH, FORM_HEIGHT);
-	this->SetMinimumSize(420, 290);
-	this->SetStatusBar(&this->Status);
-
-	this->Explanation.SetText("The checked applications run when TediOS starts, from the first to the last.");
-	this->Explanation.SetLocation(MARGIN, MARGIN);
-	this->Add(&this->Explanation);
-
-	this->List.SetBounds(MARGIN, LIST_TOP, FORM_WIDTH - 3 * MARGIN - BUTTON_WIDTH, FORM_HEIGHT - LIST_TOP - MARGIN - STATUSBAR_HEIGHT);
-	this->List.SetAnchor(ANCHOR_LEFT | ANCHOR_TOP | ANCHOR_RIGHT | ANCHOR_BOTTOM);
-	this->List.SetCheckBoxes(true);
-	(void)this->List.AddColumn("Name", 190);
-	(void)this->List.AddColumn("Application", 120);
-	(void)this->List.AddColumn("Arguments", 0);
-	(void)this->List.AddColumn("Wait", 48);
-	this->List.SelectedRowChanged.Add(this, &MainForm::OnSelected);
-	this->List.RowActivated.Add(this, &MainForm::OnEdit);
-	this->List.RowCheckChanged.Add(this, &MainForm::OnChecked);
-	this->Add(&this->List);
-
-	this->AddButton(BUTTON_ADD, "&Add...", &MainForm::OnAdd);
-	this->AddButton(BUTTON_EDIT, "&Edit...", &MainForm::OnEdit);
-	this->AddButton(BUTTON_DELETE, "&Delete", &MainForm::OnDelete);
-	this->AddButton(BUTTON_UP, "Move &up", &MainForm::OnUp);
-	this->AddButton(BUTTON_DOWN, "Move d&own", &MainForm::OnDown);
-
-	this->Watch.SetInterval(WATCH_TIME);
-	this->Watch.Tick.Add(this, &MainForm::OnTick);
-	this->Activated.Add(this, &MainForm::OnActivated);
 	this->UpdateButtons();
 	this->List.Focus();
-}
-
-void MainForm::AddButton(BUTTON Which, const char *sText, void (MainForm::*pMethod)(Component *))
-{
-	Button *pButton = &this->Buttons[Which];
-	pButton->SetText(sText);
-	pButton->SetBounds(FORM_WIDTH - MARGIN - BUTTON_WIDTH, LIST_TOP + Which * BUTTON_STEP, BUTTON_WIDTH, BUTTON_HEIGHT);
-	pButton->SetAnchor(ANCHOR_RIGHT | ANCHOR_TOP);
-	pButton->Click.Add(this, pMethod);
-	this->Add(pButton);
 }
 
 void MainForm::Warn(const char *sText)
@@ -127,11 +78,11 @@ void MainForm::Save(int iSelect)
 void MainForm::UpdateButtons(void)
 {
 	const int iRow = this->Selected();
-	this->Buttons[BUTTON_ADD].SetEnabled(this->bLoaded);
-	this->Buttons[BUTTON_EDIT].SetEnabled(iRow >= 0);
-	this->Buttons[BUTTON_DELETE].SetEnabled(iRow >= 0);
-	this->Buttons[BUTTON_UP].SetEnabled(iRow > 0);
-	this->Buttons[BUTTON_DOWN].SetEnabled(iRow >= 0 && iRow < this->List.RowCount() - 1);
+	this->AddButton.SetEnabled(this->bLoaded);
+	this->EditButton.SetEnabled(iRow >= 0);
+	this->DeleteButton.SetEnabled(iRow >= 0);
+	this->UpButton.SetEnabled(iRow > 0);
+	this->DownButton.SetEnabled(iRow >= 0 && iRow < this->List.RowCount() - 1);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

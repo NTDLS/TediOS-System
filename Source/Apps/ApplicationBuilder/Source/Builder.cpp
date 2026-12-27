@@ -16,6 +16,8 @@
 #include "ElfFile.h"
 #include "Common/BuildTools/Files.h"
 #include "Common/BuildTools/ObjectState.h"
+#include "Common/FormFiles/FormFile.h"
+#include "Common/FormFiles/ResourceFile.h"
 
 static const char *const KernelDirectories[] = { "Core", "Drivers", "FileSystems", "HyperV", "Network", "Desktop", "USB", "Sound" };
 static const char *const KernelLibraries[] = { "", "Crypto" };
@@ -24,7 +26,6 @@ static const char *const KernelAssemblies[] = { "Start", "BIOS", "ApStart" };	//
 #define COUNT(List)	(sizeof(List) / sizeof(List[0]))
 
 //From FileSystem:
-#define APPS_DIRECTORY		"Apps"
 #define LIBRARIES_DIRECTORY	"System\\Libraries"
 #define KERNEL_SYMBOLS		"System\\Kernel.sym"
 #define HEADERS_DIRECTORY	"Development\\Includes"
@@ -343,6 +344,19 @@ static void DeleteFiles(const String &Directory, const char *sExtension)
 	}
 }
 
+//In all directories of Apps. What the applications come with stays.
+static void DeleteApplicationsIn(const String &Directory)
+{
+	const List<String> Old = Files::DirectoryExists(Directory) ? Files::InTree(Directory) : List<String>();
+	for(uint uFile = 0; uFile < Old.Count(); uFile++)
+	{
+		if(Files::Extension(Old[uFile]).IsSameName(APPLICATION_EXTENSION))
+		{
+			Files::Delete(Old[uFile]);
+		}
+	}
+}
+
 //Never leaves a stale application behind to be mistaken for a good build. Complete: all applications of their repositories. Others there do not exist any more.
 void Builder::DeleteApplications(const List<BuildTarget *> &Targets, const List<BuildTarget *> &Complete)
 {
@@ -353,7 +367,7 @@ void Builder::DeleteApplications(const List<BuildTarget *> &Targets, const List<
 		const String FileSystem = GetFileSystem(Complete[uTarget]->SourceRoot());
 		if(Done.Add(FileSystem.Text()))
 		{
-			DeleteFiles(FileSystem + "\\" APPS_DIRECTORY, APPLICATION_EXTENSION);
+			DeleteApplicationsIn(FileSystem + "\\" APPS_DIRECTORY);
 			DeleteFiles(FileSystem + "\\" LIBRARIES_DIRECTORY, LIBRARY_EXTENSION);
 		}
 	}
@@ -713,12 +727,13 @@ List<String> Builder::GetUserObjects(const BuildTarget *pTarget)
 	return Objects;
 }
 
+//NASM writes the path of the source into the object as it gets it, so it only gets the name: the files are the same wherever the source is.
 void Builder::AddAssembly(const Toolchain &Tools, const String &Output, const String &Source)
 {
 	Job *pJob = new Job();
 	pJob->Name = Source;
 	pJob->Executable = Tools.Assembler;
-	pJob->Arguments = Tools.AssemblerOptions + " -o " + Quoted(Output) + " " + Quoted(Source);
+	pJob->Arguments = Tools.AssemblerOptions + " -o " + Quoted(Output) + " " + Quoted(Files::Name(Source));
 	pJob->Directory = Files::Directory(Source);
 	pJob->Output = Output;
 	this->AssembleJobs.Add(pJob);
@@ -738,12 +753,62 @@ String Builder::GetCommonObjects(const char *sObjectDirectory, const String &Nam
 	return Directory;
 }
 
+static void FailCode(const String &Path, uint uLine, const String &Why)
+{
+	FailBuild("%s:%u: error: %s", Path.Text(), uLine ? uLine : 1, Why.Text());
+}
+
+//Makes the sources of Resources.yaml and of all forms in a directory, next to them. False if there are none.
+bool Builder::MakeCode(const String &Directory)
+{
+	CODEOPTIONS Options;
+	Options.bSystem = true;
+	Options.bLibrary = Files::Name(Files::Directory(Directory)).IsSameName("Common"); //Of TediOS, or of applications outside of it.
+	String Why;
+	uint uLine = 0;
+	bool bAny = false;
+	const String Resources = Directory + "\\" RESOURCES_FILE;
+	const bool bResources = Files::Exists(Resources);
+	if(bResources)
+	{
+		ResourceFile File;
+		if(!File.Load(Resources, &Why, &uLine) || !File.Generate(Options, &Why, &uLine))
+		{
+			FailCode(Resources, uLine, Why);
+		}
+		bAny = true;
+	}
+	const List<String> Paths = Files::InDirectory(Directory);
+	for(uint uPath = 0; uPath < Paths.Count(); uPath++)
+	{
+		if(FormFile::IsFormFile(Paths[uPath]))
+		{
+			FormFile Form;
+			if(!Form.Load(Paths[uPath], &Why, &uLine) || !Form.Generate(bResources ? Resources : String(), Options, &Why, &uLine))
+			{
+				FailCode(Paths[uPath], uLine, Why);
+			}
+			bAny = true;
+		}
+	}
+	return bAny;
+}
+
+//What is made needs these: libraries do not have the first one otherwise. Only for directories with something that is made, because every other
+//	command stays the same without them.
+String Builder::GetMadeOptions(void)
+{
+	return String(" -I") + Quoted(this->SourceDirectory);
+}
+
 //Adds the sources in a directory, and returns their objects. Base: where the compiler runs, __FILE__ and errors have the path from there. LastOptions:
 //	after all others. pExcluded: files that are not compiled, from Base.
 List<String> Builder::AddSources(const Toolchain &Tools, const String &Base, const String &Name, const String &ObjectDirectory,
 	const COMPILEROPTIONS &Options, const String &LastOptions, const StringSet *pExcluded)
 {
 	List<String> Objects;
+	COMPILEROPTIONS AllOptions = Options;
+	AllOptions.All += this->MakeCode(Files::Combine(Base, Name)) ? this->GetMadeOptions() : String();
 	const List<String> Paths = Files::InDirectory(Files::Combine(Base, Name));
 	for(uint uPath = 0; uPath < Paths.Count(); uPath++)
 	{
@@ -752,7 +817,7 @@ List<String> Builder::AddSources(const Toolchain &Tools, const String &Base, con
 			const String Source = Files::Relative(Base, Paths[uPath]);
 			if(!pExcluded || !pExcluded->Has(Source.Text()))
 			{
-				Objects.Add(this->AddSource(Tools, Base, Source, ObjectDirectory, Options, LastOptions));
+				Objects.Add(this->AddSource(Tools, Base, Source, ObjectDirectory, AllOptions, LastOptions));
 			}
 		}
 	}
@@ -1323,7 +1388,7 @@ void Builder::WriteDevelopmentFiles(void)
 		Files::WriteText(this->DevelopmentDirectory + "\\Main.rsp", Start + Objects + LIBRARIES "/" + pCLibrary->Name + LIBRARY_EXTENSION "\n" + System);
 	}
 
-	//The functions of the compiler, without their debug information, which is most of the file.
+	//The functions of the compiler, without their debug information, which is most of the file, and without the time (-D): the same files give the same disk.
 	const String Functions = this->DevelopmentDirectory + "\\" + Files::Name(this->ApplicationTools.CompilerLibrary);
 	if(!Functions.IsSameName(this->ApplicationTools.CompilerLibrary.Text()))
 	{
@@ -1331,7 +1396,7 @@ void Builder::WriteDevelopmentFiles(void)
 		Job *pJob = new Job();
 		pJob->Name = Files::Name(Functions);
 		pJob->Executable = this->ApplicationTools.Stripper;
-		pJob->Arguments = String("-g -o ") + Quoted(Functions) + " " + Quoted(this->ApplicationTools.CompilerLibrary);
+		pJob->Arguments = String("-g -D -o ") + Quoted(Functions) + " " + Quoted(this->ApplicationTools.CompilerLibrary);
 		pJob->Directory = this->ObjectsDirectory;
 		pJob->Output = Functions;
 		Jobs.Add(pJob);
@@ -1365,7 +1430,7 @@ static List<String> GetCopiedFiles(const COPIEDDIRECTORY &Directory)
 	const List<String> All = Files::InDirectory(Directory.Source);
 	for(uint uPath = 0; uPath < All.Count(); uPath++)
 	{
-		if(Files::Extension(All[uPath]).IsSameName(".h"))
+		if(Files::Extension(All[uPath]).IsSameName(".h") && !Files::Name(All[uPath]).IsSameName(RESOURCES_NAME ".h"))	//The resources are only for the library.
 		{
 			Paths.Add(All[uPath]);
 		}

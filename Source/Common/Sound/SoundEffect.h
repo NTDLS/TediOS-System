@@ -7,7 +7,7 @@
         both are heard.
 
             SoundEffect Bang;
-            Bang.Load("Minesweeper", "Explosion.wav");	//AppData\Minesweeper\Explosion.wav
+            Bang.LoadMemory(Resources::Explosion.Data(), Resources::Explosion.Size());	//See Imaging/Resource.h
             Bang.Play();
 
     Without the file, or with too many sounds, there is just nothing to hear.
@@ -25,7 +25,7 @@ public:
 
 	bool Load(const char *sPath);								//At most SOUND_MAX_BUFFER frames of it, 5 seconds.
 	bool LoadMemory(const void *pData, uint uBytes);			//The same from a file in memory, like a Resource. It is copied.
-	bool Load(const char *sApplicationName, const char *sFile);	//Of its directory in AppData.
+	bool Load(const char *sApplicationName, const char *sFile);	//One of its files, see AppSettings.h.
 	void Play(uint uVolume = SOUND_MAX_VOLUME) const;
 
 private:

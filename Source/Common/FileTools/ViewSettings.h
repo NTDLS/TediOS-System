@@ -3,7 +3,7 @@
 #define _FILETOOLS_VIEWSETTINGS_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    What the user wants to see of files, in Explore and on the desktop. The settings are in AppData\Desktop\Settings.yaml, and the View menu of Explore
+    What the user wants to see of files, in Explore and on the desktop. The settings are in Settings.yaml of Desktop, and the View menu of Explore
         changes them:
 
         if(ViewSettings::IsDisplayed(&Info)) ...    //Not a hidden file, or the user wants to see those too.

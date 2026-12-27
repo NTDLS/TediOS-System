@@ -24,7 +24,7 @@
 
         AddSubMenu() of an item does the same for one that is there already, like one that the forms designer has made.
 
-    SetImage() displays a picture of 16 pixels at the left of an item, like Icons::Get("Directory"). The item does not own
+    SetImage() displays a picture of 16 pixels at the left of an item, like GetImage() of a Resource. The item does not own
         it: it must stay until the item is gone.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -93,8 +93,16 @@ public:
 		pItem->Click.Add(pObject, pMethod);
 		return pItem;
 	}
+	MenuItem *Insert(MenuItem *pBefore, const char *sText);	//In front of that one, or the last one if it is NULL.
+	template <class TObject> MenuItem *Insert(MenuItem *pBefore, const char *sText, TObject *pObject, void (TObject::*pMethod)(Component *))
+	{
+		MenuItem *pItem = this->Insert(pBefore, sText);
+		pItem->Click.Add(pObject, pMethod);
+		return pItem;
+	}
 	ContextMenu *AddSubMenu(const char *sText);		//The menu that the new item opens, empty.
 	void AddSeparator(void);
+	void InsertSeparator(MenuItem *pBefore);
 	void Clear(void);
 	MenuItem *First(void) { return this->pFirst; }
 	MenuItem *Next(MenuItem *pItem) { return pItem->pNext; }

@@ -134,13 +134,6 @@ char *SshKeys::ReadText(const char *sApplicationName, const char *sFile)
 bool SshKeys::WriteText(const char *sApplicationName, const char *sFile, const char *sText)
 {
 	char sPath[APPLICATION_MAX_PATH];
-	AppSettings::GetPath(sApplicationName, "", sPath);
-	const uint uDirectory = strlen(sPath);
-	if(uDirectory && sPath[uDirectory - 1] == '\\')
-	{
-		sPath[uDirectory - 1] = '\0';
-	}
-	FileSystem::CreateDirectory(sPath); //It can exist already.
 	AppSettings::GetPath(sApplicationName, sFile, sPath);
 	File Output;
 	const uint uLength = strlen(sText);

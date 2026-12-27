@@ -1,0 +1,131 @@
+ClientSize: [772, 528]
+MinimumSize: [360, 240]
+Controls:
+  Menu:
+    Type: MainMenu
+    Items:
+      FileMenu:
+        Text: "&File"
+        Items:
+          NewItem:
+            Text: "&New"
+            Shortcut: Ctrl+N
+            Click: OnNew
+          OpenItem:
+            Text: "&Open..."
+            Shortcut: Ctrl+O
+            Click: OnOpen
+          SaveItem:
+            Text: "&Save"
+            Shortcut: Ctrl+S
+            Click: OnSave
+          SaveAsItem:
+            Text: Save &as...
+            Click: OnSaveAs
+          Separator1:
+            Type: Separator
+          ExitItem:
+            Text: E&xit
+            Click: OnExit
+      EditMenu:
+        Text: "&Edit"
+        Opening: OnEditOpening
+        Items:
+          UndoItem:
+            Text: "&Undo"
+            Shortcut: Ctrl+Z
+            Click: OnUndo
+          RedoItem:
+            Text: "&Redo"
+            Shortcut: Ctrl+Y
+            Click: OnRedo
+          Separator2:
+            Type: Separator
+          CutItem:
+            Text: Cu&t
+            Shortcut: Ctrl+X
+            Click: OnCut
+          CopyItem:
+            Text: "&Copy"
+            Shortcut: Ctrl+C
+            Click: OnCopy
+          PasteItem:
+            Text: "&Paste"
+            Shortcut: Ctrl+V
+            Click: OnPaste
+          Separator3:
+            Type: Separator
+          SelectAllItem:
+            Text: Select &all
+            Shortcut: Ctrl+A
+            Click: OnSelectAll
+      SearchMenu:
+        Text: "&Search"
+        Items:
+          FindItem:
+            Text: "&Find..."
+            Shortcut: Ctrl+F
+            Click: OnFind
+          FindNextItem:
+            Text: Find &next
+            Shortcut: F3
+            Click: OnFindNext
+          ReplaceItem:
+            Text: "&Replace all..."
+            Shortcut: Ctrl+H
+            Click: OnReplace
+          Separator4:
+            Type: Separator
+          GoToItem:
+            Text: "&Go to line..."
+            Shortcut: Ctrl+G
+            Click: OnGoTo
+      ViewMenu:
+        Text: "&View"
+        Items:
+          EditItem:
+            Text: "&Edit"
+            Shortcut: Ctrl+E
+            Checked: true
+            Click: OnShowEdit
+          PreviewItem:
+            Text: "&Preview"
+            Shortcut: Ctrl+P
+            Click: OnShowPreview
+      HelpMenu:
+        Text: "&Help"
+        Items:
+          KeysItem:
+            Text: "&Keys"
+            Shortcut: F1
+            Click: OnKeys
+          Separator5:
+            Type: Separator
+          AboutItem:
+            Text: "&About MarkDown"
+            Click: OnAbout
+  Status:
+    Type: StatusBar
+    Panels:
+      PositionPanel:
+        Width: 150
+  Tabs:
+    Type: TabStrip
+    Items: [Edit, Preview]
+    Location: [0, 26]
+    Size: [772, 24]
+    Anchor: [Left, Top, Right]
+    SelectedIndexChanged: OnTab
+  Editor:
+    Type: ScintillaEditor
+    Include: Common/Scintilla/ScintillaEditor.h
+    Location: [0, 50]
+    Size: [772, 456]
+    Anchor: [Left, Top, Right, Bottom]
+  View:
+    Type: MarkdownView
+    Include: MarkdownView.h
+    Location: [0, 50]
+    Size: [772, 456]
+    Anchor: [Left, Top, Right, Bottom]
+    Visible: false

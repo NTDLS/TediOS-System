@@ -79,6 +79,10 @@ Set these in the constructor. They are used when the form is opened.
 | `void SetLayer(uint uLayer)` | 0, or `FORM_BOTTOM` (below all others, like the background of Desktop) or `FORM_TOPMOST` (above all others, like a menu) | 0 |
 | `void SetCanActivate(bool bCan)` | `false`: a click leaves the keys where they are, like the taskbar does | `true` |
 | `void SetMinimumSize(int iWidth, int iHeight)` | The user can not make it smaller, and neither can `SetBounds()`. Includes the frame | Room for the title bar |
+| `void SetIcon(const Image *pIcon)`<br>`const Image *Icon()` | The [picture](../Libraries/Imaging.md) at the left of the title and on the taskbar. It also works later. The form does not own it: it has to stay, like that of a [resource](../Guide/Resources.md) | That of the application, `NULL` for a form that is not on the taskbar |
+| `void SetShowIcon(bool bShow)` | `false`: only the taskbar has the icon | `true` |
+
+An icon has `FORM_ICON_SIZE` (16) pixels, and others are drawn in that size. A form with `SetShowInTaskbar(false)`, like a dialog, only has an icon that it gets with `SetIcon()`.
 
 | Border | Value | Meaning |
 |---|---|---|

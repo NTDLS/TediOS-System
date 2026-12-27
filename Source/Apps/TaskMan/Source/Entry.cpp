@@ -9,7 +9,7 @@
 
 #include "Common/STDLib.H"
 #include "Common/sprintf.H"
-#include "Common/Forms/Forms.h"
+#include "TaskFormDesign.h"
 #include "Tasks.h"
 #include "TOSVersion.H"
 
@@ -22,34 +22,11 @@
 #define SPEED_COUNT		3
 #define SPEED_PAUSED	SPEED_COUNT
 
-static const struct {
-	const char *sText;
-	int iWidth;
-	bool bRight;
-} gColumns[TASKFIELD_COUNT] = {
-	{ "Name", 0, false },
-	{ "Application", 136, false },
-	{ "Id", 48, true },
-	{ "State", 72, false },
-	{ "CPU", 64, true },
-	{ "Time", 80, true },
-	{ "Threads", 72, true },
-	{ "Memory", 80, true }
-};
-
-static const struct {
-	const char *sText;
-	uint uTime;					//Milliseconds between two updates.
-} gSpeeds[SPEED_COUNT + 1] = {
-	{ "&Fast", 500 },
-	{ "&Normal", 1000 },
-	{ "&Slow", 3000 },
-	{ "&Paused", 0 }
-};
+static const uint gSpeeds[SPEED_COUNT + 1] = { 500, 1000, 3000, 0 };	//Milliseconds between two updates.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-class TaskForm : public Form {
+class TaskForm : public TaskFormDesign {
 public:
 	TaskForm(void) : Saved("TaskMan")
 	{
@@ -57,37 +34,10 @@ public:
 		this->iSpeed = (this->iSpeed < 0 || this->iSpeed > SPEED_PAUSED) ? 1 : this->iSpeed;
 		this->bEachCpu = this->Saved.Get("each_cpu", 0) != 0;
 		this->bAll = this->Saved.Get("all", 1) != 0;
-		this->SetText("Task Manager");
-		this->SetMinimumSize(480, 360);
-
-		ContextMenu *pFile = this->Bar.Add("&File");
-		pFile->Add("E&xit", this, &TaskForm::OnExit);
-		ContextMenu *pTask = this->Bar.Add("&Task");	//Also on a right click in the list.
-		this->pFrontItem = pTask->Add("&Bring to front", this, &TaskForm::OnFront);
-		this->pFrontItem->SetShortcut(KEY_RETURN, 0);
-		this->pEndItem = pTask->Add("&End", this, &TaskForm::OnEnd);
-		this->pEndItem->SetShortcut(KEY_DELETE, 0);
-
-		ContextMenu *pView = this->Bar.Add("&View");
-		this->pEachItem = pView->Add("One chart for each &CPU", this, &TaskForm::OnEachCpu);
-		this->pAllItem = pView->Add("&Also processes without a form", this, &TaskForm::OnAll);
-		pView->AddSeparator();
-		for(int iItem = 0; iItem <= SPEED_PAUSED; iItem++)
-		{
-			this->pSpeedItems[iItem] = pView->Add(gSpeeds[iItem].sText, this, &TaskForm::OnSpeed);
-		}
-		pView->AddSeparator();
-		pView->Add("&Update now", this, &TaskForm::OnTick)->SetShortcut(KEY_F5, 0);
-		ContextMenu *pHelp = this->Bar.Add("&Help");
-		pHelp->Add("&About " TOS_APP_NAME, this, &TaskForm::OnAbout);
-
-		this->SetMainMenu(&this->Bar);
-		this->SetStatusBar(&this->Status);
-		this->iCpuPanel = this->Status.AddPanel(96);
-		this->iMemoryPanel = this->Status.AddPanel(200);
-
-		this->AllCpus.SetText("CPU");
-		this->Add(&this->AllCpus);
+		this->pSpeedItems[0] = this->FastItem;
+		this->pSpeedItems[1] = this->NormalItem;
+		this->pSpeedItems[2] = this->SlowItem;
+		this->pSpeedItems[3] = this->PausedItem;
 		for(int iCpu = 0; iCpu < this->Running.Cpus(); iCpu++)
 		{
 			char sText[16];
@@ -95,31 +45,9 @@ public:
 			this->EachCpu[iCpu].SetText(sText);
 			this->Add(&this->EachCpu[iCpu]);
 		}
-		this->Memory.SetText("Memory");
-		this->Memory.SetForeColor(RGB(90, 160, 250));
-		this->Add(&this->Memory);
-
-		for(int iColumn = 0; iColumn < TASKFIELD_COUNT; iColumn++)
-		{
-			this->List.AddColumn(gColumns[iColumn].sText, gColumns[iColumn].iWidth, gColumns[iColumn].bRight);
-		}
 		const int iSort = this->Saved.Get("sort", TASKFIELD_CPU);
 		this->List.SetSort((iSort < 0 || iSort >= TASKFIELD_COUNT) ? TASKFIELD_CPU : iSort, this->Saved.Get("sort_down", 1) != 0);
-		this->List.SetContextMenu(pTask);
-		this->List.SelectedRowChanged.Add(this, &TaskForm::OnSelected);
-		this->List.RowActivated.Add(this, &TaskForm::OnFront);
-		this->List.SortClicked.Add(this, &TaskForm::OnSort);
-		this->Add(&this->List);
-
-		this->Front.SetText("&Bring to front");
-		this->Front.Click.Add(this, &TaskForm::OnFront);
-		this->Add(&this->Front);
-		this->EndTask.SetText("&End task");
-		this->EndTask.Click.Add(this, &TaskForm::OnEnd);
-		this->Add(&this->EndTask);
-
-		this->Clock.Tick.Add(this, &TaskForm::OnTick);
-		this->Resize.Add(this, &TaskForm::OnResized);
+		this->List.SetContextMenu(this->TaskMenu);
 		this->Place();
 		this->ShowSettings();
 		this->OnTick(NULL);
@@ -195,8 +123,8 @@ private:
 	//The checks in the menu, the timer and the charts.
 	void ShowSettings(void)
 	{
-		this->pEachItem->SetChecked(this->bEachCpu);
-		this->pAllItem->SetChecked(this->bAll);
+		this->EachItem->SetChecked(this->bEachCpu);
+		this->AllItem->SetChecked(this->bAll);
 		for(int iItem = 0; iItem <= SPEED_PAUSED; iItem++)
 		{
 			this->pSpeedItems[iItem]->SetChecked(iItem == this->iSpeed);
@@ -204,7 +132,7 @@ private:
 		this->Clock.Stop();
 		if(this->iSpeed != SPEED_PAUSED)
 		{
-			this->Clock.SetInterval(gSpeeds[this->iSpeed].uTime);
+			this->Clock.SetInterval(gSpeeds[this->iSpeed]);
 			this->Clock.Start();
 		}
 		this->OnResized(NULL);
@@ -231,9 +159,9 @@ private:
 		this->Memory.AddValue(uTotal ? (int)(uUsed / (uTotal / LINECHART_FULL + 1)) : 0);
 		snprintf(sText, sizeof(sText), "%u of %u MB", (uUsed + 512) >> 10, (uTotal + 512) >> 10);
 		this->Memory.SetValueText(sText);
-		this->Status.SetPanelText(this->iMemoryPanel, sText);
+		this->Status.SetPanelText(this->MemoryPanel, sText);
 		snprintf(sText, sizeof(sText), "CPU %d%%", (this->Running.Load() + 5) / 10);
-		this->Status.SetPanelText(this->iCpuPanel, sText);
+		this->Status.SetPanelText(this->CpuPanel, sText);
 		this->ShowList();
 	}
 
@@ -295,8 +223,8 @@ private:
 			this->Front.SetEnabled(bFront);
 			this->EndTask.SetEnabled(bEnd);
 		}
-		this->pFrontItem->SetEnabled(bFront);
-		this->pEndItem->SetEnabled(bEnd);
+		this->FrontItem->SetEnabled(bFront);
+		this->EndItem->SetEnabled(bEnd);
 	}
 
 	void OnFront(Component *pSender)
@@ -379,22 +307,8 @@ private:
 
 
 	Tasks Running;
-	LineChart AllCpus;
 	LineChart EachCpu[TASKS_MAX_CPUS];
-	LineChart Memory;
-	ListView List;
-	Button Front;
-	Button EndTask;
-	Timer Clock;
-	MainMenu Bar;
-	StatusBar Status;
-	MenuItem *pFrontItem;
-	MenuItem *pEndItem;
-	MenuItem *pEachItem;
-	MenuItem *pAllItem;
 	MenuItem *pSpeedItems[SPEED_COUNT + 1];
-	int iCpuPanel;
-	int iMemoryPanel;
 	int iSpeed;
 	bool bEachCpu;
 	bool bAll;

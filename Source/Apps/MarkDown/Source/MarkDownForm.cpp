@@ -20,7 +20,6 @@
 
 #define TAB_EDIT		0
 #define TAB_PREVIEW		1
-#define TABS_TOP		4		//Between the menu and the tabs.
 
 static const char *sKeysText =
 	"Ctrl+E displays the editor, Ctrl+P the preview.\n"
@@ -42,80 +41,12 @@ MarkDownForm::MarkDownForm(void)
 	this->sFind[0] = '\0';
 	this->sReplace[0] = '\0';
 	this->bWasModified = false;
-	this->SetSize(780, 560);
-	this->SetMinimumSize(360, 240);
-
-	ContextMenu *pFile = this->Menu.Add("&File");
-	pFile->Add("&New", this, &MarkDownForm::OnNew)->SetShortcut(KEY_N, KEYMOD_CTRL);
-	pFile->Add("&Open...", this, &MarkDownForm::OnOpen)->SetShortcut(KEY_O, KEYMOD_CTRL);
-	pFile->Add("&Save", this, &MarkDownForm::OnSave)->SetShortcut(KEY_S, KEYMOD_CTRL);
-	pFile->Add("Save &as...", this, &MarkDownForm::OnSaveAs);
-	pFile->AddSeparator();
-	pFile->Add("E&xit", this, &MarkDownForm::OnExit);
-
-	ContextMenu *pEdit = this->Menu.Add("&Edit");
-	pEdit->Opening.Add(this, &MarkDownForm::OnEditOpening);
-	this->UndoItem = pEdit->Add("&Undo", this, &MarkDownForm::OnUndo);
-	this->UndoItem->SetShortcut(KEY_Z, KEYMOD_CTRL);
-	this->RedoItem = pEdit->Add("&Redo", this, &MarkDownForm::OnRedo);
-	this->RedoItem->SetShortcut(KEY_Y, KEYMOD_CTRL);
-	pEdit->AddSeparator();
-	this->CutItem = pEdit->Add("Cu&t", this, &MarkDownForm::OnCut);
-	this->CutItem->SetShortcut(KEY_X, KEYMOD_CTRL);
-	this->CopyItem = pEdit->Add("&Copy", this, &MarkDownForm::OnCopy);
-	this->CopyItem->SetShortcut(KEY_C, KEYMOD_CTRL);
-	this->PasteItem = pEdit->Add("&Paste", this, &MarkDownForm::OnPaste);
-	this->PasteItem->SetShortcut(KEY_V, KEYMOD_CTRL);
-	pEdit->AddSeparator();
-	this->SelectAllItem = pEdit->Add("Select &all", this, &MarkDownForm::OnSelectAll);
-	this->SelectAllItem->SetShortcut(KEY_A, KEYMOD_CTRL);
-
-	ContextMenu *pSearch = this->Menu.Add("&Search");
-	pSearch->Add("&Find...", this, &MarkDownForm::OnFind)->SetShortcut(KEY_F, KEYMOD_CTRL);
-	pSearch->Add("Find &next", this, &MarkDownForm::OnFindNext)->SetShortcut(KEY_F3, 0);
-	pSearch->Add("&Replace all...", this, &MarkDownForm::OnReplace)->SetShortcut(KEY_H, KEYMOD_CTRL);
-	pSearch->AddSeparator();
-	pSearch->Add("&Go to line...", this, &MarkDownForm::OnGoTo)->SetShortcut(KEY_G, KEYMOD_CTRL);
-
-	ContextMenu *pView = this->Menu.Add("&View");
-	this->EditItem = pView->Add("&Edit", this, &MarkDownForm::OnShowEdit);
-	this->EditItem->SetShortcut(KEY_E, KEYMOD_CTRL);
-	this->EditItem->SetChecked(true);
-	this->PreviewItem = pView->Add("&Preview", this, &MarkDownForm::OnShowPreview);
-	this->PreviewItem->SetShortcut(KEY_P, KEYMOD_CTRL);
-
-	ContextMenu *pHelp = this->Menu.Add("&Help");
-	pHelp->Add("&Keys", this, &MarkDownForm::OnKeys)->SetShortcut(KEY_F1, 0);
-	pHelp->AddSeparator();
-	pHelp->Add("&About " TOS_APP_NAME, this, &MarkDownForm::OnAbout);
-	this->SetMainMenu(&this->Menu);
-
-	this->iPositionPanel = this->Status.AddPanel(150);
-	this->SetStatusBar(&this->Status);
-
-	const Rect rContent = this->ContentRect();
-	const int iTop = rContent.iY + TABS_TOP + TABSTRIP_HEIGHT;
-	this->Tabs.Add("Edit");
-	this->Tabs.Add("Preview");
-	this->Tabs.SetBounds(rContent.iX, rContent.iY + TABS_TOP, rContent.iWidth, TABSTRIP_HEIGHT);
-	this->Tabs.SetAnchor(ANCHOR_LEFT | ANCHOR_TOP | ANCHOR_RIGHT);
-	this->Tabs.SelectedIndexChanged.Add(this, &MarkDownForm::OnTab);
-	this->Add(&this->Tabs);
-
-	this->Editor.SetBounds(rContent.iX, iTop, rContent.iWidth, rContent.Bottom() - iTop);
-	this->Editor.SetAnchor(ANCHOR_LEFT | ANCHOR_TOP | ANCHOR_RIGHT | ANCHOR_BOTTOM);
 	this->Editor.SetLanguage("markdown");
 	this->Editor.SetLineNumbers(true);
 	this->Editor.CursorMoved.Add(this, &MarkDownForm::OnCursorMoved);
 	this->Editor.Changed.Add(this, &MarkDownForm::OnChanged);
-	this->Add(&this->Editor);
-
-	this->View.SetBounds(rContent.iX, iTop, rContent.iWidth, rContent.Bottom() - iTop);
-	this->View.SetAnchor(ANCHOR_LEFT | ANCHOR_TOP | ANCHOR_RIGHT | ANCHOR_BOTTOM);
-	this->View.SetVisible(false);
 	this->View.LinkClicked.Add(this, &MarkDownForm::OnLink);
 	this->View.LinkChanged.Add(this, &MarkDownForm::OnLinkChanged);
-	this->Add(&this->View);
 	this->Editor.Focus();
 
 	this->UpdateTitle();
@@ -303,7 +234,7 @@ void MarkDownForm::OnCursorMoved(Component *pSender)
 {
 	char sText[48];
 	snprintf(sText, sizeof(sText), "Ln %d, Col %d", this->Editor.CursorLine() + 1, this->Editor.CursorColumn() + 1);
-	this->Status.SetPanelText(this->iPositionPanel, this->Previewing() ? "" : sText);
+	this->Status.SetPanelText(this->PositionPanel, this->Previewing() ? "" : sText);
 }
 
 void MarkDownForm::OnChanged(Component *pSender)

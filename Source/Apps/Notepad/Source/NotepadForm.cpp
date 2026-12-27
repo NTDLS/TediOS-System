@@ -38,71 +38,6 @@ NotepadForm::NotepadForm(void)
 	this->sFind[0] = '\0';
 	this->sReplace[0] = '\0';
 	this->bWasModified = false;
-	this->SetSize(720, 520);
-	this->SetMinimumSize(360, 240);
-
-	ContextMenu *pFile = this->Menu.Add("&File");
-	pFile->Add("&New", this, &NotepadForm::OnNew)->SetShortcut(KEY_N, KEYMOD_CTRL);
-	pFile->Add("&Open...", this, &NotepadForm::OnOpen)->SetShortcut(KEY_O, KEYMOD_CTRL);
-	pFile->Add("&Save", this, &NotepadForm::OnSave)->SetShortcut(KEY_S, KEYMOD_CTRL);
-	pFile->Add("Save &as...", this, &NotepadForm::OnSaveAs);
-	pFile->AddSeparator();
-	pFile->Add("E&xit", this, &NotepadForm::OnExit);
-
-	ContextMenu *pEdit = this->Menu.Add("&Edit");
-	pEdit->Opening.Add(this, &NotepadForm::OnEditOpening);
-	this->UndoItem = pEdit->Add("&Undo", this, &NotepadForm::OnUndo);
-	this->UndoItem->SetShortcut(KEY_Z, KEYMOD_CTRL);
-	this->RedoItem = pEdit->Add("&Redo", this, &NotepadForm::OnRedo);
-	this->RedoItem->SetShortcut(KEY_Y, KEYMOD_CTRL);
-	pEdit->AddSeparator();
-	this->CutItem = pEdit->Add("Cu&t", this, &NotepadForm::OnCut);
-	this->CutItem->SetShortcut(KEY_X, KEYMOD_CTRL);
-	this->CopyItem = pEdit->Add("&Copy", this, &NotepadForm::OnCopy);
-	this->CopyItem->SetShortcut(KEY_C, KEYMOD_CTRL);
-	this->PasteItem = pEdit->Add("&Paste", this, &NotepadForm::OnPaste);
-	this->PasteItem->SetShortcut(KEY_V, KEYMOD_CTRL);
-	pEdit->Add("&Delete", this, &NotepadForm::OnDelete);
-	pEdit->AddSeparator();
-	pEdit->Add("Select &all", this, &NotepadForm::OnSelectAll)->SetShortcut(KEY_A, KEYMOD_CTRL);
-
-	ContextMenu *pSearch = this->Menu.Add("&Search");
-	pSearch->Add("&Find...", this, &NotepadForm::OnFind)->SetShortcut(KEY_F, KEYMOD_CTRL);
-	pSearch->Add("Find &next", this, &NotepadForm::OnFindNext)->SetShortcut(KEY_F3, 0);
-	pSearch->Add("&Replace all...", this, &NotepadForm::OnReplace)->SetShortcut(KEY_H, KEYMOD_CTRL);
-	pSearch->AddSeparator();
-	pSearch->Add("&Go to line...", this, &NotepadForm::OnGoTo)->SetShortcut(KEY_G, KEYMOD_CTRL);
-
-	ContextMenu *pView = this->Menu.Add("&View");
-	this->LineNumbersItem = pView->Add("&Line numbers", this, &NotepadForm::OnLineNumbers);
-	this->LineNumbersItem->SetShortcut(KEY_L, KEYMOD_CTRL);
-	pView->AddSeparator();
-	pView->Add("&Font...", this, &NotepadForm::OnFont);
-
-	ContextMenu *pHelp = this->Menu.Add("&Help");
-	pHelp->Add("&Keys", this, &NotepadForm::OnKeys)->SetShortcut(KEY_F1, 0);
-	pHelp->AddSeparator();
-	pHelp->Add("&About " TOS_APP_NAME, this, &NotepadForm::OnAbout);
-	this->SetMainMenu(&this->Menu);
-
-	this->iPositionPanel = this->Status.AddPanel(150);
-	this->iModePanel = this->Status.AddPanel(40);
-	this->SetStatusBar(&this->Status);
-
-	this->TextMenu.Opening.Add(this, &NotepadForm::OnEditOpening);
-	this->TextCutItem = this->TextMenu.Add("Cu&t", this, &NotepadForm::OnCut);
-	this->TextCopyItem = this->TextMenu.Add("&Copy", this, &NotepadForm::OnCopy);
-	this->TextPasteItem = this->TextMenu.Add("&Paste", this, &NotepadForm::OnPaste);
-	this->TextMenu.AddSeparator();
-	this->TextMenu.Add("Select &all", this, &NotepadForm::OnSelectAll);
-
-	const Rect rContent = this->ContentRect();
-	this->Editor.SetBounds(rContent.iX, rContent.iY, rContent.iWidth, rContent.iHeight);
-	this->Editor.SetAnchor(ANCHOR_LEFT | ANCHOR_TOP | ANCHOR_RIGHT | ANCHOR_BOTTOM);
-	this->Editor.SetContextMenu(&this->TextMenu);
-	this->Editor.CursorMoved.Add(this, &NotepadForm::OnCursorMoved);
-	this->Editor.Changed.Add(this, &NotepadForm::OnChanged);
-	this->Add(&this->Editor);
 	this->LoadFont();
 	this->Editor.Focus();
 
@@ -162,8 +97,8 @@ void NotepadForm::OnCursorMoved(Component *pSender)
 	const TEXTPOS Cursor = this->Editor.CursorPosition();
 	char sText[48];
 	snprintf(sText, sizeof(sText), "Ln %d, Col %d", Cursor.iLine + 1, Cursor.iColumn + 1);
-	this->Status.SetPanelText(this->iPositionPanel, sText);
-	this->Status.SetPanelText(this->iModePanel, this->Editor.Overwrite() ? "OVR" : "INS");
+	this->Status.SetPanelText(this->PositionPanel, sText);
+	this->Status.SetPanelText(this->ModePanel, this->Editor.Overwrite() ? "OVR" : "INS");
 }
 
 void NotepadForm::OnChanged(Component *pSender)

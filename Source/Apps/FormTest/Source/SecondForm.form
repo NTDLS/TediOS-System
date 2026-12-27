@@ -1,0 +1,21 @@
+Text: Second form
+BorderStyle: Fixed
+ClientSize: [300, 120]
+CanMaximize: false
+AcceptButton: Ok
+CancelButton: Ok
+Controls:
+  Prompt:
+    Type: Label
+    Text: "A password, displayed as stars:"
+    Location: [12, 12]
+  Password:
+    Type: TextBox
+    PasswordChar: "*"
+    Location: [12, 36]
+    Size: [276, 24]
+  Ok:
+    Type: Button
+    Text: OK
+    Location: [200, 82]
+    Click: OnOk

@@ -14,7 +14,7 @@
 #include "BatchFile.h"
 
 #define SYSTEM_NAME		"TediOS"				//%OS%
-#define TEMP_DIRECTORY	"AppData\\Shell\\Temp"	//%TEMP%, on the disk that TediOS started from, or on C:.
+#define TEMP_DIRECTORY	UTILITY_DIRECTORY "\\Shell" APPLICATION_EXTENSION ".Temp"	//%TEMP%, on the disk that TediOS started from, or on C:.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

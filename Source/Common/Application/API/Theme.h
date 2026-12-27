@@ -3,7 +3,7 @@
 #define _API_THEME_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Theme: the colors that all graphical applications share. They come from a file of AppData\Desktop\Themes, the one that "theme" in
+    Theme: the colors that all graphical applications share. They come from a file of Apps\Desktop\Themes, the one that "theme" in
         System\Preferences.yaml names. A color that the file does not have is the one of the list below, which is the light theme.
 
     An application uses COLOR_CONTENT, COLOR_TEXT and so on of "Common/UI/Theme.h". Those are no colors, but say which color of the theme it is:
@@ -96,7 +96,7 @@ enum {
 #define THEME_MARKER			0x01u	//The top byte of a COLOR_*. It is 0 in a color, and 0xFF in COLOR_PARENT.
 #define THEME_COLOR(uIndex)		((THEME_MARKER << 24) | (uIndex))
 
-#define THEME_DIRECTORY			"AppData\\Desktop\\Themes"
+#define THEME_DIRECTORY			APPS_DIRECTORY "\\Desktop\\Themes"
 #define THEME_EXTENSION			".yaml"
 
 typedef struct _tag_Theme_Info {

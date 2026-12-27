@@ -4,7 +4,11 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     AppSettings: whole numbers and short texts with a name that an application keeps on the disk, like settings and best times. They are in
-        "AppData\<application>\Settings.yaml" on the disk that the application is on, with a line like "best: 42" for each.
+        Settings.yaml next to the application, with a line like "best: 42" for each.
+
+    An application with a directory of its own has its files in there. Everywhere else, like in Apps\Utility, their names start with that of the application:
+        C:\Apps\Snake\Snake.bxe         C:\Apps\Snake\Settings.yaml               C:\Apps\Snake\Eat.wav
+        C:\Apps\Utility\SshServ.bxe     C:\Apps\Utility\SshServ.bxe.yaml          C:\Apps\Utility\SshServ.bxe.Log.txt
 
             AppSettings Data("Snake");				//Reads the file, if there is one.
             if(iScore > Data.Get("best", 0))
@@ -33,8 +37,8 @@ public:
 	void SetText(const char *sName, const char *sText);	//One line, cut off when it does not fit in APPSETTINGS_TEXT_SIZE.
 	bool Save(void);						//False if it could not be written, like on a CD.
 
-	//The path of a file in the directory of an application, like a picture: GetPath("Solitaire", "Cards.png", sPath) gives
-	//	"C:\AppData\Solitaire\Cards.png". Room for APPLICATION_MAX_PATH.
+	//The path of a file or directory that belongs to an application, see above: GetPath("Snake", "Eat.wav", sPath). It does not have to exist, but the
+	//	directory that it is in does. The application can also be another one, like Desktop. Room for APPLICATION_MAX_PATH.
 	static void GetPath(const char *sApplicationName, const char *sFile, char *sOut);
 
 private:
@@ -46,7 +50,6 @@ private:
 	void Load(void);
 	int Find(const char *sName) const;		//-1 if there is none.
 
-	char sDirectory[APPLICATION_MAX_PATH];	//"C:\AppData\Snake"
 	char sPath[APPLICATION_MAX_PATH];
 	VALUE Values[APPSETTINGS_MAX_VALUES];
 	int iCount;

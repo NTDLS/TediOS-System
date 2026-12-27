@@ -196,7 +196,7 @@ enum SYSCALLNUMBER {
 								//	when the process exits. The id is of SYS_INPUT_CREATE, INPUT_OWN or INPUT_NONE.
 	SYS_PROCESS_GETARGUMENTS,	//(char *sOut, uint uMaxSize) -> the length of the text that SYS_PROCESS_RUN was called with, also if
 								//	it did not fit
-	SYS_PROCESS_GETPATH,		//(char *sOut, uint uMaxSize), the file of the process, like "C:\Apps\FileMan.bxe".
+	SYS_PROCESS_GETPATH,		//(char *sOut, uint uMaxSize), the file of the process, like "C:\Apps\Utility\FileMan.bxe".
 	SYS_PROCESS_GETDIRECTORY,	//(char *sOut, uint uMaxSize), the current directory, like "C:\Folder". Empty if it has none.
 	SYS_PROCESS_SETDIRECTORY,	//(const char *sPath) -> bool, a complete path of a directory that exists.
 								//	A process starts in the current directory of the process that started it.
@@ -427,6 +427,8 @@ enum SYSCALLNUMBER {
 								//	not answer. Any form: its process gets a FORMEVENT_DESCRIBE. See FormDescription.h for the text.
 	SYS_FORM_ANSWER,			//(uint uId, const char *pIn, uint uBytes) -> bool, the answer to that event. False if nobody waits for it any more.
 	SYS_FORM_REQUESTCLOSE,		//(uint uForm) -> bool. As if the user closes it: it can ask a question first. Any form.
+	SYS_FORM_SETICON,			//(uint uForm, const uint *pIn) -> bool. FORM_ICON_SIZE * FORM_ICON_SIZE pixels of 0xAARRGGBB, for the taskbar. NULL for none.
+	SYS_FORM_GETICON,			//(uint uForm, uint *pOut) -> bool, false if it has none. Any form of the desktop.
 	SYS_SHUTDOWN				//(bool bRestart) Returns at once. Every form is asked to close, so that changes can be saved, and after at most 15
 								//	seconds the processes are terminated. Then the system turns off, or restarts.
 };
@@ -451,6 +453,8 @@ enum SYSCALLNUMBER {
 #define BINARY_MAX_LIBRARIES	32			//In one process.
 #define LIBRARY_NAME_SIZE		32			//Including the terminating null.
 #define APPLICATION_EXTENSION	".bxe" //Binary executable: the applications of TediOS.
+#define APPS_DIRECTORY			"Apps" //Each one with forms has a directory with its name in there, with everything that it keeps.
+#define UTILITY_DIRECTORY		APPS_DIRECTORY "\\Utility" //All others. It is in PATH.
 #define BATCH_EXTENSION			".BAT" //Commands for the shell.
 #define LIBRARY_EXTENSION		".BXL" //Binary executable library.
 #define LIBRARY_DIRECTORY		"System\\Libraries"
@@ -808,6 +812,7 @@ typedef struct _tag_Graphics_Image {
 //Desktops and forms:
 
 #define FORM_TITLE_SIZE			64
+#define FORM_ICON_SIZE			16		//Width and height, see SYS_FORM_SETICON.
 
 //Flags of a form.
 #define FORM_BOTTOM				0x0001	//Always below the others, like the background of Desktop.
@@ -858,6 +863,7 @@ typedef struct _tag_Form_Info {
 	uint uHeight;
 	uint uFlags;		//FORM_*
 	uint uState;		//FORMSTATE_*
+	uint uIcon;			//Another number after each SYS_FORM_SETICON, 0 if it has none.
 	bool bActive;		//It gets the keys.
 	char sTitle[FORM_TITLE_SIZE];
 } SYSFORMINFO, *LPSYSFORMINFO;

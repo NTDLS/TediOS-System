@@ -262,7 +262,7 @@ Those of [TextEditor](TextEditor.md), and these:
 Scintilla is C++20 with exceptions and the C++ library. All of that stays in `SCINTILLA.BXL`: `Bridge.h` divides the control, which is like the rest
 of the Forms library, from the engine. `README.txt` in `Source\Common\Scintilla` says what each file is, and how to update it.
 
-`editortest /test` tests it, and writes the result to `AppData\EditorTest\Results.txt`. `editortest [file]` is for trying it by hand.
+`\apps\editortest\editortest /test` tests it, and writes the result to `Apps\EditorTest\Results.txt`. Without `/test` it is for trying it by hand.
 
 ## From Control
 

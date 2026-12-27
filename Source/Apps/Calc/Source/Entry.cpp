@@ -10,80 +10,19 @@
 
 #include "Common/STDLib.H"
 #include "Common/sprintf.H"
-#include "Common/Forms/Forms.h"
+#include "CalcFormDesign.h"
 #include "TOSVersion.H"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define MARGIN			10
-#define TOP				(MAINMENU_HEIGHT + MARGIN)
-#define KEY_WIDTH		52
-#define KEY_HEIGHT		36
-#define KEY_GAP			6
-#define DISPLAY_HEIGHT	40
-#define KEY_COUNT		18
-
-//The keys: what they do, and where they are in the grid of 4 x 5, with their size in cells.
-typedef struct _tag_Calc_Key {
-	char cKey;
-	const char *sText;
-	int iColumn;
-	int iRow;
-	int iColumns;
-	int iRows;
-} CALCKEY;
-
-static const CALCKEY gKeys[KEY_COUNT] = {
-	{ 'C', "C", 0, 0, 1, 1 }, { '\b', "<-", 1, 0, 1, 1 }, { '/', "/", 2, 0, 1, 1 }, { '*', "*", 3, 0, 1, 1 },
-	{ '7', "7", 0, 1, 1, 1 }, { '8', "8", 1, 1, 1, 1 }, { '9', "9", 2, 1, 1, 1 }, { '-', "-", 3, 1, 1, 1 },
-	{ '4', "4", 0, 2, 1, 1 }, { '5', "5", 1, 2, 1, 1 }, { '6', "6", 2, 2, 1, 1 }, { '+', "+", 3, 2, 1, 1 },
-	{ '1', "1", 0, 3, 1, 1 }, { '2', "2", 1, 3, 1, 1 }, { '3', "3", 2, 3, 1, 1 }, { '=', "=", 3, 3, 1, 2 },
-	{ '0', "0", 0, 4, 2, 1 }, { 'N', "+/-", 2, 4, 1, 1 }
-};
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//The number, at the right of a white box.
-class Display : public Control {
-protected:
-	virtual void OnPaint(Painter *pPainter)
-	{
-		pPainter->FillRect(0, 0, this->iWidth, this->iHeight, COLOR_CONTENT);
-		pPainter->DrawRect(0, 0, this->iWidth, this->iHeight, COLOR_BORDER);
-		pPainter->DrawTextAligned(Rect(8, 0, this->iWidth - 16, this->iHeight), this->Text(), COLOR_TEXT, TEXTALIGN_RIGHT);
-	}
-};
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-class CalcForm : public Form {
+class CalcForm : public CalcFormDesign {
 public:
 	CalcForm(void)
 	{
-		this->SetText("Calculator");
-		this->SetBorderStyle(FORMBORDER_FIXED);
-		this->SetCanMaximize(false);
-		this->SetClientSize(2 * MARGIN + 4 * KEY_WIDTH + 3 * KEY_GAP,
-			TOP + 2 * MARGIN + DISPLAY_HEIGHT + 5 * KEY_HEIGHT + 4 * KEY_GAP);
-		this->Bar.Add("&Help")->Add("&About " TOS_APP_NAME, this, &CalcForm::OnAbout);
-		this->SetMainMenu(&this->Bar);
-
-		this->Screen.SetBounds(MARGIN, TOP, 4 * KEY_WIDTH + 3 * KEY_GAP, DISPLAY_HEIGHT);
-		this->Add(&this->Screen);
-		for(int iKey = 0; iKey < KEY_COUNT; iKey++)
-		{
-			const CALCKEY *pKey = &gKeys[iKey];
-			Button *pButton = &this->Keys[iKey];
-			pButton->SetText(pKey->sText);
-			pButton->SetTabStop(false); //The keys of the keyboard go to the form.
-			pButton->SetTag((void *)pKey);
-			pButton->SetBounds(MARGIN + pKey->iColumn * (KEY_WIDTH + KEY_GAP),
-				TOP + MARGIN + DISPLAY_HEIGHT + pKey->iRow * (KEY_HEIGHT + KEY_GAP),
-				pKey->iColumns * KEY_WIDTH + (pKey->iColumns - 1) * KEY_GAP,
-				pKey->iRows * KEY_HEIGHT + (pKey->iRows - 1) * KEY_GAP);
-			pButton->Click.Add(this, &CalcForm::OnKey);
-			this->Add(pButton);
-		}
 		this->Press('C');
 	}
 
@@ -126,7 +65,8 @@ private:
 
 	void OnKey(Component *pSender)
 	{
-		this->Press(((const CALCKEY *)static_cast<Button *>(pSender)->Tag())->cKey);
+		//The text is the key, except of two.
+		this->Press((pSender == &this->BackButton) ? '\b' : (pSender == &this->SignButton) ? 'N' : static_cast<Button *>(pSender)->Text()[0]);
 	}
 
 	void Press(char cKey)
@@ -229,9 +169,6 @@ private:
 		this->Screen.SetText(sValue);
 	}
 
-	MainMenu Bar;
-	Display Screen;
-	Button Keys[KEY_COUNT];
 	int iTotal;
 	int iEntry;
 	char cOperator;		//0 for none.

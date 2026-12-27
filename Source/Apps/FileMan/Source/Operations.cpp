@@ -216,7 +216,7 @@ void FileManager::Open(int iItem)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//Every other file opens in Edit, found in PATH like the shell finds it, or else next to File Manager.
+//Every other file opens in Edit, found like the shell finds it.
 void FileManager::EditFile(const char *sPath)
 {
 	char sDirectory[MAX_PATH_SIZE];
@@ -230,7 +230,7 @@ void FileManager::EditFile(const char *sPath)
 		JoinPath(sEdit, sDirectory, "Edit" APPLICATION_EXTENSION);
 		if(!FileSystem::GetFileInfo(sEdit, &Info))
 		{
-			this->Message("Open", "Files open in Edit, but Edit" APPLICATION_EXTENSION " is not in PATH or next to File Manager.");
+			this->Message("Open", "Files open in Edit, but Edit" APPLICATION_EXTENSION " is not in PATH.");
 			return;
 		}
 	}

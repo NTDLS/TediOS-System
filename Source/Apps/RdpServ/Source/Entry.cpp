@@ -10,7 +10,7 @@
         RdpServ password            asks for the password that clients need, and stores it.
         RdpServ password <text>     stores this one, for a startup file.
 
-    What it keeps is in AppData\RdpServ, see RdpSettings.h.
+    What it keeps is next to it, see RdpSettings.h.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

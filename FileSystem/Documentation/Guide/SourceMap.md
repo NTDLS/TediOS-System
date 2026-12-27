@@ -18,7 +18,7 @@ Source
         Application              The library for applications: the start, and API
         Forms                    Forms and controls
         ...
-Tools                            The tools for Windows, in C#
+Tools                            The tools for Windows
 ```
 
 ## Source\Apps\Kernel\Source
@@ -91,6 +91,7 @@ Libraries, which an application names in its `Build.bat`. Each is a file in `Sys
 | `ServiceLogin` | The password that the clients of a server need | [ServiceLogin](../Libraries/README.md#the-password-of-a-service) |
 | `Associations` | Which application opens a file | [Associations](../Libraries/Associations.md) |
 | `FileTools` | The menu for files, shortcuts, the properties of a disk, for Explore and Desktop | [FileTools](../Libraries/FileTools.md) |
+| `FormFiles` | Reads `.form` files and `Resources.yaml`, and makes C++ from them, for `ApplicationBuilder` and Visual Dev | [FormFiles](../Libraries/FormFiles.md) |
 | `BuildTools` | Runs compilers, for `ApplicationBuilder`, `ImageBuilder` and Visual Dev | [BuildTools](../Libraries/BuildTools.md) |
 | `Debugger` | Debugs by the source, for Visual Dev and `mcpserv` | [Debugger](../Libraries/Debugger.md) |
 | `StartupFile` | What runs when TediOS starts | [StartupFile](../Libraries/StartupFile.md) |
@@ -115,8 +116,7 @@ Each library is compiled in a directory of its own, so the names of its files ne
 
 | Directory | What it is |
 |---|---|
-| `ApplicationBuilder` | Compiles the kernel and the applications. The one for TediOS is in `Source\Apps` |
-| `ImageBuilder` | Makes the CD and USB images, and the disks for Bochs |
+| `WindowsApi` | The functions of TediOS that `ApplicationBuilder` and `ImageBuilder` use, for Windows. The two themselves are in `Source\Apps` |
 | `RunHyperV` | Starts TediOS in Hyper-V |
 | `RunVirtualBox` | Starts TediOS in VirtualBox |
 | `SendFile` | Sends a file over a serial port |

@@ -473,14 +473,20 @@ ContextMenu::~ContextMenu(void)
 
 MenuItem *ContextMenu::Add(const char *sText)
 {
+	return this->Insert(NULL, sText);
+}
+
+MenuItem *ContextMenu::Insert(MenuItem *pBefore, const char *sText)
+{
 	MenuItem *pItem = new MenuItem(sText ? sText : "");
 	pItem->pMenu = this;
-	MenuItem **ppLast = &this->pFirst;
-	while(*ppLast)
+	MenuItem **ppPlace = &this->pFirst;
+	while(*ppPlace && *ppPlace != pBefore)
 	{
-		ppLast = &(*ppLast)->pNext;
+		ppPlace = &(*ppPlace)->pNext;
 	}
-	*ppLast = pItem;
+	pItem->pNext = *ppPlace;
+	*ppPlace = pItem;
 	return pItem;
 }
 
@@ -582,8 +588,12 @@ void ContextMenu::CloseSubMenu(void)
 
 void ContextMenu::AddSeparator(void)
 {
-	MenuItem *pItem = this->Add("");
-	pItem->bSeparator = true;
+	this->InsertSeparator(NULL);
+}
+
+void ContextMenu::InsertSeparator(MenuItem *pBefore)
+{
+	this->Insert(pBefore, "")->bSeparator = true;
 }
 
 void ContextMenu::Clear(void)

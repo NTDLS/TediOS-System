@@ -21,25 +21,13 @@
 #include "Button.h"
 #include "ListBox.h"
 #include "CheckBox.h"
+#include "FontDialogDesign.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define FONTDIALOG_MAX_FONTS	64
 
-class FontSample : public Control {
-public:
-	virtual const char *TypeName(void) { return "FontSample"; }
-	FontSample(void) { this->pFont = NULL; }
-	void SetFont(const Font *pFont) { this->pFont = pFont; this->Invalidate(); }
-
-protected:
-	virtual void OnPaint(Painter *pPainter);
-
-private:
-	const Font *pFont;
-};
-
-class FontDialog : public Form {
+class FontDialog : public FontDialogDesign {
 public:
 	virtual const char *TypeName(void) { return "FontDialog"; }
 	FontDialog(void);
@@ -64,15 +52,6 @@ private:
 	const Font *pSelected;
 	const Font *pCurrent;		//In the lists, only the selected one after OK.
 	FONTINFO Infos[FONTDIALOG_MAX_FONTS];
-
-	Label FontLabel;
-	ListBox Fonts;
-	Label SizeLabel;
-	ListBox Sizes;
-	CheckBox Bold;
-	FontSample Sample;
-	Button Ok;
-	Button Cancel;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

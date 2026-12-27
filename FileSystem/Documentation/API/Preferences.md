@@ -23,7 +23,7 @@ trashDirectory: C:\Trash
 
 | Name | Default | What it is |
 |---|---|---|
-| `theme` | `Light` | The [theme](../Guide/Themes.md): a file of `AppData\Desktop\Themes`, without the `.yaml` |
+| `theme` | `Light` | The [theme](../Guide/Themes.md): a file of `Apps\Desktop\Themes`, without the `.yaml` |
 | `accent` | | A color like `"#0078D7"` for title bars and what is selected, instead of the ones of the theme |
 | `shortTime` | `hh:mm tt` | The time without seconds, like on the taskbar: `04:47 PM` |
 | `longTime` | `hh:mm:ss tt` | The time with seconds, like in Clock and the command `time`: `04:47:09 PM` |

@@ -27,7 +27,6 @@
 #define MIN_EDITOR_HEIGHT	50
 #define MIN_RESULT_HEIGHT	80
 #define QUICK_JOB			50			//Milliseconds that the form waits for a job, before it displays that one is running.
-#define JOB_INTERVAL		30
 #define MAX_SCRIPT_SIZE		(16 * 1024 * 1024)
 
 #define TAB_BROWSE			0
@@ -37,7 +36,6 @@
 //The form.
 
 MainForm::MainForm(void)
-	: QueryBar(false)
 {
 	this->bFilling = false;
 	this->sSchema[0] = '\0';
@@ -50,16 +48,10 @@ MainForm::MainForm(void)
 	this->iScriptStart = 0;
 	this->iTreeWidth = 210;
 	this->iEditorHeight = 170;
-
-	this->SetSize(880, 600);
-	this->SetMinimumSize(480, 360);
-	this->AddMenus();
-	this->AddControls();
+	this->Editor.SetLineNumbers(true);
+	this->Editor.SetLanguage("sql");
 	this->PlaceControls();
 	this->OnTab(this);
-
-	this->JobTimer.SetInterval(JOB_INTERVAL);
-	this->JobTimer.Tick.Add(this, &MainForm::OnTimer);
 	this->UpdateState();
 }
 
@@ -68,112 +60,12 @@ MainForm::~MainForm(void)
 	this->CloseDatabase();
 }
 
-void MainForm::AddMenus(void)
-{
-	ContextMenu *pFile = this->Menu.Add("&File");
-	this->pNewItem = pFile->Add("&New database...", this, &MainForm::OnNew);
-	this->pNewItem->SetShortcut(KEY_N, KEYMOD_CTRL);
-	this->pOpenItem = pFile->Add("&Open database...", this, &MainForm::OnOpen);
-	this->pOpenItem->SetShortcut(KEY_O, KEYMOD_CTRL);
-	pFile->AddSeparator();
-	this->pSaveItem = pFile->Add("&Save changes", this, &MainForm::OnSave);
-	this->pSaveItem->SetShortcut(KEY_S, KEYMOD_CTRL);
-	this->pRollbackItem = pFile->Add("Roll &back changes...", this, &MainForm::OnRollback);
-	this->pRefreshItem = pFile->Add("&Refresh", this, &MainForm::OnRefresh);
-	this->pRefreshItem->SetShortcut(KEY_R, KEYMOD_CTRL);
-	pFile->AddSeparator();
-	pFile->Add("E&xit", this, &MainForm::OnExit);
-
-	ContextMenu *pQuery = this->Menu.Add("&Query");
-	this->pRunItem = pQuery->Add("&Execute", this, &MainForm::OnRun);
-	this->pRunItem->SetShortcut(KEY_F5, 0);
-	this->pStopItem = pQuery->Add("&Stop", this, &MainForm::OnStop);
-	this->pStopItem->SetShortcut(KEY_F5, KEYMOD_SHIFT);
-	pQuery->AddSeparator();
-	pQuery->Add("&Load from file...", this, &MainForm::OnOpenScript);
-	pQuery->Add("Save to &file...", this, &MainForm::OnSaveScript);
-
-	ContextMenu *pHelp = this->Menu.Add("&Help");
-	pHelp->Add("&About " TOS_APP_NAME, this, &MainForm::OnAbout);
-	this->SetMainMenu(&this->Menu);
-
-	this->iStatePanel = this->Status.AddPanel(150);
-	this->SetStatusBar(&this->Status);
-
-	this->TreeMenu.Opening.Add(this, &MainForm::OnTreeMenu);
-	this->pBrowseObjectItem = this->TreeMenu.Add("&Browse", this, &MainForm::OnBrowseObject);
-	this->pSelectStatementItem = this->TreeMenu.Add("&Add SELECT to the query", this, &MainForm::OnSelectStatement);
-	this->pShowStatementItem = this->TreeMenu.Add("&Show CREATE statement", this, &MainForm::OnShowStatement);
-
-	this->GridMenu.Opening.Add(this, &MainForm::OnGridMenu);
-	this->pShowValueItem = this->GridMenu.Add("&Show value", this, &MainForm::OnShowValue);
-	this->pCopyValueItem = this->GridMenu.Add("&Copy value", this, &MainForm::OnCopyValue);
-	this->pCopyRowItem = this->GridMenu.Add("Copy &row", this, &MainForm::OnCopyRow);
-}
-
 //PlaceControls() gives it its place.
 void MainForm::AddButton(Button *pButton, const char *sText, int iWidth, void (MainForm::*pMethod)(Component *))
 {
 	pButton->SetText(sText);
 	pButton->SetSize(iWidth, BUTTON_HEIGHT);
 	pButton->Click.Add(this, pMethod);
-}
-
-void MainForm::AddControls(void)
-{
-	this->AddButton(&this->OpenButton, "Open...", 80, &MainForm::OnOpen);
-	this->AddButton(&this->SaveButton, "Save changes", 120, &MainForm::OnSave);
-	this->AddButton(&this->RollbackButton, "Roll back", 100, &MainForm::OnRollback);
-	this->AddButton(&this->RunButton, "Execute (F5)", 120, &MainForm::OnRun);
-	this->AddButton(&this->StopButton, "Stop", 70, &MainForm::OnStop);
-	this->Add(&this->OpenButton);
-	this->Add(&this->SaveButton);
-	this->Add(&this->RollbackButton);
-	this->Add(&this->RunButton);
-	this->Add(&this->StopButton);
-
-	this->Tree.AfterSelect.Add(this, &MainForm::OnTreeSelect);
-	this->Tree.NodeActivated.Add(this, &MainForm::OnTreeActivated);
-	this->Tree.SetContextMenu(&this->TreeMenu);
-	this->Add(&this->Tree);
-	this->Bar.Moved.Add(this, &MainForm::OnBar);
-	this->Add(&this->Bar);
-	this->Tabs.Add("Browse");
-	this->Tabs.Add("Query");
-	this->Tabs.SelectedIndexChanged.Add(this, &MainForm::OnTab);
-	this->Add(&this->Tabs);
-
-	this->Add(&this->BrowsePage);
-	this->Rows.SetContextMenu(&this->GridMenu);
-	this->Rows.SortClicked.Add(this, &MainForm::OnSort);
-	this->Rows.CellActivated.Add(this, &MainForm::OnShowValue);
-	this->BrowsePage.Add(&this->Rows);
-	this->AddButton(&this->FirstButton, "|<", PAGER_BUTTON_WIDTH, &MainForm::OnFirst);
-	this->AddButton(&this->PreviousButton, "<", PAGER_BUTTON_WIDTH, &MainForm::OnPrevious);
-	this->AddButton(&this->NextButton, ">", PAGER_BUTTON_WIDTH, &MainForm::OnNext);
-	this->AddButton(&this->LastButton, ">|", PAGER_BUTTON_WIDTH, &MainForm::OnLast);
-	this->BrowsePage.Add(&this->FirstButton);
-	this->BrowsePage.Add(&this->PreviousButton);
-	this->BrowsePage.Add(&this->NextButton);
-	this->BrowsePage.Add(&this->LastButton);
-	this->RowsLabel.SetAutoSize(false);
-	this->BrowsePage.Add(&this->RowsLabel);
-
-	this->Add(&this->QueryPage);
-	this->Editor.SetLineNumbers(true);
-	this->Editor.SetLanguage("sql");
-	this->QueryPage.Add(&this->Editor);
-	this->QueryBar.Moved.Add(this, &MainForm::OnQueryBar);
-	this->QueryPage.Add(&this->QueryBar);
-	this->ResultTabs.Add("Messages");
-	this->ResultTabs.SelectedIndexChanged.Add(this, &MainForm::OnResultTab);
-	this->QueryPage.Add(&this->ResultTabs);
-	this->Results.SetContextMenu(&this->GridMenu);
-	this->Results.CellActivated.Add(this, &MainForm::OnShowValue);
-	this->Results.SetVisible(false);
-	this->QueryPage.Add(&this->Results);
-	this->Messages.SetReadOnly(true);
-	this->QueryPage.Add(&this->Messages);
 }
 
 //A number between two others. The smaller one if there is no room.
@@ -280,7 +172,7 @@ void MainForm::UpdateState(void)
 	}
 	if(!bBusy)
 	{
-		this->Status.SetPanelText(this->iStatePanel, !bOpen ? "" : this->Data.IsReadOnly() ? "Read-only" : bChanges ? "Unsaved changes" : "Saved");
+		this->Status.SetPanelText(this->StatePanel, !bOpen ? "" : this->Data.IsReadOnly() ? "Read-only" : bChanges ? "Unsaved changes" : "Saved");
 	}
 
 	this->OpenButton.SetEnabled(!bBusy);
@@ -288,13 +180,13 @@ void MainForm::UpdateState(void)
 	this->RollbackButton.SetEnabled(bChanges);
 	this->RunButton.SetEnabled(bIdle);
 	this->StopButton.SetEnabled(bBusy);
-	this->pNewItem->SetEnabled(!bBusy);
-	this->pOpenItem->SetEnabled(!bBusy);
-	this->pSaveItem->SetEnabled(bChanges);
-	this->pRollbackItem->SetEnabled(bChanges);
-	this->pRefreshItem->SetEnabled(bIdle);
-	this->pRunItem->SetEnabled(bIdle);
-	this->pStopItem->SetEnabled(bBusy);
+	this->NewItem->SetEnabled(!bBusy);
+	this->OpenItem->SetEnabled(!bBusy);
+	this->SaveItem->SetEnabled(bChanges);
+	this->RollbackItem->SetEnabled(bChanges);
+	this->RefreshItem->SetEnabled(bIdle);
+	this->RunItem->SetEnabled(bIdle);
+	this->StopItem->SetEnabled(bBusy);
 
 	const bool bPage = bIdle && this->Data.Page() && !this->bBrowseLater;
 	const bool bAfter = bPage && this->iFirst + DATABASE_PAGE_ROWS < this->iTotal;
@@ -539,7 +431,7 @@ void MainForm::WaitForJob(void)
 		this->JobDone(eJob);
 		return;
 	}
-	this->Status.SetPanelText(this->iStatePanel, "Working...");
+	this->Status.SetPanelText(this->StatePanel, "Working...");
 	this->UpdateState();
 	this->JobTimer.Start();
 }
@@ -732,9 +624,9 @@ void MainForm::OnTreeMenu(Component *pSender)
 	const int iObject = this->Data.Busy() ? -1 : this->SelectedObject();
 	const char *sType = (iObject >= 0) ? this->Data.Objects()->CellText(iObject, OBJECT_TYPE) : "";
 	const bool bRows = strcmp(sType, "table") == 0 || strcmp(sType, "view") == 0;
-	this->pBrowseObjectItem->SetEnabled(bRows);
-	this->pSelectStatementItem->SetEnabled(bRows);
-	this->pShowStatementItem->SetEnabled(iObject >= 0);
+	this->BrowseObjectItem->SetEnabled(bRows);
+	this->SelectStatementItem->SetEnabled(bRows);
+	this->ShowStatementItem->SetEnabled(iObject >= 0);
 }
 
 void MainForm::OnBrowseObject(Component *pSender)
@@ -1024,9 +916,9 @@ DataGrid *MainForm::ActiveGrid(void)
 void MainForm::OnGridMenu(Component *pSender)
 {
 	const bool bCell = this->ActiveGrid()->SelectedRow() >= 0;
-	this->pShowValueItem->SetEnabled(bCell);
-	this->pCopyValueItem->SetEnabled(bCell);
-	this->pCopyRowItem->SetEnabled(bCell);
+	this->ShowValueItem->SetEnabled(bCell);
+	this->CopyValueItem->SetEnabled(bCell);
+	this->CopyRowItem->SetEnabled(bCell);
 }
 
 void MainForm::OnShowValue(Component *pSender)

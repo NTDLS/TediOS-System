@@ -1,7 +1,7 @@
 # Settings
 
 `API/AppSettings.h`. Whole numbers and short texts with a name that an application keeps on the disk, like settings, best times and the place of its form. They are in
-`AppData\<application>\Settings.yaml` on the disk that the application is on.
+`Settings.yaml`, [next to the application](#where-the-files-are).
 
 ```cpp
 #include "Common/Application/API.h"
@@ -9,7 +9,7 @@
 
 extern "C" int ApplicationMain(void)
 {
-	AppSettings Saved("Counter");			//Reads C:\AppData\Counter\Settings.yaml, if there is one.
+	AppSettings Saved("Counter");			//Reads the file, if there is one.
 	Saved.Set("starts", Saved.Get("starts") + 1);
 	if(!Saved.Save())
 	{
@@ -22,15 +22,30 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `AppSettings(const char *sApplicationName)` | Reads the file. The name is the one of the directory |
+| `AppSettings(const char *sApplicationName)` | Reads the file. The name is that of the application, without `.bxe` |
 | `int Get(const char *sName, int iDefault = 0) const` | The value, or the default if it was never set |
 | `void Set(const char *sName, int iValue)` | Changes it in memory |
 | `const char *GetText(const char *sName, const char *sDefault = "") const` | The same for a text. It is valid until the next change |
 | `void SetText(const char *sName, const char *sText)` | One line. The rest is cut off |
-| `bool Save()` | Writes all of them, and makes the directory the first time. `false` if that was not possible |
-| `static void AppSettings::GetPath(const char *sApplicationName, const char *sFile, char *sOut)` | The path of another file of that directory, like `C:\AppData\Solitaire\Cards.png`. `sOut` has room for `APPLICATION_MAX_PATH` |
+| `bool Save()` | Writes all of them. `false` if that was not possible |
+| `static void AppSettings::GetPath(const char *sApplicationName, const char *sFile, char *sOut)` | The path of a file or directory of an application, like `Bookmarks.yaml`, also of [another one](#where-the-files-are). It does not have to exist. `sOut` has room for `APPLICATION_MAX_PATH` |
 
-Every application has a directory of its own, also when two of them need the same file. What all applications share is in [Preferences](Preferences.md).
+## Where the files are
+
+What belongs to an application is next to it:
+
+| The application | `Settings.yaml` of it | Another file, like `Log.txt` |
+|---|---|---|
+| `C:\Apps\Browser\Browser.bxe` | `C:\Apps\Browser\Settings.yaml` | `C:\Apps\Browser\Log.txt` |
+| `C:\Apps\Utility\SshServ.bxe` | `C:\Apps\Utility\SshServ.bxe.yaml` | `C:\Apps\Utility\SshServ.bxe.Log.txt` |
+| `C:\Projects\Hello.bxe` | `C:\Projects\Hello.bxe.yaml` | `C:\Projects\Hello.bxe.Log.txt` |
+
+So an application in a directory with its own name, like all [with forms](../Guide/Programming.md#where-files-go), has that directory for itself. Everywhere else the names
+start with that of the application. `GetPath()` and all that use it, like `AppSettings`, `ServiceLog` and `SoundEffect`, do that: an application gives the short name.
+
+With the name of another application, `GetPath()` gives the files of that one: `scp` uses the keys of `ssh`. If it is not there, they are next to this application.
+
+Every application has files of its own, also when two of them need the same one. What all applications share is in [Preferences](Preferences.md).
 
 `AppSettings` writes the file again from what it knows, so comments in it are lost. For a file that a person edits too, `SettingsFile` changes only the values:
 

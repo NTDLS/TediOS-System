@@ -6,7 +6,6 @@
     Compiles and links the kernel with its drivers, the libraries and the applications. Each file is compiled once, and only when something has changed (see ObjectState.h). The objects
         stay in the directory Obj, which can always be deleted. Assembling and linking take no time, so they are always done, and for all libraries: also
         for one application.
-    Tools\ApplicationBuilder\Builder.cs does the same on Windows, and makes exactly the same files.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -47,6 +46,8 @@ private:
 	List<String> AddCommon(const Toolchain &Tools, const char *sObjectDirectory, const String &Name, const COMPILEROPTIONS &Options,
 		const String &LastOptions = String(), const StringSet *pExcluded = NULL);
 	String GetCommonObjects(const char *sObjectDirectory, const String &Name);
+	bool MakeCode(const String &Directory);
+	String GetMadeOptions(void);
 	List<String> AddSources(const Toolchain &Tools, const String &Base, const String &Name, const String &ObjectDirectory, const COMPILEROPTIONS &Options,
 		const String &LastOptions = String(), const StringSet *pExcluded = NULL);
 	String AddSource(const Toolchain &Tools, const String &Base, const String &Source, const String &ObjectDirectory, const COMPILEROPTIONS &Options,

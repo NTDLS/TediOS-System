@@ -8,7 +8,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "../STDLib.H"
-#include "../Imaging/Icons.h"
+#include "../Imaging/Image.h"
 #include "FormDescription.h"
 #include "ToolBar.h"
 
@@ -84,11 +84,6 @@ ToolBarButton *ToolBar::Append(ToolBarButton *pButton)
 	*ppLast = pButton;
 	this->Invalidate();
 	return pButton;
-}
-
-ToolBarButton *ToolBar::Add(const char *sIcon, const char *sHint)
-{
-	return this->Append(new ToolBarButton(this, sIcon ? Icons::Get(sIcon, ICONS_SMALL) : NULL, sHint));
 }
 
 ToolBarButton *ToolBar::Add(const Image *pImage, const char *sHint)

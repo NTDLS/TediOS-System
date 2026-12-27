@@ -119,12 +119,13 @@ The compiler checks the values of `printf()` against the format.
 
 | What | Where |
 |---|---|
-| Applications | `\Apps` |
-| What one application uses: its settings, scores, pictures and logs | `\AppData\<Name>`, a directory for each application, see [Settings](../API/Settings.md) |
+| An application with forms | `\Apps\<Name>\<Name>.bxe` |
+| All others, like those for the shell | `\Apps\Utility\<Name>.bxe`, which is in the `PATH` |
+| What one application uses: its settings, scores, pictures and logs | Next to it: in `\Apps\<Name>`, or in `\Apps\Utility` with names that start with `<Name>.bxe`, see [Settings](../API/Settings.md#where-the-files-are) |
 | What several applications use: icons, [associations](../Libraries/Associations.md), [preferences](../API/Preferences.md) | `\System`. `FindSystemFile("System\\Icons", sPath)` finds it on the right disk |
 | The files of the user | Where the user wants: use the [file dialogs](../Forms/Dialogs.md#openfiledialog-and-savefiledialog) |
 
-**One application: `AppData`. More than one: `System`.** An application never reads or writes in the `AppData` directory of another one, except for the [themes](Themes.md), which
+**One application: next to it. More than one: `System`.** An application never reads or writes the files of another one, except for the [themes](Themes.md), which
 the library reads from the one of Desktop. When a second application
 needs a setting, move it to `System\Preferences.yaml`. When a second application needs a file that has to be different for each, like the cards of the
 card games, each has its own copy.

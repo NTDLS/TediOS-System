@@ -70,6 +70,7 @@ extern "C" int ApplicationMain(void)
 | `bool StartDrag(uint uForm, const char *const *sPaths, uint uCount, uint uButton)` | Drags files, while this button is down on the form. Until it is released, or Esc, the forms get the drag events below instead of the mouse. [Forms](../Forms/DragAndDrop.md) do this with `DoDragFiles()` |
 | `char **GetDrag(uint uId, uint *pCount)` | The paths that are dragged, `uId` is the `uData` of the event. Release them with one `free()`. `NULL` when something else is dragged since then |
 | `bool Activate(uint uForm)`<br>`bool SetState(uint uForm, uint uState)` | Any form, for the owner of the desktop, like a taskbar |
+| `bool GetIcon(uint uForm, uint *pOut)` | The icon of any form, for a taskbar: `FORM_ICON_SIZE * FORM_ICON_SIZE` pixels, `0xAARRGGBB`. `false` if it has none. `uIcon` of its `SYSFORMINFO` is another number after each change |
 | `bool Capture(uint uForm, uint *pOut, uint uWidth, uint uHeight)` | The pixels of any form, 0x00RRGGBB, also when others cover it or when it is minimized. With 0 instead of a form: the whole screen, without the pointer. `false` if it has another size than this |
 | `bool RequestClose(uint uForm)` | Any form, as if the user closes it: it can ask a question first |
 | `uint Describe(uint uForm, char *pOut, uint uBytes, uint uTimeout)` | What is on any form, [as text](../Forms/FormDescription.md). Returns the length, also if it did not fit. 0 if its application does not answer in time, in milliseconds |
@@ -92,6 +93,7 @@ extern "C" int ApplicationMain(void)
 | `uint Handle()` | `uForm` of the events. 0 when closed |
 | `bool SetBounds(int iX, int iY, uint uWidth, uint uHeight)` | Place and size. After a new size, draw all of it |
 | `bool SetState(uint uState)`<br>`bool SetTitle(const char *sTitle)`<br>`bool Activate()` | |
+| `bool SetIcon(const uint *pPixels)` | The picture on the taskbar: `FORM_ICON_SIZE * FORM_ICON_SIZE` (16 x 16) pixels, `0xAARRGGBB`. They are copied. `NULL` for none |
 | `bool SetPreview(const FORMPREVIEW *pPreview)` | Displays a colored area below this form and over all others, a `FORMPREVIEW`: where the form will go. `NULL` removes it |
 | `uint *Pixels()` | The pixels of the whole form, 0x00RRGGBB. The kernel uses the same memory. They move when the form gets a new size. `NULL` when closed |
 | `bool Draw(uint uX, uint uY, uint uWidth, uint uHeight)` | Displays a part of the form, after its pixels were changed |
@@ -116,7 +118,7 @@ extern "C" int ApplicationMain(void)
 | `FORMSTATE_TOPLEFT`, `FORMSTATE_TOPRIGHT`, `FORMSTATE_BOTTOMLEFT`, `FORMSTATE_BOTTOMRIGHT` | 6 to 9 | A quarter |
 
 `FORMCREATE` is what `Create()` gives the kernel. `SYSFORMINFO` has `uForm`, `uProcessId`, `iX`, `iY`, `uWidth`, `uHeight`, `uFlags`,
-`uState`, `bActive` and `sTitle`, which is `FORM_TITLE_SIZE` (64) with the 0.
+`uState`, `uIcon` (0 without an icon, see `GetIcon()`), `bActive` and `sTitle`, which is `FORM_TITLE_SIZE` (64) with the 0.
 
 ## FORMEVENT
 

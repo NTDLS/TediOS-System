@@ -37,7 +37,7 @@ typedef struct _tag_Boot_Memory { //A range of memory, from the BIOS (INT 15h, E
 typedef struct _tag_Boot_File { //Each file starts at the start of a page, after the memory of the kernel.
 	uint uAddress;
 	uint uSize;				//In bytes.
-	char sName[BOOT_NAME_SIZE];	//Like "apps/shell.bxe".
+	char sName[BOOT_NAME_SIZE];	//Like "apps/utility/shell.bxe".
 } BOOTFILE;
 
 typedef struct _tag_Boot_Color { //Where one of the three colors is in the value of a pixel.

@@ -4,10 +4,10 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "Common/STDLib.H"
-#include "Common/Imaging/Icons.h"
 #include "Common/Text/TextBuffer.h"
 #include "Common/Scintilla/Original/lexilla/include/SciLexer.h"
 
+#include "Resources.h"
 #include "SelfTest.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -73,24 +73,26 @@ static void TestText(ScintillaEditor *pEditor)
 //Saves and loads, and inserts lines in a text with the other line breaks.
 static void TestFiles(ScintillaEditor *pEditor)
 {
-	const char *sFile = "AppData\\EditorTest\\Test.txt";
+	char sFile[APPLICATION_MAX_PATH], sEmpty[APPLICATION_MAX_PATH], sMissing[APPLICATION_MAX_PATH], sBad[APPLICATION_MAX_PATH];
+	AppSettings::GetPath(SELFTEST_NAME, "Test.txt", sFile);
+	AppSettings::GetPath(SELFTEST_NAME, "Empty.txt", sEmpty);
+	AppSettings::GetPath(SELFTEST_NAME, "No.txt", sMissing);
+	AppSettings::GetPath(SELFTEST_NAME, "No\\No.txt", sBad);
 	const char *sText = "a\r\nb\nc";
 	char sWhy[TEXTFILE_WHY_SIZE] = "";
-	FileSystem::CreateDirectory("AppData");
-	FileSystem::CreateDirectory("AppData\\EditorTest");
 	CHECK(Load(pEditor, sText));
 	pEditor->Send(SCI_GOTOPOS, pEditor->Length());
 	pEditor->InsertText("d\ne\r\nf");
 	CHECK(TextIs(pEditor, "a\r\nb\ncd\r\ne\r\nf") && pEditor->IsModified());
 	CHECK(pEditor->SaveFile(sFile, sWhy) && !pEditor->IsModified());
-	CHECK(Load(pEditor, "") && pEditor->SaveFile("AppData\\EditorTest\\Empty.txt", sWhy));
+	CHECK(Load(pEditor, "") && pEditor->SaveFile(sEmpty, sWhy));
 	CHECK(pEditor->LoadFile(sFile, 1024, sWhy) && TextIs(pEditor, "a\r\nb\ncd\r\ne\r\nf") && !pEditor->CanUndo());
 	CHECK(!pEditor->LoadFile(sFile, 5, sWhy) && sWhy[0] && pEditor->Length() > 0);
-	CHECK(!pEditor->LoadFile("AppData\\EditorTest", 1024, sWhy) && !pEditor->LoadFile("AppData\\EditorTest\\No.txt", 1024, sWhy));
-	CHECK(!pEditor->SaveFile("AppData\\No\\No.txt", sWhy) && sWhy[0]);
-	CHECK(pEditor->LoadFile("AppData\\EditorTest\\Empty.txt", 1024, sWhy) && pEditor->Length() == 0);
+	CHECK(!pEditor->LoadFile("C:\\", 1024, sWhy) && !pEditor->LoadFile(sMissing, 1024, sWhy));
+	CHECK(!pEditor->SaveFile(sBad, sWhy) && sWhy[0]);
+	CHECK(pEditor->LoadFile(sEmpty, 1024, sWhy) && pEditor->Length() == 0);
 	FileSystem::DeleteFile(sFile);
-	FileSystem::DeleteFile("AppData\\EditorTest\\Empty.txt");
+	FileSystem::DeleteFile(sEmpty);
 }
 
 //More than one selection, and one that is a rectangle.
@@ -326,7 +328,7 @@ public:
 
 static void TestChoices(Form *pForm)
 {
-	const EDITORCHOICE Choices[] = { { "zeta", "int (void)", NULL }, { "alpha", NULL, Icons::Get("Box") }, { "operator bool", "", NULL }, { "what?1", "x", NULL } };
+	const EDITORCHOICE Choices[] = { { "zeta", "int (void)", NULL }, { "alpha", NULL, Resources::Choice.GetImage() }, { "operator bool", "", NULL }, { "what?1", "x", NULL } };
 	KeyEditor *pEditor = new KeyEditor();
 	ChoiceTester Tester;
 	pForm->Add(pEditor);
@@ -620,9 +622,9 @@ int RunSelfTest(Form *pForm, ScintillaEditor *pEditor)
 	pLog->Add(sText);
 
 	File Results;
-	FileSystem::CreateDirectory("AppData");
-	FileSystem::CreateDirectory("AppData\\EditorTest");
-	if(Results.Open(SELFTEST_FILE, FILE_WRITE | FILE_CREATE | FILE_TRUNCATE))
+	char sPath[APPLICATION_MAX_PATH];
+	AppSettings::GetPath(SELFTEST_NAME, SELFTEST_FILE, sPath);
+	if(Results.Open(sPath, FILE_WRITE | FILE_CREATE | FILE_TRUNCATE))
 	{
 		Results.Write(pLog->Text(), pLog->Length());
 	}

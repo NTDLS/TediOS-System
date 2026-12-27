@@ -1,0 +1,46 @@
+Text: Open with
+ClientSize: [400, 312]
+MinimumSize: [320, 260]
+CanMinimize: false
+ShowInTaskbar: false
+AcceptButton: Ok
+CancelButton: Cancel
+Controls:
+  # The tag of each is its name, like in Associations.yaml.
+  Apps:
+    Type: ListBox
+    Location: [12, 36]
+    Size: [376, 164]
+    Anchor: [Left, Top, Right, Bottom]
+    SelectedIndexChanged: OnSelected
+    ItemActivated: OnActivated
+  Question:
+    Type: Label
+    AutoSize: false
+    Location: [12, 12]
+    Size: [376, 20]
+    Anchor: [Left, Top, Right]
+  Search:
+    Type: Button
+    Text: "&Search for app..."
+    Location: [12, 208]
+    Size: [160, 26]
+    Anchor: [Left, Bottom]
+    Click: OnSearch
+  Always:
+    Type: CheckBox
+    Location: [12, 246]
+    Anchor: [Left, Bottom]
+  Ok:
+    Type: Button
+    Text: "&Open"
+    DialogResult: Ok
+    Location: [204, 274]
+    Anchor: [Right, Bottom]
+    Enabled: false
+  Cancel:
+    Type: Button
+    Text: Cancel
+    DialogResult: Cancel
+    Location: [300, 274]
+    Anchor: [Right, Bottom]

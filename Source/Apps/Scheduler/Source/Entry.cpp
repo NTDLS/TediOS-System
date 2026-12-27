@@ -3,7 +3,7 @@
 #define _SCHEDULER_ENTRY_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    SCHEDULER: runs applications at the times of AppData\Scheduler\Tasks.yaml, which has a cron expression for each.
+    SCHEDULER: runs applications at the times of Scheduler.bxe.yaml, which has a cron expression for each.
         SCHEDULER             Runs the tasks until CTRL+C. Startup.yaml starts it, in the background.
         SCHEDULER list        Displays the tasks, and when each one is next.
         SCHEDULER run <name>  Runs a task now, whatever its time, and waits until it ends.

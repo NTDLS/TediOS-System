@@ -150,7 +150,7 @@ It asks and answers on the console.
 | `char sHost[SSH_MAX_HOST]` | A name or an address, at most `SSH_MAX_HOST` (256) characters with the zero |
 | `uint uPort` | Set it before `ParseTarget()` |
 
-The keys are in the directory `SSH_USER_DIRECTORY` (`Ssh`) of `AppData`.
+The keys are [files of the application](../API/Settings.md#where-the-files-are) `SSH_USER_NAME`: `Ssh`.
 
 ## SshKeys
 
@@ -163,7 +163,7 @@ The keys are in the directory `SSH_USER_DIRECTORY` (`Ssh`) of `AppData`.
 | `bool ReadLine(const char *sLine, uint uLength, byte *pPublicKey, uint *pAfter)` | Finds the public key in such a line, not longer than `uLength`, and where the text after it starts. `false` if there is none |
 | `void GetFingerprint(const byte *pPublicKey, char *sOut)` | As OpenSSH displays it: `SHA256:` and a hash. `sOut` has room for `SSH_FINGERPRINT_SIZE` (64) |
 | `void MakeBlob(const byte *pPublicKey, byte *pOut)` | The public key as it is sent, `SSH_KEY_BLOB` bytes |
-| `char *ReadText(const char *sApplicationName, const char *sFile)`<br>`bool WriteText(const char *sApplicationName, const char *sFile, const char *sText)` | A file in the directory of an application in `AppData`. The first gives all of it for `free()`, or `NULL` if there is none, or it is empty or too large. The second also makes the directory |
+| `char *ReadText(const char *sApplicationName, const char *sFile)`<br>`bool WriteText(const char *sApplicationName, const char *sFile, const char *sText)` | A [file of an application](../API/Settings.md#where-the-files-are). The first gives all of it for `free()`, or `NULL` if there is none, or it is empty or too large. |
 
 ## TerminalKeys
 

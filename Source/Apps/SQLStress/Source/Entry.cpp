@@ -3,7 +3,7 @@
 #define _SQLSTRESS_ENTRY_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Stress tests of SQLite (Common/SQLite), the file system and the processes under it, with databases in AppData\SQLStress.
+    Stress tests of SQLite (Common/SQLite), the file system and the processes under it, with databases in the directory SQLStress.bxe.Test, next to it.
         SQLStress [seconds]         measures the speed, and runs the bank with workers, with a shared connection and while processes are killed,
                                         the leak test and the fuzzer, each that long (60 seconds if it is not given).
         SQLStress bank <seconds> <processes> <threads> [kill] [shared] [keep]
@@ -188,12 +188,7 @@ extern "C" int ApplicationMain(void)
 
 	printf("\n"); //The shell leaves the cursor after the command.
 	char sDirectory[STRESS_PATH_SIZE], sBank[STRESS_PATH_SIZE];
-	AppSettings::GetPath("SQLStress", "", sDirectory);
-	const uint uLength = strlen(sDirectory);
-	if(uLength > 0 && sDirectory[uLength - 1] == '\\')
-	{
-		sDirectory[uLength - 1] = 0;
-	}
+	AppSettings::GetPath("SQLStress", "Test", sDirectory);
 	FileSystem::CreateDirectory(sDirectory);
 	snprintf(sBank, sizeof(sBank), "%s\\Bank.db", sDirectory);
 

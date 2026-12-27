@@ -3,8 +3,8 @@
 #define _ENTRY_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Builds the kernel, applications and libraries of TediOS in TediOS, for Source\Common\BuildApplication.bat and for Build.bat in the root. See Builder.h
-        for how.
+    Builds the kernel, applications and libraries of TediOS, for Source\Common\BuildApplication.bat and for Build.bat in the root. See Builder.h for how. It
+        is built for TediOS and, with Tools\WindowsApi, for Windows.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

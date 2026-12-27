@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     Asks a time server for the time, over UDP with NTP: "NTPTIME [server]". Without one, it is the server of
-        AppData\NTPTime\Settings.yaml. Displays it in the time zone of System\Preferences.yaml, next to the clock of this
+        NTPTime.bxe.yaml. Displays it in the time zone of System\Preferences.yaml, next to the clock of this
         system.
 
     The question is 48 bytes, with the version and mode in the first one. The answer has the time at which the server

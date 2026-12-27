@@ -3,8 +3,9 @@
 #define _ENTRY_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Creates the bootable images of TediOS in TediOS, for Images\Build.bat: a CD (see CdImage.h) or a USB stick (see UsbImage.h). It makes exactly the same
-        images as Tools\ImageBuilder on Windows, which also has disks for Bochs.
+    Creates the bootable images of TediOS, for Images\Build.bat: a CD (see CdImage.h) or a USB stick (see UsbImage.h). Both start on PCs with a BIOS and with
+        UEFI (see FatImage.h). The same files always give exactly the same image. Also creates empty disks for Bochs (see BochsDisk.h).
+    It is built for TediOS and, with Tools\WindowsApi, for Windows.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -13,21 +14,24 @@
 #include "Common/sprintf.H"
 
 #include "Common/BuildTools/Files.h"
+#include "BochsDisk.h"
 #include "CdImage.h"
 #include "FatImage.h"
 #include "UsbImage.h"
 
 static const char HelpText[] =
-	"ImageBuilder: creates the bootable images of TediOS.\n"
+	"ImageBuilder: creates the bootable images of TediOS, and disks for Bochs.\n"
 	"\n"
 	"Usage:\n"
 	"  ImageBuilder cd <image> <directory...>\n"
 	"  ImageBuilder usb <image> <size in MB> <directory...>\n"
 	"  ImageBuilder efi <file> <loader>\n"
+	"  ImageBuilder bochs <image> <cylinders> <heads> <sectors>\n"
 	"\n"
 	"For cd and usb, the contents of the directories are combined into the root of the image, without two of the same file. They must have the kernel, the shell, its library and\n"
 	"the boot loaders, see Images\\Build.bat.\n"
 	"efi makes the partition for UEFI from bootx64.efi. Install also writes it to a disk.\n"
+	"A disk for Bochs is empty and not formatted. It never replaces one that is there.\n"
 	"\n"
 	"Exit codes: 0 done, 1 failed.\n";
 
@@ -65,7 +69,8 @@ extern "C" int ApplicationMain(void)
 	const bool bCd = Words.Count() >= 3 && Words[0].Is("cd");
 	const bool bUsb = Words.Count() >= 4 && Words[0].Is("usb") && atoi(Words[2].Text()) > 0;
 	const bool bEfi = Words.Count() == 3 && Words[0].Is("efi");
-	if(!bCd && !bUsb && !bEfi)
+	const bool bBochs = Words.Count() == 5 && Words[0].Is("bochs") && atoi(Words[2].Text()) > 0 && atoi(Words[3].Text()) > 0 && atoi(Words[4].Text()) > 0;
+	if(!bCd && !bUsb && !bEfi && !bBochs)
 	{
 		printf("%s", HelpText);
 		return 1;
@@ -76,6 +81,11 @@ extern "C" int ApplicationMain(void)
 	if(bEfi)
 	{
 		CreateEfi(Output, Files::Full(Words[2].Text()));
+		return 0;
+	}
+	if(bBochs)
+	{
+		BochsDisk::Create(Output, (uint)atoi(Words[2].Text()), (uint)atoi(Words[3].Text()), (uint)atoi(Words[4].Text()));
 		return 0;
 	}
 	List<String> Sources;

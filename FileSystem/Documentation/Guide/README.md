@@ -113,6 +113,7 @@ Everything about the kernel can be skipped when writing an application.
 | [FileTools](../Libraries/FileTools.md) | The menu for files, shortcuts, the properties of a disk |
 | [StartupFile](../Libraries/StartupFile.md) | What runs when TediOS starts |
 | [DiskTools](../Libraries/DiskTools.md) | Checking, repairing and formatting disks, installing TediOS |
+| [FormFiles](../Libraries/FormFiles.md) | Forms and resources as files, and the C++ that is made from them |
 | [BuildTools](../Libraries/BuildTools.md) | Runs compilers, and knows what has changed |
 | [Debugger](../Libraries/Debugger.md) | Debugs by the source |
 | [UI](../Libraries/UI.md) | Drawing the whole screen yourself |

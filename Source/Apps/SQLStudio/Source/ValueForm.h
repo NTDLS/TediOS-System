@@ -7,21 +7,18 @@
 */
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Common/Forms/Forms.h"
+#include "ValueFormDesign.h"
 #include "Common/Scintilla/ScintillaEditor.h"
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-class ValueForm : public Form {
+class ValueForm : public ValueFormDesign {
 public:
 	//sLanguage: of ScintillaEditor, for the colors. NULL for none.
 	static void Show(Form *pOwner, const char *sTitle, const char *sText, const char *sLanguage = NULL);
 
 private:
 	ValueForm(const char *sTitle, const char *sText, const char *sLanguage);
-
-	ScintillaEditor Editor;
-	Button CloseButton;
 };
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

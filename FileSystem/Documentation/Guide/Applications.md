@@ -4,11 +4,12 @@ Every application that comes with TediOS. The source of each is in `Source\Apps\
 
 ## On the desktop
 
-These need the desktop: start them from its Task menu, with *Run...*, or from *Cmd*. *About* in the *Help* menu has the version.
+These need the desktop: start them from its Task menu, or by their name with *Run...*. Each is in its own directory in `\Apps`, which is not in the `PATH`, so the shell and
+*Cmd* need the path: `\apps\notepad\notepad C:\Notes.txt`. *About* in the *Help* menu has the version.
 
 | Application | What it is | Its source displays |
 |---|---|---|
-| `desktop` | [The desktop](Desktop.md) itself, started from the shell | A taskbar, icons on a grid, `YAML` settings |
+| `desktop` | [The desktop](Desktop.md) itself, from the shell: `\apps\desktop\desktop` | A taskbar, icons on a grid, `YAML` settings |
 | `explore [directory]` | File manager | Tree and list, drag and drop, associations, zip files |
 | `browser [address or file]` | [Web browser](#browser), HTTP and HTTPS | Threads that load, a layout of its own, forms inside a page |
 | `notepad [file]` | Text editor | `TextEditor`, menus with shortcuts, saving safely |
@@ -71,7 +72,7 @@ Nothing changes by itself while a dialog or a menu is open, or while you drag. A
 the other applications for a file. What takes longer than a moment displays how far it is, with a button to cancel it.
 
 A shortcut (`.lnk`) opens what it is for. Its extension is only displayed with *Extensions of shortcuts* in the View menu, a setting that
-[Desktop](Desktop.md) has too. So is *Hidden files*, which displays [those](Desktop.md#hidden-files) in gray. The widths and the order of the list are kept in `AppData\Explore\Settings.yaml`.
+[Desktop](Desktop.md) has too. So is *Hidden files*, which displays [those](Desktop.md#hidden-files) in gray. The widths and the order of the list are kept in `Apps\Explore\Settings.yaml`.
 
 *Disk properties* displays how full a disk is, how many files and directories it has and the largest one, the blocks of its
 [file system](../Kernel/SFS-Format.md) with the fragmentation, and the drive itself. The files and the blocks are counted while the form is open.
@@ -88,7 +89,7 @@ It loads four things at a time. Connections stay open for 15 seconds after an an
 
 It displays headings, lists, tables, links, forms (`GET` and `POST`), PNG and BMP pictures, and simple style sheets: colors, sizes, margins,
 borders and alignment. There are no scripts, no cookies, no JPEG or GIF pictures, and only the font of the BIOS. Other files are saved, in
-`AppData\Browser\Downloads` unless you choose another place.
+`Apps\Browser\Downloads` unless you choose another place.
 
 | Keys | |
 |---|---|
@@ -99,7 +100,7 @@ borders and alignment. There are no scripts, no cookies, no JPEG or GIF pictures
 | Ctrl+D, Ctrl+B, Ctrl+H | Add a bookmark, display them all, the history |
 | Ctrl+O, Ctrl+S, Ctrl+U | Open a file, save the page, display its source |
 
-Everything is in `AppData\Browser`: `Settings.yaml`, `Bookmarks.yaml`, `History.yaml` and `Start.html`, the home page.
+Everything is in `Apps\Browser`: `Settings.yaml`, `Bookmarks.yaml`, `History.yaml` and `Start.html`, the home page.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -115,7 +116,7 @@ A page of the web can not link to files of this system or load them.
 
 The keys are those of [TextEditor](../Controls/TextEditor.md), and F1 lists them. Ctrl+N, Ctrl+O and Ctrl+S for files, Ctrl+F and F3 to
 find, Ctrl+H to replace all, Ctrl+G to go to a line, Ctrl+L for line numbers. Files keep their line breaks, CR LF or LF. A file can be
-up to 8 MB (`NOTEPAD_MAX_FILE_SIZE`). *View*, *Font...* chooses the [font](../Libraries/Fonts.md), which Notepad remembers in `AppData\Notepad\Settings.yaml`.
+up to 8 MB (`NOTEPAD_MAX_FILE_SIZE`). *View*, *Font...* chooses the [font](../Libraries/Fonts.md), which Notepad remembers in `Apps\Notepad\Settings.yaml`.
 
 ### markdown
 
@@ -153,7 +154,7 @@ file, and the slider goes to another place. *Volume* is only the one of Player. 
 
 ### modelview
 
-Displays OBJ files, which nearly every 3D application can save. Without a file it starts with the models in `AppData\ModelView`: a duck, a knot, a
+Displays OBJ files, which nearly every 3D application can save. Without a file it starts with the models in `Apps\ModelView`: a duck, a knot, a
 rocket and a teapot. A picture next to the model with the same name, like `Rocket.png` for `Rocket.obj`, is drawn on it.
 
 | Input | What it does |
@@ -224,7 +225,7 @@ once, and counts from the next start of TediOS.
 
 - They start from the first to the last. An application with *Wait* has to exit before the next one starts, like the installer, and *Desktop*.
 - An application with forms starts when the desktop is there, wherever it is in the list. So it can be after *Desktop*.
-- With *Desktop* disabled, TediOS starts with the shell. The command `desktop` starts it then.
+- With *Desktop* disabled, TediOS starts with the shell. The command `\apps\desktop\desktop` starts it then.
 - The comments in the file stay, except those in the lines of an entry that you edit.
 - When the file has a mistake, Startup displays which one, and does not change the file. Correct it with Notepad: Startup reads it again by itself.
 - On the CD the file can not be changed.
@@ -239,7 +240,7 @@ The running processes, with their CPU time and memory, and charts of the CPU and
 | *End task*, Del | Terminates the process, after a question. What it did not save is lost |
 | *View* | One chart for each CPU instead of one for all, applications without a form, and how often it looks |
 
-The kernel, the shell and the desktop can not be ended. The settings are in `AppData\TaskMan\Settings.yaml`.
+The kernel, the shell and the desktop can not be ended. The settings are in `Apps\TaskMan\Settings.yaml`.
 
 ### racer
 
@@ -259,12 +260,12 @@ number of cars. It is best with four CPUs.
 | P, Esc | Pause |
 
 Close behind another car there is less wind, and that helps to pass it. *View* has four sizes of the picture, for slower systems. There are no picture files: the application makes the cars, the tracks and everything on them when it
-starts. The best lap of each track is in `AppData\Racer\Settings.yaml`.
+starts. The best lap of each track is in `Apps\Racer\Settings.yaml`.
 
 ### Games
 
 F2 starts a new game in all of them. With a number, Minesweeper, Maze and the card games always start with the same game. High scores and settings are
-in `AppData\<game>\Settings.yaml`. Minesweeper, Snake and Rattler Race have sounds, WAV files in the same directory: another file with the same name is another sound,
+in `Apps\<game>\Settings.yaml`. Minesweeper, Snake and Rattler Race have sounds, WAV files in the same directory: another file with the same name is another sound,
 and without it there is none.
 
 | Game | How to play |
@@ -425,7 +426,7 @@ The exit code is 0 if it is done, 1 if you stopped it, and 2 if it was not possi
 | `ping <name> [count]` | Sends pings, 4 if not given. 0 goes on until Ctrl+C | `Network::Ping()` |
 | `fetch [http://\|https://]name[:port]/path [file]` | Gets a page over HTTP or [HTTPS](../Libraries/Tls.md), and displays or saves it. Goes where the server sends it | [Http](../Libraries/Http.md): a file in pieces |
 | `git <command>` | [Git](#git): gets repositories, and keeps the history of files | A pack format, `Zlib`, `SHA1`, [HTTP](../Libraries/Http.md) with a login, comparing and merging texts |
-| `ntptime [server]` | Asks a time server for the time, and displays it in [your time zone](../API/Preferences.md). Without a server, it is the one of `AppData\NTPTime\Settings.yaml`: `pool.ntp.org` | `UdpSocket` |
+| `ntptime [server]` | Asks a time server for the time, and displays it in [your time zone](../API/Preferences.md). Without a server, it is the one of `Apps\Utility\NTPTime.bxe.yaml`: `pool.ntp.org` | `UdpSocket` |
 | `fileserv [port] [password]` | Lets other systems manage the files, up to 8 at once. Port 2424 if not given | [Packets](../Libraries/Packets.md), see the [protocol](../Protocols/FileServ-Protocol.md) |
 | `scheduler [list]`, `scheduler run <name>` | [Runs applications at set times](#scheduler) | Cron expressions, waiting for processes in threads |
 | `webserv` | [Web server](#webserv) | [Http](../Libraries/Http.md): a server. Reading `YAML` settings, and what an application prints |
@@ -491,8 +492,8 @@ git push -u origin my-change
 - An address is `https://...`, `http://...`, or the directory of another repository, like `D:\Backup\project.git` on a USB stick. SSH addresses, like
   `git@github.com:...`, do not work.
 - For a private repository, and to push, it asks for the user and the password. GitHub wants a personal access token as the password. It is forgotten
-  when Git exits. `git config --global credential.helper store` saves it instead, **as plain text**, in `AppData\Git\credentials`.
-- The settings of `--global` are in `AppData\Git\config`. `core.editor` is the editor for messages.
+  when Git exits. `git config --global credential.helper store` saves it instead, **as plain text**, in `Apps\Utility\Git.bxe.credentials`.
+- The settings of `--global` are in `Apps\Utility\Git.bxe.config`. `core.editor` is the editor for messages.
 - `log`, `diff` and `show` wait after each screen. `git --no-pager log` does not.
 - `.gitignore` works, also in subdirectories.
 - Names that a disk of TediOS can not have are left out when files are written: those with a `:` or a `\`, those with more than 95 characters, and the
@@ -504,14 +505,14 @@ deleted and a new one, and the line breaks of files are never changed.
 
 ### scheduler
 
-Runs applications at the times in `AppData\Scheduler\Tasks.yaml`. [Startup.yaml](Shell.md#startupyaml) starts it in the background. The tasks that come with TediOS are examples, and off.
+Runs applications at the times in `Apps\Utility\Scheduler.bxe.yaml`. [Startup.yaml](Shell.md#startupyaml) starts it in the background. The tasks that come with TediOS are examples, and off.
 
 ```yaml
 tasks:
-  - name: Back up AppData
+  - name: Back up Apps
     cron: "30 3 * * sun"
     application: zip
-    arguments: [C:\Backup.zip, C:\AppData]
+    arguments: [C:\Backup.zip, C:\Apps]
     timeout: 600
 ```
 
@@ -564,10 +565,10 @@ TediOS has no users, so every name is accepted. Whoever logs in can do everythin
 The first time, `ssh` displays the fingerprint of the server and asks if it is right. `sshserv` prints the same one when it starts. It makes that
 key at its first start.
 
-**With a key instead of a password:** put the line in the `id_ed25519.pub` of the other system in `AppData\SshServ\authorized_keys`, one line for
+**With a key instead of a password:** put the line in the `id_ed25519.pub` of the other system in `Apps\Utility\SshServ.bxe.authorized_keys`, one line for
 each key. Only Ed25519 keys work, `ssh-keygen -t ed25519` makes one. The file is read at each login.
 
-The settings are in `AppData\SshServ\Settings.yaml`, and are read at the start:
+The settings are in `Apps\Utility\SshServ.bxe.yaml`, and are read at the start:
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -576,7 +577,7 @@ The settings are in `AppData\SshServ\Settings.yaml`, and are read at the start:
 | `maxClients` | 8 | Connections at the same time, up to 64 |
 | `loginSeconds` | 60 | A client that has not logged in by then is disconnected |
 | `log` | `true` | Print who connects, what they run, and which files they change |
-| `logFile` | `true` | Write that to `AppData\SshServ\Log.txt` too |
+| `logFile` | `true` | Write that to `Apps\Utility\SshServ.bxe.Log.txt` too |
 
 | Other file | What is in it |
 |---|---|
@@ -585,7 +586,7 @@ The settings are in `AppData\SshServ\Settings.yaml`, and are read at the start:
 
 **Files.** `scp` and `sftp` use SFTP, and so do applications with windows, like WinSCP. What to know about it:
 
-- Paths are like `C:/Apps/Edit.bxe` or `/C:/Apps/Edit.bxe`. `/` has the disks as its directories, and a path without a disk is on `C:`.
+- Paths are like `C:/Apps/Utility/Edit.bxe` or `/C:/Apps/Utility/Edit.bxe`. `/` has the disks as its directories, and a path without a disk is on `C:`.
 - `scp` has to be of OpenSSH 9.0 or later, from 2022. `scp -s` does the same with 8.7 and later. The old protocol (`scp -O`) does not work.
 - Times are converted with the [time zone](../API/Preferences.md) of TediOS. If that is not set, they are taken as UTC.
 - An upload that is cut off leaves what has arrived. `reput` in `sftp` goes on with it.
@@ -620,7 +621,7 @@ In the source, `Source\Apps\SshServ\Source`:
 | `SshChannel` | One application of a connection, with or without a terminal |
 | `SftpServer` | The files, for `scp` and `sftp` |
 | `TerminalScreen` | A console as the sequences that terminals understand |
-| `SshSettings` | The files in `AppData\SshServ` |
+| `SshSettings` | Its files, `SshServ.bxe.*` |
 
 Encryption, the messages and the keys are in the [SSH library](../Libraries/Ssh.md). The password, and the wait after a wrong one, are in [ServiceLogin](../Libraries/README.md#the-password-of-a-service).
 
@@ -643,7 +644,7 @@ Without `user@`, it asks for the name. Own errors have the exit code 255.
 key has to be the same: if it is not, `ssh` says so and does not connect. If the server really has a new one, use `ssh -R`.
 
 **Without a password:** the first `ssh -k` makes a key. Add the line that it displays to `.ssh/authorized_keys` on the server. On TediOS that is
-`AppData\SshServ\authorized_keys`.
+`Apps\Utility\SshServ.bxe.authorized_keys`.
 
 **In the terminal** all keys go to the other system, also Ctrl+C. To leave a server that does not answer, type `~.` at the start of a line. After two minutes
 of silence `ssh` ends by itself. It is an `xterm-256color` for the applications there, with the 16 colors of the console, and `vim` and `less` work.
@@ -658,10 +659,10 @@ type C:\Notes.txt | ssh user@10.0.0.7 "cat > Notes.txt"
 
 Questions are not possible then, so connect once without a pipe, and use a key.
 
-| File in `AppData\Ssh` | What is in it |
+| File in `Apps\Utility` | What is in it |
 |---|---|
-| `known_hosts` | The keys of the servers, as in the file of OpenSSH |
-| `Key.yaml`, `Key.pub` | Your key. Keep the first one secret |
+| `Ssh.bxe.known_hosts` | The keys of the servers, as in the file of OpenSSH |
+| `Ssh.bxe.Key.yaml`, `Ssh.bxe.Key.pub` | Your key. Keep the first one secret |
 
 The other system needs to know Ed25519, Curve25519 and ChaCha20-Poly1305, as every OpenSSH since 2014. Keys of RSA are not supported, and there is no
 forwarding of ports. `Source\Apps\Ssh` has the terminal, the rest is in the [SSH library](../Libraries/Ssh.md).
@@ -719,7 +720,7 @@ type the address that `rdpserv` prints or that `ipconfig` displays.
 - When Windows did not send the right password, TediOS asks for it in the window. TediOS has no users, so every name is accepted.
 - You see the screen as it is, with the forms that are open, as if you sat in front of it. Who does sit there sees what you do.
 - When no desktop runs, it starts one. That stays when you disconnect, and so do its forms: you find them again the next time.
-- Alt+F1 goes to the shell, and `desktop` or `switch` there goes back to a desktop. Applications that use the whole screen work too.
+- Alt+F1 goes to the shell, and `\apps\desktop\desktop` or `switch` there goes back to a desktop. Applications that use the whole screen work too.
 - The desktop gets the size of the window, also when you change that or fill the screen, up to 3840 x 2160. Whoever sits in front of TediOS sees the same desktop:
   smaller if it does not fit on that screen, or with black around it. When you disconnect, it has its own size again.
 - What has a size of its own is in the middle of the window: the text of the shell, applications that use the whole screen, and a size that you choose in
@@ -738,7 +739,7 @@ type the address that `rdpserv` prints or that `ipconfig` displays.
 - TediOS has the 256 characters of code page 437. Others become something similar: a euro sign is `EUR`, and what has nothing similar is `?`.
 - By default, Windows keeps Alt+Tab and the Windows key for itself, unless the window fills your screen. That is a setting of the client, *Local Resources*, *Keyboard*.
 
-The settings are in `AppData\RdpServ\Settings.yaml`, and are read at the start:
+The settings are in `Apps\Utility\RdpServ.bxe.yaml`, and are read at the start:
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -750,7 +751,7 @@ The settings are in `AppData\RdpServ\Settings.yaml`, and are read at the start:
 | `drives` | `true` | Use the drives that the client shares |
 | `sound` | `true` | Play what TediOS plays at the client |
 | `log` | `true` | Print who connects |
-| `logFile` | `true` | Write that to `AppData\RdpServ\Log.txt` too |
+| `logFile` | `true` | Write that to `Apps\Utility\RdpServ.bxe.Log.txt` too |
 
 | Other file | What is in it |
 |---|---|
@@ -781,27 +782,27 @@ In the source, `Source\Apps\RdpServ\Source`. The protocol is that of the documen
 | `ScreenView` | Puts the screen of the system in that picture |
 | `BulkCompressor`, `PlanarCodec` | Make the picture smaller. The first finds what was sent before, which is best for forms and text. The second is for photos: MS-RDPEGDI |
 | `LoginScreen`, `TextView` | What is drawn on it: the question for the password, and the screen in text mode |
-| `RdpSettings` | The files in `AppData\RdpServ` |
+| `RdpSettings` | Its files, `RdpServ.bxe.*` |
 
 ### webserv
 
 Serves the files of a directory to browsers, until Ctrl+C. With `start webserv` it runs in the background. To have it
 always, check *Web server* in [Startup](#startup). It waits for an address when the network is not ready yet.
 
-The site is in `AppData\WebServ\Site`, and the settings are in `AppData\WebServ\Settings.yaml`. They are read at the start: end it with
+The site is in `Apps\Utility\WebServ.bxe.Site`, and the settings are in `Apps\Utility\WebServ.bxe.yaml`. They are read at the start: end it with
 `kill` and start it again after a change. Changed files of the site appear at once.
 
 | Setting | Default | Meaning |
 |---|---|---|
 | `port` | 80 | With another one, the address needs it: `http://10.0.0.5:8080/` |
 | `allow` | `0.0.0.0` | Who can connect: everyone, one address like `10.0.0.5`, or a network like `10.0.0.0/24`. TediOS itself always can, at `127.0.0.1` |
-| `root` | `Site` | The directory of the site, in `AppData\WebServ` or a complete path like `C:\Site` |
+| `root` | `Site` | The directory of the site: `Site` is `Apps\Utility\WebServ.bxe.Site`. Or a complete path like `C:\Site` |
 | `index` | `[index.html, index.htm]` | The page of a directory, the first one that is there |
 | `listing` | `false` | Display what is in a directory without such a page, instead of 403 |
 | `maxClients` | 32 | Connections at the same time, up to 256. Each has a thread. More get a 503 |
 | `idleSeconds` | 15 | A connection that asks for nothing for this long is closed |
 | `log` | `true` | Print each request: the time, the address, the status, the bytes and the path |
-| `logFile` | `true` | Write them to `AppData\WebServ\Log.txt` too, with the date |
+| `logFile` | `true` | Write them to `Apps\Utility\WebServ.bxe.Log.txt` too, with the date |
 | `applications` | `/guestbook: GuestBook` | [Pages that are made by an application](#pages-made-by-applications) |
 | `applicationSeconds` | 10 | An application that needs longer for a page is terminated |
 | `maxUploadKB` | 1024 | The most that a browser can send to an application, up to 8192 |
@@ -833,7 +834,7 @@ The application is started for each request, at the same time for several visito
 that is not 0, the visitor gets an error, and the log says why. Only the applications in the list can be started, but those can do anything on this
 system, for everybody on the network: choose them with care. Applications with forms are refused.
 
-The guest book keeps its messages in `AppData\GuestBook\Messages.txt`, one in each line. To remove a message, remove its line.
+The guest book keeps its messages in `Apps\Utility\GuestBook.bxe.Messages.txt`, one in each line. To remove a message, remove its line.
 
 ## Names
 

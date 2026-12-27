@@ -122,8 +122,10 @@ the application has forms.
 
 ## Icons
 
-TediOS comes with icons in `System\Icons`, in 16 and 32 pixels: files like `Folder_16.png` and `Folder_32.png`. An application asks for one by name
-and size:
+An application has [its own copy](../Guide/Resources.md#the-icons-of-a-project) of the icons that it uses, compiled into it. It does not need these.
+
+TediOS comes with icons in `System\Icons`, in 16 and 32 pixels: files like `Folder_16.png` and `Folder_32.png`. They are for [shortcuts](../Guide/Desktop.md#shortcuts), for the lists and message boxes of
+the Forms library, and to copy from with Visual Dev. `Icons` has one by name and size, for an application that displays what a file names, like Desktop does with a shortcut:
 
 ```cpp
 const Image *pIcon = Icons::Get("Warning", ICONS_LARGE);
@@ -141,7 +143,7 @@ if(pIcon)
 - Each icon is read once and kept until the process exits. All callers get the same `Image`: do not change or delete it.
 - A name that is not there gives `NULL` every time, without reading the disk again. Always look at the result.
 - Names are letters, digits and `_`, up to `ICONS_MAX_NAME` (64) with the 0. An icon in a directory of `System\Icons` has the directory and a `\` before it. Capitals do not matter.
-- The directory is `System\Icons` next to the directory of the application: `D:\System\Icons` for `D:\Apps\Explore.bxe`. Otherwise it is the first of
+- The directory is `System\Icons` on the disk of the application: `D:\System\Icons` for `D:\Apps\Explore\Explore.bxe`. Otherwise it is the first of
   the disk that TediOS started from, `C:`, the CD and `X:` that has one.
 - [Painter::DrawIcon()](../Forms/Painter.md#icons) draws the ones that lists, trees and message boxes use, and has simple ones when the directory
   is not there.

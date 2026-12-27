@@ -24,7 +24,8 @@ This works in *Cmd*, on the console and over SSH.
 ## Finding an application
 
 A name without a path is looked for in the current directory, and then in each directory of the `PATH`. `.bxe` is added. Use a path for a
-application somewhere else: `d:\apps\hashcol abc`. An application starts in the current directory of the shell.
+application somewhere else: `d:\apps\utility\hashcol abc`. Applications with forms are not in the `PATH`, because shortcuts start them:
+`\apps\notepad\notepad`. An application starts in the current directory of the shell.
 
 ## Files
 
@@ -155,29 +156,29 @@ startup:
     enabled: true
 
   - name: Desktop
-    application: desktop
+    application: Apps\Desktop\Desktop.bxe
     wait: true
     enabled: true
 ```
 
 | Setting of an entry | What it is |
 |---|---|
-| `application` | A name that is in `PATH`, or a path. Also of a [batch file](BatchFiles.md). The only one that must be there |
+| `application` | The name of one that comes with TediOS or is in the `PATH`, or a path. One without a disk, like that of Desktop, is on the disk that TediOS started from. Also of a [batch file](BatchFiles.md). The only one that must be there |
 | `name` | What is displayed for it. Without it, the name of the application |
 | `arguments` | A text, or a list of texts: `[C:\My Files, /quiet]` gives the quotes that they need |
 | `directory` | Where the application starts |
 | `wait` | `true`: the next entry starts when this one has exited. Otherwise it gets a console of its own in the background, and the next one starts at once. `false` without it |
 | `enabled` | `false`: it does not start. `true` without it |
 
-`path` has directories that come before the others in the `PATH`, a text or a list. Without it, the `PATH` has `\Apps`, `\Apps\VisualDev\IDE` and
-`\Apps\VisualDev\Compiler` of the disk that TediOS started from, `C:`, `D:` and `X:`.
+`path` has directories that come before the others in the `PATH`, a text or a list. Without it, the `PATH` has `\Apps\Utility`
+of the disk that TediOS started from, `C:`, `D:` and `X:`.
 
 - `install /StartIfNotInstalled` ends at once when a disk has TediOS installed on it. Otherwise, as on the CD and on the USB stick, it displays
   [the installer](Installing.md#on-a-hard-disk). When the user chooses *Exit (Run Live)*, the next entries run.
-- With `desktop` disabled, TediOS starts with the shell.
+- With *Desktop* disabled, TediOS starts with the shell.
 - An application with forms needs the desktop, so it starts as soon as there is one, wherever it is in the list. A second shell in the background waits
   for that: `ps` displays it as long as there is no desktop.
-- For shell commands, like `ipconfig /static ... && fileserv`, make a batch file and add that, before `desktop`.
+- For shell commands, like `ipconfig /static ... && fileserv`, make a batch file and add that, before *Desktop*.
 - `sshserv` needs [a password or a key](Applications.md#sshserv) first, and `rdpserv` [a password](Applications.md#rdpserv).
 - An application that is not there, or does not start, is skipped. The first shell displays why: Alt+F1.
 - A mistake in the file, like a setting that does not exist, starts nothing: the shell displays what is wrong, and its prompt. Correct it with `edit`.
@@ -201,7 +202,7 @@ Everything else about `.bat` files is in [Batch files](BatchFiles.md).
 | `NO_STARTUP_FILE` | `NOSTARTUP` | The argument that leaves it out |
 | `STARTUP_FORMS` | `STARTUPFORMS` | The argument of the shell that waits for the desktop, and starts what has forms |
 | `ONE_COMMAND` | `/C ` | The argument to run one command |
-| `DEFAULT_PATH` | `C:\Apps;D:\Apps;X:\Apps` | The `PATH` before the startup file |
+| `DEFAULT_PATH` | `%c:\Apps\Utility` | The `PATH` before the startup file, for each disk that can have TediOS |
 | `DIR_ENTRIES_PER_CALL` | 16 | How many files `dir` asks for at once |
 | `COPY_BUFFER_SIZE` | 32768 | How much `copy` reads at once |
 

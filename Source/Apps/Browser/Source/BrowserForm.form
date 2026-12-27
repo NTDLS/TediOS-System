@@ -1,0 +1,130 @@
+Text: Browser
+ClientSize: [852, 588]
+MinimumSize: [360, 240]
+Controls:
+  Menu:
+    Type: MainMenu
+    Items:
+      FileMenu:
+        Text: "&File"
+        Items:
+          OpenAddressItem:
+            Text: Open &address
+            Shortcut: Ctrl+L
+            Click: OnOpenAddress
+          OpenFileItem:
+            Text: "&Open file..."
+            Shortcut: Ctrl+O
+            Click: OnOpenFile
+          SaveItem:
+            Text: "&Save page as..."
+            Shortcut: Ctrl+S
+            Click: OnSave
+          Separator1:
+            Type: Separator
+          ExitItem:
+            Text: E&xit
+            Click: OnExit
+      GoMenu:
+        Text: "&Go"
+        Items:
+          BackItem:
+            Text: "&Back"
+            Shortcut: Alt+Left
+            Click: OnBack
+          ForwardItem:
+            Text: "&Forward"
+            Shortcut: Alt+Right
+            Click: OnForward
+          ReloadItem:
+            Text: "&Reload"
+            Shortcut: F5
+            Click: OnReload
+          HomeItem:
+            Text: "&Home"
+            Shortcut: Alt+Home
+            Click: OnHome
+          Separator2:
+            Type: Separator
+          HistoryItem:
+            Text: H&istory
+            Shortcut: Ctrl+H
+            Click: OnHistory
+      MarksMenu:
+        Text: "&Bookmarks"
+        Opening: OnMarksOpening
+      ViewMenu:
+        Text: "&View"
+        Opening: OnViewOpening
+        Items:
+          PicturesItem:
+            Text: "&Pictures"
+            Click: OnPictures
+          StylesItem:
+            Text: "&Styles of the page"
+            Click: OnStyles
+          Separator3:
+            Type: Separator
+          SourceItem:
+            Text: Page s&ource
+            Shortcut: Ctrl+U
+            Click: OnSource
+      HelpMenu:
+        Text: "&Help"
+        Items:
+          AboutItem:
+            Text: "&About Browser"
+            Click: OnAbout
+  Status:
+    Type: StatusBar
+  Back:
+    Type: Button
+    Icon: Icons/ButtonBack_16.png
+    Location: [4, 25]
+    Size: [26, 26]
+    TabStop: false
+    Click: OnBack
+  Forward:
+    Type: Button
+    Icon: Icons/ButtonNext_16.png
+    Location: [34, 25]
+    Size: [26, 26]
+    TabStop: false
+    Click: OnForward
+  Reload:
+    Type: Button
+    Location: [64, 25]
+    Size: [26, 26]
+    TabStop: false
+    Click: OnReload
+  Home:
+    Type: Button
+    Icon: Icons/Home_16.png
+    Location: [94, 25]
+    Size: [26, 26]
+    TabStop: false
+    Click: OnHome
+  Mark:
+    Type: Button
+    Icon: Icons/Star_16.png
+    Location: [822, 25]
+    Size: [26, 26]
+    Anchor: [Right, Top]
+    TabStop: false
+    Click: OnMark
+  Address:
+    Type: AddressBox
+    Include: AddressBox.h
+    Location: [126, 26]
+    Size: [690, 24]
+    Anchor: [Left, Top, Right]
+  View:
+    Type: PageView
+    Include: PageView.h
+    Location: [0, 54]
+    Size: [852, 512]
+    Anchor: [Left, Top, Right, Bottom]
+  Tick:
+    Type: Timer
+    Interval: 50
+    Tick: OnTick

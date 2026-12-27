@@ -7,7 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Common/Forms/Forms.h"
+#include "MarkDownFormDesign.h"
 #include "Common/Scintilla/ScintillaEditor.h"
 #include "MarkdownView.h"
 
@@ -16,7 +16,7 @@
 #define MARKDOWN_MAX_FILE_SIZE	(4 * 1024 * 1024)
 #define MARKDOWN_MAX_FIND		128
 
-class MarkDownForm : public Form {
+class MarkDownForm : public MarkDownFormDesign {
 public:
 	MarkDownForm(void);
 
@@ -67,20 +67,6 @@ private:
 	void OnCursorMoved(Component *pSender);
 	void OnChanged(Component *pSender);
 
-	MainMenu Menu;
-	MenuItem *UndoItem;
-	MenuItem *RedoItem;
-	MenuItem *CutItem;
-	MenuItem *CopyItem;
-	MenuItem *PasteItem;
-	MenuItem *SelectAllItem;
-	MenuItem *EditItem;
-	MenuItem *PreviewItem;
-	TabStrip Tabs;
-	ScintillaEditor Editor;
-	MarkdownView View;
-	StatusBar Status;
-	int iPositionPanel;
 	bool bWasModified;		//To change the title only when it changes.
 
 	char sPath[APPLICATION_MAX_PATH];	//Empty for a new file that was never saved.

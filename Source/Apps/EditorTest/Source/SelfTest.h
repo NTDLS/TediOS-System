@@ -8,7 +8,8 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define SELFTEST_FILE	"AppData\\EditorTest\\Results.txt"
+#define SELFTEST_NAME	"EditorTest"
+#define SELFTEST_FILE	"Results.txt"	//Next to the application.
 
 //Uses the editor in every way that needs no mouse and no keyboard, and writes what went wrong to SELFTEST_FILE. Returns how many tests failed.
 int RunSelfTest(Form *pForm, ScintillaEditor *pEditor);

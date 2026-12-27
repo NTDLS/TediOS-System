@@ -1,0 +1,42 @@
+Text: Picture size
+BorderStyle: Fixed
+ClientSize: [260, 146]
+CanMinimize: false
+CanMaximize: false
+ShowInTaskbar: false
+AcceptButton: Ok
+CancelButton: Cancel
+Controls:
+  WidthLabel:
+    Type: Label
+    Text: "Width:"
+    Location: [14, 19]
+  WidthText:
+    Type: TextBox
+    MaxLength: 5
+    Location: [90, 14]
+    Size: [80, 24]
+  HeightLabel:
+    Type: Label
+    Text: "Height:"
+    Location: [14, 49]
+  HeightText:
+    Type: TextBox
+    MaxLength: 5
+    Location: [90, 44]
+    Size: [80, 24]
+  Hint:
+    Type: Label
+    Location: [14, 78]
+  Ok:
+    Type: Button
+    Text: OK
+    Location: [78, 106]
+    Size: [80, 26]
+    Click: OnOk
+  Cancel:
+    Type: Button
+    Text: Cancel
+    DialogResult: Cancel
+    Location: [166, 106]
+    Size: [80, 26]

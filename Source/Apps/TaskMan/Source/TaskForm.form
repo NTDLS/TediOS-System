@@ -1,0 +1,120 @@
+Text: Task Manager
+MinimumSize: [480, 360]
+Resize: OnResized
+Controls:
+  Bar:
+    Type: MainMenu
+    Items:
+      FileMenu:
+        Text: "&File"
+        Items:
+          ExitItem:
+            Text: E&xit
+            Click: OnExit
+      # Also on a right click in the list.
+      TaskMenu:
+        Text: "&Task"
+        Items:
+          FrontItem:
+            Text: "&Bring to front"
+            Shortcut: Enter
+            Click: OnFront
+          EndItem:
+            Text: "&End"
+            Shortcut: Del
+            Click: OnEnd
+      ViewMenu:
+        Text: "&View"
+        Items:
+          EachItem:
+            Text: One chart for each &CPU
+            Click: OnEachCpu
+          AllItem:
+            Text: "&Also processes without a form"
+            Click: OnAll
+          Separator1:
+            Type: Separator
+          FastItem:
+            Text: "&Fast"
+            Click: OnSpeed
+          NormalItem:
+            Text: "&Normal"
+            Click: OnSpeed
+          SlowItem:
+            Text: "&Slow"
+            Click: OnSpeed
+          PausedItem:
+            Text: "&Paused"
+            Click: OnSpeed
+          Separator2:
+            Type: Separator
+          TickItem:
+            Text: "&Update now"
+            Shortcut: F5
+            Click: OnTick
+      HelpMenu:
+        Text: "&Help"
+        Items:
+          AboutItem:
+            Text: "&About TaskMan"
+            Click: OnAbout
+  Status:
+    Type: StatusBar
+    Panels:
+      CpuPanel:
+        Width: 96
+      MemoryPanel:
+        Width: 200
+  AllCpus:
+    Type: LineChart
+    Text: CPU
+  Memory:
+    Type: LineChart
+    Text: Memory
+    ForeColor: 0x5AA0FA
+  List:
+    Type: ListView
+    SelectedRowChanged: OnSelected
+    RowActivated: OnFront
+    SortClicked: OnSort
+    Columns:
+      NameColumn:
+        Text: Name
+        Width: 0
+      ApplicationColumn:
+        Text: Application
+        Width: 136
+      IdColumn:
+        Text: Id
+        Width: 48
+        Right: true
+      StateColumn:
+        Text: State
+        Width: 72
+      CPUColumn:
+        Text: CPU
+        Width: 64
+        Right: true
+      TimeColumn:
+        Text: Time
+        Width: 80
+        Right: true
+      ThreadsColumn:
+        Text: Threads
+        Width: 72
+        Right: true
+      MemoryColumn:
+        Text: Memory
+        Width: 80
+        Right: true
+  Front:
+    Type: Button
+    Text: "&Bring to front"
+    Click: OnFront
+  EndTask:
+    Type: Button
+    Text: "&End task"
+    Click: OnEnd
+  Clock:
+    Type: Timer
+    Tick: OnTick

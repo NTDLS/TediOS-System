@@ -16,11 +16,12 @@
 
 #include "../Forms/Forms.h"
 #include "FileAssociations.h"
+#include "OpenWithDialogDesign.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //The form "Open with": all apps of Associations.yaml, a button to look for another one, and a box to always use it.
-class OpenWithDialog : public Form {
+class OpenWithDialog : public OpenWithDialogDesign {
 public:
 	//The application for a file: the one of Associations.yaml, or else the one that the user chooses. A complete path, sOut must have room
 	//	for APPLICATION_MAX_PATH characters. False if the user cancels.
@@ -41,13 +42,6 @@ private:
 	void OnSelected(Component *pSender);
 	void OnActivated(Component *pSender);
 	void OnSearch(Component *pSender);
-
-	Label Question;
-	ListBox Apps;		//The tag of each is its name, like in Associations.yaml.
-	Button Search;
-	CheckBox Always;
-	Button Ok;
-	Button Cancel;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

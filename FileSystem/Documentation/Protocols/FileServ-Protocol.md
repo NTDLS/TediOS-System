@@ -111,7 +111,7 @@ In `Source/Apps/FileServ/Source/Protocol.h`:
   - `update` copies what is not the same from the `FileSystem` of a repository, but only if its applications can start there, see
     [Running](../Guide/Running.md#a-new-application-in-a-running-tedios).
   - Exit codes: 0 done, 1 wrong usage, 2 failed, 3 could not connect, 130 Ctrl+C. Example:
-    `tft -s 192.168.1.50 -p secret put -r -y FileSystem\Apps\*.bxe C:\Apps`.
+    `tft -s 192.168.1.50 -p secret put -r -y FileSystem\Apps\Utility\*.bxe C:\Apps\Utility`.
 - `Test` tries every message against a TediOS that runs `fileserv`:
   `dotnet run --project Test -- <address> [port] [password] [--keep]`. It works in `C:\TFTEST`, which it deletes at the
   end unless `--keep` is given, and its exit code is the number of checks that failed.

@@ -13,7 +13,7 @@ WAV files, on top of [`SoundStream`](../API/Sound.md). Name `Sound` in the `Buil
 extern "C" int ApplicationMain(void)
 {
 	SoundEffect Won;
-	Won.Load("Minesweeper", "Won.wav");		//AppData\Minesweeper\Won.wav
+	Won.Load("Minesweeper", "Won.wav");		//Apps\Minesweeper\Won.wav
 	Won.Play();
 	Sleep(2000);							//It ends with the application.
 	return 0;
@@ -22,7 +22,7 @@ extern "C" int ApplicationMain(void)
 
 | Function | What it does |
 |---|---|
-| `bool Load(const char *sApplicationName, const char *sFile)` | A file in the directory of the application in `AppData` |
+| `bool Load(const char *sApplicationName, const char *sFile)` | [A file of the application](../API/Settings.md#where-the-files-are) |
 | `bool Load(const char *sPath)` | A complete path. `false` if it can not be read. Of a long file, only the first 5 seconds are taken |
 | `bool LoadMemory(const void *pData, uint uBytes)` | The bytes of a WAV file, like those of a [resource](../Guide/Resources.md). They are copied |
 | `void Play(uint uVolume = SOUND_MAX_VOLUME) const` | 0 to 100, 100 by default. Without a file, or with too many sounds, there is just nothing to hear |
@@ -44,7 +44,7 @@ extern "C" int ApplicationMain(void)
 	SoundStream Stream;
 	short Samples[1024 * SOUND_CHANNELS];
 	uint uFrames;
-	if(!Wave.Open("C:\\AppData\\Minesweeper\\Won.wav") || !Stream.Open())
+	if(!Wave.Open("C:\\Apps\\Minesweeper\\Won.wav") || !Stream.Open())
 	{
 		return 1;
 	}

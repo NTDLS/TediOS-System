@@ -1,0 +1,67 @@
+BorderStyle: Fixed
+ClientSize: [460, 314]
+CanMinimize: false
+CanMaximize: false
+ShowInTaskbar: false
+AcceptButton: Ok
+CancelButton: Cancel
+Controls:
+  ApplicationLabel:
+    Type: Label
+    Text: "Application, its name or its path:"
+    Location: [12, 12]
+  ApplicationBox:
+    Type: TextBox
+    Location: [12, 30]
+    Size: [338, 24]
+  Browse:
+    Type: Button
+    Text: "&Browse..."
+    Location: [358, 29]
+    Size: [90, 26]
+    Click: OnBrowse
+  ArgumentsLabel:
+    Type: Label
+    Text: "Arguments:"
+    Location: [12, 62]
+  ArgumentsBox:
+    Type: TextBox
+    MaxLength: 2000
+    Location: [12, 80]
+    Size: [436, 24]
+  NameLabel:
+    Type: Label
+    Text: "Name in the list:"
+    Location: [12, 112]
+  NameBox:
+    Type: TextBox
+    Location: [12, 130]
+    Size: [436, 24]
+  DirectoryLabel:
+    Type: Label
+    Text: "Directory to start in:"
+    Location: [12, 162]
+  DirectoryBox:
+    Type: TextBox
+    Location: [12, 180]
+    Size: [436, 24]
+  EnabledBox:
+    Type: CheckBox
+    Text: Enabled
+    Location: [12, 212]
+  WaitBox:
+    Type: CheckBox
+    Text: Wait until it has exited before the next one starts
+    Location: [12, 236]
+  Ok:
+    Type: Button
+    Text: OK
+    Location: [256, 276]
+    Size: [90, 26]
+    Click: OnOk
+  Cancel:
+    Type: Button
+    Text: Cancel
+    DialogResult: Cancel
+    Location: [358, 276]
+    Size: [90, 26]

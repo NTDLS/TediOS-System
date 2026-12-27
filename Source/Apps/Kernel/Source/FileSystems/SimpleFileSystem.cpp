@@ -208,7 +208,7 @@ uint SimpleFileSystem::LastError(void)
 /*
 	Finds the disk or CD that TediOS started from. If the kernel can not read it, this copies the files that the boot loader has loaded to a
 		read-only disk in memory. This makes the shell available without a driver for the boot drive. Each file keeps its directories:
-		"apps/shell.bxe" becomes X:\apps\shell.bxe.
+		"apps/utility/shell.bxe" becomes X:\apps\utility\shell.bxe.
 */
 bool SimpleFileSystem::CreateBootDisk(BootStatusMsg bootStatusMsg, const BOOTINFO *pBoot)
 {
@@ -272,7 +272,7 @@ bool SimpleFileSystem::CreateBootDisk(BootStatusMsg bootStatusMsg, const BOOTINF
 
 	for(uint uFile = 0; uFile < pBoot->uFileCount; uFile++)
 	{
-		//Each directory in the name, like "apps/shell.bxe", is made first.
+		//Each directory in the name, like "apps/utility/shell.bxe", is made first.
 		const BOOTFILE *pFile = &pBoot->Files[uFile];
 		const char *sNamePtr = pFile->sName;
 		char sPath[4 + BOOT_NAME_SIZE];
@@ -458,7 +458,7 @@ static void SetOldAddress(byte *pOut, uint uSector)
 	pOut[2] = (uCylinder > 1023) ? 0xFF : uCylinder & 0xFF;
 }
 
-//An entry of the partition table, like WritePartition() in Tools/ImageBuilder/UsbImage.cs.
+//An entry of the partition table, like WritePartition() in UsbImage.cpp of ImageBuilder.
 static void SetPartition(byte *pEntry, bool bActive, byte uType, uint uStart, uint uCount)
 {
 	pEntry[0] = bActive ? 0x80 : 0;
@@ -471,7 +471,7 @@ static void SetPartition(byte *pEntry, bool bActive, byte uType, uint uStart, ui
 
 /*
 	Writes the partition that UEFI starts TediOS from, in the room that formatting has left for it at the end of the disk. It is "boot\efiboot.bin" on
-		the CD, whole sectors, see FatImage.cs of Tools/ImageBuilder. The partition table gets it, and the file system as the other partition: UEFI
+		the CD, whole sectors, see FatImage.cpp of ImageBuilder. The partition table gets it, and the file system as the other partition: UEFI
 		does not accept partitions that overlap. Without bytes, it only looks whether there is room.
 */
 bool SimpleFileSystem::WriteEfiPartition(const char *sPath, const byte *pPartition, uint uBytes)

@@ -1,0 +1,144 @@
+Text: All controls
+ClientSize: [600, 420]
+MinimumSize: [480, 360]
+Controls:
+  Menu:
+    Type: MainMenu
+    Items:
+      FileMenu:
+        Text: "&File"
+        Items:
+          OpenItem:
+            Text: "&Open..."
+            Shortcut: Ctrl+O
+            Click: OnOpen
+          SaveItem:
+            Text: Save &as...
+            Shortcut: Ctrl+S
+            Click: OnSave
+          Separator1:
+            Type: Separator
+          CloseItem:
+            Text: "&Close"
+            Shortcut: Ctrl+W
+            Click: OnClose
+      DialogsMenu:
+        Text: "&Dialogs"
+        Items:
+          MessageItem:
+            Text: "&Message"
+            Shortcut: F2
+            Click: OnMessage
+          QuestionItem:
+            Text: "&Question"
+            Click: OnQuestion
+          InputItem:
+            Text: "&Input"
+            Shortcut: F3
+            Click: OnInput
+      ViewMenu:
+        Text: "&View"
+        Items:
+          StatusItem:
+            Text: "&Status bar"
+            Checked: true
+            Click: OnToggleStatus
+  Status:
+    Type: StatusBar
+    Text: Ready
+    Panels:
+      TimePanel:
+        Width: 90
+  Options:
+    Type: Panel
+    Text: Options
+    BorderStyle: Group
+    Location: [12, 32]
+    Size: [200, 128]
+    Controls:
+      ShowProgress:
+        Type: CheckBox
+        Text: Display the progress
+        Checked: true
+        Location: [6, 4]
+        CheckedChanged: OnShowProgress
+      EnableList:
+        Type: CheckBox
+        Text: Enable the list
+        Checked: true
+        Location: [6, 30]
+        CheckedChanged: OnEnableList
+      Colors:
+        Type: ComboBox
+        Items: [Gray, Red, Green, Blue]
+        SelectedIndex: 0
+        Location: [6, 60]
+        Size: [170, 24]
+        SelectedIndexChanged: OnColor
+  Progress:
+    Type: ProgressBar
+    ShowText: true
+    Location: [12, 172]
+    Size: [200, 20]
+  MessageButton:
+    Type: Button
+    Text: "&Message"
+    Location: [12, 204]
+    Size: [96, 26]
+    Click: OnMessage
+  InputButton:
+    Type: Button
+    Text: "&Input"
+    Location: [116, 204]
+    Size: [96, 26]
+    Click: OnInput
+  OpenButton:
+    Type: Button
+    Text: "&Open..."
+    Location: [12, 236]
+    Size: [96, 26]
+    Click: OnOpen
+  SaveButton:
+    Type: Button
+    Text: Sa&ve...
+    Location: [116, 236]
+    Size: [96, 26]
+    Click: OnSave
+  List:
+    Type: ListBox
+    MultiSelect: true
+    Location: [224, 32]
+    Size: [170, 356]
+    Anchor: [Left, Top, Bottom]
+    SelectedIndexChanged: OnListSelect
+    ItemActivated: OnListActivate
+    ItemDrag: OnListDrag
+  Tree:
+    Type: TreeView
+    MultiSelect: true
+    Location: [404, 32]
+    Size: [184, 356]
+    Anchor: [Left, Top, Right, Bottom]
+    AllowDrop: true
+    AfterSelect: OnTreeSelect
+    BeforeExpand: OnTreeExpand
+    DragOver: OnTreeDragOver
+    DragDrop: OnTreeDrop
+  DropMenu:
+    Type: ContextMenu
+    Items:
+      DropMoveItem:
+        Text: "&Move here"
+        Click: OnDropMove
+      DropCopyItem:
+        Text: "&Copy here"
+        Click: OnDropCopy
+      Separator2:
+        Type: Separator
+      CancelItem:
+        Text: Cancel
+  Ticker:
+    Type: Timer
+    Interval: 250
+    Enabled: true
+    Tick: OnTick
