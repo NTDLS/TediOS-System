@@ -3,7 +3,7 @@
 #define _DATATEST_ENTRY_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Tests the JSON, YAML and XML readers in Common/Data, setjmp(), the heap, and copying and deleting directories with FileSystem.
+    Tests the JSON, YAML and XML readers and Regex in Common/Text, setjmp(), the heap, and copying and deleting directories with FileSystem.
         DataTest                    runs the tests that are built in, and displays the ones that fail.
         DataTest <file> [path]      reads a file and displays the value at the path, or the whole tree without one.
 */
@@ -13,6 +13,7 @@
 #include "Common/setjmp.h"
 #include "Common/Application/API.h"
 
+#include "Common/Text/Regex.h"
 #include "Common/Text/Text.h"
 #include "Common/Trash/Trash.h"
 
@@ -942,6 +943,83 @@ static void TestHeap(TESTS *pTests)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//The places are those that Python finds with the same pattern.
+static const struct {
+	const char *sPattern;
+	const char *sText;
+	bool bIgnoreCase;
+	int iStart;			//-1 if it is not there.
+	int iEnd;
+} gPatterns[] = {
+	{ "abc", "xxabcx", false, 2, 5 },
+	{ "abc", "XXABCX", true, 2, 5 },
+	{ "^abc", "xabc", false, -1, -1 },
+	{ "a.c", "a\nc abc", false, 4, 7 },
+	{ "a*", "aaab", false, 0, 3 },
+	{ "a+?", "aaa", false, 0, 1 },
+	{ "a{2,3}", "aaaa", false, 0, 3 },
+	{ "a{2,3}?", "aaaa", false, 0, 2 },
+	{ "a{2}", "a aa", false, 2, 4 },
+	{ "a{,2}", "xa{,2}", false, 1, 6 },
+	{ "(a|ab)(c|bcd)", "abcd", false, 0, 4 },
+	{ "(?:foo|bar)+$", "xfoobar", false, 1, 7 },
+	{ "[a-c]+", "xxabcd", false, 2, 5 },
+	{ "[a-c]+", "XXABCD", true, 2, 5 },
+	{ "[^a-c]+", "abxyc", false, 2, 4 },
+	{ "[^a-c]+", "ABXYC", true, 2, 4 },
+	{ "[]a]+", "x]a]", false, 1, 4 },
+	{ "[a\\]]+", "x]a", false, 1, 3 },
+	{ "\\bfoo\\b", "xfoo foo", false, 5, 8 },
+	{ "\\Boo", "foo oo", false, 1, 3 },
+	{ "\\w+::On\\w+\\(", "void MainForm::OnHello(Component", false, 5, 23 },
+	{ "\\w+::On\\w+\\(", "VOID mAINfORM::oNhELLO(cOMPONENT", true, 5, 23 },
+	{ "void \\w+::On\\w+\\(", "x void MainForm::OnHello(C", false, 2, 25 },
+	{ "\\d+\\.\\d*", "v 12.5", false, 2, 6 },
+	{ "(a*)*b", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac", false, -1, -1 },
+	{ "(a|aa)+$", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab", false, -1, -1 },
+	{ "x{0}y", "xy", false, 1, 2 },
+	{ "(ab){2,}c", "ababababc", false, 0, 9 },
+	{ "a|b|cd|", "xcd", false, 0, 0 },
+	{ "main\\(\\) {", "int main() {", false, 4, 12 },
+	{ "\\x41+", "bAA", false, 1, 3 },
+	{ "[\\w.-]+@[\\w.]+", "to a.b-c@d.e!", false, 3, 12 },
+	{ "", "abc", false, 0, 0 },
+	{ "$", "abc", false, 3, 3 },
+	{ "(a?){3}a{3}", "aaa", false, 0, 3 },
+	{ "\\s+$", "ab  ", false, 2, 4 },
+	{ "[\\s\\S]+", "a\nb", false, 0, 3 },
+	{ "^\\s*#\\s*include\\s*[<\"](.*)[>\"]", "  #include <a.h>", false, 0, 16 },
+	{ "[^\\W\\d]+", "12ab3", false, 2, 4 },
+	{ "a\\+b\\?", "a+b?", false, 0, 4 },
+	{ "(x+x+)+y", "xxxxxxxxxxxxxxxxxxxxxxxxxxxx", false, -1, -1 },
+	{ "\\/\\/.*", "a //b c", false, 2, 7 },
+	{ "(a(b(c)?)?)?d", "abcd", false, 0, 4 },
+	{ "(?:a{1,2}){2}", "aaaaa", false, 0, 4 },
+	{ "\303\251+", "x\303\251\303\251", false, 1, 5 }
+};
+
+static const char * const gMistakes[] = { "(a", "a)", "*a", "a{3,2}", "[a", "a\\", "\\q", "(?=a)", "[z-a]", "\\xZ1", "((a{1000}){1000}){1000}", "^*" };
+
+static void TestRegex(TESTS *pTests)
+{
+	pTests->sName = "regex";
+	Regex Pattern;
+	for(uint uTest = 0; uTest < sizeof(gPatterns) / sizeof(gPatterns[0]); uTest++)
+	{
+		uint uStart = 0, uEnd = 0;
+		const bool bCompiled = Pattern.Compile(gPatterns[uTest].sPattern, gPatterns[uTest].bIgnoreCase);
+		const bool bFound = bCompiled && Pattern.Find(gPatterns[uTest].sText, strlen(gPatterns[uTest].sText), &uStart, &uEnd);
+		const bool bRight = bCompiled && bFound == (gPatterns[uTest].iStart >= 0) && (!bFound || ((int)uStart == gPatterns[uTest].iStart && (int)uEnd == gPatterns[uTest].iEnd));
+		Check(pTests, gPatterns[uTest].sPattern, bRight, true);
+	}
+	for(uint uTest = 0; uTest < sizeof(gMistakes) / sizeof(gMistakes[0]); uTest++)
+	{
+		Check(pTests, gMistakes[uTest], Pattern.Compile(gMistakes[uTest]) || !Pattern.ErrorText()[0], false);
+	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 extern "C" int ApplicationMain(void)
 {
 	char *sArguments = DuplicateText(GetArguments());
@@ -956,6 +1034,7 @@ extern "C" int ApplicationMain(void)
 	TestJSON(&Tests);
 	TestYAML(&Tests);
 	TestXML(&Tests);
+	TestRegex(&Tests);
 	TestJump(&Tests);
 	TestHeap(&Tests);
 	TestFiles(&Tests);

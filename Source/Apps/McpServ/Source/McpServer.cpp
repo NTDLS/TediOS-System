@@ -35,7 +35,7 @@
 //The newest one first.
 static const char * const gVersions[] = { "2025-11-25", "2025-06-18", "2025-03-26" };
 
-static const TOOLLIST * const gLists[] = { &gSystemTools, &gFileTools, &gKernelTools, &gFormTools, &gDebugTools };
+static const TOOLLIST * const gLists[] = { &gSystemTools, &gFileTools, &gSourceTools, &gSymbolTools, &gKernelTools, &gFormTools, &gDebugTools };
 #define LIST_COUNT			(sizeof(gLists) / sizeof(gLists[0]))
 
 //What the client gives to the model before anything else.
@@ -48,6 +48,8 @@ static const char gInstructions[] =
 	"- To build an application in the system: g++ Main.cpp @\\Development\\SDK.rsp -o Main.bxe (with -g to debug it by lines). Its headers are "
 	"<TediOS/API.h>, <TediOS/Forms/Forms.h> and so on, C:\\Development\\Examples has an example, and a normal main() with the C and C++ library works too.\n"
 	"- The graphical interface consists of forms (windows). Read them with read_form, which is faster and more exact than screenshot. Click by text where you can.\n"
+	"- Source code: outline_file and read_section read a part of a large file. For C and C++, find_definition, find_references and list_symbols know what a name means, and "
+	"check_file has the errors without a build. edit_files changes several places at once, all or none.\n"
 	"- Something hangs: list_threads with stacks shows where. Something crashed: list_crashes. The kernel crashed: the system restarts, then read_kernel_log with "
 	"log=previous.\n"
 	"- Large or binary files: HTTP GET and PUT to /files/C:/Path/File on this server, for example with curl -T.";
@@ -272,15 +274,16 @@ void McpSession::Initialize(const DataNode *pParameters, JsonWriter *pJson)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Tools.
 
-static void AddSchema(const TOOL *pTool, JsonWriter *pJson)
+//sName: what has this schema.
+static void AddSchema(const char *sName, const TOOLPARAMETER *pParameters, JsonWriter *pJson)
 {
-	pJson->BeginObject("inputSchema");
+	pJson->BeginObject(sName);
 	pJson->AddText("type", "object");
 	pJson->BeginObject("properties");
 	bool bRequired = false;
-	for(const TOOLPARAMETER *pParameter = pTool->pParameters; pParameter->sName; pParameter++)
+	for(const TOOLPARAMETER *pParameter = pParameters; pParameter->sName; pParameter++)
 	{
-		static const char * const gTypes[] = { "string", "integer", "boolean", "array" };
+		static const char * const gTypes[] = { "string", "integer", "boolean", "array", "array" };
 		pJson->BeginObject(pParameter->sName);
 		pJson->AddText("type", gTypes[pParameter->eType]);
 		if(pParameter->eType == PARAMETER_TEXTS)
@@ -288,6 +291,10 @@ static void AddSchema(const TOOL *pTool, JsonWriter *pJson)
 			pJson->BeginObject("items");
 			pJson->AddText("type", "string");
 			pJson->EndObject();
+		}
+		if(pParameter->eType == PARAMETER_ITEMS)
+		{
+			AddSchema("items", pParameter->pFields, pJson);
 		}
 		pJson->AddText("description", pParameter->sDescription);
 		if(pParameter->sChoices)
@@ -312,7 +319,7 @@ static void AddSchema(const TOOL *pTool, JsonWriter *pJson)
 	if(bRequired)
 	{
 		pJson->BeginList("required");
-		for(const TOOLPARAMETER *pParameter = pTool->pParameters; pParameter->sName; pParameter++)
+		for(const TOOLPARAMETER *pParameter = pParameters; pParameter->sName; pParameter++)
 		{
 			if(pParameter->bRequired)
 			{
@@ -337,7 +344,7 @@ void McpSession::ListTools(JsonWriter *pJson)
 			pJson->BeginObject();
 			pJson->AddText("name", pTool->sName);
 			pJson->AddText("description", pTool->sDescription);
-			AddSchema(pTool, pJson);
+			AddSchema("inputSchema", pTool->pParameters, pJson);
 			pJson->BeginObject("annotations");
 			pJson->AddBool("readOnlyHint", (pTool->uFlags & TOOL_READS) != 0);
 			if(!(pTool->uFlags & TOOL_READS))

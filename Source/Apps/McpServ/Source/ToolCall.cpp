@@ -115,9 +115,15 @@ static bool IsBool(const char *sText)
 //A model that guesses the name of an argument hears about it, instead of getting an answer to something else.
 bool ToolCall::Check(void)
 {
-	for(const DataNode *pArgument = this->pArguments ? this->pArguments->First() : NULL; pArgument; pArgument = pArgument->Next())
+	return this->CheckValues(this->pArguments, this->pTool->pParameters);
+}
+
+//Also for each object of a list. pValues can be NULL.
+bool ToolCall::CheckValues(const DataNode *pValues, const TOOLPARAMETER *pParameters)
+{
+	for(const DataNode *pArgument = pValues ? pValues->First() : NULL; pArgument; pArgument = pArgument->Next())
 	{
-		const TOOLPARAMETER *pParameter = this->pTool->pParameters;
+		const TOOLPARAMETER *pParameter = pParameters;
 		while(pParameter->sName && strcmp(pParameter->sName, pArgument->Name()) != 0)
 		{
 			pParameter++;
@@ -125,7 +131,7 @@ bool ToolCall::Check(void)
 		if(!pParameter->sName)
 		{
 			(void)this->Fail("%s has no argument \"%s\". It has:", this->pTool->sName, pArgument->Name());
-			for(pParameter = this->pTool->pParameters; pParameter->sName; pParameter++)
+			for(pParameter = pParameters; pParameter->sName; pParameter++)
 			{
 				this->Print(" %s", pParameter->sName);
 			}
@@ -137,9 +143,21 @@ bool ToolCall::Check(void)
 		{
 			continue;	//null is the same as not there.
 		}
-		if((pParameter->eType == PARAMETER_TEXTS) != (pArgument->Kind() == DATA_LIST) || pArgument->Kind() == DATA_OBJECT)
+		const bool bList = pParameter->eType == PARAMETER_TEXTS || pParameter->eType == PARAMETER_ITEMS;
+		if(bList != (pArgument->Kind() == DATA_LIST) || pArgument->Kind() == DATA_OBJECT)
 		{
-			return this->Fail("The argument \"%s\" must be a %s.", pParameter->sName, (pParameter->eType == PARAMETER_TEXTS) ? "list of texts" : "single value");
+			return this->Fail("The argument \"%s\" must be a %s.", pParameter->sName, (pParameter->eType == PARAMETER_ITEMS) ? "list of objects" : bList ? "list of texts" : "single value");
+		}
+		for(const DataNode *pItem = bList ? pArgument->First() : NULL; pItem; pItem = pItem->Next())
+		{
+			if((pItem->Kind() == DATA_OBJECT) != (pParameter->eType == PARAMETER_ITEMS) || pItem->Kind() == DATA_LIST)
+			{
+				return this->Fail("What is in \"%s\" must be %s.", pParameter->sName, (pParameter->eType == PARAMETER_ITEMS) ? "objects" : "texts");
+			}
+			if(pParameter->eType == PARAMETER_ITEMS && !this->CheckValues(pItem, pParameter->pFields))
+			{
+				return false;
+			}
 		}
 		if(pParameter->eType == PARAMETER_NUMBER && !ParseNumber((*sText == '-') ? sText + 1 : sText, &uNumber))
 		{
@@ -154,9 +172,10 @@ bool ToolCall::Check(void)
 			return this->Fail("The argument \"%s\" must be one of: %s", pParameter->sName, pParameter->sChoices);
 		}
 	}
-	for(const TOOLPARAMETER *pParameter = this->pTool->pParameters; pParameter->sName; pParameter++)
+	for(const TOOLPARAMETER *pParameter = pParameters; pParameter->sName; pParameter++)
 	{
-		if(pParameter->bRequired && !this->Has(pParameter->sName))
+		const DataNode *pValue = pValues ? pValues->Child(pParameter->sName) : NULL;
+		if(pParameter->bRequired && (!pValue || (pValue->Kind() == DATA_VALUE && !pValue->Text())))
 		{
 			return this->Fail("%s needs the argument \"%s\": %s", this->pTool->sName, pParameter->sName, pParameter->sDescription);
 		}
@@ -192,12 +211,13 @@ const char *ToolCall::Text(const char *sName, const char *sDefault) const
 const char *ToolCall::FontText(const char *sName, const char *sDefault)
 {
 	const DataNode *pNode = this->Find(sName);
-	if(!pNode || !pNode->Text())
-	{
-		return sDefault;
-	}
+	return (pNode && pNode->Text()) ? this->ToFont(pNode->Text()) : sDefault;
+}
+
+//From UTF-8. As long as the call.
+const char *ToolCall::ToFont(const char *pText)
+{
 	TextBuffer Text;
-	const char *pText = pNode->Text();
 	const char *pEnd = pText + strlen(pText);
 	while(pText < pEnd)
 	{
@@ -236,6 +256,12 @@ bool ToolCall::Bool(const char *sName, bool bDefault) const
 	return strcmp(this->Text(sName, bDefault ? "true" : "false"), "true") == 0;
 }
 
+const char *FieldText(const DataNode *pItem, const char *sName)
+{
+	const DataNode *pValue = pItem->Child(sName);
+	return (pValue && pValue->Text()) ? pValue->Text() : "";
+}
+
 const DataNode *ToolCall::List(const char *sName) const
 {
 	return this->Find(sName);
@@ -243,7 +269,12 @@ const DataNode *ToolCall::List(const char *sName) const
 
 bool ToolCall::Path(const char *sName, char *sOut)
 {
-	const char *sText = this->FontText(sName);
+	return this->ToPath(this->Text(sName), sName, sOut);
+}
+
+bool ToolCall::ToPath(const char *sText, const char *sName, char *sOut)
+{
+	sText = this->ToFont(sText);
 	char sPath[APPLICATION_MAX_PATH];
 	if(strlen(sText) >= sizeof(sPath))
 	{

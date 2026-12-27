@@ -22,7 +22,8 @@ enum PARAMETERTYPE {
 	PARAMETER_TEXT = 0,
 	PARAMETER_NUMBER,		//A whole one.
 	PARAMETER_BOOL,
-	PARAMETER_TEXTS			//A list.
+	PARAMETER_TEXTS,		//A list.
+	PARAMETER_ITEMS			//A list of objects, with the values of pFields.
 };
 
 typedef struct _tag_Tool_Parameter {
@@ -31,6 +32,7 @@ typedef struct _tag_Tool_Parameter {
 	bool bRequired;
 	const char *sDescription;
 	const char *sChoices;		//"left|right", or NULL.
+	const struct _tag_Tool_Parameter *pFields;	//Only for PARAMETER_ITEMS.
 } TOOLPARAMETER;
 
 #define TOOL_READS		0x01	//It changes nothing.
@@ -68,6 +70,7 @@ public:
 	bool Bool(const char *sName, bool bDefault = false) const;
 	const DataNode *List(const char *sName) const;	//Its First() is the first text. NULL if there is none.
 	bool Path(const char *sName, char *sOut);		//A complete path, with "/" or "\". Room for APPLICATION_MAX_PATH. Fail() was called if it is none.
+	bool ToPath(const char *sText, const char *sName, char *sOut);	//The same for the text of a list. sName is only for Fail().
 
 	void Print(const char *sFormat, ...) __attribute__((format(printf, 2, 3)));	//At most 2000 characters, in code page 437.
 	void AddFont(const char *sText);
@@ -85,6 +88,8 @@ private:
 	ToolCall &operator=(const ToolCall &);
 
 	const DataNode *Find(const char *sName) const;
+	bool CheckValues(const DataNode *pValues, const TOOLPARAMETER *pParameters);
+	const char *ToFont(const char *sText);
 
 	const TOOL *pTool;
 	const DataNode *pArguments;
@@ -94,13 +99,20 @@ private:
 	uint uPicture;
 };
 
+//A value of an object in a list. "" if it is not there.
+const char *FieldText(const DataNode *pItem, const char *sName);
+
 bool IsUTF8(const char *pText, uint uLength);
 bool ParseNumber(const char *sText, ui64 *pOut);			//"0x1F" or "31".
 bool ContainsText(const char *sText, const char *sPart);	//Capitals do not matter.
 
+bool IsLeftOut(const char *sName);							//A directory like Obj or .git: nobody wrote what is in it.
+
 //The tools of each source.
 extern const TOOLLIST gSystemTools;
 extern const TOOLLIST gFileTools;
+extern const TOOLLIST gSourceTools;
+extern const TOOLLIST gSymbolTools;
 extern const TOOLLIST gKernelTools;
 extern const TOOLLIST gFormTools;
 extern const TOOLLIST gDebugTools;
