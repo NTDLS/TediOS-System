@@ -12,7 +12,7 @@
     The directory of the Trash Bin displays another list, a TrashView, with where the files were. The tree does not open that directory.
 
     Where the bar between the tree and the list is, the widths of the columns, and the column that the list is sorted by, are kept in
-        AppData\Explore\Settings.yaml.
+        Settings.yaml.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -53,7 +53,7 @@ private:
 	void ShowTrash(bool bShow);				//The list of the Trash Bin instead of the normal one.
 	void FocusItems(void);					//The list that is displayed.
 	void ChooseMenu(void);					//For the right button on the list and the tree: of what is selected.
-	void SaveView(void);					//To AppData\Explore\Settings.yaml.
+	void SaveView(void);					//To Settings.yaml.
 	void SelectName(const char *sName);		//In the list.
 	void UpdateStatus(void);
 	void UpdatePanels(void);

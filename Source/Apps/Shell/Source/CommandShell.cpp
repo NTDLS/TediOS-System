@@ -98,7 +98,7 @@ CommandShell::CommandShell(void)
 }
 
 //The applications of the disk that TediOS started from, then where Install puts them, those on the CD and the memory disk. Startup.yaml can put others
-//	before them. A CD must not start the applications of an older TediOS that is installed on C:.
+//	before them. Those with forms are not in PATH: shortcuts start them. A CD must not start the applications of an older TediOS that is installed on C:.
 void CommandShell::SetDefaultPath(void)
 {
 	char sPath[8];
@@ -124,7 +124,7 @@ void CommandShell::SetDefaultPath(void)
 	for(const char *sDisk = sDisks; *sDisk; sDisk++)
 	{
 		const uint uLength = strlen(sDefault);
-		snprintf(sDefault + uLength, sizeof(sDefault) - uLength, "%s" DEFAULT_PATH, uLength ? ";" : "", *sDisk, *sDisk, *sDisk);
+		snprintf(sDefault + uLength, sizeof(sDefault) - uLength, "%s" DEFAULT_PATH, uLength ? ";" : "", *sDisk);
 	}
 	SetEnv("PATH", sDefault);
 }
@@ -195,10 +195,10 @@ int CommandShell::Run(void)
 //What an entry starts: an application, or a batch file. False if there is no such file.
 static bool FindStartupApplication(const StartupEntry *pEntry, char *sOut, bool *pBatch)
 {
-	//FindApplication() takes a path with any extension.
+	//FindInstalledApplication() takes a path with any extension.
 	const int iDot = LastIndexOf(pEntry->sApplication, '.');
 	*pBatch = iDot >= 0 && strcmpi(pEntry->sApplication + iDot, BATCH_EXTENSION) == 0;
-	if(!*pBatch && FindApplication(pEntry->sApplication, sOut))
+	if(!*pBatch && FindInstalledApplication(pEntry->sApplication, sOut))
 	{
 		return true;
 	}

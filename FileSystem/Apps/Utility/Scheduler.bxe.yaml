@@ -14,7 +14,7 @@
 #   ifRunning:  when the process still runs from the last time: skip (that is the default), start (a second one) or restart
 #   timeout:    seconds after which the application is stopped
 
-log: true       # Write what happens in Log.txt in this directory.
+log: true       # Write what happens in Scheduler.bxe.Log.txt.
 
 tasks:
   - name: Set the clock
@@ -23,10 +23,10 @@ tasks:
     timeout: 60
     enabled: false
 
-  - name: Back up AppData
+  - name: Back up Apps
     cron: "30 3 * * sun"
     application: zip
-    arguments: [C:\Backup.zip, C:\AppData]
+    arguments: [C:\Backup.zip, C:\Apps]
     ifRunning: skip
     enabled: false
 

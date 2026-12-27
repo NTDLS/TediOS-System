@@ -29,7 +29,7 @@ namespace SshKeys {
 	//Finds the key in a line that is not longer than uLength: gives its public key, and where the text after it starts. False if there is none.
 	bool ReadLine(const char *sLine, uint uLength, byte *pPublicKey, uint *pAfter);
 
-	//The files are in the directory AppData of an application.
+	//The files are those of an application, see AppSettings.h.
 	char *ReadText(const char *sApplicationName, const char *sFile);	//All of it, for free(). NULL if there is none, or it is empty or too large.
 	bool WriteText(const char *sApplicationName, const char *sFile, const char *sText);	//Also makes the directory.
 

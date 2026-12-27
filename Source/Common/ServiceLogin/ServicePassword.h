@@ -3,7 +3,7 @@
 #define _SERVICELOGIN_SERVICEPASSWORD_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The password that clients of a server need, like SshServ and RdpServ. Only a hash of it is kept, in AppData\<application>\Password.yaml.
+    The password that clients of a server need, like SshServ and RdpServ. Only a hash of it is kept, in the file Password.yaml of the application, see AppSettings.h.
         Nobody can log in without that file.
 
             ServicePassword Password("MyServ");
@@ -28,7 +28,7 @@
 
 class ServicePassword {
 public:
-	ServicePassword(const char *sApplicationName);	//The directory in AppData, a text that stays.
+	ServicePassword(const char *sApplicationName);	//A text that stays.
 
 	bool IsSet(void) const;
 	bool Set(const char *sPassword) const;			//False if the file can not be written.

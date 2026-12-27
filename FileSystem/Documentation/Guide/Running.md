@@ -106,7 +106,7 @@ it, like `FORMS.BXL, at 0x1234`: look for 0x1234 in the file of the library. Run
 
 ```bat
 x86_64-elf-addr2line -f -C -e FileSystem\System\Libraries\FORMS.BXL 0x1234
-x86_64-elf-objdump -d -C FileSystem\Apps\Notepad.bxe
+x86_64-elf-objdump -d -C FileSystem\Apps\Notepad\Notepad.bxe
 ```
 
 The first displays the name of the function, and the second all code with its addresses.
@@ -131,7 +131,7 @@ Starting again after every change is not needed.
 **Over the network.** The fastest way. On TediOS, run `fileserv`: it displays its address, and runs until Ctrl+C. On Windows:
 
 ```bat
-Tools\Bin\tft -s 192.168.1.50 put -y FileSystem\Apps\MyApp.bxe C:\Apps
+Tools\Bin\tft -s 192.168.1.50 put -y FileSystem\Apps\MyApp\MyApp.bxe C:\Apps\MyApp\
 ```
 
 For all of a repository, `tft update` copies what is not the same there, from its `FileSystem`:
@@ -141,7 +141,7 @@ Tools\Bin\tft -s 192.168.1.50 update ..\TediOS-Games\FileSystem
 ```
 
 First it compares the [versions of the libraries](../Kernel/Libraries.md): if an application could not start there, it says why and copies nothing. Install TediOS
-from the new image then. Like `install`, it keeps files in `AppData` that are there already, unless `-y` replaces them. `BuildAndCopy.bat` of
+from the new image then. Like `install`, it replaces the applications in `Apps`, but keeps the other files that are there already, unless `-y` replaces them. `BuildAndCopy.bat` of
 [Visual Dev](VisualDev.md#in-the-source) builds it and then does this.
 
 `Tools\Bin\FileTransfer.exe` copies files too, with forms. On the desktop, start *Cmd* from the Task menu and run `fileserv` there. See
@@ -150,19 +150,19 @@ from the new image then. Like `install`, it keeps files in `AppData` that are th
 When [`sshserv`](Applications.md#sshserv) runs, the `scp` of Windows does it too, encrypted:
 
 ```bat
-scp FileSystem\Apps\MyApp.bxe tedios@192.168.1.50:C:/Apps/
+scp FileSystem\Apps\MyApp\MyApp.bxe tedios@192.168.1.50:C:/Apps/MyApp/
 ```
 
 To get it from TediOS instead, use its own [`scp`](Applications.md#scp), if the PC has an SSH server.
 
-**From the CD**, in Hyper-V: run `BuildAndChangeCD.bat`. Then start the application with `d:\apps\myapp`, or copy all of them to the disk with
-`install`. An application that is also in `C:\Apps` starts from there first. Right after the change, the drive can report for a moment that it
+**From the CD**, in Hyper-V: run `BuildAndChangeCD.bat`. Then start the application with `d:\apps\myapp\myapp`, or copy all of them to the disk with
+`install`. One of `Apps\Utility` that is also on `C:` starts from there first. Right after the change, the drive can report for a moment that it
 is empty.
 
 **Over a serial port**, also on a real PC without a network:
 
 1. On TediOS, run `comrecv myapp.bxe`. Without a path, the file goes to the current directory.
-2. On Windows, run `SendFile.bat FileSystem\Apps\MyApp.bxe`. It uses COM2 of the running Hyper-V machine, or else the only serial port of
+2. On Windows, run `SendFile.bat FileSystem\Apps\MyApp\MyApp.bxe`. It uses COM2 of the running Hyper-V machine, or else the only serial port of
    the system. `SendFile.bat <file> COM3` picks another one.
 
 A cable between two PCs has to be a null modem cable. It sends about 11 KB a second, and every part is checked. The file is only saved

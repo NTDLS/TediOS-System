@@ -31,7 +31,7 @@ extern "C" int ApplicationMain(void)
 }
 ```
 
-Add it to `applications` in `AppData\WebServ\Settings.yaml`, and start `webserv` again:
+Add it to `applications` in `Apps\Utility\WebServ.bxe.yaml`, and start `webserv` again:
 
 ```yaml
 applications:

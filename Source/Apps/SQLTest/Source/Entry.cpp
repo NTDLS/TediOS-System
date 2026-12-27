@@ -3,7 +3,7 @@
 #define _SQLTEST_ENTRY_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Tests SQLite (Common/SQLite) and the C runtime under it, with databases in memory and in AppData\SQLTest.
+    Tests SQLite (Common/SQLite) and the C runtime under it, with databases in memory and in the directory SQLTest.bxe.Test, next to it.
         SQLTest                 runs the tests, and displays the ones that fail and how long the slow ones took.
         SQLTest crash <file>    changes the database a lot in a transaction, and exits without committing. The tests run this,
                                     and then check that the database is as it was before.
@@ -1016,12 +1016,7 @@ extern "C" int ApplicationMain(void)
 
 	printf("\n"); //The shell leaves the cursor after the command.
 	char sDirectory[APPLICATION_MAX_PATH];
-	AppSettings::GetPath("SQLTest", "", sDirectory);
-	const uint uLength = strlen(sDirectory);
-	if(uLength > 0 && sDirectory[uLength - 1] == '\\')
-	{
-		sDirectory[uLength - 1] = 0;
-	}
+	AppSettings::GetPath("SQLTest", "Test", sDirectory);
 	FileSystem::DeleteTree(sDirectory);
 	FileSystem::CreateDirectory(sDirectory);
 

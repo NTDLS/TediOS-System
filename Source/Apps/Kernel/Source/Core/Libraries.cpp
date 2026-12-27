@@ -162,12 +162,13 @@ static bool FileExists(const char *sPath)
 	return LoadFiles::GetInfo(sPath, &Info) && !(Info.uAttributes & FILEATTRIB_DIRECTORY);
 }
 
-//Looks next to the application, then in System\Libraries next to its directory ("C:\Apps\Calc.bxe" gives "C:\System\Libraries"), and then
-//	in that of the disk that TediOS started from and of the others that can have TediOS. All libraries of a process are looked for in the same way.
+//Looks next to the application, then in System\Libraries next to one of the directories that it is in ("C:\Apps\Calc\Calc.bxe" gives
+//	"C:\System\Libraries"), and then in that of the disk that TediOS started from and of the others that can have TediOS. All libraries of a process are
+//	looked for in the same way.
 static bool FindFile(const char *sApplication, const char *sName, char *sOut)
 {
 	int iLength = (int)strlen(sApplication);
-	for(uint uTry = 0; uTry < 2; uTry++)
+	for(uint uTry = 0; ; uTry++)
 	{
 		while(iLength > 0 && sApplication[iLength - 1] != '\\')
 		{

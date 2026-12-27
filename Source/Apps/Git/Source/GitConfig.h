@@ -3,7 +3,7 @@
 #define _GIT_GITCONFIG_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The settings: .git\config of a repository, and AppData\Git\config for all of them. The first one has precedence. Both are the same format as
+    The settings: .git\config of a repository, and Git.bxe.config next to Git for all of them. The first one has precedence. Both are the same format as
         everywhere else:
 
             [user]

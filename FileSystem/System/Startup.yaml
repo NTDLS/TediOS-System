@@ -1,6 +1,7 @@
 # What runs when TediOS starts, from the first to the last. The application Startup changes this file too, and keeps the comments.
 #
-# Each entry has an application: a name that is in PATH, or a path, also of a batch file. The others may be left out:
+# Each entry has an application: the name of one that comes with TediOS or is in PATH, or a path, also of a batch file. A path without a
+# disk, like that of the desktop below, is on the disk that TediOS started from. The others may be left out:
 #   name:       what is displayed for it
 #   arguments:  a text, or a list of texts
 #   directory:  where the application starts
@@ -40,6 +41,6 @@ startup:
     enabled: true
 
   - name: Desktop
-    application: desktop
+    application: Apps\Desktop\Desktop.bxe
     wait: true
     enabled: true

@@ -9,7 +9,7 @@
         NOTES find <text>       displays the notes that have the text in them.
         NOTES del <number>      deletes the note with that number.
 
-    The database is C:\AppData\Notes\Notes.db.
+    The database is Notes.bxe.Notes.db, next to it.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -20,25 +20,15 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define NOTES_APPLICATION	"Notes"		//The name of the directory in AppData.
+#define NOTES_APPLICATION	"Notes"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//Opens the database in AppData\Notes, and makes the directory and the table when they are not there yet.
+//Opens the database, and makes it and the table when they are not there yet.
 static bool OpenNotes(SQLite *pDb)
 {
 	char sPath[APPLICATION_MAX_PATH];
-	char sDirectory[APPLICATION_MAX_PATH];
 	AppSettings::GetPath(NOTES_APPLICATION, "Notes.db", sPath);
-	AppSettings::GetPath(NOTES_APPLICATION, "", sDirectory);
-	sDirectory[strlen(sDirectory) - 1] = '\0'; //Without the last backslash.
-
-	SYSFILEINFO Info;
-	if(!FileSystem::GetFileInfo(sDirectory, &Info))
-	{
-		FileSystem::CreateDirectory(sDirectory);
-	}
-
 	if(!pDb->Open(sPath))
 	{
 		printf("Error: %s: %s\n", sPath, pDb->GetError());

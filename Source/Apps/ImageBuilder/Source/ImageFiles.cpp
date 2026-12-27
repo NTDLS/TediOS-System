@@ -15,7 +15,7 @@
 
 #define CD_MAX_NAME		95	//FILE_MAX_NAME without the 0.
 
-const char *const BootFiles[BOOT_FILES] = { "apps\\shell.bxe", "system\\libraries\\tedios.bxl" };
+const char *const BootFiles[BOOT_FILES] = { "apps\\utility\\shell.bxe", "system\\libraries\\tedios.bxl" };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

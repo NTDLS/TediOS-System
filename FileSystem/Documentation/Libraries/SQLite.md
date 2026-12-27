@@ -55,7 +55,7 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" SHOP SQLite
 extern "C" int ApplicationMain(void)
 {
 	sqlite3 *pDb = NULL;
-	if(sqlite3_open("C:\\AppData\\Shop\\Shop.db", &pDb) != SQLITE_OK)
+	if(sqlite3_open("C:\\Apps\\Shop\\Shop.db", &pDb) != SQLITE_OK)
 	{
 		printf("\n%s", sqlite3_errmsg(pDb));
 		sqlite3_close(pDb);
@@ -97,7 +97,7 @@ functions stay available: `Db.Handle()` is the `sqlite3 *`.
 
 ```cpp
 SQLite Db;                                      //Closed when it goes out of scope.
-if(!Db.Open("C:\\AppData\\Shop\\Shop.db"))
+if(!Db.Open("C:\\Apps\\Shop\\Shop.db"))
 {
 	printf("%s\n", Db.GetError());
 	return 1;
@@ -159,7 +159,7 @@ There are no exceptions in TediOS. What can fail gives `false`, and `GetError()`
 there gives 0 or an empty text and an error. `GetString()` and `GetBlob()` are only good until the next `Next()`: copy them to keep them. An empty blob is not NULL: `GetBlob()` gives NULL for both, `IsNull()` and `GetSize()` tell them apart. `NULL` gives an empty text, and
 `IsNull()` tells them apart.
 
-`notes` (`Source/Apps/Notes/Source/Entry.cpp`) is a complete small example: a list of notes in `C:\AppData\Notes\Notes.db` with `notes`,
+`notes` (`Source/Apps/Notes/Source/Entry.cpp`) is a complete small example: a list of notes in `C:\Apps\Utility\Notes.bxe.Notes.db` with `notes`,
 `notes add <text>`, `notes find <text>` and `notes del <number>`.
 
 ## What is there
@@ -222,7 +222,7 @@ and the next transaction replaces it.
 
 ## Tests
 
-`sqltest` runs 278 tests, in memory and in `AppData\SQLTest`: values and the [C functions](CRuntime.md) under them, queries, a deep expression,
+`sqltest` runs 318 tests, in memory and in the directory `SQLTest.bxe.Test` next to it: values and the [C functions](CRuntime.md) under them, queries, a deep expression,
 shared files and locks that wait, reads at random places of a file of 24 MB, transactions and rollback, a second connection that reads while the
 first one writes, a busy timeout in vain and one that a reader in another thread ends, 5 MB of blobs and `VACUUM`, a transaction over two files,
 a process that exits in the middle of a transaction, four processes that write to one database at the same time, four threads with one
@@ -235,7 +235,7 @@ locks and changes it there with two handles, and deletes it again.
 ### Stress tests
 
 `sqlstress` uses SQLite for a long time, from many processes and threads at once, and checks that nothing gets lost. Its databases are in
-`AppData\SQLStress`. Without a command it measures the speed and runs the bank three times, the leak test and the fuzzer, each for
+`Apps\Utility\SQLStress.bxe.Test`. Without a command it measures the speed and runs the bank three times, the leak test and the fuzzer, each for
 60 seconds, or for the number of seconds after it: `sqlstress 30`. The parts can also run alone:
 
 | Command | What it does |

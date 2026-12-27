@@ -169,7 +169,7 @@ static uint TextLength(const char *sLine, uint uLength)
 //False if there is no key of this server.
 static bool FindServer(const char *sName, byte *pKey, uint *pLine)
 {
-	char *pText = SshKeys::ReadText(SSH_USER_DIRECTORY, KNOWN_FILE);
+	char *pText = SshKeys::ReadText(SSH_USER_NAME, KNOWN_FILE);
 	bool bFound = false;
 	*pLine = 0;
 	for(const char *sLine = pText; sLine && *sLine && !bFound;)
@@ -187,7 +187,7 @@ static bool FindServer(const char *sName, byte *pKey, uint *pLine)
 static bool AddServer(const char *sName, const byte *pKey)
 {
 	char sLine[SSH_KEY_LINE];
-	char *pText = SshKeys::ReadText(SSH_USER_DIRECTORY, KNOWN_FILE);
+	char *pText = SshKeys::ReadText(SSH_USER_NAME, KNOWN_FILE);
 	const uint uOld = pText ? strlen(pText) : 0;
 	const uint uSize = uOld + NAME_SIZE + SSH_KEY_LINE + 16;
 	char *pNew = (char *)malloc(uSize);
@@ -196,7 +196,7 @@ static bool AddServer(const char *sName, const byte *pKey)
 	{
 		SshKeys::MakeLine(pKey, sLine);
 		snprintf(pNew, uSize, "%s%s%s %s\r\n", pText ? pText : "", (uOld && pText[uOld - 1] != '\n') ? "\r\n" : "", sName, sLine);
-		bGood = SshKeys::WriteText(SSH_USER_DIRECTORY, KNOWN_FILE, pNew);
+		bGood = SshKeys::WriteText(SSH_USER_NAME, KNOWN_FILE, pNew);
 	}
 	free(pNew);
 	free(pText);
@@ -207,7 +207,7 @@ bool SshLogin::Forget(const SSHTARGET *pTarget)
 {
 	char sName[NAME_SIZE];
 	MakeName(pTarget, sName);
-	char *pText = SshKeys::ReadText(SSH_USER_DIRECTORY, KNOWN_FILE);
+	char *pText = SshKeys::ReadText(SSH_USER_NAME, KNOWN_FILE);
 	uint uFound = 0;
 	char *pTo = pText;
 	for(const char *sLine = pText; sLine && *sLine;)
@@ -230,14 +230,14 @@ bool SshLogin::Forget(const SSHTARGET *pTarget)
 	{
 		*pTo = '\0';
 	}
-	const bool bGood = uFound && SshKeys::WriteText(SSH_USER_DIRECTORY, KNOWN_FILE, pText);
+	const bool bGood = uFound && SshKeys::WriteText(SSH_USER_NAME, KNOWN_FILE, pText);
 	free(pText);
 	if(!uFound)
 	{
 		printf("%s is not known.\n", sName);
 	}
 	else{
-		printf(bGood ? "%s is forgotten.\n" : "%s could not be removed from AppData\\" SSH_USER_DIRECTORY "\\" KNOWN_FILE ".\n", sName);
+		printf(bGood ? "%s is forgotten.\n" : "%s could not be removed from " SSH_USER_NAME ".bxe." KNOWN_FILE ".\n", sName);
 	}
 	return bGood;
 }
@@ -261,7 +261,7 @@ static bool CheckServer(const SSHTARGET *pTarget, const byte *pKey)
 		SshKeys::GetFingerprint(Known, sOld);
 		printf("WARNING: %s HAS ANOTHER KEY THAN BEFORE.\n"
 			"Either the server got a new one, or somebody is between you and the server and wants to read everything.\n"
-			"  Before: %s (line %u of AppData\\" SSH_USER_DIRECTORY "\\" KNOWN_FILE ")\n  Now:    %s\n"
+			"  Before: %s (line %u of " SSH_USER_NAME ".bxe." KNOWN_FILE ")\n  Now:    %s\n"
 			"There is no connection. If you know that the new key is right, \"ssh -R\" with this server forgets the old one.\n",
 			sName, sOld, uLine, sFingerprint);
 		return false;
@@ -280,7 +280,7 @@ static bool CheckServer(const SSHTARGET *pTarget, const byte *pKey)
 	}
 	if(!AddServer(sName, pKey))
 	{
-		printf("The key could not be written to AppData\\" SSH_USER_DIRECTORY "\\" KNOWN_FILE ": %s\n", FileSystem::LastErrorText());
+		printf("The key could not be written to " SSH_USER_NAME ".bxe." KNOWN_FILE ": %s\n", FileSystem::LastErrorText());
 	}
 	return true;
 }
@@ -327,7 +327,7 @@ bool SshLogin::ShowKey(void)
 	byte Key[ED25519_SECRET_KEY];
 	char sLine[SSH_KEY_LINE];
 	bool bMade;
-	if(!SshKeys::LoadOrMake(SSH_USER_DIRECTORY, KEY_FILE, PUBLIC_FILE,
+	if(!SshKeys::LoadOrMake(SSH_USER_NAME, KEY_FILE, PUBLIC_FILE,
 		"The secret key of ssh and scp. Who has it can log in everywhere where its public half is.", "TediOS", Key, &bMade))
 	{
 		return false;
@@ -343,7 +343,7 @@ static uint TryAll(SshClient *pClient, const SSHTARGET *pTarget)
 {
 	byte Key[ED25519_SECRET_KEY];
 	uint uResult = SSH_LOGIN_FAILED;
-	if(pClient->CanUse("publickey") && SshKeys::Load(SSH_USER_DIRECTORY, KEY_FILE, Key))
+	if(pClient->CanUse("publickey") && SshKeys::Load(SSH_USER_NAME, KEY_FILE, Key))
 	{
 		uResult = pClient->TryKey(Key);
 		WipeBytes(Key, sizeof(Key));

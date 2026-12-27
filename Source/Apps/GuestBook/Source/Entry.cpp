@@ -4,9 +4,9 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     GUESTBOOK: a page of the web server where visitors leave a message, and an example of an application that makes a page. It is
-        started by WEBSERV for each request, see "applications" in AppData\WebServ\Settings.yaml and "Common/Web/WebRequest.h".
+        started by WEBSERV for each request, see "applications" in WebServ.bxe.yaml and "Common/Web/WebRequest.h".
 
-    The messages are in AppData\GuestBook\Messages.txt, a line for each: the time, the name and the text, which are encoded
+    The messages are in GuestBook.bxe.Messages.txt, a line for each: the time, the name and the text, which are encoded
         like in an address. To remove a message, remove its line.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -76,10 +76,6 @@ static const char *SaveMessage(const char *sName, const char *sText)
 	Line.AddUrl(sText);
 	Line.Add("\r\n");
 
-	char sDirectory[APPLICATION_MAX_PATH];
-	AppSettings::GetPath(APP_NAME, "", sDirectory);
-	sDirectory[strlen(sDirectory) - 1] = '\0'; //Without the last backslash.
-	FileSystem::CreateDirectory(sDirectory); //The first time, there is none.
 	File Output;
 	if(Line.Failed() || !OpenMessages(&Output, FILE_WRITE | FILE_CREATE | FILE_APPEND)
 		|| Output.Write(Line.Text(), Line.Length()) != Line.Length())
@@ -206,7 +202,7 @@ extern "C" int ApplicationMain(void)
 	WebRequest Request;
 	if(!Request.Read())
 	{
-		printf("\nGUESTBOOK makes a page for WEBSERV, see \"applications\" in AppData\\WebServ\\Settings.yaml.\n");
+		printf("\nGUESTBOOK makes a page for WEBSERV, see \"applications\" in WebServ.bxe.yaml.\n");
 		return 1;
 	}
 

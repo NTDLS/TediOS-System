@@ -26,7 +26,6 @@ static const char *const KernelAssemblies[] = { "Start", "BIOS", "ApStart" };	//
 #define COUNT(List)	(sizeof(List) / sizeof(List[0]))
 
 //From FileSystem:
-#define APPS_DIRECTORY		"Apps"
 #define LIBRARIES_DIRECTORY	"System\\Libraries"
 #define KERNEL_SYMBOLS		"System\\Kernel.sym"
 #define HEADERS_DIRECTORY	"Development\\Includes"
@@ -345,6 +344,19 @@ static void DeleteFiles(const String &Directory, const char *sExtension)
 	}
 }
 
+//In all directories of Apps. What the applications come with stays.
+static void DeleteApplicationsIn(const String &Directory)
+{
+	const List<String> Old = Files::DirectoryExists(Directory) ? Files::InTree(Directory) : List<String>();
+	for(uint uFile = 0; uFile < Old.Count(); uFile++)
+	{
+		if(Files::Extension(Old[uFile]).IsSameName(APPLICATION_EXTENSION))
+		{
+			Files::Delete(Old[uFile]);
+		}
+	}
+}
+
 //Never leaves a stale application behind to be mistaken for a good build. Complete: all applications of their repositories. Others there do not exist any more.
 void Builder::DeleteApplications(const List<BuildTarget *> &Targets, const List<BuildTarget *> &Complete)
 {
@@ -355,7 +367,7 @@ void Builder::DeleteApplications(const List<BuildTarget *> &Targets, const List<
 		const String FileSystem = GetFileSystem(Complete[uTarget]->SourceRoot());
 		if(Done.Add(FileSystem.Text()))
 		{
-			DeleteFiles(FileSystem + "\\" APPS_DIRECTORY, APPLICATION_EXTENSION);
+			DeleteApplicationsIn(FileSystem + "\\" APPS_DIRECTORY);
 			DeleteFiles(FileSystem + "\\" LIBRARIES_DIRECTORY, LIBRARY_EXTENSION);
 		}
 	}

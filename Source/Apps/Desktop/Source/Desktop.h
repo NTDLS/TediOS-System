@@ -5,15 +5,15 @@
 /*
     Desktop: the desktop, with icons and a taskbar. The taskbar displays the forms of the applications that Desktop started,
         and those that they started, like from the command line of Cmd. The round button at its left, Task,
-        opens a menu with the shortcuts of AppData\Desktop\Menu, "Run..." to start an application by its name,
+        opens a menu with the shortcuts of Menu, "Run..." to start an application by its name,
         "Preferences..." for the settings of the user, and "End Session" to exit, restart or shut down. CTRL+C does not end it.
         See Documentation/Guide/Desktop.md.
 
     Background  The whole screen above the taskbar, below every other form, with the icons of
-                AppData\Desktop\Contents: an IconView.
+                Contents: an IconView.
     IconView    The icons: a double click opens one, the right button displays the menu for files that Explore has too, and they can be
-                dragged to another place of the grid, which is kept in AppData\Desktop\Layout.yaml, or to and from other forms.
-    Taskbar     The shortcuts of AppData\Desktop\Taskbar are icons beside the clock.
+                dragged to another place of the grid, which is kept in Layout.yaml, or to and from other forms.
+    Taskbar     The shortcuts of Taskbar are icons beside the clock.
                 Always on top, and a click on it leaves the keys with the active form: a click on the button of a
                 form activates it, minimizes it when it is active, and displays it again when it is minimized.
     VolumeButton  The loudspeaker beside the clock: a click opens VolumeForm, and the wheel changes the volume. See Volume.cpp.
@@ -78,8 +78,7 @@ struct DesktopEntry {
 };
 
 namespace DesktopFiles {
-	//A directory of AppData\Desktop, like "C:\AppData\Desktop\Menu": next to the directory of Desktop, or on C:.
-	//sSub NULL for AppData\Desktop itself.
+	//A directory next to Desktop.bxe, like "C:\Apps\Desktop\Menu". sSub NULL for the one that they are all in.
 	void Directory(const char *sSub, char *sOut);
 
 	//The color of the desktop in Settings.yaml, COLOR_DESKTOP if there is none.
@@ -102,7 +101,7 @@ namespace DesktopFiles {
 	//Adds the Trash Bin at the end. NULL without memory, then nothing has changed.
 	DesktopEntry *AddTrash(DesktopEntry *pEntries, uint *pCount);
 	const Image *TrashIcon(bool bEmpty);
-	//Changes when the files in a directory of AppData\Desktop change, and with bSubDirectories those in its directories. To see that
+	//Changes when the files in a directory of Desktop change, and with bSubDirectories those in its directories. To see that
 	//without reading all of them again.
 	uint Signature(const char *sSub, bool bSubDirectories = false);
 
@@ -183,7 +182,7 @@ private:
 	void OnDeactivated(Component *pSender);
 };
 
-//The volume of the system. It is kept in AppData\Desktop\Settings.yaml.
+//The volume of the system. It is kept in Settings.yaml.
 class VolumeButton : public IconButton {
 public:
 	VolumeButton(void);
@@ -234,7 +233,7 @@ public:
 	virtual ~Taskbar(void);
 
 	void OpenPreferences(void);
-	EventHandler SettingsSaved;		//By the form of the preferences: AppData\Desktop\Settings.yaml may have changed.
+	EventHandler SettingsSaved;		//By the form of the preferences: Settings.yaml may have changed.
 	void Started(uint uProcessId);	//An application that Desktop started: its forms get buttons.
 
 protected:
@@ -253,13 +252,13 @@ private:
 	void UpdateClock(void);
 	void PlaceRight(void);			//The clock, and the loudspeaker and the shortcuts at its left.
 
-	//The shortcuts of AppData\Desktop\Taskbar.
+	//The shortcuts of the directory Taskbar.
 	void LoadShortcuts(void);
 	void FreeShortcuts(void);
 	void CheckShortcuts(void);		//Loads them again when the directory has changed.
 	void OnShortcut(Component *pSender);
 
-	//The menu, from AppData\Desktop\Menu. Reading that takes a while, so it is done before the menu is needed, and again when the
+	//The menu, from the directory Menu. Reading that takes a while, so it is done before the menu is needed, and again when the
 	//files have changed.
 	void BuildMenu(void);
 	void OnCheckMenu(Component *pSender);

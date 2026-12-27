@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     The background of Desktop and its icons, see Desktop.h. The icons are on a grid of cells, in columns from the top
-        left. Where each one is, is kept in AppData\Desktop\Layout.yaml by the name of its file:
+        left. Where each one is, is kept in Layout.yaml by the name of its file:
 
             icons:
               - file: "Computer.lnk"

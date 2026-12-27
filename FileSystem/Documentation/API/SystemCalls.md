@@ -209,7 +209,7 @@ Paths look like "C:\Folder\File.txt", and always start at the root directory.
 |---|---|---|
 | 86 | `SYS_PROCESS_RUN` | `(const char *sPath, const char *sArguments, int *pExitCode, uint uInputId)` -> PROCESSRESULT, returns when the process exits. pExitCode can be `NULL` |
 | 87 | `SYS_PROCESS_GETARGUMENTS` | `(char *sOut, uint uMaxSize)` the text that `SYS_PROCESS_RUN` was called with. Returns its whole length, also when it did not fit |
-| 88 | `SYS_PROCESS_GETPATH` | `(char *sOut, uint uMaxSize)` the file of the process, like "C:\Apps\FileMan.bxe". |
+| 88 | `SYS_PROCESS_GETPATH` | `(char *sOut, uint uMaxSize)` the file of the process, like "C:\Apps\Utility\FileMan.bxe". |
 | 89 | `SYS_PROCESS_GETDIRECTORY` | `(char *sOut, uint uMaxSize)` the current directory, like "C:\Folder". Empty if it has none. |
 | 90 | `SYS_PROCESS_SETDIRECTORY` | `(const char *sPath)` -> bool, a complete path of a directory that exists. A process starts in the current directory of the process that started it. |
 | 91 | `SYS_PROCESS_START` | `(const char *sPath, const char *sArguments, uint *pId)` -> PROCESSRESULT, `PROCESS_EXITED` if it started. It runs at the same time, on a console of its own: see `SYS_PROCESS_SHOW`. |

@@ -23,7 +23,7 @@ static const char *NameOf(const char *sPath)
 	return sPath + LastIndexOf(sPath, '\\') + 1;
 }
 
-//"Paint" of "C:\Apps\Paint.bxe". sOut must have room for FILE_MAX_NAME characters.
+//"Paint" of "C:\Apps\Paint\Paint.bxe". sOut must have room for FILE_MAX_NAME characters.
 static void ShownName(const char *sApplication, char *sOut)
 {
 	snprintf(sOut, FILE_MAX_NAME, "%s", NameOf(sApplication));
@@ -42,13 +42,6 @@ static char *CopyOf(const char *sText)
 		strcpy(sCopy, sText);
 	}
 	return sCopy;
-}
-
-//The directory of this application, where the others are too.
-static void ApplicationDirectory(char *sOut)
-{
-	strcpy(sOut, GetApplicationPath());
-	sOut[LastIndexOf(sOut, '\\') + 1] = '\0';
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -149,10 +142,12 @@ void OpenWithDialog::OnActivated(Component *pSender)
 void OpenWithDialog::OnSearch(Component *pSender)
 {
 	char sDirectory[APPLICATION_MAX_PATH];
-	ApplicationDirectory(sDirectory);
 	OpenFileDialog Dialog;
 	Dialog.SetText("Search for app");
-	Dialog.SetDirectory(sDirectory);
+	if(FindSystemFile(APPS_DIRECTORY, sDirectory))
+	{
+		Dialog.SetDirectory(sDirectory);
+	}
 	Dialog.SetExtension(APPLICATION_EXTENSION);
 	if(Dialog.ShowDialog(this) != DIALOG_OK)
 	{
@@ -165,14 +160,10 @@ void OpenWithDialog::OnSearch(Component *pSender)
 		return;
 	}
 
-	//One next to this application goes by its name alone, which also works when TediOS is on another disk.
-	char sName[FILE_MAX_NAME];
+	//One that comes with TediOS goes by its name alone, which also works when TediOS is on another disk.
+	char sName[FILE_MAX_NAME], sSystem[APPLICATION_MAX_PATH];
 	ShownName(sPath, sName);
-	const uint uDirectory = NameOf(sPath) - sPath;
-	char sItsDirectory[APPLICATION_MAX_PATH];
-	memcpy(sItsDirectory, sPath, uDirectory);
-	sItsDirectory[uDirectory] = '\0';
-	const int iApp = this->AddApp((strcmpi(sDirectory, sItsDirectory) == 0) ? sName : sPath);
+	const int iApp = this->AddApp((FindSystemApplication(sName, sSystem) && strcmpi(sSystem, sPath) == 0) ? sName : sPath);
 	if(iApp >= 0)
 	{
 		this->Apps.SetSelectedIndex(iApp);

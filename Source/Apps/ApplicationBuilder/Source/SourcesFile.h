@@ -17,7 +17,7 @@
                                        earlier line has put there. It can also be one file.
         copy-headers ..\Forms Development\X  The same, but only the headers, and not those of the directories in it.
     Only for an application:
-        output Development\X           Goes to that directory of TediOS instead of Apps.
+        output Development\X           Goes to that directory of TediOS instead of Apps\<name>, or Apps\Utility without forms.
         link-option --gc-sections      An option for the linker.
     Only for a library:
         archive                        What uses it gets its own copy of the parts that it needs. There is no file for it in TediOS.
@@ -74,7 +74,7 @@ public:
 	StringSet ExcludedFiles;			//Also those in SourceFiles.
 	String CompilerOptions;
 	COMPILEROPTIONS LastOptions;		//After those of the libraries that it uses.
-	String OutputDirectory;				//Where the application goes, from FileSystem. Empty for Apps.
+	String OutputDirectory;				//Where the application goes, from FileSystem. Empty for the usual one.
 	String LinkerOptions;				//For the application. Starts with a space, unless there are none.
 	bool bArchive;
 	bool bOnDemand;						//The build of everything leaves it out.

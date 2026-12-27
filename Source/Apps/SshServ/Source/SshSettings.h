@@ -3,7 +3,7 @@
 #define _SSHSERV_SSHSETTINGS_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    What SSHSERV keeps in AppData\SshServ:
+    What SSHSERV keeps next to it, with SshServ.bxe. before each name (Settings.yaml is SshServ.bxe.yaml):
 
         Settings.yaml       The settings. They are read once, at the start. What is not in it has its default.
         HostKey.yaml        The secret key by which a client knows this system again. Made at the first start.
@@ -20,7 +20,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define SSH_NAME				"SshServ"	//The directory in AppData.
+#define SSH_NAME				"SshServ"
 #define SSH_DEFAULT_PORT		22
 #define SSH_DEFAULT_CLIENTS		8
 #define SSH_MAX_CLIENTS			64

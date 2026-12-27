@@ -5,7 +5,7 @@
 /*
     What ssh and scp do until they are logged in, with the questions to the user: which server it is, whether its key is the right one, and who logs in.
 
-    AppData\Ssh has what both of them need:
+    Next to Ssh is what both of them need, with Ssh.bxe. before each name:
         known_hosts     The keys of the servers, as in the files of OpenSSH: "name ssh-ed25519 AAAA...", or "[name]:port ssh-ed25519 AAAA...".
         Key.yaml        The secret key of the user, to log in without a password. Only there after "ssh -k".
         Key.pub         Its public half, for the file authorized_keys of a server.
@@ -19,7 +19,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define SSH_USER_DIRECTORY		"Ssh"		//In AppData.
+#define SSH_USER_NAME			"Ssh"
 #define SSH_MAX_HOST			256
 
 typedef struct _tag_Ssh_Target {

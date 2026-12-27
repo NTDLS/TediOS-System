@@ -3,7 +3,7 @@
 #define _DESKTOP_ENTRY_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Desktop: the desktop with icons and a taskbar, see Desktop.h. Start it from the shell: "desktop". Task, End Session, Exit ends it,
+    Desktop: the desktop with icons and a taskbar, see Desktop.h. Start it from the shell: "\apps\desktop\desktop". Task, End Session, Exit ends it,
         and the applications on its desktop with it.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -47,7 +47,7 @@ void RunForm::OnOk(Component *pSender)
 	}
 
 	char sPath[APPLICATION_MAX_PATH];
-	if(!FindApplication(sName, sPath))
+	if(!FindInstalledApplication(sName, sPath))
 	{
 		char sError[APPLICATION_MAX_PATH + 32];
 		snprintf(sError, sizeof(sError), "There is no application \"%s\".", sName);

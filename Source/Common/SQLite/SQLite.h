@@ -7,7 +7,7 @@
         the C functions of "sqlite3.h", which stay available through Handle(). Applications name the library SQLite in Build.bat.
 
         SQLite Db;
-        if(!Db.Open("C:\\AppData\\Shop\\Shop.db"))
+        if(!Db.Open("C:\\Apps\\Shop\\Shop.db"))
         {
             printf("%s\n", Db.GetError());
             return 1;

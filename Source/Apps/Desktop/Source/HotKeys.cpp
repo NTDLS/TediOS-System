@@ -72,7 +72,7 @@ void Taskbar::StartNamed(const char *sName)
 	char sPath[APPLICATION_MAX_PATH];
 	char sError[APPLICATION_MAX_PATH + 64];
 	uint uId = 0;
-	if(!FindApplication(sName, sPath))
+	if(!FindInstalledApplication(sName, sPath))
 	{
 		snprintf(sError, sizeof(sError), "There is no application \"%s\".", sName);
 		MessageBox::Show(this, sError, "Desktop", MB_OK, ICON_ERROR);

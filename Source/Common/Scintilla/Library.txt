@@ -1,4 +1,4 @@
-# Scintilla, the text editor, and Lexilla, the languages for it. See Tools/ApplicationBuilder/SourcesFile.cs for what can be here.
+# Scintilla, the text editor, and Lexilla, the languages for it. See SourcesFile.h of ApplicationBuilder for what can be here.
 # Applications only include ScintillaEditor.h. The C++ library is in the file of this library, and nothing outside sees it.
 uses LibStdCxx
 uses Newlib

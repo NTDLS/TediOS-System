@@ -28,7 +28,7 @@ Other clients need the same address, and "Streamable HTTP" as the kind of connec
 
 ## The settings
 
-`AppData\McpServ\Settings.yaml`. They are read at the start.
+`Apps\Utility\McpServ.bxe.yaml`. They are read at the start.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -99,8 +99,8 @@ It debugs one process at a time. For lines and variables, compile with `-g`. Wit
 The same server has all files at `/files/`, for large ones and those that are not text:
 
 ```bat
-curl http://192.168.1.50:8765/files/C:/Apps/Notepad.bxe -o Notepad.bxe
-curl -T Notepad.bxe http://192.168.1.50:8765/files/C:/Apps/Notepad.bxe
+curl http://192.168.1.50:8765/files/C:/Apps/Notepad/Notepad.bxe -o Notepad.bxe
+curl -T Notepad.bxe http://192.168.1.50:8765/files/C:/Apps/Notepad/Notepad.bxe
 ```
 
 A path of a directory gives what is in it. So a new application from the PC is in TediOS with one command.
@@ -109,7 +109,7 @@ A path of a directory gives what is in it. So a new application from the PC is i
 
 - **A tool crashes the server**: a second process does the work, and the first one starts it again after a second. The client can go on. Consoles and the debugger start from the beginning.
 - **The kernel crashes**: the system restarts after `restartSeconds`. With *MCP server* in Startup, the client can go on, and `read_kernel_log` with `log` = `previous` says why.
-- **A new version of `mcpserv` itself**: copy it to `C:\Apps`, and terminate the server with `kill_process`. It starts again from the new file.
+- **A new version of `mcpserv` itself**: copy it to `C:\Apps\Utility`, and terminate the server with `kill_process`. It starts again from the new file.
 - **Output is missing** from a command that was terminated: an application keeps `printf()` for a moment when it writes to a pipe. Use `console_start` for one that does not end.
 
 ## In the source

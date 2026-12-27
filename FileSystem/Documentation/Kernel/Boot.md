@@ -9,7 +9,7 @@ prepared, on a PC with a BIOS and on one with [UEFI](#uefi). With a BIOS, all th
 | USB stick | `DiskBoot.asm`, `boot\diskboot.bin` written by `ImageBuilder` | with the Simple File System, by their path | the shell |
 | Hard disk | `DiskBoot.asm`, `boot\diskboot.bin` written by `install` | with the Simple File System, by their path | the shell |
 
-The shell is `apps\shell.bxe` with the library that it uses, `system\libraries\tedios.bxl`. Both lists are in `SfsFiles` in `Loader.asm` and
+The shell is `apps\Utility\shell.bxe` with the library that it uses, `system\libraries\tedios.bxl`. Both lists are in `SfsFiles` in `Loader.asm` and
 `BootFiles` in `ImageFiles.cpp` of `ImageBuilder`.
 
 ## Steps with a BIOS
@@ -25,7 +25,7 @@ The shell is `apps\shell.bxe` with the library that it uses, `system\libraries\t
    `BOOTINFO` (`Source/Apps/Kernel/Source/Core/BootInfo.h`, at `0x1000`).
 6. `Start.asm` clears the zeroed data of the kernel, and looks whether the processor is 64-bit. If not, it says so in red and stops. It makes
    page tables for the first 4 GB of addresses, switches to 64-bit mode and calls `main()`, which makes better ones later.
-7. The kernel looks for the disk or CD that it started from (`CreateBootDisk()` in `SimpleFileSystem.cpp`), and starts `Apps\shell.bxe` of it. Only when
+7. The kernel looks for the disk or CD that it started from (`CreateBootDisk()` in `SimpleFileSystem.cpp`), and starts `Apps\Utility\shell.bxe` of it. Only when
    it can not read that, it copies the files to the read-only disk `X:`, and starts the shell from there.
 
 ## When there is an X:
@@ -101,12 +101,12 @@ VBoxManage setextradata "<machine>" VBoxInternal/CPUM/MtrrVarCountIsVirtual 0
 | 0 | 4 | `TLDR` |
 | 4 | 2 | Sector size of the boot drive: 2048 on a CD, otherwise 512 |
 | 6 | 2 | Number of files. 0: read the Simple File System instead |
-| 8 | 256 * 64 | The files, the first is the kernel: the first sector (4 bytes), the size (4 bytes), the name like `apps/shell.bxe` (56 bytes, with a null) |
+| 8 | 256 * 64 | The files, the first is the kernel: the first sector (4 bytes), the size (4 bytes), the name like `apps/Utility/shell.bxe` (56 bytes, with a null) |
 
 The loader does not read ISO 9660: the build knows where it put each file on the CD, and that each file is in one piece.
 
 Names on the CD are letters, digits, `_`, `-`, `+` and dots, up to 95 characters. That is more than ISO 9660 allows, but TediOS and Windows read it. Both the CD and the stick keep
-the case that the names have in the directory `FileSystem` of the source, like `Apps\Explore.bxe`, `AppData\Desktop\Menu\Games` and
+the case that the names have in the directory `FileSystem` of the source, like `Apps\Explore\Explore.bxe`, `Apps\Desktop\Menu\Games` and
 `System\Icons\Warning_32.png`. The standard asks for upper case, but the CD driver ignores the case, so `dir d:\apps` finds `Apps`. The build only uses
 lower case to sort the names and to see that two are not the same.
 

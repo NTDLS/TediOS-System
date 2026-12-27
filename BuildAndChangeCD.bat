@@ -1,6 +1,6 @@
 @ECHO OFF
 REM Builds everything, then gives the running Hyper-V virtual machine "TediOS" the new boot CD, as drive D:. The new applications
-REM can then be used without starting again, like "d:\apps\sha1", or copied to the disk with "install".
+REM can then be used without starting again, like "d:\apps\utility\sha1", or copied to the disk with "install".
 SETLOCAL
 
 CALL "%~dp0BuildEverything.bat" || GOTO Failed

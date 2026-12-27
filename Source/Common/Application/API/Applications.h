@@ -33,7 +33,7 @@ const char *StartErrorText(uint uResult);
 uint ListLibraries(LIBRARYINFO *pOut, uint uMaxCount);	//The libraries in memory. Returns how many, also those that did not fit.
 uint ListDrivers(DRIVERLISTITEM *pOut, uint uMaxCount);	//All in System\Drivers, also those that are not needed. The same.
 
-//The file that this application was loaded from, like "C:\Apps\FileMan.bxe".
+//The file that this application was loaded from, like "C:\Apps\Utility\FileMan.bxe".
 const char *GetApplicationPath(void);
 
 //The current directory, like "C:\Folder". An application starts in the directory of the application that started it, which for the
@@ -74,12 +74,16 @@ bool FindApplication(const char *sName, char *sOut);
 //The same for a batch file, which the shell runs. BATCH_EXTENSION (".BAT") is added if the name has no extension.
 bool FindBatchFile(const char *sName, char *sOut);
 
-//Finds a file or directory that comes with TediOS, like "System\Icons": next to the directory of this application ("D:\Apps\Edit.bxe"
-//	gives "D:\System\Icons"), or next to one that it is in ("D:\Apps\VisualDev\IDE\VisualDev.bxe" gives the same), or else on the disk that
-//	TediOS started from, C:, the CD or X:. sOut must have room for APPLICATION_MAX_PATH characters.
+//Finds a file or directory that comes with TediOS, like "System\Icons": next to one of the directories that this application is in
+//	("D:\Apps\Paint\Paint.bxe" gives "D:\System\Icons"), or else on the disk that TediOS started from, C:, the CD or X:. sOut must have room for APPLICATION_MAX_PATH characters.
 bool FindSystemFile(const char *sName, char *sOut);
 
-//Like FindApplication(), or else next to this application: for one that comes with TediOS, also when there is no PATH.
+//An application that comes with TediOS by its name: "Paint" is Apps\Paint\Paint.bxe, and "Edit" is Apps\Utility\Edit.bxe, on a disk of
+//	FindSystemFile(). Those with forms have a directory of their own.
+bool FindSystemApplication(const char *sName, char *sOut);
+
+//Like FindApplication(), or else FindSystemApplication(): for what starts applications with forms, which are not in PATH. A path without a disk, like
+//	"Apps\Desktop\Desktop.bxe", can also be one of FindSystemFile().
 bool FindInstalledApplication(const char *sName, char *sOut);
 
 //Makes a complete path ("C:\Folder\File.txt") of a path that can be relative to the current directory, with "." and "..".

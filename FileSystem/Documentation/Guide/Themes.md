@@ -5,7 +5,7 @@ button where the desktop is empty: every open form has it at once. The rest of t
 
 ## A theme of your own
 
-The themes are the files of `AppData\Desktop\Themes`. Copy one of them under another name and change it, for example `Ocean.yaml`:
+The themes are the files of `Apps\Desktop\Themes`. Copy one of them under another name and change it, for example `Ocean.yaml`:
 
 ```yaml
 name: Ocean
@@ -30,7 +30,7 @@ accent: "#107C10"
 `accent` is a color of the user for title bars and for what is selected. It replaces `select`, `selectText`, `selectDim`, `menuHot`, `buttonHot`,
 `buttonPressed`, and the four of the active title bar, all made from this one color. Text on it is black or white, whichever can be read better. Without a value, the theme decides.
 
-When there is no such theme, the forms are light. The color of the desktop does not belong to the theme, it is in `AppData\Desktop\Settings.yaml`.
+When there is no such theme, the forms are light. The color of the desktop does not belong to the theme, it is in `Apps\Desktop\Settings.yaml`.
 
 `install` keeps the themes that are on the disk already. To get the ones of a newer TediOS, delete them before.
 

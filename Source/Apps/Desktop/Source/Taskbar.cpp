@@ -334,7 +334,7 @@ void Taskbar::PlaceButtons(void)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//An icon for each file of AppData\Desktop\Taskbar, at the left of the loudspeaker in the order of their names.
+//An icon for each file of the directory Taskbar, at the left of the loudspeaker in the order of their names.
 void Taskbar::LoadShortcuts(void)
 {
 	this->FreeShortcuts();
@@ -464,7 +464,7 @@ void Taskbar::FreeMenuEntries(void)
 	}
 }
 
-//The shortcuts and the other files of AppData\Desktop\Menu, its directories as submenus, then Run..., Preferences... and End Session.
+//The shortcuts and the other files of the directory Menu, its directories as submenus, then Run..., Preferences... and End Session.
 void Taskbar::BuildMenu(void)
 {
 	this->Menu.Clear();

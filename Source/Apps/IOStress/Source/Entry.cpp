@@ -5,7 +5,7 @@
 /*
     Measures how fast files are written and read, in pieces of several sizes, and checks that what is read is what was written.
         IOStress [directory] [MB]   uses a file of that size, 16 MB if it is not given, in the directory. Without one, in
-                                        AppData\IOStress. Each measurement stops after IO_MAX_TIME, and counts what it did until then.
+                                        IOStress.bxe.Test, next to it. Each measurement stops after IO_MAX_TIME, and counts what it did until then.
     It measures everything twice: without the write cache of the kernel, and with it. Then it sets the cache back as it was.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -386,7 +386,7 @@ extern "C" int ApplicationMain(void)
 	printf("\n"); //The shell leaves the cursor after the command.
 	if(!NextArgument(&sArguments, sDirectory, sizeof(sDirectory)))
 	{
-		AppSettings::GetPath("IOStress", "", sDirectory);
+		AppSettings::GetPath("IOStress", "Test", sDirectory);
 	}
 	uint uLength = strlen(sDirectory);
 	if(uLength > 0 && sDirectory[uLength - 1] == '\\')

@@ -1,4 +1,4 @@
-# The C++ library of GCC. See Tools/ApplicationBuilder/SourcesFile.cs for what can be here.
+# The C++ library of GCC. See SourcesFile.h of ApplicationBuilder for what can be here.
 separate
 archive Development\Libraries\libstdc++.a
 uses Newlib

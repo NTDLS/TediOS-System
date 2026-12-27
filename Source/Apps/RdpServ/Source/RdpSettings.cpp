@@ -48,7 +48,7 @@ bool RdpSettings::Load(void)
 	const int iLogin = Data.GetInt("loginSeconds", RDP_DEFAULT_LOGIN);
 	if(iPort < 1 || iPort > 65535 || iLogin < 5 || iLogin > 3600)
 	{
-		printf(SETTINGS_FILE ": port is 1 to 65535, and loginSeconds 5 to 3600.\n");
+		printf("%s: port is 1 to 65535, and loginSeconds 5 to 3600.\n", sPath);
 		return false;
 	}
 	this->uPort = iPort;
@@ -78,7 +78,7 @@ bool RdpSettings::LoadCertificate(TlsCertificate *pOut)
 	{
 		if(!pOut->Load(sCertificate, sKey))
 		{
-			printf("%s\nDelete " CERTIFICATE_FILE " and " KEY_FILE " in AppData\\" RDP_NAME " to get new ones.\n", pOut->ErrorText());
+			printf("%s\nDelete %s and %s to get new ones.\n", pOut->ErrorText(), sCertificate, sKey);
 			return false;
 		}
 		return true;

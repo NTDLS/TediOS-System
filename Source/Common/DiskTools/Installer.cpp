@@ -22,9 +22,14 @@
 static const char * const gKeep[] = { "Startup.yaml", "Associations.yaml", "Network.yaml", "Preferences.yaml" };
 
 //The directories that come with TediOS: an installation replaces their files, except those of gKeep. In all others, the files that are there
-//	already stay.
-static const char * const gReplaced[] = { INSTALL_APPS_DIRECTORY, INSTALL_SYSTEM_DIRECTORY, INSTALL_DEVELOPMENT_DIRECTORY,
-	INSTALL_DOCUMENTATION_DIRECTORY };
+//	already stay, except applications in Apps.
+static const char * const gReplaced[] = { INSTALL_SYSTEM_DIRECTORY, INSTALL_DEVELOPMENT_DIRECTORY, INSTALL_DOCUMENTATION_DIRECTORY };
+
+enum EXISTINGFILES {
+	EXISTING_REPLACE,		//Except those of gKeep.
+	EXISTING_APPLICATIONS,	//Only replaces applications.
+	EXISTING_KEEP
+};
 
 //What is going on while Install() runs.
 struct INSTALLRUN {
@@ -61,9 +66,15 @@ static bool IsInList(const char *sName, const char * const *pList, uint uCount)
 }
 
 //Is it a file that the user changes, so that an installation leaves it alone?
-static bool IsKept(const char *sName)
+static bool IsKept(const char *sName, EXISTINGFILES eExisting)
 {
-	return IsInList(sName, gKeep, sizeof(gKeep) / sizeof(gKeep[0]));
+	const int iEnd = (int)strlen(sName) - (int)strlen(APPLICATION_EXTENSION);
+	switch(eExisting)
+	{
+		case EXISTING_REPLACE: return IsInList(sName, gKeep, sizeof(gKeep) / sizeof(gKeep[0]));
+		case EXISTING_APPLICATIONS: return iEnd < 0 || strcmpi(sName + iEnd, APPLICATION_EXTENSION) != 0;
+		default: return true;
+	}
 }
 
 //Tells the caller how far it is, before a file is copied.
@@ -139,9 +150,8 @@ static bool MakeDirectory(INSTALLRUN *pRun, const char *sDirectory)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//Copies a directory with all files and directories in it. The target directory is created if needed. bKeep: files that are
-//	there already stay as they are. Those of gKeep always do.
-static bool CopyDirectory(INSTALLRUN *pRun, const char *sSourceDirectory, const char *sTargetDirectory, bool bKeep)
+//Copies a directory with all files and directories in it. The target directory is created if needed.
+static bool CopyDirectory(INSTALLRUN *pRun, const char *sSourceDirectory, const char *sTargetDirectory, EXISTINGFILES eExisting)
 {
 	SYSFILEINFO Existing;
 	char sSource[APPLICATION_MAX_PATH];
@@ -161,12 +171,12 @@ static bool CopyDirectory(INSTALLRUN *pRun, const char *sSourceDirectory, const 
 
 		if(Info.uAttributes & FILEATTRIB_DIRECTORY)
 		{
-			if(!CopyDirectory(pRun, sSource, sTarget, bKeep))
+			if(!CopyDirectory(pRun, sSource, sTarget, eExisting))
 			{
 				return false;
 			}
 		}
-		else if((bKeep || IsKept(Info.sName)) && FileSystem::GetFileInfo(sTarget, &Existing))
+		else if(IsKept(Info.sName, eExisting) && FileSystem::GetFileInfo(sTarget, &Existing))
 		{
 			pRun->uDone += Info.uSize;
 		}
@@ -213,7 +223,9 @@ static bool CopyDisk(INSTALLRUN *pRun, char cSource, char cTarget, bool bMeasure
 		}
 		else if(bDirectory)
 		{
-			if(!CopyDirectory(pRun, sSource, sTarget, !IsInList(Info.sName, gReplaced, sizeof(gReplaced) / sizeof(gReplaced[0]))))
+			const EXISTINGFILES eExisting = (strcmpi(Info.sName, APPS_DIRECTORY) == 0) ? EXISTING_APPLICATIONS
+				: IsInList(Info.sName, gReplaced, sizeof(gReplaced) / sizeof(gReplaced[0])) ? EXISTING_REPLACE : EXISTING_KEEP;
+			if(!CopyDirectory(pRun, sSource, sTarget, eExisting))
 			{
 				return false;
 			}
@@ -236,24 +248,13 @@ static bool CopyDisk(INSTALLRUN *pRun, char cSource, char cTarget, bool bMeasure
 	return true;
 }
 
-//Writes the marker, a yaml file for this application in AppData: when it was installed, on which drive and the version.
+//Writes the marker, the yaml file of the application Install: when it was installed, on which drive and the version.
 static bool WriteMarker(INSTALLRUN *pRun, char cTarget)
 {
 	char sPath[APPLICATION_MAX_PATH];
 	char sText[256];
 	SystemDate Date;
 	SystemTime Time;
-
-	snprintf(sPath, sizeof(sPath), "%c:\\%s", cTarget, INSTALL_APPDATA_DIRECTORY);
-	if(!MakeDirectory(pRun, sPath))
-	{
-		return false;
-	}
-	snprintf(sPath, sizeof(sPath), "%c:\\%s", cTarget, INSTALL_MARKER_DIRECTORY);
-	if(!MakeDirectory(pRun, sPath))
-	{
-		return false;
-	}
 
 	GetDate(&Date);
 	GetTime(&Time);
@@ -340,7 +341,7 @@ static bool InstallBoot(INSTALLRUN *pRun, char cSource, const char *sDisk, bool 
 
 bool Installer::IsInstalled(char cDisk)
 {
-	char sPath[32];
+	char sPath[APPLICATION_MAX_PATH];
 	SYSSFSDISKINFO Disk;
 	SYSFILEINFO Info;
 

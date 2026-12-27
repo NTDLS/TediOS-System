@@ -59,7 +59,8 @@ same with `TediOS-System` alone:
 | File | What it is |
 |---|---|
 | `FileSystem\KERNEL.BIN` | The kernel |
-| `FileSystem\Apps\*.bxe` | The applications |
+| `FileSystem\Apps\<Name>\<Name>.bxe` | Each application with forms |
+| `FileSystem\Apps\Utility\*.bxe` | All others |
 | `FileSystem\boot\diskboot.bin`, `efiboot.bin` | The [boot loaders](../Kernel/Boot.md) for hard disks, for `install`: with a BIOS, and with UEFI |
 | `Images\TediOS.iso` | The boot CD |
 | `Images\TediOS.img` | The image for a USB stick, also a hard disk for a virtual machine |
@@ -97,7 +98,7 @@ the next build.
 | In `FileSystem` | On TediOS | What it is |
 |---|---|---|
 | `KERNEL.BIN` | `\KERNEL.BIN` | The kernel. Built, not in git |
-| `Apps` | `\Apps` | The applications. Built, not in git. `Build.bat` deletes applications that have no source any more |
+| `Apps` | `\Apps` | The applications, built, and in git what they start with, like the [shortcuts of Desktop](Desktop.md): see [Where files go](Programming.md#where-files-go). `Build.bat` deletes applications that have no source any more |
 | `System\Libraries` | `\System\Libraries` | The [libraries](../Kernel/Libraries.md) that applications share. Built, not in git |
 | `boot` | `\boot` | The boot loaders for hard disks. Built, not in git |
 | `Development` | `\Development` | [The SDK](SDK.md): headers, compilers and what is linked into applications, for `gcc`, `tcc` and `ld` in TediOS. Built, not in git |
@@ -110,7 +111,6 @@ the next build.
 | `System\Network.yaml` | `\System\Network.yaml` | [Where the system gets its address](Network.md) |
 | `System\TrustedRoots.pem` | `\System\TrustedRoots.pem` | [Who may sign certificates](../Libraries/Tls.md#the-trusted-roots) |
 | `System\Startup.yaml` | `\System\Startup.yaml` | [What runs at the start](Shell.md#startupyaml) |
-| `AppData` | `\AppData` | What applications start with, like the [shortcuts of Desktop](Desktop.md) |
 
 Names are letters, digits, `_`, `-`, `+` and dots, up to 95 characters.
 
@@ -126,7 +126,7 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" Notepad Forms Imaging
 | Part | Meaning |
 |---|---|
 | `"%~dp0"` | The directory of the application. Always this |
-| `Notepad` | The name: `FileSystem\Apps\Notepad.bxe`. It must be the name of the directory, with the same capitals |
+| `Notepad` | The name: `FileSystem\Apps\Notepad\Notepad.bxe`, or `FileSystem\Apps\Utility\Notepad.bxe` if `Forms` is not one of the libraries. It must be the name of the directory, with the same capitals |
 | `Forms Imaging` | The libraries that it uses: directories of `Source\Common` |
 
 | To use | Add | Page |
@@ -210,10 +210,10 @@ What is built goes to the `FileSystem` of the other directory, and nothing chang
 
 | In its `FileSystem` | What it is |
 |---|---|
-| `Apps\Chess.bxe` | The application. Built |
+| `Apps\Chess\Chess.bxe` | The application. Built |
 | `System\Libraries\CARDS.BXL` | A library of its own. Built |
-| `AppData\ModelView\Duck.obj` | What an application starts with, and the user can change. Pictures and sounds are [in the application](Resources.md) instead |
-| `AppData\Desktop\Menu\Games\Chess.lnk` | Its shortcut in the menu |
+| `Apps\ModelView\Duck.obj` | What an application starts with, and the user can change. Pictures and sounds are [in the application](Resources.md) instead |
+| `Apps\Desktop\Menu\Games\Chess.lnk` | Its shortcut in the menu |
 
 The same goes for what `copy` in a `Library.txt` or `Application.txt` copies. The objects are in `Obj` of TediOS.
 
@@ -301,7 +301,7 @@ BuildEverything.bat
 ```
 
 `Source\Apps\<Name>\Build.bat` builds one application here too. The results are in the `FileSystem` of the source, not on the disk that TediOS runs from.
-To use an application, copy it to `\Apps`. An application only starts with the version of a library that it was linked with, so if a library has changed,
+To use an application, copy it to its directory in `\Apps`. An application only starts with the version of a library that it was linked with, so if a library has changed,
 [install](Installing.md) from the new image instead.
 
 | Measured in a virtual machine with 12 CPUs and 8 GB | Time |

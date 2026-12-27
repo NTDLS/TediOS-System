@@ -58,7 +58,7 @@ public:
 	String Directory;
 	String Name;					//Of its file, without the extension.
 	List<String> Libraries;			//The directories in Common that it uses besides the application library, like Forms.
-	String OutputDirectory;			//From FileSystem.
+	String OutputDirectory;			//From FileSystem: Apps\<Name> with Forms, or Apps\Utility, or what Application.txt says.
 	String LinkerOptions;			//From Application.txt. Starts with a space, unless there are none.
 	List<String> Objects;			//To link, in this order.
 };

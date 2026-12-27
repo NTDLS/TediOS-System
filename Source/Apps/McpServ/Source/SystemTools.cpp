@@ -614,7 +614,7 @@ static const TOOL gTools[] = {
 	{ "run_command", TOOL_DESTROYS, "Runs a command of the shell, waits for it, and returns its text and exit code. For everything that ends by itself: compilers, git, copy, del.",
 		gRunParameters, RunCommand },
 	{ "start_application", 0, "Starts an application and does not wait for it. Returns the process id, and its form if it has one.", gStartParameters, StartOne },
-	{ "kill_process", TOOL_DESTROYS, "Terminates a process at once, without saving. form_action close asks it instead. For this server itself: it starts again, to try a new version of C:\\Apps\\McpServ.bxe.", gKillParameters, KillOne },
+	{ "kill_process", TOOL_DESTROYS, "Terminates a process at once, without saving. form_action close asks it instead. For this server itself: it starts again, to try a new version of C:\\Apps\\Utility\\McpServ.bxe.", gKillParameters, KillOne },
 	{ "console_start", 0, "Starts an application in a text console that stays open, for what is interactive or does not end. Works without a desktop.", gConsoleStartParameters,
 		ConsoleStart },
 	{ "console_type", 0, "Types into a console of console_start, and returns its screen afterwards.", gConsoleTypeParameters, ConsoleType },

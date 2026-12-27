@@ -714,7 +714,7 @@ void ExploreForm::OnShowExtensions(Component *pSender)
 {
 	if(!ViewSettings::SetShowExtensions(!ViewSettings::ShowExtensions()))
 	{
-		this->Fail("Could not write", "AppData\\Desktop\\Settings.yaml");
+		this->Fail("Could not write", "the settings of Desktop");
 		return;
 	}
 	this->FillList();
@@ -724,7 +724,7 @@ void ExploreForm::OnShowHidden(Component *pSender)
 {
 	if(!ViewSettings::SetShowHidden(!ViewSettings::ShowHidden()))
 	{
-		this->Fail("Could not write", "AppData\\Desktop\\Settings.yaml");
+		this->Fail("Could not write", "the settings of Desktop");
 		return;
 	}
 	this->Refresh();

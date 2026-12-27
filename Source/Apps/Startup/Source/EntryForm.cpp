@@ -43,7 +43,7 @@ void EntryForm::OnBrowse(Component *pSender)
 {
 	OpenFileDialog *pDialog = new OpenFileDialog();
 	char sPath[APPLICATION_MAX_PATH];
-	if(FindInstalledApplication(this->ApplicationBox.Text(), sPath) || FindSystemFile("Apps\\Startup.bxe", sPath))
+	if(FindInstalledApplication(this->ApplicationBox.Text(), sPath) || FindSystemApplication("Shell", sPath))
 	{
 		sPath[LastIndexOf(sPath, '\\')] = '\0';
 		pDialog->SetDirectory(sPath);

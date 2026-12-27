@@ -37,7 +37,7 @@ static void CopyText(char *sOut, uint uSize, const char *sText)
 	sOut[uSize - 1] = '\0';
 }
 
-//The directory that a path is in, without the \ at the end: "C:\Apps" of "C:\Apps\Desktop.bxe", "C:" of "C:\File".
+//The directory that a path is in, without the \ at the end: "C:\Apps\Desktop" of "C:\Apps\Desktop\Desktop.bxe", "C:" of "C:\File".
 static void ParentDirectory(const char *sPath, char *sOut, uint uSize)
 {
 	CopyText(sOut, uSize, sPath);
@@ -155,22 +155,12 @@ uint DesktopFiles::Color(void)
 
 void DesktopFiles::Directory(const char *sSub, char *sOut)
 {
-	//The disk and directory above the directory of Desktop: "C:" of "C:\Apps\Desktop.bxe".
-	char sApps[APPLICATION_MAX_PATH];
-	char sRoot[APPLICATION_MAX_PATH];
-	ParentDirectory(GetApplicationPath(), sApps, sizeof(sApps));
-	ParentDirectory(sApps, sRoot, sizeof(sRoot));
-	snprintf(sOut, APPLICATION_MAX_PATH, "%s\\AppData\\Desktop", sRoot);
-
-	SYSFILEINFO Info;
-	if(!FileSystem::GetFileInfo(sOut, &Info))
-	{
-		strcpy(sOut, "C:\\AppData\\Desktop");
-	}
 	if(sSub)
 	{
-		strncat(sOut, "\\", APPLICATION_MAX_PATH - strlen(sOut) - 1);
-		strncat(sOut, sSub, APPLICATION_MAX_PATH - strlen(sOut) - 1);
+		AppSettings::GetPath("Desktop", sSub, sOut);
+	}
+	else{
+		ParentDirectory(GetApplicationPath(), sOut, APPLICATION_MAX_PATH);
 	}
 }
 
@@ -226,7 +216,7 @@ static const Image *TargetIcon(const Shortcut *pShortcut, int iSize)
 	{
 		return ApplicationIcon::Get(pShortcut->sFile, iSize);
 	}
-	return (!pShortcut->sFile[0] && FindApplication(pShortcut->sApplication, sPath)) ? ApplicationIcon::Get(sPath, iSize) : NULL;
+	return (!pShortcut->sFile[0] && FindInstalledApplication(pShortcut->sApplication, sPath)) ? ApplicationIcon::Get(sPath, iSize) : NULL;
 }
 
 //Fills in what an entry is, how it is called and its icon.

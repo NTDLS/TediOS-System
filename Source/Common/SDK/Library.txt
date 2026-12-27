@@ -1,5 +1,5 @@
 # The SDK: what a compiler in TediOS needs for applications that use the libraries of TediOS. See Documentation/Guide/SDK.md, and
-# Tools/ApplicationBuilder/SourcesFile.cs for what can be here. There is no code in this directory that belongs to a library.
+# SourcesFile.h of ApplicationBuilder for what can be here. There is no code in this directory that belongs to a library.
 
 # The headers, in the same directories as in Source\Common, because they include each other. A new library also belongs in Options\SDK.rsp.
 copy Include Development\Includes\TediOS

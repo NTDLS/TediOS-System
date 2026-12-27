@@ -43,7 +43,7 @@ public:
 	bool Copy(const StartupEntry *pFrom);		//False if there is not enough memory.
 	bool SetArguments(const char *sArguments);	//The same.
 	const char *Arguments(void) const { return this->sArguments ? this->sArguments : ""; }
-	void FillName(void);						//Without a name it gets that of the application: "Notepad" for "C:\Apps\Notepad.bxe".
+	void FillName(void);						//Without a name it gets that of the application: "Notepad" for "C:\Apps\Notepad\Notepad.bxe".
 	bool IsSame(const StartupEntry *pOther) const;
 
 	char sName[STARTUPFILE_NAME_SIZE];			//What is displayed. When the file has none, it is that of the application.

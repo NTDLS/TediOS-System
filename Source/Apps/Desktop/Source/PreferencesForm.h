@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     PreferencesForm: the form for the settings of the user, "Preferences..." in the menu of Task and of the right button on the desktop.
-        It writes System\Preferences.yaml, and the color and the size of the desktop to AppData\Desktop\Settings.yaml. The applications on the
+        It writes System\Preferences.yaml, and the color and the size of the desktop to Settings.yaml of Desktop. The applications on the
         desktop have the new ones at once, see Desktop::PreferencesChanged().
 
     What its tabs display is in PreferencesPages.h.

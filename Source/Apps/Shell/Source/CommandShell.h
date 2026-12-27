@@ -12,7 +12,7 @@
 #define ONE_COMMAND		"/C "		//Before a command: the shell only runs that, and returns its exit code. Like for SshServ.
 #define EXIT_UNKNOWN	127			//The exit code for a command that does not exist, as elsewhere.
 #define DEFAULT_DISKS	"CDX"		//The disks in PATH, after the one that TediOS started from: installed, CD, memory disk.
-#define DEFAULT_PATH	"%c:\\Apps;%c:\\Apps\\VisualDev\\IDE;%c:\\Apps\\VisualDev\\Compiler"	//Of each disk.
+#define DEFAULT_PATH	"%c:\\" UTILITY_DIRECTORY	//Of each disk.
 
 #include "BatchFile.h"
 #include "Command.h"

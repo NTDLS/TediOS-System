@@ -7,7 +7,7 @@
         simple style sheets. No scripts.
         BROWSER            Displays the home page.
         BROWSER <address>  Displays this page: "example.com", "http://10.0.0.5:8080/a.html" or the path of a file.
-    Its settings, bookmarks, history and downloads are in AppData\Browser.
+    Its settings, bookmarks, history and downloads are next to it, in Apps\Browser.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

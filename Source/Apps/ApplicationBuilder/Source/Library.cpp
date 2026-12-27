@@ -16,7 +16,6 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 BuildTarget::BuildTarget(const String &Line)
-	: OutputDirectory("Apps")
 {
 	const int iQuote = LastIndexOf(Line.Text(), '"');
 	if(iQuote >= 2 && Line.Text()[0] == '"')
@@ -51,6 +50,12 @@ BuildTarget::BuildTarget(const String &Line)
 	{
 		FailBuild("This is not an application: %s", Line.Text());
 	}
+	bool bForms = false;
+	for(uint uLibrary = 0; uLibrary < this->Libraries.Count(); uLibrary++)
+	{
+		bForms = bForms || this->Libraries[uLibrary].IsSameName("Forms");
+	}
+	this->OutputDirectory = bForms ? String(APPS_DIRECTORY "\\") + this->Name : String(UTILITY_DIRECTORY);
 }
 
 String BuildTarget::SourceRoot(void) const

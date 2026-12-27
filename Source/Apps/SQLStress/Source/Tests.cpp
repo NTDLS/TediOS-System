@@ -878,7 +878,7 @@ static void FuzzDamage(const char *sPath, FUZZSTATE *pState, uint *pRandom)
 int Fuzz(uint uSeconds, uint uSeed)
 {
 	char sPath[STRESS_PATH_SIZE];
-	AppSettings::GetPath("SQLStress", "Fuzz.db", sPath);
+	AppSettings::GetPath("SQLStress", "Test\\Fuzz.db", sPath);
 	uint uRandom = uSeed | 1;
 	uint *pRandom = &uRandom;
 	FUZZSTATE State;

@@ -21,7 +21,8 @@ namespace FileTransfer.Cli
               put <local...> <remote>      Uploads. -r for directories.
               update <local> [disk]        Uploads what is not the same, from a FileSystem directory of the source to C:\, or
                                            the disk. Nothing, if an application was built with other libraries than those there.
-                                           Files outside of Apps, System, Development and Documentation are kept, but for -y.
+                                           Files that are there already are kept, but for -y: only applications, and what is in
+                                           System, Development and Documentation, are replaced.
               mkdir <directory...>            Creates directories, and the directories they are in. Also: md.
               rm <path...>                 Deletes. -r for directories. Also: del.
               mv <from...> <to>            Moves or renames on TediOS. Also: move, ren.

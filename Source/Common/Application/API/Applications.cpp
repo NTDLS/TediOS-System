@@ -607,21 +607,41 @@ bool FindSystemFile(const char *sName, char *sOut)
 	return false;
 }
 
-bool FindInstalledApplication(const char *sName, char *sOut)
+bool FindSystemApplication(const char *sName, char *sOut)
 {
-	if(FindApplication(sName, sOut))
-	{
-		return true;
-	}
-	if(IndexOf(sName, '\\') >= 0 || IndexOf(sName, ':') >= 0)
+	const int iEnd = (int)strlen(sName) - (int)strlen(APPLICATION_EXTENSION);
+	const int iLength = (iEnd > 0 && strcmpi(sName + iEnd, APPLICATION_EXTENSION) == 0) ? iEnd : (int)strlen(sName);
+	char sPath[APPLICATION_MAX_PATH];
+	if(iLength == 0 || iLength >= FILE_MAX_NAME || IndexOf(sName, '\\') >= 0 || IndexOf(sName, '/') >= 0 || IndexOf(sName, ':') >= 0)
 	{
 		return false;
 	}
+	snprintf(sPath, sizeof(sPath), APPS_DIRECTORY "\\%.*s\\%.*s" APPLICATION_EXTENSION, iLength, sName, iLength, sName);
+	if(FindSystemFile(sPath, sOut))
+	{
+		return true;
+	}
+	snprintf(sPath, sizeof(sPath), UTILITY_DIRECTORY "\\%.*s" APPLICATION_EXTENSION, iLength, sName);
+	return FindSystemFile(sPath, sOut);
+}
+
+bool FindInstalledApplication(const char *sName, char *sOut)
+{
+	if(FindApplication(sName, sOut) || FindSystemApplication(sName, sOut))
+	{
+		return true;
+	}
 	char sPath[APPLICATION_MAX_PATH];
-	strcpy(sPath, GetApplicationPath());
-	char *sEnd = sPath + LastIndexOf(sPath, '\\') + 1;
-	snprintf(sEnd, sizeof(sPath) - (sEnd - sPath), "%s", sName);
-	return FindApplication(sPath, sOut);
+	if(IndexOf(sName, '\\') <= 0 || IndexOf(sName, ':') >= 0 || strlen(sName) + strlen(APPLICATION_EXTENSION) >= sizeof(sPath))
+	{
+		return false;
+	}
+	strcpy(sPath, sName);
+	if(LastIndexOf(sPath, '.') < LastIndexOf(sPath, '\\'))
+	{
+		strcat(sPath, APPLICATION_EXTENSION);
+	}
+	return FindSystemFile(sPath, sOut);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

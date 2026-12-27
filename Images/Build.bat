@@ -4,12 +4,12 @@ REM   Build.bat [directories of repositories with other applications, like ..\..
 REM Both get everything in the directory FileSystem, at the same place: put a file there, and it is on the disks. Each of the others has
 REM a FileSystem too, with its own part. All are combined, and no file can be in two of them. This one has at least:
 REM   KERNEL.BIN     The kernel, from its Build.bat. The boot loader loads it, it is not an application.
-REM   Apps           The applications, from the Build.bat of each.
+REM   Apps           The applications, from the Build.bat of each. One with forms has a directory with its name, together with what it starts with, like
+REM                  the shortcuts of Desktop. All others are in Utility, and the names of their files start with that of the application.
 REM   System         The icons, where applications find them (Source\Common\Imaging\Icons.h), Startup.yaml, and in Libraries the
 REM                  libraries that applications share, which are built together with the applications. In Drivers the drivers that
 REM                  the kernel loads, from its Build.bat too.
 REM   Development    The SDK: headers, compilers and what is linked into applications, for the compilers in TediOS.
-REM   AppData        What applications start with, like the shortcuts of Desktop.
 REM   boot           The boot loaders for hard disks, which install writes to a disk: diskboot.bin for a BIOS and efiboot.bin for UEFI.
 REM                  They are made here.
 REM ImageBuilder writes the CD: ISO 9660, with names in lower case, and the USB stick: the Simple File System of TediOS,
@@ -93,10 +93,10 @@ FOR /D %%A IN ("%~2\*") DO (
 )
 EXIT /B 0
 
-REM The application in the directory %1 has the name that Build.bat gives it, the word after "%~dp0". It is in Apps of the repository %2, or where "output"
-REM in its Application.txt says. The Build.bat of several that belong together, like Visual Dev, only calls those in the directories below it.
+REM The application in the directory %1 has the name that Build.bat gives it, the word after "%~dp0". It is in a directory with its name or in Utility, in Apps
+REM of the repository %2, or where "output" in its Application.txt says. The Build.bat of several that belong together, like Visual Dev, only calls those in the directories below it.
 :CheckApplication
-SET OUTPUT=Apps
+SET OUTPUT=
 SET NAME=
 FOR /F "usebackq tokens=1,3,4" %%B IN ("%~1\Build.bat") DO IF /I "%%B"=="CALL" IF NOT "%%C"=="||" SET NAME=%%D
 IF NOT DEFINED NAME (
@@ -104,6 +104,8 @@ IF NOT DEFINED NAME (
 	EXIT /B
 )
 IF EXIST "%~1\Application.txt" FOR /F "usebackq tokens=1,2" %%B IN ("%~1\Application.txt") DO IF "%%B"=="output" SET OUTPUT=%%C
-IF EXIST "%~2\FileSystem\%OUTPUT%\%NAME%.bxe" EXIT /B 0
+IF DEFINED OUTPUT IF EXIST "%~2\FileSystem\%OUTPUT%\%NAME%.bxe" EXIT /B 0
+IF NOT DEFINED OUTPUT IF EXIST "%~2\FileSystem\Apps\%NAME%\%NAME%.bxe" EXIT /B 0
+IF NOT DEFINED OUTPUT IF EXIST "%~2\FileSystem\Apps\Utility\%NAME%.bxe" EXIT /B 0
 Echo %NAME% has not been built yet.
 EXIT /B 1

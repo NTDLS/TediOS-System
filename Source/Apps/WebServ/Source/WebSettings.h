@@ -3,7 +3,7 @@
 #define _WEBSERV_WEBSETTINGS_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The settings of the web server, from AppData\WebServ\Settings.yaml. They are read once, at the start. What is not in
+    The settings of the web server, from WebServ.bxe.yaml. They are read once, at the start. What is not in
         the file has its default, also when there is no file.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -12,7 +12,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define WEB_NAME				"WebServ"	//The directory in AppData.
+#define WEB_NAME				"WebServ"
 #define WEB_DEFAULT_PORT		80
 #define WEB_ALLOW_SIZE			24
 #define WEB_DEFAULT_ROOT		"Site"

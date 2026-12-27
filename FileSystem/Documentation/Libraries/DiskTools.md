@@ -195,9 +195,8 @@ and is called before each file. `sWhat` is `NULL` at the end.
 
 | Constant | Value |
 |---|---|
-| `INSTALL_APPS_DIRECTORY`, `INSTALL_SYSTEM_DIRECTORY` | `Apps`, `System` |
-| `INSTALL_DEVELOPMENT_DIRECTORY`, `INSTALL_APPDATA_DIRECTORY` | `Development`, `AppData` |
+| `INSTALL_SYSTEM_DIRECTORY`, `INSTALL_DEVELOPMENT_DIRECTORY` | `System`, `Development` |
 | `INSTALL_DOCUMENTATION_DIRECTORY`, `INSTALL_BOOT_DIRECTORY` | `Documentation`, `boot` |
 | `INSTALL_KERNEL_FILE` | `KERNEL.BIN` |
 | `INSTALL_BOOT_FILE`, `INSTALL_UEFI_FILE` | `boot\DISKBOOT.BIN`, `boot\EFIBOOT.BIN`, the boot loaders |
-| `INSTALL_MARKER_DIRECTORY`, `INSTALL_MARKER_FILE` | `AppData\Install`, `AppData\Install\Install.yaml`: written last, `IsInstalled()` looks for it |
+| `INSTALL_MARKER_FILE` | `Apps\Utility\Install.bxe.yaml`: written last, `IsInstalled()` looks for it |
