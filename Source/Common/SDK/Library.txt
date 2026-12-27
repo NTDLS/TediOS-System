@@ -21,6 +21,7 @@ copy-headers ..\Application Development\Includes\TediOS\Application
 copy-headers ..\Application\API Development\Includes\TediOS\Application\API
 copy-headers ..\Associations Development\Includes\TediOS\Associations
 copy-headers ..\BuildTools Development\Includes\TediOS\BuildTools
+copy-headers ..\CodeTools Development\Includes\TediOS\CodeTools
 copy-headers ..\Crypto Development\Includes\TediOS\Crypto
 copy-headers ..\Debugger Development\Includes\TediOS\Debugger
 copy-headers ..\DiskTools Development\Includes\TediOS\DiskTools

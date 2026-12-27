@@ -56,8 +56,31 @@ The server tells the model what each one does and which parameters it has. A mod
 
 | Tool | What it does |
 |---|---|
-| `list_files`, `search_files` | What is in a directory, and text in files |
-| `read_file`, `write_file`, `edit_file` | Text files. `edit_file` replaces a piece of one |
+| `list_files` | What is in a directory |
+| `search_files` | Text in files, also with [regular expressions](../Libraries/Text.md#regex), whole words, the lines around it, or only which files have it |
+| `read_file` | One text file or several |
+| `write_file` | A whole text file. It keeps the kind of line ends, and refuses when the file has changed since the model has read it |
+| `edit_file`, `edit_files` | Replaces pieces. `edit_files` does it in several files, all or none |
+
+`list_files` and `search_files` leave out what nobody wrote: directories named `.git`, `.vs`, `.cache`, `Obj`, `Bin` and `node_modules`. The answer says so, and `all_directories` has them too.
+
+An edit names the old text. When it is not in the file exactly, but one place has it with another indentation, that one is taken and the new text is indented like it. Otherwise the answer has the most similar place
+with its line numbers, and nothing is changed.
+
+**Source code**
+
+| Tool | What it does |
+|---|---|
+| `outline_file` | The classes and functions of a file in C, C++, C# or Java, the labels of assembly and batch files, or the headings of a `.md` file, with their lines |
+| `read_section` | One of them by its name, like `MainForm::OnHello`, with the comment before it |
+| `find_definition` | Where a name is defined and declared, also in the headers of the SDK |
+| `find_references` | Every line that uses it. Others with the same name, comments and texts are not in it |
+| `list_symbols` | Classes, functions, variables and macros by a part of the name |
+| `check_file` | The errors and warnings of a file, a directory or a project, without a build |
+
+The first two only look at the text, so they work with any file, and without the compiler. The other four ask [clangd](../Libraries/Clangd.md), for C and C++. It takes the settings from the `.vdproj` file in the directory
+of the file or above it, or from a `compile_flags.txt`: that is how the source of TediOS has it. The first question about a project can take some seconds. `clangd` ends when nobody has asked for 10 minutes.
+What [a form](Forms.md) or [`Resources.yaml`](Resources.md) makes has to be there, or `check_file` says that it is missing: `vdbuild` makes it.
 
 **The kernel and the hardware**
 
@@ -121,7 +144,10 @@ A path of a directory gives what is in it. So a new application from the PC is i
 | `Entry` | The settings, and the process that starts the server again |
 | `McpServer` | The protocol, on [HttpServer](../Libraries/Http.md), and `/files/` |
 | `ToolCall.h` | What a tool is, its parameters and its answer |
-| `SystemTools`, `FileTools`, `KernelTools`, `FormTools`, `DebugTools` | The tools. Each file ends with a list of them |
+| `SystemTools`, `FileTools`, `SourceTools`, `SymbolTools`, `KernelTools`, `FormTools`, `DebugTools` | The tools. Each file ends with a list of them |
+| `TextFile`, `TextEdit` | A text file with its line ends, what the model knows of it, and replacing a piece |
+| `Outline` | What is in a source file, by its text |
+| `CodeSession` | The one `clangd`, with the library [CodeTools](../Libraries/CodeTools.md) |
 | `Launcher` | Starts applications, and has the consoles |
 | `Symbols` | Names for addresses |
 | `DebugSession` | The one process that is debugged, with the library [Debugger](../Libraries/Debugger.md) |

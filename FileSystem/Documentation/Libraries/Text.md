@@ -216,6 +216,53 @@ What is in an object has a name, and what is in a list has `NULL` instead.
 | `void AddNumber(const char *sName, si64 iValue)`<br>`void AddBool(const char *sName, bool bValue)` | |
 | `void AddRaw(const char *sName, const char *sJson)` | Something that is JSON already, like `null` or `1.5` |
 
+## Regex
+
+`Text/Regex.h`. Finds text by a pattern, like the ones of Perl and C#:
+
+```cpp
+#include "Common/sprintf.H"
+#include "Common/STDLib.H"
+#include "Common/Text/Regex.h"
+
+extern "C" int ApplicationMain(void)
+{
+	const char *sLine = "Version 2.15 of TediOS";
+	Regex Pattern;
+	if(!Pattern.Compile("\\d+\\.\\d+"))
+	{
+		printf("%s\n", Pattern.ErrorText());
+		return 1;
+	}
+	uint uStart, uEnd;
+	if(Pattern.Find(sLine, strlen(sLine), &uStart, &uEnd))
+	{
+		printf("From %u to %u\n", uStart, uEnd);	//From 8 to 12
+	}
+	return 0;
+}
+```
+
+| Member | What it does |
+|---|---|
+| `Regex()` | It finds nothing before `Compile()` |
+| `bool Compile(const char *sPattern, bool bIgnoreCase = false)` | `false` if there is a mistake in the pattern |
+| `const char *ErrorText() const` | What the mistake is |
+| `bool Find(const char *pText, uint uLength, uint *pStart = NULL, uint *pEnd = NULL, uint uFrom = 0)` | The first place at `uFrom` or after it. `*pEnd` is behind the last character. Not from two threads at the same time |
+
+| In a pattern | It is |
+|---|---|
+| `.` | Any character but the end of a line |
+| `[abc]` `[a-z]` `[^a-z]` | One of these, or none of these |
+| `\d` `\w` `\s` | A digit, a letter or digit or `_`, a space or tab or end of a line. `\D` `\W` `\S` are all others |
+| `\t` `\n` `\r` `\f` `\v` `\x41` | A character by its name or its number. `\` before any other character means the character |
+| `*` `+` `?` `{3}` `{2,}` `{2,5}` | How often: any number, at least once, at most once, and by number. As often as it can, or with a `?` after it as rarely as it can |
+| `a\|b` `(...)` `(?:...)` | One or the other, and what belongs together |
+| `^` `$` | The start and the end of a line |
+| `\b` `\B` | The start or the end of a word, or anywhere else |
+
+There are no groups to get out, and no `\1` or `(?=...)`. In return, the time only grows with the length of the text and the pattern: there is no pattern that hangs.
+
 ## Testing
 
 `datatest` runs the tests that are built in, in `Source/Apps/DataTest/Source/Entry.cpp`, and displays the ones that fail.

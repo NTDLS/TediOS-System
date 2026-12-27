@@ -15,7 +15,7 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" MyApp Forms Imaging Text
 | [Sound](Sound.md) | Plays WAV files | `Sound` | `Sound/SoundEffect.h`, `Sound/WaveFile.h` |
 | [Fonts](Fonts.md) | TrueType fonts | `Forms Imaging Fonts` | `Fonts/Font.h` |
 | [ImageWriter](Imaging.md#saving) | Saves pictures | `Imaging ImageWriter Zip Zlib` | `ImageWriter/ImageWriter.h` |
-| [Text](Text.md) | Reads JSON, YAML and XML, writes JSON, converts UTF-8 and entities | `Text` | `Text/Text.h` |
+| [Text](Text.md) | Reads JSON, YAML and XML, writes JSON, regular expressions, converts UTF-8 and entities | `Text` | `Text/Text.h` |
 | [Zip](Zip.md) | Reads and makes zip files | `Zip Zlib` | `Zip/ZipReader.h`, `Zip/ZipWriter.h` |
 | [SQLite](SQLite.md) | Databases in a file, with SQL | `SQLite` | `SQLite/sqlite3.h` |
 | [Trash](../API/Trash.md) | Deleted files that can be restored | `Trash` | `Trash/Trash.h` |
@@ -35,6 +35,7 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" MyApp Forms Imaging Text
 | [FileTools](FileTools.md) | The menu for files, dragging them, shortcuts, the Trash Bin, the properties of a disk | `Forms Imaging Text Associations FileTools` | `FileTools/FileCommands.h`, `FileTools/Shortcut.h` |
 | [StartupFile](StartupFile.md) | What runs when TediOS starts | `Text StartupFile` | `StartupFile/StartupFile.h` |
 | [FormFiles](FormFiles.md) | Reads and writes `.form` files and `Resources.yaml`, and makes C++ from them | `Text BuildTools FormFiles` | `FormFiles/FormFile.h`, `FormFiles/ResourceFile.h` |
+| [CodeTools](CodeTools.md) | Asks `clangd` about C and C++, and reads `.vdproj` files | `Text BuildTools FormFiles CodeTools` | `CodeTools/CodeClient.h`, `CodeTools/Project.h` |
 | [BuildTools](BuildTools.md) | Runs compilers, and knows what has changed. Texts, lists and paths for that | `BuildTools` | `BuildTools/Job.h`, `BuildTools/ObjectState.h`, `BuildTools/Files.h` |
 | [Debugger](Debugger.md) | Breakpoints on lines, steps, call stacks and variables | `BuildTools Debugger` | `Debugger/Debugger.h` |
 | [Web](Web.md) | Applications that make a page of the web server | `Web` | `Web/WebRequest.h` |
