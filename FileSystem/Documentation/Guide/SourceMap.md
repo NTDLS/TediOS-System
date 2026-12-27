@@ -91,6 +91,7 @@ Libraries, which an application names in its `Build.bat`. Each is a file in `Sys
 | `ServiceLogin` | The password that the clients of a server need | [ServiceLogin](../Libraries/README.md#the-password-of-a-service) |
 | `Associations` | Which application opens a file | [Associations](../Libraries/Associations.md) |
 | `FileTools` | The menu for files, shortcuts, the properties of a disk, for Explore and Desktop | [FileTools](../Libraries/FileTools.md) |
+| `FormFiles` | Reads `.form` files and `Resources.yaml`, and makes C++ from them, for `ApplicationBuilder` and Visual Dev | [FormFiles](../Libraries/FormFiles.md) |
 | `BuildTools` | Runs compilers, for `ApplicationBuilder`, `ImageBuilder` and Visual Dev | [BuildTools](../Libraries/BuildTools.md) |
 | `Debugger` | Debugs by the source, for Visual Dev and `mcpserv` | [Debugger](../Libraries/Debugger.md) |
 | `StartupFile` | What runs when TediOS starts | [StartupFile](../Libraries/StartupFile.md) |

@@ -60,7 +60,7 @@ extern "C" int ApplicationMain(void)
 | Member | What it does |
 |---|---|
 | `void SetText(const char *sText)`<br>`const char *Text()` | The text, in the middle. A `&` underlines the next letter, and Alt with that letter clicks the button. `&&` is one `&` |
-| `void SetImage(const Image *pImage)` | A picture at the left of the text, both in the middle. The button does not own it: it has to stay, like one of `Icons::Get()`. `NULL` for none |
+| `void SetImage(const Image *pImage)` | A picture at the left of the text, both in the middle. The button does not own it: it has to stay, like that of a [resource](../Guide/Resources.md). `NULL` for none |
 | `int ContentWidth()` | Of the picture and the text, to make the button wide enough |
 | `void SetDialogResult(int iResult)` | A click also closes the form, after the handlers of `Click`, and `Form::ShowDialog()` returns this. `DIALOG_NONE`, the default, leaves the form open |
 | `int DialogResult()` | What was set |

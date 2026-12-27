@@ -99,6 +99,8 @@ See [Desktop and forms](Desktop.md). A process belongs to the desktop of the pro
 | 206 | `SYS_FORM_DESCRIBE` | `(uint uForm, char *pOut, uint uBytes, uint uTimeout)` -> the length of the [text](../Forms/FormDescription.md), also if it did not fit. 0 if the form does not answer. Any form: its process gets a `FORMEVENT_DESCRIBE`. |
 | 207 | `SYS_FORM_ANSWER` | `(uint uId, const char *pIn, uint uBytes)` -> bool, the answer to that event. `false` if nobody waits for it any more. |
 | 208 | `SYS_FORM_REQUESTCLOSE` | `(uint uForm)` -> bool. As if the user closes it: it can ask a question first. Any form. |
+| 209 | `SYS_FORM_SETICON` | `(uint uForm, const uint *pIn)` -> bool. `FORM_ICON_SIZE * FORM_ICON_SIZE` pixels of 0xAARRGGBB, for the taskbar. `NULL` for none. |
+| 210 | `SYS_FORM_GETICON` | `(uint uForm, uint *pOut)` -> bool, `false` if it has none. Any form of the desktop. |
 | 150 | `SYS_DESKTOP_SETSIZE` | `(uint uWidth, uint uHeight)` -> bool. For the owner of the desktop: another size of `SYS_GRAPHICS_GETMODE`. The forms stay, and get a `FORMEVENT_SCREENSIZE`. False if it could not be set: it keeps the size that it had. |
 | 153 | `SYS_DESKTOP_PREFERENCES` | `()` -> bool, false if this process is on no desktop. Each process with a form on it gets a `FORMEVENT_PREFERENCES`. |
 | 137 | `SYS_DESKTOP_JOIN` | `(bool bJoin)` -> bool, false if no desktop runs. With `bJoin`, a process that is on no desktop gets on the one that runs, else it only looks. |
@@ -371,7 +373,7 @@ TCP/IP over the first network card that is found. An IP address is a `uint` with
 | 134 | `SYS_REBOOT` | `()` At once, without asking the forms. Does not return. |
 | 135 | `SYS_EXIT` | `(int iExitCode)` Terminates the process, does not return. |
 | 136 | `SYS_ABORT` | `(const char *sReason)` Terminates the process as crashed, does not return. |
-| 209 | `SYS_SHUTDOWN` | `(bool bRestart)` Returns at once. Every form is asked to close, and the processes are terminated after at most 15 seconds. Then the system turns off, or restarts. |
+| 211 | `SYS_SHUTDOWN` | `(bool bRestart)` Returns at once. Every form is asked to close, and the processes are terminated after at most 15 seconds. Then the system turns off, or restarts. |
 
 ### Debugging
 

@@ -34,6 +34,7 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" MyApp Forms Imaging Text
 | [Associations](Associations.md) | Which application opens a file | `Forms Imaging Text Associations` | `Associations/OpenWith.h` |
 | [FileTools](FileTools.md) | The menu for files, dragging them, shortcuts, the Trash Bin, the properties of a disk | `Forms Imaging Text Associations FileTools` | `FileTools/FileCommands.h`, `FileTools/Shortcut.h` |
 | [StartupFile](StartupFile.md) | What runs when TediOS starts | `Text StartupFile` | `StartupFile/StartupFile.h` |
+| [FormFiles](FormFiles.md) | Reads and writes `.form` files and `Resources.yaml`, and makes C++ from them | `Text BuildTools FormFiles` | `FormFiles/FormFile.h`, `FormFiles/ResourceFile.h` |
 | [BuildTools](BuildTools.md) | Runs compilers, and knows what has changed. Texts, lists and paths for that | `BuildTools` | `BuildTools/Job.h`, `BuildTools/ObjectState.h`, `BuildTools/Files.h` |
 | [Debugger](Debugger.md) | Breakpoints on lines, steps, call stacks and variables | `BuildTools Debugger` | `Debugger/Debugger.h` |
 | [Web](Web.md) | Applications that make a page of the web server | `Web` | `Web/WebRequest.h` |
@@ -156,4 +157,4 @@ A library can also change how its applications are built, like [Newlib](Newlib.m
 ## Headers that are not described
 
 Some headers are only for the library that they are in. Applications do not include them, so they have no reference: `Imaging/Inflate.h` and the readers of the formats, `Text/TextParser.h`, `Zip/ZipFormat.h`,
-`Ssh/SshTransport.h`, `Ssh/SshPacket.h`, `Ssh/SftpProtocol.h`, `FileTools/PropertyList.h` and `Scintilla/Bridge.h`. The headers of others, like `sqlite3.h`, have their own documentation.
+`Ssh/SshTransport.h`, `Ssh/SshPacket.h`, `Ssh/SftpProtocol.h`, `FileTools/PropertyList.h` and `Scintilla/Bridge.h`. `*Design.h` and `Resources.h` are made by the build. The headers of others, like `sqlite3.h`, have their own documentation.

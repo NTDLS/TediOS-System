@@ -24,7 +24,7 @@
 
         AddSubMenu() of an item does the same for one that is there already, like one that the forms designer has made.
 
-    SetImage() displays a picture of 16 pixels at the left of an item, like Icons::Get("Directory"). The item does not own
+    SetImage() displays a picture of 16 pixels at the left of an item, like GetImage() of a Resource. The item does not own
         it: it must stay until the item is gone.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

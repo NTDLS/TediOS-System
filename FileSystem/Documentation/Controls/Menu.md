@@ -88,7 +88,7 @@ extern "C" int ApplicationMain(void)
 | `bool IsShortcut(const KEYPRESS *pKey)` | `true` if this `KEYPRESS` is its shortcut |
 | `void ShortcutText(char *sOut)` | Writes it like `Ctrl+S`, `""` if there is none. `sOut` needs room for 24 characters |
 | `void SetTag(void *pTag)`<br>`void *Tag()` | Anything, for the application |
-| `void SetImage(const Image *pImage)`<br>`const Image *GetImage()` | A picture of 16 x 16 pixels at the left, like `Icons::Get("Folder")`. The item does not own it, so it must stay until the item is gone. `NULL` for none. With an image, no check mark is drawn |
+| `void SetImage(const Image *pImage)`<br>`const Image *GetImage()` | A picture of 16 x 16 pixels at the left, like that of a [resource](../Guide/Resources.md). The item does not own it, so it must stay until the item is gone. `NULL` for none. With an image, no check mark is drawn |
 | `ContextMenu *SubMenu()` | The menu that the item opens, `NULL` if it is a normal item |
 | `ContextMenu *AddSubMenu()` | The item opens a menu from now on, and this is it. The one that it has already, if it does |
 | `Click` | Event: the item was chosen. The sender is the `MenuItem` |
@@ -102,8 +102,10 @@ A shortcut can be `Ctrl+`, `Alt+` and `Shift+` with a letter, a digit, `F1` to `
 |---|---|
 | `MenuItem *Add(const char *sText)` | Adds an item at the end and returns it. The menu owns it |
 | `template <class TObject> MenuItem *Add(const char *sText, TObject *pObject, void (TObject::*pMethod)(Component *))` | The same, and adds the method to its `Click` |
+| `MenuItem *Insert(MenuItem *pBefore, const char *sText)`<br>`template <class TObject> MenuItem *Insert(MenuItem *pBefore, const char *sText, TObject *pObject, void (TObject::*pMethod)(Component *))` | The same, but in front of another item of this menu. At the end if that is `NULL` |
 | `ContextMenu *AddSubMenu(const char *sText)` | Adds an item that opens another menu, and returns that menu, empty. The item owns it |
 | `void AddSeparator()` | Adds a line between groups of items |
+| `void InsertSeparator(MenuItem *pBefore)` | The same, but in front of another item |
 | `void Clear()` | Deletes every item, to build the menu again |
 | `MenuItem *First()`<br>`MenuItem *Next(MenuItem *pItem)` | Walks over the items. `NULL` after the last one |
 | `void Show(Control *pControl, int iX, int iY, bool bSelectFirst = false)` | Opens it at this place in the control. `bSelectFirst` selects the first item, for a menu opened with the keyboard |

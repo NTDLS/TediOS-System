@@ -122,8 +122,10 @@ the application has forms.
 
 ## Icons
 
-TediOS comes with icons in `System\Icons`, in 16 and 32 pixels: files like `Folder_16.png` and `Folder_32.png`. An application asks for one by name
-and size:
+An application has [its own copy](../Guide/Resources.md#the-icons-of-a-project) of the icons that it uses, compiled into it. It does not need these.
+
+TediOS comes with icons in `System\Icons`, in 16 and 32 pixels: files like `Folder_16.png` and `Folder_32.png`. They are for [shortcuts](../Guide/Desktop.md#shortcuts), for the lists and message boxes of
+the Forms library, and to copy from with Visual Dev. `Icons` has one by name and size, for an application that displays what a file names, like Desktop does with a shortcut:
 
 ```cpp
 const Image *pIcon = Icons::Get("Warning", ICONS_LARGE);

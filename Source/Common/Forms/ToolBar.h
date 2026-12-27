@@ -5,8 +5,7 @@
 /*
     ToolBar: a row of buttons with small pictures. The form gives it its place, usually at the top of ContentRect():
 
-            this->pSaveButton = this->Tools.Add("Save", "Save", this, &MainForm::OnSave);	//A picture of System\Icons, and what it does.
-            this->Tools.Add(Resources::Stamp.GetImage(), "Stamp", this, &MainForm::OnStamp);	//One of its own, see Imaging/Resource.h.
+            this->pSaveButton = this->Tools.Add(Resources::Save.GetImage(), "Save", this, &MainForm::OnSave);	//Its picture, see Imaging/Resource.h, and what it does.
             this->Tools.AddSeparator();
             this->pSaveButton->SetEnabled(false);
 

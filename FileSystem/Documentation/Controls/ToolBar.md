@@ -8,10 +8,10 @@ MainForm::MainForm(void)
 	this->SetMainMenu(&this->Menu);
 	this->SetStatusBar(&this->Status);
 
-	this->Tools.Add("Open", "Open file (Ctrl+O)", this, &MainForm::OnOpen);
-	this->pSaveButton = this->Tools.Add("Save", "Save (Ctrl+S)", this, &MainForm::OnSave);
+	this->Tools.Add(Resources::Open.GetImage(), "Open file (Ctrl+O)", this, &MainForm::OnOpen);
+	this->pSaveButton = this->Tools.Add(Resources::Save.GetImage(), "Save (Ctrl+S)", this, &MainForm::OnSave);
 	this->Tools.AddSeparator();
-	this->Tools.Add("Undo", "Undo (Ctrl+Z)", this, &MainForm::OnUndo);
+	this->Tools.Add(Resources::Undo.GetImage(), "Undo (Ctrl+Z)", this, &MainForm::OnUndo);
 	this->Tools.HintChanged.Add(this, &MainForm::OnHint);
 	this->Add(&this->Tools);
 
@@ -31,19 +31,14 @@ void MainForm::OnHint(Component *pSender)
 }
 ```
 
-The pictures are those of `System\Icons`, by their name without `_16.png`. See [icons](../Libraries/Imaging.md). An application can also have pictures of its own, as [resources](../Guide/Resources.md):
-
-```cpp
-this->Tools.Add(Resources::Stamp.GetImage(), "Stamp", this, &MainForm::OnStamp);
-```
+The pictures are [resources](../Guide/Resources.md) of the application. A [form](../Guide/Forms.md#menus-and-bars) that is made with the designer has the whole bar in its `.form` file, with the icons, and needs none of this.
 
 ## Members
 
 | Member | What it does |
 |---|---|
-| `template <class TObject> ToolBarButton *Add(const char *sIcon, const char *sHint, TObject *pObject, void (TObject::*pMethod)(Component *))` | Adds a button, and returns its `ToolBarButton`. The bar owns it |
-| `ToolBarButton *Add(const char *sIcon, const char *sHint)` | The same without a handler: `pButton->Click.Add(this, &MyForm::OnSave)` adds one |
-| `template <class TObject> ToolBarButton *Add(const Image *pImage, const char *sHint, TObject *pObject, void (TObject::*pMethod)(Component *))`<br>`ToolBarButton *Add(const Image *pImage, const char *sHint)` | The same with a picture of the application, 16 x 16 pixels. The bar does not own it: it has to stay, like that of a [resource](../Guide/Resources.md) |
+| `template <class TObject> ToolBarButton *Add(const Image *pImage, const char *sHint, TObject *pObject, void (TObject::*pMethod)(Component *))` | Adds a button, and returns its `ToolBarButton`, which the bar owns. The picture has 16 x 16 pixels. The bar does not own that: it has to stay, like that of a [resource](../Guide/Resources.md) |
+| `ToolBarButton *Add(const Image *pImage, const char *sHint)` | The same without a handler: `pButton->Click.Add(this, &MyForm::OnSave)` adds one |
 | `void AddSeparator()` | A line between two groups |
 | `const char *Hint()` | What the button under the mouse does, `""` if there is none |
 | `Rect PartArea(int iIndex)` | Where a button or a separator is, in the bar. They count from 0, in the order in which they were added. Empty if there are not that many |

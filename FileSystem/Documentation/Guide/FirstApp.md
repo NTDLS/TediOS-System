@@ -274,6 +274,13 @@ application: todo
 icon: Notes
 ```
 
+`icon` is one of `System\Icons`. Without that line, it is the [icon of the application](Resources.md#the-icon-of-the-application), which Explore, the title bar and the taskbar display too. For that, put a
+picture in `Source\Apps\Todo\Source\Icons`, and name it in `Source\Apps\Todo\Source\Resources.yaml`:
+
+```yaml
+icon: [Icons/Todo_16.png, Icons/Todo_32.png]
+```
+
 After the next build it is in the Task menu, under *Accessories*. In the directory `Contents` instead of `Menu`, it would be an icon on the
 desktop. See [Desktop](Desktop.md).
 

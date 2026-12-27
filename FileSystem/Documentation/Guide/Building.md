@@ -161,6 +161,22 @@ The application only has its own code. The libraries are [shared](../Kernel/Libr
 
 The shell does not wait for an application that uses `Forms` when it is on the desktop.
 
+## Forms, pictures and icons
+
+A directory `Source` of an application, and that of a library, can also have these. The build makes C++ from them first, like [Visual Dev](VisualDev.md) does for its projects:
+
+| File | What the build makes |
+|---|---|
+| `Resources.yaml` | `Resources.h` and `Resources.cpp`, with the pictures, strings and other files that are [compiled into the application](Resources.md), and its icon |
+| `MainForm.form` | `MainFormDesign.h` and `MainFormDesign.cpp`, with the class from which [`MainForm`](Forms.md) inherits |
+| `Icons\*.png` | Nothing: these are the icons that the two others name. Each application has its own copies, so a build never looks in `System\Icons` |
+
+What is made is not in git, and is only written when it changes. A mistake in one of the files is an error of the build, with its line. In the sources of TediOS the
+headers are included as `"Common/Forms/Forms.h"`, which is the only difference from a project of Visual Dev.
+
+[FormFiles](../Libraries/FormFiles.md) makes the C++ for `ApplicationBuilder` in TediOS, for Visual Dev and for `vdbuild`. The one for Windows has the same in C#, in `Tools\ApplicationBuilder`. Both have to make the same files, so a change of
+one belongs in the other too.
+
 ## Applications in another directory
 
 An application does not have to be in the directory of TediOS. It can be in any other one, for example in a git repository of its own, as long as that has the
