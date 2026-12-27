@@ -692,6 +692,17 @@ static void FreePixels(uintptr_t uProcessPixels, uint uWidth, uint uHeight)
 	pProcess->uFormBytes -= uBytes;
 }
 
+//free(NULL) is not allowed in the kernel.
+static void FreeIcon(KFORM *pForm)
+{
+	if(pForm->pIcon)
+	{
+		free(pForm->pIcon);
+	}
+	pForm->pIcon = NULL;
+	pForm->uIcon = 0;
+}
+
 //Its pixels are not freed, see the top of this file.
 static void FreeForm(KFORM *pForm)
 {
@@ -699,7 +710,7 @@ static void FreeForm(KFORM *pForm)
 	const uint uId = pForm->uId;
 	Forget(pForm);
 	ComposeForm(pForm);
-	free(pForm->pIcon);
+	FreeIcon(pForm);
 	free(pForm);
 	gFormCount--;
 	NotifyOwner(pDesktop, uId);
@@ -1260,6 +1271,7 @@ static void CloseDesktop(DESKTOP *pDesktop)
 	{
 		KFORM *pForm = pDesktop->pBottom;
 		pDesktop->pBottom = pForm->pAbove;
+		FreeIcon(pForm);
 		free(pForm); //The processes still run, their pixels are freed with them.
 		gFormCount--;
 	}
@@ -1686,9 +1698,7 @@ bool Desktops::SetIcon(uint uForm, const uint *pPixels)
 	}
 	if(!pPixels)
 	{
-		free(pForm->pIcon);
-		pForm->pIcon = NULL;
-		pForm->uIcon = 0;
+		FreeIcon(pForm);
 	}
 	else{
 		pForm->pIcon = pForm->pIcon ? pForm->pIcon : (uint *)malloc(uBytes);
