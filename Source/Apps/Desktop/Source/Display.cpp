@@ -16,7 +16,6 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define KEEP_SECONDS		15
-#define KEEP_INTERVAL		200		//Milliseconds between looks at the time.
 
 //A size in the Tag() of an item of the list.
 #define SIZE_TAG(uWidth, uHeight)	((void *)(uintptr_t)(((uWidth) << 16) | (uHeight)))
@@ -28,32 +27,6 @@
 KeepForm::KeepForm(void)
 {
 	this->uStarted = 0;
-	this->SetText("Display");
-	this->SetBorderStyle(FORMBORDER_FIXED);
-	this->SetCanMinimize(false);
-	this->SetCanMaximize(false);
-	this->SetShowInTaskbar(false);
-	this->SetClientSize(330, 104);
-
-	this->Question.SetText("Keep this size?");
-	this->Question.SetLocation(12, 12);
-	this->Remaining.SetLocation(12, 36);
-	this->GoBack.SetText("Go back");
-	this->GoBack.SetLocation(134, 68);
-	this->GoBack.SetDialogResult(DIALOG_CANCEL);
-	this->Keep.SetText("Keep");
-	this->Keep.SetLocation(230, 68);
-	this->Keep.SetDialogResult(DIALOG_OK);
-
-	//The first one gets the focus: Enter goes back, for someone who types without seeing anything.
-	this->Add(&this->Question);
-	this->Add(&this->Remaining);
-	this->Add(&this->GoBack);
-	this->Add(&this->Keep);
-	this->SetCancelButton(&this->GoBack);
-
-	this->Ticker.SetInterval(KEEP_INTERVAL);
-	this->Ticker.Tick.Add(this, &KeepForm::OnTick);
 }
 
 int KeepForm::Ask(Form *pOwner)

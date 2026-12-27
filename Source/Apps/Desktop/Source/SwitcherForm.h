@@ -31,6 +31,7 @@ private:
 	struct CARD {
 		uint uForm;
 		char sTitle[FORM_TITLE_SIZE];
+		Image Icon;							//Empty if it has none.
 		Image Picture;						//Small. Empty when there was no memory for it.
 		int iWidth;							//Of the card in the middle.
 		int iHeight;

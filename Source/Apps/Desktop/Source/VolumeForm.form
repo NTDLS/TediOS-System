@@ -1,0 +1,24 @@
+Text: Volume
+BorderStyle: None
+ClientSize: [256, 76]
+ShowInTaskbar: false
+Layer: Topmost
+Deactivated: OnDeactivated
+Controls:
+  Level:
+    Type: Slider
+    Steps: [5, 20]
+    Location: [12, 12]
+    Size: [188, 24]
+    Changed: OnLevel
+  Percent:
+    Type: Label
+    AutoSize: false
+    TextAlign: Right
+    Location: [200, 14]
+    Size: [44, 20]
+  Mute:
+    Type: CheckBox
+    Text: Mute
+    Location: [16, 44]
+    CheckedChanged: OnMute

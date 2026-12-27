@@ -13,10 +13,6 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define PAGE_TOP			(PREFERENCES_MARGIN + TABSTRIP_HEIGHT + 14)
-#define BUTTONS_TOP			(PREFERENCES_HEIGHT - PREFERENCES_MARGIN - 26)
-#define PAGE_WIDTH			(PREFERENCES_WIDTH - 2 * PREFERENCES_MARGIN)
-#define PAGE_HEIGHT			(BUTTONS_TOP - 28 - PAGE_TOP)
 #define ROW_HEIGHT			34
 #define CONTROL_X			130		//Of the controls that have their label at the left.
 #define DEFAULT_ACCENT		RGB(0, 120, 215)
@@ -353,47 +349,12 @@ void ClockPage::Store(Preferences *pPrefs)
 
 PreferencesForm::PreferencesForm(void)
 {
-	static const char * const sNames[PREFERENCES_PAGES] = { "Appearance", "Display", "Mouse", "Clock" };
 	this->pPages[0] = &this->Appearance;
 	this->pPages[1] = &this->Display;
 	this->pPages[2] = &this->Mouse;
 	this->pPages[3] = &this->Clock;
 
-	this->SetText("Preferences");
-	this->SetBorderStyle(FORMBORDER_FIXED);
-	this->SetCanMinimize(false);
-	this->SetCanMaximize(false);
-	this->SetClientSize(PREFERENCES_WIDTH, PREFERENCES_HEIGHT);
-
-	this->Tabs.SetBounds(PREFERENCES_MARGIN, PREFERENCES_MARGIN, PAGE_WIDTH, TABSTRIP_HEIGHT);
-	this->Add(&this->Tabs);
-	for(int iPage = 0; iPage < PREFERENCES_PAGES; iPage++)
-	{
-		this->Tabs.Add(sNames[iPage]);
-		this->pPages[iPage]->SetBounds(PREFERENCES_MARGIN, PAGE_TOP, PAGE_WIDTH, PAGE_HEIGHT);
-		this->pPages[iPage]->SetVisible(iPage == 0);
-		this->Add(this->pPages[iPage]);
-	}
-	this->Tabs.SelectedIndexChanged.Add(this, &PreferencesForm::OnTab);
 	this->Display.Activated.Add(this, &PreferencesForm::OnApply);
-
-	this->Message.SetForeColor(COLOR_ERROR);
-	this->Message.SetLocation(PREFERENCES_MARGIN, BUTTONS_TOP - 24);
-	this->Ok.SetText("OK");
-	this->Ok.SetLocation(PREFERENCES_WIDTH - PREFERENCES_MARGIN - 3 * 88 - 2 * 8, BUTTONS_TOP);
-	this->Ok.Click.Add(this, &PreferencesForm::OnOk);
-	this->Cancel.SetText("Cancel");
-	this->Cancel.SetLocation(PREFERENCES_WIDTH - PREFERENCES_MARGIN - 2 * 88 - 8, BUTTONS_TOP);
-	this->Cancel.Click.Add(this, &PreferencesForm::OnCancel);
-	this->Apply.SetText("Apply");
-	this->Apply.SetLocation(PREFERENCES_WIDTH - PREFERENCES_MARGIN - 88, BUTTONS_TOP);
-	this->Apply.Click.Add(this, &PreferencesForm::OnApply);
-	this->Add(&this->Message);
-	this->Add(&this->Ok);
-	this->Add(&this->Cancel);
-	this->Add(&this->Apply);
-	this->SetAcceptButton(&this->Ok);
-	this->SetCancelButton(&this->Cancel);
 }
 
 void PreferencesForm::Open(void)

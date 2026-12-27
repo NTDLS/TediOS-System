@@ -1,0 +1,29 @@
+Text: Display
+BorderStyle: Fixed
+ClientSize: [330, 104]
+CanMinimize: false
+CanMaximize: false
+ShowInTaskbar: false
+CancelButton: GoBack
+Controls:
+  Question:
+    Type: Label
+    Text: Keep this size?
+    Location: [12, 12]
+  Remaining:
+    Type: Label
+    Location: [12, 36]
+  GoBack:
+    Type: Button
+    Text: Go back
+    DialogResult: Cancel
+    Location: [134, 68]
+  Keep:
+    Type: Button
+    Text: Keep
+    DialogResult: Ok
+    Location: [230, 68]
+  Ticker:
+    Type: Timer
+    Interval: 200
+    Tick: OnTick

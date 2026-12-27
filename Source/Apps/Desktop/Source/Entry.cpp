@@ -17,32 +17,6 @@
 RunForm::RunForm(Taskbar *pTaskbar)
 {
 	this->pTaskbar = pTaskbar;
-	this->SetText("Run");
-	this->SetBorderStyle(FORMBORDER_FIXED);
-	this->SetCanMinimize(false);
-	this->SetCanMaximize(false);
-	this->SetShowInTaskbar(false);
-	this->SetClientSize(380, 128);
-
-	this->Prompt.SetText("The application and its arguments:");
-	this->Prompt.SetLocation(12, 12);
-	this->Command.SetBounds(12, 36, 356, 24);
-	this->Error.SetForeColor(COLOR_ERROR);
-	this->Error.SetLocation(12, 66);
-	this->Ok.SetText("OK");
-	this->Ok.SetLocation(184, 92);
-	this->Ok.Click.Add(this, &RunForm::OnOk);
-	this->Cancel.SetText("Cancel");
-	this->Cancel.SetLocation(280, 92);
-	this->Cancel.Click.Add(this, &RunForm::OnCancel);
-
-	this->Add(&this->Prompt);
-	this->Add(&this->Command);
-	this->Add(&this->Error);
-	this->Add(&this->Ok);
-	this->Add(&this->Cancel);
-	this->SetAcceptButton(&this->Ok);
-	this->SetCancelButton(&this->Cancel);
 }
 
 void RunForm::Open(void)

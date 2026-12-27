@@ -9,7 +9,7 @@
 
 #include "Common/STDLib.H"
 #include "Common/sprintf.H"
-#include "Common/Imaging/Icons.h"
+#include "Resources.h"
 #include "Desktop.h"
 #include "TOSVersion.H"
 
@@ -18,14 +18,15 @@
 #define BUTTON_TOP			4
 #define BUTTON_HEIGHT		(TASKBAR_HEIGHT - 2 * BUTTON_TOP)
 #define TASK_WIDTH			40
-#define TASK_ICON			"Taskbar\\TaskButton"	//In System\Icons, see Icons::Get().
 #define TASKBAR_ICON_SIZE	24
 #define SHORTCUT_WIDTH		32
 #define MENU_INTERVAL		2000	//Milliseconds between looks at the files of the menu.
 #define CLOCK_WIDTH			80		//Wider if the format of the time needs it.
 #define CLOCK_MARGIN		8
 #define BUTTON_PADDING		10		//At the left and the right of the title.
-#define MAX_BUTTON_WIDTH	180		//Longer titles are cut off.
+#define ICON_WIDTH			(FORM_ICON_SIZE + 6)	//Before the title.
+#define MINIMIZED_OPACITY	140		//Of 255, for its icon.
+#define MAX_BUTTON_WIDTH	200		//Longer titles are cut off.
 #define MIN_BUTTON_WIDTH	24
 #define GAP					4
 
@@ -77,11 +78,21 @@ TaskButton::TaskButton(void)
 	this->uForm = 0;
 	this->uState = FORMSTATE_HIDDEN;
 	this->bActive = false;
+	this->uIcon = 0;
 	this->SetTabStop(false);
 }
 
 void TaskButton::Update(const SYSFORMINFO *pInfo)
 {
+	if(this->uForm != pInfo->uForm || this->uIcon != pInfo->uIcon)
+	{
+		if(!pInfo->uIcon || !this->Icon.Create(FORM_ICON_SIZE, FORM_ICON_SIZE) || !Desktop::GetIcon(pInfo->uForm, this->Icon.Pixels()))
+		{
+			this->Icon.Clear();
+		}
+		this->uIcon = pInfo->uIcon;
+		this->Invalidate();
+	}
 	if(this->uForm != pInfo->uForm || this->uState != pInfo->uState || this->bActive != pInfo->bActive)
 	{
 		this->uForm = pInfo->uForm;
@@ -94,7 +105,7 @@ void TaskButton::Update(const SYSFORMINFO *pInfo)
 
 int TaskButton::NeededWidth(void)
 {
-	return Painter::TextWidth(this->Text()) + 2 * BUTTON_PADDING;
+	return Painter::TextWidth(this->Text()) + ICON_WIDTH + 2 * BUTTON_PADDING;
 }
 
 void TaskButton::OnPaint(Painter *pPainter)
@@ -104,8 +115,17 @@ void TaskButton::OnPaint(Painter *pPainter)
 	pPainter->FillRect(0, 0, this->iWidth, this->iHeight,
 		(this->bActive && bHot) ? COLOR_TASKBAR_PRESSED : (this->bActive || bHot) ? COLOR_TASKBAR_HOT : COLOR_TASKBAR);
 	pPainter->FillRect(0, this->iHeight - 2, this->iWidth, 2, this->bActive ? COLOR_SELECT : COLOR_TASKBAR_LINE);
-	pPainter->DrawTextFit(BUTTON_PADDING, (this->iHeight - Painter::LineHeight()) / 2, this->Text(),
-		(this->uState == FORMSTATE_MINIMIZED) ? COLOR_TASKBAR_DIM : COLOR_TASKBAR_TEXT, this->iWidth - 2 * BUTTON_PADDING);
+	const bool bMinimized = this->uState == FORMSTATE_MINIMIZED;
+	const int iIcon = (this->iWidth < MIN_BUTTON_WIDTH + BUTTON_PADDING) ? (this->iWidth - FORM_ICON_SIZE) / 2 : BUTTON_PADDING;
+	if(this->Icon.Pixels())
+	{
+		pPainter->DrawImage(iIcon, (this->iHeight - FORM_ICON_SIZE) / 2, &this->Icon, bMinimized ? MINIMIZED_OPACITY : 255);
+	}
+	else{
+		pPainter->DrawIcon(iIcon, (this->iHeight - ICON_SIZE) / 2, ICON_APPLICATION);
+	}
+	pPainter->DrawTextFit(BUTTON_PADDING + ICON_WIDTH, (this->iHeight - Painter::LineHeight()) / 2, this->Text(),
+		bMinimized ? COLOR_TASKBAR_DIM : COLOR_TASKBAR_TEXT, this->iWidth - ICON_WIDTH - 2 * BUTTON_PADDING);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -134,7 +154,7 @@ Taskbar::Taskbar(void)
 	this->SetBackColor(COLOR_TASKBAR);
 
 	this->Task.SetText("Task");
-	this->Task.SetIcon(Icons::Get(TASK_ICON, TASKBAR_ICON_SIZE));
+	this->Task.SetIcon(Resources::TaskButton.GetImage());
 	this->Task.SetBounds(GAP, BUTTON_TOP, TASK_WIDTH, BUTTON_HEIGHT);
 	this->Task.Press.Add(this, &Taskbar::OnTask);
 	this->Add(&this->Task);

@@ -7,8 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Common/Imaging/Icons.h"
-
+#include "BrowserFormDesign.h"
 #include "BrowserData.h"
 #include "PageView.h"
 
@@ -17,34 +16,9 @@
 #define MAX_VISITS		50		//That "Back" can go to.
 #define MAX_MENU_MARKS	20		//Bookmarks in the menu, the page of the bookmarks has them all.
 
-//A button with an icon instead of a text.
-class IconButton : public Button {
-
-public:
-	IconButton(void) { this->pIcon = NULL; }
-	void SetIcon(const char *sName, const char *sInstead);	//sInstead is the text when there is no such icon.
-
-protected:
-	virtual void OnPaint(Painter *pPainter);
-
-private:
-	const Image *pIcon;
-};
-
-class AddressBox : public TextBox {
-
-public:
-	EventHandler Enter;
-	EventHandler Leave;			//Escape: the address of the page comes back.
-
-protected:
-	virtual bool OnKeyDown(const KEYPRESS *pKey);
-	virtual void OnGotFocus(void);
-};
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-class BrowserForm : public Form {
+class BrowserForm : public BrowserFormDesign {
 
 public:
 	BrowserForm(void);
@@ -108,19 +82,6 @@ private:
 	PageList History;
 	Loader Loading;
 
-	MainMenu Menu;
-	ContextMenu *pMarksMenu;
-	MenuItem *pPicturesItem;
-	MenuItem *pStylesItem;
-	IconButton Back;
-	IconButton Forward;
-	IconButton Reload;
-	IconButton Home;
-	IconButton Mark;
-	AddressBox Address;
-	PageView View;
-	StatusBar Status;
-	Timer Tick;
 
 	char sWanted[URL_MAX];		//The page that is coming, "" if there is none.
 	bool bMakeNext;				//It is an about: page, for the next tick: not in the middle of an event of this one.

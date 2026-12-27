@@ -16,32 +16,12 @@
 #define BUTTON_GAP			10
 #define BUTTON_HEIGHT		44
 #define BUTTON_SPACE		20		//At the left and the right of the icon and the text.
-#define END_ICON_SIZE		24
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 EndSessionForm::EndSessionForm(void)
 {
-	this->SetText("End Session");
-	this->SetBorderStyle(FORMBORDER_FIXED);
-	this->SetCanMinimize(false);
-	this->SetCanMaximize(false);
-	this->SetShowInTaskbar(false);
-
-	this->AddButton(&this->Exit, "E&xit", "Taskbar\\Exit");
-	this->AddButton(&this->Restart, "&Restart", "Taskbar\\Restart");
-	this->AddButton(&this->ShutDown, "&Shutdown", "Taskbar\\Shutdown");
-	this->Exit.Click.Add(this, &EndSessionForm::OnExit);
-	this->Restart.Click.Add(this, &EndSessionForm::OnRestart);
-	this->ShutDown.Click.Add(this, &EndSessionForm::OnShutDown);
 	this->PlaceButtons();
-}
-
-void EndSessionForm::AddButton(Button *pButton, const char *sText, const char *sIcon)
-{
-	pButton->SetText(sText);
-	pButton->SetImage(Icons::Get(sIcon, END_ICON_SIZE));
-	this->Add(pButton);
 }
 
 //Beside each other, all as wide as the widest one needs, and the form around them.

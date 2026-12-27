@@ -25,7 +25,9 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Common/Forms/Forms.h"
+#include "RunFormDesign.h"
+#include "EndSessionFormDesign.h"
+#include "VolumeFormDesign.h"
 #include "Common/Imaging/ApplicationIcon.h"
 #include "Common/Imaging/Icons.h"
 #include "Common/FileTools/FileCommands.h"
@@ -110,7 +112,7 @@ namespace DesktopFiles {
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-class RunForm : public Form {
+class RunForm : public RunFormDesign {
 public:
 	RunForm(Taskbar *pTaskbar);
 	void Open(void);			//Empty, in the middle of the screen.
@@ -120,16 +122,11 @@ private:
 	void OnCancel(Component *pSender);
 
 	Taskbar *pTaskbar;
-	Label Prompt;
-	TextBox Command;
-	Label Error;
-	Button Ok;
-	Button Cancel;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-class EndSessionForm : public Form {
+class EndSessionForm : public EndSessionFormDesign {
 public:
 	EndSessionForm(void);
 	void Open(void);			//In the middle of the screen.
@@ -139,16 +136,11 @@ protected:
 	virtual bool OnKeyDown(const KEYPRESS *pKey);
 
 private:
-	void AddButton(Button *pButton, const char *sText, const char *sIcon);
 	void PlaceButtons(void);
 	bool Confirm(const char *sQuestion, const char *sCaption);
 	void OnExit(Component *pSender);
 	void OnRestart(Component *pSender);
 	void OnShutDown(Component *pSender);
-
-	Button Exit;
-	Button Restart;
-	Button ShutDown;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -173,7 +165,7 @@ private:
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //Opens above the taskbar, and closes when another form is activated.
-class VolumeForm : public Form {
+class VolumeForm : public VolumeFormDesign {
 public:
 	VolumeForm(void);
 	void Open(int iRight, int iBottom);
@@ -189,10 +181,6 @@ private:
 	void OnLevel(Component *pSender);
 	void OnMute(Component *pSender);
 	void OnDeactivated(Component *pSender);
-
-	Slider Level;
-	Label Percent;
-	CheckBox Mute;
 };
 
 //The volume of the system. It is kept in AppData\Desktop\Settings.yaml.
@@ -232,6 +220,10 @@ public:
 
 protected:
 	virtual void OnPaint(Painter *pPainter);
+
+private:
+	Image Icon;			//Of the form, empty if it has none.
+	uint uIcon;			//See SYSFORMINFO.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -12,34 +12,16 @@
 #include "Common/sprintf.H"
 
 #include "BrowserForm.h"
+#include "Resources.h"
 #include "TOSVersion.H"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define BAR_HEIGHT		32
-#define BUTTON_SIZE		26
-#define TICK_TIME		50
 #define MIN_REFRESH		1000	//A page can not make the browser go round faster than this.
 
 static const char gPageStyle[] = "<style>body{color:#222;margin:16px 24px}h1{color:#005499}td{padding:2px 16px 2px 0}.g{color:#808080}</style>";
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-void IconButton::SetIcon(const char *sName, const char *sInstead)
-{
-	this->pIcon = Icons::Get(sName, ICONS_SMALL);
-	this->SetText(this->pIcon ? "" : sInstead);
-	this->Invalidate();
-}
-
-void IconButton::OnPaint(Painter *pPainter)
-{
-	Button::OnPaint(pPainter);
-	if(this->pIcon)
-	{
-		pPainter->DrawImage((this->iWidth - ICONS_SMALL) / 2, (this->iHeight - ICONS_SMALL) / 2, this->pIcon, this->Enabled() ? 255 : 80);
-	}
-}
 
 bool AddressBox::OnKeyDown(const KEYPRESS *pKey)
 {
@@ -73,84 +55,16 @@ BrowserForm::BrowserForm(void) : Marks("Bookmarks.yaml", 1000), History("History
 	this->iVisit = -1;
 	this->sRefresh[0] = '\0';
 	this->uRefreshAt = 0;
+	this->OnMarksOpening(NULL);	//The shortcuts have to work before it is opened.
 
-	this->SetText("Browser");
-	this->SetSize(860, 620);
-	this->SetMinimumSize(360, 240);
-
-	ContextMenu *pFile = this->Menu.Add("&File");
-	pFile->Add("Open &address", this, &BrowserForm::OnOpenAddress)->SetShortcut(KEY_L, KEYMOD_CTRL);
-	pFile->Add("&Open file...", this, &BrowserForm::OnOpenFile)->SetShortcut(KEY_O, KEYMOD_CTRL);
-	pFile->Add("&Save page as...", this, &BrowserForm::OnSave)->SetShortcut(KEY_S, KEYMOD_CTRL);
-	pFile->AddSeparator();
-	pFile->Add("E&xit", this, &BrowserForm::OnExit);
-
-	ContextMenu *pGo = this->Menu.Add("&Go");
-	pGo->Add("&Back", this, &BrowserForm::OnBack)->SetShortcut(KEY_ARROWLEFT, KEYMOD_ALT);
-	pGo->Add("&Forward", this, &BrowserForm::OnForward)->SetShortcut(KEY_ARROWRIGHT, KEYMOD_ALT);
-	pGo->Add("&Reload", this, &BrowserForm::OnReload)->SetShortcut(KEY_F5, 0);
-	pGo->Add("&Home", this, &BrowserForm::OnHome)->SetShortcut(KEY_HOME, KEYMOD_ALT);
-	pGo->AddSeparator();
-	pGo->Add("H&istory", this, &BrowserForm::OnHistory)->SetShortcut(KEY_H, KEYMOD_CTRL);
-
-	this->pMarksMenu = this->Menu.Add("&Bookmarks");
-	this->pMarksMenu->Opening.Add(this, &BrowserForm::OnMarksOpening);
-	this->OnMarksOpening(NULL); //The shortcuts have to work before it is opened.
-
-	ContextMenu *pView = this->Menu.Add("&View");
-	pView->Opening.Add(this, &BrowserForm::OnViewOpening);
-	this->pPicturesItem = pView->Add("&Pictures", this, &BrowserForm::OnPictures);
-	this->pStylesItem = pView->Add("&Styles of the page", this, &BrowserForm::OnStyles);
-	pView->AddSeparator();
-	pView->Add("Page s&ource", this, &BrowserForm::OnSource)->SetShortcut(KEY_U, KEYMOD_CTRL);
-
-	ContextMenu *pHelp = this->Menu.Add("&Help");
-	pHelp->Add("&About " TOS_APP_NAME, this, &BrowserForm::OnAbout);
-	this->SetMainMenu(&this->Menu);
-	this->SetStatusBar(&this->Status);
-
-	const Rect rContent = this->ContentRect();
-	const int iTop = rContent.iY + (BAR_HEIGHT - BUTTON_SIZE) / 2;
-	IconButton *pButtons[] = { &this->Back, &this->Forward, &this->Reload, &this->Home };
-	for(int iButton = 0; iButton < 4; iButton++)
-	{
-		pButtons[iButton]->SetBounds(rContent.iX + 4 + iButton * (BUTTON_SIZE + 4), iTop, BUTTON_SIZE, BUTTON_SIZE);
-		pButtons[iButton]->SetTabStop(false);
-		this->Add(pButtons[iButton]);
-	}
-	this->Back.SetIcon("ButtonBack", "<");
-	this->Back.Click.Add(this, &BrowserForm::OnBack);
-	this->Forward.SetIcon("ButtonNext", ">");
-	this->Forward.Click.Add(this, &BrowserForm::OnForward);
-	this->Reload.Click.Add(this, &BrowserForm::OnReload);
-	this->Home.SetIcon("Home", "H");
-	this->Home.Click.Add(this, &BrowserForm::OnHome);
-
-	this->Mark.SetIcon("Star", "*");
-	this->Mark.SetBounds(rContent.Right() - BUTTON_SIZE - 4, iTop, BUTTON_SIZE, BUTTON_SIZE);
-	this->Mark.SetAnchor(ANCHOR_RIGHT | ANCHOR_TOP);
-	this->Mark.SetTabStop(false);
-	this->Mark.Click.Add(this, &BrowserForm::OnMark);
-	this->Add(&this->Mark);
-
-	const int iAddress = this->Home.Bounds().Right() + 6;
 	this->Address.SetMaxLength(URL_MAX - 1);
-	this->Address.SetBounds(iAddress, iTop + 1, this->Mark.Left() - iAddress - 6, BUTTON_SIZE - 2);
-	this->Address.SetAnchor(ANCHOR_LEFT | ANCHOR_TOP | ANCHOR_RIGHT);
 	this->Address.Enter.Add(this, &BrowserForm::OnAddress);
 	this->Address.Leave.Add(this, &BrowserForm::OnAddressLeave);
-	this->Add(&this->Address);
 
 	this->View.SetLoader(&this->Loading);
-	this->View.SetBounds(rContent.iX, rContent.iY + BAR_HEIGHT, rContent.iWidth, rContent.iHeight - BAR_HEIGHT);
-	this->View.SetAnchor(ANCHOR_LEFT | ANCHOR_TOP | ANCHOR_RIGHT | ANCHOR_BOTTOM);
 	this->View.LinkClicked.Add(this, &BrowserForm::OnLink);
 	this->View.HoverChanged.Add(this, &BrowserForm::OnHover);
-	this->Add(&this->View);
 	this->View.FocusPage();
-
-	this->Tick.SetInterval(TICK_TIME);
-	this->Tick.Tick.Add(this, &BrowserForm::OnTick);
 }
 
 BrowserForm::~BrowserForm(void)
@@ -579,7 +493,7 @@ void BrowserForm::UpdateButtons(void)
 {
 	this->Back.SetEnabled(this->iVisit > 0);
 	this->Forward.SetEnabled(this->iVisit >= 0 && this->iVisit + 1 < this->iVisits);
-	this->Reload.SetIcon(this->bPageLoading ? "Stop" : "Refresh", this->bPageLoading ? "x" : "R");
+	this->Reload.SetImage(this->bPageLoading ? Resources::Stop.GetImage() : Resources::Refresh.GetImage());
 	this->Reload.SetEnabled(this->bPageLoading || this->iVisit >= 0);
 }
 
@@ -803,12 +717,12 @@ void BrowserForm::OnHistory(Component *pSender)
 
 void BrowserForm::OnMarksOpening(Component *pSender)
 {
-	this->pMarksMenu->Clear();
-	this->pMarksMenu->Add("&Add this page...", this, &BrowserForm::OnMark)->SetShortcut(KEY_D, KEYMOD_CTRL);
-	this->pMarksMenu->Add("&Display all", this, &BrowserForm::OnMarks)->SetShortcut(KEY_B, KEYMOD_CTRL);
+	this->MarksMenu->Clear();
+	this->MarksMenu->Add("&Add this page...", this, &BrowserForm::OnMark)->SetShortcut(KEY_D, KEYMOD_CTRL);
+	this->MarksMenu->Add("&Display all", this, &BrowserForm::OnMarks)->SetShortcut(KEY_B, KEYMOD_CTRL);
 	if(this->Marks.Count())
 	{
-		this->pMarksMenu->AddSeparator();
+		this->MarksMenu->AddSeparator();
 	}
 	for(uint uMark = 0; uMark < this->Marks.Count() && uMark < MAX_MENU_MARKS; uMark++)
 	{
@@ -819,7 +733,7 @@ void BrowserForm::OnMarksOpening(Component *pSender)
 			Title.Add(*pChar == '&' ? "&" : "");
 			Title.Add(*pChar);
 		}
-		this->pMarksMenu->Add(Title.Text(), this, &BrowserForm::OnMarkItem)->SetTag((void *)(uintptr_t)uMark);
+		this->MarksMenu->Add(Title.Text(), this, &BrowserForm::OnMarkItem)->SetTag((void *)(uintptr_t)uMark);
 	}
 }
 
@@ -834,8 +748,8 @@ void BrowserForm::OnMarkItem(Component *pSender)
 
 void BrowserForm::OnViewOpening(Component *pSender)
 {
-	this->pPicturesItem->SetChecked(this->Settings.bPictures);
-	this->pStylesItem->SetChecked(this->Settings.bStyles);
+	this->PicturesItem->SetChecked(this->Settings.bPictures);
+	this->StylesItem->SetChecked(this->Settings.bStyles);
 }
 
 //Both are only until the browser is closed, Settings.yaml has how it starts.

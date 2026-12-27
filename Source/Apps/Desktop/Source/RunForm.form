@@ -1,0 +1,31 @@
+Text: Run
+BorderStyle: Fixed
+ClientSize: [380, 128]
+CanMinimize: false
+CanMaximize: false
+ShowInTaskbar: false
+AcceptButton: Ok
+CancelButton: Cancel
+Controls:
+  Prompt:
+    Type: Label
+    Text: "The application and its arguments:"
+    Location: [12, 12]
+  Command:
+    Type: TextBox
+    Location: [12, 36]
+    Size: [356, 24]
+  Error:
+    Type: Label
+    Location: [12, 66]
+    ForeColor: COLOR_ERROR
+  Ok:
+    Type: Button
+    Text: OK
+    Location: [184, 92]
+    Click: OnOk
+  Cancel:
+    Type: Button
+    Text: Cancel
+    Location: [280, 92]
+    Click: OnCancel

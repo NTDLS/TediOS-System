@@ -127,6 +127,10 @@ bool SwitcherForm::FindForms(bool *pCurrent)
 			pCard->uForm = pInfo->uForm;
 			strcpy(pCard->sTitle, pInfo->sTitle);
 			pCard->rShown = Rect();
+			if(!pInfo->uIcon || !pCard->Icon.Create(FORM_ICON_SIZE, FORM_ICON_SIZE) || !Desktop::GetIcon(pInfo->uForm, pCard->Icon.Pixels()))
+			{
+				pCard->Icon.Clear();
+			}
 			this->MakePicture(pCard, pInfo);
 		}
 	}
@@ -400,10 +404,16 @@ void SwitcherForm::OnPaint(Painter *pPainter)
 				COLOR_SELECT);
 		}
 	}
-	const int iMost = this->iWidth - 40;
+	const int iIcon = pChosen->Icon.Pixels() ? FORM_ICON_SIZE + 8 : 0;
+	const int iMost = this->iWidth - 40 - iIcon;
 	int iText = Painter::TextWidth(pChosen->sTitle);
 	iText = (iText > iMost) ? iMost : iText;
-	pPainter->DrawTextFit((this->iWidth - iText) / 2, this->iHeight - (TITLE_ROOM + Painter::LineHeight()) / 2, pChosen->sTitle, COLOR_TASKBAR_TEXT, iMost);
+	const int iLeft = (this->iWidth - iIcon - iText) / 2;
+	if(iIcon)
+	{
+		pPainter->DrawImage(iLeft, this->iHeight - (TITLE_ROOM + FORM_ICON_SIZE) / 2, &pChosen->Icon);
+	}
+	pPainter->DrawTextFit(iLeft + iIcon, this->iHeight - (TITLE_ROOM + Painter::LineHeight()) / 2, pChosen->sTitle, COLOR_TASKBAR_TEXT, iMost);
 	pPainter->DrawRect(0, 0, this->iWidth, this->iHeight, COLOR_TASKBAR_LINE);
 }
 

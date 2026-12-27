@@ -15,7 +15,7 @@
 #include "Common/STDLib.H"
 #include "Common/String.H"
 #include "Common/sprintf.H"
-#include "Common/Forms/Forms.h"
+#include "CmdFormDesign.h"
 #include "TOSVersion.H"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -29,23 +29,10 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-class CmdForm : public Form {
+class CmdForm : public CmdFormDesign {
 public:
 	CmdForm(void)
 	{
-		this->SetText("Cmd");
-		ContextMenu *pEdit = this->Bar.Add("Edit");
-		pEdit->Opening.Add(this, &CmdForm::OnEditOpening);
-		this->pCopyItem = pEdit->Add("&Copy", this, &CmdForm::OnCopy);
-		this->pPasteItem = pEdit->Add("&Paste", this, &CmdForm::OnPaste);
-		pEdit->AddSeparator();
-		pEdit->Add("Select &all", this, &CmdForm::OnSelectAll);
-		//No "&" in the names: Alt and a letter are for the application in the form.
-		this->Bar.Add("Help")->Add("&About " TOS_APP_NAME, this, &CmdForm::OnAbout);
-		this->SetMainMenu(&this->Bar);
-		this->View.SetAnchor(ANCHOR_LEFT | ANCHOR_TOP | ANCHOR_RIGHT | ANCHOR_BOTTOM);
-		this->View.Ended.Add(this, &CmdForm::OnEnded);
-		this->Add(&this->View);
 	}
 
 	//False, with a message, if the shell could not start.
@@ -104,8 +91,8 @@ protected:
 private:
 	void OnEditOpening(Component *pSender)
 	{
-		this->pCopyItem->SetEnabled(this->View.CanCopy());
-		this->pPasteItem->SetEnabled(this->View.CanPaste());
+		this->CopyItem->SetEnabled(this->View.CanCopy());
+		this->PasteItem->SetEnabled(this->View.CanPaste());
 	}
 	void OnCopy(Component *pSender) { this->View.Copy(); }
 	void OnPaste(Component *pSender) { this->View.Paste(); }
@@ -141,10 +128,6 @@ private:
 	}
 
 	bool bCommand;			//It was started to run one.
-	MainMenu Bar;
-	ConsoleView View;
-	MenuItem *pCopyItem;
-	MenuItem *pPasteItem;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
