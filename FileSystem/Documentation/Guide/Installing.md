@@ -44,7 +44,7 @@ PC.
 
 ### The network of a real PC
 
-TediOS has drivers for [a few cards](../Kernel/Networking.md#cards), and they have not been tested on real ones yet. With a cable to the router, or after connecting to a [Wi-Fi network](Network.md#wi-fi), look at these in turn:
+TediOS has drivers for [a few cards](../Kernel/Networking.md#cards), and most of them have not been tested on real ones yet. With a cable to the router, or after connecting to a [Wi-Fi network](Network.md#wi-fi), look at these in turn:
 
 1. The start screen displays the card with its MAC address, or `no driver works with the card` with its numbers.
 2. `ipconfig` displays the address from DHCP. `ipconfig /renew` asks again.

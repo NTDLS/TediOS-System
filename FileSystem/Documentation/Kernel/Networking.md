@@ -31,8 +31,9 @@ An [adapter on USB](#adapters-on-usb) can take its place.
 | `RTL8139` | Realtek RTL8139, 100 Mbit/s | PCs from about 1998 to 2008 |
 | `AX88179` | ASIX AX88179 and AX88178A, 1 Gbit/s, on USB | Adapters from ASIX, Belkin, D-Link, Lenovo, Samsung, Sitecom and others. Not the AX88179A, which the log displays as release 2.00 |
 | `RTL8821AU` | Realtek RTL8811AU and RTL8821AU, [Wi-Fi](#the-realtek-rtl8811au) with 2.4 and 5 GHz, on USB | Adapters from Realtek, Buffalo, D-Link, Edimax, Elecom, Netgear, TP-Link and others |
+| `AR9485` | Atheros AR9485, [Wi-Fi](#the-atheros-ar9485) with 2.4 GHz, on PCI Express | Inside of many laptops from about 2011 to 2015 |
 
-Some newer PCs have a Realtek 8126 (5 Gbit/s) or an Intel I210 or I211, and there is no driver for those yet, nor for the Wi-Fi of a notebook. The start screen and the log then display which card it
+Some newer PCs have a Realtek 8126 (5 Gbit/s) or an Intel I210 or I211, and there is no driver for those yet, nor for most of the Wi-Fi cards that are built into laptops. The start screen and the log then display which card it
 is, like `Network: no driver works with the card 8086:1533.`
 
 | Driver | Tested with |
@@ -47,8 +48,9 @@ is, like `Network: no driver works with the card 8086:1533.`
 | `RTL8125` | Only a model of the card on Windows, for each of its 8 versions, cold and warm: 2.4 million received and 4 million sent frames, with the same trouble. Its settings are compared with the source of Linux |
 | `AX88179` | A real adapter in a laptop with an EHCI controller, with 1 Gbit/s, for some minutes. Also unplugged and plugged in again twice while the `RTL8821AU` was connected: the address changed each time, and nothing crashed. More changes with a model, see [below](#adapters-on-usb) |
 | `RTL8821AU` | A real adapter in the same laptop, with 5 GHz and WPA2, for some minutes. The rest with a model of the chip with 6 access points, in VirtualBox: see [below](#how-wi-fi-was-tested) |
+| `AR9485` | The card in the same laptop, with WPA2: four times 8 MB in each direction with every byte checked, at 830 to 1150 KB/s, searches during 1100 requests, and a new connection four times. Only for minutes, not for hours |
 
-The two adapters on USB are the only ones that have run on real hardware yet. The tests before December 2026 are from when the drivers were a part of the kernel. [A real PC](../Guide/Installing.md#the-network-of-a-real-pc) says what to look at.
+The two adapters on USB and the `AR9485` are the only ones that have run on real hardware yet. The tests before December 2026 are from when the drivers were a part of the kernel. [A real PC](../Guide/Installing.md#the-network-of-a-real-pc) says what to look at.
 
 [Changing the kernel](Extending.md#a-new-network-card) says how to
 add a card.
@@ -59,7 +61,7 @@ An adapter can be plugged in and out at any time, so there can be several device
 
 1. An adapter with a cable. Somebody has plugged it in to use it.
 2. An adapter for Wi-Fi with a connection.
-3. The card that was there when TediOS started. Its driver does not say whether it has a cable.
+3. The card for a cable that was there when TediOS started. Its driver does not say whether it has a cable.
 4. An adapter without a cable or a connection.
 
 `ChooseDevice()` in `Network.cpp` looks at that whenever an adapter comes, goes, or gets or loses its cable. The new device gets the address of `System\Network.yaml`, or asks DHCP. Connections stay if it gets the same
@@ -108,6 +110,9 @@ An access point is the cable of an adapter for Wi-Fi: `Network::SetLink()` says 
 | `HasRoom()` | For one more frame that is sent |
 | `SetChannel()`, `SetLink()`, `Send()` | See `WIFIRADIO` in `WifiStation.h` |
 
+A card on PCI starts with the PC: `Network::Initialize()` calls `DriverLoader::StartWifi()` after it has looked for a card with a cable. An adapter on USB can come later. There can be 4 at once, and the one that came last is
+used. When that is unplugged, it is the one before it again, which joins the saved network by itself.
+
 Only the thread calls these, so they can wait. `Wifi::Wake()` wakes it, also from an interrupt. When the adapter is unplugged, `Wifi::Remove()` ends the thread, and removes the adapter from the network.
 
 - The frames are those of 802.11a and 802.11g. The faster 802.11n and 802.11ac need groups of frames, and are not there yet.
@@ -136,6 +141,20 @@ There is no public manual for this chip either. What its registers do is from th
 - The end of a frame that is sent is a packet that is not full, so one that fills its last packet is followed by an empty one.
 - Its memory says how strong it may send on each channel, and which amplifiers it has.
 - Its light blinks while there is no connection, and is on with one. So it shows that the adapter has power and a driver.
+
+## The Atheros AR9485
+
+There is no public manual for this one either. What its registers do is from the driver `ath` of FreeBSD, whose licence is in `System\Drivers\AR9485.license.txt`. `Chip.cpp` has the registers, `Tables.cpp` their first values, `Calibration.cpp` what the
+factory has measured, and `AR9485.cpp` the frames.
+
+- It needs no software of its own, unlike the RTL8811AU, and it is ready after about 10 ms.
+- The card reads and writes the memory itself. It fills buffers that the driver gives it, and sends descriptors that are chained to each other, each with 4 speeds that it tries one after the other.
+- Its interrupt is a message (MSI). If the PC can not deliver those, or none arrives, the thread looks every 5 ms.
+- The calibration data is in the chip, and only has the differences to one of ten templates. It says how strong the card may send on each channel, and how the antenna is connected.
+- With each change of the channel, the whole chip is reset and calibrated again. That takes some milliseconds.
+- The noise is measured every 10 seconds, because the signal of a frame is relative to it. `log wi-fi` displays it, with the number of frames and interrupts, 10 seconds after the start.
+- When there is a connection and it hears nothing for 5 seconds, the radio starts again. The log says so.
+- There can only be one of these cards. 802.11n is not used, and the switch for the radio that some laptops have is not read.
 
 ### How Wi-Fi was tested
 

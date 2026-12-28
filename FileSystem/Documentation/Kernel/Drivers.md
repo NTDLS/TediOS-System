@@ -84,6 +84,7 @@ bool StartDriver(DRIVERSTART *pStart)
 | `DRIVERKIND_NETWORK` | `pStart->pNetwork`, see [A new network card](Extending.md#a-new-network-card) |
 | `DRIVERKIND_SOUND` | `pStart->pSound`, see [A new sound card](Extending.md#a-new-sound-card) |
 | `DRIVERKIND_MOUSE` | `pStart->pMouse`: a `MOUSEHOST`, for the pointer of the system that a virtual machine runs on |
+| `DRIVERKIND_WIFI` | Only the name and the address in `pStart->pNetwork`, and gives its functions to [`Wifi::Add()`](Networking.md#wi-fi). For PCI and for USB. All of these are started, not only the first |
 
 ### For a USB device
 
@@ -95,9 +96,9 @@ bool StartDriver(DRIVERSTART *pStart)
   calls again and again, for what takes long.
 - `USBTRANSFER::pDone` runs in the interrupt, with `HOST::Lock`. It can start the next transfer with `UsbSubmitLocked()`, but must not wait.
 
-A device can have several pipes for sending: `USBINTERFACE::BulkOut` has up to 4, in the order of the device. An adapter for Wi-Fi gives its functions to [`Wifi::Add()`](Networking.md#wi-fi) instead of filling in the `NETDEVICE`.
+A device can have several pipes for sending: `USBINTERFACE::BulkOut` has up to 4, in the order of the device. An adapter for Wi-Fi has the kind `DRIVERKIND_WIFI`, see above.
 
-`Source\Drivers\AX88179` is an example, and `Source\Drivers\RTL8821AU` one for Wi-Fi. Such a driver is `started` in the list of `drivers` from its first device on, also when that is gone.
+`Source\Drivers\AX88179` is an example, and `Source\Drivers\RTL8821AU` one for Wi-Fi. `Source\Drivers\AR9485` is one for Wi-Fi on PCI. Such a driver is `started` in the list of `drivers` from its first device on, also when that is gone.
 
 ### Rules for all drivers
 
