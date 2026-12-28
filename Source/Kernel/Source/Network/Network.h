@@ -49,13 +49,16 @@ namespace Network {
 	uint Ping(uint uIp, uint uTimeout, uint uSequence);
 	bool Resolve(const char *sName, uint *pIp);
 
-	uint Connect(uint uIp, uint uPort, uint uTimeout, uint uProcess);
+	uint Connect(uint uIp, uint uPort, uint uTimeout, uint uFlags, uint uProcess);
 	uint Listen(uint uPort, uint uProcess);
 	uint Accept(uint uHandle, uint uTimeout, uint uProcess);
-	uint Send(uint uHandle, const void *pIn, uint uBytes, uint uProcess);
+	uint Send(uint uHandle, const void *pIn, uint uBytes, uint uFlags, uint uProcess);
 	uint Receive(uint uHandle, void *pOut, uint uBytes, uint uTimeout, uint uProcess);
 	bool Close(uint uHandle, uint uProcess);
 	bool GetPeer(uint uHandle, SYSNETPEER *pOut, uint uProcess);
+	bool Shutdown(uint uHandle, uint uProcess);
+	//See SYS_NET_POLL. pItems must be memory of the kernel. It takes the locks itself.
+	uint Poll(NETPOLL *pItems, uint uCount, uint uTimeout, uint uProcess);
 	uint List(NETCONNECTIONINFO *pOut, uint uMaxCount);	//See SYS_NET_LIST. pOut must be memory of the kernel. It takes the locks itself.
 
 	//UDP, all with gNetworkLock. Its handles start at UDP_HANDLE_BASE, so Close() and GetPeer() know which kind they get.
@@ -64,6 +67,7 @@ namespace Network {
 	uint UdpReceive(uint uHandle, void *pOut, uint uBytes, uint uTimeout, SYSNETPEER *pFrom, uint uProcess);
 	bool UdpClose(uint uHandle, uint uProcess);
 	bool UdpGetPeer(uint uHandle, SYSNETPEER *pOut, uint uProcess);
+	uint UdpEvents(uint uHandle, uint uProcess);	//NETPOLL_*
 	uint UdpList(NETCONNECTIONINFO *pOut, uint uMaxCount);
 	void UdpCloseProcess(uint uProcess);
 }

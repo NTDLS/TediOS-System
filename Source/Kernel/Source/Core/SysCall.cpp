@@ -448,6 +448,32 @@ static uint ReceiveMessageCall(struct regs *r, uint uChannel, uintptr_t uMessage
 	return uResult;
 }
 
+//The items are copied, so that the memory of the process is not used while the locks of the network are held.
+static uint PollCall(struct regs *r, uintptr_t uItems, uint uCount, uint uTimeout)
+{
+	if(uCount > NETPOLL_MAX)
+	{
+		return NET_ERROR;
+	}
+	if(uCount)
+	{
+		RequireOutput(r, uItems, uCount * sizeof(NETPOLL));
+	}
+	NETPOLL *pItems = (NETPOLL *)malloc(uCount * sizeof(NETPOLL) + 1);
+	if(!pItems)
+	{
+		return NET_ERROR;
+	}
+	THREAD *pThread = Scheduler::Current();
+	pThread->pCallMemory = pItems;
+	memcpy(pItems, (const void *)uItems, uCount * sizeof(NETPOLL));
+	const uint uResult = Network::Poll(pItems, uCount, uTimeout, CurrentProcessId());
+	memcpy((void *)uItems, pItems, uCount * sizeof(NETPOLL));
+	pThread->pCallMemory = NULL;
+	free(pItems);
+	return uResult;
+}
+
 static uint CreateForm(struct regs *r, uintptr_t uAddress)
 {
 	FORMCREATE Create;
@@ -861,6 +887,12 @@ static uintptr_t Dispatch(struct regs *r)
 		case SYS_SHARED_GETSIZE:
 			uResult = Ipc::SharedSize(uP1);
 			break;
+		case SYS_NET_SHUTDOWN:
+			uResult = Network::Shutdown(uP1, CurrentProcessId());
+			break;
+		case SYS_NET_POLL:
+			uResult = PollCall(r, uP1, uP2, uP3);
+			break;
 		case SYS_HANDLE_CLOSE:
 			uResult = Ipc::Close(uP1);
 			break;
@@ -1117,6 +1149,9 @@ static uintptr_t Dispatch(struct regs *r)
 			RequireOutput(r, uP1, uP2);
 			RequireOutput(r, uP3, sizeof(LINEINPUT));
 			uResult = Editor->GetText((char *)uP1, uP2, (LINEINPUT *)uP3);
+			break;
+		case SYS_KBD_HASKEY:
+			uResult = KBD->CanGetKey();
 			break;
 		case SYS_KBD_GETKEY:
 			RequireOutput(r, uP1, sizeof(KEYPRESS));
@@ -1436,7 +1471,7 @@ static uintptr_t Dispatch(struct regs *r)
 			break;
 		}
 		case SYS_NET_CONNECT:
-			uResult = Network::Connect(uP1, uP2, uP3, CurrentProcessId());
+			uResult = Network::Connect(uP1, uP2, uP3, uP4, CurrentProcessId());
 			break;
 		case SYS_NET_LISTEN:
 			uResult = Network::Listen(uP1, CurrentProcessId());
@@ -1446,7 +1481,7 @@ static uintptr_t Dispatch(struct regs *r)
 			break;
 		case SYS_NET_SEND:
 			RequireInput(r, uP2, uP3);
-			uResult = Network::Send(uP1, (const void *)uP2, uP3, CurrentProcessId());
+			uResult = Network::Send(uP1, (const void *)uP2, uP3, uP4, CurrentProcessId());
 			break;
 		case SYS_NET_RECEIVE:
 			RequireOutput(r, uP2, uP3);

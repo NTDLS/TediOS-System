@@ -117,6 +117,8 @@ static NETDEVICE *volatile gpDevice = &gCard;	//The one of them that is used. It
 static MUTEX gDeviceLock;			//For the functions of the device, if they are not for several CPUs. See DeviceGuard.
 static SYSNETINFO gSettings;		//For whatever device is used.
 static WAITQUEUE gEvent;			//For the system calls: a thread handled something that is not TCP.
+static WAITQUEUE gPollQueue;		//SYS_NET_POLL waits here, for any handle.
+static volatile uint gPollers;		//How many: without any, nothing is woken.
 static bool gPolling;				//The device has no interrupt, or it never came.
 static bool gCardPolling;			//The same for gCard, while another one is used.
 static volatile uint gFramesIn;
@@ -998,6 +1000,45 @@ bool NetStack::WaitSeen(WAITQUEUE *pQueue, uint uSeen, uint uStart, uint uTimeou
 	}
 	(void)Scheduler::Wait(pQueue, uSeen, uTimeout - uPassed, true);
 	return !MustEnd() && Now() - uStart < uTimeout;
+}
+
+void NetStack::WakePollers(void)
+{
+	if(gPollers)
+	{
+		Scheduler::WakeAll(&gPollQueue);
+	}
+}
+
+uint Network::Poll(NETPOLL *pItems, uint uCount, uint uTimeout, uint uProcess)
+{
+	(void)AtomicAdd(&gPollers, 1); //Before the first look, so that nothing that changes after it is missed.
+	const uint uStart = Now();
+	uint uReady = 0;
+	for(;;)
+	{
+		const uint uSeen = gPollQueue.uGeneration;
+		for(uint uItem = 0; uItem < uCount; uItem++)
+		{
+			uint uEvents;
+			if(pItems[uItem].uHandle >= UDP_HANDLE_BASE)
+			{
+				MutexGuard Guard(&gNetworkLock);
+				uEvents = UdpEvents(pItems[uItem].uHandle, uProcess);
+			}
+			else{
+				uEvents = NetStack::TcpEvents(pItems[uItem].uHandle, uProcess);
+			}
+			pItems[uItem].uReady = (ushort)(uEvents & (pItems[uItem].uWanted | NETPOLL_ERROR | NETPOLL_HANGUP | NETPOLL_INVALID));
+			uReady += pItems[uItem].uReady ? 1 : 0;
+		}
+		if(uReady || !NetStack::WaitSeen(&gPollQueue, uSeen, uStart, uTimeout))
+		{
+			break;
+		}
+	}
+	(void)AtomicAdd(&gPollers, (uint)-1);
+	return uReady;
 }
 
 bool NetStack::WaitPoll(uint uStart, uint uTimeout)

@@ -201,6 +201,10 @@ namespace NetStack {
 	//The same until a thread handled something that is not TCP. Gives gNetworkLock back meanwhile.
 	bool WaitPoll(uint uStart, uint uTimeout);
 
+	//Something happened to a handle that SYS_NET_POLL can wait for. With any locks.
+	void WakePollers(void);
+	uint TcpEvents(uint uHandle, uint uProcess);	//NETPOLL_* of a connection or a listening handle. It takes the lock itself.
+
 	//With the lock of the lane:
 	void ReceiveTcp(NETLANE *pLane, const IPHEADER *pIp, const byte *pData, uint uBytes);
 	void TcpTimers(NETLANE *pLane);

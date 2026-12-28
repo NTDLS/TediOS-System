@@ -22,7 +22,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define UDP_SOCKETS			8
+#define UDP_SOCKETS			32
 #define UDP_BUFFER_SIZE		8192
 #define UDP_FIRST_PORT		40000	//Ports that the kernel picks. DNS uses 49152 and up.
 #define UDP_LAST_PORT		49151
@@ -108,6 +108,7 @@ void NetStack::ReceiveUdpSocket(uint uFrom, ushort uFromPort, ushort uToPort, co
 				Record.uLength = (ushort)uBytes;
 				RingWrite(pSocket, &Record, sizeof(Record));
 				RingWrite(pSocket, pData, uBytes);
+				WakePollers();
 			}
 			return;
 		}
@@ -262,6 +263,7 @@ bool Network::UdpClose(uint uHandle, uint uProcess)
 		return false;
 	}
 	pSocket->bOpen = false;
+	WakePollers();
 	return true;
 }
 
@@ -279,6 +281,12 @@ uint Network::UdpList(NETCONNECTIONINFO *pOut, uint uMaxCount)
 		}
 	}
 	return uCount;
+}
+
+uint Network::UdpEvents(uint uHandle, uint uProcess)
+{
+	const UDPSOCKET *pSocket = FromHandle(uHandle, uProcess);
+	return pSocket ? (NETPOLL_OUT | (pSocket->uCount ? NETPOLL_IN : 0)) : NETPOLL_INVALID;
 }
 
 bool Network::UdpGetPeer(uint uHandle, SYSNETPEER *pOut, uint uProcess)

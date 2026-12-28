@@ -221,6 +221,7 @@ void NetStack::WakeTouched(NETLANE *pLane)
 		{
 			Scheduler::WakeAll(&pSocket->Queue);
 		}
+		WakePollers();
 	}
 }
 
@@ -1263,6 +1264,7 @@ static void QueueReady(TCPSOCKET *pSocket)
 	if(bThere) //Else Close() of the listening handle is about to reset it.
 	{
 		Scheduler::WakeAll(&pListener->Queue);
+		WakePollers();
 	}
 }
 
@@ -1589,7 +1591,7 @@ static bool WaitSocket(TCPSOCKET *pSocket, uint uStart, uint uTimeout)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //Asks for a connection from this port, and waits for the answer. Returns the handle, 0 if there is no connection. *pbUsed: the port has one already.
-static uint ConnectFrom(uint uLocalPort, uint uAddress, uint uPort, uint uStart, uint uTimeout, uint uProcess, bool *pbUsed)
+static uint ConnectFrom(uint uLocalPort, uint uAddress, uint uPort, uint uStart, uint uTimeout, uint uFlags, uint uProcess, bool *pbUsed)
 {
 	NETLANE *pLane = &Lanes[FlowLane(uAddress, OwnAddress(uAddress), Swap16(uPort), Swap16(uLocalPort))];
 	LaneGuard Guard(pLane);
@@ -1616,6 +1618,10 @@ static uint ConnectFrom(uint uLocalPort, uint uAddress, uint uPort, uint uStart,
 	SendSegment(pSocket, TCP_SYN, pSocket->uSendUnacked, NULL, 0);
 	StartTimer(pSocket);
 
+	if(uFlags & NET_NOWAIT) //SYS_NET_POLL says how it went.
+	{
+		return Handle(pSocket);
+	}
 	const uint uUse = pSocket->uUse;
 	while(IsSame(pSocket, uUse) && pSocket->uState == TCP_SYN_SENT && WaitSocket(pSocket, uStart, uTimeout));
 	if(!IsSame(pSocket, uUse))
@@ -1634,7 +1640,7 @@ static uint ConnectFrom(uint uLocalPort, uint uAddress, uint uPort, uint uStart,
 	return 0;
 }
 
-uint Network::Connect(uint uAddress, uint uPort, uint uTimeout, uint uProcess)
+uint Network::Connect(uint uAddress, uint uPort, uint uTimeout, uint uFlags, uint uProcess)
 {
 	if(!Lanes[0].pSockets || !OwnAddress(uAddress) || !uPort || uPort > 65535)
 	{
@@ -1643,7 +1649,7 @@ uint Network::Connect(uint uAddress, uint uPort, uint uTimeout, uint uProcess)
 	const uint uStart = Now();
 	{
 		MutexGuard Guard(&gNetworkLock);
-		if(!NetStack::Resolve(uAddress, uTimeout))
+		if(!NetStack::Resolve(uAddress, (uFlags & NET_NOWAIT) ? 1000 : uTimeout)) //It is in the table most of the time.
 		{
 			return 0;
 		}
@@ -1653,7 +1659,7 @@ uint Network::Connect(uint uAddress, uint uPort, uint uTimeout, uint uProcess)
 	for(uint uTry = 0; uTry < 1000 && bUsed; uTry++)
 	{
 		const uint uLocalPort = TCP_FIRST_PORT + AtomicAdd(&gNextPort, 1) % TCP_PORTS;
-		uHandle = ConnectFrom(uLocalPort, uAddress, uPort, uStart, uTimeout, uProcess, &bUsed);
+		uHandle = ConnectFrom(uLocalPort, uAddress, uPort, uStart, uTimeout, uFlags, uProcess, &bUsed);
 	}
 	return uHandle;
 }
@@ -1662,13 +1668,23 @@ uint Network::Connect(uint uAddress, uint uPort, uint uTimeout, uint uProcess)
 
 uint Network::Listen(uint uPort, uint uProcess)
 {
-	if(!Lanes[0].pSockets || !uPort || uPort > 65535)
+	if(!Lanes[0].pSockets || uPort > 65535)
 	{
 		return 0;
 	}
 	LISTENER *pFree = NULL;
 	const uint uFlags = LockListeners();
-	bool bTaken = false;
+	for(uint uTry = 0; !uPort && uTry < TCP_PORTS; uTry++) //Any free one.
+	{
+		const uint uCandidate = TCP_FIRST_PORT + AtomicAdd(&gNextPort, 1) % TCP_PORTS;
+		uint uListener = 0;
+		while(uListener < TCP_LISTENERS && !(gListeners[uListener].bOpen && gListeners[uListener].uPort == uCandidate))
+		{
+			uListener++;
+		}
+		uPort = (uListener == TCP_LISTENERS) ? uCandidate : 0;
+	}
+	bool bTaken = !uPort;
 	for(uint uListener = 0; uListener < TCP_LISTENERS; uListener++)
 	{
 		LISTENER *pListener = &gListeners[uListener];
@@ -1763,7 +1779,7 @@ uint Network::Accept(uint uHandle, uint uTimeout, uint uProcess)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-uint Network::Send(uint uHandle, const void *pIn, uint uBytes, uint uProcess)
+uint Network::Send(uint uHandle, const void *pIn, uint uBytes, uint uFlags, uint uProcess)
 {
 	NETLANE *pLane = LaneOf(uHandle);
 	if(!pLane)
@@ -1786,7 +1802,8 @@ uint Network::Send(uint uHandle, const void *pIn, uint uBytes, uint uProcess)
 		if(pSocket->bReset || pSocket->bFinQueued
 			|| (pSocket->uState != TCP_ESTABLISHED && pSocket->uState != TCP_CLOSE_WAIT))
 		{
-			return NET_ERROR;
+			//A connection that is still being made has no room yet, like a full one.
+			return ((uFlags & NET_NOWAIT) && !pSocket->bReset && !pSocket->bFinQueued && pSocket->uState == TCP_SYN_SENT) ? NET_TIMEOUT : NET_ERROR;
 		}
 		if(pSocket->Tx.uCount == pSocket->Tx.uSize)
 		{
@@ -1801,6 +1818,10 @@ uint Network::Send(uint uHandle, const void *pIn, uint uBytes, uint uProcess)
 			uSent += uRoom;
 			uStart = Now();
 			Output(pSocket);
+		}
+		else if(uFlags & NET_NOWAIT)
+		{
+			return uSent ? uSent : NET_TIMEOUT;
 		}
 		else if(!WaitSocket(pSocket, uStart, 60000) || !IsSame(pSocket, uUse) //The buffer is full: wait for the other side.
 			|| !IsProcessRange((uintptr_t)pIn, uBytes, false)) //The pixels of a form can be gone.
@@ -1905,6 +1926,7 @@ static bool CloseListener(uint uHandle, uint uProcess)
 		return false;
 	}
 	Scheduler::WakeAll(&pListener->Queue);
+	WakePollers();
 
 	//And the connections that were not accepted yet. A lane that found the listening handle before it was closed has its lock until the
 	//	connection is there, so none is missed.
@@ -1948,6 +1970,64 @@ bool Network::Close(uint uHandle, uint uProcess)
 	}
 	CloseSocket(pSocket);
 	return true;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+bool Network::Shutdown(uint uHandle, uint uProcess)
+{
+	NETLANE *pLane = LaneOf(uHandle);
+	if(!pLane)
+	{
+		return false;
+	}
+	LaneGuard Guard(pLane);
+	TCPSOCKET *pSocket = FromHandle(uHandle, uProcess);
+	if(!pSocket || pSocket->bReset || (pSocket->uState != TCP_ESTABLISHED && pSocket->uState != TCP_CLOSE_WAIT && !pSocket->bFinQueued))
+	{
+		return false;
+	}
+	if(!pSocket->bFinQueued)
+	{
+		pSocket->bFinQueued = true;
+		Touch(pSocket);
+		Output(pSocket);
+	}
+	return true;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+uint NetStack::TcpEvents(uint uHandle, uint uProcess)
+{
+	if(uHandle >= LISTEN_HANDLE_BASE)
+	{
+		const uint uFlags = LockListeners();
+		const LISTENER *pListener = ListenerOf(uHandle, uProcess);
+		const uint uEvents = pListener ? (pListener->uReadyCount ? NETPOLL_IN : 0) : NETPOLL_INVALID;
+		UnlockListeners(uFlags);
+		return uEvents;
+	}
+	NETLANE *pLane = LaneOf(uHandle);
+	if(!pLane)
+	{
+		return NETPOLL_INVALID;
+	}
+	LaneGuard Guard(pLane);
+	const TCPSOCKET *pSocket = FromHandle(uHandle, uProcess);
+	if(!pSocket)
+	{
+		return NETPOLL_INVALID;
+	}
+	if(pSocket->bReset || pSocket->uState == TCP_CLOSED)
+	{
+		return NETPOLL_IN | NETPOLL_OUT | NETPOLL_ERROR | NETPOLL_HANGUP; //Every call returns at once.
+	}
+	uint uEvents = (pSocket->Rx.uCount || pSocket->bFinReceived) ? NETPOLL_IN : 0;
+	const bool bCanSend = (pSocket->uState == TCP_ESTABLISHED || pSocket->uState == TCP_CLOSE_WAIT) && !pSocket->bFinQueued;
+	uEvents |= (bCanSend && pSocket->Tx.uCount < pSocket->Tx.uSize) ? NETPOLL_OUT : 0;
+	uEvents |= (pSocket->bFinReceived && pSocket->bFinQueued) ? NETPOLL_HANGUP : 0;
+	return uEvents;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
