@@ -1,0 +1,30 @@
+# WOFF2: the compressed fonts of web pages. For WebKit. See README.txt.
+separate
+archive
+uses LibStdCxx
+uses Newlib
+uses Brotli
+
+option -O2
+option -w
+option -ffunction-sections
+option -fdata-sections
+option -Wa,-mrelax-relocations=no
+
+define __TediOS__=1
+cpp-option -std=gnu++17
+cpp-option -fno-exceptions
+cpp-option -fno-rtti
+
+user-include Original\include
+
+source Original\src\font.cc
+source Original\src\glyph.cc
+source Original\src\normalize.cc
+source Original\src\table_tags.cc
+source Original\src\transform.cc
+source Original\src\variable_length.cc
+source Original\src\woff2_common.cc
+source Original\src\woff2_dec.cc
+source Original\src\woff2_enc.cc
+source Original\src\woff2_out.cc
