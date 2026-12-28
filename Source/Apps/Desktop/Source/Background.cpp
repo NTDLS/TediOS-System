@@ -579,9 +579,9 @@ void IconView::CheckSettings(void)
 void IconView::OnPaint(Painter *pPainter)
 {
 	pPainter->FillRect(0, 0, this->iWidth, this->iHeight, this->BackColor());
-	const char *sName = "TediOS Desktop";
-	pPainter->DrawText(this->iWidth - Painter::TextWidth(sName) - 12, this->iHeight - Painter::LineHeight() - 8, sName,
-		NameColor(this->BackColor()));
+	//const char *sName = "TediOS Desktop";
+	//pPainter->DrawText(this->iWidth - Painter::TextWidth(sName) - 12, this->iHeight - Painter::LineHeight() - 8, sName,
+	//	NameColor(this->BackColor()));
 
 	const bool bOwn = this->IsOwnDrag() && this->iGrabbed >= 0;
 	const bool bDrop = this->bDropping && this->DropShown();
