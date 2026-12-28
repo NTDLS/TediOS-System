@@ -1,0 +1,36 @@
+# libpng: reads and writes PNG pictures. For applications and WebKit. See README.txt.
+separate
+archive
+uses Newlib
+uses Zlib
+
+option -O3
+option -w
+option -ffunction-sections
+option -fdata-sections
+option -Wa,-mrelax-relocations=no
+
+define __TediOS__=1
+define PNG_INTEL_SSE=1
+
+user-include Config
+user-include ..\Zlib
+user-include Original
+
+source Original\png.c
+source Original\pngerror.c
+source Original\pngget.c
+source Original\pngmem.c
+source Original\pngpread.c
+source Original\pngread.c
+source Original\pngrio.c
+source Original\pngrtran.c
+source Original\pngrutil.c
+source Original\pngset.c
+source Original\pngtrans.c
+source Original\pngwio.c
+source Original\pngwrite.c
+source Original\pngwtran.c
+source Original\pngwutil.c
+source Original\intel\intel_init.c
+source Original\intel\filter_sse2_intrinsics.c
