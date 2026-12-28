@@ -29,6 +29,7 @@
 #define RX_FRAMES			256		//For the network stack.
 #define TX_FRAMES			64		//From it.
 
+#define MAX_ADAPTERS		4
 #define START_TRIES			5
 #define GOOD_TIME			60000	//If it worked for this long, it is allowed to break again.
 #define CHOOSE_TIME			5000	//How often the thread looks for another saved network, while there is no connection.
@@ -43,8 +44,10 @@ typedef struct _tag_Ethernet_Frame {
 MUTEX gWifiLock;					//Everything below that does not say something else.
 static MUTEX gSaveLock;				//While the file is read or written. Before gStorageLock and gWifiLock.
 
-static WIFIDEVICE gDevice;			//Changes only while there is no thread.
-static THREAD *gpThread;			//NULL while there is no adapter. Only for the USB thread.
+static WIFIDEVICE gDevices[MAX_ADAPTERS];	//All adapters, the last one is used. Only for the USB thread, and while the kernel starts.
+static uint gDeviceCount;
+static WIFIDEVICE gDevice;			//The one that is used. Changes only while there is no thread.
+static THREAD *gpThread;			//NULL while there is no adapter. As gDevices.
 static WAITQUEUE gWake;
 static volatile bool gStop;
 static volatile bool gHaveAdapter;
@@ -67,7 +70,8 @@ static bool gSavedRead;
 static uint gRefused;				//Bits of those in gSaved that did not work.
 static uint gChooseTime;
 
-//The rings. The thread writes gRxNext, and the network stack gRxRead.
+//The rings. The thread writes gRxNext, and the network stack gRxRead. They go on when another adapter is used: the network stack can be in the functions for the
+//	one before.
 static ETHERNETFRAME *gRx;
 static volatile uint gRxNext;
 static volatile uint gRxRead;
@@ -448,6 +452,7 @@ static void WifiThread(void *pArgument)
 			Want(gSaved.Get(0), true, true);
 		}
 	}
+	AtomicStore(&gTxRead, AtomicLoad(&gTxNext)); //Those were for the connection of another adapter.
 	uint uFailures = 0;
 	while(!gStop)
 	{
@@ -484,6 +489,55 @@ void Wifi::Initialize(void)
 	KLock_Init(&gTxLock, "wireless frames", LOCK_RANK_NETWORK);
 }
 
+//Starts to use an adapter. False if there is not enough memory.
+static bool Use(const WIFIDEVICE *pDevice)
+{
+	if(!gRx)
+	{
+		gRx = (ETHERNETFRAME *)calloc(RX_FRAMES, sizeof(ETHERNETFRAME));
+	}
+	if(!gTx)
+	{
+		gTx = (ETHERNETFRAME *)calloc(TX_FRAMES, sizeof(ETHERNETFRAME));
+	}
+	{
+		MutexGuard Guard(&gWifiLock);
+		gStop = gReady = gBroken = gLinked = false;
+		gDevice = *pDevice;
+	}
+	gpThread = (gRx && gTx) ? Scheduler::CreateThread("Wi-Fi", WifiThread, NULL, THREAD_STACK, NULL, NULL, false) : NULL;
+	gHaveAdapter = (gpThread != NULL);
+	if(gpThread)
+	{
+		Scheduler::StartThread(gpThread);
+	}
+	return gpThread != NULL;
+}
+
+//Stops to use the adapter. After this, none of its functions is called.
+static void StopUsing(void)
+{
+	if(!gpThread)
+	{
+		return;
+	}
+	gHaveAdapter = false;
+	gStop = true;
+	Wifi::Wake();
+	while(AtomicLoad(&gpThread->uState) != THREAD_DEAD)
+	{
+		Sleep(5);
+	}
+	Scheduler::FreeThread(gpThread);
+	gpThread = NULL;
+}
+
+//Uses the adapter that came last. False if that is not possible.
+static bool UseLast(void)
+{
+	return gDeviceCount && Use(&gDevices[gDeviceCount - 1]);
+}
+
 bool Wifi::Add(const WIFIDEVICE *pDevice)
 {
 	NETDEVICE *pNetwork = pDevice->pNetwork;
@@ -494,48 +548,53 @@ bool Wifi::Add(const WIFIDEVICE *pDevice)
 	pNetwork->bNoLink = true; //Until there is a connection.
 	pNetwork->Send = WifiSend;
 	pNetwork->Receive = WifiReceive;
-	if(gpThread)
+	if(gDeviceCount == MAX_ADAPTERS)
 	{
 		return false;
 	}
-	gRx = (ETHERNETFRAME *)calloc(RX_FRAMES, sizeof(ETHERNETFRAME));
-	gTx = (ETHERNETFRAME *)calloc(TX_FRAMES, sizeof(ETHERNETFRAME));
-	gRxNext = gRxRead = gTxNext = gTxRead = 0;
-	gStop = gReady = gBroken = gLinked = false;
-	gDevice = *pDevice;
-	gpThread = (gRx && gTx) ? Scheduler::CreateThread("Wi-Fi", WifiThread, NULL, THREAD_STACK, NULL, NULL, false) : NULL;
-	if(!gpThread)
+	StopUsing();
+	gDevices[gDeviceCount++] = *pDevice;
+	if(UseLast())
 	{
-		free(gRx);
-		free(gTx);
-		gRx = gTx = NULL;
-		return false;
+		return true;
 	}
-	gHaveAdapter = true;
-	Scheduler::StartThread(gpThread);
-	return true;
+	gDeviceCount--;
+	(void)UseLast();
+	return false;
 }
 
 void Wifi::Remove(NETDEVICE *pNetwork)
 {
-	if(!gpThread || gDevice.pNetwork != pNetwork)
+	uint uDevice = 0;
+	while(uDevice < gDeviceCount && gDevices[uDevice].pNetwork != pNetwork)
+	{
+		uDevice++;
+	}
+	if(uDevice == gDeviceCount)
 	{
 		Network::RemoveAdapter(pNetwork);
 		return;
 	}
-	gHaveAdapter = false;
-	gStop = true;
-	Wake();
-	while(AtomicLoad(&gpThread->uState) != THREAD_DEAD)
+	const bool bUsed = gpThread && gDevice.pNetwork == pNetwork;
+	if(bUsed)
 	{
-		Sleep(5);
+		StopUsing();
 	}
-	Scheduler::FreeThread(gpThread);
-	gpThread = NULL;
-	Network::RemoveAdapter(pNetwork); //After this, nobody uses the rings.
-	free(gRx);
-	free(gTx);
-	gRx = gTx = NULL;
+	for(gDeviceCount--; uDevice < gDeviceCount; uDevice++)
+	{
+		gDevices[uDevice] = gDevices[uDevice + 1];
+	}
+	Network::RemoveAdapter(pNetwork);
+	if(bUsed)
+	{
+		(void)UseLast();
+	}
+	if(!gDeviceCount)
+	{
+		free(gRx); //Nobody uses the rings anymore.
+		free(gTx);
+		gRx = gTx = NULL;
+	}
 }
 
 void Wifi::Wake(void)

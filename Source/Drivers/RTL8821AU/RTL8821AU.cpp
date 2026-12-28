@@ -24,7 +24,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-static const DRIVERNOTE gNote DRIVER_NOTE = { DRIVER_HEADER, "Realtek RTL8811AU and RTL8821AU, USB, Wi-Fi", DRIVERKIND_NETWORK, {
+static const DRIVERNOTE gNote DRIVER_NOTE = { DRIVER_HEADER, "Realtek RTL8811AU and RTL8821AU, USB, Wi-Fi", DRIVERKIND_WIFI, {
 	{ DRIVERBUS_USB, { 0x0BDA, 0x0811 } },	//RTL8811AU
 	{ DRIVERBUS_USB, { 0x0BDA, 0x0821 } },	//RTL8821AU
 	{ DRIVERBUS_USB, { 0x0BDA, 0xA811 } },
@@ -583,7 +583,7 @@ bool StartDriver(DRIVERSTART *pStart)
 	}
 	if(gUsb || !uPipes || !pInterface->BulkIn.uMaxPacket)
 	{
-		return false; //There is only room for one adapter.
+		return false; //There is only room for one of these.
 	}
 	gUsb = pStart->pUsb;
 	NETDEVICE *pNetwork = pStart->pNetwork;
@@ -624,7 +624,7 @@ bool StartDriver(DRIVERSTART *pStart)
 	}
 	if(!Wifi::Add(&Device))
 	{
-		Serial->Log("Wi-Fi: there is another adapter already, or not enough memory.");
+		Serial->Log("Wi-Fi: there are too many adapters, or there is not enough memory.");
 	}
 	return true;
 }

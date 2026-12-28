@@ -317,11 +317,57 @@ static bool IsForUsb(const DRIVER *pDriver, const USBDEVICE *pUsb)
 	return false;
 }
 
+//Starts a driver for one more network adapter. pStart says where the device is, if it is not on PCI.
+static bool StartAdapter(DRIVER *pDriver, const PCIDEVICE *pPci, DRIVERSTART *pStart)
+{
+	pStart->pNetwork = Network::NewAdapter();
+	if(!pStart->pNetwork)
+	{
+		Serial->Log("Driver %s: there are too many network adapters", pDriver->Item.sName);
+		return false;
+	}
+	if(!StartFor(pDriver, pPci, pStart))
+	{
+		Network::RemoveAdapter(pStart->pNetwork);
+		return false;
+	}
+	Network::AddAdapter(pStart->pNetwork);
+	return true;
+}
+
+void DriverLoader::StartWifi(BootStatusMsg bootStatusMsg)
+{
+	for(uint uDevice = 0; uDevice < gPciCount; uDevice++)
+	{
+		const PCIDEVICE *pPci = &gPciDevices[uDevice];
+		DRIVERSTART Start;
+		memset(&Start, 0, sizeof(Start));
+		bool bStarted = false;
+		for(DRIVER *pDriver = gpDrivers; pDriver && !bStarted; pDriver = pDriver->pNext)
+		{
+			bStarted = pDriver->Item.uKind == DRIVERKIND_WIFI && IsFor(pDriver, pPci) && StartAdapter(pDriver, pPci, &Start);
+		}
+		if(bStarted || (pPci->uClass == 0x02 && pPci->uSubClass == 0x80)) //Not Ethernet: on almost every PC, that is Wi-Fi.
+		{
+			char sText[96];
+			if(bStarted)
+			{
+				snprintf(sText, sizeof(sText), "Wi-Fi: %s.", Start.pNetwork->sName);
+			}
+			else{
+				snprintf(sText, sizeof(sText), "Wi-Fi: no driver works with the card %04x:%04x.", pPci->uVendor, pPci->uDeviceId);
+			}
+			bootStatusMsg(BMS_VERBOSE, sText);
+			Serial->Log("%s", sText);
+		}
+	}
+}
+
 bool DriverLoader::StartUsb(USBDEVICE *pDevice, const USBINTERFACE *pInterface)
 {
 	for(DRIVER *pDriver = gpDrivers; pDriver; pDriver = pDriver->pNext)
 	{
-		if(pDriver->Item.uKind != DRIVERKIND_NETWORK || !IsForUsb(pDriver, pDevice))
+		if((pDriver->Item.uKind != DRIVERKIND_NETWORK && pDriver->Item.uKind != DRIVERKIND_WIFI) || !IsForUsb(pDriver, pDevice))
 		{
 			continue;
 		}
@@ -329,18 +375,10 @@ bool DriverLoader::StartUsb(USBDEVICE *pDevice, const USBINTERFACE *pInterface)
 		memset(&Start, 0, sizeof(Start));
 		Start.pUsb = pDevice;
 		Start.pUsbInterface = pInterface;
-		Start.pNetwork = Network::NewAdapter();
-		if(!Start.pNetwork)
+		if(StartAdapter(pDriver, NULL, &Start))
 		{
-			Serial->Log("Driver %s: there are too many network adapters", pDriver->Item.sName);
-			return false;
-		}
-		if(StartFor(pDriver, NULL, &Start))
-		{
-			Network::AddAdapter(Start.pNetwork);
 			return true;
 		}
-		Network::RemoveAdapter(Start.pNetwork);
 	}
 	return false;
 }

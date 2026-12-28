@@ -109,7 +109,7 @@ static MUTEX gAdaptersLock;			//For the three arrays below, and while another de
 
 static NETDEVICE gCard;				//The one that was there when the kernel started. Without one, it sends nothing and receives nothing.
 static bool gHaveCard;
-static NETDEVICE gAdapters[NET_ADAPTERS];	//Those that can come and go, on USB.
+static NETDEVICE gAdapters[NET_ADAPTERS];	//Those that can come and go, on USB, and all for Wi-Fi.
 static bool gAdapterUsed[NET_ADAPTERS];		//Someone has it, from NewAdapter() on.
 static bool gAdapterWorks[NET_ADAPTERS];	//Its driver has started, from AddAdapter() on.
 static NETDEVICE *volatile gpDevice = &gCard;	//The one of them that is used. It changes in UseDevice(), and only when nobody uses it: whoever has a lock of
@@ -1321,7 +1321,8 @@ static bool StartWithoutCard(BootStatusMsg bootStatusMsg)
 	return true;
 }
 
-bool Network::Initialize(BootStatusMsg bootStatusMsg)
+//The network with the card that has a cable, or without one.
+static bool StartCard(BootStatusMsg bootStatusMsg)
 {
     char sText[255];
 
@@ -1335,13 +1336,12 @@ bool Network::Initialize(BootStatusMsg bootStatusMsg)
 		Lanes[uLane].uIndex = uLane;
 	}
 	KLock_Init(&gArpLock, "network addresses", LOCK_RANK_NETWORK);
-	Wifi::Initialize();
 	MakeFlowTable();
 	gHaveCard = DriverLoader::Start(DRIVERKIND_NETWORK, &Start);
 	if(!gHaveCard)
 	{
 		PCIDEVICE Card;
-		if(PCI::FindClass(0x02, 0x00, &Card) || PCI::FindClass(0x02, 0x80, &Card)) //Ethernet, others like Wi-Fi.
+		if(PCI::FindClass(0x02, 0x00, &Card)) //Ethernet.
 		{
 			snprintf(sText, sizeof(sText), "Network: no driver works with the card %04x:%04x.", Card.uVendor, Card.uDeviceId);
 			bootStatusMsg(BMS_VERBOSE, sText);
@@ -1414,6 +1414,17 @@ bool Network::Initialize(BootStatusMsg bootStatusMsg)
 
 	SetAddress(&gSettings); //The answers of DHCP come while the system starts.
 	StartThreads();
+	return true;
+}
+
+bool Network::Initialize(BootStatusMsg bootStatusMsg)
+{
+	Wifi::Initialize();
+	if(!StartCard(bootStatusMsg))
+	{
+		return false;
+	}
+	DriverLoader::StartWifi(bootStatusMsg);
 	return true;
 }
 

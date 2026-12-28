@@ -32,7 +32,8 @@ namespace Network {
 	const char *SettingsError(void);	//What is wrong in System\Network.yaml, "" if nothing.
 	void Interrupt(const NETDEVICE *pDevice, uint uQueue);	//The device has something in this queue. For its interrupt handler.
 
-	//Adapters that can be plugged in and out. Without a lock. DriverLoader calls the first two in the USB thread, the driver or Wifi.cpp the others.
+	//Adapters that can be plugged in and out, and those for Wi-Fi. Without a lock. DriverLoader calls the first two in the USB thread or while the kernel starts,
+	//	the driver or Wifi.cpp the others.
 	NETDEVICE *NewAdapter(void);		//For StartDriver(). NULL if there are too many.
 	void AddAdapter(NETDEVICE *pDevice);	//It works. It is used if it is better than what there was.
 	void RemoveAdapter(NETDEVICE *pDevice);	//It is gone. After this, none of its functions is called anymore.

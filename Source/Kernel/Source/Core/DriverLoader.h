@@ -22,6 +22,9 @@ namespace DriverLoader {
 	//Starts one driver of a kind: the first whose device is there and works. False if there is none.
 	bool Start(uint uKind, DRIVERSTART *pStart);
 
+	//Starts the drivers for all Wi-Fi adapters inside of the PC, and gives them to the network. Once, after the network has started.
+	void StartWifi(BootStatusMsg bootStatusMsg);
+
 	//Starts the driver for a USB device, and gives it to the part of the kernel that it is for. Only in the USB thread, after USB::StartDrivers().
 	bool StartUsb(USBDEVICE *pDevice, const USBINTERFACE *pInterface);
 

@@ -57,7 +57,7 @@
 #define DRIVERBUS_PCI_CLASS		3		//uId is the class and the subclass: every device that works in the way of a standard.
 #define DRIVERBUS_ISA			4		//Nobody knows whether it is there, so the driver has to look. Only if there is no other device of its kind.
 
-//uId is the vendor and the product of a USB device, then its lowest and its highest release: 0 for all. Only for DRIVERKIND_NETWORK. The device can come
+//uId is the vendor and the product of a USB device, then its lowest and its highest release: 0 for all. Only for DRIVERKIND_NETWORK and DRIVERKIND_WIFI. The device can come
 //	and go at any time, see StartDriver().
 #define DRIVERBUS_USB			5
 
