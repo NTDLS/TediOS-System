@@ -1,0 +1,61 @@
+# curl: transfers to and from servers, in a console. The code is that of curl, see ..\..\Common\Curl.
+uses Newlib
+uses Curl
+
+option -O2
+option -w
+link-option --gc-sections
+link-option -s
+
+define HAVE_CONFIG_H=1
+define __TediOS__=1
+define CURL_STATICLIB=1
+
+include ..\..\Common\Curl\Config
+include ..\..\Common\Curl\Original\lib
+include ..\..\Common\Curl\Original\src
+
+source ..\..\Common\Curl\Original\src\config2setopts.c
+source ..\..\Common\Curl\Original\src\curlinfo.c
+source ..\..\Common\Curl\Original\src\slist_wc.c
+source ..\..\Common\Curl\Original\src\terminal.c
+source ..\..\Common\Curl\Original\src\tool_cb_dbg.c
+source ..\..\Common\Curl\Original\src\tool_cb_hdr.c
+source ..\..\Common\Curl\Original\src\tool_cb_prg.c
+source ..\..\Common\Curl\Original\src\tool_cb_rea.c
+source ..\..\Common\Curl\Original\src\tool_cb_see.c
+source ..\..\Common\Curl\Original\src\tool_cb_soc.c
+source ..\..\Common\Curl\Original\src\tool_cb_wrt.c
+source ..\..\Common\Curl\Original\src\tool_cfgable.c
+source ..\..\Common\Curl\Original\src\tool_dirhie.c
+source ..\..\Common\Curl\Original\src\tool_doswin.c
+source ..\..\Common\Curl\Original\src\tool_easysrc.c
+source ..\..\Common\Curl\Original\src\tool_filetime.c
+source ..\..\Common\Curl\Original\src\tool_findfile.c
+source ..\..\Common\Curl\Original\src\tool_formparse.c
+source ..\..\Common\Curl\Original\src\tool_getparam.c
+source ..\..\Common\Curl\Original\src\tool_getpass.c
+source ..\..\Common\Curl\Original\src\tool_help.c
+source ..\..\Common\Curl\Original\src\tool_helpers.c
+source ..\..\Common\Curl\Original\src\tool_hugehelp.c
+source ..\..\Common\Curl\Original\src\tool_ipfs.c
+source ..\..\Common\Curl\Original\src\tool_libinfo.c
+source ..\..\Common\Curl\Original\src\tool_listhelp.c
+source ..\..\Common\Curl\Original\src\tool_main.c
+source ..\..\Common\Curl\Original\src\tool_msgs.c
+source ..\..\Common\Curl\Original\src\tool_operate.c
+source ..\..\Common\Curl\Original\src\tool_operhlp.c
+source ..\..\Common\Curl\Original\src\tool_paramhlp.c
+source ..\..\Common\Curl\Original\src\tool_parsecfg.c
+source ..\..\Common\Curl\Original\src\tool_progress.c
+source ..\..\Common\Curl\Original\src\tool_setopt.c
+source ..\..\Common\Curl\Original\src\tool_ssls.c
+source ..\..\Common\Curl\Original\src\tool_stderr.c
+source ..\..\Common\Curl\Original\src\tool_urlglob.c
+source ..\..\Common\Curl\Original\src\tool_util.c
+source ..\..\Common\Curl\Original\src\tool_vms.c
+source ..\..\Common\Curl\Original\src\tool_writeout.c
+source ..\..\Common\Curl\Original\src\tool_writeout_json.c
+source ..\..\Common\Curl\Original\src\tool_xattr.c
+source ..\..\Common\Curl\Original\src\toolx\tool_time.c
+source ..\..\Common\Curl\Original\src\var.c

@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     Library.txt in the directory of a library, or Application.txt in that of an application, for code from others that is in several directories, like
-        mbedTLS. A library without it only has the sources of its own directory, and an application those in Source. Driver.txt is the same for a driver.
+        OpenSSL. A library without it only has the sources of its own directory, and an application those in Source. Driver.txt is the same for a driver.
         Each line is one of these, with a path from the directory that the file is in:
         sources Original\library       Compiles the sources in that directory too. Options for the compiler can follow.
         source Original\library\a.c -O2  Compiles that file. When its directory is also here, only the options are for this file.
