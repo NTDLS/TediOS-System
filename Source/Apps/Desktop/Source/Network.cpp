@@ -11,6 +11,7 @@
 #include "Common/String.H"
 #include "Common/sprintf.H"
 #include "Common/NetworkSettings.h"
+#include "Resources.h"
 #include "Desktop.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -135,20 +136,14 @@ NetworkButton::NetworkButton(void)
 {
 	this->State.Read();
 	this->SetText("Network");
+	this->SetIcon(this->StateIcon());
 }
 
-//Looks every second, and draws the icon again when it is another one.
+//Looks every second, and displays another icon when the state has one.
 void NetworkButton::Check(void)
 {
-	NetworkState Now;
-	Now.Read();
-	const bool bChanged = Now.bCard != this->State.bCard || Now.bWireless != this->State.bWireless
-		|| Now.bConnected != this->State.bConnected || this->Bars(&Now) != this->Bars(&this->State);
-	this->State = Now;
-	if(bChanged)
-	{
-		this->Invalidate();
-	}
+	this->State.Read();
+	this->SetIcon(this->StateIcon());
 }
 
 //1 to 4 for the signal of Wi-Fi, from -90 dBm, hardly there, to -30, very strong.
@@ -158,35 +153,23 @@ int NetworkButton::Bars(const NetworkState *pState)
 	return (iSignal >= -55) ? 4 : (iSignal >= -67) ? 3 : (iSignal >= -78) ? 2 : 1;
 }
 
-//A screen for a cable, bars for Wi-Fi, and a cross on it without a connection. Dim without a card.
-void NetworkButton::OnPaint(Painter *pPainter)
+//A screen for a cable, bars for Wi-Fi, and a cross on it without a connection. Without a card it is that of a cable.
+const Image *NetworkButton::StateIcon(void)
 {
-	this->PaintBack(pPainter);
-	const int iX = (this->iWidth - 20) / 2;
-	const int iMiddle = this->iHeight / 2;
-	const uint uColor = this->State.bConnected ? COLOR_TASKBAR_TEXT : COLOR_TASKBAR_DIM;
-	if(this->State.bWireless)
+	if(!this->State.bWireless)
 	{
-		const int iBars = this->State.bConnected ? this->Bars(&this->State) : 0;
-		for(int iBar = 0; iBar < 4; iBar++)
-		{
-			const int iHeight = 4 + iBar * 4;
-			pPainter->FillRect(iX + 1 + iBar * 5, iMiddle + 8 - iHeight, 3, iHeight, (iBar < iBars) ? COLOR_TASKBAR_TEXT : COLOR_TASKBAR_DIM);
-		}
-	}
-	else{
-		pPainter->DrawRect(iX + 1, iMiddle - 8, 18, 12, uColor);
-		pPainter->DrawRect(iX + 2, iMiddle - 7, 16, 10, uColor);
-		pPainter->FillRect(iX + 9, iMiddle + 4, 2, 3, uColor);
-		pPainter->FillRect(iX + 5, iMiddle + 7, 10, 2, uColor);
+		return this->State.bConnected ? Resources::NetworkWired.GetImage() : Resources::NetworkWiredOff.GetImage();
 	}
 	if(!this->State.bConnected)
 	{
-		for(int iThick = 0; iThick < 2; iThick++)
-		{
-			pPainter->DrawLine(iX + 12 + iThick, iMiddle, iX + 19 + iThick, iMiddle + 7, COLOR_ERROR);
-			pPainter->DrawLine(iX + 12 + iThick, iMiddle + 7, iX + 19 + iThick, iMiddle, COLOR_ERROR);
-		}
+		return Resources::NetworkWifiOff.GetImage();
+	}
+	switch(this->Bars(&this->State))
+	{
+		case 4: return Resources::NetworkWifi4.GetImage();
+		case 3: return Resources::NetworkWifi3.GetImage();
+		case 2: return Resources::NetworkWifi2.GetImage();
+		default: return Resources::NetworkWifi1.GetImage();
 	}
 }
 

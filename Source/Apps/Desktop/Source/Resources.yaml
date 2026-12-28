@@ -1,3 +1,15 @@
 icon: [Icons/Desktop_16.png, Icons/Desktop_32.png]
 images:
   TaskButton: Icons/TaskButton_24.png
+  NetworkWired: Icons/NetworkWired_24.png
+  NetworkWiredOff: Icons/NetworkWiredOff_24.png
+  NetworkWifiOff: Icons/NetworkWifiOff_24.png
+  NetworkWifi1: Icons/NetworkWifi1_24.png
+  NetworkWifi2: Icons/NetworkWifi2_24.png
+  NetworkWifi3: Icons/NetworkWifi3_24.png
+  NetworkWifi4: Icons/NetworkWifi4_24.png
+  VolumeMuted: Icons/VolumeMuted_24.png
+  Volume0: Icons/Volume0_24.png
+  Volume1: Icons/Volume1_24.png
+  Volume2: Icons/Volume2_24.png
+  Volume3: Icons/Volume3_24.png

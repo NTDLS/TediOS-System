@@ -9,6 +9,7 @@
 
 #include "Common/STDLib.H"
 #include "Common/sprintf.H"
+#include "Resources.h"
 #include "Desktop.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -16,7 +17,6 @@
 #define FORM_WIDTH			256
 #define FORM_HEIGHT			76
 #define VOLUME_STEP			5
-#define SPEAKER_SIZE			24
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -98,6 +98,7 @@ VolumeButton::VolumeButton(void)
 	this->uSavedVolume = 0;
 	this->bSavedMuted = false;
 	this->SetText("Volume");
+	this->SetIcon(this->StateIcon());
 }
 
 //As it was when it was saved.
@@ -121,7 +122,7 @@ bool VolumeButton::Update(void)
 	{
 		this->uVolume = State.uVolume;
 		this->bMuted = State.bMuted != 0;
-		this->Invalidate();
+		this->SetIcon(this->StateIcon());
 	}
 	return bChanged;
 }
@@ -155,31 +156,18 @@ bool VolumeButton::OnMouseWheel(const MOUSEEVENT *pMouse)
 }
 
 //A loudspeaker, with more waves when it is louder, or a cross.
-void VolumeButton::OnPaint(Painter *pPainter)
+const Image *VolumeButton::StateIcon(void)
 {
-	this->PaintBack(pPainter);
-	const int iX = (this->iWidth - SPEAKER_SIZE) / 2;
-	const int iMiddle = this->iHeight / 2;
-	const uint uColor = this->bMuted ? COLOR_TASKBAR_DIM : COLOR_TASKBAR_TEXT;
-	pPainter->FillRect(iX + 1, iMiddle - 3, 5, 7, uColor);
-	pPainter->FillTriangle(iX + 3, iMiddle, iX + 10, iMiddle - 7, iX + 10, iMiddle + 7, uColor);
 	if(this->bMuted)
 	{
-		for(int iThick = 0; iThick < 2; iThick++)
-		{
-			pPainter->DrawLine(iX + 14 + iThick, iMiddle - 3, iX + 20 + iThick, iMiddle + 3, COLOR_TASKBAR_TEXT);
-			pPainter->DrawLine(iX + 14 + iThick, iMiddle + 3, iX + 20 + iThick, iMiddle - 3, COLOR_TASKBAR_TEXT);
-		}
-		return;
+		return Resources::VolumeMuted.GetImage();
 	}
-	const int iWaves = (int)(this->uVolume * 3 + SOUND_MAX_VOLUME - 1) / (int)SOUND_MAX_VOLUME;
-	for(int iWave = 0; iWave < iWaves; iWave++)
+	switch((this->uVolume * 3 + SOUND_MAX_VOLUME - 1) / SOUND_MAX_VOLUME)	//The waves.
 	{
-		const int iAt = iX + 13 + iWave * 3;
-		const int iHalf = 2 + iWave * 2;
-		pPainter->DrawLine(iAt + 1, iMiddle - iHalf + 1, iAt + 1, iMiddle + iHalf - 1, uColor);
-		pPainter->DrawLine(iAt, iMiddle - iHalf, iAt, iMiddle - iHalf, uColor);
-		pPainter->DrawLine(iAt, iMiddle + iHalf, iAt, iMiddle + iHalf, uColor);
+		case 0: return Resources::Volume0.GetImage();
+		case 1: return Resources::Volume1.GetImage();
+		case 2: return Resources::Volume2.GetImage();
+		default: return Resources::Volume3.GetImage();
 	}
 }
 

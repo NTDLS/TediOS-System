@@ -197,10 +197,11 @@ public:
 	EventHandler Changed;		//By the wheel.
 
 protected:
-	virtual void OnPaint(Painter *pPainter);
 	virtual bool OnMouseWheel(const MOUSEEVENT *pMouse);
 
 private:
+	const Image *StateIcon(void);	//Of the volume.
+
 	uint uVolume;
 	bool bMuted;
 	uint uSavedVolume;
@@ -229,11 +230,9 @@ public:
 
 	NetworkState State;
 
-protected:
-	virtual void OnPaint(Painter *pPainter);
-
 private:
 	int Bars(const NetworkState *pState);
+	const Image *StateIcon(void);	//Of State.
 };
 
 //Opens above the taskbar, and closes when another form is activated.
