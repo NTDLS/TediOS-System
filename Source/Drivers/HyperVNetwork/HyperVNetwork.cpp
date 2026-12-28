@@ -64,10 +64,15 @@ typedef struct _tag_Nvs_Message {
 #define RNDIS_INIT				2
 #define RNDIS_QUERY				4
 #define RNDIS_SET				5
+#define RNDIS_STATUS			7	//The adapter tells about a change, its status is the third value.
+#define RNDIS_STATUS_CONNECTED		0x4001000Bu
+#define RNDIS_STATUS_DISCONNECTED	0x4001000Cu
 #define RNDIS_ANSWER			0x80000000u	//With the type of the question.
 #define RNDIS_OFFSET_BASE		8
 
 #define OID_CURRENT_ADDRESS		0x01010102
+#define OID_LINK_SPEED			0x00010107	//In 100 bit/s.
+#define OID_CONNECT_STATUS		0x00010114	//0 is connected.
 #define OID_PACKET_FILTER		0x0001010E
 #define OID_HASH_ABILITIES		0x00010203	//What it can do with several queues.
 #define OID_HASH_SETTINGS		0x00010204
@@ -263,6 +268,9 @@ static void TakePackets(QUEUE *pQueue)
 	}
 }
 
+static volatile bool gCable = true;	//The virtual cable: the adapter can be taken from its switch.
+static uint gMbit;						//Of the link, 0 if the adapter did not say.
+
 //Copies the frame from an RNDIS message to pOut, which can be NULL. Returns its size, 0 for all other messages.
 static uint ReadMessage(const byte *pMessage, uint uBytes, byte *pOut)
 {
@@ -281,6 +289,15 @@ static uint ReadMessage(const byte *pMessage, uint uBytes, byte *pOut)
 		}
 		memcpy(pOut, pMessage + RNDIS_OFFSET_BASE + uOffset, uLength);
 		return uLength;
+	}
+	if(pFrame->uType == RNDIS_STATUS)
+	{
+		const uint uStatus = ((const uint *)pMessage)[2];
+		if(uStatus == RNDIS_STATUS_CONNECTED || uStatus == RNDIS_STATUS_DISCONNECTED)
+		{
+			gCable = (uStatus == RNDIS_STATUS_CONNECTED);
+		}
+		return 0;
 	}
 	if((pFrame->uType & RNDIS_ANSWER) && ((const RNDISANSWER *)pMessage)->uRequest == gRequest)
 	{
@@ -681,6 +698,9 @@ static const char *SetUp(byte *pMac)
 	}
 	ShareSections(uQueues);
 	gUsed = uQueues;
+	//Both are only shown, so it does not matter when an adapter does not answer.
+	gCable = !(AskValue(RNDIS_QUERY, OID_CONNECT_STATUS, uNoValue, 0) && AnsweredValue(4) && *(const uint *)AnsweredValue(4) != 0);
+	gMbit = (AskValue(RNDIS_QUERY, OID_LINK_SPEED, uNoValue, 0) && AnsweredValue(4)) ? *(const uint *)AnsweredValue(4) / 10000 : 0;
 	Serial->Log("Network: %u channel%s", uQueues, (uQueues == 1) ? "" : "s");
 	return NULL;
 }
@@ -794,6 +814,13 @@ static const VMBUSSERVICE gNetworkService = { "Network",
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//For NETDEVICE.ReadLink().
+static bool SyntheticReadLink(uint *pSpeed)
+{
+	*pSpeed = gMbit;
+	return gCable;
+}
+
 bool StartDriver(DRIVERSTART *pStart)
 {
 	NETDEVICE *pDevice = pStart->pNetwork;
@@ -830,6 +857,7 @@ bool StartDriver(DRIVERSTART *pStart)
 	pDevice->DisableInterrupts = SyntheticDisableInterrupts;
 	pDevice->Send = SyntheticSend;
 	pDevice->Receive = SyntheticReceive;
+	pDevice->ReadLink = SyntheticReadLink;
 	gNetwork = pDevice;
 	gReady = true;
 	return true;

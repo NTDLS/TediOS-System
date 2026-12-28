@@ -662,6 +662,14 @@ static bool MapRegisters(const PCIDEVICE *pPci)
 	return uAddress != 0;
 }
 
+//For NETDEVICE.ReadLink().
+static bool RTL8125ReadLink(uint *pSpeed)
+{
+	const ushort uStatus = Read16(REG_PHY_STATUS);
+	*pSpeed = (uStatus & 0x400) ? 2500 : (uStatus & 0x10) ? 1000 : (uStatus & 0x08) ? 100 : 10;
+	return (uStatus & PHY_STATUS_LINK) != 0;
+}
+
 bool StartDriver(DRIVERSTART *pStart)
 {
 	NETDEVICE *pDevice = pStart->pNetwork;
@@ -716,6 +724,7 @@ bool StartDriver(DRIVERSTART *pStart)
 	pDevice->Acknowledge = RTL8125Acknowledge;
 	pDevice->Send = RTL8125Send;
 	pDevice->Receive = RTL8125Receive;
+	pDevice->ReadLink = RTL8125ReadLink;
 	return true;
 }
 

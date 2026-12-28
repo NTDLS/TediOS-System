@@ -335,7 +335,7 @@ A button is as wide as its title, up to 180 pixels. Without room for all of them
 
 The clock displays the time like `shortTime` in [`System\Preferences.yaml`](../API/Preferences.md), and follows a change within a second.
 
-At the left of the clock is the [volume](#volume), and then the shortcuts of `Apps\Desktop\Taskbar`, up to 16, in the order of their names. One click opens one. Desktop looks at the
+At the left of the clock is the [volume](#volume), at its left the [network](#network), and then the shortcuts of `Apps\Desktop\Taskbar`, up to 16, in the order of their names. One click opens one. Desktop looks at the
 directory every second, so a shortcut that is copied there or deleted displays at once. Task Manager comes with TediOS.
 
 ### Ending the session
@@ -364,10 +364,20 @@ Ctrl+C does not end Desktop. Alt+F1 goes to the shell, and `switch` there comes 
 What ships in `Apps\Desktop\Menu`, from the `FileSystem` of the source: Cmd, Explore and Notepad, Task Manager, `Accessories` with Calculator, Clock, ImageView, [MarkDown](Applications.md#markdown), ModelView, Paint and [Player](Applications.md#player), `Games` with
 all the [games](Applications.md#games) and Cube, `Tools` with [SQL Studio](Applications.md#sqlstudio), [Startup](Applications.md#startup), [Wireless](Applications.md#wireless) and [Visual Dev](VisualDev.md), and `Tests` with the form test and the 3D demo.
 
+### Network
+
+The icon beside the loudspeaker shows the network: a screen for a cable, bars by the signal for Wi-Fi, a red cross without a connection, and dim without a card.
+A click opens its state: the speed, the address, where it comes from, the mask, the gateway, the DNS servers, how many frames were sent and received (in K above
+1,000, then M) and the card. *Copy* puts the address on the clipboard. *Wi-Fi...* opens [Wireless](Applications.md), and is there when the PC has an adapter for
+Wi-Fi. The right button has *Properties...*, *Wi-Fi...*, *Copy IP address* and *Renew address*.
+
+*Properties...* sets DHCP or an own address, and up to two DNS servers of your own. *OK* writes [`System\Network.yaml`](Network.md) and uses it at once, so it
+stays after a restart. A third DNS server in the file is kept. *Renew* asks DHCP again.
+
 ## The code
 
 `Source/Apps/Desktop/Source`: `Shortcut.cpp` reads the directories and the settings,
-`Background.cpp` has the icons (`IconView`), `Taskbar.cpp` the taskbar, `TaskMenu.cpp` the Task menu, `TaskMenuSettings.cpp` its options, `TaskSearch.cpp` what the search knows, `TaskbarMenus.cpp` the menus of the taskbar, `TaskMenuPage.cpp` its tab of the preferences, `HotKeys.cpp` the keys, `SwitcherForm.cpp` the carousel of Alt+Tab, `Volume.cpp` the volume, `EndSession.cpp` exiting, restarting and shutting down, `Display.cpp` the form for the size of the screen. Shortcuts, the menu for files and dragging them
+`Background.cpp` has the icons (`IconView`), `Taskbar.cpp` the taskbar, `TaskMenu.cpp` the Task menu, `TaskMenuSettings.cpp` its options, `TaskSearch.cpp` what the search knows, `TaskbarMenus.cpp` the menus of the taskbar, `TaskMenuPage.cpp` its tab of the preferences, `HotKeys.cpp` the keys, `SwitcherForm.cpp` the carousel of Alt+Tab, `Volume.cpp` the volume, `Network.cpp` the network, `EndSession.cpp` exiting, restarting and shutting down, `Display.cpp` the form for the size of the screen. Shortcuts, the menu for files and dragging them
 are in the library [FileTools](../Libraries/FileTools.md). 
 
 | Constant | Where | Value | Meaning |

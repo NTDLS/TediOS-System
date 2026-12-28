@@ -472,6 +472,7 @@ static void CheckLink(void)
 			return; //The next time.
 		}
 		gSpeed = uSpeed;
+		gNetwork->uSpeed = uSpeed;
 		gFullDuplex = bFullDuplex;
 		Serial->Log("Network: %s is connected with %u MBit/s%s.", gNetwork->sName, uSpeed, bFullDuplex ? "" : ", half duplex");
 	}

@@ -298,6 +298,14 @@ static void RTL8111DisableInterrupts(uint uQueue)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//For NETDEVICE.ReadLink().
+static bool RTL8111ReadLink(uint *pSpeed)
+{
+	const byte uStatus = inportb(REG_PHY_STATUS);
+	*pSpeed = (uStatus & 0x10) ? 1000 : (uStatus & 0x08) ? 100 : 10;
+	return (uStatus & PHY_STATUS_LINK) != 0;
+}
+
 bool StartDriver(DRIVERSTART *pStart)
 {
 	NETDEVICE *pDevice = pStart->pNetwork;
@@ -365,6 +373,7 @@ bool StartDriver(DRIVERSTART *pStart)
 	pDevice->Acknowledge = RTL8111Acknowledge;
 	pDevice->Send = RTL8111Send;
 	pDevice->Receive = RTL8111Receive;
+	pDevice->ReadLink = RTL8111ReadLink;
 	return true;
 }
 

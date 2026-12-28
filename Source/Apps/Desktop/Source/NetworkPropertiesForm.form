@@ -1,0 +1,83 @@
+Text: Network Properties
+BorderStyle: Fixed
+ClientSize: [380, 304]
+CanMinimize: false
+CanMaximize: false
+ShowInTaskbar: false
+AcceptButton: Ok
+CancelButton: Cancel
+Controls:
+  Automatic:
+    Type: RadioButton
+    Text: Obtain an address automatically (DHCP)
+    Location: [12, 12]
+    CheckedChanged: OnChoice
+  Manual:
+    Type: RadioButton
+    Text: Use this address
+    Location: [12, 38]
+    CheckedChanged: OnChoice
+  AddressLabel:
+    Type: Label
+    Text: IP address
+    Location: [32, 70]
+  Address:
+    Type: TextBox
+    Location: [140, 66]
+    Size: [228, 24]
+  MaskLabel:
+    Type: Label
+    Text: Subnet mask
+    Location: [32, 100]
+  Mask:
+    Type: TextBox
+    Location: [140, 96]
+    Size: [228, 24]
+  GatewayLabel:
+    Type: Label
+    Text: Gateway
+    Location: [32, 130]
+  Gateway:
+    Type: TextBox
+    Location: [140, 126]
+    Size: [228, 24]
+  OwnDns:
+    Type: CheckBox
+    Text: Use these DNS servers
+    Location: [12, 166]
+    CheckedChanged: OnChoice
+  Dns1Label:
+    Type: Label
+    Text: DNS 1
+    Location: [32, 196]
+  Dns1:
+    Type: TextBox
+    Location: [140, 192]
+    Size: [228, 24]
+  Dns2Label:
+    Type: Label
+    Text: DNS 2
+    Location: [32, 226]
+  Dns2:
+    Type: TextBox
+    Location: [140, 222]
+    Size: [228, 24]
+  Error:
+    Type: Label
+    Location: [12, 252]
+    ForeColor: COLOR_ERROR
+  Renew:
+    Type: Button
+    Text: Renew
+    Location: [12, 270]
+    Click: OnRenew
+  Ok:
+    Type: Button
+    Text: OK
+    Location: [184, 270]
+    Click: OnOk
+  Cancel:
+    Type: Button
+    Text: Cancel
+    Location: [280, 270]
+    Click: OnCancel

@@ -333,6 +333,7 @@ bool StartDriver(DRIVERSTART *pStart)
 	outportl(CSR(6), CSR6_STORE_FORWARD | CSR6_PORT_MII | CSR6_FULL_DUPLEX | CSR6_START_TX | CSR6_START_RX);
 
 	pDevice->sName = "DEC 21140 (Tulip)";
+	pDevice->uSpeed = 100; //All that it is set up for, see CSR6_PORT_MII.
 	pDevice->uIOBase = gBase;
 	pDevice->uIrq = PCI::Irq(pPci);
 	pDevice->EnableInterrupts = TulipEnableInterrupts;

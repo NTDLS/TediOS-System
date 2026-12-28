@@ -29,6 +29,8 @@
 #include "RunFormDesign.h"
 #include "TaskMenu.h"
 #include "VolumeFormDesign.h"
+#include "NetworkFormDesign.h"
+#include "NetworkPropertiesFormDesign.h"
 #include "Common/Imaging/ApplicationIcon.h"
 #include "Common/Imaging/Icons.h"
 #include "Common/FileTools/FileCommands.h"
@@ -207,6 +209,71 @@ private:
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//What the network is doing, for its icon and popup.
+struct NetworkState {
+	void Read(void);
+
+	SYSNETINFO Info;
+	WIFISTATUS Status;
+	bool bCard;			//There is one that is used.
+	bool bAdapter;		//There is an adapter for Wi-Fi, used or not.
+	bool bWireless;		//It is the one that is used.
+	bool bConnected;
+};
+
+//The network beside the clock. A click opens NetworkForm.
+class NetworkButton : public IconButton {
+public:
+	NetworkButton(void);
+	void Check(void);			//Every second.
+
+	NetworkState State;
+
+protected:
+	virtual void OnPaint(Painter *pPainter);
+
+private:
+	int Bars(const NetworkState *pState);
+};
+
+//Opens above the taskbar, and closes when another form is activated.
+class NetworkForm : public NetworkFormDesign {
+public:
+	NetworkForm(Taskbar *pTaskbar);
+	void Open(int iRight, int iBottom);
+	void Update(void);
+
+protected:
+	virtual void OnPaint(Painter *pPainter);
+	virtual bool OnKeyDown(const KEYPRESS *pKey);
+
+private:
+	void OnCopy(Component *pSender);
+	void OnWireless(Component *pSender);
+	void OnProperties(Component *pSender);
+	void OnDeactivated(Component *pSender);
+
+	Taskbar *pTaskbar;
+	NetworkState State;
+};
+
+//DHCP or an own address, which System\Network.yaml keeps.
+class NetworkPropertiesForm : public NetworkPropertiesFormDesign {
+public:
+	NetworkPropertiesForm(void);
+	void Open(void);
+
+private:
+	void OnChoice(Component *pSender);
+	void OnRenew(Component *pSender);
+	void OnOk(Component *pSender);
+	void OnCancel(Component *pSender);
+
+	uint uThirdDns;		//Of the file, which the form does not show and keeps.
+};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 //The button of one form on the taskbar.
 class TaskButton : public Button {
 public:
@@ -238,6 +305,8 @@ public:
 	void OpenPreferences(int iPage = -1);	//PREFERENCES_PAGE_*, -1 for the tab that it had.
 	EventHandler SettingsSaved;		//By the form of the preferences: Settings.yaml may have changed.
 	void ReadAgain(void);			//The shortcuts and the menu, also when their directories are the same.
+	void OpenNetworkProperties(void);
+	void OpenWireless(void);		//The application that joins networks.
 	void Started(uint uProcessId);	//An application that Desktop started: its forms get buttons.
 
 protected:
@@ -308,6 +377,14 @@ private:
 	void OnVolume(Component *pSender);
 	void OnVolumeChanged(Component *pSender);
 
+	//The network, see Network.cpp.
+	void OnNetwork(Component *pSender);
+	void OnNetworkMenu(Component *pSender);
+	void OnNetworkProperties(Component *pSender);
+	void OnNetworkWireless(Component *pSender);
+	void OnNetworkCopy(Component *pSender);
+	void OnNetworkRenew(Component *pSender);
+
 	IconButton Task;
 	ContextMenu BarMenu;			//Of an empty place on the taskbar.
 	ContextMenu TaskButtonMenu;		//Of Task.
@@ -325,6 +402,13 @@ private:
 	uint uRecordedCount;
 	VolumeButton Speaker;
 	VolumeForm Volume;
+	NetworkButton Net;
+	NetworkForm NetworkPopup;
+	NetworkPropertiesForm NetworkProperties;
+	ContextMenu NetworkMenu;		//Of Net.
+	MenuItem *pNetworkWireless;
+	MenuItem *pNetworkCopy;
+	MenuItem *pNetworkRenew;
 	Label Clock;
 	int iClockWidth;
 	Timer Ticker;

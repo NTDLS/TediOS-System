@@ -322,6 +322,14 @@ static void I225DisableInterrupts(uint uQueue)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//For NETDEVICE.ReadLink().
+static bool I225ReadLink(uint *pSpeed)
+{
+	const uint uStatus = gCard.Read(REG_STATUS);
+	*pSpeed = (uStatus & STATUS_SPEED_2500) ? 2500 : (uStatus & STATUS_SPEED_1000) ? 1000 : (uStatus & STATUS_SPEED_100) ? 100 : 10;
+	return (uStatus & STATUS_LINK) != 0;
+}
+
 bool StartDriver(DRIVERSTART *pStart)
 {
 	NETDEVICE *pDevice = pStart->pNetwork;
@@ -361,6 +369,7 @@ bool StartDriver(DRIVERSTART *pStart)
 	pDevice->Acknowledge = I225Acknowledge;
 	pDevice->Send = I225Send;
 	pDevice->Receive = I225Receive;
+	pDevice->ReadLink = I225ReadLink;
 	return true;
 }
 

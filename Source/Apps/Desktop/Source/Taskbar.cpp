@@ -157,7 +157,7 @@ void TaskButton::OnPaint(Painter *pPainter)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 Taskbar::Taskbar(void)
-	: Run(this)
+	: Run(this), NetworkPopup(this)
 {
 	this->uButtonCount = 0;
 	this->uProcessCount = 0;
@@ -197,6 +197,12 @@ Taskbar::Taskbar(void)
 	this->Volume.Changed.Add(this, &Taskbar::OnVolumeChanged);
 	this->Speaker.Restore();
 	this->Add(&this->Speaker);
+
+	this->Net.SetAnchor(ANCHOR_TOP | ANCHOR_RIGHT);
+	this->Net.Click.Add(this, &Taskbar::OnNetwork);
+	this->Net.MenuWanted.Add(this, &Taskbar::OnNetworkMenu);
+	this->Net.SetContextMenu(&this->NetworkMenu);
+	this->Add(&this->Net);
 
 	this->Clock.SetAutoSize(false);
 	this->Clock.SetTextAlign(TEXTALIGN_CENTER);
@@ -417,7 +423,7 @@ void Taskbar::Refresh(void)
 void Taskbar::PlaceButtons(void)
 {
 	const int iLeft = GAP + TASK_WIDTH + 2 * GAP;
-	const int iRoom = this->Width() - this->iClockWidth - (int)(this->uShortcutCount + 1) * SHORTCUT_WIDTH - GAP - iLeft;
+	const int iRoom = this->Width() - this->iClockWidth - (int)(this->uShortcutCount + 2) * SHORTCUT_WIDTH - GAP - iLeft;
 	int iWidths[MAX_TASK_BUTTONS];
 	int iLimit = MAX_BUTTON_WIDTH + 1;
 	int iTotal;
@@ -480,9 +486,11 @@ void Taskbar::PlaceRight(void)
 	this->Clock.SetBounds(iClock, (TASKBAR_HEIGHT - Painter::LineHeight()) / 2, this->iClockWidth, Painter::LineHeight());
 	const int iSpeaker = iClock - SHORTCUT_WIDTH;
 	this->Speaker.SetBounds(iSpeaker, BUTTON_TOP, SHORTCUT_WIDTH, BUTTON_HEIGHT);
+	const int iNet = iSpeaker - SHORTCUT_WIDTH;
+	this->Net.SetBounds(iNet, BUTTON_TOP, SHORTCUT_WIDTH, BUTTON_HEIGHT);
 	for(uint uIndex = 0; uIndex < this->uShortcutCount; uIndex++)
 	{
-		this->pShortcuts[uIndex]->SetBounds(iSpeaker - (int)(this->uShortcutCount - uIndex) * SHORTCUT_WIDTH, BUTTON_TOP, SHORTCUT_WIDTH,
+		this->pShortcuts[uIndex]->SetBounds(iNet - (int)(this->uShortcutCount - uIndex) * SHORTCUT_WIDTH, BUTTON_TOP, SHORTCUT_WIDTH,
 			BUTTON_HEIGHT);
 	}
 }
@@ -760,6 +768,11 @@ void Taskbar::OnTick(Component *pSender)
 {
 	this->UpdateClock();
 	this->Speaker.Check();
+	this->Net.Check();
+	if(this->NetworkPopup.IsOpen())
+	{
+		this->NetworkPopup.Update();
+	}
 	if(this->Volume.IsOpen())
 	{
 		this->Volume.Update();

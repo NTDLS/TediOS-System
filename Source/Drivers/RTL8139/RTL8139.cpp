@@ -147,6 +147,14 @@ static void RTL8139DisableInterrupts(uint uQueue)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//For NETDEVICE.ReadLink().
+static bool RTL8139ReadLink(uint *pSpeed)
+{
+	const byte uStatus = inportb(gBase + 0x58); //The media status register.
+	*pSpeed = (uStatus & 0x08) ? 10 : 100;
+	return (uStatus & 0x04) == 0; //The bit says that the link has failed.
+}
+
 bool StartDriver(DRIVERSTART *pStart)
 {
 	NETDEVICE *pDevice = pStart->pNetwork;
@@ -193,6 +201,7 @@ bool StartDriver(DRIVERSTART *pStart)
 	pDevice->Acknowledge = RTL8139Acknowledge;
 	pDevice->Send = RTL8139Send;
 	pDevice->Receive = RTL8139Receive;
+	pDevice->ReadLink = RTL8139ReadLink;
 	return true;
 }
 

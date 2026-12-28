@@ -37,6 +37,11 @@ void Taskbar::MakeMenus(void)
 	this->FormMenu.AddSeparator();
 	this->FormMenu.Add("&Pin to taskbar", this, &Taskbar::OnFormToTaskbar);
 
+	this->NetworkMenu.Add("P&roperties...", this, &Taskbar::OnNetworkProperties);
+	this->pNetworkWireless = this->NetworkMenu.Add("&Wi-Fi...", this, &Taskbar::OnNetworkWireless);
+	this->pNetworkCopy = this->NetworkMenu.Add("&Copy IP address", this, &Taskbar::OnNetworkCopy);
+	this->pNetworkRenew = this->NetworkMenu.Add("Re&new address", this, &Taskbar::OnNetworkRenew);
+
 	this->ShortcutMenu.Add("&Open", this, &Taskbar::OnShortcutOpen);
 	this->ShortcutMenu.Add("&Unpin from taskbar", this, &Taskbar::OnShortcutUnpin);
 }

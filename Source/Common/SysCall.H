@@ -1178,7 +1178,8 @@ typedef struct _tag_Net_Info {
 	byte uMac[6];
 	bool bDhcp;			//The address came from DHCP.
 	bool bConfigured;	//Has an address.
-	bool bNoLink;		//No cable is connected, or no Wi-Fi network. Only adapters on USB can tell, it is false for all others.
+	bool bNoLink;			//No cable is connected, or no Wi-Fi network. False for a card that can not tell, like an NE2000.
+	uint uSpeed;			//Of the link in Mbit/s, 0 without one and for a card that can not tell. See Wifi for the rate of a wireless one.
 	uint uIp;
 	uint uMask;
 	uint uGateway;

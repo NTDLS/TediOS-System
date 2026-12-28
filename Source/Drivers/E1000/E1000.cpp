@@ -217,6 +217,14 @@ static void E1000DisableInterrupts(uint uQueue)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//For NETDEVICE.ReadLink().
+static bool E1000ReadLink(uint *pSpeed)
+{
+	const uint uStatus = ReadReg(REG_STATUS);
+	*pSpeed = (uStatus & (1u << 7)) ? 1000 : (uStatus & (1u << 6)) ? 100 : 10;
+	return (uStatus & (1u << 1)) != 0;
+}
+
 bool StartDriver(DRIVERSTART *pStart)
 {
 	NETDEVICE *pDevice = pStart->pNetwork;
@@ -308,6 +316,7 @@ bool StartDriver(DRIVERSTART *pStart)
 	pDevice->Acknowledge = E1000Acknowledge;
 	pDevice->Send = E1000Send;
 	pDevice->Receive = E1000Receive;
+	pDevice->ReadLink = E1000ReadLink;
 	return true;
 }
 

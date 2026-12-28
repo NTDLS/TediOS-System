@@ -1617,7 +1617,10 @@ bool Network::GetInfo(SYSNETINFO *pOut)
 	}
 	strncpy(pOut->sCard, gpDevice->sName, sizeof(pOut->sCard) - 1);
 	memcpy(pOut->uMac, gpDevice->uMac, 6);
-	pOut->bNoLink = gpDevice->bNoLink;
+	uint uSpeed = gpDevice->uSpeed;
+	const bool bCable = !gpDevice->ReadLink || gpDevice->ReadLink(&uSpeed);
+	pOut->bNoLink = gpDevice->bNoLink || !bCable;
+	pOut->uSpeed = pOut->bNoLink ? 0 : uSpeed;
 	pOut->bDhcp = (gDhcpState != DHCPSTATE_OFF);
 	pOut->bConfigured = (uIp != 0);
 	pOut->uIp = uIp;

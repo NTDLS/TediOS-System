@@ -55,6 +55,8 @@ The two adapters on USB and the `AR9485` are the only ones that have run on real
 [Changing the kernel](Extending.md#a-new-network-card) says how to
 add a card.
 
+For the [network icon](../Guide/Desktop.md#network), a driver says how fast the link is and if there is a cable: with `ReadLink()` of `NETDEVICE`, or by setting its `uSpeed` and `bNoLink`.
+
 ## Adapters on USB
 
 An adapter can be plugged in and out at any time, so there can be several devices. One of them is the network, in this order:

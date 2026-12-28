@@ -1,0 +1,123 @@
+Text: Network
+BorderStyle: None
+ClientSize: [300, 250]
+ShowInTaskbar: false
+Layer: Topmost
+Deactivated: OnDeactivated
+Controls:
+  Heading:
+    Type: Label
+    AutoSize: false
+    Location: [12, 12]
+    Size: [276, 20]
+  Status:
+    Type: Label
+    AutoSize: false
+    Location: [12, 32]
+    Size: [276, 20]
+  SpeedName:
+    Type: Label
+    Text: "Speed"
+    Location: [12, 60]
+    ForeColor: COLOR_GRAY_TEXT
+  SpeedValue:
+    Type: Label
+    AutoSize: false
+    TextAlign: Right
+    Location: [112, 60]
+    Size: [176, 18]
+  IpName:
+    Type: Label
+    Text: "IP address"
+    Location: [12, 79]
+    ForeColor: COLOR_GRAY_TEXT
+  IpValue:
+    Type: Label
+    AutoSize: false
+    TextAlign: Right
+    Location: [112, 79]
+    Size: [128, 18]
+  FromName:
+    Type: Label
+    Text: "Address from"
+    Location: [12, 98]
+    ForeColor: COLOR_GRAY_TEXT
+  FromValue:
+    Type: Label
+    AutoSize: false
+    TextAlign: Right
+    Location: [112, 98]
+    Size: [176, 18]
+  MaskName:
+    Type: Label
+    Text: "Subnet mask"
+    Location: [12, 117]
+    ForeColor: COLOR_GRAY_TEXT
+  MaskValue:
+    Type: Label
+    AutoSize: false
+    TextAlign: Right
+    Location: [112, 117]
+    Size: [176, 18]
+  GatewayName:
+    Type: Label
+    Text: "Gateway"
+    Location: [12, 136]
+    ForeColor: COLOR_GRAY_TEXT
+  GatewayValue:
+    Type: Label
+    AutoSize: false
+    TextAlign: Right
+    Location: [112, 136]
+    Size: [176, 18]
+  DnsName:
+    Type: Label
+    Text: "DNS"
+    Location: [12, 155]
+    ForeColor: COLOR_GRAY_TEXT
+  DnsValue:
+    Type: Label
+    AutoSize: false
+    TextAlign: Right
+    Location: [112, 155]
+    Size: [176, 18]
+  FramesName:
+    Type: Label
+    Text: "Sent / received"
+    Location: [12, 174]
+    ForeColor: COLOR_GRAY_TEXT
+  FramesValue:
+    Type: Label
+    AutoSize: false
+    TextAlign: Right
+    Location: [112, 174]
+    Size: [176, 18]
+  CardName:
+    Type: Label
+    Text: "Card"
+    Location: [12, 193]
+    ForeColor: COLOR_GRAY_TEXT
+  CardValue:
+    Type: Label
+    AutoSize: false
+    TextAlign: Right
+    Location: [112, 193]
+    Size: [176, 18]
+  Copy:
+    Type: Button
+    Text: Copy
+    Location: [246, 77]
+    Size: [42, 20]
+    Click: OnCopy
+  Wireless:
+    Type: Button
+    Text: Wi-Fi...
+    Location: [92, 214]
+    Size: [88, 26]
+    Click: OnWireless
+  Properties:
+    Type: Button
+    Text: Properties...
+    Location: [188, 214]
+    Size: [100, 26]
+    Click: OnProperties

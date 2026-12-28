@@ -30,6 +30,9 @@ typedef struct _tag_Net_Device {
 	bool bOwnInterrupts;			//Its interrupts do not come as an IRQ: the driver calls Network::Interrupt().
 	volatile bool bNoLink;			//It has no cable. Only for adapters, which change it with Network::SetLink(). Set it in StartDriver() if it is not known yet.
 	bool bWireless;					//One with a cable is better.
+	volatile uint uSpeed;			//Of the link in Mbit/s, 0 if it is not known. For a driver without ReadLink().
+	bool (*ReadLink)(uint *pSpeed);	//False if there is no cable, else *pSpeed is its speed like uSpeed. Quick, it is called to show the state of the
+									//	card, not to choose one. NULL if the driver can not tell, or uses bNoLink and uSpeed.
 	bool bParallel;					//Several CPUs can call the functions at once, each with another uQueue. Else gDeviceLock keeps them apart.
 	uint uQueues;					//Of received frames, each has its own interrupt and thread. 0 is one. uQueue below is less than this, except in Send().
 	void (*EnableInterrupts)(uint uQueue);	//Lets the card interrupt for received frames, at once if one has arrived since Acknowledge().

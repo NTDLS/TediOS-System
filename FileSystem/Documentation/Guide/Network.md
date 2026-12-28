@@ -1,7 +1,7 @@
 # Setting up the network
 
 TediOS uses the first [network card](../Kernel/Networking.md#cards) that it finds. Without changes, the router gives it an address with DHCP.
-`ipconfig` displays what it has.
+`ipconfig` displays what it has, and so does the [network icon](Desktop.md#network) on the taskbar, whose *Properties...* writes the file below.
 
 `C:\System\Network.yaml` is for another address, or other DNS servers:
 

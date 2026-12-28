@@ -91,6 +91,10 @@ static int Show(void)
 	printf("\n%s%s\n", Info.sCard, Info.bNoLink ? ", not connected" : "");
 	printf("   MAC address . . . : %02X-%02X-%02X-%02X-%02X-%02X\n",
 		Info.uMac[0], Info.uMac[1], Info.uMac[2], Info.uMac[3], Info.uMac[4], Info.uMac[5]);
+	if(Info.uSpeed)
+	{
+		printf("   Speed . . . . . . : %u MBit/s\n", Info.uSpeed);
+	}
 	if(!Info.bConfigured)
 	{
 		printf("   Address . . . . . : %s\n", Info.bDhcp ? "(waiting for DHCP)" : "(none)");

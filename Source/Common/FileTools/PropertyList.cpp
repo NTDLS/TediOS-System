@@ -77,9 +77,7 @@ void PropertyList::SetBytes(const char *sName, ui64 uBytes)
 	char sNumber[32];
 	char sText[80];
 	FileSizeText(sSize, sizeof(sSize), uBytes);
-	CountText(sNumber, sizeof(sNumber), uBytes);
-	snprintf(sText, sizeof(sText), (uBytes < 10240) ? "%s bytes" : "%s bytes (%s)", sNumber, sSize);
-	this->Set(sName, sText);
+	this->Set(sName, sSize);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

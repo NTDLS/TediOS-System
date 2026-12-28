@@ -383,6 +383,7 @@ bool StartDriver(DRIVERSTART *pStart)
 		PCI::Enable(pPci, PCI_COMMAND_IO);
 		bFound = PCI::IOBase(pPci) && Detect(PCI::IOBase(pPci));
 		pDevice->sName = "NE2000 (PCI)";
+	pDevice->uSpeed = 10; //It has no other.
 	}
 
 	//An ISA card that does not answer leaves the port at 0xFF, which never displays the reset bit.
