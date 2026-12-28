@@ -43,6 +43,6 @@ SET CFLAGS=%CFLAGS% %LIBRARY_FLAGS%
 REM A driver is a part of the kernel, but it can also be at any address.
 SET DRIVER_CFLAGS=%KERNEL_CFLAGS% %LIBRARY_FLAGS%
 
-REM C files are from others: zlib, SQLite and mbedTLS. Z_SOLO is for zlib without a C library. ApplicationBuilder adds where
+REM C files are from others: zlib, SQLite and others. Z_SOLO is for zlib without a C library. ApplicationBuilder adds where
 REM the headers of the C library are: in CRuntime, or in Newlib for what uses that.
-SET C_FLAGS=-m64 -O2 %LIBRARY_FLAGS% -ffreestanding -nostdlib -fno-builtin -DZ_SOLO -DNO_GZIP
+SET C_FLAGS=-m64 -O2 %LIBRARY_FLAGS% -ffreestanding -nostdlib -fno-builtin -DZ_SOLO

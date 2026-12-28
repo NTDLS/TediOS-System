@@ -3,98 +3,122 @@
 #define _TLS_TLSCONNECTION_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The functions of TlsConnection.h, with mbedTLS.
+    The functions of TlsConnection.h, with OpenSSL. It talks to the network through a BIO of its own, the functions of TlsBridge.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../STDLib.H"
-#include "../String.H"
-#include "../sprintf.H"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <arpa/inet.h>
 #include "TlsConnection.h"
-#include "TlsPlatform.h"
 
-#include "mbedtls/ssl.h"
-#include "mbedtls/error.h"
-#include "mbedtls/net_sockets.h"
+#include <openssl/bio.h>
+#include <openssl/err.h>
+#include <openssl/ssl.h>
+#include <openssl/x509v3.h>
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define ROOTS_FILE		"System\\TrustedRoots.pem"
-#define ROOTS_MAX_FILE	(4 * 1024 * 1024)
-#define NO_VERIFY_RESULT	0xFFFFFFFFu	//It did not come as far as the certificate.
 
 struct TlsConnection::STATE {
-	mbedtls_ssl_context Ssl;
+	SSL *pSsl;
+	bool bAgreed;		//The handshake is done.
 };
 
 //The same for all connections of a process to servers. The first one makes them, and they stay until the process exits.
 static Mutex gLock;
-static bool gStarted;
-static mbedtls_ssl_config gConfig;
-static mbedtls_x509_crt gRoots;
+static SSL_CTX *gpClient;
+static BIO_METHOD *gpMethod;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//Reads the roots that the user trusts. mbedTLS wants the text with its terminating null.
-static bool LoadRoots(char *sError, uint uErrorSize)
-{
-	char sPath[APPLICATION_MAX_PATH];
-	File Input;
-	if(!FindSystemFile(ROOTS_FILE, sPath) || !Input.Open(sPath, FILE_READ))
+//The bytes that OpenSSL reads and writes go over the TcpConnection that the BIO has as its data.
+struct TlsBridge {
+	static int Write(BIO *pBio, const char *pIn, int iBytes)
 	{
-		snprintf(sError, uErrorSize, "%s is missing: it has the certificates that can be trusted.", ROOTS_FILE);
-		return false;
+		TlsConnection *pThis = (TlsConnection *)BIO_get_data(pBio);
+		BIO_clear_retry_flags(pBio);
+		const uint uSent = pThis->TcpConnection::Send(pIn, (uint)iBytes);
+		return (uSent == NET_ERROR) ? -1 : (int)uSent;
 	}
-	const ui64 uSize = Input.Size();
-	byte *pText = (uSize > 0 && uSize <= ROOTS_MAX_FILE) ? (byte *)malloc((uint)uSize + 1) : NULL;
-	bool bLoaded = pText && Input.Read(pText, (uint)uSize) == uSize;
-	if(bLoaded)
+
+	//When the time is up, OpenSSL is told to try again: it keeps what it has, and can go on with it later.
+	static int Read(BIO *pBio, char *pOut, int iBytes)
 	{
-		pText[uSize] = '\0';
-		//The number that it can not read, which are then not trusted, or an error if it can not read any.
-		mbedtls_x509_crt_init(&gRoots);
-		bLoaded = mbedtls_x509_crt_parse(&gRoots, pText, (size_t)uSize + 1) >= 0 && gRoots.version > 0;
-		if(!bLoaded)
+		TlsConnection *pThis = (TlsConnection *)BIO_get_data(pBio);
+		uint uWait = WAIT_FOREVER;
+		if(pThis->uTimeout != WAIT_FOREVER)
 		{
-			mbedtls_x509_crt_free(&gRoots);
+			const uint uPassed = GetTickCount() - pThis->uStarted;
+			uWait = (uPassed < pThis->uTimeout) ? pThis->uTimeout - uPassed : 0;
 		}
+		BIO_clear_retry_flags(pBio);
+		const uint uGot = pThis->TcpConnection::Receive(pOut, (uint)iBytes, uWait);
+		if(uGot == NET_TIMEOUT)
+		{
+			BIO_set_retry_read(pBio);
+			return -1;
+		}
+		if(uGot == 0)
+		{
+			BIO_set_flags(pBio, BIO_FLAGS_IN_EOF);
+		}
+		return (uGot == NET_ERROR) ? -1 : (int)uGot;
 	}
-	free(pText);
-	if(!bLoaded)
+
+	static long Control(BIO *pBio, int iCommand, long, void *)
 	{
-		snprintf(sError, uErrorSize, "%s can not be read, or has no certificates.", sPath);
+		if(iCommand == BIO_CTRL_EOF)
+		{
+			return BIO_test_flags(pBio, BIO_FLAGS_IN_EOF) != 0;
+		}
+		return iCommand == BIO_CTRL_FLUSH;
 	}
-	return bLoaded;
-}
+};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //What all connections to servers share. It can fail and work later, like when the file with the roots was put back.
 static bool Start(char *sError, uint uErrorSize)
 {
 	MutexGuard Guard(&gLock);
-	if(gStarted)
+	if(gpClient)
 	{
 		return true;
 	}
-	if(!TlsStart())
+	char sPath[APPLICATION_MAX_PATH];
+	if(!FindSystemFile(ROOTS_FILE, sPath))
 	{
+		snprintf(sError, uErrorSize, "%s is missing: it has the certificates that can be trusted.", ROOTS_FILE);
+		return false;
+	}
+	if(!gpMethod)
+	{
+		gpMethod = BIO_meth_new(BIO_get_new_index() | BIO_TYPE_SOURCE_SINK, "TediOS");
+		if(gpMethod)
+		{
+			BIO_meth_set_write(gpMethod, TlsBridge::Write);
+			BIO_meth_set_read(gpMethod, TlsBridge::Read);
+			BIO_meth_set_ctrl(gpMethod, TlsBridge::Control);
+		}
+	}
+	SSL_CTX *pNew = gpMethod ? SSL_CTX_new(TLS_client_method()) : NULL;
+	if(!pNew || !SSL_CTX_set_min_proto_version(pNew, TLS1_2_VERSION))
+	{
+		SSL_CTX_free(pNew);
 		snprintf(sError, uErrorSize, "%s", "The encryption could not be started, maybe there is not enough memory.");
 		return false;
 	}
-	if(!LoadRoots(sError, uErrorSize))
+	if(!SSL_CTX_load_verify_file(pNew, sPath))
 	{
+		SSL_CTX_free(pNew);
+		snprintf(sError, uErrorSize, "%s can not be read, or has no certificates.", sPath);
 		return false;
 	}
-	mbedtls_ssl_config_init(&gConfig);
-	if(mbedtls_ssl_config_defaults(&gConfig, MBEDTLS_SSL_IS_CLIENT, MBEDTLS_SSL_TRANSPORT_STREAM, MBEDTLS_SSL_PRESET_DEFAULT) != 0)
-	{
-		mbedtls_ssl_config_free(&gConfig);
-		mbedtls_x509_crt_free(&gRoots);
-		snprintf(sError, uErrorSize, "%s", "There is not enough memory for an encrypted connection.");
-		return false;
-	}
-	mbedtls_ssl_conf_authmode(&gConfig, MBEDTLS_SSL_VERIFY_REQUIRED);
-	mbedtls_ssl_conf_ca_chain(&gConfig, &gRoots, NULL);
-	gStarted = true;
+	SSL_CTX_set_verify(pNew, SSL_VERIFY_PEER, NULL);
+	gpClient = pNew;
 	return true;
 }
 
@@ -127,23 +151,25 @@ bool TlsConnection::Fail(const char *sFormat)
 	return false;
 }
 
-//With the text that mbedTLS has for the error.
-bool TlsConnection::FailWith(const char *sWhat, int iError)
+//With the text that OpenSSL has for the error.
+bool TlsConnection::FailWith(const char *sWhat)
 {
-	char sReason[128];
-	mbedtls_strerror(iError, sReason, sizeof(sReason));
-	snprintf(this->sError, sizeof(this->sError), "%s: %s (-0x%04X).", sWhat, sReason, (uint)-iError);
+	const unsigned long uError = ERR_peek_last_error();
+	const char *sReason = uError ? ERR_reason_error_string(uError) : NULL;
+	snprintf(this->sError, sizeof(this->sError), "%s: %s.", sWhat, sReason ? sReason : "the connection is broken");
 	this->bBroken = true;
 	return false;
 }
 
 //Why both sides did not agree, for the reasons that are common.
-bool TlsConnection::FailHandshake(int iError)
+bool TlsConnection::FailHandshake(void)
 {
-	if(iError == MBEDTLS_ERR_SSL_FATAL_ALERT_MESSAGE)
+	const unsigned long uError = ERR_peek_last_error();
+	const int iReason = (ERR_GET_LIB(uError) == ERR_LIB_SSL) ? ERR_GET_REASON(uError) : 0;
+	if(iReason >= SSL_AD_REASON_OFFSET)
 	{
-		const int iAlert = mbedtls_ssl_get_fatal_alert(&this->pState->Ssl);
-		if(iAlert == MBEDTLS_SSL_ALERT_MSG_HANDSHAKE_FAILURE || iAlert == MBEDTLS_SSL_ALERT_MSG_PROTOCOL_VERSION)
+		const int iAlert = iReason - SSL_AD_REASON_OFFSET;
+		if(iAlert == SSL3_AD_HANDSHAKE_FAILURE || iAlert == TLS1_AD_PROTOCOL_VERSION)
 		{
 			return this->Fail("The %s has no encryption that is safe enough and that TediOS knows.");
 		}
@@ -151,76 +177,60 @@ bool TlsConnection::FailHandshake(int iError)
 		this->bBroken = true;
 		return false;
 	}
-	if(iError == MBEDTLS_ERR_SSL_INVALID_RECORD)
+	if(iReason == SSL_R_WRONG_VERSION_NUMBER || iReason == SSL_R_PACKET_LENGTH_TOO_LONG || iReason == SSL_R_HTTP_REQUEST)
 	{
 		return this->Fail("The %s does not use encryption on this port.");
 	}
-	if(iError == MBEDTLS_ERR_SSL_CONN_EOF)
+	if(!uError || iReason == SSL_R_UNEXPECTED_EOF_WHILE_READING)
 	{
 		return this->Fail("The %s closed the connection while the encryption was set up.");
 	}
-	return this->FailWith("An encrypted connection could not be made", iError);
+	return this->FailWith("An encrypted connection could not be made");
 }
 
-//Why the certificate is not accepted. There can be several reasons, the most telling one comes first.
-bool TlsConnection::FailCertificate(const char *sHost, uint uFlags)
+//Why the certificate is not accepted.
+bool TlsConnection::FailCertificate(const char *sHost, long lResult)
 {
-	if(uFlags & (MBEDTLS_X509_BADCERT_EXPIRED | MBEDTLS_X509_BADCERT_FUTURE))
+	switch(lResult)
 	{
-		SystemDate Date;
-		GetDate(&Date);
-		snprintf(this->sError, sizeof(this->sError), "The certificate of %s %s, or the clock or its time zone is wrong: today is %04d-%02d-%02d.", sHost,
-			(uFlags & MBEDTLS_X509_BADCERT_EXPIRED) ? "has expired" : "is not valid yet", (int)Date.Year, (int)Date.Month, (int)Date.Date);
-	}
-	else if(uFlags & MBEDTLS_X509_BADCERT_CN_MISMATCH)
-	{
-		snprintf(this->sError, sizeof(this->sError), "The certificate is not for %s, but for another server.", sHost);
-	}
-	else if(uFlags & (MBEDTLS_X509_BADCERT_BAD_MD | MBEDTLS_X509_BADCERT_BAD_PK | MBEDTLS_X509_BADCERT_BAD_KEY))
-	{
-		snprintf(this->sError, sizeof(this->sError), "The certificate of %s is signed in a way that is not safe any more.", sHost);
-	}
-	else if(uFlags & MBEDTLS_X509_BADCERT_NOT_TRUSTED)
-	{
-		snprintf(this->sError, sizeof(this->sError), "The certificate of %s is not signed by anybody in %s.", sHost, ROOTS_FILE);
-	}
-	else if(uFlags & (MBEDTLS_X509_BADCERT_KEY_USAGE | MBEDTLS_X509_BADCERT_EXT_KEY_USAGE))
-	{
-		snprintf(this->sError, sizeof(this->sError), "The certificate of %s is not one for a server.", sHost);
-	}
-	else{
-		snprintf(this->sError, sizeof(this->sError), "The certificate of %s is not valid (0x%X).", sHost, uFlags);
+		case X509_V_ERR_CERT_HAS_EXPIRED:
+		case X509_V_ERR_CERT_NOT_YET_VALID:
+		{
+			SystemDate Date;
+			GetDate(&Date);
+			snprintf(this->sError, sizeof(this->sError), "The certificate of %s %s, or the clock or its time zone is wrong: today is %04d-%02d-%02d.", sHost,
+				(lResult == X509_V_ERR_CERT_HAS_EXPIRED) ? "has expired" : "is not valid yet", (int)Date.Year, (int)Date.Month, (int)Date.Date);
+			break;
+		}
+		case X509_V_ERR_HOSTNAME_MISMATCH:
+		case X509_V_ERR_IP_ADDRESS_MISMATCH:
+			snprintf(this->sError, sizeof(this->sError), "The certificate is not for %s, but for another server.", sHost);
+			break;
+		case X509_V_ERR_CA_MD_TOO_WEAK:
+		case X509_V_ERR_CA_KEY_TOO_SMALL:
+		case X509_V_ERR_EE_KEY_TOO_SMALL:
+			snprintf(this->sError, sizeof(this->sError), "The certificate of %s is signed in a way that is not safe any more.", sHost);
+			break;
+		case X509_V_ERR_UNABLE_TO_GET_ISSUER_CERT:
+		case X509_V_ERR_UNABLE_TO_GET_ISSUER_CERT_LOCALLY:
+		case X509_V_ERR_UNABLE_TO_VERIFY_LEAF_SIGNATURE:
+		case X509_V_ERR_DEPTH_ZERO_SELF_SIGNED_CERT:
+		case X509_V_ERR_SELF_SIGNED_CERT_IN_CHAIN:
+		case X509_V_ERR_CERT_UNTRUSTED:
+			snprintf(this->sError, sizeof(this->sError), "The certificate of %s is not signed by anybody in %s.", sHost, ROOTS_FILE);
+			break;
+		case X509_V_ERR_INVALID_PURPOSE:
+			snprintf(this->sError, sizeof(this->sError), "The certificate of %s is not one for a server.", sHost);
+			break;
+		default:
+			snprintf(this->sError, sizeof(this->sError), "The certificate of %s is not valid: %s.", sHost, X509_verify_cert_error_string(lResult));
+			break;
 	}
 	this->bBroken = true;
 	return false;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-//mbedTLS calls these two for the bytes that go over the network. pContext is the TlsConnection.
-int TlsConnection::SendRaw(void *pContext, const unsigned char *pIn, size_t uBytes)
-{
-	const uint uSent = ((TlsConnection *)pContext)->TcpConnection::Send(pIn, (uint)uBytes);
-	return (uSent == NET_ERROR) ? MBEDTLS_ERR_NET_SEND_FAILED : (int)uSent;
-}
-
-//When the time is up this is MBEDTLS_ERR_SSL_WANT_READ: mbedTLS keeps what it has, and can go on with it later.
-int TlsConnection::ReceiveRaw(void *pContext, unsigned char *pOut, size_t uBytes)
-{
-	TlsConnection *pThis = (TlsConnection *)pContext;
-	uint uWait = WAIT_FOREVER;
-	if(pThis->uTimeout != WAIT_FOREVER)
-	{
-		const uint uPassed = GetTickCount() - pThis->uStarted;
-		uWait = (uPassed < pThis->uTimeout) ? pThis->uTimeout - uPassed : 0;
-	}
-	const uint uGot = pThis->TcpConnection::Receive(pOut, (uint)uBytes, uWait);
-	if(uGot == NET_TIMEOUT)
-	{
-		return MBEDTLS_ERR_SSL_WANT_READ;
-	}
-	return (uGot == NET_ERROR) ? MBEDTLS_ERR_NET_RECV_FAILED : (int)uGot;
-}
 
 //Also after Ctrl+C: every wait ends at once then, so going on would only keep the CPU busy until the time is up.
 bool TlsConnection::IsTimeUp(void) const
@@ -246,37 +256,57 @@ void TlsConnection::Reset(const char *sNewPeer, uint uTimeout)
 	this->SetDeadline(uTimeout);
 }
 
-//The state for a connection that is open. pConfig is an mbedtls_ssl_config.
-bool TlsConnection::Prepare(const void *pConfig)
+//The state for a connection that is open. pContext is an SSL_CTX.
+bool TlsConnection::Prepare(void *pContext)
 {
-	this->pState = (STATE *)malloc(sizeof(STATE));
+	this->pState = (STATE *)calloc(1, sizeof(STATE));
 	if(!this->pState)
 	{
 		return this->Fail("There is not enough memory for an encrypted connection.");
 	}
-	mbedtls_ssl_context *pSsl = &this->pState->Ssl;
-	mbedtls_ssl_init(pSsl);
-	const int iError = mbedtls_ssl_setup(pSsl, (const mbedtls_ssl_config *)pConfig);
-	if(iError != 0)
+	this->pState->pSsl = SSL_new((SSL_CTX *)pContext);
+	BIO *pBio = BIO_new(gpMethod);
+	if(!this->pState->pSsl || !pBio)
 	{
-		return this->FailWith("An encrypted connection could not be prepared", iError);
+		BIO_free(pBio);
+		return this->Fail("There is not enough memory for an encrypted connection.");
 	}
-	mbedtls_ssl_set_bio(pSsl, this, SendRaw, ReceiveRaw, NULL);
+	BIO_set_data(pBio, this);
+	BIO_set_init(pBio, 1);
+	SSL_set_bio(this->pState->pSsl, pBio, pBio); //It frees the BIO.
 	return true;
 }
 
 //Agrees on the keys, and checks who the server is. sHost is NULL if this is the server: it does not ask who the client is.
 bool TlsConnection::Handshake(const char *sHost)
 {
-	mbedtls_ssl_context *pSsl = &this->pState->Ssl;
-	int iError = sHost ? mbedtls_ssl_set_hostname(pSsl, sHost) : 0; //The name that the certificate must have.
-	if(iError != 0)
+	SSL *pSsl = this->pState->pSsl;
+	if(sHost)
 	{
-		return this->FailWith("An encrypted connection could not be prepared", iError);
+		//The name or the address that the certificate must have. Only a name is told to the server.
+		byte Address[16];
+		const bool bAddress = inet_pton(AF_INET, sHost, Address) == 1 || inet_pton(AF_INET6, sHost, Address) == 1;
+		const bool bSet = bAddress ? X509_VERIFY_PARAM_set1_ip_asc(SSL_get0_param(pSsl), sHost) == 1
+			: SSL_set1_host(pSsl, sHost) == 1 && SSL_set_tlsext_host_name(pSsl, sHost) == 1;
+		if(!bSet)
+		{
+			return this->FailWith("An encrypted connection could not be prepared");
+		}
+		SSL_set_connect_state(pSsl);
 	}
-	while((iError = mbedtls_ssl_handshake(pSsl)) != 0)
+	else{
+		SSL_set_accept_state(pSsl);
+	}
+	for(;;)
 	{
-		if(iError == MBEDTLS_ERR_SSL_WANT_READ || iError == MBEDTLS_ERR_SSL_WANT_WRITE)
+		ERR_clear_error();
+		const int iResult = SSL_do_handshake(pSsl);
+		if(iResult == 1)
+		{
+			break;
+		}
+		const int iError = SSL_get_error(pSsl, iResult);
+		if(iError == SSL_ERROR_WANT_READ || iError == SSL_ERROR_WANT_WRITE)
 		{
 			if(this->IsTimeUp())
 			{
@@ -284,20 +314,21 @@ bool TlsConnection::Handshake(const char *sHost)
 			}
 			continue;
 		}
-		const uint uFlags = mbedtls_ssl_get_verify_result(pSsl);
-		if(sHost && uFlags != 0 && uFlags != NO_VERIFY_RESULT)
+		const long lResult = SSL_get_verify_result(pSsl);
+		if(sHost && lResult != X509_V_OK)
 		{
-			return this->FailCertificate(sHost, uFlags);
+			return this->FailCertificate(sHost, lResult);
 		}
-		return this->FailHandshake(iError);
+		return this->FailHandshake();
 	}
+	this->pState->bAgreed = true;
 	if(!sHost)
 	{
 		return true;
 	}
 	//It can not come this far with a certificate that is not right. This is the one mistake that nobody would notice, so look again.
-	const uint uFlags = mbedtls_ssl_get_verify_result(pSsl);
-	return uFlags ? this->FailCertificate(sHost, uFlags) : true;
+	const long lResult = SSL_get_verify_result(pSsl);
+	return (lResult != X509_V_OK) ? this->FailCertificate(sHost, lResult) : true;
 }
 
 bool TlsConnection::Connect(const char *sHost, uint uIp, uint uPort, uint uTimeout)
@@ -312,7 +343,7 @@ bool TlsConnection::Connect(const char *sHost, uint uIp, uint uPort, uint uTimeo
 	{
 		return this->Fail("The %s does not answer.");
 	}
-	if(!this->Prepare(&gConfig) || !this->Handshake(sHost))
+	if(!this->Prepare(gpClient) || !this->Handshake(sHost))
 	{
 		this->Close();
 		return false;
@@ -323,12 +354,12 @@ bool TlsConnection::Connect(const char *sHost, uint uIp, uint uPort, uint uTimeo
 bool TlsConnection::Accept(const TlsCertificate *pCertificate, uint uTimeout)
 {
 	this->Reset("client", uTimeout);
-	const void *pConfig = pCertificate->Config();
-	if(!pConfig || this->pState || !this->TcpConnection::IsOpen())
+	void *pContext = pCertificate->Context();
+	if(!pContext || !Start(this->sError, sizeof(this->sError)) || this->pState || !this->TcpConnection::IsOpen())
 	{
 		return this->Fail("There is no certificate, or the connection is not open or encrypted already.");
 	}
-	if(!this->Prepare(pConfig) || !this->Handshake(NULL))
+	if(!this->Prepare(pContext) || !this->Handshake(NULL))
 	{
 		this->Close();
 		return false;
@@ -342,11 +373,11 @@ void TlsConnection::Close(void)
 {
 	if(this->pState)
 	{
-		if(!this->bBroken)
+		if(!this->bBroken && this->pState->bAgreed)
 		{
-			(void)mbedtls_ssl_close_notify(&this->pState->Ssl); //So that the other side knows that this was all.
+			(void)SSL_shutdown(this->pState->pSsl); //So that the other side knows that this was all.
 		}
-		mbedtls_ssl_free(&this->pState->Ssl);
+		SSL_free(this->pState->pSsl);
 		free(this->pState);
 		this->pState = NULL;
 	}
@@ -364,15 +395,19 @@ uint TlsConnection::Send(const void *pIn, uint uBytes)
 	this->SetDeadline(WAIT_FOREVER);
 	for(uint uDone = 0; uDone < uBytes; )
 	{
-		//At most 16 KB in one piece. After "want" it must be called again with the same data.
-		const int iSent = mbedtls_ssl_write(&this->pState->Ssl, (const byte *)pIn + uDone, uBytes - uDone);
-		if(iSent > 0)
+		//After "want" it must be called again with the same data.
+		ERR_clear_error();
+		size_t uSent = 0;
+		const int iResult = SSL_write_ex(this->pState->pSsl, (const byte *)pIn + uDone, uBytes - uDone, &uSent);
+		if(iResult == 1)
 		{
-			uDone += iSent;
+			uDone += (uint)uSent;
+			continue;
 		}
-		else if(iSent != MBEDTLS_ERR_SSL_WANT_READ && iSent != MBEDTLS_ERR_SSL_WANT_WRITE)
+		const int iError = SSL_get_error(this->pState->pSsl, iResult);
+		if(iError != SSL_ERROR_WANT_READ && iError != SSL_ERROR_WANT_WRITE)
 		{
-			this->FailWith("The data could not be sent", iSent);
+			this->FailWith("The data could not be sent");
 			return NET_ERROR;
 		}
 	}
@@ -392,26 +427,31 @@ uint TlsConnection::Receive(void *pOut, uint uMaxBytes, uint uTimeout)
 	this->SetDeadline(uTimeout);
 	for(;;)
 	{
-		const int iGot = mbedtls_ssl_read(&this->pState->Ssl, (byte *)pOut, uMaxBytes);
-		if(iGot > 0)
+		ERR_clear_error();
+		size_t uGot = 0;
+		const int iResult = SSL_read_ex(this->pState->pSsl, pOut, uMaxBytes, &uGot);
+		if(iResult == 1)
 		{
-			return iGot;
+			return (uint)uGot;
 		}
-		if(iGot == MBEDTLS_ERR_SSL_PEER_CLOSE_NOTIFY)
+		const int iError = SSL_get_error(this->pState->pSsl, iResult);
+		if(iError == SSL_ERROR_ZERO_RETURN)
 		{
 			this->bEnded = true;
 			return 0;
 		}
-		if(iGot == 0 || iGot == MBEDTLS_ERR_SSL_CONN_EOF)
-		{
-			this->bCutOff = true;
-			this->Fail("The connection ended without the %s saying that this was all.");
-			return NET_ERROR;
-		}
 		//Messages of TLS itself also end here, and data that was not complete yet: go on while there is time.
-		if(iGot != MBEDTLS_ERR_SSL_WANT_READ && iGot != MBEDTLS_ERR_SSL_WANT_WRITE && iGot != MBEDTLS_ERR_SSL_RECEIVED_NEW_SESSION_TICKET)
+		if(iError != SSL_ERROR_WANT_READ && iError != SSL_ERROR_WANT_WRITE)
 		{
-			this->FailWith("The data could not be received", iGot);
+			const unsigned long uError = ERR_peek_last_error();
+			if(!uError || ERR_GET_REASON(uError) == SSL_R_UNEXPECTED_EOF_WHILE_READING)
+			{
+				this->bCutOff = true;
+				this->Fail("The connection ended without the %s saying that this was all.");
+			}
+			else{
+				this->FailWith("The data could not be received");
+			}
 			return NET_ERROR;
 		}
 		if(this->IsTimeUp())
@@ -425,13 +465,12 @@ uint TlsConnection::Receive(void *pOut, uint uMaxBytes, uint uTimeout)
 
 const char *TlsConnection::Version(void) const
 {
-	return this->pState ? mbedtls_ssl_get_version(&this->pState->Ssl) : "";
+	return (this->pState && this->pState->bAgreed) ? SSL_get_version(this->pState->pSsl) : "";
 }
 
 const char *TlsConnection::Cipher(void) const
 {
-	const char *sName = this->pState ? mbedtls_ssl_get_ciphersuite(&this->pState->Ssl) : NULL;
-	return sName ? sName : "";
+	return (this->pState && this->pState->bAgreed) ? SSL_get_cipher_name(this->pState->pSsl) : "";
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -57,18 +57,17 @@ public:
 private:
 	struct STATE;
 
-	static int SendRaw(void *pContext, const unsigned char *pIn, size_t uBytes);
-	static int ReceiveRaw(void *pContext, unsigned char *pOut, size_t uBytes);
+	friend struct TlsBridge;	//How OpenSSL gets to the network.
 
 	void SetDeadline(uint uTimeout);
 	bool IsTimeUp(void) const;
 	void Reset(const char *sNewPeer, uint uTimeout);
-	bool Prepare(const void *pConfig);
+	bool Prepare(void *pContext);
 	bool Handshake(const char *sHost);
 	bool Fail(const char *sFormat);
-	bool FailWith(const char *sWhat, int iError);
-	bool FailHandshake(int iError);
-	bool FailCertificate(const char *sHost, uint uFlags);
+	bool FailWith(const char *sWhat);
+	bool FailHandshake(void);
+	bool FailCertificate(const char *sHost, long lResult);
 
 	STATE *pState;		//NULL if it is not connected.
 	const char *sPeer;	//What the other side is, for the errors: "server" or "client".

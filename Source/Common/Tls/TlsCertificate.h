@@ -48,7 +48,7 @@ private:
 	void Clear(void);
 	bool Fail(const char *sFormat, ...);
 	bool Use(const char *sCertificate, const char *sKey);
-	const void *Config(void) const;		//The mbedtls_ssl_config of it, NULL if there is no certificate.
+	void *Context(void) const;			//The SSL_CTX of it, NULL if there is no certificate.
 
 	STATE *pState;		//NULL if there is none.
 	char sError[TLS_CERTIFICATE_ERROR];

@@ -3,36 +3,33 @@
 #define _TLS_TLSCERTIFICATE_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The functions of TlsCertificate.h, with mbedTLS.
+    The functions of TlsCertificate.h, with OpenSSL.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "../STDLib.H"
-#include "../String.H"
-#include "../sprintf.H"
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "TlsCertificate.h"
-#include "TlsPlatform.h"
 
-#include "mbedtls/ssl.h"
-#include "mbedtls/error.h"
-#include "mbedtls/pk.h"
-#include "mbedtls/x509_crt.h"
-#include "psa/crypto.h"
+#include <openssl/bio.h>
+#include <openssl/evp.h>
+#include <openssl/pem.h>
+#include <openssl/ssl.h>
+#include <openssl/x509v3.h>
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define MAX_PEM			(256 * 1024)	//Of a file that somebody made: a certificate can come with those that signed it.
 #define MADE_PEM		4096			//Of one that Make() made.
-#define KEY_BITS		256				//On the curve P-256, which every client knows.
 #define SERIAL_SIZE		16
 //The clock can be wrong when it is made, and nobody comes to renew it. A client that remembers it does not look at the dates anyway.
-#define VALID_FROM		"20200101000000"
-#define VALID_UNTIL		"20491231235959"
+#define VALID_FROM		"20200101000000Z"
+#define VALID_UNTIL		"20491231235959Z"
 
 struct TlsCertificate::STATE {
-	mbedtls_x509_crt Certificate;
-	mbedtls_pk_context Key;
-	mbedtls_ssl_config Config;
+	SSL_CTX *pContext;					//Of all connections that use it. It has the certificate and the key.
 	char sMadeCertificate[MADE_PEM];	//For Save(), "" if it came from files.
 	char sMadeKey[MADE_PEM];
 };
@@ -54,10 +51,8 @@ void TlsCertificate::Clear(void)
 {
 	if(this->pState)
 	{
-		mbedtls_ssl_config_free(&this->pState->Config);
-		mbedtls_pk_free(&this->pState->Key);
-		mbedtls_x509_crt_free(&this->pState->Certificate);
-		mbedtls_platform_zeroize(this->pState, sizeof(STATE));
+		SSL_CTX_free(this->pState->pContext);
+		OPENSSL_cleanse(this->pState, sizeof(STATE));
 		free(this->pState);
 		this->pState = NULL;
 	}
@@ -73,51 +68,64 @@ bool TlsCertificate::Fail(const char *sFormat, ...)
 	return false;
 }
 
-const void *TlsCertificate::Config(void) const
+void *TlsCertificate::Context(void) const
 {
-	return this->pState ? &this->pState->Config : NULL;
+	return this->pState ? this->pState->pContext : NULL;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//A key with a password is not asked for one: it can not be used.
+static int NoPassword(char *, int, int, void *)
+{
+	return 0;
+}
 
 //Takes both as text, and prepares what the connections share.
 bool TlsCertificate::Use(const char *sCertificate, const char *sKey)
 {
 	this->Clear();
 	this->sError[0] = '\0';
-	if(!TlsStart())
-	{
-		return this->Fail("The encryption could not be started, maybe there is not enough memory.");
-	}
 	this->pState = (STATE *)calloc(1, sizeof(STATE));
-	if(!this->pState)
+	if(this->pState)
+	{
+		this->pState->pContext = SSL_CTX_new(TLS_server_method());
+	}
+	if(!this->pState || !this->pState->pContext || !SSL_CTX_set_min_proto_version(this->pState->pContext, TLS1_2_VERSION))
 	{
 		return this->Fail("There is not enough memory for the certificate.");
 	}
-	STATE *pNew = this->pState;
-	mbedtls_x509_crt_init(&pNew->Certificate);
-	mbedtls_pk_init(&pNew->Key);
-	mbedtls_ssl_config_init(&pNew->Config);
+	SSL_CTX *pContext = this->pState->pContext;
 
-	//mbedTLS wants the texts with their terminating null.
-	if(mbedtls_x509_crt_parse(&pNew->Certificate, (const byte *)sCertificate, strlen(sCertificate) + 1) != 0)
+	//The first certificate is that of this server, the others are those that signed it.
+	BIO *pText = BIO_new_mem_buf(sCertificate, -1);
+	X509 *pOwn = pText ? PEM_read_bio_X509(pText, NULL, NoPassword, NULL) : NULL;
+	bool bGood = pOwn && SSL_CTX_use_certificate(pContext, pOwn) == 1;
+	for(X509 *pSigner; bGood && (pSigner = PEM_read_bio_X509(pText, NULL, NoPassword, NULL)) != NULL; )
+	{
+		if(!SSL_CTX_add_extra_chain_cert(pContext, pSigner)) //It keeps it.
+		{
+			X509_free(pSigner);
+			bGood = false;
+		}
+	}
+	X509_free(pOwn);
+	BIO_free(pText);
+	if(!bGood)
 	{
 		return this->Fail("The certificate can not be read.");
 	}
-	if(mbedtls_pk_parse_key(&pNew->Key, (const byte *)sKey, strlen(sKey) + 1, NULL, 0) != 0)
+
+	pText = BIO_new_mem_buf(sKey, -1);
+	EVP_PKEY *pKey = pText ? PEM_read_bio_PrivateKey(pText, NULL, NoPassword, NULL) : NULL;
+	BIO_free(pText);
+	if(!pKey)
 	{
 		return this->Fail("The key of the certificate can not be read. One with a password does not work.");
 	}
-	if(mbedtls_pk_check_pair(&pNew->Certificate.pk, &pNew->Key) != 0)
-	{
-		return this->Fail("The key is not the one of the certificate.");
-	}
-	if(mbedtls_ssl_config_defaults(&pNew->Config, MBEDTLS_SSL_IS_SERVER, MBEDTLS_SSL_TRANSPORT_STREAM, MBEDTLS_SSL_PRESET_DEFAULT) != 0
-		|| mbedtls_ssl_conf_own_cert(&pNew->Config, &pNew->Certificate, &pNew->Key) != 0)
-	{
-		return this->Fail("There is not enough memory for the certificate.");
-	}
-	return true;
+	bGood = SSL_CTX_use_PrivateKey(pContext, pKey) == 1 && SSL_CTX_check_private_key(pContext) == 1;
+	EVP_PKEY_free(pKey);
+	return bGood ? true : this->Fail("The key is not the one of the certificate.");
 }
 
 //The whole file as text, NULL if it can not be read. For free().
@@ -150,7 +158,7 @@ bool TlsCertificate::Load(const char *sCertificateFile, const char *sKeyFile)
 		: this->Fail("%s can not be read.", sCertificate ? sKeyFile : sCertificateFile);
 	if(sKey)
 	{
-		mbedtls_platform_zeroize(sKey, strlen(sKey));
+		OPENSSL_cleanse(sKey, strlen(sKey));
 	}
 	free(sKey);
 	free(sCertificate);
@@ -159,71 +167,74 @@ bool TlsCertificate::Load(const char *sCertificateFile, const char *sKeyFile)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//A new key as a context of mbedTLS, which is freed by the caller also after an error.
-static bool MakeKey(mbedtls_pk_context *pOut)
+//One extension, from its value as text.
+static bool AddExtension(X509 *pCertificate, int iExtension, const char *sValue)
 {
-	psa_key_attributes_t Attributes = PSA_KEY_ATTRIBUTES_INIT;
-	mbedtls_svc_key_id_t uKey;
-	psa_set_key_type(&Attributes, PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_SECP_R1));
-	psa_set_key_bits(&Attributes, KEY_BITS);
-	psa_set_key_usage_flags(&Attributes, PSA_KEY_USAGE_SIGN_HASH | PSA_KEY_USAGE_VERIFY_HASH | PSA_KEY_USAGE_EXPORT | PSA_KEY_USAGE_COPY);
-	psa_set_key_algorithm(&Attributes, PSA_ALG_ECDSA(PSA_ALG_ANY_HASH));
-	if(psa_generate_key(&Attributes, &uKey) != PSA_SUCCESS)
+	X509V3_CTX Context;
+	X509V3_set_ctx_nodb(&Context);
+	X509V3_set_ctx(&Context, pCertificate, pCertificate, NULL, NULL, 0);
+	X509_EXTENSION *pExtension = X509V3_EXT_conf_nid(NULL, &Context, iExtension, sValue);
+	const bool bAdded = pExtension && X509_add_ext(pCertificate, pExtension, -1) == 1;
+	X509_EXTENSION_free(pExtension);
+	return bAdded;
+}
+
+//The certificate for this key, signed with it. NULL if it could not be made.
+static X509 *SignCertificate(const char *sName, EVP_PKEY *pKey)
+{
+	byte Serial[SERIAL_SIZE];
+	char sNames[280];
+	GetRandomBytes(Serial, sizeof(Serial));
+	Serial[0] = (Serial[0] & 0x7F) | 0x40; //Not negative, and no zeros in front.
+	snprintf(sNames, sizeof(sNames), "DNS:%s", sName);
+
+	X509 *pNew = X509_new();
+	BIGNUM *pNumber = BN_bin2bn(Serial, sizeof(Serial), NULL);
+	bool bGood = pNew && pNumber && X509_set_version(pNew, X509_VERSION_3) && BN_to_ASN1_INTEGER(pNumber, X509_get_serialNumber(pNew))
+		&& ASN1_TIME_set_string_X509(X509_getm_notBefore(pNew), VALID_FROM) && ASN1_TIME_set_string_X509(X509_getm_notAfter(pNew), VALID_UNTIL)
+		&& X509_NAME_add_entry_by_txt(X509_get_subject_name(pNew), "CN", MBSTRING_UTF8, (const unsigned char *)sName, -1, -1, 0)
+		&& X509_set_issuer_name(pNew, X509_get_subject_name(pNew)) && X509_set_pubkey(pNew, pKey)
+		&& AddExtension(pNew, NID_basic_constraints, "critical,CA:FALSE") && AddExtension(pNew, NID_key_usage, "critical,digitalSignature")
+		&& AddExtension(pNew, NID_subject_alt_name, sNames) && X509_sign(pNew, pKey, EVP_sha256()) != 0;
+	BN_free(pNumber);
+	if(!bGood)
+	{
+		X509_free(pNew);
+		return NULL;
+	}
+	return pNew;
+}
+
+//What was written into a BIO of memory, as text. False if it does not fit.
+static bool TakeText(BIO *pText, char *sOut, uint uSize)
+{
+	char *pData = NULL;
+	const long lBytes = BIO_get_mem_data(pText, &pData);
+	if(lBytes <= 0 || (uint)lBytes >= uSize)
 	{
 		return false;
 	}
-	const bool bCopied = mbedtls_pk_copy_from_psa(uKey, pOut) == 0;
-	psa_destroy_key(uKey);
-	return bCopied;
-}
-
-//The certificate for this key, signed with it, as text. 0 or an error of mbedTLS.
-static int SignCertificate(const char *sName, mbedtls_pk_context *pKey, char *sOut, uint uSize)
-{
-	char sSubject[128];
-	byte Serial[SERIAL_SIZE];
-	snprintf(sSubject, sizeof(sSubject), "CN=%s", sName);
-	GetRandomBytes(Serial, sizeof(Serial));
-	Serial[0] = (Serial[0] & 0x7F) | 0x40; //Not negative, and no zeros in front.
-
-	mbedtls_x509_san_list Names;
-	memset(&Names, 0, sizeof(Names));
-	Names.node.type = MBEDTLS_X509_SAN_DNS_NAME;
-	Names.node.san.unstructured_name.tag = MBEDTLS_ASN1_IA5_STRING;
-	Names.node.san.unstructured_name.p = (unsigned char *)sName;
-	Names.node.san.unstructured_name.len = strlen(sName);
-
-	mbedtls_x509write_cert Writer;
-	mbedtls_x509write_crt_init(&Writer);
-	mbedtls_x509write_crt_set_md_alg(&Writer, MBEDTLS_MD_SHA256);
-	mbedtls_x509write_crt_set_subject_key(&Writer, pKey);
-	mbedtls_x509write_crt_set_issuer_key(&Writer, pKey);
-	int iError = mbedtls_x509write_crt_set_serial_raw(&Writer, Serial, sizeof(Serial));
-	iError = iError ? iError : mbedtls_x509write_crt_set_subject_name(&Writer, sSubject);
-	iError = iError ? iError : mbedtls_x509write_crt_set_issuer_name(&Writer, sSubject);
-	iError = iError ? iError : mbedtls_x509write_crt_set_validity(&Writer, VALID_FROM, VALID_UNTIL);
-	iError = iError ? iError : mbedtls_x509write_crt_set_basic_constraints(&Writer, 0, -1);
-	iError = iError ? iError : mbedtls_x509write_crt_set_key_usage(&Writer, MBEDTLS_X509_KU_DIGITAL_SIGNATURE);
-	iError = iError ? iError : mbedtls_x509write_crt_set_subject_alternative_name(&Writer, &Names);
-	iError = iError ? iError : mbedtls_x509write_crt_pem(&Writer, (byte *)sOut, uSize);
-	mbedtls_x509write_crt_free(&Writer);
-	return iError;
+	memcpy(sOut, pData, lBytes);
+	sOut[lBytes] = '\0';
+	return true;
 }
 
 bool TlsCertificate::Make(const char *sName)
 {
 	this->Clear();
-	if(!TlsStart())
-	{
-		return this->Fail("The encryption could not be started, maybe there is not enough memory.");
-	}
 	char *sCertificate = (char *)calloc(1, MADE_PEM);
 	char *sKey = (char *)calloc(1, MADE_PEM);
-	mbedtls_pk_context Key;
-	mbedtls_pk_init(&Key);
-	bool bMade = sCertificate && sKey && MakeKey(&Key) && SignCertificate(sName, &Key, sCertificate, MADE_PEM) == 0
-		&& mbedtls_pk_write_key_pem(&Key, (byte *)sKey, MADE_PEM) == 0;
-	mbedtls_pk_free(&Key);
+	EVP_PKEY *pKey = EVP_EC_gen("P-256"); //A curve that every client knows.
+	X509 *pNew = pKey ? SignCertificate(sName, pKey) : NULL;
+	BIO *pCertificateText = BIO_new(BIO_s_mem());
+	BIO *pKeyText = BIO_new(BIO_s_mem());
+	const bool bMade = sCertificate && sKey && pNew && pCertificateText && pKeyText && PEM_write_bio_X509(pCertificateText, pNew)
+		&& PEM_write_bio_PrivateKey(pKeyText, pKey, NULL, NULL, 0, NULL, NULL)
+		&& TakeText(pCertificateText, sCertificate, MADE_PEM) && TakeText(pKeyText, sKey, MADE_PEM);
+	BIO_free(pKeyText);
+	BIO_free(pCertificateText);
+	X509_free(pNew);
+	EVP_PKEY_free(pKey);
 	if(!bMade)
 	{
 		this->Fail("A new certificate could not be made.");
@@ -235,7 +246,7 @@ bool TlsCertificate::Make(const char *sName)
 	}
 	if(sKey)
 	{
-		mbedtls_platform_zeroize(sKey, MADE_PEM);
+		OPENSSL_cleanse(sKey, MADE_PEM);
 	}
 	free(sKey);
 	free(sCertificate);
@@ -270,15 +281,15 @@ bool TlsCertificate::Save(const char *sCertificateFile, const char *sKeyFile)
 
 bool TlsCertificate::GetThumbprint(char *sOut) const
 {
-	byte Hash[PSA_HASH_LENGTH(PSA_ALG_SHA_1)];
-	size_t uLength;
+	byte Hash[EVP_MAX_MD_SIZE];
+	unsigned int uLength = 0;
 	sOut[0] = '\0';
-	if(!this->pState || psa_hash_compute(PSA_ALG_SHA_1, this->pState->Certificate.raw.p, this->pState->Certificate.raw.len, Hash, sizeof(Hash),
-		&uLength) != PSA_SUCCESS)
+	X509 *pOwn = this->pState ? SSL_CTX_get0_certificate(this->pState->pContext) : NULL;
+	if(!pOwn || !X509_digest(pOwn, EVP_sha1(), Hash, &uLength) || uLength * 2 >= TLS_THUMBPRINT_SIZE)
 	{
 		return false;
 	}
-	for(uint uByte = 0; uByte < sizeof(Hash); uByte++)
+	for(uint uByte = 0; uByte < uLength; uByte++)
 	{
 		snprintf(sOut + uByte * 2, 3, "%02X", Hash[uByte]);
 	}
