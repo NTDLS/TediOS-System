@@ -12,6 +12,7 @@ option -O2
 option -w
 option -ffunction-sections
 option -fdata-sections
+option -Wa,-mrelax-relocations=no
 
 define HAVE_CONFIG_H=1
 define __TediOS__=1

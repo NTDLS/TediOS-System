@@ -12,6 +12,7 @@
     "IpcTest/IpcTest.vdproj",
     "MemTest/MemTest.vdproj",
     "NetStress/NetStress.vdproj",
+    "TlsTest/TlsTest.vdproj",
     "ProcStress/ProcStress.vdproj",
     "SQLStress/SQLStress.vdproj",
     "SQLTest/SQLTest.vdproj",

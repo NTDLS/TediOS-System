@@ -5,6 +5,7 @@ uses Curl
 option -O2
 option -w
 link-option --gc-sections
+option -Wa,-mrelax-relocations=no
 link-option -s
 
 define HAVE_CONFIG_H=1
@@ -16,7 +17,6 @@ include ..\..\Common\Curl\Original\lib
 include ..\..\Common\Curl\Original\src
 
 source ..\..\Common\Curl\Original\src\config2setopts.c
-source ..\..\Common\Curl\Original\src\curlinfo.c
 source ..\..\Common\Curl\Original\src\slist_wc.c
 source ..\..\Common\Curl\Original\src\terminal.c
 source ..\..\Common\Curl\Original\src\tool_cb_dbg.c

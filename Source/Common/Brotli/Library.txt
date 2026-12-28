@@ -7,6 +7,7 @@ option -O2
 option -w
 option -ffunction-sections
 option -fdata-sections
+option -Wa,-mrelax-relocations=no
 
 user-include Original\include
 

@@ -5,3 +5,5 @@ Only the files that TediOS needs to compress and decompress, unchanged. See LICE
 Zip\Zip.h. The options that it is compiled with are in Common\Toolchain.bat.
 
 To update it, replace these files with the new ones.
+
+crc32.c and crc32.h are those of zlib 1.3.1, as NASM has them without its one change. They are for gzip, which curl and others need.

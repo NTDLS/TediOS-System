@@ -319,7 +319,11 @@ CURLcode globalconf_init(void)
 
   /* Initialize the global config */
   global->showerror = FALSE;          /* show errors when silent */
+#ifdef __TediOS__
+  global->styled_output = FALSE;      /* the console has no escape codes */
+#else
   global->styled_output = TRUE;       /* enable detection */
+#endif
   global->parallel_max = PARALLEL_DEFAULT;
 
   /* Allocate the initial operate config */

@@ -7,6 +7,7 @@ option -O3
 option -w
 option -ffunction-sections
 option -fdata-sections
+option -Wa,-mrelax-relocations=no
 
 user-include Generated\include
 user-include Original\include
@@ -15,6 +16,7 @@ include Generated
 include Generated\crypto
 include Generated\crypto\modes
 include Generated\include
+include Generated\providers\common\include
 include Original
 include Original\crypto
 include Original\crypto\modes
