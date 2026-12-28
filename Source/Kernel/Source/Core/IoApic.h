@@ -63,7 +63,7 @@ namespace IoApic {
 	//	always comes. False if it is not routed.
 	//With bPci the line is a PCI interrupt: level triggered and active low, unless an override says otherwise.
 	bool Route(BootStatusMsg bootStatusMsg, uint uIrq, bool bVerify, bool bPci = false); //bootStatusMsg may be NULL.
-	void Mask(uint uIrq, bool bMasked);	//The input of a routed IRQ, like IRQ_Mask() does in the PIC.
+	void Mask(uint uIrq, bool bMasked);	//The input of a routed IRQ, like IRQ_Mask() does in the PIC, and those that FindInput() has found for it.
 	void Unroute(uint uIrq);			//Back to the PIC.
 	bool IsRouted(uint uIrq);
 

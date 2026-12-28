@@ -53,6 +53,7 @@ static volatile bool gHeld;							//HoldDevices(true) has run.
 
 #define FIRST_PCI_GSI			16		//Those below are for the ISA IRQs.
 #define TRY_TIME				2000	//Microseconds for each input that FindInput() tries.
+#define SETTLE_TIME				1000	//Microseconds in which a line can follow its device.
 #define IOAPIC_ENTRIES			0x10	//Register, two for each input: the low half has the vector and how it arrives.
 #define ENTRY_LEVEL				(1u << 15)
 #define ENTRY_ACTIVE_LOW		(1u << 13)
@@ -322,14 +323,13 @@ void IoApic::Unroute(uint uIrq)
 void IoApic::Mask(uint uIrq, bool bMasked)
 {
 	uint uChip, uRegister;
-	if(!IoApic::IsRouted(uIrq) || !FindEntry(uIrq, &uChip, &uRegister))
-	{
-		return;
-	}
 	const uint uSaved = Irq_Save();
 	Spin_Acquire(&gRegisterLock);
-	const uint uLow = ReadMapped(uChip, uRegister);
-	WriteMapped(uChip, uRegister, bMasked ? (uLow | ENTRY_MASKED) : (uLow & ~ENTRY_MASKED));
+	if(IoApic::IsRouted(uIrq) && FindEntry(uIrq, &uChip, &uRegister))
+	{
+		const uint uLow = ReadMapped(uChip, uRegister);
+		WriteMapped(uChip, uRegister, bMasked ? (uLow | ENTRY_MASKED) : (uLow & ~ENTRY_MASKED));
+	}
 	for(uint uMore = 0; uMore < IOAPIC_MORE_MAX; uMore++)
 	{
 		if(gMoreGsis[uMore] && gMoreIrqs[uMore] == uIrq && FindInputEntry(gMoreGsis[uMore], &uChip, &uRegister))
@@ -380,6 +380,17 @@ static bool Listen(uint uChip, uint uRegister)
 	return AtomicLoad(&gTried) != uBefore;
 }
 
+//Turns the interrupts of the device off or on, and waits until its line has followed.
+static void ChangeLine(void (*Allow)(void *pContext, bool bAllow), void *pContext, bool bAllow)
+{
+	Allow(pContext, bAllow);
+	const ui64 uStart = GetMicroseconds();
+	while(GetMicroseconds() - uStart < SETTLE_TIME)
+	{
+		__asm__ __volatile__ ("pause" : : : "memory");
+	}
+}
+
 //No interrupt arrives from it, and no IRQ has it.
 static bool IsFree(uint uGsi)
 {
@@ -407,7 +418,7 @@ uint IoApic::FindInput(uint uIrq, void (*Allow)(void *pContext, bool bAllow), vo
 	{
 		uMore++;
 	}
-	if(uMore == IOAPIC_MORE_MAX || !IoApic::IsRouted(uIrq) || (!gTryVector && !(gTryVector = IRQ_AllocateVector("Search for inputs", Heard, false))))
+	if(uMore == IOAPIC_MORE_MAX || uIrq >= 16 || !Smp::IsApicEnabled() || (!gTryVector && !(gTryVector = IRQ_AllocateVector("Search for inputs", Heard, false))))
 	{
 		return 0;
 	}
@@ -422,18 +433,22 @@ uint IoApic::FindInput(uint uIrq, void (*Allow)(void *pContext, bool bAllow), vo
 				continue;
 			}
 			//Somebody holds this line. It is the right one if that depends on the device.
-			Allow(pContext, false);
+			ChangeLine(Allow, pContext, false);
 			const bool bOther = Listen(uChip, uRegister);
-			Allow(pContext, true);
+			ChangeLine(Allow, pContext, true);
 			if(bOther || !Listen(uChip, uRegister))
 			{
 				continue;
 			}
-			Allow(pContext, false);
+			ChangeLine(Allow, pContext, false);
 			gMoreIrqs[uMore] = uIrq;
 			AtomicStore(&gMoreGsis[uMore], uGsi);
 			IRQ_AskAll();
-			(void)IoApic::SetTarget(uIrq, gTargets[uIrq]);
+			const uint uSaved = Irq_Save();
+			Spin_Acquire(&gRegisterLock);
+			WriteTarget(uIrq, gTargets[uIrq]);
+			Spin_Release(&gRegisterLock);
+			Irq_Restore(uSaved);
 			WriteEntry(uChip, uRegister, (IRQ_IOAPIC_VECTOR + uIrq) | ENTRY_LEVEL | ENTRY_ACTIVE_LOW);
 			return uGsi;
 		}

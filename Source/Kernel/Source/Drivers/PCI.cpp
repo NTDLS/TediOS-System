@@ -259,6 +259,14 @@ void PCI::Enable(const PCIDEVICE *pDevice, ushort uCommandBits)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+void PCI::AllowIrq(const PCIDEVICE *pDevice, bool bAllow)
+{
+	const uint uCommand = PCI::Read(pDevice, 0x04) & 0xFFFF & ~PCI_COMMAND_NO_IRQ;
+	PCI::Write(pDevice, 0x04, uCommand | (bAllow ? 0 : PCI_COMMAND_NO_IRQ));
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 byte PCI::Capability(const PCIDEVICE *pDevice, byte uId)
 {
 	if(!(PCI::Read(pDevice, 0x04) & PCI_STATUS_CAPABILITIES))

@@ -77,11 +77,14 @@ void IRQ_Install_Handler(int irq, const char *sName, IRQHANDLER handler, bool bK
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define IRQ_SHARERS	4
-#define IRQ_UNWANTED	20000	//Interrupts in a row that no handler wanted, after which the line is given up.
+#define IRQ_UNWANTED	1000	//Interrupts in a second that no handler wanted, after which the line is given up,
+#define IRQ_UNWANTED_SHARE	4	//	if they are this many times those that one wanted.
 
 static PCIHANDLER gSharers[16][IRQ_SHARERS];	//The first ones are used.
 static char gSharerNames[16][48];
-static volatile uint gUnwanted[16];			//In a row.
+static volatile uint gUnwanted[16];			//Since gCountedSince.
+static volatile uint gWanted[16];			//The same. A line can be held forever, and a busy device on it still want some.
+static volatile uint gCountedSince[16];		//GetTickCount().
 static volatile uint gGivenUp;				//As bits.
 static volatile bool gAskAll;				//IRQ_AskAll() has run.
 
@@ -110,16 +113,21 @@ static void SharedHandler(struct regs *r)
     {
         bWanted = (uOther != uIrq && AskSharers(uOther)) || bWanted;
     }
+    if(GetTickCount() - gCountedSince[uIrq] >= 1000)
+    {
+        gCountedSince[uIrq] = GetTickCount();
+        gUnwanted[uIrq] = gWanted[uIrq] = 0;
+    }
     if(bWanted)
     {
-        gUnwanted[uIrq] = 0;
+        (void)AtomicAdd(&gWanted[uIrq], 1);
     }
-    else if(AtomicAdd(&gUnwanted[uIrq], 1) == IRQ_UNWANTED)
+    else if(AtomicAdd(&gUnwanted[uIrq], 1) >= IRQ_UNWANTED && gUnwanted[uIrq] > gWanted[uIrq] * IRQ_UNWANTED_SHARE && !IRQ_HasGivenUp(uIrq))
     {
         gRoutedMask |= 1 << uIrq; //Also after IRQ_SetVectors(), if the PIC delivers it.
         IRQ_Mask(uIrq, true);
         (void)AtomicAdd(&gGivenUp, 1u << uIrq);
-        Serial->Log("IRQ %u: a device without a driver does not let go of it. It is off now, and polled: %s.", uIrq, gSharerNames[uIrq]);
+        Serial->Log("IRQ %u: a device does not let go of it. It is off now, and polled: %s.", uIrq, gSharerNames[uIrq]);
     }
 }
 
@@ -324,12 +332,11 @@ void IRQ_SetRouted(int irq, bool bRouted)
 //	is unmasked.
 void IRQ_Mask(int irq, bool bMasked)
 {
-    if(IoApic::IsRouted(irq))
+    IoApic::Mask(irq, bMasked); //Its inputs of the I/O APIC. It can have some that FindInput() has found, also when the PIC has the IRQ.
+    if(!IoApic::IsRouted(irq))
     {
-        IoApic::Mask(irq, bMasked); //The input of the I/O APIC, the PIC keeps it masked.
-        return;
+        MaskPic(irq, bMasked);
     }
-    MaskPic(irq, bMasked);
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //The lines that have a request waiting, IRQ 0 to 15 as bits.

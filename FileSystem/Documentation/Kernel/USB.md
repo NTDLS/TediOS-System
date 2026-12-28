@@ -55,11 +55,12 @@ do that while something is written to it.
 
 A controller sends its interrupts as messages (MSI) if it can. Otherwise it uses its line, which PCI devices can share: see `IRQ_InstallPci()` in `Core/IRQ.H`.
 If transfers end but no interrupt ever arrives, or there is no line, it is polled every 4 ms.
-The number of the line is what the BIOS says, and on most real PCs the interrupt arrives at another input of the I/O APIC, 16 or higher. Only program code in the ACPI tables says at which. So `IoApic::FindInput()`
-tries them for 2 ms each while the controller holds its line, up to 10 times. The right one is silent when the interrupts of the controller are turned off, and interrupts again when they are on: another device can hold a line at the same time. From then on, each PCI interrupt asks the handlers of all PCI devices, because devices can share an input that have different IRQs. The log says `arrive at input 23 of the I/O APIC, not at 11`, for example. All controllers are also asked every 100 ms, in case an interrupt got lost.
+The number of the line is what the BIOS says, and on most real PCs the interrupt arrives at another input of the I/O APIC, 16 or higher. Only program code in the ACPI tables says at which.
+So `IoApic::FindInput()` tries them for 2 ms each while the controller holds its line, up to 10 times. The right one is silent when the interrupts of the controller are turned off, and interrupts again when they are on:
+another device can hold a line at the same time. From then on, each PCI interrupt asks the handlers of all PCI devices, because devices can share an input that have different IRQs. The log says `arrive at input 23 of the I/O APIC, not at 11`, for example. All controllers are also asked every 100 ms, in case an interrupt got lost.
 
-If something holds a shared line and no driver is responsible for it, the CPU would do nothing but handle that interrupt. After 20,000 such interrupts in a row the line is
-turned off, the log says so, and the drivers on it poll.
+If something holds a shared line and no driver is responsible for it, the CPU would do nothing but handle that interrupt. After 1,000 such interrupts in a second, and
+when they are more than four times those that a driver wanted, the line is turned off, the log says so, and the drivers on it poll.
 
 ## Locks
 

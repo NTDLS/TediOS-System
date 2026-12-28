@@ -49,6 +49,7 @@ namespace PCI {
 	uintptr_t MemoryBase(const PCIDEVICE *pDevice);	//The physical address of the first memory range, or 0.
 	byte Irq(const PCIDEVICE *pDevice);		//The interrupt line that the BIOS assigned, or 0xFF.
 	void Enable(const PCIDEVICE *pDevice, ushort uCommandBits);
+	void AllowIrq(const PCIDEVICE *pDevice, bool bAllow);	//Without it, the device lets go of its interrupt line, whatever its reason is. Devices from before 2002 may ignore it.
 	byte Capability(const PCIDEVICE *pDevice, byte uId);	//Where the registers of a capability are, like PCI_CAP_POWER. 0 if the device does not have it.
 	//For PCI Express, before Enable(): wakes the device, and forbids it to turn off its connection when it is idle, which some devices do not survive.
 	void PowerOn(const PCIDEVICE *pDevice);

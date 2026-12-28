@@ -33,7 +33,7 @@ bool IRQ_InstallPci(BootStatusMsg bootStatusMsg, int irq, const char *sName, PCI
 //From now on each PCI interrupt asks the drivers of all IRQs. For IoApic::FindInput(): which devices share an input has nothing to do with their IRQs.
 void IRQ_AskAll(void);
 
-//A device without a driver can hold the line of others, and would interrupt forever. After many interrupts that no handler wanted, the line is off, and this is true:
+//A device without a driver can hold the line of others, and would interrupt forever. After many interrupts in a second that no handler wanted, the line is off, and this is true:
 //	the drivers have to look at their devices from time to time then.
 bool IRQ_HasGivenUp(int irq);
 

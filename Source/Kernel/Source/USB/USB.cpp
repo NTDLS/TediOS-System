@@ -941,12 +941,14 @@ static void CheckSilent(HOST *pHost, uint uFinishedBefore)
 	KLock_Release(&pHost->Lock, uFlags);
 }
 
-//For IoApic::FindInput().
+//For IoApic::FindInput(). A real EHCI controller only lets go of the line with the switch of PCI: without the one of its own, it still holds it until the
+//	reason is cleared. Old controllers only have their own.
 static void AllowInterrupts(void *pContext, bool bAllow)
 {
 	HOST *pHost = (HOST *)pContext;
 	const uint uFlags = KLock_Acquire(&pHost->Lock);
 	pHost->pDriver->AllowInterrupts(pHost, bAllow);
+	PCI::AllowIrq(&pHost->Pci, bAllow);
 	KLock_Release(&pHost->Lock, uFlags);
 }
 
@@ -971,6 +973,10 @@ static void SearchInput(HOST *pHost)
 		pHost->bInterrupts = true; //First, for Service().
 		AllowInterrupts(pHost, true);
 		Serial->Log("USB: the interrupts of the %s controller arrive at input %u of the I/O APIC, not at %u.", pHost->pDriver->sName, uGsi, (uint)pHost->uIrq);
+	}
+	else if(pHost->uSearches == INPUT_SEARCHES)
+	{
+		Serial->Log("USB: the interrupts of the %s controller arrive at no input of the I/O APIC, it stays polled.", pHost->pDriver->sName);
 	}
 }
 

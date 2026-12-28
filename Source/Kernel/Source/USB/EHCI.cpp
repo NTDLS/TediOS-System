@@ -48,6 +48,7 @@
 #define STATUS_DONE			(1u << 0)
 #define STATUS_ERROR		(1u << 1)
 #define STATUS_PORTS		(1u << 2)
+#define STATUS_ROLLOVER		(1u << 3)	//The frame number starts at 0 again.
 #define STATUS_DOORBELL		(1u << 5)
 #define STATUS_CLEAR		0x3Fu
 #define STATUS_HALTED		(1u << 12)
@@ -198,7 +199,8 @@ static bool Ehci_Acknowledge(HOST *pHost)
 	{
 		return false;
 	}
-	UsbWrite(pEhci->pOperational, OP_STATUS, uReasons);
+	//Nobody asked for the rollover, but some controllers hold their line as long as it is there. Not the doorbell: Unlink() waits for it.
+	UsbWrite(pEhci->pOperational, OP_STATUS, uReasons | STATUS_ROLLOVER);
 	(void)UsbRead(pEhci->pOperational, OP_STATUS);
 	if(uReasons & STATUS_PORTS)
 	{
@@ -457,6 +459,10 @@ static void Unlink(HOST *pHost, EHCIPIPE *pPipe)
 	{
 		Serial->Log("USB: the EHCI controller does not let go of a pipe.");
 		Sleep(20);
+	}
+	if(pPipe->uList == PERIODS && pHost->bRunning)
+	{
+		UsbWrite(pEhci->pOperational, OP_STATUS, STATUS_DOORBELL); //It should not stay, like the rollover.
 	}
 }
 
