@@ -3,10 +3,9 @@
 What goes wrong most often when a language model works on TediOS, and how to avoid it. [McpServ](McpServ.md) has the tools themselves. The server tells every
 model that connects to read this first.
 
-## A test machine that skips Setup
+## A test machine with the server on
 
-Started from the CD or a USB stick, TediOS displays [Setup](Installing.md#on-a-hard-disk) first, and the MCP server is off. A model can not get past
-that by itself: it has no tools until the server runs. By hand it is Down and Enter, *Exit (Run Live)*, and then `start mcpserv` in Cmd.
+The MCP server is off as TediOS comes, and a model has no tools until it runs. By hand: type `start mcpserv` in Cmd.
 
 For tests without anybody at the keyboard, make an image with a `Startup.yaml` of its own. Build as usual first (`BuildEverything.bat`), then, in
 `TediOS-System`:
@@ -16,7 +15,7 @@ MD "%TEMP%\TediOSTest\System"
 COPY FileSystem\System\Startup.yaml "%TEMP%\TediOSTest\System\"
 ```
 
-In that copy, set `enabled: false` for the entry `application: install`, and `enabled: true` for `McpServ.bxe`. Then:
+In that copy, set `enabled: true` for `McpServ.bxe`. Then:
 
 ```bat
 Tools\Bin\ImageBuilder.exe usb "%TEMP%\TediOSTest\test.img" 900 FileSystem ..\TediOS-Compilers\FileSystem ..\TediOS-VisualDev\FileSystem ..\TediOS-Games\FileSystem --over "%TEMP%\TediOSTest"

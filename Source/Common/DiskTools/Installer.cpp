@@ -248,30 +248,6 @@ static bool CopyDisk(INSTALLRUN *pRun, char cSource, char cTarget, bool bMeasure
 	return true;
 }
 
-//Writes the marker, the yaml file of the application Install: when it was installed, on which drive and the version.
-static bool WriteMarker(INSTALLRUN *pRun, char cTarget)
-{
-	char sPath[APPLICATION_MAX_PATH];
-	char sText[256];
-	SystemDate Date;
-	SystemTime Time;
-
-	GetDate(&Date);
-	GetTime(&Time);
-	const int iLength = snprintf(sText, sizeof(sText), "Installed: %04d-%02d-%02d %02d:%02d:%02d\r\nDrive: %c\r\nVersion: %s\r\n",
-		Date.Year, Date.Month, Date.Date, Time.Hour, Time.Minute, Time.Second, cTarget, OS_VERSION);
-
-	snprintf(sPath, sizeof(sPath), "%c:\\%s", cTarget, INSTALL_MARKER_FILE);
-	File Marker(sPath, FILE_WRITE | FILE_CREATE | FILE_TRUNCATE);
-	const bool bMarked = Marker.IsOpen() && Marker.Write(sText, (uint)iLength) == (uint)iLength;
-	Marker.Close();
-	if(!bMarked)
-	{
-		SetError(pRun, "The installation could not be marked as done", FileSystem::LastErrorText());
-	}
-	return bMarked;
-}
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //Reads a whole file that fits in the buffer. Returns its size, or 0 if it failed.
@@ -338,38 +314,6 @@ static bool InstallBoot(INSTALLRUN *pRun, char cSource, const char *sDisk, bool 
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-bool Installer::IsInstalled(char cDisk)
-{
-	char sPath[APPLICATION_MAX_PATH];
-	SYSSFSDISKINFO Disk;
-	SYSFILEINFO Info;
-
-	snprintf(sPath, sizeof(sPath), "%c:\\", cDisk);
-	if(cDisk == BOOT_DISK_LETTER || !FileSystem::GetDisk(sPath, &Disk))
-	{
-		return false;
-	}
-	snprintf(sPath, sizeof(sPath), "%c:\\%s", cDisk, INSTALL_KERNEL_FILE);
-	if(!FileSystem::GetFileInfo(sPath, &Info))
-	{
-		return false;
-	}
-	snprintf(sPath, sizeof(sPath), "%c:\\%s", cDisk, INSTALL_MARKER_FILE);
-	return FileSystem::GetFileInfo(sPath, &Info);
-}
-
-char Installer::FindInstalled(void)
-{
-	for(char cDisk = 'C'; cDisk <= 'Z'; cDisk++)
-	{
-		if(IsInstalled(cDisk))
-		{
-			return cDisk;
-		}
-	}
-	return 0;
-}
 
 bool Installer::HasTediOS(char cDisk)
 {
@@ -478,11 +422,7 @@ bool Installer::Install(char cSource, char cTarget, INSTALLPROGRESS pProgress, v
 		return false;
 	}
 
-	//The marker, now that everything is there, and then everything on the disk itself.
-	if(!WriteMarker(&Run, cTarget))
-	{
-		return false;
-	}
+	//Everything goes to the disk itself.
 	if(!FileSystem::Sync(sDisk))
 	{
 		SetError(&Run, "The disk could not be written", FileSystem::LastErrorText());

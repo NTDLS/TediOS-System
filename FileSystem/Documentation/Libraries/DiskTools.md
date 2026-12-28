@@ -187,8 +187,6 @@ if(!cSource || !Installer::Install(cSource, 'D', NULL, NULL, sError, sizeof(sErr
 | `static char FindSource(char cTarget)` | Where TediOS comes from: the CD if it is in the drive, otherwise the first other disk that has it, not `cTarget`. 0 if there is none |
 | `static bool HasTediOS(char cDisk)` | The disk has what TediOS is installed from: the kernel and the boot loader |
 | `static bool Install(char cSource, char cTarget, INSTALLPROGRESS pProgress, void *pUserData, char *sError, uint uErrorSize)` | Copies everything to a formatted disk. `false` with the reason in `sError` |
-| `static bool IsInstalled(char cDisk)` | TediOS was installed on this disk. `false` for a CD or a USB stick that it can be installed from, and when an installation did not finish |
-| `static char FindInstalled()` | The letter of the first disk where that is so, 0 if there is none |
 
 [Installing](../Guide/Installing.md) says what is replaced on a disk that has TediOS already, and what is kept. `pProgress` can be `NULL`. It is an `INSTALLPROGRESS`, `void OnProgress(uint uPercent, const char *sWhat, void *pUserData)`,
 and is called before each file. `sWhat` is `NULL` at the end.
@@ -199,4 +197,3 @@ and is called before each file. `sWhat` is `NULL` at the end.
 | `INSTALL_DOCUMENTATION_DIRECTORY`, `INSTALL_BOOT_DIRECTORY` | `Documentation`, `boot` |
 | `INSTALL_KERNEL_FILE` | `KERNEL.BIN` |
 | `INSTALL_BOOT_FILE`, `INSTALL_UEFI_FILE` | `boot\DISKBOOT.BIN`, `boot\EFIBOOT.BIN`, the boot loaders |
-| `INSTALL_MARKER_FILE` | `Apps\Install.bxe.yaml`: written last, `IsInstalled()` looks for it |

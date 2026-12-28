@@ -6,8 +6,7 @@
     The command prompt. Reads the commands that the user types and executes them. A command that the shell does not know
         itself is started as a process, from the current directory or a directory in PATH.
 
-    At the start it runs the applications of System\Startup.yaml, of the disk that TediOS started from. That is the CD, the USB stick or the hard disk, so the CD can
-        start the installer. Without one there, C: is used. "shell nostartup" does not, which is what Cmd starts in its form: that happened already when
+    At the start it runs the applications of System\Startup.yaml, of the disk that TediOS started from. That is the CD, the USB stick or the hard disk. Without one there, C: is used. "shell nostartup" does not, which is what Cmd starts in its form: that happened already when
         TediOS started.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

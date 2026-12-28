@@ -248,7 +248,7 @@ once, and counts from the next start of TediOS.
 | Take it out of the list | *Delete*, or Delete. The application itself stays on the disk |
 | Change the order | *Move up* and *Move down*, or Alt+Up and Alt+Down |
 
-- They start from the first to the last. An application with *Wait* has to exit before the next one starts, like the installer, and *Desktop*.
+- They start from the first to the last. An application with *Wait* has to exit before the next one starts, like *Desktop*.
 - An application with forms starts when the desktop is there, wherever it is in the list. So it can be after *Desktop*.
 - With *Desktop* disabled, TediOS starts with the shell. The command `\apps\desktop\desktop` starts it then.
 - The comments in the file stay, except those in the lines of an entry that you edit.
@@ -364,7 +364,7 @@ These read files, or what another application prints: [Pipes and files](Shell.md
 | `format [/Y] [drive or number]` | Without a disk, lists the hard disks. With one, formats it after you type `YES`, or at once with `/Y`. **Erases it.** The disk that TediOS runs from is refused | The `PhysicalDisks` class of DiskTools, which an installer can use too |
 | `scandisk [-t] [drive]` | [Checks a disk](#scandisk) for problems | A full screen in text mode, reading the [blocks of a disk](../Kernel/SFS-Format.md) |
 | `defrag [-t] [drive]` | [Puts the pieces of files together](#defrag) | Moving blocks [without risk](../Kernel/SFS-Format.md#moving-files) |
-| `install [/StartIfNotInstalled \| disk]` | Text mode screen to format a hard disk and put TediOS on it. With a disk, copies to that one without the screen. See [Installing](Installing.md#on-a-hard-disk) | The `Installer` and `PhysicalDisks` classes of DiskTools, `TextScreen` |
+| `install [disk]` | Text mode screen to format a hard disk and put TediOS on it. With a disk, copies to that one without the screen. See [Installing](Installing.md#on-a-hard-disk) | The `Installer` and `PhysicalDisks` classes of DiskTools, `TextScreen` |
 | `zip [-y] <zip file> <file or directory>...` | Makes a zip file, with everything in the directories. `-y` replaces an existing one | [The Zip library](../Libraries/Zip.md) |
 | `unzip [-l] [-t] [-y] <zip file> [directory]` | Extracts one. `-l` only lists, `-t` only tests, `-y` replaces files | The Zip library |
 | `sha1 <text>` | The SHA1 hash of a text | A very small application |

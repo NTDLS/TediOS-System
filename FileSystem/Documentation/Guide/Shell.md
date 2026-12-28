@@ -145,12 +145,6 @@ startup:
     application: webserv
     enabled: false
 
-  - name: Installer
-    application: install
-    arguments: /StartIfNotInstalled
-    wait: true
-    enabled: true
-
   - name: Scheduler
     application: scheduler
     enabled: true
@@ -173,8 +167,6 @@ startup:
 `path` has directories that come before the others in the `PATH`, a text or a list. Without it, the `PATH` has `\Apps` and `\Services`
 of the disk that TediOS started from, `C:`, `D:` and `X:`.
 
-- `install /StartIfNotInstalled` ends at once when a disk has TediOS installed on it. Otherwise, as on the CD and on the USB stick, it displays
-  [the installer](Installing.md#on-a-hard-disk). When the user chooses *Exit (Run Live)*, the next entries run.
 - With *Desktop* disabled, TediOS starts with the shell.
 - An application with forms needs the desktop, so it starts as soon as there is one, wherever it is in the list. A second shell in the background waits
   for that: `ps` displays it as long as there is no desktop.

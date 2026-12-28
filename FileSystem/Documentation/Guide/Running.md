@@ -34,7 +34,7 @@ settings:
 - Under "Security", turn off Secure Boot.
 - Under "Firmware", move the hard disk to the top, then the CD, and the network adapter last. With the network first, it displays "Start PXE over IPv4" and waits a minute before it tries the CD.
 
-It then starts Setup from the CD while the disk is empty, and from the disk after that.
+It then starts from the CD while the disk is empty, and from the disk after you [install](Installing.md#on-a-hard-disk) TediOS on it.
 
 ## VirtualBox
 

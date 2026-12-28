@@ -98,8 +98,7 @@ uint InstallScreen::ChooseDisk(PHYSICALDISK *pOut)
 		{
 			char sDescription[96];
 			PhysicalDisks::Describe(&Disks[uDisk], sDescription, sizeof(sDescription));
-			snprintf(sTexts[uCount], sizeof(sTexts[0]), "%u) %s%s", uDisk + 1, sDescription,
-				(Disks[uDisk].cLetter && Installer::IsInstalled(Disks[uDisk].cLetter)) ? "  has TediOS" : "");
+			snprintf(sTexts[uCount], sizeof(sTexts[0]), "%u) %s", uDisk + 1, sDescription);
 			sItems[uCount] = sTexts[uCount];
 			uIndexes[uCount++] = uDisk;
 		}
@@ -200,9 +199,9 @@ void InstallScreen::Run(void)
 {
 	while(true)
 	{
-		const char *sChoices[] = { "Install TediOS on a hard disk", "Exit (Run Live)" };
+		const char *sChoices[] = { "Install TediOS on a hard disk", "Exit" };
 		this->DrawBackground(TITLE);
-		this->DrawText(3, WHITE, "Welcome to TediOS. Install it on a hard disk, or use it as it is.");
+		this->DrawText(3, WHITE, "This installs TediOS on a hard disk, so that the PC can start from it.");
 		const uint uChoice = this->ShowList("Setup", "What do you want to do?", sChoices, 2);
 		if(uChoice != 0)
 		{

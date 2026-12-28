@@ -3,7 +3,7 @@
 `mcpserv` lets a language model debug TediOS and develop applications for it, over the network. It is a server for the
 [Model Context Protocol](https://modelcontextprotocol.io), directly in TediOS: nothing else has to run on the PC. It is a console application, and does not need the desktop.
 
-What goes wrong most often, and how to make a test machine that skips Setup: [Tips for a language model](McpTips.md).
+What goes wrong most often, and how to make a test machine with the server on: [Tips for a language model](McpTips.md).
 
 **There is no password and no encryption. Whoever can connect can do everything with the system**, also erase its disks. Only start it on a network that is yours.
 

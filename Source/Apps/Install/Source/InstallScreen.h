@@ -3,8 +3,7 @@
 #define _INSTALLSCREEN_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The full screen of the installer, in text mode, white on blue: the choice to install or to run TediOS from the CD or the
-        USB stick, the choice of the disk, the confirmation, the progress and the end with the choice to restart.
+    The full screen of the installer, in text mode, white on blue: the choice to install or to leave, the choice of the disk, the confirmation, the progress and the end with the choice to restart.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

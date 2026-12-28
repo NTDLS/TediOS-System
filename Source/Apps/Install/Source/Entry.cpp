@@ -5,13 +5,9 @@
 /*
     Installs TediOS on a disk, so that the PC can start from it.
 
-        Install                    A text mode screen, white on blue. The user chooses to install or to run TediOS as it is (Exit),
+        Install                    A text mode screen, white on blue. The user chooses to install or to leave (Exit),
                                    chooses a hard disk and confirms. The disk is formatted, TediOS is copied to it with a progress
                                    bar, and then the user can restart, or exit.
-        Install /StartIfNotInstalled
-                                   The same, but it ends at once when a disk has TediOS installed on it. Startup.yaml of the
-                                   CD and of the USB stick has this, so that they offer to install each time. After an
-                                   installation, Startup.yaml of the disk has it too, and it does nothing there.
         Install C:                 Without the screen, copies TediOS to the formatted disk C:. The disk is not formatted. For a
                                    disk that has TediOS already this is an update. See Installer.h for what is copied.
 
@@ -26,10 +22,6 @@
 #include "Common/DiskTools/Installer.h"
 
 #include "InstallScreen.h"
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-#define START_IF_NOT_INSTALLED	"/StartIfNotInstalled"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -84,14 +76,7 @@ extern "C" int ApplicationMain(void)
 	char sArgument[APPLICATION_MAX_PATH];
 	(void)GetFileArgument(sArgument); //One that is too long is none of these.
 
-	if(strcmpi(sArgument, START_IF_NOT_INSTALLED) == 0)
-	{
-		if(Installer::FindInstalled())
-		{
-			return 0;
-		}
-	}
-	else if(sArgument[0])
+	if(sArgument[0])
 	{
 		//"C", "C:" or "C:\".
 		const char cTarget = ToUpper(sArgument[0]);
@@ -106,7 +91,7 @@ extern "C" int ApplicationMain(void)
 		}
 		if(cTarget < 'A' || cTarget > 'Z' || *sRest)
 		{
-			printf("\nUse: Install, Install /StartIfNotInstalled, or a disk letter, like Install C:\n");
+			printf("\nUse: Install, or a disk letter, like Install C:\n");
 			return 1;
 		}
 		return InstallOn(cTarget);
