@@ -19,6 +19,7 @@ define __TediOS__=1
 define CURL_STATICLIB=1
 
 include Config
+include ..\Zlib
 include Original\lib
 user-include Original\include
 define BUILDING_LIBCURL=1
