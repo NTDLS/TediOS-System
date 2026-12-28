@@ -43,11 +43,13 @@
 typedef struct _tag_Compiler_Options {
 	String All;		//For C and C++.
 	String Cpp;		//Only for C++, after the others.
+	String Asm;		//For NASM, which gets none of the above.
 
 	void Add(const struct _tag_Compiler_Options &Other)
 	{
 		this->All += Other.All;
 		this->Cpp += Other.Cpp;
+		this->Asm += Other.Asm;
 	}
 } COMPILEROPTIONS;
 

@@ -934,9 +934,17 @@ String Builder::AddSource(const Toolchain &Tools, const String &Base, const Stri
 	const String Output = ObjectDirectory + "\\" + Files::WithoutExtension(Files::Name(Source)) + ".o";
 	Job *pJob = new Job();
 	pJob->Name = Source;
-	pJob->Executable = bC ? Tools.CCompiler : Tools.Compiler;
-	pJob->Arguments = String("-c ") + Quoted(Source) + " " + (bC ? Tools.CCompilerOptions : Tools.CompilerOptions) + Options.All
-		+ (bC ? String() : Options.Cpp) + LastOptions + " -MMD -MF " + Quoted(ObjectState::ListPath(Output)) + " -o " + Quoted(Output);
+	if(Files::Extension(Source).IsSameName(".asm")) //Only a source line can name one.
+	{
+		pJob->Executable = Tools.Assembler;
+		pJob->Arguments = Tools.AssemblerOptions + Options.Asm + LastOptions + " -MD " + Quoted(ObjectState::ListPath(Output)) + " -o " + Quoted(Output)
+			+ " " + Quoted(Source);
+	}
+	else{
+		pJob->Executable = bC ? Tools.CCompiler : Tools.Compiler;
+		pJob->Arguments = String("-c ") + Quoted(Source) + " " + (bC ? Tools.CCompilerOptions : Tools.CompilerOptions) + Options.All
+			+ (bC ? String() : Options.Cpp) + LastOptions + " -MMD -MF " + Quoted(ObjectState::ListPath(Output)) + " -o " + Quoted(Output);
+	}
 	pJob->Directory = Base;
 	pJob->Output = Output;
 

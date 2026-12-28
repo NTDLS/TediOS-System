@@ -127,6 +127,10 @@ void SourcesFile::Add(const String &Keyword, const String &Value)
 	{
 		this->LastOptions.Cpp += String(" ") + Value;
 	}
+	else if(Keyword.Is("asm-option"))
+	{
+		this->LastOptions.Asm += String(" ") + Value;
+	}
 	else if(Keyword.Is("link-option"))
 	{
 		this->LinkerOptions += String(" ") + Value;

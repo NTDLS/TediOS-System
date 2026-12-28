@@ -65,6 +65,10 @@ struct sigevent {
 #define SI_ASYNCIO 4    /* Indicates completion of asycnhronous IO */
 #define SI_MESGQ   5    /* Indicates arrival of a message at an empty queue */
 
+
+#endif /* defined(_POSIX_REALTIME_SIGNALS) || __POSIX_VISIBLE >= 199309 */
+
+/* Also without POSIX (-std=c99): struct sigaction, which is always declared, needs it. */
 typedef struct {
   int          si_signo;    /* Signal number */
   int          si_code;     /* Cause of the signal */
@@ -74,7 +78,6 @@ typedef struct {
   void        *si_addr;     /* Always NULL */
   int          si_status;
 } siginfo_t;
-#endif /* defined(_POSIX_REALTIME_SIGNALS) || __POSIX_VISIBLE >= 199309 */
 
 #define SA_NOCLDSTOP 0x1
 #define SA_SIGINFO   0x2   /* The handler is sa_sigaction */
