@@ -52,6 +52,34 @@ Words are separated by spaces or tabs. A word in double quotes can contain them,
 The arguments can have any length up to `PROCESS_MAX_ARGUMENTS`, 1 MB with the 0. Longer ones are never cut off: the application does not start, with the result
 `PROCESS_LONG_ARGUMENTS`. So there is no buffer that is always large enough: use `GetArguments()` itself, or `DuplicateText()` for a copy.
 
+## One instance
+
+An application decides whether starting it again opens another one. It gives the kernel a *key*, a text that says what it displays:
+
+```cpp
+namespace Instance {
+	bool Claim(const char *sKey);
+	bool SetKey(const char *sKey);
+}
+```
+
+- `Claim()` returns `false` if another process of the same application, on the same desktop, has this key. The kernel has brought its form to the
+  front, also from the taskbar, so this process should exit. Otherwise the key is that of this process now, and it returns `true`.
+- `SetKey()` gives this process another key, after it displays something else. It returns `false` if the key is too long.
+- A key is shorter than `APPLICATION_MAX_PATH` and can be empty. Upper and lower case are the same. It is free again when the process ends.
+
+Call `Claim()` before the first form is displayed:
+
+```cpp
+if(!Instance::Claim(""))
+{
+	return 0; //One is enough: it is in front now.
+}
+```
+
+Task Manager claims an empty key, so only one of it runs. Explore claims the directory that it displays: starting it for a directory that an
+Explore displays already brings that one to the front.
+
 ## Starting applications
 
 | Function | What it does |

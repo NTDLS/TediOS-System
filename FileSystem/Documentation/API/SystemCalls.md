@@ -385,6 +385,8 @@ TCP/IP over the first network card that is found. An IP address is a `uint` with
 | 135 | `SYS_EXIT` | `(int iExitCode)` Terminates the process, does not return. |
 | 136 | `SYS_ABORT` | `(const char *sReason)` Terminates the process as crashed, does not return. |
 | 217 | `SYS_SHUTDOWN` | `(bool bRestart)` Returns at once. Every form is asked to close, and the processes are terminated after at most 15 seconds. Then the system turns off, or restarts. |
+| 218 | `SYS_INSTANCE_CLAIM` | `(const char *sKey)` -> bool. False if another process of the same application, on the same desktop, has this key: its form comes to the front. Otherwise the key is that of this process now. |
+| 219 | `SYS_INSTANCE_SETKEY` | `(const char *sKey)` -> bool. Another key for this process. |
 
 ### Debugging
 

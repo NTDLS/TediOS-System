@@ -1753,6 +1753,37 @@ bool Desktops::Activate(uint uForm)
 	return true;
 }
 
+void Desktops::ActivateProcess(uint uProcessId)
+{
+	uint uForm = 0;
+	{
+		MutexGuard Guard(&gDisplayLock);
+		DESKTOP *pDesktop = SeenDesktop();
+		uint uMinimized = 0;
+		//From the bottom up: the last one that fits is the top one, like a dialog over its form.
+		for(KFORM *pForm = pDesktop ? pDesktop->pBottom : NULL; pForm; pForm = pForm->pAbove)
+		{
+			if(pForm->uProcessId != uProcessId)
+			{
+				continue;
+			}
+			if(pForm->uState == FORMSTATE_MINIMIZED)
+			{
+				uMinimized = pForm->uId;
+			}
+			else if(IsVisible(pForm))
+			{
+				uForm = pForm->uId;
+			}
+		}
+		uForm = uForm ? uForm : uMinimized;
+	}
+	if(uForm)
+	{
+		(void)Activate(uForm);
+	}
+}
+
 bool Desktops::StartDrag(uint uForm, const void *pData, uint uBytes, uint uButton)
 {
 	void *pCopy = (uBytes && uBytes <= CLIPBOARD_MAX_SIZE) ? malloc(uBytes) : NULL;

@@ -20,6 +20,7 @@
 #include "API/Console.h"
 #include "API/Graphics.h"
 #include "API/Desktop.h"
+#include "API/Instance.h"
 #include "API/DriveServer.h"
 #include "API/RemoteScreen.h"
 #include "API/FormSurface.h"

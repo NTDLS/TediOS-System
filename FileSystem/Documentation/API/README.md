@@ -20,7 +20,7 @@ Every application gets this library. Nothing has to be named in its [project](..
 | [Trash Bin](Trash.md) | `TrashBin`: deleted files that can be restored. A library of its own, `Trash` in the [project](../Guide/Building.md#the-project-of-an-application) |
 | [Disks](Disks.md) | `ATADisks`, formatting |
 | [A disk of your own](DriveServer.md) | `DriveServer`: an application that provides a disk for all others |
-| [Applications](Applications.md) | Arguments, starting applications, `PipedProcess`, `ProcessInput`, variables, paths |
+| [Applications](Applications.md) | Arguments, starting applications, `PipedProcess`, `ProcessInput`, variables, paths, `Instance` |
 | [Threads](Threads.md) | `CreateThread()`, `Mutex`, `MutexGuard`, `Event`, atomic functions |
 | [Settings](Settings.md) | `AppSettings`: settings and best times on the disk |
 | [Preferences](Preferences.md) | `Preferences`: what all applications share, like the theme and how the time is displayed |

@@ -1299,6 +1299,14 @@ static uintptr_t Dispatch(struct regs *r)
 			RequireOutput(r, uP1, uP2);
 			GetProcessDirectory((char *)uP1, uP2);
 			break;
+		case SYS_INSTANCE_CLAIM:
+			RequireText(r, uP1);
+			uResult = ClaimInstance((const char *)uP1);
+			break;
+		case SYS_INSTANCE_SETKEY:
+			RequireText(r, uP1);
+			uResult = SetInstanceKey((const char *)uP1);
+			break;
 		case SYS_PROCESS_SETDIRECTORY:
 			RequireText(r, uP1);
 			uResult = SetProcessDirectory((const char *)uP1);

@@ -208,6 +208,7 @@ void ExploreForm::FileMoved(const char *sFrom, const char *sTo)
 		FilePaths::ParentOf(sFrom, sNow);
 	}
 	strcpy(this->sDirectory, sNow);
+	(void)Instance::SetKey(this->sDirectory);
 }
 
 void ExploreForm::FilesChanged(const char *sSelect)

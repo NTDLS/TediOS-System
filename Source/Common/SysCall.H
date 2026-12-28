@@ -438,8 +438,11 @@ enum SYSCALLNUMBER {
 								//	SYS_WIFI_DISCONNECT, or until the password was wrong.
 	SYS_WIFI_DISCONNECT,		//() -> bool. The system does not join another network by itself until its next start, or the adapter is plugged in again.
 	SYS_WIFI_FORGET,			//(const char *sName) -> bool. Removes a saved network. False if there was none.
-	SYS_SHUTDOWN				//(bool bRestart) Returns at once. Every form is asked to close, so that changes can be saved, and after at most 15
+	SYS_SHUTDOWN,				//(bool bRestart) Returns at once. Every form is asked to close, so that changes can be saved, and after at most 15
 								//	seconds the processes are terminated. Then the system turns off, or restarts.
+	SYS_INSTANCE_CLAIM,			//(const char *sKey) -> bool. False if another process of the same application, on the same desktop, has this key: its
+								//	form comes to the front. Otherwise the key is that of this process now. Upper and lower case are the same.
+	SYS_INSTANCE_SETKEY			//(const char *sKey) -> bool. Another key for this process.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

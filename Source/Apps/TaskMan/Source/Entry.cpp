@@ -323,6 +323,10 @@ extern "C" int ApplicationMain(void)
 	{
 		return 1; //Not started from Desktop.
 	}
+	if(!Instance::Claim(""))
+	{
+		return 0; //One is enough: it is in front now.
+	}
 	TaskForm *pMain = new TaskForm(); //Too large for the stack.
 	const int iResult = Application::Run(pMain);
 	delete pMain;

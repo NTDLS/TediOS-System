@@ -216,7 +216,23 @@ void ExploreForm::SaveView(void)
 	(void)Settings.Save();	//On a CD it can not be kept.
 }
 
-void ExploreForm::Start(const char *sStart)
+//A directory as it is displayed and compared: "C:\Games", but "C:\". sOut has room for MAX_PATH_SIZE.
+static void Normalize(const char *sPath, char *sOut)
+{
+	strncpy(sOut, sPath, MAX_PATH_SIZE - 1);
+	sOut[MAX_PATH_SIZE - 1] = '\0';
+	const int iLength = strlen(sOut);
+	if(iLength > 3 && sOut[iLength - 1] == '\\')
+	{
+		sOut[iLength - 1] = '\0';
+	}
+	if(strlen(sOut) == 2 && sOut[1] == ':')
+	{
+		strcat(sOut, "\\");
+	}
+}
+
+bool ExploreForm::Start(const char *sStart)
 {
 	this->UpdateDisks();
 
@@ -240,6 +256,13 @@ void ExploreForm::Start(const char *sStart)
 	{
 		snprintf(sPath, sizeof(sPath), "%c:\\", this->Disks[0].cLetter);
 	}
+	//Before anything is displayed: the Explore that has this directory comes to the front instead.
+	char sKey[MAX_PATH_SIZE];
+	Normalize(sPath, sKey);
+	if(sKey[0] && !Instance::Claim(sKey))
+	{
+		return false;
+	}
 	if(sPath[0] && !this->Navigate(sPath) && sPath[3])
 	{
 		sPath[3] = '\0'; //The directory is not there: its disk.
@@ -250,6 +273,7 @@ void ExploreForm::Start(const char *sStart)
 		this->Tree.SelectedNode()->Expand();
 	}
 	this->FocusItems();
+	return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -421,17 +445,7 @@ void ExploreForm::Travel(bool bBack)
 bool ExploreForm::Navigate(const char *sPath, bool bQuiet)
 {
 	char sNew[MAX_PATH_SIZE];
-	strncpy(sNew, sPath, sizeof(sNew) - 1);
-	sNew[sizeof(sNew) - 1] = '\0';
-	int iLength = strlen(sNew);
-	if(iLength > 3 && sNew[iLength - 1] == '\\')
-	{
-		sNew[--iLength] = '\0';
-	}
-	if(iLength == 2 && sNew[1] == ':')
-	{
-		strcat(sNew, "\\");
-	}
+	Normalize(sPath, sNew);
 
 	if(TrashBin::IsTrash(sNew))
 	{
@@ -461,6 +475,7 @@ bool ExploreForm::Navigate(const char *sPath, bool bQuiet)
 		this->ClearSearch();
 	}
 	strcpy(this->sDirectory, sNew);
+	(void)Instance::SetKey(this->sDirectory);
 	this->Address.SetText(this->sDirectory);
 	char sPlaceholder[FILE_MAX_NAME + 16];
 	snprintf(sPlaceholder, sizeof(sPlaceholder), "Search %s", FilePaths::IsRoot(this->sDirectory) ? this->sDirectory : FilePaths::NameOf(this->sDirectory));

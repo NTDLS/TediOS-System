@@ -43,6 +43,7 @@ namespace Desktops {
 	bool SetIcon(uint uForm, const uint *pPixels);	//See SYS_FORM_SETICON. NULL for none.
 	bool GetIcon(uint uForm, uint *pOut);
 	bool Activate(uint uForm);
+	void ActivateProcess(uint uProcessId);			//Its top form, or one that is minimized. Nothing without forms.
 	uintptr_t GetPixels(uint uForm); //Where the process has them.
 	bool Draw(uint uForm, uint uX, uint uY, uint uWidth, uint uHeight);
 	bool WaitEvent(FORMEVENT *pOut, uint uTimeout);

@@ -28,8 +28,7 @@ extern "C" int ApplicationMain(void)
 	ExploreForm *pMain = new ExploreForm(); //Too large for the stack.
 	char sDirectory[APPLICATION_MAX_PATH];
 	(void)GetFileArgument(sDirectory);
-	pMain->Start(sDirectory);
-	const int iResult = Application::Run(pMain);
+	const int iResult = pMain->Start(sDirectory) ? Application::Run(pMain) : 0; //Another one displays it already.
 	delete pMain;
 	return iResult;
 }

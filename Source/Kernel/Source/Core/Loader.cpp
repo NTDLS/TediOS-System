@@ -1161,6 +1161,71 @@ bool SetProcessDirectory(const char *sPathIn)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//A copy of the key of an application, because another thread of the process could change it. False if it is too long.
+static bool CopyInstanceKey(char *sOut, const char *sKey)
+{
+	char sCopy[APPLICATION_MAX_PATH + 1];
+	CopyText(sCopy, sKey, sizeof(sCopy));
+	if(strlen(sCopy) >= APPLICATION_MAX_PATH)
+	{
+		return false;
+	}
+	strcpy(sOut, sCopy);
+	return true;
+}
+
+bool SetInstanceKey(const char *sKey)
+{
+	char sCopy[APPLICATION_MAX_PATH];
+	if(!CopyInstanceKey(sCopy, sKey))
+	{
+		return false;
+	}
+	PROCESS *pOwn = CurrentProcess();
+	const uint uFlags = KLock_Acquire(&gProcessLock);
+	strcpy(pOwn->sInstanceKey, sCopy);
+	pOwn->bInstanceKey = true;
+	KLock_Release(&gProcessLock, uFlags);
+	return true;
+}
+
+bool ClaimInstance(const char *sKey)
+{
+	char sCopy[APPLICATION_MAX_PATH];
+	if(!CopyInstanceKey(sCopy, sKey))
+	{
+		return true; //Nobody can have it: the application starts.
+	}
+	PROCESS *pOwn = CurrentProcess();
+	uint uOther = 0;
+
+	//Looking and taking it happen under one lock, so of two that start at once only one gets it.
+	const uint uFlags = KLock_Acquire(&gProcessLock);
+	for(PROCESS *pProcess = gProcesses; pProcess && !uOther; pProcess = pProcess->pNext)
+	{
+		if(pProcess != pOwn && pProcess->bInstanceKey && !pProcess->bExited && !pProcess->bKilled && !pProcess->bEnding
+			&& pProcess->uDesktop == pOwn->uDesktop && strcmpi(pProcess->sPath, pOwn->sPath) == 0
+			&& strcmpi(pProcess->sInstanceKey, sCopy) == 0)
+		{
+			uOther = pProcess->uId;
+		}
+	}
+	if(!uOther)
+	{
+		strcpy(pOwn->sInstanceKey, sCopy);
+		pOwn->bInstanceKey = true;
+	}
+	KLock_Release(&gProcessLock, uFlags);
+
+	if(uOther)
+	{
+		Desktops::ActivateProcess(uOther); //It has no form yet if it only just started: that one comes to the front by itself.
+	}
+	return !uOther;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
 	Only call this while handling an interrupt or system call of the process.
 */

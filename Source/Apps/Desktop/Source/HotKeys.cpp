@@ -15,7 +15,6 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define TASK_MANAGER	"TaskMan"
-#define TASK_TITLE		"Task Manager"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -87,19 +86,9 @@ void Taskbar::StartNamed(const char *sName)
 	this->Started(uId);
 }
 
-//One is enough: when it runs already it comes to the front.
+//Only one of it runs: it comes to the front.
 void Taskbar::OpenTaskManager(void)
 {
-	SYSFORMINFO Forms[MAX_FORMS];
-	uint uCount = Desktop::List(Forms, MAX_FORMS);
-	uCount = (uCount > MAX_FORMS) ? MAX_FORMS : uCount;
-	for(uint uIndex = 0; uIndex < uCount; uIndex++)
-	{
-		if(strcmp(Forms[uIndex].sTitle, TASK_TITLE) == 0 && Desktop::Activate(Forms[uIndex].uForm))
-		{
-			return;
-		}
-	}
 	this->StartNamed(TASK_MANAGER);
 }
 

@@ -42,6 +42,8 @@ typedef struct _tag_Process {
 	char sPath[APPLICATION_MAX_PATH];
 	char *sArguments;					//Allocated.
 	char sDirectory[APPLICATION_MAX_PATH];	//A process starts in the directory of the one that started it.
+	bool bInstanceKey;					//sInstanceKey is set, it can be empty. These two are under the lock of the processes.
+	char sInstanceKey[APPLICATION_MAX_PATH];	//See SYS_INSTANCE_CLAIM.
 	char *sEnvironment;					//Allocated: "NAME=value" with a null after each, and an empty one at the end. NULL without variables.
 	uint uEnvironment;					//Its bytes.
 	uint uResult;						//PROCESSRESULT, once it ended.
@@ -122,6 +124,10 @@ void GetProcessPath(char *sOut, uint uMaxSize);
 //The current directory of the process. Setting it fails if sPath is not a complete path of a directory.
 void GetProcessDirectory(char *sOut, uint uMaxSize);
 bool SetProcessDirectory(const char *sPath);
+
+//See SYS_INSTANCE_CLAIM and SYS_INSTANCE_SETKEY.
+bool ClaimInstance(const char *sKey);
+bool SetInstanceKey(const char *sKey);
 
 //Terminates the process because of an error. Does not return, RunApplication() returns PROCESS_CRASHED.
 void CrashProcess(const char *sReason, struct regs *r, uintptr_t uFaultAddress); //The address for a page fault.

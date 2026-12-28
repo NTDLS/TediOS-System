@@ -45,7 +45,7 @@ public:
 	ExploreForm(void);
 	virtual ~ExploreForm(void);
 
-	void Start(const char *sDirectory);	//Empty: the first hard disk.
+	bool Start(const char *sDirectory);	//Empty: the first hard disk. False if another Explore displays it: that one is in front.
 
 private:
 	//ExploreForm.cpp, the disks, the tree and the list:
