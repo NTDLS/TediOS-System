@@ -1,0 +1,16 @@
+# libpsl: which part of a name is a domain that somebody can register. For cookies, in curl and WebKit. See README.txt.
+separate
+archive
+uses Newlib
+
+option -O2
+option -w
+option -ffunction-sections
+option -fdata-sections
+
+user-include Original
+
+define ENABLE_BUILTIN=1
+define PACKAGE_VERSION="0.23.3"
+
+sources Original
