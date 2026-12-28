@@ -54,6 +54,8 @@ extern "C" int ApplicationMain(void)
 | `void ExitThread(int iExitCode)` | Ends this thread, like returning from its function |
 | `uint GetThreadId()` | The id of this thread |
 | `void SetThreadData(void *pData, void (*pFree)(void *pData) = NULL)`<br>`void *GetThreadData()` | One pointer that this thread has for itself, `NULL` at the start. `WaitThread()` calls `pFree(pData)` when the thread has ended. An application with [Newlib](../Libraries/Newlib.md) can not use it: `errno` is there |
+| `ui64 GetThreadCpuTime(void)` | The CPU time that this thread has used, in microseconds |
+| `void GetThreadStack(void **ppLowest, uintptr_t *pBytes)` | The addresses that the stack of this thread can use: the lowest one, and how many bytes. That of the first thread grows down to there as it is used |
 | `void YieldThread()` | Lets another thread run, if one is ready |
 | `uint GetCpuCount()` | How many threads can run at once |
 | `uint GetCpuInfo(SYSCPUINFO *pOut, uint uMaxCount)` | Fills a `SYSCPUINFO` for each CPU, and returns how many there are: `uTime` and `uIdleTime`, in milliseconds since the start. The difference between two calls tells how busy it was |

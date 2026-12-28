@@ -166,6 +166,7 @@ int main(int argc, char **argv)
 	Run("System", TestSystem);
 	Run("Objects", TestObjects);
 	Run("Threads", TestThreads);
+	Run("Posix", TestPosix);
 	printf("%d tests, %d failed.\n", giTests, giFailed);
 	return giFailed ? 1 : 0;
 }

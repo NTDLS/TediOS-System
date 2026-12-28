@@ -9,6 +9,7 @@
     "HashCol/HashCol.vdproj",
     "HttpTest/HttpTest.vdproj",
     "IOStress/IOStress.vdproj",
+    "IpcTest/IpcTest.vdproj",
     "MemTest/MemTest.vdproj",
     "NetStress/NetStress.vdproj",
     "ProcStress/ProcStress.vdproj",

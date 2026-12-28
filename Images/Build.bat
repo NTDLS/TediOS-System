@@ -16,7 +16,7 @@ REM   boot           The boot loaders for hard disks, which install writes to a 
 REM                  They are made here.
 REM ImageBuilder writes the CD: ISO 9660, with names in lower case, and the USB stick: the Simple File System of TediOS,
 REM like a hard disk after install. The CD allows fewer names, without spaces for example: it is made without those files, with a warning.
-REM Set USB_SIZE to make the USB image larger, in MB. GCC and clangd need most of it.
+REM Set USB_SIZE to make the USB image larger, in MB. GCC, clangd and WebKit need most of it.
 SETLOCAL
 
 CALL "%~dp0..\Source\Common\Toolchain.bat"
@@ -24,11 +24,11 @@ CALL "%~dp0..\Source\Common\Toolchain.bat"
 SET IMAGES=%~dp0
 SET BUILT=FileSystem
 SET OUTPUT_DIRECTORY=
-IF "%USB_SIZE%"=="" SET USB_SIZE=288
+IF "%USB_SIZE%"=="" SET USB_SIZE=512
 IF /I NOT "%~1"=="debug" GOTO HaveConfiguration
 SET BUILT=Obj\Debug\FileSystem
 SET OUTPUT_DIRECTORY=Debug\
-IF %USB_SIZE% LSS 384 SET USB_SIZE=384
+IF %USB_SIZE% LSS 640 SET USB_SIZE=640
 SHIFT
 :HaveConfiguration
 SET REPOSITORIES=".."

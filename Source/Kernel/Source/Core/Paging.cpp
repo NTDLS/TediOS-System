@@ -25,7 +25,7 @@
 #define PAGE_NO_CACHE		0x010u
 #define PAGE_WRITE_COMBINING	PAGE_WRITE_THROUGH	//Without PAGE_NO_CACHE, see Processor::EnableWriteCombining().
 #define PAGE_LARGE			0x080u //In the third level: a page of 2 MB, not a table.
-#define PAGE_SHARED			0x200u //For us, the processor ignores it: the page belongs to a library, and not to the process.
+#define PAGE_SHARED			0x200u //For us, the processor ignores it: the page belongs to a library or to shared memory, and not to the process.
 #define PAGE_ADDED			0x400u //For us: Paging_Commit() added it, and takes it back if it can not finish.
 #define PAGE_TABLE			(PAGE_PRESENT | PAGE_WRITABLE | PAGE_USER) //The last level decides who has access.
 #define PAGE_ADDRESS_MASK	0x000FFFFFFFFFF000ull
@@ -463,7 +463,7 @@ bool Paging_Protect(PAGEENTRY *pSpace, uintptr_t uStart, uintptr_t uEnd, uint uA
 		{
 			if(*pEntry & PAGE_PRESENT)
 			{
-				*pEntry = (*pEntry & PAGE_ADDRESS_MASK) | AccessFlags(uAccess);
+				*pEntry = (*pEntry & (PAGE_ADDRESS_MASK | PAGE_SHARED)) | AccessFlags(uAccess);
 			}
 			uAddress += MEMORY_PAGE_SIZE;
 		}
@@ -546,6 +546,60 @@ uintptr_t Paging_GrowHeap(PAGEENTRY *pSpace, uintptr_t *pHeapEnd, uint uPages)
 	*pHeapEnd = uEndAddress;
 	FlushTLB();
 	return uStartAddress;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+bool Paging_HasFreeMemory(ui64 uBytes)
+{
+	return uBytes <= GetFreeMemory();
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+bool Paging_MapPages(PAGEENTRY *pSpace, uintptr_t uStart, void *const *ppPages, uint uCount, uint uAccess)
+{
+	for(uint uPage = 0; uPage < uCount; uPage++)
+	{
+		PAGEENTRY *pEntry = GetEntry(pSpace, uStart + (uintptr_t)uPage * MEMORY_PAGE_SIZE, true);
+		if(!pEntry)
+		{
+			Paging_UnmapPages(pSpace, uStart, uStart + (uintptr_t)uPage * MEMORY_PAGE_SIZE);
+			return false;
+		}
+		*pEntry = PointerToPhysical(ppPages[uPage]) | AccessFlags(uAccess) | PAGE_SHARED;
+	}
+	return true; //Nothing was at these addresses before, so no CPU remembers an old entry.
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//As in Paging_Decommit(): first not present, and only then is anything freed.
+void Paging_UnmapPages(PAGEENTRY *pSpace, uintptr_t uStart, uintptr_t uEnd)
+{
+	for(uintptr_t uAddress = uStart; uAddress < uEnd; )
+	{
+		PAGEENTRY *pEntry = EntryOrSkip(pSpace, &uAddress);
+		if(pEntry)
+		{
+			*pEntry &= ~(PAGEENTRY)PAGE_PRESENT;
+			uAddress += MEMORY_PAGE_SIZE;
+		}
+	}
+	FlushEverywhere();
+	for(uintptr_t uAddress = uStart; uAddress < uEnd; )
+	{
+		PAGEENTRY *pEntry = EntryOrSkip(pSpace, &uAddress);
+		if(pEntry)
+		{
+			if(*pEntry && !(*pEntry & PAGE_SHARED))
+			{
+				Mem->Free(PhysicalToPointer(*pEntry & PAGE_ADDRESS_MASK));
+			}
+			*pEntry = 0;
+			uAddress += MEMORY_PAGE_SIZE;
+		}
+	}
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -753,7 +807,7 @@ bool Paging_WriteSpace(PAGEENTRY *pSpace, uintptr_t uAddress, const void *pIn, u
 		{
 			break;
 		}
-		if(*pEntry & PAGE_SHARED)
+		if((*pEntry & PAGE_SHARED) && !(*pEntry & PAGE_WRITABLE)) //Shared memory that is written to stays shared.
 		{
 			void *pCopy = (GetFreeMemory() > MEMORY_PAGE_SIZE) ? Mem->AllocPage(MEMORY_PAGE_ATTRIB_PROCESS) : NULL;
 			if(!pCopy)

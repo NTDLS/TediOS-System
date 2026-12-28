@@ -395,6 +395,36 @@ TCP/IP over the first network card that is found. An IP address is a `uint` with
 | 225 | `SYS_THREAD_SUSPEND` | `(uint uId)` -> bool. Another thread of this process does not run its own code until it is resumed. |
 | 226 | `SYS_THREAD_RESUME` | `(uint uId)` -> bool, false if it was not suspended. |
 | 227 | `SYS_THREAD_GETREGISTERS` | `(uint uId, DEBUGREGISTERS *pOut)` -> bool. Of a suspended thread of this process. |
+| 228 | `SYS_THREAD_GETCPUTIME` | `(ui64 *pOut)` -> bool. The microseconds of CPU that the calling thread has used. |
+
+### Channels and shared memory
+
+[Channel and SharedMemory](Channels.md) have a function for each. Handles belong to a process, and are closed when it ends.
+
+| Number | Call | Parameters, result and notes |
+|---|---|---|
+| 229 | `SYS_CHANNEL_CREATE` | `(uint *pTwo)` -> bool. The handles of the two ends of a new channel. |
+| 230 | `SYS_CHANNEL_START` | `(const char *sPath, const char *sArguments, uint *pChannel, uint *pId)` -> PROCESSRESULT, like `SYS_PROCESS_START`, with a channel to the new process. |
+| 231 | `SYS_CHANNEL_GETPARENT` | `()` -> the channel to the process that started this one with `SYS_CHANNEL_START`, 0 if none did. |
+| 232 | `SYS_CHANNEL_SEND` | `(uint uChannel, const CHANNELMESSAGE *pMessage, uint uTimeout)` -> `CHANNEL_*`. A channel in `pHandles` moves, shared memory is shared. |
+| 233 | `SYS_CHANNEL_RECEIVE` | `(uint uChannel, CHANNELMESSAGE *pMessage, uint uTimeout)` -> `CHANNEL_*`. `uBytes` and `uHandles` are the room, and then what came or is needed. |
+| 234 | `SYS_CHANNEL_WAIT` | `(const uint *pChannels, uint uCount, uint uTimeout)` -> the index of one with a message or a closed other end, or `CHANNEL_WAIT_NONE`. |
+| 235 | `SYS_SHARED_CREATE` | `(uintptr_t uBytes)` -> the handle of new shared memory, zeroed, 0 if it failed. |
+| 236 | `SYS_SHARED_MAP` | `(uint uShared, uint uAccess)` -> its address in this process, 0 if it failed. `SYS_MEM_RELEASE` of all of it takes it away. |
+| 237 | `SYS_SHARED_GETSIZE` | `(uint uShared)` -> its bytes, 0 if it is not shared memory. |
+| 238 | `SYS_HANDLE_CLOSE` | `(uint uHandle)` -> bool. A channel or shared memory. |
+
+```cpp
+typedef struct _tag_Channel_Message {
+	void *pData;
+	uint uBytes;		//To send. To receive: the room, and then what came.
+	uint *pHandles;		//Can be NULL without handles.
+	uint uHandles;		//Like uBytes.
+} CHANNELMESSAGE;
+```
+
+`CHANNEL_MAX_BYTES` 65536, `CHANNEL_MAX_HANDLES` 64, `CHANNEL_MAX_QUEUED` 1 MB, `CHANNEL_MAX_MESSAGES` 1024, `CHANNEL_MAX_WAIT` 64,
+`HANDLE_MAX_OWNED` 4096, `SHARED_MAX_BYTES` 1 GB.
 
 ### Debugging
 

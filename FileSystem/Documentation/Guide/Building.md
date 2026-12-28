@@ -439,7 +439,7 @@ The files are the same as those of the PC, byte for byte, with these exceptions:
 | `GCC_HOME` | `Toolchain.bat` | Where the compiler is |
 | `NASM_EXE` | `Toolchain.bat` | The assembler |
 | `MINGW_HOME` | `Toolchain.bat` | Where the compiler for Windows is, for `BuildTools.bat` |
-| `USB_SIZE` | `Images\Build.bat` | The size of the USB image in MB, 288 if not set, and at least 384 for *Debug* |
+| `USB_SIZE` | `Images\Build.bat` | The size of the USB image in MB, 512 if not set, and at least 640 for *Debug* |
 | `BUILD_LIST` | `Build.bat` | Only for itself. Do not set it |
 
 ## When it fails

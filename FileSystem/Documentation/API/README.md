@@ -22,6 +22,7 @@ Every application gets this library. Nothing has to be named in its [project](..
 | [A disk of your own](DriveServer.md) | `DriveServer`: an application that provides a disk for all others |
 | [Applications](Applications.md) | Arguments, starting applications, `PipedProcess`, `ProcessInput`, variables, paths, `Instance` |
 | [Threads](Threads.md) | `CreateThread()`, `Mutex`, `MutexGuard`, `Event`, atomic functions |
+| [Channels and shared memory](Channels.md) | `Channel`, `SharedMemory`: messages and memory between processes |
 | [Memory](Memory.md) | `Memory`: reserves addresses and commits pages, for allocators and compilers |
 | [Settings](Settings.md) | `AppSettings`: settings and best times on the disk |
 | [Preferences](Preferences.md) | `Preferences`: what all applications share, like the theme and how the time is displayed |

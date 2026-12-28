@@ -456,8 +456,48 @@ enum SYSCALLNUMBER {
 								//	stopped. False also if the caller is being suspended itself. Each call needs its own SYS_THREAD_RESUME.
 	SYS_THREAD_RESUME,			//(uint uId) -> bool, false if it was not suspended.
 	SYS_THREAD_GETREGISTERS,	//(uint uId, DEBUGREGISTERS *pOut) -> bool. Of a suspended thread of this process: what it has in its own code.
-	SYS_THREAD_GETCPUTIME		//(ui64 *pOut) -> bool. Microseconds that the calling thread has run.
+	SYS_THREAD_GETCPUTIME,		//(ui64 *pOut) -> bool. Microseconds that the calling thread has run.
+
+	//Channels and shared memory, between processes. Their handles belong to a process, and are closed when it ends.
+	SYS_CHANNEL_CREATE,			//(uint *pTwo) -> bool: the handles of the two ends of a new channel.
+	SYS_CHANNEL_START,			//(const char *sPath, const char *sArguments, uint *pChannel, uint *pId) -> PROCESSRESULT, like
+								//	SYS_PROCESS_START. *pChannel is connected to the one that the new process gets from SYS_CHANNEL_GETPARENT.
+	SYS_CHANNEL_GETPARENT,		//() -> the handle of the channel to the process that started this one with SYS_CHANNEL_START, 0 if none did.
+	SYS_CHANNEL_SEND,			//(uint uChannel, const CHANNELMESSAGE *pMessage, uint uTimeout) -> CHANNEL_*. Waits while the other end has
+								//	too much that it did not receive. A channel in pHandles is gone here once it was sent, shared memory is not.
+	SYS_CHANNEL_RECEIVE,		//(uint uChannel, CHANNELMESSAGE *pMessage, uint uTimeout) -> CHANNEL_*. Waits for the next message.
+	SYS_CHANNEL_WAIT,			//(const uint *pChannels, uint uCount, uint uTimeout) -> the index of the first one that has a message or is
+								//	closed, CHANNEL_WAIT_NONE when the time is up or one of them is not a channel.
+	SYS_SHARED_CREATE,			//(uintptr_t uBytes) -> the handle of new shared memory, zeroed, 0 if it failed.
+	SYS_SHARED_MAP,				//(uint uShared, uint uAccess) -> where it is in this process, 0 if it failed. MEMORYACCESS_READ or WRITE.
+								//	SYS_MEM_RELEASE of that address and its size takes it away. It stays when the handle is closed.
+	SYS_SHARED_GETSIZE,			//(uint uShared) -> its bytes, whole pages, 0 if it is not shared memory.
+	SYS_HANDLE_CLOSE			//(uint uHandle) -> bool. A channel or shared memory.
 };
+
+#define CHANNEL_MAX_BYTES		65536u		//Of one message.
+#define CHANNEL_MAX_HANDLES		64u			//In one message.
+#define CHANNEL_MAX_QUEUED		1048576u	//Bytes that were not received yet, of one end.
+#define CHANNEL_MAX_MESSAGES	1024u		//Messages that were not received yet, of one end.
+#define CHANNEL_MAX_WAIT		64u			//Channels of one SYS_CHANNEL_WAIT.
+#define CHANNEL_WAIT_NONE		0xFFFFFFFFu
+#define HANDLE_MAX_OWNED		4096u		//Of one process, that it can create.
+#define SHARED_MAX_BYTES		0x40000000ull	//1 GB.
+
+//CHANNEL_*, of SYS_CHANNEL_SEND and RECEIVE.
+#define CHANNEL_OK				0
+#define CHANNEL_CLOSED			1	//The other end is closed. SYS_CHANNEL_RECEIVE first gets what was sent before.
+#define CHANNEL_TIMEOUT			2
+#define CHANNEL_TOO_SMALL		3	//The message does not fit, and stays. uBytes and uHandles are what it needs.
+#define CHANNEL_INVALID			4	//Not a channel of this process, a handle that can not be sent, or too much.
+#define CHANNEL_NO_MEMORY		5
+
+typedef struct _tag_Channel_Message {
+	void *pData;
+	uint uBytes;		//To send. To receive: the room, and then what came.
+	uint *pHandles;		//Can be NULL without handles.
+	uint uHandles;		//Like uBytes.
+} CHANNELMESSAGE;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //The memory of a process. Physical memory is mapped below PROCESS_IMAGE_ADDRESS, for the kernel.

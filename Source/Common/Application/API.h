@@ -18,6 +18,8 @@
 #include "API/Event.h"
 #include "API/Heap.h"
 #include "API/Memory.h"
+#include "API/SharedMemory.h"
+#include "API/Channel.h"
 #include "API/Console.h"
 #include "API/Graphics.h"
 #include "API/Desktop.h"

@@ -30,6 +30,7 @@
 #include "MemoryManager.h"
 #include "Paging.H"
 #include "Pipes.h"
+#include "Ipc.h"
 #include "Processor.h"
 #include "Scheduler.h"
 #include "System.h"
@@ -490,6 +491,7 @@ static void FreeProcess(PROCESS *pProcess)
 	Pipes::CloseReader(pProcess->uId);
 	Pipes::CloseInputs(pProcess->uId);
 	Pipes::Detach(pProcess->pInput);
+	Ipc::CloseProcess(pProcess->uId);
 	RemoteScreen::CloseProcess(pProcess->uId);
 	Mixer::CloseProcess(pProcess->uId);
 	Desktops::CloseProcess(pProcess->uId);
@@ -563,7 +565,7 @@ uint RunApplication(const char *sPath, const char *sArguments, int *pExitCode, u
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 uint StartApplication(const char *sPath, const char *sArguments, uint *pId, bool bHosted, const SYSCONSOLESTART *pOptions, PIPE *pPipe,
-	uint uInputId)
+	uint uInputId, uint uChannel)
 {
 	VCONSOLE *pConsole = Consoles::Allocate();
 	if(!pConsole)
@@ -584,6 +586,10 @@ uint StartApplication(const char *sPath, const char *sArguments, uint *pId, bool
 	if(bHosted)
 	{
 		Consoles::StartHosting(pConsole, pOptions);
+	}
+	if(uChannel && Ipc::Give(uChannel, uId))
+	{
+		pProcess->uParentChannel = uChannel;
 	}
 	Launch(pProcess);
 	*pId = uId;

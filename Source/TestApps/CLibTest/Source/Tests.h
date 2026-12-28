@@ -24,6 +24,7 @@ void TestDirectories(void);	//Files.c
 void TestSystem(void);		//System.c
 void TestObjects(void);		//Objects.cpp
 void TestThreads(void);		//Objects.cpp
+void TestPosix(void);		//Posix.c
 
 #ifdef __cplusplus
 }

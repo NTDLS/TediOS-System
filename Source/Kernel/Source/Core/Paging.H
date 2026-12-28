@@ -107,6 +107,12 @@ bool Paging_Commit(PAGEENTRY *pSpace, uintptr_t uStart, uintptr_t uEnd, uint uAc
 uint Paging_Decommit(PAGEENTRY *pSpace, uintptr_t uStart, uintptr_t uEnd);	//Returns how many pages it freed.
 bool Paging_Protect(PAGEENTRY *pSpace, uintptr_t uStart, uintptr_t uEnd, uint uAccess);	//See SYS_MEM_PROTECT.
 
+//Is there this much memory that a process can still use?
+bool Paging_HasFreeMemory(ui64 uBytes);
+//Pages that several processes have, see "Ipc.h". They are not freed with the address space. False without memory for the tables, then none are mapped.
+bool Paging_MapPages(PAGEENTRY *pSpace, uintptr_t uStart, void *const *ppPages, uint uCount, uint uAccess);
+//Takes them away again, with the lock of the process. Only a copy that Paging_WriteSpace() made is freed here.
+void Paging_UnmapPages(PAGEENTRY *pSpace, uintptr_t uStart, uintptr_t uEnd);
 //Memory that a process shares with the kernel, for the pixels of a form. The kernel has it at the address that this
 //	returns, where it is contiguous, and the process at *pProcessAddress. Zeroed. NULL if there is not enough memory.
 void *Paging_MapShared(PAGEENTRY *pSpace, uint uBytes, uintptr_t *pProcessAddress);

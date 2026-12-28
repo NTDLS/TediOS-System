@@ -55,6 +55,7 @@ The code of TediOS uses neither, it has the [API](../API/README.md).
 - `setlocale()` with `C.UTF-8`, and `wchar_t`.
 - `errno`, `strtok()` and the like for each thread.
 - POSIX threads: `pthread_create()`, mutexes, conditions, read-write locks, barriers, spinlocks, keys and `pthread_once()`. They are the [threads of TediOS](../API/Threads.md) underneath.
+- Semaphores (`semaphore.h`), UTF-16 and UTF-32 (`uchar.h`), the CPU time of a thread with `CLOCK_THREAD_CPUTIME_ID`, and [`pthread_np.h`](#pthread_nph).
 - `mmap()` for files and memory, `statvfs()`, `uname()`, `getrlimit()`, and `ioctl()` with `TIOCGWINSZ` for the size of the console.
 - `malloc()` with the heap of TediOS, so C and C++ code can free what the other allocated. `posix_memalign()` too.
 - C++. With [LibStdCxx](GCC.md#the-c-library-in-the-build-on-the-pc) also exceptions and the C++ library. The constructors of global objects run before `main()`, and the destructors at the end.
@@ -84,11 +85,37 @@ The code of TediOS uses neither, it has the [API](../API/README.md).
 | `PROT_EXEC` | Always `ENOTSUP` |
 | The stack of a thread | 1 MB with `pthread_create()`, other than the 64 KB of `CreateThread()` |
 | `pthread_cancel()` | Always `ENOSYS`: no thread can end another |
+| `pthread_attr_setstack()`, `pthread_attr_setstackaddr()` | Always `ENOTSUP`: a thread gets a stack of its own |
+| Priorities of threads | There are none: `pthread_getschedparam()` says `SCHED_OTHER`, `pthread_setschedparam()` accepts only that with priority 0 |
 | `system()` | Runs the command as `shell /c` does, with the environment as `setenv()` left it |
 | Time | `TZ` is made of `timeZone` and `summerTime` in [Preferences.yaml](../API/Preferences.md), unless it is set already |
 | Open files | 256, `OPEN_MAX` |
 
 An application also starts on a new line: the cursor is still behind its command, which code from others does not expect.
+
+## pthread_np.h
+
+What POSIX does not have, for garbage collectors and the like. They are [suspending threads](../API/Threads.md#suspending-threads) underneath, read
+there what a thread must not do while another one stands still. All return 0, or a number of `errno.h`.
+
+```c
+struct pthread_registers_np {
+	unsigned long long general[16];		/* rax, rdx, rcx, rbx, rsi, rdi, rbp, rsp and r8 to r15. */
+	unsigned long long address;			/* rip */
+};
+
+int pthread_getattr_np(pthread_t id, pthread_attr_t *attributes);
+int pthread_suspend_np(pthread_t id);
+int pthread_resume_np(pthread_t id);
+int pthread_getregisters_np(pthread_t id, struct pthread_registers_np *registers);
+```
+
+| Function | What it does |
+|---|---|
+| `pthread_getattr_np()` | The stack of the calling thread, for `pthread_attr_getstack()` and `pthread_attr_getstackaddr()`. `ENOTSUP` for another thread |
+| `pthread_suspend_np()` | Stops another thread |
+| `pthread_resume_np()` | Lets it go on |
+| `pthread_getregisters_np()` | The registers of a suspended thread |
 
 ## What is missing
 

@@ -30,6 +30,7 @@ typedef struct _tag_Process {
 	struct _tag_Process *pNext;			//All processes, newest first.
 	MUTEX Lock;
 	struct _tag_Input *pInput;			//See Pipes.h, NULL for none. Does not change while it runs.
+	uint uParentChannel;				//See Ipc.h, the one it was started with, 0 for none. Does not change while it runs.
 	struct _tag_Virtual_Console *pConsole; //See Consoles.h. NULL for the kernel, which has the one of the shell.
 	uint uDesktop;						//See "Desktop/Desktops.h", 0 if it is on none. From the process that started it.
 	bool bStarted;						//With SYS_PROCESS_START: nobody waits to free it, the reaper does.
@@ -88,7 +89,7 @@ bool StartReaper();					//The thread that frees them, after the scheduler.
 //	With bHosted, the current process displays that console: see Consoles.h.
 //	With pPipe, its text goes there.
 uint StartApplication(const char *sPath, const char *sArguments, uint *pId, bool bHosted, const SYSCONSOLESTART *pOptions = NULL,
-	struct _tag_Pipe *pPipe = NULL, uint uInputId = INPUT_NONE);
+	struct _tag_Pipe *pPipe = NULL, uint uInputId = INPUT_NONE, uint uChannel = 0); //It gets uChannel, a handle of the caller, see Ipc.h.
 uint WaitProcess(uint uId, uint uTimeout, int *pExitCode);
 bool KillProcess(uint uId);
 void KillAllProcesses(void);	//All but the shell that the kernel started, for shutting down.

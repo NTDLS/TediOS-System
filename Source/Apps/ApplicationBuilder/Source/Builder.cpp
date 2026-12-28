@@ -477,7 +477,7 @@ void Builder::AddLibrary(const String &Common, const String &Name, const List<Bu
 	}
 	this->AddCopiedDirectories(pFile->CopiedDirectories, this->GetFileSystem(Files::Directory(Common)));
 	const List<String> Own = Files::InDirectory(Common + "\\" + Name);
-	bool bSources = pFile->SourceDirectories.Count() != 0;
+	bool bSources = pFile->SourceDirectories.Count() != 0 || pFile->SourceFiles.Count() != 0;
 	for(uint uFile = 0; uFile < Own.Count(); uFile++)
 	{
 		bSources = bSources || IsSource(Own[uFile]);

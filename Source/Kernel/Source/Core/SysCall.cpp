@@ -23,6 +23,7 @@
 #include "MemoryManager.h"
 #include "Paging.H"
 #include "Pipes.h"
+#include "Ipc.h"
 #include "Power.h"
 #include "Clipboard.h"
 #include "Processor.h"
@@ -341,6 +342,109 @@ static uint StartProcess(struct regs *r)
 	const uint uResult = StartProcess(r, sArguments);
 	pThread->pCallMemory = NULL;
 	free(sArguments);
+	return uResult;
+}
+
+static uint StartChannelProcess(struct regs *r)
+{
+	char sPath[APPLICATION_MAX_PATH];
+	RequireText(r, r->rsi);
+	strncpy(sPath, (const char *)r->rsi, sizeof(sPath) - 1);
+	sPath[sizeof(sPath) - 1] = '\0';
+	const uint uLength = RequireText(r, r->rdx, PROCESS_MAX_ARGUMENTS);
+	if(uLength >= PROCESS_MAX_ARGUMENTS)
+	{
+		return PROCESS_LONG_ARGUMENTS;
+	}
+	RequireOutput(r, r->r10, sizeof(uint));
+	RequireOutput(r, r->r8, sizeof(uint));
+	THREAD *pThread = Scheduler::Current();
+	char *sArguments = (char *)malloc(uLength + 1);
+	if(!sArguments)
+	{
+		return PROCESS_NO_MEMORY;
+	}
+	pThread->pCallMemory = sArguments;
+	memcpy(sArguments, (const void *)r->rdx, uLength);
+	sArguments[uLength] = '\0';
+	const uint uResult = Ipc::Start(sPath, sArguments, (uint *)r->r10, (uint *)r->r8);
+	pThread->pCallMemory = NULL;
+	free(sArguments);
+	return uResult;
+}
+
+//The message of the process is copied before and after, so that a bad pointer never ends it while the lock of the channels is held.
+static uint SendMessageCall(struct regs *r, uint uChannel, uintptr_t uMessage, uint uTimeout)
+{
+	CHANNELMESSAGE Message;
+	RequireInput(r, uMessage, sizeof(Message));
+	memcpy(&Message, (const void *)uMessage, sizeof(Message));
+	if(Message.uBytes > CHANNEL_MAX_BYTES || Message.uHandles > CHANNEL_MAX_HANDLES)
+	{
+		return CHANNEL_INVALID;
+	}
+	uint uHandles[CHANNEL_MAX_HANDLES];
+	if(Message.uBytes) //Without any, the pointer can be NULL.
+	{
+		RequireInput(r, (uintptr_t)Message.pData, Message.uBytes);
+	}
+	if(Message.uHandles)
+	{
+		RequireInput(r, (uintptr_t)Message.pHandles, Message.uHandles * sizeof(uint));
+		memcpy(uHandles, Message.pHandles, Message.uHandles * sizeof(uint));
+	}
+
+	byte *pData = (byte *)malloc(Message.uBytes + 1);
+	if(!pData)
+	{
+		return CHANNEL_NO_MEMORY;
+	}
+	THREAD *pThread = Scheduler::Current();
+	pThread->pCallMemory = pData;
+	memcpy(pData, Message.pData, Message.uBytes);
+	const uint uResult = Ipc::Send(uChannel, pData, Message.uBytes, uHandles, Message.uHandles, uTimeout);
+	pThread->pCallMemory = NULL;
+	if(uResult != CHANNEL_OK)
+	{
+		free(pData);
+	}
+	return uResult;
+}
+
+static uint ReceiveMessageCall(struct regs *r, uint uChannel, uintptr_t uMessage, uint uTimeout)
+{
+	CHANNELMESSAGE Message;
+	RequireOutput(r, uMessage, sizeof(Message));
+	memcpy(&Message, (const void *)uMessage, sizeof(Message));
+	const uint uBytes = (Message.uBytes > CHANNEL_MAX_BYTES) ? CHANNEL_MAX_BYTES : Message.uBytes;
+	const uint uRoom = (Message.uHandles > CHANNEL_MAX_HANDLES) ? CHANNEL_MAX_HANDLES : Message.uHandles;
+	if(uBytes)
+	{
+		RequireOutput(r, (uintptr_t)Message.pData, uBytes);
+	}
+	if(uRoom)
+	{
+		RequireOutput(r, (uintptr_t)Message.pHandles, uRoom * sizeof(uint));
+	}
+
+	IPCRECEIVED Received;
+	Received.uBytes = uBytes;
+	Received.uHandles = uRoom;
+	const uint uResult = Ipc::Receive(uChannel, &Received, uTimeout);
+	if(uResult == CHANNEL_OK)
+	{
+		THREAD *pThread = Scheduler::Current();
+		pThread->pCallMemory = Received.pData;
+		memcpy(Message.pData, Received.pData, Received.uBytes);
+		memcpy(Message.pHandles, Received.uHandle, Received.uHandles * sizeof(uint));
+		pThread->pCallMemory = NULL;
+		free(Received.pData);
+	}
+	if(uResult == CHANNEL_OK || uResult == CHANNEL_TOO_SMALL)
+	{
+		((CHANNELMESSAGE *)uMessage)->uBytes = Received.uBytes;
+		((CHANNELMESSAGE *)uMessage)->uHandles = Received.uHandles;
+	}
 	return uResult;
 }
 
@@ -719,6 +823,46 @@ static uintptr_t Dispatch(struct regs *r)
 			break;
 		case SYS_MEM_RELEASE:
 			uResult = VirtualMemory::Release(uP1, uP2);
+			break;
+		case SYS_CHANNEL_CREATE:
+			RequireOutput(r, uP1, 2 * sizeof(uint));
+			uResult = Ipc::CreateChannel((uint *)uP1);
+			break;
+		case SYS_CHANNEL_START:
+			uResult = StartChannelProcess(r);
+			break;
+		case SYS_CHANNEL_GETPARENT:
+			uResult = CurrentProcess()->uParentChannel;
+			break;
+		case SYS_CHANNEL_SEND:
+			uResult = SendMessageCall(r, uP1, uP2, uP3);
+			break;
+		case SYS_CHANNEL_RECEIVE:
+			uResult = ReceiveMessageCall(r, uP1, uP2, uP3);
+			break;
+		case SYS_CHANNEL_WAIT:
+		{
+			uint uChannels[CHANNEL_MAX_WAIT];
+			uResult = CHANNEL_WAIT_NONE;
+			if(uP2 >= 1 && uP2 <= CHANNEL_MAX_WAIT)
+			{
+				RequireInput(r, uP1, uP2 * sizeof(uint));
+				memcpy(uChannels, (const void *)uP1, uP2 * sizeof(uint));
+				uResult = Ipc::Wait(uChannels, uP2, uP3);
+			}
+			break;
+		}
+		case SYS_SHARED_CREATE:
+			uResult = Ipc::CreateShared(uP1);
+			break;
+		case SYS_SHARED_MAP:
+			uResult = Ipc::Map(uP1, uP2);
+			break;
+		case SYS_SHARED_GETSIZE:
+			uResult = Ipc::SharedSize(uP1);
+			break;
+		case SYS_HANDLE_CLOSE:
+			uResult = Ipc::Close(uP1);
 			break;
 		case SYS_THREAD_GETCPUTIME:
 			RequireOutput(r, uP1, sizeof(ui64));

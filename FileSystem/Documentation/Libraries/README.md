@@ -26,6 +26,8 @@ Directories of `Source/Common` that an application can use, next to the [API](..
 | [LibStdCxx](GCC.md#the-c-library-in-the-build-on-the-pc) | The C++ library, for applications from others with a `main()` | `LibStdCxx Newlib` | `<string>` and the others |
 | [Gcc, Gmp](GCC.md) | What the parts of the compiler share | `LibStdCxx Gcc Gmp Newlib` | None |
 | [Llvm](Clangd.md) | What `clangd` consists of. Only built with it | `LibStdCxx Llvm Newlib` | None |
+| [ICU](ICU.md) | Unicode, time zones and the formats of languages | `LibStdCxx ICU Newlib` | `unicode/*.h` |
+| [WTF, JavaScriptCore](JavaScriptCore.md) | The JavaScript of WebKit | `ICU JavaScriptCore LibStdCxx Newlib WTF` | `JavaScriptCore/JavaScript.h` |
 | [TccRuntime](TinyCC.md) | What code of the C compiler `tcc` calls | Used by `tcc` | None |
 | [Game](Game.md) | Frames, held keys, sprites, math, several CPUs | `Forms Imaging Game` | `Game/Game.h` |
 | [Cards](Cards.md) | Card games for one player | `Forms Imaging Game Cards` | `Cards/Cards.h` |

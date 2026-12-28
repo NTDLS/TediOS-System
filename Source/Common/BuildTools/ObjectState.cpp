@@ -120,9 +120,10 @@ void ObjectState::Save(const Job *pJob, bool bSavedBefore)
 			Paths.Add(Used[uUsed]);
 		}
 	}
-	for(uint uUsed = 0; uUsed < Used.Count(); uUsed++)
+	//Also for those that are added here, as IsCurrent() looks at all of them: with directories inside each other, one can hide another one too.
+	for(uint uNext = 0; uNext < Paths.Count(); uNext++)
 	{
-		const List<String> Found = FindEarlier(Searched, Used[uUsed]);
+		const List<String> Found = FindEarlier(Searched, String(Paths[uNext])); //A copy: Paths grows.
 		for(uint uFound = 0; uFound < Found.Count(); uFound++)
 		{
 			if(Known.Add(Found[uFound].Text()))

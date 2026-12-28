@@ -23,7 +23,7 @@ namespace Memory {
 | `Commit()` | Zeroed memory for the reserved pages that have none. Those that have memory keep what is in it, and their access. All or nothing: `false` without memory |
 | `Decommit()` | Frees the memory. The addresses stay reserved, and `Commit()` gives zeroed pages again |
 | `Protect()` | Changes the access of committed pages. With `MEMORYACCESS_NONE` they keep what is in them, and pages that are not committed are allowed |
-| `Release()` | Frees the memory and the addresses, of all of a reservation or a part of it, also of one in the middle |
+| `Release()` | Frees the memory and the addresses, of all of a reservation or a part of it, also of one in the middle. A mapping of [shared memory](Channels.md#sharedmemory) only as a whole |
 
 - Addresses are those of whole pages, `MEMORY_PAGE_SIZE` (4 KB). Sizes are rounded up to whole pages.
 - `uAccess` is `MEMORYACCESS_NONE`, `MEMORYACCESS_READ` or `MEMORYACCESS_WRITE`, which includes reading. Code can run from every page that can be read.

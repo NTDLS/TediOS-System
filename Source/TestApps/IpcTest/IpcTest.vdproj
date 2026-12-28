@@ -1,0 +1,22 @@
+{
+  "name": "IpcTest",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "../../../Obj/Debug/FileSystem/Apps/IpcTest.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/IpcTest.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}
