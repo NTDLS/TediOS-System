@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include <wchar.h>
 
-#ifndef __cplusplus
+#if !defined(__cplusplus) || __cplusplus < 201103L	/* Newer C++ has them built in. */
 typedef uint_least16_t char16_t;
 typedef uint_least32_t char32_t;
 #endif
