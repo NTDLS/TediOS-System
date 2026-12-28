@@ -95,7 +95,9 @@ bool StartDriver(DRIVERSTART *pStart)
   calls again and again, for what takes long.
 - `USBTRANSFER::pDone` runs in the interrupt, with `HOST::Lock`. It can start the next transfer with `UsbSubmitLocked()`, but must not wait.
 
-`Source\Drivers\AX88179` is an example. Such a driver is `started` in the list of `drivers` from its first device on, also when that is gone.
+A device can have several pipes for sending: `USBINTERFACE::BulkOut` has up to 4, in the order of the device. An adapter for Wi-Fi gives its functions to [`Wifi::Add()`](Networking.md#wi-fi) instead of filling in the `NETDEVICE`.
+
+`Source\Drivers\AX88179` is an example, and `Source\Drivers\RTL8821AU` one for Wi-Fi. Such a driver is `started` in the list of `drivers` from its first device on, also when that is gone.
 
 ### Rules for all drivers
 

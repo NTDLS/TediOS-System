@@ -46,6 +46,7 @@
 #include "../FileSystems/SimpleFileSystem.h"
 
 #include "../Network/Network.h"
+#include "../Network/Wifi.h"
 #include "../Desktop/Desktops.h"
 #include "../Desktop/RemoteScreen.h"
 #include "../Sound/Mixer.h"
@@ -1737,6 +1738,35 @@ static uintptr_t Dispatch(struct regs *r)
 			uResult = Copy.Finish(Network::List(Copy.pItems, Copy.uCount));
 			break;
 		}
+		case SYS_WIFI_GETSTATUS:
+			RequireOutput(r, uP1, sizeof(WIFISTATUS));
+			uResult = Wifi::GetStatus((WIFISTATUS *)uP1);
+			break;
+		case SYS_WIFI_SEARCH:
+			uResult = Wifi::Search();
+			break;
+		case SYS_WIFI_LIST:
+		{
+			ListCopy<WIFINETWORK> Copy(r, uP1, uP2, WIFI_MAX_FOUND);
+			uResult = Copy.Finish(Wifi::List(Copy.pItems, Copy.uCount));
+			break;
+		}
+		case SYS_WIFI_CONNECT:
+		{
+			RequireInput(r, uP1, sizeof(WIFICONNECT));
+			WIFICONNECT Request = *(const WIFICONNECT *)uP1; //The process can change its own meanwhile.
+			Request.sName[WIFI_MAX_NAME] = Request.sPassword[WIFI_MAX_PASSWORD] = '\0';
+			uResult = Wifi::Connect(&Request);
+			memset(&Request, 0, sizeof(Request));
+			break;
+		}
+		case SYS_WIFI_DISCONNECT:
+			uResult = Wifi::Disconnect();
+			break;
+		case SYS_WIFI_FORGET:
+			RequireText(r, uP1);
+			uResult = Wifi::Forget((const char *)uP1);
+			break;
 		case SYS_DEBUG_ATTACH:
 			uResult = Debugging::Attach(uP1);
 			break;

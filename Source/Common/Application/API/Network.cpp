@@ -56,27 +56,27 @@ bool Network::UseDhcp(void)
 
 bool Network::WaitForAddress(SYSNETINFO *pInfo)
 {
-	if(!Network::GetInfo(pInfo))
+	const char *sTold = NULL;
+	for(;;)
 	{
-		printf("There is no network card.\n");
-		return false;
-	}
-	bool bTold = false;
-	while(!pInfo->bConfigured)
-	{
-		if(!bTold)
+		//One on USB can come later.
+		const char *sWaiting = Network::GetInfo(pInfo) ? "Waiting for an address from DHCP..." : "There is no network card. Waiting for one...";
+		if(pInfo->bConfigured)
 		{
-			printf("Waiting for an address from DHCP...\n");
-			bTold = true;
+			return true;
+		}
+		if(sWaiting != sTold)
+		{
+			printf("%s\n", sWaiting);
+			sTold = sWaiting;
 		}
 		//The kernel goes on asking by itself. UseDhcp() would start again, and lose an answer that is on its way or the address that another
 		//	server has just waited for.
-		if(!Sleep(ADDRESS_WAIT) || Keyboard::KillCommand() || !Network::GetInfo(pInfo))
+		if(!Sleep(ADDRESS_WAIT) || Keyboard::KillCommand())
 		{
 			return false;
 		}
 	}
-	return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

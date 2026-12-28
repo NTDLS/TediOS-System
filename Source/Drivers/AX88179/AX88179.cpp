@@ -571,14 +571,14 @@ static void PrepareBuffers(void)
 bool StartDriver(DRIVERSTART *pStart)
 {
 	const USBINTERFACE *pInterface = pStart->pUsbInterface;
-	if(gUsb || !pInterface->BulkIn.uMaxPacket || !pInterface->BulkOut.uMaxPacket)
+	if(gUsb || !pInterface->BulkIn.uMaxPacket || !pInterface->BulkOut[0].uMaxPacket)
 	{
 		return false; //There is only room for one adapter.
 	}
 	gUsb = pStart->pUsb;
 	gNetwork = pStart->pNetwork;
 	gMemory = UsbPages(BUFFER_PAGES);
-	if(!gMemory || !UsbOpen(&gInPipe, gUsb, &pInterface->BulkIn) || !UsbOpen(&gOutPipe, gUsb, &pInterface->BulkOut))
+	if(!gMemory || !UsbOpen(&gInPipe, gUsb, &pInterface->BulkIn) || !UsbOpen(&gOutPipe, gUsb, &pInterface->BulkOut[0]))
 	{
 		End();
 		return false;

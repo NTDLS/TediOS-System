@@ -51,6 +51,8 @@
     "TaskMan/TaskMan.vdproj",
     "Unzip/Unzip.vdproj",
     "WebServ/WebServ.vdproj",
+    "WiFi/WiFi.vdproj",
+    "Wireless/Wireless.vdproj",
     "Zip/Zip.vdproj"
   ]
 }

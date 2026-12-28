@@ -69,7 +69,10 @@ inline void AtomicStore(volatile uint *pValue, uint uNew)
 //Outside of these are the MUTEXes, which threads sleep for. They are taken in this order, before the kernel lock below and any KLOCK:
 //		gDescribeLock		What is on a form, see Desktops.cpp. A thread waits for the process of the form with it.
 //		gNetQuestionLock	Ping, DNS and DHCP: one question at a time.
+//		gAdaptersLock		Which network adapters there are, and which one is used. See Network.cpp.
+//		gSaveLock			The file with the known Wi-Fi networks.
 //		gStorageLock		Files, disks and libraries.
+//		gWifiLock			The connection to an access point, see Wifi.cpp.
 //		BULKDEVICE::Lock	One USB disk, then USBDEVICE::Lock for a request to a device, and HOST::CommandLock for a command to its controller.
 //		gDrivesLock			The disks that processes provide, see Drives.cpp. Only with gStorageLock before it, or alone.
 //		CONTROLLER::Lock	One SCSI controller of Hyper-V, see SyntheticDisks.cpp.

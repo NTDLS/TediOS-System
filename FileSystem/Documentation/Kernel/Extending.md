@@ -83,6 +83,7 @@ Its driver is a directory in `Source\Drivers`, and nothing in the kernel changes
 | `uQueues`, `bParallel` | For a card that sorts the received frames into queues, one for each [lane](Networking.md#lanes). `bParallel`: several CPUs can call the driver at once, each for another queue. Leave both at 0 otherwise |
 | `EnableInterrupts(uQueue)` | Lets the card interrupt when a frame arrives, at once if one came since `Acknowledge()`. After each round of a network thread |
 | `bOwnInterrupts` | It has no IRQ, the driver calls `Network::Interrupt(pDevice, uQueue)` itself. `pDevice` is the `pStart->pNetwork` that it got |
+| `bWireless` | An adapter with a cable is better. [`Wifi::Add()`](Networking.md#wi-fi) sets it, and everything below |
 | `bNoLink` | It has no cable. Only for [adapters on USB](Networking.md#adapters-on-usb), which change it with `Network::SetLink()` |
 | `DisableInterrupts(uQueue)` | In the interrupt handler, on any CPU: the card lets go of its line. `NULL` if that is not one single write, then the line is masked instead, which does not work in Hyper-V |
 | `Acknowledge()` | Clears the reasons for the interrupt |

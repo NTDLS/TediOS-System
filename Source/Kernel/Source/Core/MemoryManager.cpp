@@ -320,10 +320,14 @@ uintptr_t MemoryManager::EndAddress(void) const
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-	Free allocated RAM.
+	Free allocated RAM. NULL does nothing, as in C.
 */
 bool MemoryManager::Free(void *pAddress)
 {
+	if(!pAddress)
+	{
+		return true;
+	}
 	const uint uFlags = KLock_Acquire(&gMemoryLock);
 	const char *sError = this->FreeLocked(pAddress);
 	KLock_Release(&gMemoryLock, uFlags);

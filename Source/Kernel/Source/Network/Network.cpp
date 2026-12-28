@@ -31,6 +31,7 @@
 #include "../FileSystems/FileManager.h"
 
 #include "Network.h"
+#include "Wifi.h"
 #include "NetStack.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -104,10 +105,11 @@ uint NetStack::uDns[NET_DNS_SERVERS];
 
 MUTEX gNetworkLock;
 MUTEX gNetQuestionLock;
+static MUTEX gAdaptersLock;			//For the three arrays below, and while another device becomes the one that is used.
 
 static NETDEVICE gCard;				//The one that was there when the kernel started. Without one, it sends nothing and receives nothing.
 static bool gHaveCard;
-static NETDEVICE gAdapters[NET_ADAPTERS];	//Those that can come and go, on USB. Only the USB thread changes which there are.
+static NETDEVICE gAdapters[NET_ADAPTERS];	//Those that can come and go, on USB.
 static bool gAdapterUsed[NET_ADAPTERS];		//Someone has it, from NewAdapter() on.
 static bool gAdapterWorks[NET_ADAPTERS];	//Its driver has started, from AddAdapter() on.
 static NETDEVICE *volatile gpDevice = &gCard;	//The one of them that is used. It changes in UseDevice(), and only when nobody uses it: whoever has a lock of
@@ -1326,6 +1328,7 @@ bool Network::Initialize(BootStatusMsg bootStatusMsg)
 		Lanes[uLane].uIndex = uLane;
 	}
 	KLock_Init(&gArpLock, "network addresses", LOCK_RANK_NETWORK);
+	Wifi::Initialize();
 	MakeFlowTable();
 	gHaveCard = DriverLoader::Start(DRIVERKIND_NETWORK, &Start);
 	if(!gHaveCard)
@@ -1479,8 +1482,8 @@ static void UseDevice(NETDEVICE *pNew)
 	}
 }
 
-//The device that should be used: an adapter with a cable, as someone has plugged it in to use it. Then the card, whose driver does not say whether it has
-//	one, and then an adapter without a cable.
+//The device that should be used: an adapter with a cable, as someone has plugged it in to use it. Then a wireless one with a connection, then the card, whose
+//	driver does not say whether it has a cable, and then an adapter without one.
 static NETDEVICE *BestDevice(void)
 {
 	NETDEVICE *pLinked = NULL;
@@ -1493,7 +1496,9 @@ static NETDEVICE *BestDevice(void)
 			continue;
 		}
 		NETDEVICE **ppPlace = pAdapter->bNoLink ? &pOther : &pLinked;
-		if(!*ppPlace || pAdapter == gpDevice) //No change without a reason.
+		const bool bBetter = *ppPlace && (*ppPlace)->bWireless && !pAdapter->bWireless;
+		const bool bWorse = *ppPlace && !(*ppPlace)->bWireless && pAdapter->bWireless;
+		if(!*ppPlace || bBetter || (pAdapter == gpDevice && !bWorse)) //No change without a reason.
 		{
 			*ppPlace = pAdapter;
 		}
@@ -1535,6 +1540,7 @@ static void ChooseDevice(bool bNewLink)
 
 NETDEVICE *Network::NewAdapter(void)
 {
+	MutexGuard Guard(&gAdaptersLock);
 	for(uint uAdapter = 0; uAdapter < NET_ADAPTERS; uAdapter++)
 	{
 		if(!gAdapterUsed[uAdapter])
@@ -1549,6 +1555,7 @@ NETDEVICE *Network::NewAdapter(void)
 
 void Network::AddAdapter(NETDEVICE *pDevice)
 {
+	MutexGuard Guard(&gAdaptersLock);
 	const byte *pMac = pDevice->uMac;
 	Serial->Log("Network: %s, MAC %02x:%02x:%02x:%02x:%02x:%02x", pDevice->sName, pMac[0], pMac[1], pMac[2], pMac[3], pMac[4], pMac[5]);
 	gAdapterWorks[pDevice - gAdapters] = true;
@@ -1557,6 +1564,7 @@ void Network::AddAdapter(NETDEVICE *pDevice)
 
 void Network::RemoveAdapter(NETDEVICE *pDevice)
 {
+	MutexGuard Guard(&gAdaptersLock);
 	if(gAdapterWorks[pDevice - gAdapters])
 	{
 		gAdapterWorks[pDevice - gAdapters] = false;
@@ -1568,6 +1576,7 @@ void Network::RemoveAdapter(NETDEVICE *pDevice)
 
 void Network::SetLink(NETDEVICE *pDevice, bool bLink)
 {
+	MutexGuard Guard(&gAdaptersLock);
 	if(pDevice->bNoLink == !bLink)
 	{
 		return;

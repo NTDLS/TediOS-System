@@ -44,13 +44,14 @@ PC.
 
 ### The network of a real PC
 
-TediOS has drivers for [a few cards](../Kernel/Networking.md#cards), and they have not been tested on real ones yet. With a cable to the router, look at these in turn:
+TediOS has drivers for [a few cards](../Kernel/Networking.md#cards), and they have not been tested on real ones yet. With a cable to the router, or after connecting to a [Wi-Fi network](Network.md#wi-fi), look at these in turn:
 
 1. The start screen displays the card with its MAC address, or `no driver works with the card` with its numbers.
 2. `ipconfig` displays the address from DHCP. `ipconfig /renew` asks again.
 3. `ping` with the address of the gateway.
 4. `cpuinfo` displays which CPU gets the interrupt of the card.
 5. `start webserv`, and open `http://` with the address of TediOS in a browser on another PC.
+6. `log network`, `log usb` and `log wi-fi` display what the drivers have found, for an adapter on USB.
 
 ## On a hard disk
 
@@ -80,7 +81,7 @@ Without the screen, `install E:` copies TediOS to a disk that is formatted alrea
 |---|---|---|
 | `System`, `Development` and `Documentation` | The same directories | Replaced. Files that do not come with TediOS stay |
 | The applications: each `.bxe` in `Apps` and `Services` | The same directories | Replaced |
-| `Startup.yaml`, `Associations.yaml`, `Network.yaml` and `Preferences.yaml` | `\System` | Kept: they are yours |
+| `Startup.yaml`, `Associations.yaml`, `Network.yaml`, `Wifi.yaml` and `Preferences.yaml` | `\System` | Kept: they are yours |
 | All else in `Apps` and `Services`, like settings and the shortcuts of Desktop, and all other directories and files of the disk | The same places | Each file that is there is kept: they are yours |
 | The kernel | `\KERNEL.BIN` | Replaced |
 | The boot loaders, for a BIOS and for UEFI | The space that the disk reserves for them | Replaced. After the files, so the disk only starts TediOS when everything is there |

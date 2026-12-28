@@ -281,18 +281,20 @@ One spin lock covers the buffer and the ports, inside of all other locks, so any
 Outer first. A thread that has one can only take those below it:
 
 1. `gNetQuestionLock`
-2. `gStorageLock`
-3. `gNetworkLock`
-4. `NETLANE::Lock`, several only in the order of the lanes
-5. `gDeviceLock`, for the driver of a network card
-6. `gDisplayLock`
-7. `TextConsole::Lock`
-8. `gPipesLock`
-9. `PROCESS::Lock`
-10. The kernel lock
-11. The `KLOCK`s, by their rank: processes, input, events, network, memory
-12. The lock of the serial ports
-13. The scheduler's lock
+2. `gAdaptersLock`, for which network adapter is used, and `gSaveLock`, for the file with the known Wi-Fi networks. Never both
+3. `gStorageLock`
+4. `gWifiLock`, for the connection to an access point
+5. `gNetworkLock`
+6. `NETLANE::Lock`, several only in the order of the lanes
+7. `gDeviceLock`, for the driver of a network card
+8. `gDisplayLock`
+9. `TextConsole::Lock`
+10. `gPipesLock`
+11. `PROCESS::Lock`
+12. The kernel lock
+13. The `KLOCK`s, by their rank: processes, input, events, network, memory
+14. The lock of the serial ports
+15. The scheduler's lock
 
 A thread that has the kernel lock may still ask for a `MUTEX` (1 to 9), because it gives the kernel lock back while it waits. Taking the kernel lock with a `KLOCK` held stops the kernel with a message.
 

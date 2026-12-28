@@ -21,7 +21,7 @@
 #include "Common/CodeTools/Project.h"
 
 static const char *const KernelDirectories[] = { "Core", "Drivers", "FileSystems", "HyperV", "Network", "Desktop", "USB", "Sound" };
-static const char *const KernelLibraries[] = { "", "Crypto" };
+static const char *const KernelLibraries[] = { "", "Crypto", "SHA1", "Wifi" };
 static const char *const KernelAssemblies[] = { "Start", "BIOS", "ApStart" };	//The start comes first: it has the header.
 
 #define COUNT(List)	(sizeof(List) / sizeof(List[0]))

@@ -1,0 +1,25 @@
+{
+  "name": "Wireless",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Forms", "Imaging"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Wireless/Wireless.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Wireless/Wireless.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

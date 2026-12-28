@@ -45,6 +45,7 @@
 #include "../Network/NetDevice.h"
 #include "../Network/NetStack.h"
 #include "../Network/Network.h"
+#include "../Network/Wifi.h"
 #include "../Sound/SoundDevice.h"
 #include "../USB/UsbHost.h"
 

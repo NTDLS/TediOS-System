@@ -1,0 +1,84 @@
+Text: Wireless
+ClientSize: [600, 340]
+MinimumSize: [480, 290]
+Activated: OnActivated
+AcceptButton: ConnectButton
+Controls:
+  Status:
+    Type: StatusBar
+  # The connection, and below it the address.
+  StateLabel:
+    Type: Label
+    AutoSize: false
+    Location: [10, 10]
+    Size: [580, 18]
+    Anchor: [Left, Top, Right]
+  AddressLabel:
+    Type: Label
+    AutoSize: false
+    Location: [10, 30]
+    Size: [580, 18]
+    Anchor: [Left, Top, Right]
+  List:
+    Type: ListView
+    Location: [10, 56]
+    Size: [460, 252]
+    Anchor: [Left, Top, Right, Bottom]
+    SelectedRowChanged: OnSelected
+    RowActivated: OnConnect
+    Columns:
+      NameColumn:
+        Text: Name
+        Width: 0
+      SignalColumn:
+        Text: Signal
+        Width: 76
+      BandColumn:
+        Text: Band
+        Width: 64
+      SecurityColumn:
+        Text: Security
+        Width: 66
+      SavedColumn:
+        Text: Saved
+        Width: 50
+  ConnectButton:
+    Type: Button
+    Text: "&Connect"
+    Location: [480, 56]
+    Size: [110, 26]
+    Anchor: [Right, Top]
+    Click: OnConnect
+  DisconnectButton:
+    Type: Button
+    Text: "&Disconnect"
+    Location: [480, 88]
+    Size: [110, 26]
+    Anchor: [Right, Top]
+    Click: OnDisconnect
+  ForgetButton:
+    Type: Button
+    Text: "&Forget"
+    Location: [480, 120]
+    Size: [110, 26]
+    Anchor: [Right, Top]
+    Click: OnForget
+  SearchButton:
+    Type: Button
+    Text: "&Search"
+    Location: [480, 164]
+    Size: [110, 26]
+    Anchor: [Right, Top]
+    Click: OnSearch
+  OtherButton:
+    Type: Button
+    Text: "&Hidden..."
+    Location: [480, 196]
+    Size: [110, 26]
+    Anchor: [Right, Top]
+    Click: OnOther
+  Watch:
+    Type: Timer
+    Interval: 500
+    Enabled: true
+    Tick: OnTick

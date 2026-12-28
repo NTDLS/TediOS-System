@@ -129,9 +129,9 @@ int strncmp(const char *s1, const char *s2, uint n)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-char memcmp(void *_m1, void *_m2, int n)
+char memcmp(const void *_m1, const void *_m2, int n)
 {
-	unsigned char *m1 = (unsigned char *)_m1, *m2 = (unsigned char *)_m2;
+	const unsigned char *m1 = (const unsigned char *)_m1, *m2 = (const unsigned char *)_m2;
 	int i;
 
 	for(i=0; i<n; i++)

@@ -365,6 +365,17 @@ TCP/IP over the first network card that is found. An IP address is a `uint` with
 | 132 | `SYS_NET_UDP_RECEIVE` | `(uint uHandle, void *pOut, uint uMaxBytes, uint uTimeout, SYSNETPEER *pFrom)` -> bytes of one datagram, cut off at uMaxBytes, or `NET_TIMEOUT` / `NET_ERROR`. pFrom can be NULL. |
 | 203 | `SYS_NET_LIST` | `(NETCONNECTIONINFO *pOut, uint uMaxCount)` -> count, also those that did not fit. TCP and UDP of all processes. |
 
+[Wi-Fi](Network.md#wifi). None of these waits.
+
+| Number | Call | Parameters, result and notes |
+|---|---|---|
+| 211 | `SYS_WIFI_GETSTATUS` | `(WIFISTATUS *pOut)` -> bool, `false` if there is no adapter for Wi-Fi |
+| 212 | `SYS_WIFI_SEARCH` | `()` -> bool. Looks for all networks, which takes about 3 seconds. A connection stays. |
+| 213 | `SYS_WIFI_LIST` | `(WIFINETWORK *pOut, uint uMaxCount)` -> count, also those that did not fit. What was found, the strongest first. |
+| 214 | `SYS_WIFI_CONNECT` | `(const WIFICONNECT *pIn)` -> bool, `false` if the password can not be one, or there is no adapter. It is tried until `SYS_WIFI_DISCONNECT`, or until the password was wrong. |
+| 215 | `SYS_WIFI_DISCONNECT` | `()` -> bool. The system does not join another network by itself until its next start, or the adapter is plugged in again. |
+| 216 | `SYS_WIFI_FORGET` | `(const char *sName)` -> bool. Removes a saved network. `false` if there was none. |
+
 ### System
 
 | Number | Call | Parameters, result and notes |
@@ -373,7 +384,7 @@ TCP/IP over the first network card that is found. An IP address is a `uint` with
 | 134 | `SYS_REBOOT` | `()` At once, without asking the forms. Does not return. |
 | 135 | `SYS_EXIT` | `(int iExitCode)` Terminates the process, does not return. |
 | 136 | `SYS_ABORT` | `(const char *sReason)` Terminates the process as crashed, does not return. |
-| 211 | `SYS_SHUTDOWN` | `(bool bRestart)` Returns at once. Every form is asked to close, and the processes are terminated after at most 15 seconds. Then the system turns off, or restarts. |
+| 217 | `SYS_SHUTDOWN` | `(bool bRestart)` Returns at once. Every form is asked to close, and the processes are terminated after at most 15 seconds. Then the system turns off, or restarts. |
 
 ### Debugging
 

@@ -66,7 +66,7 @@ extern "C" int ApplicationMain(void)
 | `int strcmp(const char *s1, const char *s2)`<br>`int strncmp(const char *s1, const char *s2, uint n)` | Compares. 0 if they are the same |
 | `int strcmpi(const char *s1, const char *s2)`<br>`int strnicmp(const char *s1, const char *s2, uint n)` | The same, and capitals do not matter |
 | `void *memcpy(void *dest, const void *src, size_t count)`<br>`void *memmove(void *dest, const void *source, size_t num)`<br>`void *memset(void *buffer, int ch, size_t num)`<br>`ushort *memsetw(ushort *dest, ushort val, int count)` | Memory. `memmove()` when they overlap, `memsetw()` sets `ushort` values |
-| `char memcmp(void *_m1, void *_m2, int n)` | Compares memory |
+| `char memcmp(const void *_m1, const void *_m2, int n)` | Compares memory |
 | `int atoi(const char *sInValue)`<br>`int HexToDec(const char *sHexString)` | A number from text, and from hexadecimal text |
 | `int itoa(int iValue, char *sOutValue)`<br>`int utoa(unsigned int uValue, char *sOutValue)` | Text from a number. Returns its length |
 | `int isdigit(int c)`<br>`int isalpha(int c)`<br>`int isalnum(int c)`<br>`int isxdigit(int c)` | What a character is. `isalnum()` only knows letters |

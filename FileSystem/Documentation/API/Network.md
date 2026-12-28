@@ -6,6 +6,7 @@ TCP/IP over the first network card. The address comes from DHCP while TediOS sta
 | Class | Header | For |
 |---|---|---|
 | [Network](#network) | `API/Network.h` | Addresses, names, ping |
+| [Wifi](#wifi) | `API/Wifi.h` | Which Wi-Fi networks there are, and the connection to one |
 | [TcpConnection](#tcpconnection) | `API/TcpConnection.h` | A connection |
 | [TcpListener](#tcplistener) | `API/TcpListener.h` | Waiting for connections |
 | [UdpSocket](#udpsocket) | `API/UdpSocket.h` | Datagrams |
@@ -89,7 +90,7 @@ extern "C" int ApplicationMain(void)
 | `uint ListConnections(NETCONNECTIONINFO *pOut, uint uMaxCount)` | TCP and UDP of all processes, a `NETCONNECTIONINFO` for each. Returns how many there are, also those that did not fit |
 | `bool GetInfo(SYSNETINFO *pOut)` | The card and the addresses, a `SYSNETINFO`. `false` if there is no card |
 | `bool Configure(const SYSNETINFO *pIn)` | A fixed address, from `uIp`, `uMask`, `uGateway` and `uDns`, until TediOS starts again |
-| `bool WaitForAddress(SYSNETINFO *pOut)` | Waits until the PC has an address, for a server that starts with TediOS. `false` without a network card, or after Ctrl+C |
+| `bool WaitForAddress(SYSNETINFO *pOut)` | Waits until the PC has an address, for a server that starts with TediOS. Also without a network card: an adapter on USB can come later. `false` after Ctrl+C |
 | `bool UseDhcp()` | Asks DHCP for an address, for at most 10 seconds |
 | `bool Resolve(const char *sName, uint *pIp)` | The address of a name like `example.com`. Also takes `10.0.0.1` |
 | `uint Ping(uint uIp, uint uTimeout, uint uSequence)` | Milliseconds, or `NET_TIMEOUT` or `NET_ERROR` |
@@ -100,11 +101,79 @@ extern "C" int ApplicationMain(void)
 |---|---|
 | `char sCard[32]`<br>`byte uMac[6]` | The name of the card, and its 6 bytes |
 | `bool bDhcp`<br>`bool bConfigured` | The address came from DHCP, and there is one |
-| `bool bNoLink` | No cable is connected. Only adapters on USB can tell, it is `false` for all others |
+| `bool bNoLink` | No cable is connected, or no Wi-Fi network. Only adapters on USB can tell, it is `false` for all others |
 | `uint uIp`<br>`uint uMask`<br>`uint uGateway` | The addresses |
 | `uint uDns[NET_DNS_SERVERS]` | The DNS servers, 0 for those that are not there |
 | `bool bOwnDns` | The DNS servers were set, and do not come from DHCP |
 | `uint uFramesIn`<br>`uint uFramesOut` | How much went through it |
+
+## Wifi
+
+Only for the connection to an access point. The address and everything else is the same as with a cable, and needs no change in an application.
+
+```cpp
+#include "Common/Application/API.h"
+#include "Common/sprintf.H"
+
+extern "C" int ApplicationMain(void)
+{
+	WIFISTATUS Status;
+	char sText[WIFI_TEXT_SIZE];
+	if(!Wifi::Connect("Home", "the password") || !Wifi::WaitForConnection(30000, &Status))
+	{
+		if(Wifi::GetStatus(&Status))
+		{
+			Wifi::DescribeStatus(&Status, sText, sizeof(sText));
+			printf("\n%s", sText);				//"No connection to Home. The password is wrong."
+		}
+		return 1;
+	}
+	SYSNETINFO Info;
+	return Network::WaitForAddress(&Info) ? 0 : 1;	//From the router, a moment later.
+}
+```
+
+| Member | What it does |
+|---|---|
+| `bool GetStatus(WIFISTATUS *pOut)` | The adapter and the connection. `false` if there is no adapter for Wi-Fi |
+| `bool Search()` | Looks for all networks, which takes about 3 seconds. `bSearch` of the status says when it is over. A connection stays |
+| `uint List(WIFINETWORK *pOut, uint uMaxCount)` | What was found, the strongest first. Returns how many there are, also those that did not fit |
+| `bool Connect(const char *sName, const char *sPassword, bool bSave = true)` | Returns at once. `sPassword` is `""` for an open network, or for one that is saved. With `bSave`, the system joins it by itself from now on, once it has worked. `false` if the password can not be one, or there is no adapter |
+| `bool Disconnect()` | Until its next start, the system joins no network by itself |
+| `bool Forget(const char *sName)` | Removes the saved password. `false` if there was none |
+| `bool WaitForConnection(uint uTimeout, WIFISTATUS *pOut)` | `true` once there is a connection. Also returns when it has failed, or after Ctrl+C |
+| `bool IsPassword(const char *sPassword)` | 8 to 63 characters, or the key itself as 64 hex digits |
+| `void DescribeStatus(const WIFISTATUS *pStatus, char *sOut, uint uBytes)` | A sentence for people, like `Connected to Home.` `sOut` should have `WIFI_TEXT_SIZE` (160) characters |
+| `const char *SecurityText(uint uSecurity)`<br>`const char *SignalText(int iSignal)` | `WPA2`, and `Very good`, `Good`, `Fair` or `Weak` |
+
+| Member of `WIFISTATUS` | Meaning |
+|---|---|
+| `uint uState` | `WIFI_IDLE`: no network is wanted. `WIFI_FAILED`: it gave up. `WIFI_SEARCHING`: the network is not there, or it did not work and is tried again. `WIFI_JOINING`. `WIFI_SECURING`: the password is checked. `WIFI_CONNECTED`. `WIFISTATE` is the `enum` |
+| `uint uError` | What went wrong last, see below. It can be there while the network is tried again |
+| `bool bSearch` | It looks for networks |
+| `char sCard[32]`<br>`char sName[WIFI_MAX_NAME + 1]` | The adapter, and the network that is wanted, `""` if there is none |
+| `byte uAddress[6]`<br>`uint uChannel`<br>`int iSignal`<br>`uint uSecurity` | Of the access point. 0 without a connection |
+| `uint uSpeed` | Of the frames that are sent, in kBit/s |
+
+| Member of `WIFINETWORK` | Meaning |
+|---|---|
+| `char sName[WIFI_MAX_NAME + 1]`<br>`byte uAddress[6]` | The network, and the best of its access points |
+| `uint uChannel` | Up to 14 is 2.4 GHz, the others are 5 GHz |
+| `int iSignal` | In dBm: -30 is very strong, -90 hardly there |
+| `uint uSecurity` | `WIFISECURITY_OPEN`, `WIFISECURITY_WPA2`, or `WIFISECURITY_OTHER`: TediOS can not join it. `WIFISECURITY` is the `enum` |
+| `bool bSaved` | The system knows its password |
+| `uint uAge` | Milliseconds since it was heard last |
+
+| `WIFIERROR` | Meaning |
+|---|---|
+| `WIFIERROR_NONE` | Nothing went wrong |
+| `WIFIERROR_NOT_FOUND` | Nobody has this name |
+| `WIFIERROR_SECURITY` | It has `WIFISECURITY_OTHER`, or needs a password and none was given, or the other way around |
+| `WIFIERROR_NO_ANSWER`<br>`WIFIERROR_REFUSED`<br>`WIFIERROR_LOST` | The access point does not answer, does not want this system, or is not heard anymore |
+| `WIFIERROR_KEY` | The password is wrong |
+| `WIFIERROR_ADAPTER` | The adapter does not work |
+
+`WIFI_MAX_NAME` is 32 and `WIFI_MAX_PASSWORD` 64. `WIFICONNECT` is what `Connect()` gives to the [system call](SystemCalls.md): `sName`, `sPassword` and `bSave`.
 
 ## TcpConnection
 

@@ -31,7 +31,7 @@ int utoa(unsigned int uValue, char *sOutValue);
 char *strcat(char *s, const char *append);
 char *strncat(char *dst, const char *src, uint n);
 char *strncpy(char *dst, const char *src, uint n);
-char memcmp(void *_m1, void *_m2, int n);
+char memcmp(const void *_m1, const void *_m2, int n);
 int strcmp(const char *s1, const char *s2);
 int strncmp(const char *s1, const char *s2, uint n);
 char *strcpy(char *to, const char *from);

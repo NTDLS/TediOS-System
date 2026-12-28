@@ -429,6 +429,15 @@ enum SYSCALLNUMBER {
 	SYS_FORM_REQUESTCLOSE,		//(uint uForm) -> bool. As if the user closes it: it can ask a question first. Any form.
 	SYS_FORM_SETICON,			//(uint uForm, const uint *pIn) -> bool. FORM_ICON_SIZE * FORM_ICON_SIZE pixels of 0xAARRGGBB, for the taskbar. NULL for none.
 	SYS_FORM_GETICON,			//(uint uForm, uint *pOut) -> bool, false if it has none. Any form of the desktop.
+
+	//Wi-Fi. None of these waits, SYS_WIFI_GETSTATUS tells what becomes of it.
+	SYS_WIFI_GETSTATUS,			//(WIFISTATUS *pOut) -> bool, false if there is no adapter for Wi-Fi.
+	SYS_WIFI_SEARCH,			//() -> bool. Looks for all networks, which takes about 3 seconds. A connection stays.
+	SYS_WIFI_LIST,				//(WIFINETWORK *pOut, uint uMaxCount) -> count, also those that did not fit. What was found, the strongest first.
+	SYS_WIFI_CONNECT,			//(const WIFICONNECT *pIn) -> bool, false if the password can not be one, or there is no adapter. It is tried until
+								//	SYS_WIFI_DISCONNECT, or until the password was wrong.
+	SYS_WIFI_DISCONNECT,		//() -> bool. The system does not join another network by itself until its next start, or the adapter is plugged in again.
+	SYS_WIFI_FORGET,			//(const char *sName) -> bool. Removes a saved network. False if there was none.
 	SYS_SHUTDOWN				//(bool bRestart) Returns at once. Every form is asked to close, so that changes can be saved, and after at most 15
 								//	seconds the processes are terminated. Then the system turns off, or restarts.
 };
@@ -1167,7 +1176,7 @@ typedef struct _tag_Net_Info {
 	byte uMac[6];
 	bool bDhcp;			//The address came from DHCP.
 	bool bConfigured;	//Has an address.
-	bool bNoLink;		//No cable is connected. Only adapters on USB can tell, it is false for all others.
+	bool bNoLink;		//No cable is connected, or no Wi-Fi network. Only adapters on USB can tell, it is false for all others.
 	uint uIp;
 	uint uMask;
 	uint uGateway;
@@ -1176,6 +1185,66 @@ typedef struct _tag_Net_Info {
 	uint uFramesIn;
 	uint uFramesOut;
 } SYSNETINFO, *LPSYSNETINFO;
+
+#define WIFI_MAX_NAME			32
+#define WIFI_MAX_PASSWORD		64 //8 to 63 characters, or the key itself as 64 hex digits.
+
+enum WIFISECURITY {
+	WIFISECURITY_OPEN = 0,		//Everybody can read what is sent.
+	WIFISECURITY_WPA2,			//With a password.
+	WIFISECURITY_OTHER			//TediOS can not join it: WPA3 or WEP only, or it wants a user name.
+};
+
+enum WIFISTATE {
+	WIFI_IDLE = 0,				//No network is wanted.
+	WIFI_FAILED,				//It gave up, see uError.
+	WIFI_SEARCHING,				//The network is not there, or it did not work and is tried again.
+	WIFI_JOINING,
+	WIFI_SECURING,				//The access point has accepted this system, and checks the password.
+	WIFI_CONNECTED
+};
+
+//What went wrong last. It can be there while the network is tried again.
+enum WIFIERROR {
+	WIFIERROR_NONE = 0,
+	WIFIERROR_NOT_FOUND,		//Nobody has this name.
+	WIFIERROR_SECURITY,			//The network has WIFISECURITY_OTHER, or a password where none was given, or the other way around.
+	WIFIERROR_NO_ANSWER,		//The signal can be too weak.
+	WIFIERROR_REFUSED,
+	WIFIERROR_KEY,				//The password is wrong.
+	WIFIERROR_LOST,
+	WIFIERROR_ADAPTER
+};
+
+//A network that is there. One with several access points is only listed once, with the best of them.
+typedef struct _tag_Wifi_Network {
+	char sName[WIFI_MAX_NAME + 1];
+	byte uAddress[6];
+	uint uChannel;				//Up to 14 is 2.4 GHz, the others are 5 GHz.
+	int iSignal;				//In dBm: -30 is very strong, -90 hardly there.
+	uint uSecurity;				//WIFISECURITY_*
+	bool bSaved;				//The system knows its password, see SYS_WIFI_CONNECT.
+	uint uAge;					//Milliseconds since it was heard last.
+} WIFINETWORK;
+
+typedef struct _tag_Wifi_Connect {
+	char sName[WIFI_MAX_NAME + 1];
+	char sPassword[WIFI_MAX_PASSWORD + 1];	//"" for an open network, or for one that is saved.
+	bool bSave;					//Once it has worked, the system joins it by itself from then on.
+} WIFICONNECT;
+
+typedef struct _tag_Wifi_Status {
+	uint uState;				//WIFI_*
+	uint uError;				//WIFIERROR_*
+	bool bSearch;				//It looks for networks.
+	char sCard[32];
+	char sName[WIFI_MAX_NAME + 1];	//The network that is wanted, "" if there is none.
+	byte uAddress[6];			//The rest is 0 without a connection.
+	uint uChannel;
+	int iSignal;
+	uint uSpeed;				//Of the frames that are sent, in kBit/s.
+	uint uSecurity;
+} WIFISTATUS;
 
 typedef struct _tag_Net_Peer {
 	uint uLocalIp;

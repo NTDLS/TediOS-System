@@ -550,6 +550,24 @@ static bool AttachInterface(USBDEVICE *pDevice, const USBINTERFACE *pInterface)
 	return false;
 }
 
+//Where the numbers of an endpoint belong. NULL if nobody needs them, or there is no room: except for BulkOut, the first of each kind is enough.
+static USBPIPE *PlaceForEndpoint(USBINTERFACE *pInterface, uint uType, bool bIn)
+{
+	if(uType == USB_BULK && !bIn)
+	{
+		for(uint uPipe = 0; uPipe < USB_BULK_OUTS; uPipe++)
+		{
+			if(!pInterface->BulkOut[uPipe].uMaxPacket)
+			{
+				return &pInterface->BulkOut[uPipe];
+			}
+		}
+		return NULL;
+	}
+	USBPIPE *pPlace = (uType == USB_BULK) ? &pInterface->BulkIn : (uType == USB_INTERRUPT && bIn) ? &pInterface->InterruptIn : NULL;
+	return (pPlace && !pPlace->uMaxPacket) ? pPlace : NULL;
+}
+
 //Goes through what follows the configuration descriptor. Returns how many interfaces are used. An interface can have alternatives, only the first is used.
 static uint AttachInterfaces(USBDEVICE *pDevice, const byte *pConfig, uint uBytes)
 {
@@ -580,17 +598,13 @@ static uint AttachInterfaces(USBDEVICE *pDevice, const byte *pConfig, uint uByte
 		{
 			const ENDPOINTDESCRIPTOR *pNew = (const ENDPOINTDESCRIPTOR *)pEntry;
 			const uint uType = pNew->uAttributes & 3;
-			const bool bIn = (pNew->uEndpoint & USB_IN) != 0;
-			pLast = (uType == USB_BULK) ? (bIn ? &Interface.BulkIn : &Interface.BulkOut) : (uType == USB_INTERRUPT && bIn) ? &Interface.InterruptIn : NULL;
-			if(pLast && !pLast->uMaxPacket)
+			pLast = PlaceForEndpoint(&Interface, uType, (pNew->uEndpoint & USB_IN) != 0);
+			if(pLast)
 			{
 				pLast->uEndpoint = pNew->uEndpoint;
 				pLast->uType = uType;
 				pLast->uMaxPacket = pNew->uMaxPacket & 0x7FF;
 				pLast->uInterval = pNew->uInterval;
-			}
-			else{
-				pLast = NULL; //The first of each kind is enough.
 			}
 		}
 		else if(pEntry[1] == USB_DESC_COMPANION && pEntry[0] >= 6 && pLast)

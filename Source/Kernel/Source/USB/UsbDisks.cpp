@@ -421,7 +421,7 @@ static void UsbDisks_Detach(void *pContext)
 
 bool UsbDisks_Attach(USBDEVICE *pDevice, const USBINTERFACE *pInterface)
 {
-	if(pInterface->uProtocol != BULK_PROTOCOL || !pInterface->BulkIn.uMaxPacket || !pInterface->BulkOut.uMaxPacket)
+	if(pInterface->uProtocol != BULK_PROTOCOL || !pInterface->BulkIn.uMaxPacket || !pInterface->BulkOut[0].uMaxPacket)
 	{
 		gBroken = true;
 		return false;
@@ -436,13 +436,13 @@ bool UsbDisks_Attach(USBDEVICE *pDevice, const USBINTERFACE *pInterface)
 	pBulk->pCommand = UsbPages(1);
 	pBulk->pBuffer = UsbPages(BUFFER_PAGES);
 	const HOST *pHost = pDevice->pHost;
-	const uint uMaxPacket = (pInterface->BulkIn.uMaxPacket < pInterface->BulkOut.uMaxPacket) ? pInterface->BulkIn.uMaxPacket : pInterface->BulkOut.uMaxPacket;
+	const uint uMaxPacket = (pInterface->BulkIn.uMaxPacket < pInterface->BulkOut[0].uMaxPacket) ? pInterface->BulkIn.uMaxPacket : pInterface->BulkOut[0].uMaxPacket;
 	pBulk->uMaxPart = pHost->uMaxBytes;
 	if(pHost->uMaxPackets && pHost->uMaxPackets * uMaxPacket < pBulk->uMaxPart)
 	{
 		pBulk->uMaxPart = pHost->uMaxPackets * uMaxPacket;
 	}
-	if(!pBulk->pCommand || !pBulk->pBuffer || !UsbOpen(&pBulk->In, pDevice, &pInterface->BulkIn) || !UsbOpen(&pBulk->Out, pDevice, &pInterface->BulkOut)
+	if(!pBulk->pCommand || !pBulk->pBuffer || !UsbOpen(&pBulk->In, pDevice, &pInterface->BulkIn) || !UsbOpen(&pBulk->Out, pDevice, &pInterface->BulkOut[0])
 		|| !UsbAddFunction(pDevice, UsbDisks_Detach, pBulk))
 	{
 		gBroken = true;

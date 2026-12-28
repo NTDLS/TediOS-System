@@ -123,6 +123,8 @@ typedef struct _tag_Usb_Transfer {
 	struct _tag_Usb_Transfer *pNext;	//Of those that are pending on this host.
 } USBTRANSFER;
 
+#define USB_BULK_OUTS		4
+
 //What the descriptors say about a part of a device that has a function of its own.
 typedef struct _tag_Usb_Interface {
 	byte uNumber;
@@ -131,7 +133,7 @@ typedef struct _tag_Usb_Interface {
 	byte uProtocol;
 	uint uReportBytes;			//Of the report descriptor of a keyboard or mouse.
 	USBPIPE BulkIn;				//Only the numbers are filled in, for UsbOpen(). uMaxPacket is 0 if there is none.
-	USBPIPE BulkOut;
+	USBPIPE BulkOut[USB_BULK_OUTS]; //In the order of the device. A network adapter can have one for each kind of frame.
 	USBPIPE InterruptIn;
 } USBINTERFACE;
 

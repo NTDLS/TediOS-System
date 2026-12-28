@@ -21,8 +21,7 @@ namespace Network {
 	//A fixed address, from uIp, uMask, uGateway and uDns. Until TediOS starts again: System\Network.yaml keeps it.
 	bool Configure(const SYSNETINFO *pIn);
 	bool UseDhcp(void);						//Asks DHCP for an address, waits up to 10 seconds.
-	//For a server, which can start before the cable is plugged in: waits until DHCP gave an address, and says so. False if
-	//	there is no network card, which it says too, or CTRL+C came.
+	//For a server, which can start before the cable or an adapter is plugged in: waits until there is an address, and says so. False if CTRL+C came.
 	bool WaitForAddress(SYSNETINFO *pOut);
 	uint Ping(uint uIp, uint uTimeout, uint uSequence); //Milliseconds, or NET_TIMEOUT / NET_ERROR.
 	bool Resolve(const char *sName, uint *pIp);	//A name like "example.com", or "10.0.0.1".

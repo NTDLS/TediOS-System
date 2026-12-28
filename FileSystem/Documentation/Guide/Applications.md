@@ -20,6 +20,7 @@ These need the desktop: start them from its Task menu, or by their name with *Ru
 | `modelview [file]` | Displays 3D models, from OBJ files | Loading a [Mesh](../Libraries/Game3D.md#mesh), dragging it around |
 | `paint [file]` | Picture editor | Drawing in an `Image`, custom controls, undo |
 | `sqlstudio [file]` | [SQL Studio](#sqlstudio): SQLite databases | `DataGrid`, `ScintillaEditor`, `TabStrip`, `Splitter`, SQL in a thread that can be stopped |
+| `wireless` | [Wireless](#wireless): connects to a Wi-Fi network | A `ListView` that changes by itself, a dialog with a password |
 | `startup` | [Startup](#startup): what runs when TediOS starts | `ListView` with check boxes, a dialog, [StartupFile](../Libraries/StartupFile.md) |
 | `visualdev [file]` | [Visual Dev](VisualDev.md): writes, builds, runs and debugs applications | `ToolBar`, `TabStrip` with tabs that can be closed, `ScintillaEditor` with marks, `PipedProcess` with a `Timer`, `TreeList` |
 | `cmd [command]` | The shell in a form | `ConsoleView` |
@@ -210,6 +211,18 @@ begin a transaction, so what they change is saved at once. `BEGIN`, `COMMIT` and
 
 A result displays up to 100,000 rows. Databases with a write-ahead log, from other systems, can not be opened: the message says how to change
 them. On a CD they are read-only.
+
+### wireless
+
+Wireless displays the Wi-Fi networks that are there, and the connection with its address. It is in the menu *Tools*. [Setting up the network](Network.md#wi-fi) says what TediOS can join.
+
+| To do | How |
+|---|---|
+| Connect | Select a network, then *Connect*, Enter, or a double click. It asks for the password, unless the network is saved or open |
+| Connect to a network that hides its name | *Hidden...* |
+| End the connection | *Disconnect* |
+| Remove a saved password | *Forget* |
+| Look again | *Search*. Without a connection, it does that by itself every 20 seconds |
 
 ### startup
 
@@ -426,6 +439,10 @@ The exit code is 0 if it is done, 1 if you stopped it, and 2 if it was not possi
 | `ipconfig /renew` | Asks DHCP for an address | |
 | `ipconfig /reload` | Uses [`System\Network.yaml`](Network.md) again, after changing it | |
 | `ipconfig /static ip [mask [gateway [dns...]]]` | Sets a fixed address, until TediOS starts again. [`System\Network.yaml`](Network.md) is for one that stays | |
+| `wifi` | Displays the [Wi-Fi](Network.md#wi-fi) connection | [Wifi](../API/Network.md#wifi) |
+| `wifi list` | Looks for the networks that are there | |
+| `wifi connect <name>` | Connects to one of them, and asks for the password. Nothing is needed for one that is saved | Typing a password in the console |
+| `wifi disconnect`<br>`wifi forget <name>` | Ends the connection, or removes the saved password | |
 | `ping <name> [count]` | Sends pings, 4 if not given. 0 goes on until Ctrl+C | `Network::Ping()` |
 | `fetch [http://\|https://]name[:port]/path [file]` | Gets a page over HTTP or [HTTPS](../Libraries/Tls.md), and displays or saves it. Goes where the server sends it | [Http](../Libraries/Http.md): a file in pieces |
 | `git <command>` | [Git](#git): gets repositories, and keeps the history of files | A pack format, `Zlib`, `SHA1`, [HTTP](../Libraries/Http.md) with a login, comparing and merging texts |

@@ -9,6 +9,9 @@ TCP/IP is in `Source/Kernel/Source/Network`. What processes use is in [Network](
 | `UDP.cpp` | UDP for processes |
 | `NetDevice.h` | What a driver has to have |
 | `NetStack.h` | What these files share |
+| `Wifi.cpp` | [Wi-Fi](#wi-fi): the thread of the adapter, and the system calls |
+| `SavedNetworks.cpp` | `System\Wifi.yaml` |
+| `Source/Common/Wifi` | The connection to an access point, and its encryption |
 
 ## Cards
 
@@ -27,8 +30,9 @@ An [adapter on USB](#adapters-on-usb) can take its place.
 | `RTL8125` | Realtek 8125, 2.5 Gbit/s, also the 8125K, the 9151A and the Killer E3000 | On the mainboards of many PCs since about 2019 |
 | `RTL8139` | Realtek RTL8139, 100 Mbit/s | PCs from about 1998 to 2008 |
 | `AX88179` | ASIX AX88179 and AX88178A, 1 Gbit/s, on USB | Adapters from ASIX, Belkin, D-Link, Lenovo, Samsung, Sitecom and others. Not the AX88179A, which the log displays as release 2.00 |
+| `RTL8821AU` | Realtek RTL8811AU and RTL8821AU, [Wi-Fi](#the-realtek-rtl8811au) with 2.4 and 5 GHz, on USB | Adapters from Realtek, Buffalo, D-Link, Edimax, Elecom, Netgear, TP-Link and others |
 
-Some newer PCs have a Realtek 8126 (5 Gbit/s) or an Intel I210 or I211, and there is no driver for those yet, nor for Wi-Fi. The start screen and the log then display which card it
+Some newer PCs have a Realtek 8126 (5 Gbit/s) or an Intel I210 or I211, and there is no driver for those yet, nor for the Wi-Fi of a notebook. The start screen and the log then display which card it
 is, like `Network: no driver works with the card 8086:1533.`
 
 | Driver | Tested with |
@@ -41,6 +45,8 @@ is, like `Network: no driver works with the card 8086:1533.`
 | `I225` | Only a model of the card on Windows, for each of its 14 device numbers: 1.8 million received and 2.5 million sent frames, with the same trouble |
 | `RTL8111` | Only a model of the card on Windows, for each of its 17 versions: 5 million received and 8 million sent frames, with damaged frames, full rings and errors of the bus |
 | `RTL8125` | Only a model of the card on Windows, for each of its 8 versions, cold and warm: 2.4 million received and 4 million sent frames, with the same trouble. Its settings are compared with the source of Linux |
+| `AX88179` | Nothing yet. Only the change from one device to another, see [below](#adapters-on-usb) |
+| `RTL8821AU` | Only a model of the chip with 6 access points, in VirtualBox: see [below](#how-wi-fi-was-tested) |
 
 No driver has run on a real card yet. The tests before December 2026 are from when the drivers were a part of the kernel. [A real PC](../Guide/Installing.md#the-network-of-a-real-pc) says what to look at.
 
@@ -52,8 +58,9 @@ add a card.
 An adapter can be plugged in and out at any time, so there can be several devices. One of them is the network, in this order:
 
 1. An adapter with a cable. Somebody has plugged it in to use it.
-2. The card that was there when TediOS started. Its driver does not say whether it has a cable.
-3. An adapter without a cable.
+2. An adapter for Wi-Fi with a connection.
+3. The card that was there when TediOS started. Its driver does not say whether it has a cable.
+4. An adapter without a cable or a connection.
 
 `ChooseDevice()` in `Network.cpp` looks at that whenever an adapter comes, goes, or gets or loses its cable. The new device gets the address of `System\Network.yaml`, or asks DHCP. Connections stay if it gets the same
 address, otherwise they time out. The log says what happens:
@@ -78,6 +85,62 @@ There is no public manual for this chip. What its registers do is from the drive
 - `Work()` asks the PHY every second whether there is a cable. The interrupt pipe of the chip is not used.
 - After a transfer that failed, the pipe is reset, and the log says so.
 - There can only be one of these adapters at a time.
+
+## Wi-Fi
+
+An access point is the cable of an adapter for Wi-Fi: `Network::SetLink()` says whether there is one, and the network stack knows nothing else. Three parts work together:
+
+| Part | What it does |
+|---|---|
+| The driver | Sends and receives frames of 802.11, changes the channel, and tells the chip about the access point |
+| `Common/Wifi`, `WifiStation` | Looks for networks, joins one, agrees on the keys (WPA2), encrypts, and makes Ethernet frames of those of 802.11 and back. It knows nothing of the kernel, so it can be tested without it |
+| `Network/Wifi.cpp` | Has the thread that calls both, the rings of frames for the network stack, the saved networks and the system calls |
+
+`Wifi::Add()` takes a `WIFIDEVICE` from the driver:
+
+| Member | What it has to do |
+|---|---|
+| `pNetwork` | The `NETDEVICE`, with its name and address |
+| `pContext` | For the functions |
+| `pChannels`, `uChannels` | The channels that it can use |
+| `Start()`, `Stop()` | Makes the chip ready, also after it broke. It can take seconds |
+| `Work(uNow)` | Gives the received frames to `Wifi::Input()`. Returns in how many milliseconds it wants to be called again, or `WIFI_ADAPTER_BROKEN`: then it is stopped and started, 5 times at most, until somebody wants a search |
+| `HasRoom()` | For one more frame that is sent |
+| `SetChannel()`, `SetLink()`, `Send()` | See `WIFIRADIO` in `WifiStation.h` |
+
+Only the thread calls these, so they can wait. `Wifi::Wake()` wakes it, also from an interrupt. When the adapter is unplugged, `Wifi::Remove()` ends the thread, and removes the adapter from the network.
+
+- The frames are those of 802.11a and 802.11g. The faster 802.11n and 802.11ac need groups of frames, and are not there yet.
+- The encryption is done by the processor, not by the chip.
+- On the channels of 5 GHz where radars have priority, and on 12 and 13, it only listens until it has heard an access point.
+- When an access point is not heard for some seconds, or ends the connection, the network is searched again. A wrong password is not tried forever: the state is `WIFI_FAILED` then.
+- The log has each step, but never the password or a key. `log wi-fi` displays them:
+
+```
+[Kernel] Wi-Fi: Joining "Home" at 02:11:22:33:24:01, channel 36, signal -55 dBm.
+[Kernel] Wi-Fi: Authenticated.
+[Kernel] Wi-Fi: Associated, number 5.
+[Kernel] Wi-Fi: Keys: message 1 of 4 was received.
+[Kernel] Wi-Fi: Keys: the one for the group is number 1.
+[Kernel] Wi-Fi: Keys: message 3 of 4 was received, and the last one was sent.
+[Kernel] Wi-Fi: Connected with 54 MBit/s.
+```
+
+## The Realtek RTL8811AU
+
+There is no public manual for this chip either. What its registers do is from the driver `rtwn` of FreeBSD. `Chip.cpp` has the registers, `Tables.cpp` their first values, and `RTL8821AU.cpp` the pipes of USB.
+
+- The chip has a processor of its own, and needs a program for it: `System\Drivers\RTL8821AU.fw`, which is from Realtek. `RTL8821AU.license.txt` has its licence. Without the file, the adapter does not work.
+- It has up to 4 pipes for sending. Frames that keep the connection go to the first, and data to the third, or to the second if there are only two.
+- It puts several received frames into one transfer. When the buffer is full, a frame goes on in the next one.
+- The end of a frame that is sent is a packet that is not full, so one that fills its last packet is followed by an empty one.
+- Its memory says how strong it may send on each channel, and which amplifiers it has.
+
+### How Wi-Fi was tested
+
+- `Chip.cpp` and the source of FreeBSD ran on Windows with the same model of the registers: 300 adapters with different factory settings, all channels. The registers get the same values, except a few that are different on purpose.
+- `WifiStation` ran on Windows with simulated access points, whose encryption is another implementation: 14 tests, like wrong passwords, lost and repeated frames, new keys, access points that disappear, and 120,000 random frames.
+- All of it ran in VirtualBox, with the model of the chip behind the real driver: 13,000 requests over the encrypted connection in half a minute, damaged transfers, a chip that stops answering, and an adapter that is unplugged 12 times.
 
 ## The address
 
