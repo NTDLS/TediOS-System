@@ -1,0 +1,15 @@
+# Brotli compression, for curl and WebKit. See README.txt.
+separate
+archive
+uses Newlib
+
+option -O2
+option -w
+option -ffunction-sections
+option -fdata-sections
+
+user-include Original\include
+
+sources Original\common
+sources Original\dec
+sources Original\enc
