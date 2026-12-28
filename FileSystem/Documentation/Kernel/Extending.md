@@ -130,7 +130,7 @@ Commands are in `Source/Apps/Shell`, see [The shell](../Guide/Shell.md#in-the-so
 ## Testing
 
 - `Serial->Log()` writes to the [log](../Guide/Running.md#the-log), also where nothing can be displayed.
-- `procstress` starts, kills and crashes processes from many threads, and `iostress` and `sqlstress` use the files, and `netstress` the network. Run them after every change of the kernel.
+- `procstress` starts, kills and crashes processes from many threads, and `iostress` and `sqlstress` use the files, `netstress` the network, and `memtest` the memory of processes. Run them after every change of the kernel.
 - Test with one and with several CPUs: `Emulators\HyperV\Run.bat --cpus 1`, and without.
 - `ps` before and after displays threads and memory that were not freed. `memory` does too.
 - `desktoptest`, `vidtest` and `formtest` test the desktop, graphics and forms. `hashcol` keeps every CPU busy.
