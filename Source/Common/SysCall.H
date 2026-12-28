@@ -450,8 +450,12 @@ enum SYSCALLNUMBER {
 	SYS_MEM_DECOMMIT,			//(uintptr_t uAddress, uintptr_t uBytes) -> bool. Frees the memory, the addresses stay reserved.
 	SYS_MEM_PROTECT,			//(uintptr_t uAddress, uintptr_t uBytes, uint uAccess) -> bool. All of it has to be committed, except with
 								//	MEMORYACCESS_NONE, which leaves what is not.
-	SYS_MEM_RELEASE				//(uintptr_t uAddress, uintptr_t uBytes) -> bool. Frees the memory and the addresses, of all or part of what was
+	SYS_MEM_RELEASE,			//(uintptr_t uAddress, uintptr_t uBytes) -> bool. Frees the memory and the addresses, of all or part of what was
 								//	reserved.
+	SYS_THREAD_SUSPEND,			//(uint uId) -> bool. Another thread of this process does not run its own code until it is resumed; returns once it
+								//	stopped. False also if the caller is being suspended itself. Each call needs its own SYS_THREAD_RESUME.
+	SYS_THREAD_RESUME,			//(uint uId) -> bool, false if it was not suspended.
+	SYS_THREAD_GETREGISTERS		//(uint uId, DEBUGREGISTERS *pOut) -> bool. Of a suspended thread of this process: what it has in its own code.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

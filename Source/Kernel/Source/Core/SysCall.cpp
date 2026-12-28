@@ -647,6 +647,7 @@ extern "C" void SysCall_Handler(struct regs *r)
 	Scheduler::ReturnToProcess();
 	EndIfKilled();
 	Debugging::BeforeReturn();
+	Debugging::ParkIfSuspended();
 	Bkl::AssertFree("a system call");
 }
 
@@ -719,6 +720,23 @@ static uintptr_t Dispatch(struct regs *r)
 		case SYS_MEM_RELEASE:
 			uResult = VirtualMemory::Release(uP1, uP2);
 			break;
+		case SYS_THREAD_SUSPEND:
+			uResult = Debugging::SuspendThread(uP1);
+			break;
+		case SYS_THREAD_RESUME:
+			uResult = Debugging::ResumeThread(uP1);
+			break;
+		case SYS_THREAD_GETREGISTERS:
+		{
+			RequireOutput(r, uP2, sizeof(DEBUGREGISTERS));
+			DEBUGREGISTERS Registers;
+			uResult = Debugging::GetThreadRegisters(uP1, &Registers);
+			if(uResult)
+			{
+				memcpy((void *)uP2, &Registers, sizeof(Registers));
+			}
+			break;
+		}
 		case SYS_MEM_GETINFO:
 			RequireOutput(r, uP1, sizeof(SYSMEMORYINFO));
 			GetMemoryInfo((SYSMEMORYINFO *)uP1);

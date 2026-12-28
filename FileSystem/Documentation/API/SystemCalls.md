@@ -392,6 +392,9 @@ TCP/IP over the first network card that is found. An IP address is a `uint` with
 | 222 | `SYS_MEM_DECOMMIT` | `(uintptr_t uAddress, uintptr_t uBytes)` -> bool. Frees the memory, the addresses stay reserved. |
 | 223 | `SYS_MEM_PROTECT` | `(uintptr_t uAddress, uintptr_t uBytes, uint uAccess)` -> bool. Changes the access of committed pages. |
 | 224 | `SYS_MEM_RELEASE` | `(uintptr_t uAddress, uintptr_t uBytes)` -> bool. Frees the memory and the addresses. |
+| 225 | `SYS_THREAD_SUSPEND` | `(uint uId)` -> bool. Another thread of this process does not run its own code until it is resumed. |
+| 226 | `SYS_THREAD_RESUME` | `(uint uId)` -> bool, false if it was not suspended. |
+| 227 | `SYS_THREAD_GETREGISTERS` | `(uint uId, DEBUGREGISTERS *pOut)` -> bool. Of a suspended thread of this process. |
 
 ### Debugging
 

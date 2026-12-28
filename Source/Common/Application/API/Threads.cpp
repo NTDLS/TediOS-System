@@ -239,5 +239,22 @@ uint GetCpuFeatures(void)
 	return SysCall(SYS_CPU_GETFEATURES);
 }
 
+////////////////////////////////////////////////////////////////////////////////////////////////bool SuspendThread(uint uId)
+
+bool SuspendThread(uint uId)
+{
+	return SysCall(SYS_THREAD_SUSPEND, uId) != 0;
+}
+
+bool ResumeThread(uint uId)
+{
+	return SysCall(SYS_THREAD_RESUME, uId) != 0;
+}
+
+bool GetThreadRegisters(uint uId, DEBUGREGISTERS *pOut)
+{
+	return SysCall(SYS_THREAD_GETREGISTERS, uId, (uintptr_t)pOut) != 0;
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

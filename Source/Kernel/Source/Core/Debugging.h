@@ -42,6 +42,12 @@ namespace Debugging {
 	bool CopyRegisters(struct _tag_Process *pProcess, uint uThread, DEBUGREGISTERS *pOut);
 	void BeforeReturn(void);			//On the way back to the process: waits here while it is stopped. After it, interrupts are off.
 
+	//A process suspends threads of its own, see SYS_THREAD_SUSPEND. They wait in ParkIfSuspended(), which every way back to a process calls.
+	bool SuspendThread(uint uId);
+	bool ResumeThread(uint uId);
+	bool GetThreadRegisters(uint uId, DEBUGREGISTERS *pOut);
+	void ParkIfSuspended(void);
+
 	//The system calls, see SYS_DEBUG_*:
 	uint Expect(const char *sPath);
 	uint Attach(uint uProcess);

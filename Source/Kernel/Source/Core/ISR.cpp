@@ -115,6 +115,7 @@ extern "C" void ISR_FaultHandler(struct regs *r)
     HandleFault(r);
     if((r->cs & 3) == 3)
     {
+		Debugging::ParkIfSuspended(); //It can have slept, like to make the stack larger.
         StopInterrupts(); //HandleFault() turned them on. The way back starts them again.
         Bkl::AssertFree("a fault");
     }

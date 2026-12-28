@@ -502,6 +502,7 @@ static void HandleIrq(struct regs *r)
             Scheduler::ReturnToProcess();
             EndIfKilled();
             Debugging::BeforeReturn();
+            Debugging::ParkIfSuspended();
         }
         return;
     }
@@ -533,6 +534,7 @@ static void HandleIrq(struct regs *r)
             Scheduler::ReturnToProcess();
             EndIfKilled();
             Debugging::BeforeReturn();
+            Debugging::ParkIfSuspended();
         }
         return;
     }
@@ -563,6 +565,7 @@ static void HandleIrq(struct regs *r)
         Scheduler::ReturnToProcess();
         EndIfKilled(); //SYS_PROCESS_KILL, also for a process that never makes a system call.
         Debugging::BeforeReturn();
+        Debugging::ParkIfSuspended();
     }
 }
 

@@ -120,3 +120,30 @@ Each changes a `volatile uint` in one step, and returns what it was:
 | Function | What it does |
 |---|---|
 | `void SetThreadVariables(const void *pStart, uint uStartBytes, uint uBytes, uint uAlignment)` | Only for the start of an application that has `thread_local` variables, before anything uses them: how they start, and their size with those that start as zeros. Every thread gets a copy, this one at once. The start of an application does it by itself, see `link.ld` |
+
+## Suspending threads
+
+For a garbage collector, or whatever else has to look at what other threads have while they stand still.
+
+```cpp
+bool SuspendThread(uint uId);
+bool ResumeThread(uint uId);
+bool GetThreadRegisters(uint uId, DEBUGREGISTERS *pOut);
+```
+
+| Function | What it does |
+|---|---|
+| `SuspendThread()` | Stops another thread of the application. Returns once it runs none of its own code. `false` if there is no such thread, it is the caller, or the caller is being suspended itself |
+| `ResumeThread()` | Lets it go on. A thread that was suspended twice needs this twice. `false` if it was not suspended |
+| `GetThreadRegisters()` | The registers of a suspended thread. `uGeneral` is rax, rdx, rcx, rbx, rsi, rdi, rbp, rsp and r8 to r15, `uAddress` is rip. `false` if it is not suspended |
+
+- A thread is never stopped inside the kernel: a system call that it is in finishes, and can still write to memory of the application, then the thread
+  waits before it returns.
+- It can hold a lock, also that of the heap. While another thread is suspended, do not allocate, free or print, or do anything else that can need one of
+  its locks.
+- A function can use the 128 bytes below its stack pointer (rsp), so a garbage collector looks at the stack from `rsp - 128`.
+- For a thread inside a system call, the registers are those it made the call with. Its `Xmm` values can be old: a call is a function call, so the
+  compiler keeps nothing in them.
+- The application can end while threads are suspended.
+
+`suspendtest` tests them.

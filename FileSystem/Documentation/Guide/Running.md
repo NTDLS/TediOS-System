@@ -191,6 +191,7 @@ when all of it has arrived. Ctrl+C stops it on either side. This does not work i
 | `sqltest` | SQLite, the C functions under it, a process that exits in a transaction, and a stack that grows |
 | `iostress` | The speed of files, without and with the write cache |
 | `memtest` | Reserved and committed memory, and the accesses that must end a process |
+| `suspendtest` | Suspending and resuming threads on every CPU |
 | `sqlstress` | SQLite under load: many processes and threads, killed processes, random statements, and leaks |
 | `procstress` | Processes, pipes, consoles and forms under load, on every CPU |
 | `netstress` | TCP connections of the system to itself, many at once, on every CPU. `netstress /server` waits for another system, to test the network card |

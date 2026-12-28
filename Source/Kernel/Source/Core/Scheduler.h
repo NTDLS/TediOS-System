@@ -86,6 +86,8 @@ typedef struct _tag_Thread {
 	uintptr_t uStartStack;
 	struct regs *pStartRegisters;	//While a debugger holds it before its first instruction, see Debugging.h.
 	bool bInProcess;			//It has been in the process: its registers there are at the top of its kernel stack when it is in the kernel.
+	volatile uint uSuspended;	//How often SYS_THREAD_SUSPEND holds it, see Debugging.h. With the lock of the processes.
+	bool bStopped;				//While suspended: it was seen to be out of its process. With the lock of the processes.
 	int iExitCode;
 	bool bEnded;				//It is on its way out, and dead in a moment. With the lock of the processes.
 	uintptr_t uCr3;					//Its address space, the page directory of its process.

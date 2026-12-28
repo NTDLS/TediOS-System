@@ -42,6 +42,14 @@ void ExitThread(int iExitCode); //Does not return. Its stack is freed by WaitThr
 //	PROCESS_RUNNING if the time was up or CTRL+C came first, PROCESS_NOT_FOUND if there is no such thread.
 uint WaitThread(uint uId, uint uTimeout, int *pExitCode);
 uint GetThreadId(void);
+
+//Stops another thread of the application until ResumeThread(), for a garbage collector. Returns once it runs none of its own code; a system call that it
+//	is in still finishes. It can have a lock, also that of the heap: do not allocate or print while it is suspended. False if there is no such thread, it
+//	is the caller, or the caller is being suspended itself. Twice suspended needs twice resumed.
+bool SuspendThread(uint uId);
+bool ResumeThread(uint uId);	//False if it was not suspended.
+//The registers of a suspended thread, in the order of DEBUGREGISTERS. False if it is not suspended.
+bool GetThreadRegisters(uint uId, DEBUGREGISTERS *pOut);
 //One pointer that each thread has for itself, NULL at the start. When the thread has ended, WaitThread() calls pFree with it, which can be NULL.
 void SetThreadData(void *pData, void (*pFree)(void *pData) = NULL);
 void *GetThreadData(void);

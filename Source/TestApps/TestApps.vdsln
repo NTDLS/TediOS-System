@@ -14,6 +14,7 @@
     "ProcStress/ProcStress.vdproj",
     "SQLStress/SQLStress.vdproj",
     "SQLTest/SQLTest.vdproj",
+    "SuspendTest/SuspendTest.vdproj",
     "ThreadTest/ThreadTest.vdproj",
     "VidTest/VidTest.vdproj"
   ]

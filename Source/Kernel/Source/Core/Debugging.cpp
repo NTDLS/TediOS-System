@@ -15,6 +15,7 @@
 #include "MemoryManager.h"
 #include "Paging.H"
 #include "Scheduler.h"
+#include "Smp.h"
 #include "System.h"
 
 #include "../Drivers/Timer.H"
@@ -278,10 +279,12 @@ uintptr_t Debugging::ThreadStarts(uintptr_t uEntry, uintptr_t uStack, uintptr_t 
 		uStartFlags = Start.rflags & FLAG_TRAP;		//Its first instruction is a step.
 		KLock_Release(&gProcessLock, uFlags);
 	}
+	Debugging::ParkIfSuspended(); //Before its first instruction.
 	pThread->bInProcess = true;
 	return uStartFlags;
 }
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //The next instruction of a step. Returns true if that is all: it is still in the range, or it is not a step any more.
 static bool ContinueStep(struct regs *r, DEBUGEVENT *pEvent)
 {
@@ -678,6 +681,135 @@ uint Debugging::ListModules(uint uId, DEBUGMODULE *pOut, uint uMaxCount)
 	const uint uCount = Images::ListModules(pProcess->pImage, pOut, uMaxCount);	//These do not change while there is a process.
 	ReleaseProcess(pProcess);
 	return uCount;
+}
+
+////////////////////////////////////////////////////////////////////////
+//Suspending: a thread is stopped by not letting it back to its process. So it never stops in the kernel, where it can hold locks.
+
+//It can not run its own code any more, once it has been asked to suspend: it waits, is ready, or is in a system call, and each of those ends in
+//	ParkIfSuspended(). One that runs without a system call can still be in its process.
+static bool IsHeld(const THREAD *pThread)
+{
+	__sync_synchronize(); //uSuspended is written before this reads, and the other way round in ParkIfSuspended().
+	return pThread->uState != THREAD_RUNNING || pThread->uSysCall != NO_SYSCALL;
+}
+
+bool Debugging::SuspendThread(uint uId)
+{
+	PROCESS *pProcess = CurrentProcess();
+	THREAD *pOwn = Scheduler::Current();
+	uint uFlags = KLock_Acquire(&gProcessLock);
+	THREAD *pThread = FindThread(pProcess, uId);
+	//A caller that is being suspended itself does not get to suspend: otherwise two could stop each other for good.
+	const bool bOK = pThread && pThread != pOwn && !pOwn->uSuspended;
+	if(bOK)
+	{
+		pThread->uSuspended++;
+	}
+	KLock_Release(&gProcessLock, uFlags);
+
+	for(uint uTry = 0; bOK; uTry++)
+	{
+		uFlags = KLock_Acquire(&gProcessLock);
+		pThread = FindThread(pProcess, uId);
+		//Once seen, that stays so: it can not go back. It can still wake in ParkIfSuspended() for a moment, and look like it runs.
+		const bool bHeld = pThread && (pThread->bStopped || IsHeld(pThread));
+		if(bHeld && pThread->uSuspended)
+		{
+			pThread->bStopped = true;
+		}
+		const uint uCpu = pThread ? pThread->uCpu : 0;
+		KLock_Release(&gProcessLock, uFlags);
+		if(!pThread || pProcess->bKilled)
+		{
+			break; //It ended.
+		}
+		if(bHeld)
+		{
+			return true;
+		}
+		//The interrupt takes it to the kernel. Again, in case it was there already when the last one came.
+		if(uTry % 1000 == 0)
+		{
+			Smp::Wake(Scheduler::GetCpu(uCpu)->uApicId);
+		}
+		if(uTry >= 100000)
+		{
+			(void)Scheduler::Sleep(1, false);
+		}
+		__asm__ __volatile__ ("pause" : : : "memory");
+	}
+	return false;
+}
+
+bool Debugging::ResumeThread(uint uId)
+{
+	PROCESS *pProcess = CurrentProcess();
+	const uint uFlags = KLock_Acquire(&gProcessLock);
+	THREAD *pThread = FindThread(pProcess, uId);
+	const bool bOK = pThread && pThread->uSuspended;
+	if(bOK)
+	{
+		pThread->uSuspended--;
+		pThread->bStopped = pThread->bStopped && pThread->uSuspended;
+	}
+	KLock_Release(&gProcessLock, uFlags);
+	if(bOK)
+	{
+		Scheduler::WakeAll(&pProcess->Resumed);
+	}
+	return bOK;
+}
+
+bool Debugging::GetThreadRegisters(uint uId, DEBUGREGISTERS *pOut)
+{
+	PROCESS *pProcess = CurrentProcess();
+	const uint uFlags = KLock_Acquire(&gProcessLock);
+	THREAD *pThread = FindThread(pProcess, uId);
+	const bool bOK = pThread && pThread->uSuspended && pThread->bStopped;
+	if(bOK && !pThread->bInProcess && !pThread->pStartRegisters)
+	{
+		//It did not run yet: what it starts with.
+		struct regs Start;
+		memset(&Start, 0, sizeof(Start));
+		Start.rip = pThread->uStartAddress;
+		Start.rsp = pThread->uStartStack;
+		Start.rdi = pThread->uStartArgument;
+		CopyOut(&Start, pOut);
+	}
+	else if(bOK)
+	{
+		CopyOut(RegistersOf(pThread), pOut);
+		if(pThread->bFpuUsed)
+		{
+			memcpy(pOut->Xmm, Scheduler::FpuState(pThread) + FXSAVE_XMM, sizeof(pOut->Xmm));
+		}
+	}
+	KLock_Release(&gProcessLock, uFlags);
+	return bOK;
+}
+
+void Debugging::ParkIfSuspended(void)
+{
+	THREAD *pThread = Scheduler::Current();
+	__sync_synchronize();
+	if(!pThread->uSuspended)
+	{
+		return;
+	}
+	PROCESS *pProcess = CurrentProcess();
+	StartInterrupts();
+	for(;;)
+	{
+		const uint uSeen = pProcess->Resumed.uGeneration;
+		if(!pThread->uSuspended || pProcess->bKilled)
+		{
+			break;
+		}
+		(void)Scheduler::Wait(&pProcess->Resumed, uSeen, WAIT_FOREVER, false); //Kill() wakes it too.
+	}
+	EndIfKilled();
+	StopInterrupts();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
