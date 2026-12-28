@@ -197,8 +197,8 @@ stays on.
 
 The card interrupts when a frame arrives. The handler only turns off that interrupt and wakes a network thread. The thread takes all frames,
 handles them, runs the timers of DHCP and TCP, and wakes the system calls that wait. It also looks every 100 ms without an interrupt, and the log
-says so if frames keep arriving without one ("does not arrive anymore"). A card
-whose interrupt does not work is polled every 5 ms.
+says so if frames keep arriving without one ("do not arrive anymore"). A card
+whose interrupt does not work, or does not come anymore, is polled every 5 ms.
 
 PCI cards use the interrupt that the BIOS gave them. For an ISA NE2000, which is set with jumpers, the driver makes the card interrupt and looks
 which one came.

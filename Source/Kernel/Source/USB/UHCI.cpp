@@ -204,10 +204,15 @@ static bool Uhci_Acknowledge(HOST *pHost)
 }
 
 //It can not interrupt for its ports, the USB thread looks at them.
+static void Uhci_AllowInterrupts(HOST *pHost, bool bAllow)
+{
+	outportw(pHost->uIoBase + REG_INTERRUPTS, bAllow ? INTERRUPT_ALL : 0);
+}
+
 static void Uhci_EnableInterrupts(HOST *pHost)
 {
 	outportw(pHost->uIoBase + REG_STATUS, STATUS_REASONS);
-	outportw(pHost->uIoBase + REG_INTERRUPTS, INTERRUPT_ALL);
+	Uhci_AllowInterrupts(pHost, true);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -509,7 +514,7 @@ static bool Uhci_Submit(USBTRANSFER *pTransfer)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-const USBHOSTDRIVER gUhciDriver = { "UHCI", Uhci_Start, Uhci_Stop, Uhci_EnableInterrupts, Uhci_Acknowledge, Uhci_Check, Uhci_PortStatus, Uhci_ResetPort,
+const USBHOSTDRIVER gUhciDriver = { "UHCI", Uhci_Start, Uhci_Stop, Uhci_EnableInterrupts, Uhci_AllowInterrupts, Uhci_Acknowledge, Uhci_Check, Uhci_PortStatus, Uhci_ResetPort,
 	Uhci_AddDevice, Uhci_RemoveDevice, Uhci_ChangeDevice, Uhci_OpenPipe, Uhci_ClosePipe, Uhci_Submit, Uhci_Cancel, Uhci_ResetPipe, false };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

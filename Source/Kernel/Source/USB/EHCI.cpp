@@ -208,11 +208,18 @@ static bool Ehci_Acknowledge(HOST *pHost)
 	return true;
 }
 
+static void Ehci_AllowInterrupts(HOST *pHost, bool bAllow)
+{
+	EHCI *pEhci = (EHCI *)pHost->pData;
+	UsbWrite(pEhci->pOperational, OP_INTERRUPTS, bAllow ? (STATUS_DONE | STATUS_ERROR | STATUS_PORTS) : 0);
+	(void)UsbRead(pEhci->pOperational, OP_INTERRUPTS);
+}
+
 static void Ehci_EnableInterrupts(HOST *pHost)
 {
 	EHCI *pEhci = (EHCI *)pHost->pData;
 	UsbWrite(pEhci->pOperational, OP_STATUS, STATUS_DONE | STATUS_ERROR | STATUS_PORTS);
-	UsbWrite(pEhci->pOperational, OP_INTERRUPTS, STATUS_DONE | STATUS_ERROR | STATUS_PORTS);
+	Ehci_AllowInterrupts(pHost, true);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -650,7 +657,7 @@ static bool Ehci_Submit(USBTRANSFER *pTransfer)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-const USBHOSTDRIVER gEhciDriver = { "EHCI", Ehci_Start, Ehci_Stop, Ehci_EnableInterrupts, Ehci_Acknowledge, Ehci_Check, Ehci_PortStatus, Ehci_ResetPort,
+const USBHOSTDRIVER gEhciDriver = { "EHCI", Ehci_Start, Ehci_Stop, Ehci_EnableInterrupts, Ehci_AllowInterrupts, Ehci_Acknowledge, Ehci_Check, Ehci_PortStatus, Ehci_ResetPort,
 	Ehci_AddDevice, Ehci_RemoveDevice, Ehci_ChangeDevice, Ehci_OpenPipe, Ehci_ClosePipe, Ehci_Submit, Ehci_Cancel, Ehci_ResetPipe, false };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -379,6 +379,14 @@ static bool Xhci_Acknowledge(HOST *pHost)
 	return true;
 }
 
+static void Xhci_AllowInterrupts(HOST *pHost, bool bAllow)
+{
+	XHCI *pXhci = (XHCI *)pHost->pData;
+	const uint uCommand = UsbRead(pXhci->pOperational, OP_COMMAND) & ~COMMAND_INTERRUPTS;
+	UsbWrite(pXhci->pOperational, OP_COMMAND, uCommand | (bAllow ? COMMAND_INTERRUPTS : 0));
+	(void)UsbRead(pXhci->pOperational, OP_COMMAND);
+}
+
 static void Xhci_EnableInterrupts(HOST *pHost)
 {
 	XHCI *pXhci = (XHCI *)pHost->pData;
@@ -386,7 +394,7 @@ static void Xhci_EnableInterrupts(HOST *pHost)
 	//First what is left from before. Else the controller could raise its line for that at once, and not have a reason anymore that Acknowledge() can clear.
 	UsbWrite(pXhci->pOperational, OP_STATUS, STATUS_INTERRUPT);
 	UsbWrite(pXhci->pRuntime, INT_MANAGEMENT, INT_PENDING | INT_ENABLE);
-	UsbWrite(pXhci->pOperational, OP_COMMAND, UsbRead(pXhci->pOperational, OP_COMMAND) | COMMAND_INTERRUPTS);
+	Xhci_AllowInterrupts(pHost, true);
 	WriteAddress(pXhci->pRuntime, INT_DEQUEUE, DeviceAddress(&pXhci->pEvents[pXhci->uNextEvent]) | INT_BUSY);
 }
 
@@ -973,7 +981,7 @@ static bool Xhci_Submit(USBTRANSFER *pTransfer)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-const USBHOSTDRIVER gXhciDriver = { "xHCI", Xhci_Start, Xhci_Stop, Xhci_EnableInterrupts, Xhci_Acknowledge, Xhci_Check, Xhci_PortStatus, Xhci_ResetPort,
+const USBHOSTDRIVER gXhciDriver = { "xHCI", Xhci_Start, Xhci_Stop, Xhci_EnableInterrupts, Xhci_AllowInterrupts, Xhci_Acknowledge, Xhci_Check, Xhci_PortStatus, Xhci_ResetPort,
 	Xhci_AddDevice, Xhci_RemoveDevice, Xhci_ChangeDevice, Xhci_OpenPipe, Xhci_ClosePipe, Xhci_Submit, Xhci_Cancel, Xhci_ResetPipe, true };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -24,6 +24,7 @@
 #include "../Core/Paging.H"
 #include "../Core/Scheduler.h"
 #include "../Core/Smp.h"
+#include "../Core/IoApic.h"
 #include "../Drivers/SerialPort.h"
 #include "../../../Common/SFSFormat.H"
 #include "../Drivers/Timer.H"
@@ -37,6 +38,11 @@
 #define POLL_TIME			4		//Milliseconds between two looks at a controller that does not interrupt. Keyboards want 8 or 10.
 #define RESCUE_TIME			100		//The same for one that does, in case an interrupt gets lost.
 #define SILENT_TRANSFERS	20		//That ended without any interrupt, after which the controller is polled.
+#define SILENT_ROUNDS		10		//Looks in a row, with RESCUE_TIME between them, that have found something that no interrupt told about. The same then.
+#define PCI_COMMAND_STATUS	0x04	//The register with both.
+#define PCI_STATUS_INTERRUPT	0x08	//The device holds its interrupt line.
+#define INPUT_SEARCHES		10		//How often the input of a controller that does not interrupt is searched,
+#define INPUT_SEARCH_TIME	1000	//	and the milliseconds between two of them.
 #define SCAN_TIME			250		//Milliseconds between two looks at the ports. Most controllers also interrupt for them.
 #define CONNECT_TIME		100		//Milliseconds until a plug sits still, from the USB specification.
 #define PORT_TRIES			3
@@ -182,6 +188,7 @@ void UsbFinish(USBTRANSFER *pTransfer, uint uStatus, uint uMoved)
 		*ppLink = pTransfer->pNext;
 	}
 	pPipe->pActive = NULL;
+	pPipe->pDevice->pHost->uFinished++;
 	pTransfer->pNext = NULL;
 	pTransfer->uMoved = uMoved;
 	AtomicStore(&pTransfer->uStatus, uStatus);
@@ -915,6 +922,58 @@ static void UsbThread(void *pArgument)
 	}
 }
 
+//A controller that has something each time, but does not interrupt: it is polled from now on. The handler also asks it when another device interrupts, so
+//	it is not enough that uInterrupts is 0. One look alone can also come just before the interrupt.
+static void CheckSilent(HOST *pHost, uint uFinishedBefore)
+{
+	const uint uFlags = KLock_Acquire(&pHost->Lock);
+	if(pHost->uInterrupts != pHost->uSeenInterrupts)
+	{
+		pHost->uSeenInterrupts = pHost->uInterrupts;
+		pHost->uSilentRounds = 0;
+	}
+	else if(pHost->bInterrupts && pHost->uFinished != uFinishedBefore && ++pHost->uSilentRounds >= SILENT_ROUNDS)
+	{
+		pHost->bInterrupts = false;
+		pHost->uSilentRounds = 0;
+		Serial->Log("USB: the %s controller does not interrupt, polling instead.", pHost->pDriver->sName);
+	}
+	KLock_Release(&pHost->Lock, uFlags);
+}
+
+//For IoApic::FindInput().
+static void AllowInterrupts(void *pContext, bool bAllow)
+{
+	HOST *pHost = (HOST *)pContext;
+	const uint uFlags = KLock_Acquire(&pHost->Lock);
+	pHost->pDriver->AllowInterrupts(pHost, bAllow);
+	KLock_Release(&pHost->Lock, uFlags);
+}
+
+//Its interrupt can arrive at another input of the I/O APIC than the BIOS says. While nobody handles it, the controller holds its line, so it can be found.
+static void SearchInput(HOST *pHost)
+{
+	if(!pHost->bRunning || !pHost->bRouted || pHost->bInterrupts || pHost->uIrq >= 16 || !pHost->uFinished || pHost->uSearches >= INPUT_SEARCHES)
+	{
+		return;
+	}
+	//Old controllers do not say whether they hold the line. For those, it is tried from time to time.
+	const bool bHolds = ((PCI::Read(&pHost->Pci, PCI_COMMAND_STATUS) >> 16) & PCI_STATUS_INTERRUPT) != 0;
+	if(!bHolds && GetTickCount() - pHost->uSearched < INPUT_SEARCH_TIME)
+	{
+		return;
+	}
+	pHost->uSearches++;
+	pHost->uSearched = GetTickCount();
+	const uint uGsi = IoApic::FindInput(pHost->uIrq, AllowInterrupts, pHost);
+	if(uGsi)
+	{
+		pHost->bInterrupts = true; //First, for Service().
+		AllowInterrupts(pHost, true);
+		Serial->Log("USB: the interrupts of the %s controller arrive at input %u of the I/O APIC, not at %u.", pHost->pDriver->sName, uGsi, (uint)pHost->uIrq);
+	}
+}
+
 //Asks the controllers that do not interrupt, and seldom those that do.
 static void PollThread(void *pArgument)
 {
@@ -928,9 +987,15 @@ static void PollThread(void *pArgument)
 		for(uint uHost = 0; uHost < gHostCount; uHost++)
 		{
 			const bool bPoll = !gHosts[uHost].bInterrupts || IRQ_HasGivenUp(gHosts[uHost].uIrq);
+			if(bPoll)
+			{
+				SearchInput(&gHosts[uHost]);
+			}
 			if(bPoll || bRescue)
 			{
+				const uint uFinished = gHosts[uHost].uFinished;
 				CheckHost(&gHosts[uHost]);
+				CheckSilent(&gHosts[uHost], uFinished);
 			}
 			bPolled = bPolled || bPoll;
 		}

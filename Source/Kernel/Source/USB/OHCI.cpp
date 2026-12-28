@@ -219,6 +219,12 @@ static bool Ohci_Acknowledge(HOST *pHost)
 	return true;
 }
 
+static void Ohci_AllowInterrupts(HOST *pHost, bool bAllow)
+{
+	UsbWrite(pHost->pRegisters, bAllow ? REG_ENABLE : REG_DISABLE, INTERRUPT_MASTER);
+	(void)UsbRead(pHost->pRegisters, REG_ENABLE);
+}
+
 //Not for the ports: some controllers do not stop to interrupt then. The USB thread looks at them.
 static void Ohci_EnableInterrupts(HOST *pHost)
 {
@@ -568,7 +574,7 @@ static bool Ohci_Submit(USBTRANSFER *pTransfer)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-const USBHOSTDRIVER gOhciDriver = { "OHCI", Ohci_Start, Ohci_Stop, Ohci_EnableInterrupts, Ohci_Acknowledge, Ohci_Check, Ohci_PortStatus, Ohci_ResetPort,
+const USBHOSTDRIVER gOhciDriver = { "OHCI", Ohci_Start, Ohci_Stop, Ohci_EnableInterrupts, Ohci_AllowInterrupts, Ohci_Acknowledge, Ohci_Check, Ohci_PortStatus, Ohci_ResetPort,
 	Ohci_AddDevice, Ohci_RemoveDevice, Ohci_ChangeDevice, Ohci_OpenPipe, Ohci_ClosePipe, Ohci_Submit, Ohci_Cancel, Ohci_ResetPipe, false };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

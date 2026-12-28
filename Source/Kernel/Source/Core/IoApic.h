@@ -20,6 +20,8 @@
 
         - Each I/O APIC has inputs, which ACPI numbers as "global system interrupts" (GSI) over all chips. A chip starts at its
           GSI base, and has as many as its version register says.
+        - The BIOS gives a PCI device an IRQ from the time of the PIC. On most real PCs, its interrupt arrives at another input here, 16 or higher. Only
+          the program code in the ACPI tables says at which, so FindInput() tries them. The input gets the vector of the IRQ too.
         - An interrupt source override says that an ISA IRQ is wired to another GSI than its own number, or with another trigger or
           polarity: the timer, IRQ 0, is often GSI 2.
 */
@@ -32,6 +34,7 @@
 
 #define IOAPIC_CHIPS_MAX		8
 #define IOAPIC_OVERRIDES_MAX	16
+#define IOAPIC_MORE_MAX			8	//Inputs that FindInput() can find.
 
 //How an input is wired, in the flags of an override (the MADT "MPS INTI flags").
 #define IOAPIC_POLARITY_MASK	0x3		//0: as the bus does (ISA: active high), 1: active high, 3: active low.
@@ -63,6 +66,12 @@ namespace IoApic {
 	void Mask(uint uIrq, bool bMasked);	//The input of a routed IRQ, like IRQ_Mask() does in the PIC.
 	void Unroute(uint uIrq);			//Back to the PIC.
 	bool IsRouted(uint uIrq);
+
+	//For a PCI device that holds its interrupt line now, but whose interrupt does not arrive: tries the inputs that no ISA IRQ has, and gives the IRQ the one
+	//	that belongs to the line. Allow() has to turn the interrupts of the device off, which lets go of the line, and on again. Returns the GSI, or 0.
+	//	The interrupts of the device are off when it was found: the caller turns them on when the handler is ready for them, else the line would interrupt
+	//	forever. One thread at a time, it takes some milliseconds.
+	uint FindInput(uint uIrq, void (*Allow)(void *pContext, bool bAllow), void *pContext);
 
 	bool SetTarget(uint uIrq, uint uCpu);	//The CPU that gets it from now on, as Scheduler::GetCpu() counts. False for the timer, or without the IRQ or the CPU.
 	uint Target(uint uIrq);

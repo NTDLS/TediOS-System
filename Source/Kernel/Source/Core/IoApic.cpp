@@ -40,11 +40,19 @@ static volatile uint *gRegisters[IOAPIC_CHIPS_MAX];	//The chips as the kernel ma
 static SPINLOCK gRegisterLock;						//A register is two steps: select it, then use it. Another CPU must not come in between.
 static uint gRouted;								//Bit for each IRQ that the I/O APIC delivers.
 static uint gPciIrqs;								//Bit for each of them that is a PCI interrupt.
+static uint gMoreIrqs[IOAPIC_MORE_MAX];				//What FindInput() has found: the IRQ of an input,
+static uint gMoreGsis[IOAPIC_MORE_MAX];				//	and its GSI, 0 if there is none.
+static uint gTryVector;								//For the interrupts of Listen(), 0 until it is needed.
+static volatile uint gTried;						//How many have arrived.
+static uint gTriedChip;								//The input that it listens to.
+static uint gTriedRegister;
 static uint gTargets[16];							//The CPU of each IRQ.
 static uint gNextTarget;							//For Spread().
 static bool gSpread;								//It has run.
 static volatile bool gHeld;							//HoldDevices(true) has run.
 
+#define FIRST_PCI_GSI			16		//Those below are for the ISA IRQs.
+#define TRY_TIME				2000	//Microseconds for each input that FindInput() tries.
 #define IOAPIC_ENTRIES			0x10	//Register, two for each input: the low half has the vector and how it arrives.
 #define ENTRY_LEVEL				(1u << 15)
 #define ENTRY_ACTIVE_LOW		(1u << 13)
@@ -106,11 +114,9 @@ static uint ToGsi(uint uIrq, uint *pFlags)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//Finds the entry of an IRQ: the chip and the register of its lower half. False if no chip has it.
-static bool FindEntry(uint uIrq, uint *pChip, uint *pRegister)
+//Finds the entry of a GSI: the chip and the register of its lower half. False if no chip has it.
+static bool FindInputEntry(uint uGsi, uint *pChip, uint *pRegister)
 {
-	uint uFlags;
-	const uint uGsi = ToGsi(uIrq, &uFlags);
 	for(uint uChip = 0; uChip < gChipCount; uChip++)
 	{
 		const IOAPICCHIP *pCheck = &gChips[uChip];
@@ -124,13 +130,26 @@ static bool FindEntry(uint uIrq, uint *pChip, uint *pRegister)
 	return false;
 }
 
-//Writes the CPU to the entry of an IRQ. With gRegisterLock.
+static bool FindEntry(uint uIrq, uint *pChip, uint *pRegister)
+{
+	uint uFlags;
+	return FindInputEntry(ToGsi(uIrq, &uFlags), pChip, pRegister);
+}
+
+//Writes the CPU to the entries of an IRQ. With gRegisterLock.
 static void WriteTarget(uint uIrq, uint uCpu)
 {
 	uint uChip, uRegister;
 	if(FindEntry(uIrq, &uChip, &uRegister) && gRegisters[uChip])
 	{
 		WriteMapped(uChip, uRegister + 1, Scheduler::GetCpu(uCpu)->uApicId << 24);
+	}
+	for(uint uMore = 0; uMore < IOAPIC_MORE_MAX; uMore++)
+	{
+		if(gMoreGsis[uMore] && gMoreIrqs[uMore] == uIrq && FindInputEntry(gMoreGsis[uMore], &uChip, &uRegister))
+		{
+			WriteMapped(uChip, uRegister + 1, Scheduler::GetCpu(uCpu)->uApicId << 24);
+		}
 	}
 }
 
@@ -311,8 +330,115 @@ void IoApic::Mask(uint uIrq, bool bMasked)
 	Spin_Acquire(&gRegisterLock);
 	const uint uLow = ReadMapped(uChip, uRegister);
 	WriteMapped(uChip, uRegister, bMasked ? (uLow | ENTRY_MASKED) : (uLow & ~ENTRY_MASKED));
+	for(uint uMore = 0; uMore < IOAPIC_MORE_MAX; uMore++)
+	{
+		if(gMoreGsis[uMore] && gMoreIrqs[uMore] == uIrq && FindInputEntry(gMoreGsis[uMore], &uChip, &uRegister))
+		{
+			WriteMapped(uChip, uRegister, (IRQ_IOAPIC_VECTOR + uIrq) | ENTRY_LEVEL | ENTRY_ACTIVE_LOW | (bMasked ? ENTRY_MASKED : 0));
+		}
+	}
 	Spin_Release(&gRegisterLock);
 	Irq_Restore(uSaved);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//Writes the lower half of an entry.
+static void WriteEntry(uint uChip, uint uRegister, uint uLow)
+{
+	const uint uSaved = Irq_Save();
+	Spin_Acquire(&gRegisterLock);
+	WriteMapped(uChip, uRegister, uLow);
+	Spin_Release(&gRegisterLock);
+	Irq_Restore(uSaved);
+}
+
+//The handler of Listen(). It knows nothing about the device, so it closes the input: the line would interrupt again and again, and this CPU could do nothing else.
+static void Heard(struct regs *r)
+{
+	(void)r;
+	WriteEntry(gTriedChip, gTriedRegister, gTryVector | ENTRY_LEVEL | ENTRY_ACTIVE_LOW | ENTRY_MASKED);
+	(void)AtomicAdd(&gTried, 1);
+}
+
+//Opens an input for a moment. Returns whether a device holds its line.
+static bool Listen(uint uChip, uint uRegister)
+{
+	const uint uLow = gTryVector | ENTRY_LEVEL | ENTRY_ACTIVE_LOW;
+	const uint uBefore = AtomicLoad(&gTried);
+	gTriedChip = uChip;
+	gTriedRegister = uRegister;
+	WriteEntry(uChip, uRegister, uLow | ENTRY_MASKED);
+	WriteEntry(uChip, uRegister + 1, Scheduler::GetCpu(0)->uApicId << 24);
+	WriteEntry(uChip, uRegister, uLow);
+	const ui64 uStart = GetMicroseconds();
+	while(AtomicLoad(&gTried) == uBefore && GetMicroseconds() - uStart < TRY_TIME)
+	{
+		__asm__ __volatile__ ("pause" : : : "memory");
+	}
+	WriteEntry(uChip, uRegister, uLow | ENTRY_MASKED);
+	return AtomicLoad(&gTried) != uBefore;
+}
+
+//No interrupt arrives from it, and no IRQ has it.
+static bool IsFree(uint uGsi)
+{
+	for(uint uMore = 0; uMore < IOAPIC_MORE_MAX; uMore++)
+	{
+		if(gMoreGsis[uMore] == uGsi)
+		{
+			return false;
+		}
+	}
+	for(uint uOverride = 0; uOverride < gOverrideCount; uOverride++)
+	{
+		if(gOverrides[uOverride].uGsi == uGsi)
+		{
+			return false;
+		}
+	}
+	return uGsi >= FIRST_PCI_GSI;
+}
+
+uint IoApic::FindInput(uint uIrq, void (*Allow)(void *pContext, bool bAllow), void *pContext)
+{
+	uint uMore = 0;
+	while(uMore < IOAPIC_MORE_MAX && gMoreGsis[uMore])
+	{
+		uMore++;
+	}
+	if(uMore == IOAPIC_MORE_MAX || !IoApic::IsRouted(uIrq) || (!gTryVector && !(gTryVector = IRQ_AllocateVector("Search for inputs", Heard, false))))
+	{
+		return 0;
+	}
+	for(uint uChip = 0; uChip < gChipCount; uChip++)
+	{
+		for(uint uInput = 0; uInput < gChips[uChip].uInputs && Map(uChip); uInput++)
+		{
+			const uint uGsi = gChips[uChip].uGsiBase + uInput;
+			const uint uRegister = IOAPIC_ENTRIES + uInput * 2;
+			if(!IsFree(uGsi) || !Listen(uChip, uRegister))
+			{
+				continue;
+			}
+			//Somebody holds this line. It is the right one if that depends on the device.
+			Allow(pContext, false);
+			const bool bOther = Listen(uChip, uRegister);
+			Allow(pContext, true);
+			if(bOther || !Listen(uChip, uRegister))
+			{
+				continue;
+			}
+			Allow(pContext, false);
+			gMoreIrqs[uMore] = uIrq;
+			AtomicStore(&gMoreGsis[uMore], uGsi);
+			IRQ_AskAll();
+			(void)IoApic::SetTarget(uIrq, gTargets[uIrq]);
+			WriteEntry(uChip, uRegister, (IRQ_IOAPIC_VECTOR + uIrq) | ENTRY_LEVEL | ENTRY_ACTIVE_LOW);
+			return uGsi;
+		}
+	}
+	return 0;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

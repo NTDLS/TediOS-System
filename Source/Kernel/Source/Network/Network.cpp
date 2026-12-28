@@ -1059,18 +1059,34 @@ static bool NetworkShared(void)
 #define NET_MAX_SILENT		10		//Times in a row that frames were there without an interrupt.
 #define NET_BATCH			64		//Frames that a thread handles before it lets others have the lock and the CPU.
 
+//From now on, the card is asked every NET_WAIT_POLLING milliseconds.
+static void StartPolling(void)
+{
+	gPolling = true;
+	gCardPolling = gCardPolling || gpDevice == &gCard;
+	if(!gpDevice->bOwnInterrupts && gpDevice->DisableInterrupts)
+	{
+		gpDevice->DisableInterrupts(0); //Not the line, others may use it.
+	}
+	else if(!gpDevice->bOwnInterrupts)
+	{
+		IRQ_Mask(gpDevice->uIrq, true);
+	}
+}
+
 //Looks if the interrupts still come. uFrames is how many frames of the card were there.
 static void CheckInterrupts(NETLANE *pLane, uint uFrames)
 {
 	const uint uNow = pLane->uInterrupts;
 	const bool bSame = (uNow == pLane->uLastInterrupts);
 
-	//Everything still works when the interrupts stop, only much slower, so nobody would notice. The log says so.
+	//Everything still works when the interrupts stop, only much slower. Some may have come from another device on the same line.
 	pLane->uSilent = (uFrames > 0 && uNow > 0 && bSame) ? pLane->uSilent + 1 : !bSame ? 0 : pLane->uSilent;
 	pLane->uLastInterrupts = uNow;
-	if(pLane->uSilent == NET_MAX_SILENT)
+	if(pLane->uSilent == NET_MAX_SILENT && !gPolling)
 	{
-		Serial->Log("Network: the interrupts do not arrive anymore, frames wait for up to %d ms.", NET_WAIT_INTERRUPT);
+		Serial->Log("Network: the interrupts do not arrive anymore, polling instead.");
+		StartPolling();
 	}
 
 	if(gPolling || uFrames == 0 || uNow > 0 || ++pLane->uMissed < 3)
@@ -1088,16 +1104,7 @@ static void CheckInterrupts(NETLANE *pLane, uint uFrames)
 	}
 	else{
 		Serial->Log("Network: the interrupt never came, polling instead.");
-		gPolling = true;
-		gCardPolling = gCardPolling || gpDevice == &gCard;
-		if(!gpDevice->bOwnInterrupts && gpDevice->DisableInterrupts)
-		{
-			gpDevice->DisableInterrupts(0); //Not the line, others may use it.
-		}
-		else if(!gpDevice->bOwnInterrupts)
-		{
-			IRQ_Mask(gpDevice->uIrq, true);
-		}
+		StartPolling();
 	}
 }
 

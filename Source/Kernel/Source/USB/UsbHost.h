@@ -194,6 +194,7 @@ typedef struct _tag_Usb_Host_Driver {
 	bool (*Start)(struct _tag_Usb_Host *pHost);			//Takes it from the BIOS, and resets it. Fills in uPorts, and uMaxBytes.
 	void (*Stop)(struct _tag_Usb_Host *pHost);
 	void (*EnableInterrupts)(struct _tag_Usb_Host *pHost);
+	void (*AllowInterrupts)(struct _tag_Usb_Host *pHost, bool bAllow); //Only lets go of the line, and holds it again if there is still a reason.
 	bool (*Acknowledge)(struct _tag_Usb_Host *pHost);	//Locked. Did it interrupt? Then it lets go of its line.
 	void (*Check)(struct _tag_Usb_Host *pHost);			//Locked. Calls UsbFinish() for all transfers that have ended.
 	uint (*PortStatus)(USBPORTS *pPorts, uint uPort);
@@ -229,6 +230,11 @@ typedef struct _tag_Usb_Host {
 	byte uIrq;					//0xFF with messages.
 	volatile uint uInterrupts;
 	uint uSilent;				//Transfers that ended without an interrupt, while there never was one.
+	volatile uint uFinished;	//Transfers that have ended.
+	uint uSilentRounds;			//Looks in a row that have found something, without an interrupt since the one before.
+	uint uSeenInterrupts;		//At the last look.
+	uint uSearches;				//How often its input of the I/O APIC was searched.
+	uint uSearched;				//GetTickCount() of the last time.
 	USBTRANSFER *pPending;
 	uint uAddresses[4];			//A bit for each address that is used.
 } HOST;

@@ -83,15 +83,32 @@ static PCIHANDLER gSharers[16][IRQ_SHARERS];	//The first ones are used.
 static char gSharerNames[16][48];
 static volatile uint gUnwanted[16];			//In a row.
 static volatile uint gGivenUp;				//As bits.
+static volatile bool gAskAll;				//IRQ_AskAll() has run.
+
+//Returns whether one of the handlers of an IRQ wanted the interrupt.
+static bool AskSharers(uint uIrq)
+{
+    bool bWanted = false;
+    for(uint uIndex = 0; uIndex < IRQ_SHARERS && gSharers[uIrq][uIndex]; uIndex++)
+    {
+        bWanted = gSharers[uIrq][uIndex]() || bWanted;
+    }
+    return bWanted;
+}
+
+void IRQ_AskAll(void)
+{
+    gAskAll = true;
+}
 
 //The handler of an IRQ that IRQ_InstallPci() was called for.
 static void SharedHandler(struct regs *r)
 {
-    bool bWanted = false;
     const uint uIrq = (r->int_no - IRQ_MASTER_VECTOR) & 15; //From the PIC or the I/O APIC, their vectors are 16 apart.
-    for(uint uIndex = 0; uIndex < IRQ_SHARERS && gSharers[uIrq][uIndex]; uIndex++)
+    bool bWanted = AskSharers(uIrq);
+    for(uint uOther = 0; gAskAll && uOther < 16; uOther++)
     {
-        bWanted = gSharers[uIrq][uIndex]() || bWanted;
+        bWanted = (uOther != uIrq && AskSharers(uOther)) || bWanted;
     }
     if(bWanted)
     {
