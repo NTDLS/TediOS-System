@@ -64,6 +64,7 @@ BrowserForm::BrowserForm(void) : Marks("Bookmarks.yaml", 1000), History("History
 	this->View.SetLoader(&this->Loading);
 	this->View.LinkClicked.Add(this, &BrowserForm::OnLink);
 	this->View.HoverChanged.Add(this, &BrowserForm::OnHover);
+	this->FilesDropped.Add(this, &BrowserForm::OnFilesDropped);
 	this->View.FocusPage();
 }
 
@@ -644,9 +645,20 @@ void BrowserForm::OnOpenAddress(Component *pSender)
 	this->Address.SelectAll();
 }
 
+//Files that were dropped on the form: the first one is opened.
+void BrowserForm::OnFilesDropped(Component *pSender)
+{
+	char sUrl[URL_MAX];
+	if(Url::FromPath(this->DragFiles()[0], sUrl))
+	{
+		this->Open(sUrl, NULL, OPEN_NEW);
+	}
+}
+
 void BrowserForm::OnOpenFile(Component *pSender)
 {
 	OpenFileDialog Dialog;
+	Dialog.SetExtensions(".html;.htm;*");
 	char sUrl[URL_MAX];
 	if(Dialog.ShowDialog(this) == DIALOG_OK && Url::FromPath(Dialog.FileName(), sUrl))
 	{

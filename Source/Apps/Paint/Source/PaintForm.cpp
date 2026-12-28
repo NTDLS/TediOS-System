@@ -55,6 +55,7 @@ PaintForm::PaintForm(void)
 	this->View.Picked.Add(this, &PaintForm::OnPicked);
 	this->View.Focus();
 	this->UpdateTitle();
+	this->FilesDropped.Add(this, &PaintForm::OnFilesDropped);
 }
 
 void PaintForm::Start(const char *sPath)
@@ -200,6 +201,8 @@ bool PaintForm::SaveFile(const char *sPath)
 bool PaintForm::SaveAs(void)
 {
 	SaveFileDialog Dialog;
+	Dialog.SetExtensions(".png;.bmp");
+	Dialog.SetDefaultExtension(".png");
 	char sNew[APPLICATION_MAX_PATH];
 	if(this->sPath[0])
 	{
@@ -212,23 +215,7 @@ bool PaintForm::SaveAs(void)
 	{
 		return false;
 	}
-	strcpy(sNew, Dialog.FileName()); //The dialog asked before replacing a file.
-	SYSFILEINFO Info;
-	if(LastIndexOf(sNew, '.') <= LastIndexOf(sNew, '\\') && strlen(sNew) + 4 < APPLICATION_MAX_PATH)
-	{
-		//PNG without an extension. That is another file, so it is asked again.
-		strcat(sNew, ".png");
-		if(FileSystem::GetFileInfo(sNew, &Info))
-		{
-			char sText[APPLICATION_MAX_PATH + 48];
-			snprintf(sText, sizeof(sText), "%s already exists. Replace it?", sNew);
-			if(MessageBox::Show(this, sText, "Save", MB_YESNO, ICON_WARNING) != DIALOG_YES)
-			{
-				return false;
-			}
-		}
-	}
-	return this->SaveFile(sNew);
+	return this->SaveFile(Dialog.FileName()); //The dialog asked before replacing a file.
 }
 
 void PaintForm::OnNew(Component *pSender)
@@ -239,6 +226,18 @@ void PaintForm::OnNew(Component *pSender)
 	}
 }
 
+//Files that were dropped on the form: the first one is opened.
+void PaintForm::OnFilesDropped(Component *pSender)
+{
+	char sPath[APPLICATION_MAX_PATH];
+	strncpy(sPath, this->DragFiles()[0], APPLICATION_MAX_PATH - 1);
+	sPath[APPLICATION_MAX_PATH - 1] = 0;
+	if(this->AskToSave())
+	{
+		this->LoadFile(sPath);
+	}
+}
+
 void PaintForm::OnOpen(Component *pSender)
 {
 	if(!this->AskToSave())
@@ -246,6 +245,7 @@ void PaintForm::OnOpen(Component *pSender)
 		return;
 	}
 	OpenFileDialog Dialog;
+	Dialog.SetExtensions(".png;.bmp;*");
 	if(Dialog.ShowDialog(this) == DIALOG_OK)
 	{
 		this->LoadFile(Dialog.FileName());

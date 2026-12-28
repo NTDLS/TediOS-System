@@ -34,6 +34,7 @@ private:
 	void Display(void);					//Where it is.
 
 	void OnOpen(Component *pSender);
+	void OnFilesDropped(Component *pSender);
 	void OnPlayPause(Component *pSender);
 	void OnStop(Component *pSender);
 	void OnPrevious(Component *pSender);

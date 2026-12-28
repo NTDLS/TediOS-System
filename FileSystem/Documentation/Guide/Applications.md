@@ -42,6 +42,16 @@ These need the desktop: start them from its Task menu, or by their name with *Ru
 | `editortest [file]`, `editortest /test` | Tests the editor for source code | [ScintillaEditor](../Controls/ScintillaEditor.md) |
 | `formtest [picture]` | Tests the Forms library | Every control and dialog |
 
+### Dropping files
+
+Drag files from Explore or the desktop onto a form of one of these, and it opens them. It asks first when there are changes to save.
+
+| Application | What it opens |
+|---|---|
+| Notepad, MarkDown, ImageView, Paint, Player, Browser | The first file |
+| SQLStudio | The first file: a database, or statements when its name ends in `.sql` |
+| Visual Dev | All of them: a solution or project is opened, any other file gets a tab |
+
 ### explore
 
 The disks and directories in a tree, the selected directory in a list.
@@ -119,6 +129,7 @@ A page of the web can not link to files of this system or load them.
 The keys are those of [TextEditor](../Controls/TextEditor.md), and F1 lists them. Ctrl+N, Ctrl+O and Ctrl+S for files, Ctrl+F and F3 to
 find, Ctrl+H to replace all, Ctrl+G to go to a line, Ctrl+L for line numbers. Files keep their line breaks, CR LF or LF. A file can be
 up to 8 MB (`NOTEPAD_MAX_FILE_SIZE`). *View*, *Font...* chooses the [font](../Libraries/Fonts.md), which Notepad remembers in `Apps\Notepad\Settings.yaml`.
+*Save as* adds `.txt` to a name without an extension. A file that is [dropped](#dropping-files) on Notepad is opened.
 
 ### markdown
 

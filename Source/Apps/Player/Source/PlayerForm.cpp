@@ -31,6 +31,7 @@ PlayerForm::PlayerForm(void)
 	this->bPlaying = false;
 	this->Volume.SetValue(SOUND_MAX_VOLUME);
 	this->Display();
+	this->FilesDropped.Add(this, &PlayerForm::OnFilesDropped);
 }
 
 void PlayerForm::Start(const char *sPath)
@@ -267,9 +268,19 @@ void PlayerForm::OnNext(Component *pSender)
 	(void)this->LoadOther(1, true);
 }
 
+//Files that were dropped on the form: the first one is opened.
+void PlayerForm::OnFilesDropped(Component *pSender)
+{
+	char sPath[APPLICATION_MAX_PATH];
+	strncpy(sPath, this->DragFiles()[0], APPLICATION_MAX_PATH - 1);
+	sPath[APPLICATION_MAX_PATH - 1] = 0;
+	this->Load(sPath);
+}
+
 void PlayerForm::OnOpen(Component *pSender)
 {
 	OpenFileDialog Dialog;
+	Dialog.SetExtensions(".wav;*");
 	if(this->sPath[0])
 	{
 		char sDirectory[APPLICATION_MAX_PATH];

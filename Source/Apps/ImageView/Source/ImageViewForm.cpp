@@ -61,6 +61,7 @@ ImageViewForm::ImageViewForm(void)
 	this->View.SetMessage("Ctrl+O opens a picture.");
 	this->View.ZoomChanged.Add(this, &ImageViewForm::OnZoomChanged);
 	this->View.Focus();
+	this->FilesDropped.Add(this, &ImageViewForm::OnFilesDropped);
 }
 
 void ImageViewForm::Start(const char *sPath)
@@ -174,9 +175,19 @@ void ImageViewForm::OnFileOpening(Component *pSender)
 	this->NextItem->SetEnabled(this->sPath[0] != '\0');
 }
 
+//Files that were dropped on the form: the first one is opened.
+void ImageViewForm::OnFilesDropped(Component *pSender)
+{
+	char sPath[APPLICATION_MAX_PATH];
+	strncpy(sPath, this->DragFiles()[0], APPLICATION_MAX_PATH - 1);
+	sPath[APPLICATION_MAX_PATH - 1] = 0;
+	this->Load(sPath);
+}
+
 void ImageViewForm::OnOpen(Component *pSender)
 {
 	OpenFileDialog Dialog;
+	Dialog.SetExtensions(".png;.bmp;*");
 	if(this->sPath[0])
 	{
 		char sDirectory[APPLICATION_MAX_PATH];

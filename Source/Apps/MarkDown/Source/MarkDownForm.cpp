@@ -51,6 +51,7 @@ MarkDownForm::MarkDownForm(void)
 
 	this->UpdateTitle();
 	this->OnCursorMoved(this);
+	this->FilesDropped.Add(this, &MarkDownForm::OnFilesDropped);
 }
 
 void MarkDownForm::Start(const char *sPath)
@@ -322,6 +323,8 @@ bool MarkDownForm::SaveFile(const char *sPath)
 bool MarkDownForm::SaveAs(void)
 {
 	SaveFileDialog Dialog;
+	Dialog.SetExtensions(".md;*");
+	Dialog.SetDefaultExtension(".md");
 	char sDirectory[APPLICATION_MAX_PATH];
 	this->GetDirectory(sDirectory);
 	if(sDirectory[0])
@@ -348,6 +351,18 @@ void MarkDownForm::OnNew(Component *pSender)
 	}
 }
 
+//Files that were dropped on the form: the first one is opened.
+void MarkDownForm::OnFilesDropped(Component *pSender)
+{
+	char sPath[APPLICATION_MAX_PATH];
+	strncpy(sPath, this->DragFiles()[0], APPLICATION_MAX_PATH - 1);
+	sPath[APPLICATION_MAX_PATH - 1] = 0;
+	if(this->AskToSave())
+	{
+		this->LoadFile(sPath, false);
+	}
+}
+
 void MarkDownForm::OnOpen(Component *pSender)
 {
 	if(!this->AskToSave())
@@ -355,6 +370,7 @@ void MarkDownForm::OnOpen(Component *pSender)
 		return;
 	}
 	OpenFileDialog Dialog;
+	Dialog.SetExtensions(".md;*");
 	char sDirectory[APPLICATION_MAX_PATH];
 	this->GetDirectory(sDirectory);
 	if(this->sPath[0])

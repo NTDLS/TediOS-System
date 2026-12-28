@@ -43,6 +43,7 @@ NotepadForm::NotepadForm(void)
 
 	this->UpdateTitle();
 	this->OnCursorMoved(this);
+	this->FilesDropped.Add(this, &NotepadForm::OnFilesDropped);
 }
 
 void NotepadForm::Start(const char *sPath)
@@ -182,6 +183,8 @@ bool NotepadForm::SaveFile(const char *sPath)
 bool NotepadForm::SaveAs(void)
 {
 	SaveFileDialog Dialog;
+	Dialog.SetExtensions(".txt;*");
+	Dialog.SetDefaultExtension(".txt");
 	if(this->sPath[0])
 	{
 		char sDirectory[APPLICATION_MAX_PATH];
@@ -213,6 +216,18 @@ void NotepadForm::OnNew(Component *pSender)
 		this->sPath[0] = '\0';
 		this->UpdateTitle();
 		this->SetStatus("A new file.");
+	}
+}
+
+//Files that were dropped on the form: the first one is opened.
+void NotepadForm::OnFilesDropped(Component *pSender)
+{
+	char sPath[APPLICATION_MAX_PATH];
+	strncpy(sPath, this->DragFiles()[0], APPLICATION_MAX_PATH - 1);
+	sPath[APPLICATION_MAX_PATH - 1] = 0;
+	if(this->AskToSave())
+	{
+		this->LoadFile(sPath, false);
 	}
 }
 

@@ -26,6 +26,7 @@ private:
 
 	void OnFileOpening(Component *pSender);
 	void OnOpen(Component *pSender);
+	void OnFilesDropped(Component *pSender);
 	void OnPrevious(Component *pSender);
 	void OnNext(Component *pSender);
 	void OnEdit(Component *pSender);

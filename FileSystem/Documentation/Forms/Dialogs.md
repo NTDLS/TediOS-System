@@ -94,14 +94,22 @@ Both derive from `FileDialog`:
 |---|---|
 | `void SetDirectory(const char *sDirectory)`<br>`const char *Directory()` | Where it starts. A relative path is from the current directory, which is also the default |
 | `void SetFileName(const char *sName)` | The name it suggests |
-| `void SetExtension(const char *sExtension)` | Only displays files that end in this, like `".bxe"`, or in one of several: `".bmp;.png"`. `NULL`, the default, displays all. The text is not copied: use a literal |
+| `void SetExtensions(const char *sExtensions)` | The ends of the names that the application knows, with `;` between them: `".bmp;.png"`. `"*"` also offers all files: `".txt;*"`. `NULL`, the default, is all files only |
+| `void SetDefaultExtension(const char *sExtension)` | Like `".txt"`: a name that is typed without an extension gets it, and Save starts with that file type. `NULL`, the default, adds none |
 | `const char *FileName()` | After `DIALOG_OK`: the complete path of the file |
 | `void SetText(const char *sText)` | Another title |
 | `const char *TypeName()` | `"FileDialog"`, for the form [as text](FormDescription.md) |
 
 - *Open* only accepts a file that exists.
-- *Save* asks before it replaces a file. It does not add an extension.
+- *Save* asks before it replaces a file.
 - The user can type a name, a complete path or a directory. A double click on a directory opens it, and Backspace goes up.
+- *Desktop* goes to the directory of the desktop. It is disabled when there is none.
+- A right click on the list has *New directory...* and *Delete*, which Del does too. Delete moves the file or directory, with
+  everything in it, to the [Trash Bin](../API/Trash.md) without a question. It only asks when that is not possible, and then deletes for good.
+- *File type* has all extensions together, each one of them, and *All files* if `"*"` is one of them. Only those files are displayed.
+  In *Save*, choosing another type changes the extension of the name.
+- A name without an extension gets the one of the chosen file type, or the default one. *Open* only does that when there is no file
+  with the name as it was typed.
 - The dialog remembers its directory, as long as the object exists.
 
 ## FontDialog
@@ -234,7 +242,7 @@ Private ones, in the `.cpp` files:
 | `BUTTON_WIDTH`, `BUTTON_HEIGHT` | `MessageBox.cpp` | 88, 26 | The size of a button |
 | `BUTTON_GAP` | `MessageBox.cpp` | 8 | Pixels between two buttons |
 | `ICON_GAP` | `MessageBox.cpp` | 14 | Pixels between the icon and the text |
-| `CLIENT_WIDTH`, `CLIENT_HEIGHT` | `FileDialog.cpp` | 540, 390 | The size of a file dialog. It can be resized |
-| `MARGIN` | `FileDialog.cpp` | 12 | Pixels at the sides |
 | `TAG_DIRECTORY`, `TAG_FILE` | `FileDialog.cpp` | | The tags of the items in the list |
 | `FILEDIALOG_MAX_DISKS` | `FileDialog.h` | 26 | The most disks in the list, one for each letter |
+| `FILEDIALOG_MAX_TYPES` | `FileDialog.h` | 16 | The most lines in *File type* |
+| `FILEDIALOG_TYPE_SIZE` | `FileDialog.h` | 128 | The room for all extensions, with the `;` between them |

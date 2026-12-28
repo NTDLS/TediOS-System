@@ -1141,6 +1141,12 @@ void Form::DragTo(const MOUSEEVENT *pMouse)
 	{
 		pUnder = pUnder->pParent;
 	}
+	//Files that no control takes are for FilesDropped, also over the title bar.
+	const bool bForForm = !pUnder && this->bDraggingFiles && !this->FilesDropped.IsEmpty();
+	if(bForForm)
+	{
+		pUnder = this;
+	}
 	if(pUnder != this->pDragTarget)
 	{
 		this->LeaveDragTarget();
@@ -1154,6 +1160,11 @@ void Form::DragTo(const MOUSEEVENT *pMouse)
 		this->iDragY = pMouse->iY - pUnder->FormY();
 		pUnder->OnDragOver(this->iDragX, this->iDragY);
 		pUnder->DragOver.Raise(pUnder);
+		if(bForForm)
+		{
+			this->uDragEffect = DRAG_COPY;
+			this->SetDragText("Open");
+		}
 		pUnder->Invalidate();
 		if(this->uDragEffect != DRAG_NONE && gDragLabel->Text()[0])
 		{
@@ -1215,7 +1226,13 @@ void Form::EndDrag(bool bDrop)
 		{
 			this->uDragEffect = uEffect;
 			this->Activate();	//The files can come from another form.
-			pTarget->DragDrop.Raise(pTarget);
+			if(pTarget == this && this->bDraggingFiles && !this->FilesDropped.IsEmpty())
+			{
+				this->FilesDropped.Raise(this);
+			}
+			else{
+				pTarget->DragDrop.Raise(pTarget);
+			}
 		}
 		if(this->pDragTarget == pTarget && this->pDragSource == pSource) //A handler may have removed them.
 		{

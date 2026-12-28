@@ -46,6 +46,7 @@ private:
 	void OnLinkChanged(Component *pSender);
 	void OnNew(Component *pSender);
 	void OnOpen(Component *pSender);
+	void OnFilesDropped(Component *pSender);
 	void OnSave(Component *pSender);
 	void OnSaveAs(Component *pSender);
 	void OnExit(Component *pSender);

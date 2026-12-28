@@ -53,6 +53,7 @@ MainForm::MainForm(void)
 	this->PlaceControls();
 	this->OnTab(this);
 	this->UpdateState();
+	this->FilesDropped.Add(this, &MainForm::OnFilesDropped);
 }
 
 MainForm::~MainForm(void)
@@ -348,6 +349,8 @@ void MainForm::OnNew(Component *pSender)
 	}
 	SaveFileDialog Dialog;
 	Dialog.SetText("New database");
+	Dialog.SetExtensions(".db;*");
+	Dialog.SetDefaultExtension(".db");
 	Dialog.SetFileName("New.db");
 	if(Dialog.ShowDialog(this) != DIALOG_OK)
 	{
@@ -371,6 +374,26 @@ void MainForm::OnNew(Component *pSender)
 	}
 }
 
+//Files that were dropped on the form: the first one is opened.
+void MainForm::OnFilesDropped(Component *pSender)
+{
+	char sPath[APPLICATION_MAX_PATH];
+	strncpy(sPath, this->DragFiles()[0], APPLICATION_MAX_PATH - 1);
+	sPath[APPLICATION_MAX_PATH - 1] = 0;
+	const char *sEnd = sPath + strlen(sPath);
+	if(strlen(sPath) > 4 && strcmpi(sEnd - 4, ".sql") == 0)
+	{
+		if(this->LoadScript(sPath))
+		{
+			this->Tabs.SetSelectedIndex(TAB_QUERY);
+		}
+	}
+	else if(this->AskToSave())
+	{
+		this->OpenDatabase(sPath, false);
+	}
+}
+
 void MainForm::OnOpen(Component *pSender)
 {
 	if(!this->AskToSave())
@@ -379,6 +402,7 @@ void MainForm::OnOpen(Component *pSender)
 	}
 	OpenFileDialog Dialog;
 	Dialog.SetText("Open database");
+	Dialog.SetExtensions(".db;*");
 	if(Dialog.ShowDialog(this) == DIALOG_OK)
 	{
 		this->OpenDatabase(Dialog.FileName(), false);
@@ -888,6 +912,7 @@ void MainForm::OnOpenScript(Component *pSender)
 	}
 	OpenFileDialog Dialog;
 	Dialog.SetText("Load statements");
+	Dialog.SetExtensions(".sql;*");
 	if(Dialog.ShowDialog(this) == DIALOG_OK && this->LoadScript(Dialog.FileName()))
 	{
 		this->Tabs.SetSelectedIndex(TAB_QUERY);
@@ -898,6 +923,8 @@ void MainForm::OnSaveScript(Component *pSender)
 {
 	SaveFileDialog Dialog;
 	Dialog.SetText("Save statements");
+	Dialog.SetExtensions(".sql;*");
+	Dialog.SetDefaultExtension(".sql");
 	Dialog.SetFileName("Query.sql");
 	if(Dialog.ShowDialog(this) == DIALOG_OK)
 	{

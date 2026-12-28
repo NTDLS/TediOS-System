@@ -96,6 +96,9 @@ public:
 	EventHandler Closed;
 	EventHandler Activated;
 	EventHandler Deactivated;
+	//Files were dropped on the form, where no control takes them itself: DragFiles() has their paths. With a handler, the whole form takes files from any
+	//	application, unless a dialog of it is open.
+	EventHandler FilesDropped;
 
 	//Drag and drop. A handler of ItemDrag calls DoDragDrop(): until the button is released, the control
 	//under the mouse that allows a drop gets DragOver, where SetDragEffect() says what a drop there does. When the

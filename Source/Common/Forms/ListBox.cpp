@@ -633,9 +633,9 @@ void ListBox::OnMouseDown(const MOUSEEVENT *pMouse)
 	this->bClickPending = false;
 	if(!this->bMultiSelect)
 	{
-		if(iIndex >= 0)
+		if(iIndex >= 0 || !bLeft)
 		{
-			this->SetSelectedIndex(iIndex);
+			this->SetSelectedIndex(iIndex);	//A right click below the items: its menu is for none of them.
 		}
 	}
 	else if(iIndex < 0)

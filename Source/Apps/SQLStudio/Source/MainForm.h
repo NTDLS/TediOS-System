@@ -46,6 +46,7 @@ private:
 	bool SaveChanges(void);
 	void OnNew(Component *pSender);
 	void OnOpen(Component *pSender);
+	void OnFilesDropped(Component *pSender);
 	void OnSave(Component *pSender);
 	void OnRollback(Component *pSender);
 	void OnRefresh(Component *pSender);

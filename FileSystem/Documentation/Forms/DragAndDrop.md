@@ -83,6 +83,25 @@ extern "C" int ApplicationMain(void)
 
 Releasing the button after a drag is not a `Click`.
 
+## Dropping files on a form
+
+To take files anywhere on a form, like Notepad does, handle `FilesDropped`. Nothing else is needed:
+
+```cpp
+ViewerForm::ViewerForm(void)
+{
+	this->FilesDropped.Add(this, &ViewerForm::OnFilesDropped);
+}
+
+void ViewerForm::OnFilesDropped(Component *pSender)
+{
+	this->Load(this->DragFiles()[0]);		//DragFileCount() of them.
+}
+```
+
+The pointer says *Open* over the whole form, also over its title bar, and the form is activated before the event. A control that takes files itself,
+with `SetAllowDropFiles(true)`, gets them instead of the form.
+
 ## Files
 
 `DoDragFiles()` drags files and directories to any form on the desktop, like from Explore to the desktop or the other way:

@@ -12,6 +12,7 @@
 #include "../sprintf.H"
 #include "FileDialog.h"
 #include "MessageBox.h"
+#include "../Trash/Trash.h"
 #include "../Imaging/ApplicationIcon.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -61,6 +62,24 @@ static bool EndsWith(const char *sName, const char *sEnd)
 	return uName >= uEnd && strcmpi(sName + uName - uEnd, sEnd) == 0;
 }
 
+//Has the name of this path an extension? A "." at the start of a name is none.
+static bool HasExtension(const char *sPath)
+{
+	const char *sName = sPath;
+	for(const char *pChar = sPath; *pChar; pChar++)
+	{
+		sName = (*pChar == '\\' || *pChar == ':') ? pChar + 1 : sName;
+	}
+	for(const char *pChar = sName + (*sName ? 1 : 0); *pChar; pChar++)
+	{
+		if(*pChar == '.')
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 //In one of them, with ";" between them.
 static bool EndsWithOne(const char *sText, const char *sEnds)
 {
@@ -94,13 +113,33 @@ FileDialog::FileDialog(bool bSave)
 	this->bSave = bSave;
 	this->bLoading = false;
 	this->bLoaded = false;
-	this->sExtension = NULL;
+	this->sExtensions[0] = 0;
+	this->sDefault[0] = 0;
+	this->iFilters = 0;
 	this->sDirectory[0] = 0;
 	this->sResult[0] = 0;
 	this->SetText(bSave ? "Save as" : "Open");
 	this->Name.SetMaxLength(FILE_MAX_NAME - 1);
 
 	this->Ok.SetText(bSave ? "&Save" : "&Open");
+
+	this->Menu.Add("New &directory...", this, &FileDialog::OnNewDirectory);
+	this->pDelete = this->Menu.Add("&Delete", this, &FileDialog::OnDelete);
+	this->pDelete->SetShortcut(KEY_DELETE, 0);
+	this->Menu.Opening.Add(this, &FileDialog::OnMenuOpening);
+	this->Files.SetContextMenu(&this->Menu);
+}
+
+void FileDialog::SetExtensions(const char *sExtensions)
+{
+	strncpy(this->sExtensions, sExtensions ? sExtensions : "", sizeof(this->sExtensions) - 1);
+	this->sExtensions[sizeof(this->sExtensions) - 1] = 0;
+}
+
+void FileDialog::SetDefaultExtension(const char *sExtension)
+{
+	strncpy(this->sDefault, sExtension ? sExtension : "", sizeof(this->sDefault) - 1);
+	this->sDefault[sizeof(this->sDefault) - 1] = 0;
 }
 
 void FileDialog::SetDirectory(const char *sDirectory)
@@ -145,6 +184,10 @@ void FileDialog::OnShown(Component *pSender)
 			this->sDirectory[APPLICATION_MAX_PATH - 1] = 0;
 		}
 		this->LoadDisks();
+		this->LoadTypes();
+		char sDesktop[APPLICATION_MAX_PATH];
+		AppSettings::GetPath("Desktop", "Contents", sDesktop);
+		this->DesktopButton.SetEnabled(IsDirectory(sDesktop));
 		this->Load(this->sDirectory);
 		this->Name.Focus();
 		this->Name.SelectAll();
@@ -169,6 +212,111 @@ void FileDialog::LoadDisks(void)
 	this->bLoading = false;
 }
 
+void FileDialog::AddType(const char *sText, const char *sFilter)
+{
+	if(this->iFilters < FILEDIALOG_MAX_TYPES)
+	{
+		strncpy(this->sFilters[this->iFilters], sFilter, FILEDIALOG_TYPE_SIZE - 1);
+		this->sFilters[this->iFilters][FILEDIALOG_TYPE_SIZE - 1] = 0;
+		this->iFilters++;
+		this->Types.Add(sText);
+	}
+}
+
+void FileDialog::LoadTypes(void)
+{
+	//The extensions one by one, and whether there is a "*".
+	char sOne[FILEDIALOG_MAX_TYPES][32];
+	int iOnes = 0;
+	uint uLength = 0;
+	bool bAll = false;
+	for(const char *pChar = this->sExtensions;; pChar++)
+	{
+		if(*pChar && *pChar != ';')
+		{
+			if(iOnes < FILEDIALOG_MAX_TYPES && uLength + 1 < sizeof(sOne[0]))
+			{
+				sOne[iOnes][uLength++] = *pChar;
+			}
+			continue;
+		}
+		if(uLength)
+		{
+			sOne[iOnes][uLength] = 0;
+			if(strcmpi(sOne[iOnes], "*") == 0)
+			{
+				bAll = true;
+			}
+			else{
+				iOnes++;
+			}
+			uLength = 0;
+		}
+		if(!*pChar)
+		{
+			break;
+		}
+	}
+
+	this->bLoading = true;
+	this->Types.Clear();
+	this->iFilters = 0;
+	char sText[FILEDIALOG_TYPE_SIZE * 2];
+	if(iOnes > 1)
+	{
+		char sEvery[FILEDIALOG_TYPE_SIZE];
+		sEvery[0] = 0;
+		uint uText = snprintf(sText, sizeof(sText), "All of these (");
+		uint uEvery = 0;
+		for(int iOne = 0; iOne < iOnes; iOne++)
+		{
+			if(uEvery + strlen(sOne[iOne]) + 2 < sizeof(sEvery))
+			{
+				uEvery += snprintf(sEvery + uEvery, sizeof(sEvery) - uEvery, iOne ? ";%s" : "%s", sOne[iOne]);
+				uText += snprintf(sText + uText, sizeof(sText) - uText, iOne ? ", %s" : "%s", sOne[iOne]);
+			}
+		}
+		snprintf(sText + uText, sizeof(sText) - uText, ")");
+		this->AddType(sText, sEvery);
+	}
+	int iDefault = 0;
+	for(int iOne = 0; iOne < iOnes; iOne++)
+	{
+		//To save, the line of the default extension is chosen at first.
+		if(this->bSave && strcmpi(sOne[iOne], this->sDefault) == 0)
+		{
+			iDefault = this->iFilters;
+		}
+		snprintf(sText, sizeof(sText), "%s files", sOne[iOne]);
+		this->AddType(sText, sOne[iOne]);
+	}
+	if(bAll || !iOnes)
+	{
+		this->AddType("All files", "");
+	}
+	this->Types.SetSelectedIndex(iDefault);
+	this->bLoading = false;
+}
+
+const char *FileDialog::Filter(void)
+{
+	const int iType = this->Types.SelectedIndex();
+	return (iType >= 0 && iType < this->iFilters) ? this->sFilters[iType] : "";
+}
+
+const char *FileDialog::AddedExtension(void)
+{
+	const char *sFilter = this->Filter();
+	for(const char *pChar = sFilter; *pChar; pChar++)
+	{
+		if(*pChar == ';')
+		{
+			return this->sDefault;
+		}
+	}
+	return sFilter[0] ? sFilter : this->sDefault;
+}
+
 void FileDialog::Load(const char *sDirectory)
 {
 	char sNew[APPLICATION_MAX_PATH];
@@ -187,7 +335,7 @@ void FileDialog::Load(const char *sDirectory)
 		{
 			const SYSFILEINFO *pInfo = &Batch[uItem];
 			const bool bDirectory = (pInfo->uAttributes & FILEATTRIB_DIRECTORY) != 0;
-			if(!bDirectory && this->sExtension && !EndsWithOne(pInfo->sName, this->sExtension))
+			if(!bDirectory && this->Filter()[0] && !EndsWithOne(pInfo->sName, this->Filter()))
 			{
 				continue;
 			}
@@ -251,6 +399,131 @@ void FileDialog::OnUp(Component *pSender)
 	this->Load(sParent);
 }
 
+void FileDialog::OnDesktop(Component *pSender)
+{
+	char sDesktop[APPLICATION_MAX_PATH];
+	AppSettings::GetPath("Desktop", "Contents", sDesktop);
+	this->Load(sDesktop);
+}
+
+void FileDialog::OnType(Component *pSender)
+{
+	if(this->bLoading || !this->bLoaded)
+	{
+		return;
+	}
+	//To save, the name gets the extension of what was chosen.
+	const char *sFilter = this->Filter();
+	const char *sName = this->Name.Text();
+	if(this->bSave && sFilter[0] && HasExtension(sName) && !EndsWithOne(sName, sFilter))
+	{
+		char sNew[FILE_MAX_NAME];
+		int iDot = 0;
+		for(int iChar = 1; sName[iChar]; iChar++)
+		{
+			iDot = (sName[iChar] == '.') ? iChar : iDot;
+		}
+		if(iDot && EndsWithOne(sName, this->sExtensions) && this->AddedExtension()[0])
+		{
+			snprintf(sNew, sizeof(sNew), "%.*s%s", iDot, sName, this->AddedExtension());
+			this->Name.SetText(sNew);
+		}
+	}
+	this->Load(this->sDirectory);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Making and deleting:
+
+bool FileDialog::Selected(char *sPath)
+{
+	const int iItem = this->Files.SelectedIndex();
+	if(iItem < 0)
+	{
+		return false;
+	}
+	JoinPath(sPath, this->sDirectory, this->Files.ItemText(iItem));
+	return true;
+}
+
+void FileDialog::OnMenuOpening(Component *pSender)
+{
+	char sPath[APPLICATION_MAX_PATH];
+	this->pDelete->SetEnabled(this->Selected(sPath) && !TrashBin::IsTrash(sPath));
+}
+
+void FileDialog::OnNewDirectory(Component *pSender)
+{
+	char sName[FILE_MAX_NAME] = "New directory";
+	if(!InputBox::Show(this, "New directory", "The name of the directory:", sName, sizeof(sName)) || !sName[0])
+	{
+		return;
+	}
+	bool bPath = false;
+	for(const char *pChar = sName; *pChar; pChar++)
+	{
+		bPath = bPath || *pChar == ':' || *pChar == '\\';
+	}
+	char sPath[APPLICATION_MAX_PATH];
+	JoinPath(sPath, this->sDirectory, sName);
+	if(bPath || !FileSystem::CreateDirectory(sPath))
+	{
+		char sMessage[APPLICATION_MAX_PATH + 96];
+		snprintf(sMessage, sizeof(sMessage), "%s could not be made: %s", sName, bPath ? "a name can not have \"\\\" or \":\"." : FileSystem::LastErrorText());
+		MessageBox::Show(this, sMessage, this->Text(), MB_OK, ICON_ERROR);
+		return;
+	}
+	this->Load(this->sDirectory);
+	this->Files.SetSelectedIndex(this->Files.IndexOf(sName));
+	this->Files.EnsureVisible(this->Files.SelectedIndex());
+}
+
+//Like in Explore: to the Trash Bin without a question, that can be undone. There is one before deleting for good.
+void FileDialog::OnDelete(Component *pSender)
+{
+	char sPath[APPLICATION_MAX_PATH];
+	if(!this->Selected(sPath) || TrashBin::IsTrash(sPath))
+	{
+		return;
+	}
+	const bool bDirectory = IsDirectory(sPath);
+	const char *sWhy = TrashBin::IsInside(sPath) ? "" : "This can not go to the Trash Bin. ";
+	bool bForever = !TrashBin::CanPut(sPath);
+	FILEOPERATION Operation;
+	memset(&Operation, 0, sizeof(Operation));
+	bool bGood = bForever || TrashBin::Put(sPath, &Operation);
+	if(!bGood && Operation.uError == SFSERROR_DISK_FULL)
+	{
+		bForever = true;
+		sWhy = "There is not enough room for this in the Trash Bin. ";
+	}
+	if(bForever)
+	{
+		char sQuestion[FILE_MAX_NAME + 160];
+		snprintf(sQuestion, sizeof(sQuestion), "%sDelete \"%s\"%s for good? It can not be restored.", sWhy,
+			this->Files.SelectedText(), bDirectory ? " and everything in it" : "");
+		if(MessageBox::Show(this, sQuestion, "Delete", MB_YESNO, ICON_WARNING) != DIALOG_YES)
+		{
+			return;
+		}
+		memset(&Operation, 0, sizeof(Operation));
+		bGood = FileSystem::DeleteTree(sPath, &Operation);
+	}
+	if(!bGood)
+	{
+		char sMessage[APPLICATION_MAX_PATH + 96];
+		snprintf(sMessage, sizeof(sMessage), "%s could not be deleted: %s", sPath, FileSystem::ErrorText(Operation.uError));
+		MessageBox::Show(this, sMessage, this->Text(), MB_OK, ICON_ERROR);
+	}
+	else if(strcmpi(this->Name.Text(), this->Files.SelectedText()) == 0)
+	{
+		this->Name.SetText("");
+	}
+	this->Load(this->sDirectory);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 void FileDialog::OnSelected(Component *pSender)
 {
 	const int iItem = this->Files.SelectedIndex();
@@ -299,6 +572,11 @@ void FileDialog::OnClosed(void)
 
 bool FileDialog::OnKeyDown(const KEYPRESS *pKey)
 {
+	if(pKey->uKey == KEY_DELETE && this->Files.Focused())
+	{
+		this->OnDelete(NULL);
+		return true;
+	}
 	if(pKey->uKey == KEY_BACKSPACE && !this->Name.Focused())
 	{
 		this->OnUp(NULL);
@@ -335,6 +613,17 @@ void FileDialog::Accept(void)
 		return;
 	}
 	SYSFILEINFO Info;
+	//A name without an extension gets one. To open, only if there is no file with the name as it is.
+	const char *sAdded = this->AddedExtension();
+	if(sAdded[0] && !HasExtension(sPath) && strlen(sPath) + strlen(sAdded) < APPLICATION_MAX_PATH)
+	{
+		char sWith[APPLICATION_MAX_PATH];
+		snprintf(sWith, sizeof(sWith), "%s%s", sPath, sAdded);
+		if(this->bSave || (!FileSystem::GetFileInfo(sPath, &Info) && FileSystem::GetFileInfo(sWith, &Info)))
+		{
+			strcpy(sPath, sWith);
+		}
+	}
 	const bool bExists = FileSystem::GetFileInfo(sPath, &Info);
 	if(!this->bSave && !bExists)
 	{

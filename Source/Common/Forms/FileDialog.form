@@ -1,4 +1,4 @@
-ClientSize: [540, 390]
+ClientSize: [540, 420]
 MinimumSize: [420, 300]
 CanMinimize: false
 ShowInTaskbar: false
@@ -21,11 +21,17 @@ Controls:
     Location: [140, 10]
     Size: [56, 26]
     Click: OnUp
+  DesktopButton:
+    Type: Button
+    Text: "&Desktop"
+    Location: [204, 10]
+    Size: [76, 26]
+    Click: OnDesktop
   Path:
     Type: Label
     AutoSize: false
-    Location: [206, 16]
-    Size: [322, 20]
+    Location: [290, 16]
+    Size: [238, 20]
     Anchor: [Left, Top, Right]
   Files:
     Type: ListBox
@@ -45,14 +51,25 @@ Controls:
     Location: [100, 316]
     Size: [428, 24]
     Anchor: [Left, Right, Bottom]
+  TypeLabel:
+    Type: Label
+    Text: "File type:"
+    Location: [12, 350]
+    Anchor: [Left, Bottom]
+  Types:
+    Type: ComboBox
+    Location: [100, 346]
+    Size: [428, 24]
+    Anchor: [Left, Right, Bottom]
+    SelectedIndexChanged: OnType
   Ok:
     Type: Button
-    Location: [344, 352]
+    Location: [344, 382]
     Anchor: [Right, Bottom]
     Click: OnOk
   Cancel:
     Type: Button
     Text: Cancel
     DialogResult: Cancel
-    Location: [440, 352]
+    Location: [440, 382]
     Anchor: [Right, Bottom]

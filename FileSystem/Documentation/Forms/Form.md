@@ -138,6 +138,7 @@ Both stay there when the form is resized. The form does not own them: make them 
 |---|---|
 | `Closed` | The form was closed |
 | `Activated`, `Deactivated` | It got or lost the keys |
+| `FilesDropped` | [Files](DragAndDrop.md#dropping-files-on-a-form) of any application were dropped on the form. `DragFiles()` has their paths |
 | `Resize`, `TextChanged`, ... | Those of [Control](../Controls/Control.md#events) |
 
 There is no event for the first `Show()`. Do it in the constructor, or in a public function that `ApplicationMain()` calls.

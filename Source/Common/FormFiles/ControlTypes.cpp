@@ -246,7 +246,7 @@ static const PROPERTYTYPE gTreeListColumn[] = {
 #define NO_PARTS		NULL, NULL, NULL, false, 0
 #define MENU_ITEMS		"Items", "MenuItem", true, 0
 
-static const CONTROLTYPE gFormType = { "Form", gForm, "Closed Activated Deactivated", true, true, NO_PARTS };
+static const CONTROLTYPE gFormType = { "Form", gForm, "Closed Activated Deactivated FilesDropped", true, true, NO_PARTS };
 static const CONTROLTYPE gCustomType = { "", gNone, "", false, true, NO_PARTS };
 
 static const CONTROLTYPE gPartTypes[] = {
@@ -299,7 +299,7 @@ static const char gColors[] = "COLOR_PARENT COLOR_DESKTOP" THEME_COLOR_LIST(THEM
 //What code on a form uses from Form and Control. With such a name, a member would hide it.
 static const char gReserved[] = "Activate Activated Add AllowDrop AllowDropFiles Anchor BackColor BorderStyle Bounds CanDock CanFocus CenterToScreen Click"
 	" ClickMenu ClientHeight ClientRect ClientWidth Close Closed Contains ContentRect Control Deactivated DialogResult DoDragDrop DoDragFiles Dock DoubleClick"
-	" DragButton DragDrop DragEffect DragFileCount DragFiles DragLeave DragModifiers DragOver DragSource DragX DragY Enabled FindForm Focus Focused ForeColor"
+	" DragButton DragDrop DragEffect DragFileCount DragFiles DragLeave DragModifiers DragOver DragSource DragX DragY Enabled FilesDropped FindForm Focus Focused ForeColor"
 	" Form FormState FormX FormY GetContextMenu GotFocus Height Invalidate IsActive Icon IsBusy IsDrawnActive IsMouseOver IsOpen IsPressed IsShown ItemDrag"
 	" Left LostFocus Maximize MenuItem Minimize MouseThrough OnClick OnClosed OnClosing OnConsoleChanged OnDescribe OnDesktopChanged OnDoubleClick"
 	" OnDragLeave OnDragOver OnFontChanged OnGotFocus OnKeyDown OnLostFocus OnMnemonic OnMouseDown OnMouseEnter OnMouseLeave OnMouseMove OnMouseUp"

@@ -148,7 +148,7 @@ void OpenWithDialog::OnSearch(Component *pSender)
 	{
 		Dialog.SetDirectory(sDirectory);
 	}
-	Dialog.SetExtension(APPLICATION_EXTENSION);
+	Dialog.SetExtensions(APPLICATION_EXTENSION);
 	if(Dialog.ShowDialog(this) != DIALOG_OK)
 	{
 		return;

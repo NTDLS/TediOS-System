@@ -63,6 +63,7 @@ private:
 	void OnReload(Component *pSender);				//Or stop, while a page is coming.
 	void OnHome(Component *pSender);
 	void OnOpenFile(Component *pSender);
+	void OnFilesDropped(Component *pSender);
 	void OnOpenAddress(Component *pSender);
 	void OnSave(Component *pSender);
 	void OnSource(Component *pSender);
