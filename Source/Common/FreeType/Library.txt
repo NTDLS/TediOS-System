@@ -1,0 +1,68 @@
+# FreeType: draws the letters of font files. For applications and WebKit. See README.txt.
+separate
+archive
+uses Newlib
+uses Zlib
+uses Png
+uses Brotli
+
+option -O3
+option -w
+option -ffunction-sections
+option -fdata-sections
+option -Wa,-mrelax-relocations=no
+
+define __TediOS__=1
+define FT2_BUILD_LIBRARY=1
+define FT_CONFIG_OPTION_SYSTEM_ZLIB=1
+define FT_CONFIG_OPTION_USE_PNG=1
+define FT_CONFIG_OPTION_USE_BROTLI=1
+define FT_CONFIG_MODULES_H="ftmodules_tedios.h"
+
+include Config
+include ..\Zlib
+user-include Original\include
+
+source Original\src\base\ftsystem.c
+source Original\src\base\ftinit.c
+source Original\src\base\ftdebug.c
+source Original\src\base\ftbase.c
+source Original\src\base\ftbbox.c
+source Original\src\base\ftglyph.c
+source Original\src\base\ftbdf.c
+source Original\src\base\ftbitmap.c
+source Original\src\base\ftcid.c
+source Original\src\base\ftfstype.c
+source Original\src\base\ftgasp.c
+source Original\src\base\ftgxval.c
+source Original\src\base\ftmm.c
+source Original\src\base\ftotval.c
+source Original\src\base\ftpatent.c
+source Original\src\base\ftpfr.c
+source Original\src\base\ftstroke.c
+source Original\src\base\ftsynth.c
+source Original\src\base\fttype1.c
+source Original\src\base\ftwinfnt.c
+source Original\src\bdf\bdf.c
+source Original\src\cff\cff.c
+source Original\src\cid\type1cid.c
+source Original\src\pcf\pcf.c
+source Original\src\pfr\pfr.c
+source Original\src\sfnt\sfnt.c
+source Original\src\truetype\truetype.c
+source Original\src\type1\type1.c
+source Original\src\type42\type42.c
+source Original\src\winfonts\winfnt.c
+source Original\src\smooth\smooth.c
+source Original\src\raster\raster.c
+source Original\src\sdf\sdf.c
+source Original\src\svg\svg.c
+source Original\src\autofit\autofit.c
+source Original\src\cache\ftcache.c
+source Original\src\gzip\ftgzip.c
+source Original\src\lzw\ftlzw.c
+source Original\src\gxvalid\gxvalid.c
+source Original\src\otvalid\otvalid.c
+source Original\src\psaux\psaux.c
+source Original\src\pshinter\pshinter.c
+source Original\src\psnames\psnames.c
