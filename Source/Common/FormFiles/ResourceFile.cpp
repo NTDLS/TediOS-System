@@ -266,8 +266,8 @@ bool ResourceFile::Generate(const CODEOPTIONS &Options, String *pWhy, uint *pLin
 	if(this->Icons.Count())
 	{
 		Source += Line + "//The icon of the application, see Imaging/ApplicationIcon.h. The end of the name of the section is for the assembler:"
-			" it is not loaded into memory.\r\n\r\n"
-			+ "#define ICON_SECTION\t__attribute__((section(\".tedios.icon,\\\"\\\",@progbits#\"), used, aligned(8)))\r\n\r\n";
+			" it is not loaded into memory.\r\n//The tools that are also built for Windows, like ApplicationBuilder, have none there: only an application of TediOS has this section.\r\n\r\n"
+			+ "#ifdef __ELF__\r\n#define ICON_SECTION\t__attribute__((section(\".tedios.icon,\\\"\\\",@progbits#\"), used, aligned(8)))\r\n\r\n";
 	}
 	for(uint uIcon = 0; uIcon < this->Icons.Count(); uIcon++)
 	{
@@ -276,6 +276,10 @@ bool ResourceFile::Generate(const CODEOPTIONS &Options, String *pWhy, uint *pLin
 		const String Embed = CodeFile::EmbedLine(this->Icons[uIcon]);
 		Source += String("static const struct {\r\n\tunsigned int uBytes;\r\n\tunsigned char Data[sizeof((const unsigned char []) {\r\n") + Embed
 			+ "\r\n\t})];\r\n} " + sIcon + " ICON_SECTION = { sizeof(" + sIcon + ".Data), {\r\n" + Embed + "\r\n} };\r\n\r\n";
+	}
+	if(this->Icons.Count())
+	{
+		Source += "#endif\r\n\r\n";
 	}
 	Source += Line;
 	return CodeFile::Write(this->HeaderPath(), Header, pWhy) && CodeFile::Write(this->SourcePath(), Source, pWhy);
