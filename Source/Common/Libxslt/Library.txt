@@ -1,0 +1,48 @@
+# libxslt and libexslt: XSLT, which turns XML into something else. For WebKit. See README.txt.
+separate
+archive
+uses Newlib
+uses Libxml2
+
+option -O2
+option -w
+option -ffunction-sections
+option -fdata-sections
+option -Wa,-mrelax-relocations=no
+
+define __TediOS__=1
+
+user-include Config
+user-include Original
+include Original\libxslt
+include Original\libexslt
+
+source Original\libxslt\attributes.c
+source Original\libxslt\attrvt.c
+source Original\libxslt\documents.c
+source Original\libxslt\extensions.c
+source Original\libxslt\extra.c
+source Original\libxslt\functions.c
+source Original\libxslt\imports.c
+source Original\libxslt\keys.c
+source Original\libxslt\namespaces.c
+source Original\libxslt\numbers.c
+source Original\libxslt\pattern.c
+source Original\libxslt\preproc.c
+source Original\libxslt\security.c
+source Original\libxslt\templates.c
+source Original\libxslt\transform.c
+source Original\libxslt\variables.c
+source Original\libxslt\xslt.c
+source Original\libxslt\xsltlocale.c
+source Original\libxslt\xsltutils.c
+source Original\libexslt\common.c
+source Original\libexslt\crypto.c
+source Original\libexslt\date.c
+source Original\libexslt\dynamic.c
+source Original\libexslt\exslt.c
+source Original\libexslt\functions.c
+source Original\libexslt\math.c
+source Original\libexslt\saxon.c
+source Original\libexslt\sets.c
+source Original\libexslt\strings.c
