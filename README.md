@@ -1,6 +1,17 @@
 # TediOS
 
-TediOS (pronounced tedious, because it was a pain in the a$$ to write taking me over 26 years), is a 64bit hybrid GUI/console-based operating system that is so simple that you can literally read the source-code, in its entirety, inside of a few hours.
+TediOS (pronounced tedious, because it was a pain in the a$$ to write taking me over 26 years), is a 64bit hybrid GUI/console-based operating system that is so simple that you can literally read the kernel source-code, in its entirety, inside of a few hours.
+
+🔥 I've been asksed, so lets get this out of the way: NO! This is NOT a Linux fork. TediOS was developed from the ground up and every decision was intentional - as in no API or feature is a work-around of some Windows or Linux quirk.
+
+
+### Highlights 😎
+- TediOS has been tested on most HyperVisors and includes support for all their native hardware, and has been tested on a very limited set of bare-metal.
+- It come bundled with a C/C++ compiler, a robust development IDE (we call Visual Dev), full API documentation in `C:\Documentation`.
+- Includes a full HTTP MCP for building, debugging, and much more with your favorite LLM. TediOS loves Qwen 4!
+- Come bundled with a port of Git, SSH and SCP.
+- Supports standard Remote Desktop protocol, just run `RdpServ password` to set the RDP password them connect with a tool like MSTSC.exe.
+  - Even supports connecting drives and clipboard!
 
 __TediOS building itself, yeah - it can do that__
 
