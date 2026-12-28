@@ -206,7 +206,13 @@ protected:
 				}
 				else
 				{
+					//The keys go back to the form that the menu is of, not to whichever is next.
+					Form *pOwner = ApplicationLoop::OpenMenuOwner();
 					this->pMenu->Close();
+					if(pOwner && pOwner->IsOpen())
+					{
+						pOwner->Activate();
+					}
 				}
 				return true;
 			case KEY_RETURN:

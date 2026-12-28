@@ -71,6 +71,7 @@ struct DesktopEntry {
 	char sFile[FILE_MAX_NAME];		//The name of the file, which Layout.yaml uses.
 	char sLabel[FILE_MAX_NAME];		//What is displayed.
 	uint uKind;						//ENTRY_*
+	char sProgram[FILE_MAX_NAME];	//The application that it starts, see RecentItems::NameOf(). "" for none.
 	const Image *pIcon;				//NULL if there is none.
 	bool bHidden;					//It is only displayed because the user wants to see hidden files.
 	int iColumn;					//The place on the desktop, -1 when it has none yet.
@@ -314,6 +315,10 @@ private:
 	ContextMenu ShortcutMenu;		//Of a shortcut, the file sMenuShortcut.
 	char sMenuShortcut[APPLICATION_MAX_PATH];
 	TaskMenuForm TaskMenu;
+	void RunCommand(const char *sText);		//A command line from the search of the Task menu.
+	void RecordStarted(uint uProcessId);	//For the recent applications of the menu.
+	uint uRecorded[MAX_PROCESSES];
+	uint uRecordedCount;
 	VolumeButton Speaker;
 	VolumeForm Volume;
 	Label Clock;

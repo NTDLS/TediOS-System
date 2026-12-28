@@ -7,6 +7,7 @@ A dialog is a form that is displayed over another one, its owner. The owner take
 | [MessageBox](#messagebox) | `Forms/MessageBox.h` | A text with buttons |
 | [InputBox](#inputbox) | `Forms/MessageBox.h` | A line of text |
 | [OpenFileDialog](#openfiledialog-and-savefiledialog) | `Forms/FileDialog.h` | Choosing a file that exists |
+| [DirectoryDialog](#directorydialog) | `Forms/FileDialog.h` | Choosing a directory |
 | [SaveFileDialog](#openfiledialog-and-savefiledialog) | `Forms/FileDialog.h` | Choosing where to save a file |
 | [FontDialog](#fontdialog) | `Forms/FontDialog.h` | Choosing a font |
 | [Your own](#a-dialog-of-your-own) | `Forms/Form.h` | Anything else |
@@ -67,6 +68,58 @@ if(InputBox::Show(this, "New directory", "The name of the directory:", sName, si
 
 `sValue` is what the box starts with, all selected. If OK was clicked it returns `true` and `sValue` has what was typed, at most
 `uMaxSize - 1` characters. Otherwise `sValue` stays as it was. The text can be empty.
+
+## Recent files
+
+The Task menu displays for each application the [files that it used last](../Guide/Desktop.md#recent-applications-and-files). The Open and Save forms,
+files that are dropped on a form and [`FileOpener::OpenWith()`](../Libraries/FileTools.md#opening-files-and-shortcuts) record them, so an application
+only calls `AddFile()` or `AddOwnFile()` when it opens files in another way.
+
+```cpp
+#include "Common/Forms/RecentItems.h"
+
+RecentItems::AddOwnFile("C:\\Files\\Notes.txt");
+```
+
+| Function of `RecentItems` | What it does |
+|---|---|
+| `void AddFile(const char *sApplication, const char *sFile)` | Records a file of an application, a name or a path. Directories, applications and shortcuts are not recorded. The file does not have to be there yet |
+| `void AddOwnFile(const char *sFile)` | The same for the application that calls it |
+| `void AddApplication(const char *sPath)` | Records an application as the newest, by the complete path of its file. The taskbar does this |
+| `void RemoveApplication(const char *sPath)` | Takes it out of the list |
+| `void Clear(void)` | Forgets all applications and files |
+| `uint Applications(RecentPath *pOut, uint uMax)` | The recent applications, the newest first. Returns how many |
+| `uint Files(const char *sApplication, RecentPath *pOut, uint uMax)` | The recent files of an application, the newest first. Returns how many |
+| `uint WithFiles(RecentPath *pOut, uint uMax)` | The names of the applications that have files, in `sPath`. Returns how many |
+| `uint Limit(void)` | The applications that the Task menu displays. 0: the user has turned recording off, and nothing is recorded |
+| `void NameOf(const char *sApplication, char *sOut)` | The name by which an application is known: `notepad` for `C:\Apps\Notepad\Notepad.bxe`. `sOut` has room for `FILE_MAX_NAME` |
+
+| What | Value |
+|---|---|
+| `struct RecentPath` | `char sPath[APPLICATION_MAX_PATH]` |
+| `RECENT_MAX_APPLICATIONS` | 20, the applications that are kept |
+| `RECENT_MAX_FILES` | 10, the files of one application |
+| `RECENT_DEFAULT` | 5, the applications that the Task menu displays |
+| `RECENT_FILE` | `"Recent.yaml"`, in the directory of Desktop |
+| `RECENT_SETTING` | `"taskMenuRecent"`, in `Settings.yaml` of Desktop |
+
+## DirectoryDialog
+
+```cpp
+#include "Common/Forms/FileDialog.h"
+
+DirectoryDialog Dialog;
+Dialog.SetDirectory("C:\\Files");
+if(Dialog.ShowDialog(this) == DIALOG_OK)
+{
+	this->Use(Dialog.FileName());		//The complete path of the directory.
+}
+```
+
+It derives from `FileDialog`, like [the dialogs for files](#openfiledialog-and-savefiledialog), and only displays directories. A click chooses one, a
+double click opens it, and *Select* without a choice takes the one that is displayed. A directory can also be typed. It has `SetDirectory()`,
+`Directory()`, `FileName()`, `SetText()` and `TypeName()` (`"DirectoryDialog"`). The extensions and the file name mean nothing to it, and it records
+no [recent file](#recent-files).
 
 ## OpenFileDialog and SaveFileDialog
 

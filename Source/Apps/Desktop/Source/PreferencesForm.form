@@ -1,6 +1,6 @@
 Text: Preferences
 BorderStyle: Fixed
-ClientSize: [440, 404]
+ClientSize: [440, 426]
 CanMinimize: false
 CanMaximize: false
 AcceptButton: Ok
@@ -16,47 +16,47 @@ Controls:
     Type: AppearancePage
     Include: PreferencesPages.h
     Location: [12, 50]
-    Size: [416, 288]
+    Size: [416, 310]
   Display:
     Type: DisplayPage
     Include: PreferencesPages.h
     Location: [12, 50]
-    Size: [416, 288]
+    Size: [416, 310]
     Visible: false
   Mouse:
     Type: MousePage
     Include: PreferencesPages.h
     Location: [12, 50]
-    Size: [416, 288]
+    Size: [416, 310]
     Visible: false
   Clock:
     Type: ClockPage
     Include: PreferencesPages.h
     Location: [12, 50]
-    Size: [416, 288]
+    Size: [416, 310]
     Visible: false
   TaskMenu:
     Type: TaskMenuPage
     Include: PreferencesPages.h
     Location: [12, 50]
-    Size: [416, 288]
+    Size: [416, 310]
     Visible: false
   Message:
     Type: Label
     ForeColor: COLOR_ERROR
-    Location: [12, 342]
+    Location: [12, 364]
   Ok:
     Type: Button
     Text: OK
-    Location: [148, 366]
+    Location: [148, 388]
     Click: OnOk
   Cancel:
     Type: Button
     Text: Cancel
-    Location: [244, 366]
+    Location: [244, 388]
     Click: OnCancel
   Apply:
     Type: Button
     Text: Apply
-    Location: [340, 366]
+    Location: [340, 388]
     Click: OnApply

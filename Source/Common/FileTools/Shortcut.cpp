@@ -16,6 +16,7 @@
 #include "../Imaging/Icons.h"
 
 #include "Shortcut.h"
+#include "../Forms/RecentItems.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -334,7 +335,12 @@ bool FileOpener::OpenWith(const char *sApplication, const char *sFile, const cha
 {
 	char sArguments[PATH_ARGUMENT_SIZE] = "";
 	(void)AddArgument(sArguments, sizeof(sArguments), sFile);
-	return Start(sApplication, sArguments, sDirectory, pOwner, pId);
+	const bool bStarted = Start(sApplication, sArguments, sDirectory, pOwner, pId);
+	if(bStarted)
+	{
+		RecentItems::AddFile(sApplication, sFile);
+	}
+	return bStarted;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

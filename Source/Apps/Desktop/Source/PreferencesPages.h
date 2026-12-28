@@ -12,6 +12,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "Common/FileTools/TaskPins.h"
+#include "TaskMenuSettings.h"
 #include "Common/STDLib.H"
 #include "KeepFormDesign.h"
 
@@ -166,14 +167,14 @@ private:
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//What is pinned to the Task menu: the order, the names and what is on it. See TaskMenuPage.cpp.
+//The Task menu: what is pinned to it, and its options. See TaskMenuPage.cpp.
 class TaskMenuPage : public PreferencesPage {
 public:
 	TaskMenuPage(void);
 	virtual ~TaskMenuPage(void);
 	virtual void Load(Preferences *pPrefs);
 	virtual void Store(Preferences *pPrefs) { }	//It is not in Preferences.yaml.
-	bool StoreDesktop(void);					//Writes it, when it was changed here. False with FileSystem::LastErrorText().
+	bool StoreDesktop(void);					//Writes them, what was changed here. False with FileSystem::LastErrorText().
 
 private:
 	void Fill(int iSelect);
@@ -185,8 +186,38 @@ private:
 	void OnUp(Component *pSender);
 	void OnDown(Component *pSender);
 
+	void LoadOptions(void);
+	void ReadOptions(TaskMenuSettings *pOut);
+	void OnPart(Component *pSender);			//Pinned items, or options.
+	void OnClear(Component *pSender);
+	void OnAddFolder(Component *pSender);
+	void OnRemoveFolder(Component *pSender);
+	void FillFolders(const char *sFolders);
+	void ReadFolderList(char *sOut, uint uSize);	//With ";" between them.
+
 	TaskPins *pPins;
 	bool bChanged;
+	TaskMenuSettings Loaded;
+	TabStrip Parts;
+	Label RecentLabel;
+	ChoiceBox RecentBox;
+	Button ClearButton;
+	Label IconsLabel;
+	ChoiceBox IconsBox;
+	Label ShutdownLabel;
+	ChoiceBox ShutdownBox;
+	CheckBox MarkNew;
+	Label PlacesLabel;
+	CheckBox Places[TASKMENU_PLACES];
+	Label SearchLabel;
+	CheckBox SearchAll;
+	CheckBox SearchRecent;
+	CheckBox SearchPlaces;
+	CheckBox SearchMore;
+	Label FoldersLabel;
+	ListBox Folders;
+	Button AddFolderButton;
+	Button RemoveFolderButton;
 	Label Title;
 	ListBox List;
 	Button AddButton;

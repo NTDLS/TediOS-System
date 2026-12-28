@@ -213,3 +213,13 @@ if(Input.Create() && Process.StartWithInput(sPath, "", Input.Id()) == PROCESS_EX
 | `char *GetEnvAt(uint uIndex)` | `NAME=value` of each, from 0, for `free()`. `NULL` after the last |
 
 Names are letters, digits and `_`, up to `ENV_MAX_NAME` (32) with the 0. Capitals do not matter. All together can be `ENV_MAX_SIZE` (32 KB). An application has its own copy: changes are only seen by applications that it starts afterwards.
+
+## The names of the commands of the shell
+
+For what has to know whether a text is a command line, `Common/Application/ShellCommands.h` has the names, each list as strings with commas:
+
+| What | Names |
+|---|---|
+| `SHELL_COMMAND_NAMES` | The built-in commands, like `Ver`, `Set`, `Ps` and `Start` |
+| `SHELL_STATEMENT_NAMES` | `Goto`, `Call`, `Echo`, `If`, `For`, `Rem` |
+| `SHELL_FILE_COMMAND_NAMES` | The commands for files and directories, like `Dir`, `Copy` and `Del` |

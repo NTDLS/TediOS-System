@@ -21,6 +21,7 @@
 #include "Common/FileTools/ViewSettings.h"
 #include "Common/Trash/Trash.h"
 #include "Desktop.h"
+#include "Common/Forms/RecentItems.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -202,6 +203,10 @@ static void Describe(DesktopEntry *pEntry, const SYSFILEINFO *pInfo, int iIconSi
 				CopyText(pEntry->sLabel, sizeof(pEntry->sLabel), pShortcut->sName);
 			}
 			pEntry->pIcon = pShortcut->Icon(pEntry->sPath, iIconSize);
+			if(pShortcut->sApplication[0])
+			{
+				RecentItems::NameOf(pShortcut->sApplication, pEntry->sProgram);
+			}
 			if(pShortcut->sFile[0] && !pShortcut->sApplication[0])
 			{
 				sDefaultIcon = FilePaths::IsDirectory(pShortcut->sFile) ? "Folder" : "Document";
@@ -212,6 +217,7 @@ static void Describe(DesktopEntry *pEntry, const SYSFILEINFO *pInfo, int iIconSi
 	else if(FilePaths::IsApplication(pInfo->sName))
 	{
 		pEntry->uKind = ENTRY_APPLICATION;
+		RecentItems::NameOf(pEntry->sPath, pEntry->sProgram);
 		pEntry->pIcon = ApplicationIcon::Get(pEntry->sPath, iIconSize);
 		sDefaultIcon = "Form";
 	}

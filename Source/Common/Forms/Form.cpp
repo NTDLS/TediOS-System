@@ -8,6 +8,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "../STDLib.H"
+#include "RecentItems.h"
 #include "Form.h"
 #include "MainMenu.h"
 #include "StatusBar.h"
@@ -1228,6 +1229,10 @@ void Form::EndDrag(bool bDrop)
 			this->Activate();	//The files can come from another form.
 			if(pTarget == this && this->bDraggingFiles && !this->FilesDropped.IsEmpty())
 			{
+				for(uint uFile = 0; uFile < this->DragFileCount(); uFile++)
+				{
+					RecentItems::AddOwnFile(this->DragFiles()[uFile]);
+				}
 				this->FilesDropped.Raise(this);
 			}
 			else{

@@ -12,6 +12,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/Application/ShellCommands.h"
 #include "Common/OS.H"
 #include "Common/STDLib.H"
 #include "Common/String.H"
@@ -767,9 +768,8 @@ static bool IsEcho(const char *sLine, const char **sText)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-static const char *const gNames[] = { "Now", "Date", "Time", "Memory", "@Crash", "@Crash2", "prints", "@CreateFiles", "Ver", "Cls", "Reboot", "TickCount", "Exit",
-		"Setlocal", "Endlocal", "Shift", "Pause", "Where", "Set", "Path", "Libs", "Ps", "Kill", "Switch", "Wait", "Start", "Help" };
-static const char *const gOtherNames[] = { "Goto", "Call", "Echo", "If", "For", "Rem" };	//What can follow them is different.
+static const char *const gNames[] = { SHELL_COMMAND_NAMES };
+static const char *const gOtherNames[] = { SHELL_STATEMENT_NAMES };
 
 const char *CommandShell::CommandName(uint uIndex)
 {

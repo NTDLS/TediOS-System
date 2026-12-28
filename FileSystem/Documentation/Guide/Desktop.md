@@ -10,6 +10,9 @@ shortcuts and a clock. Its settings are files next to it, in `Apps\Desktop`. Tha
 | `Apps\Desktop\Menu` | Everything in it is an item of the Task menu, a directory can be opened in *All applications*, also in directories (8 deep). |
 | `Apps\Desktop\Taskbar` | Everything in it is an icon on the taskbar, beside the clock. |
 | `Apps\Desktop\TaskMenu.yaml` | What is [pinned to the Task menu](#pinned-items). |
+| `Apps\Desktop\Recent.yaml` | The [recent applications and files](#recent-applications-and-files). |
+| `Apps\Desktop\Seen.yaml` | The items of `Menu` that are not [new](#new-applications). |
+| `Apps\Desktop\Habits.yaml` | How often each thing was [chosen from the menu](#what-is-chosen-most-and-short-forms). |
 | `Apps\Desktop\Layout.yaml` | Where each icon is. Desktop writes it. |
 | `Apps\Desktop\Settings.yaml` | The color and the size of the desktop, and the [volume](#volume). |
 
@@ -60,7 +63,7 @@ An installed system keeps its own `Settings.yaml`, so add the line there.
 | Display | The sizes that the screen has |
 | Mouse | The time between the clicks of a double click, with a place to try it, and the lines that a step of the wheel scrolls |
 | Clock | How the time and the date are displayed, with 9:05 on March 25 as the example, the time zone, and the summer time |
-| Task menu | What is [pinned](#pinned-items): add, remove, rename and move |
+| Task menu | *Pinned items*: what is [pinned](#pinned-items), add, remove, rename and move. *Options*: the [options of the Task menu](#options-of-the-task-menu). *Search*: [what the search looks in](#searching) |
 
 A color is one of the squares, or typed like `#306080`.
 
@@ -209,20 +212,20 @@ closes it. One click on an item opens it.
 
 | Part | What it has |
 |---|---|
-| The left column | What is [pinned](#pinned-items) |
+| The left column | What is [pinned](#pinned-items), then below a line the [recent applications](#recent-applications-and-files) |
 | *All applications* | Everything in `Menu`. A directory opens and closes in the list. *Back* returns |
-| *Search...* | What is typed displays the 5 best matches in place of the list, the best one marked: Enter opens it |
+| *Search...* | [What is typed is searched for](#searching), the results are in place of the list, the best one marked: Enter opens it |
 | The right column | *Computer*, *Desktop*, *Trash Bin*, *Preferences*, *Task Manager*, *Run...* and *Help*, which is this documentation |
 | *Shutdown* | See [Ending the session](#ending-the-session). The arrow beside it displays *Restart* and *Exit to shell* |
 
 The search box has the keys as soon as the menu is open, so just type. It looks in what is pinned, in all files of `Menu`, also those in directories, and in the items of
-the right column, *Restart* and *Exit to shell*. Names that start with what was typed come first, then those with a word that does (`man` finds *Task
-Manager*), then those that have it anywhere. Among those, the shorter name is first. Esc empties the box.
+the right column, *Restart* and *Exit to shell*, and [further](#searching). Names that start with what was typed come first, then those with a word that
+does (`man` finds *Task Manager*), then the [short forms](#what-is-chosen-most-and-short-forms), then those that have it anywhere. Esc empties the box.
 
 | Key | What it does |
 |---|---|
 | Up, Down | Marks the item above or below |
-| Right | Opens the marked directory, else goes to the right column. On *Shutdown* it displays *Restart* and *Exit to shell* |
+| Right | Displays the recent files of the marked item, opens the marked directory, else goes to the right column. On *Shutdown* it displays *Restart* and *Exit to shell* |
 | Left | Goes back to the left column, or closes the directory |
 | Enter | Opens what is marked |
 | Shift+F10 | The menu of the right button, for the marked item |
@@ -255,6 +258,64 @@ pinned:
     name: 'My notes'
 ```
 
+### Searching
+
+The search first displays the 5 best matches of the menu. Below them, under headings, is what is not in the menu:
+
+| Heading | What is found | How many |
+|---|---|---|
+| *Applications* | All applications in `Apps`, also those without an item in `Menu` | 3 |
+| *Preferences* | The tabs of the [preferences](#preferences), by their name or what is on them: `resolution` finds *Display* | 3 |
+| *Files* | Files and directories in the searched directories, also in directories in them (6 deep) | 4 |
+
+The searched directories are on the part *Search* of the tab *Task menu*: *Add...* and *Remove*. As TediOS comes they are `Contents`, the icons of the
+desktop, and `\Files`. A directory without a disk is in the directory of Desktop, one that starts with `\` on the disk of Desktop. The part also turns off
+everything below the matches of the menu, or some of what the menu matches. Desktop reads the applications and files when the first letter is typed.
+
+A path (`C:\Files`, `\Files`) that is there is the first result, *Open*. A directory opens in Explore, a file like a double click.
+
+What starts with a command of the shell, an application or a batch file can also be run. With arguments, like `ping google.com`, *Run* is the first
+result, else it is the last one. An application with forms starts, `notepad C:\Files\Notes.txt` too. Everything else runs in
+[Cmd](Applications.md#cmd), at the root of the disk, and its form stays until a key is pressed.
+
+### What is chosen most, and short forms
+
+Among results that fit as well, what was chosen more often from the menu is first. `Apps\Desktop\Habits.yaml` has the counts, up to 100 of them.
+*Clear list* forgets them with the recent applications, and *None* for the recent applications counts nothing.
+
+The first letters of the words of a name find it: `vd` finds *Visual Dev*, and `tm` *Task Manager*.
+
+### Recent applications and files
+
+Below what is pinned are the applications that were started last and are not pinned, 5 of them as TediOS comes. It does not matter how they
+were started: every application that gets a button on the taskbar counts. *Remove from this list* in the menu of the right button takes one away.
+
+An item whose application has recent files has an arrow at its right. A click on the arrow, or Right, displays up to 10 of them, the newest first,
+and choosing one opens it with that application. A file is recorded when it is opened or saved with the [Open and Save forms](../Forms/Dialogs.md),
+opened with the application by Explore or the desktop, or dropped on one of its forms. A file that is gone is not displayed.
+
+Both are in `Apps\Desktop\Recent.yaml`. *Clear list* on the tab *Task menu* of the preferences forgets them, and choosing *None* for the recent
+applications records nothing. How an application records a file that it opens in another way: [recent files](../Forms/Dialogs.md#recent-files).
+
+### New applications
+
+An item that is put in `Menu` has *New* at its right until it is opened, and so has each directory that it is in. It stops being new when it is
+chosen, when its application is started in any way, or with *Dismiss "New"* in the menu of the right button. On a directory that dismisses all that is
+in it. What is in `Menu` the first time is not new. `Apps\Desktop\Seen.yaml` has the items that are not new.
+
+### Options of the Task menu
+
+| Option | What it does | Line in `Settings.yaml` |
+|---|---|---|
+| *Recent applications* | None, 3, 5, 8, 10 or 15 of them | `taskMenuRecent: 5` |
+| *Icons* | Large, or small with lower rows | `taskMenuSmallIcons: false` |
+| *The large button* | *Shutdown*, *Restart* or *Exit to shell*. The arrow beside it displays the other two | `taskMenuShutdown: shutdown` |
+| *Mark new applications* | See [New applications](#new-applications) | `taskMenuMarkNew: true` |
+| *At the right* | Each place of the right column | `taskMenuComputer`, `taskMenuDesktop`, `taskMenuTrashBin`, `taskMenuPreferences`, `taskMenuTaskManager`, `taskMenuRun`, `taskMenuHelp` |
+| *Search looks in* (part *Search*) | All applications, the recent ones, places and commands. What is pinned is always searched | `taskMenuSearchAll`, `taskMenuSearchRecent`, `taskMenuSearchPlaces` |
+| *Also all installed applications, preferences and files* (part *Search*) | See [Searching](#searching) | `taskMenuSearchMore: true` |
+| The searched directories (part *Search*) | With `;` between them | `taskMenuSearchFolders: Contents;\Files` |
+
 ### The menus of the taskbar
 
 | The right button on | Has |
@@ -279,7 +340,7 @@ directory every second, so a shortcut that is copied there or deleted displays a
 
 ### Ending the session
 
-*Shutdown*, *Restart* and *Exit to shell* are in the Task menu. Each asks *Yes* or *No* first.
+*Shutdown*, *Restart* and *Exit to shell* are in the Task menu, see [the large button](#options-of-the-task-menu). Each asks *Yes* or *No* first.
 
 | Button | What it does |
 |---|---|
@@ -306,7 +367,7 @@ all the [games](Applications.md#games) and Cube, `Tools` with [SQL Studio](Appli
 ## The code
 
 `Source/Apps/Desktop/Source`: `Shortcut.cpp` reads the directories and the settings,
-`Background.cpp` has the icons (`IconView`), `Taskbar.cpp` the taskbar, `TaskMenu.cpp` the Task menu, `TaskbarMenus.cpp` the menus of the taskbar, `TaskMenuPage.cpp` its tab of the preferences, `HotKeys.cpp` the keys, `SwitcherForm.cpp` the carousel of Alt+Tab, `Volume.cpp` the volume, `EndSession.cpp` exiting, restarting and shutting down, `Display.cpp` the form for the size of the screen. Shortcuts, the menu for files and dragging them
+`Background.cpp` has the icons (`IconView`), `Taskbar.cpp` the taskbar, `TaskMenu.cpp` the Task menu, `TaskMenuSettings.cpp` its options, `TaskSearch.cpp` what the search knows, `TaskbarMenus.cpp` the menus of the taskbar, `TaskMenuPage.cpp` its tab of the preferences, `HotKeys.cpp` the keys, `SwitcherForm.cpp` the carousel of Alt+Tab, `Volume.cpp` the volume, `EndSession.cpp` exiting, restarting and shutting down, `Display.cpp` the form for the size of the screen. Shortcuts, the menu for files and dragging them
 are in the library [FileTools](../Libraries/FileTools.md). 
 
 | Constant | Where | Value | Meaning |
@@ -322,5 +383,8 @@ are in the library [FileTools](../Libraries/FileTools.md).
 | `TASKBAR_ICON_SIZE`, `SHORTCUT_WIDTH` | `Taskbar.cpp` | 24, 32 | Pixels of an icon on the taskbar, and of its button |
 | `MAX_MENU_DEPTH` | `Desktop.h` | 8 | Directories in directories in the Task menu |
 | `TASKMENU_MAX_NODES` | `TaskMenu.h` | 256 | Files and directories of `Menu` |
-| `TASKMENU_MAX_HITS` | `TaskMenu.h` | 5 | Matches of a search |
+| `TASKMENU_MAX_HITS` | `TaskMenu.h` | 5 | Matches of the menu in a search |
+| `MAX_APPS_FOUND`, `MAX_PAGES_FOUND`, `MAX_FILES_FOUND` | `TaskMenu.cpp` | 3, 3, 4 | What a search finds below them |
+| `TASKINDEX_MAX`, `TASKINDEX_DEPTH` | `TaskSearch.h` | 3000, 6 | Files that are searched, and directories in directories |
+| `TASKHABITS_MAX` | `TaskSearch.h` | 100 | Things that are counted |
 | `MAX_PROCESSES` | `Desktop.h` | 32 | Applications that Desktop started and that still run |

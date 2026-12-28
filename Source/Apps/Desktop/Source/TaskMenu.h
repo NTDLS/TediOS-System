@@ -15,6 +15,8 @@
 
 #include "Common/Forms/Forms.h"
 #include "Common/FileTools/TaskPins.h"
+#include "Common/Forms/RecentItems.h"
+#include "TaskMenuSettings.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -22,22 +24,13 @@
 #define TASKMENU_MAX_HITS		5		//Of a search.
 #define TASKMENU_MAX_RIGHT		12		//Items of the column at the right.
 
-//What was chosen.
+//What was chosen, the others are in TaskMenuSettings.h.
 #define TASKMENU_NONE			0
 #define TASKMENU_ENTRY			1		//A file of Menu, see Entry().
-#define TASKMENU_COMPUTER		2
-#define TASKMENU_DESKTOP		3
-#define TASKMENU_TRASH			4
-#define TASKMENU_PREFERENCES	5
-#define TASKMENU_TASKMANAGER	6
-#define TASKMENU_RUN			7
-#define TASKMENU_HELP			8
-#define TASKMENU_SHUTDOWN		9
-#define TASKMENU_RESTART		10
-#define TASKMENU_EXIT			11		//Ends Desktop.
 #define TASKMENU_RENAME			12		//The pinned item Entry().
 #define TASKMENU_PROPERTIES		13		//Of Entry().
 #define TASKMENU_TO_TASKBAR		14		//A shortcut for Entry() in the directory Taskbar.
+#define TASKMENU_RECENT_FILE	15		//ChosenFile() with the application of Entry().
 
 struct DesktopEntry;
 
@@ -48,6 +41,7 @@ struct TaskNode {
 	int iDepth;
 	bool bFolder;
 	bool bExpanded;
+	bool bNew;			//Not opened yet, a directory when something in it is.
 };
 
 //A line of one of the columns.
@@ -56,6 +50,8 @@ struct TaskRow {
 	uint uCommand;		//TASKMENU_*, TASKMENU_NONE for a directory.
 	int iNode;			//-1 for one that is not of Menu.
 	int iPin;			//-1 for one that is not pinned.
+	int iRecent;		//-1 for one that is not of the recent ones.
+	int iFound;			//-1 for one that the search did not find outside the menu.
 };
 
 //Without the menu of the right button: that would close the Task menu.
@@ -77,9 +73,12 @@ public:
 	//Reads Menu when it was not yet, or its files have changed. Not while it is open.
 	void Check(void);
 	void Forget(void) { this->uSignature = 0; }	//Check() then reads it again.
+	void Opened(const char *sApplication);		//Its items are not new any more.
 
 	uint Command(void) { return this->uCommand; }		//TASKMENU_*, after Chosen.
 	const DesktopEntry *Entry(void) { return this->pEntry; }
+	int ChosenPage(void) { return this->iPage; }		//For TASKMENU_PAGE.
+	const char *ChosenFile(void) { return this->sFile; }		//For TASKMENU_RECENT_FILE.
 	EventHandler Chosen;
 
 protected:
@@ -98,6 +97,20 @@ private:
 	void Free(void);
 	void ReadDirectory(const char *sDirectory, int iParent, int iDepth);
 	void ReadPins(void);
+	void SearchMore(const char *sWords);	//Applications, preference pages and files, under headings.
+	void SearchTyped(const char *sWords);	//The text as a path or a command line.
+	void AddGroup(const char *sHeading, TaskIndex *pIndex, int iMost, const char *sWords);
+	void AddPages(const char *sWords);
+	TaskRow *InsertRow(int iAt, const char *sText, uint uCommand);
+	int AddFound(const char *sPath);		//Its place in pFound, -1 if it is not there.
+	bool CanSelect(int iRow) { return iRow >= this->iRows || this->Rows[iRow].uCommand != TASKMENU_HEADING; }
+	void ReadRecent(void);
+	void ReadSeen(void);			//Marks what is new.
+	void SaveSeen(void);
+	void MarkFolders(void);
+	void Dismiss(int iNode);		//It, and what is in it, is not new any more.
+	void ShowFiles(int iRow);		//The recent files of its application.
+	bool HasFiles(const TaskRow *pRow);
 	const DesktopEntry *EntryOf(const TaskRow *pRow);	//NULL for one without a file.
 	void BuildRows(void);			//Of the left column.
 	void BuildRight(void);
@@ -108,6 +121,9 @@ private:
 	void PinsChanged(void);
 	void DropPin(int iRow);			//The dragged one, in front of the item at that row.
 	void OnItemOpen(Component *pSender);
+	void OnItemRemove(Component *pSender);
+	void OnItemDismiss(Component *pSender);
+	void OnFile(Component *pSender);
 	void OnItemPin(Component *pSender);
 	void OnItemRename(Component *pSender);
 	void OnItemUp(Component *pSender);
@@ -143,11 +159,20 @@ private:
 	DesktopEntry *pPinEntries;		//One for each pinned item, uKind is ENTRY_GONE when its file is not there.
 	uint uPinSignature;
 
+	TaskMenuSettings Settings;
+	int iRowHeight;					//With large or small icons.
+	int iIcon;
+
+	DesktopEntry *pRecent;			//The recent applications that are not pinned.
+	int iRecent;
+	uint uRecentSignature;
+	RecentPath WithFiles[RECENT_MAX_APPLICATIONS * 2];
+	uint uWithFiles;
+
 	ContextMenu ItemMenu;
-	MenuItem *pPinItem;
-	MenuItem *pRenameItem;
-	MenuItem *pUpItem;
-	MenuItem *pDownItem;
+	ContextMenu FileMenu;			//The recent files.
+	RecentPath Files[RECENT_MAX_FILES];
+	char sFile[APPLICATION_MAX_PATH];
 	int iMenuRow;					//That the menu is for.
 	Timer Watch;					//While that menu is open.
 
@@ -157,10 +182,19 @@ private:
 
 	VIEW eView;
 	TaskRow Rows[TASKMENU_MAX_NODES];
+	TaskHabits Habits;
+	TaskIndex Applications;			//Read with the first search after the menu opens.
+	TaskIndex FilesFound;
+	bool bIndexed;
+	DesktopEntry *pFound;			//What the search displays besides the menu.
+	int iFound;
+	char sRunText[APPLICATION_MAX_PATH];	//"Run ping google.com"
+	int iPage;
 	int iRows;
 	int iScroll;				//The first row that is displayed.
 	TaskRow Right[TASKMENU_MAX_RIGHT];
 	int iRight;					//The last one is Shutdown.
+	int iPlaces;				//Of them above the line.
 	bool bPower;				//Restart and Exit are displayed too.
 
 	int iHotColumn;				//0 the left, 1 the right.

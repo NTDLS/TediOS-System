@@ -13,6 +13,7 @@
 #include "Desktop.h"
 #include "Common/Trash/Trash.h"
 #include "Common/FileTools/FilePropertiesForm.h"
+#include "Common/Forms/RecentItems.h"
 #include "TOSVersion.H"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -149,6 +150,7 @@ Taskbar::Taskbar(void)
 {
 	this->uButtonCount = 0;
 	this->uProcessCount = 0;
+	this->uRecordedCount = 0;
 	this->uShortcutCount = 0;
 	this->pShortcutEntries = NULL;
 	this->uShortcutEntries = 0;
@@ -259,6 +261,83 @@ bool Taskbar::IsStarted(uint uProcessId)
 	return false;
 }
 
+//Once for each process that gets a button, whoever started it.
+void Taskbar::RecordStarted(uint uProcessId)
+{
+	for(uint uIndex = 0; uIndex < this->uRecordedCount; uIndex++)
+	{
+		if(this->uRecorded[uIndex] == uProcessId)
+		{
+			return;
+		}
+	}
+	if(uProcessId == GetProcessId())
+	{
+		return;
+	}
+	if(this->uRecordedCount == MAX_PROCESSES)
+	{
+		//The oldest is forgotten.
+		memmove(this->uRecorded, this->uRecorded + 1, (MAX_PROCESSES - 1) * sizeof(this->uRecorded[0]));
+		this->uRecordedCount--;
+	}
+	this->uRecorded[this->uRecordedCount++] = uProcessId;
+
+	const uint uMax = 256;
+	PROCESSINFO *pProcesses = (PROCESSINFO *)malloc(uMax * sizeof(PROCESSINFO));
+	if(!pProcesses)
+	{
+		return;
+	}
+	uint uCount = ListProcesses(pProcesses, uMax);
+	uCount = (uCount > uMax) ? uMax : uCount;
+	for(uint uProcess = 0; uProcess < uCount; uProcess++)
+	{
+		if(pProcesses[uProcess].uId == uProcessId)
+		{
+			RecentItems::AddApplication(pProcesses[uProcess].sPath);
+			this->TaskMenu.Opened(pProcesses[uProcess].sPath);
+			break;
+		}
+	}
+	free(pProcesses);
+}
+
+//An application with forms starts as it is. Everything else is for Cmd, which keeps its form until a key is pressed, at the root of the disk.
+void Taskbar::RunCommand(const char *sText)
+{
+	char sWord[APPLICATION_MAX_PATH] = "";
+	char sPath[APPLICATION_MAX_PATH];
+	char sError[2 * APPLICATION_MAX_PATH + 64];
+	const char *sRest = sText;
+	(void)NextArgument(&sRest, sWord, sizeof(sWord));
+	while(*sRest == ' ')
+	{
+		sRest++;
+	}
+	const bool bForms = FindInstalledApplication(sWord, sPath) && IsFormApplication(sPath);
+	if(!bForms && !FindInstalledApplication("Cmd", sPath))
+	{
+		MessageBox::Show(this, "There is no application \"Cmd\".", "Desktop", MB_OK, ICON_ERROR);
+		return;
+	}
+	char sKept[APPLICATION_MAX_PATH];
+	snprintf(sKept, sizeof(sKept), "%s", GetCurrentDirectory());
+	char sRoot[4];
+	snprintf(sRoot, sizeof(sRoot), "%.2s\\", sKept);
+	(void)SetCurrentDirectory(sRoot);
+	uint uId = 0;
+	const uint uResult = StartApplication(sPath, bForms ? sRest : sText, &uId);
+	(void)SetCurrentDirectory(sKept);
+	if(uResult != PROCESS_EXITED)
+	{
+		snprintf(sError, sizeof(sError), "%s could not be started: it %s.", sPath, StartErrorText(uResult));
+		MessageBox::Show(this, sError, "Desktop", MB_OK, ICON_ERROR);
+		return;
+	}
+	this->Started(uId);
+}
+
 //Buttons are kept as long as they are needed: one can be in the middle of a click when the forms change.
 void Taskbar::SetButtonCount(uint uCount)
 {
@@ -309,6 +388,10 @@ void Taskbar::Refresh(void)
 		pShown[uAt] = pInfo;
 	}
 
+	for(uint uIndex = 0; uIndex < uShown; uIndex++)
+	{
+		this->RecordStarted(pShown[uIndex]->uProcessId);
+	}
 	this->SetButtonCount(uShown);
 	for(uint uIndex = 0; uIndex < uShown; uIndex++)
 	{
@@ -552,6 +635,19 @@ void Taskbar::OnMenuChosen(Component *pSender)
 	switch(this->TaskMenu.Command())
 	{
 		case TASKMENU_ENTRY:		DesktopFiles::Open(&Entry, this, this); break;
+		case TASKMENU_RECENT_FILE:
+		{
+			uint uId = 0;
+			char sFile[APPLICATION_MAX_PATH];
+			snprintf(sFile, sizeof(sFile), "%s", this->TaskMenu.ChosenFile());
+			if(FileOpener::OpenWith(Entry.sProgram, sFile, NULL, this, &uId) && uId)
+			{
+				this->Started(uId);
+			}
+			break;
+		}
+		case TASKMENU_COMMAND:		this->RunCommand(this->TaskMenu.ChosenFile()); break;
+		case TASKMENU_PAGE:			this->OpenPreferences(this->TaskMenu.ChosenPage()); break;
 		case TASKMENU_RENAME:		this->RenamePin(Entry.sPath, Entry.sLabel); break;
 		case TASKMENU_TO_TASKBAR:	this->PinToTaskbar(Entry.sPath); break;
 		case TASKMENU_PROPERTIES:

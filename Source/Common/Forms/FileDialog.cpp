@@ -8,6 +8,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "../STDLib.H"
+#include "RecentItems.h"
 #include "../String.H"
 #include "../sprintf.H"
 #include "FileDialog.h"
@@ -108,9 +109,10 @@ static bool EndsWithOne(const char *sText, const char *sEnds)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-FileDialog::FileDialog(bool bSave)
+FileDialog::FileDialog(bool bSave, bool bDirectories)
 {
 	this->bSave = bSave;
+	this->bDirectories = bDirectories;
 	this->bLoading = false;
 	this->bLoaded = false;
 	this->sExtensions[0] = 0;
@@ -122,6 +124,14 @@ FileDialog::FileDialog(bool bSave)
 	this->Name.SetMaxLength(FILE_MAX_NAME - 1);
 
 	this->Ok.SetText(bSave ? "&Save" : "&Open");
+	if(bDirectories)
+	{
+		this->SetText("Choose a directory");
+		this->Ok.SetText("&Select");
+		this->NameLabel.SetText("Directory:");
+		this->TypeLabel.SetVisible(false);
+		this->Types.SetVisible(false);
+	}
 
 	this->Menu.Add("New &directory...", this, &FileDialog::OnNewDirectory);
 	this->pDelete = this->Menu.Add("&Delete", this, &FileDialog::OnDelete);
@@ -335,7 +345,7 @@ void FileDialog::Load(const char *sDirectory)
 		{
 			const SYSFILEINFO *pInfo = &Batch[uItem];
 			const bool bDirectory = (pInfo->uAttributes & FILEATTRIB_DIRECTORY) != 0;
-			if(!bDirectory && this->Filter()[0] && !EndsWithOne(pInfo->sName, this->Filter()))
+			if(!bDirectory && (this->bDirectories || (this->Filter()[0] && !EndsWithOne(pInfo->sName, this->Filter()))))
 			{
 				continue;
 			}
@@ -368,6 +378,10 @@ void FileDialog::Load(const char *sDirectory)
 	}
 	strcpy(this->sDirectory, sNew);
 	this->Path.SetText(sNew);
+	if(this->bDirectories)
+	{
+		this->Name.SetText("");
+	}
 	for(int iDisk = 0; iDisk < this->Disks.Count(); iDisk++)
 	{
 		if(this->cDisks[iDisk] == sNew[0] || this->cDisks[iDisk] == sNew[0] - 'a' + 'A')
@@ -527,7 +541,7 @@ void FileDialog::OnDelete(Component *pSender)
 void FileDialog::OnSelected(Component *pSender)
 {
 	const int iItem = this->Files.SelectedIndex();
-	if(!this->bLoading && iItem >= 0 && this->Files.ItemTag(iItem) == TAG_FILE)
+	if(!this->bLoading && iItem >= 0 && this->Files.ItemTag(iItem) == (this->bDirectories ? TAG_DIRECTORY : TAG_FILE))
 	{
 		this->Name.SetText(this->Files.ItemText(iItem));
 	}
@@ -556,7 +570,7 @@ void FileDialog::OnOk(Component *pSender)
 {
 	//With a directory selected in the list and no name: open the directory.
 	const int iItem = this->Files.SelectedIndex();
-	if(!this->Name.Text()[0] && iItem >= 0 && this->Files.ItemTag(iItem) == TAG_DIRECTORY)
+	if(!this->bDirectories && !this->Name.Text()[0] && iItem >= 0 && this->Files.ItemTag(iItem) == TAG_DIRECTORY)
 	{
 		this->OnActivated(NULL);
 		return;
@@ -588,6 +602,26 @@ bool FileDialog::OnKeyDown(const KEYPRESS *pKey)
 void FileDialog::Accept(void)
 {
 	const char *sName = this->Name.Text();
+	if(this->bDirectories)
+	{
+		char sChosen[APPLICATION_MAX_PATH];
+		char sFull[APPLICATION_MAX_PATH];
+		bool bPath = false;
+		for(const char *pChar = sName; *pChar; pChar++)
+		{
+			bPath = bPath || *pChar == ':' || *pChar == '\\';
+		}
+		JoinPath(sChosen, this->sDirectory, sName);
+		const char *sWanted = !sName[0] ? this->sDirectory : bPath ? sName : sChosen;
+		if(!FullPath(sWanted, sFull) || !IsDirectory(sFull))
+		{
+			MessageBox::Show(this, "That is not a directory.", this->Text(), MB_OK, ICON_ERROR);
+			return;
+		}
+		strcpy(this->sResult, sFull);
+		this->SetDialogResult(DIALOG_OK);
+		return;
+	}
 	if(!sName[0])
 	{
 		return;
@@ -642,6 +676,7 @@ void FileDialog::Accept(void)
 		}
 	}
 	strcpy(this->sResult, sPath);
+	RecentItems::AddOwnFile(sPath); //One to save is not there yet.
 	this->SetDialogResult(DIALOG_OK);
 }
 

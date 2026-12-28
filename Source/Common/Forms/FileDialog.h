@@ -53,7 +53,7 @@ public:
 	const char *Directory(void) { return this->sDirectory; }
 
 protected:
-	FileDialog(bool bSave);
+	FileDialog(bool bSave, bool bDirectories = false);
 	virtual bool OnKeyDown(const KEYPRESS *pKey);
 	virtual void OnClosed(void);
 
@@ -79,6 +79,7 @@ private:
 	void OnDelete(Component *pSender);
 
 	bool bSave;
+	bool bDirectories;		//A directory is chosen, not a file.
 	bool bLoading;
 	bool bLoaded;			//Since it was displayed.
 	char sExtensions[FILEDIALOG_TYPE_SIZE];
@@ -100,6 +101,13 @@ public:
 class SaveFileDialog : public FileDialog {
 public:
 	SaveFileDialog(void) : FileDialog(true) { }
+};
+
+//Chooses a directory: FileName() is its complete path. With nothing selected it is the one that is displayed.
+class DirectoryDialog : public FileDialog {
+public:
+	DirectoryDialog(void) : FileDialog(false, true) { }
+	virtual const char *TypeName(void) { return "DirectoryDialog"; }
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
