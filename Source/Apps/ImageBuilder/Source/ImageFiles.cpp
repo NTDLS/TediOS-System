@@ -108,14 +108,14 @@ void ImageFiles::ReadDirectory(ImageItem *pDirectory, bool bForCd)
 	pDirectory->Items.Sort(CompareItems);
 }
 
-//Letters, digits, "_", "-", "+" and dots. ISO 9660 has none of the last three and only 30 characters, but the CD driver of TediOS and other systems
+//Letters, digits, "_", "-", "+", spaces and dots. ISO 9660 has none of the last four and only 30 characters, but the CD driver of TediOS and other systems
 //	read them.
 static bool IsCdName(const String &Name)
 {
 	for(const char *sChar = Name.Text(); *sChar; sChar++)
 	{
 		const char cChar = *sChar;
-		if(!((cChar >= 'a' && cChar <= 'z') || (cChar >= '0' && cChar <= '9') || cChar == '_' || cChar == '-' || cChar == '+' || cChar == '.'))
+		if(!((cChar >= 'a' && cChar <= 'z') || (cChar >= '0' && cChar <= '9') || cChar == '_' || cChar == '-' || cChar == '+' || cChar == '.' || cChar == ' '))
 		{
 			return false;
 		}

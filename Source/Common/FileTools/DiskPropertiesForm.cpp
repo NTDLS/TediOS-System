@@ -275,7 +275,7 @@ DiskPropertiesForm::DiskPropertiesForm(const SYSDISKINFO *pInfo)
 		this->Facts.SetBytes("Free", pInfo->uFree);
 	}
 	this->Facts.Set("Can be changed", pInfo->bReadOnly ? "No, read-only" : "Yes");
-	this->Facts.Set("TediOS started from it", (FileSystem::GetBootDisk() == pInfo->cLetter) ? "Yes" : "No");
+	this->Facts.Set("System drive", (FileSystem::GetBootDisk() == pInfo->cLetter) ? "Yes" : "No");
 	this->AddDrive();
 
 	//Not a drive of another system: reading all of its directories can take very long there.
@@ -402,7 +402,7 @@ void DiskPropertiesForm::Update(void)
 	snprintf(sText, sizeof(sText), "Simple File System, version %u", (uint)pSuper->uVersion);
 	this->Facts.Set("File system", sText);
 	snprintf(sText, sizeof(sText), "%08X", pSuper->uUID);
-	this->Facts.Set("Number of the disk", sText);
+	this->Facts.Set("Device number", sText);
 	this->Facts.SetBytes("Size of a block", uBlockSize);
 	this->Facts.SetCount("Blocks", pSuper->uTotalBlocks);
 	this->Facts.SetBytes("Block map", (ui64)pSuper->uMapBlocks * uBlockSize);

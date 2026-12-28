@@ -198,6 +198,23 @@ static bool FindStartupApplication(const StartupEntry *pEntry, char *sOut, bool 
 	//FindInstalledApplication() takes a path with any extension.
 	const int iDot = LastIndexOf(pEntry->sApplication, '.');
 	*pBatch = iDot >= 0 && strcmpi(pEntry->sApplication + iDot, BATCH_EXTENSION) == 0;
+	//A path without a disk, like "Apps\Desktop\Desktop.bxe", is on the disk that TediOS started from. The current directory is on C: whenever there is a
+	//	hard disk, so a CD would otherwise start the applications of the TediOS that is installed there.
+	const char *sName = pEntry->sApplication;
+	if(!pEntry->sDirectory[0] && IndexOf(sName, '\\') > 0 && IndexOf(sName, ':') < 0
+		&& strlen(sName) + strlen(APPLICATION_EXTENSION) < APPLICATION_MAX_PATH)
+	{
+		char sFile[APPLICATION_MAX_PATH];
+		strcpy(sFile, sName);
+		if(LastIndexOf(sFile, '.') < LastIndexOf(sFile, '\\'))
+		{
+			strcat(sFile, APPLICATION_EXTENSION);
+		}
+		if(FindSystemFile(sFile, sOut))
+		{
+			return true;
+		}
+	}
 	if(!*pBatch && FindInstalledApplication(pEntry->sApplication, sOut))
 	{
 		return true;
