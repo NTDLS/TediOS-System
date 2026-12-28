@@ -22,6 +22,15 @@ extern "C" {
 typedef	__sigset_t	sigset_t;
 #endif
 
+/* Also without POSIX, for siginfo_t below. */
+#ifndef _SIGVAL_DEFINED
+#define _SIGVAL_DEFINED
+union sigval {
+  int    sival_int;    /* Integer signal value */
+  void  *sival_ptr;    /* Pointer signal value */
+};
+#endif
+
 #if defined(_POSIX_REALTIME_SIGNALS) || __POSIX_VISIBLE >= 199309
 
 /* sigev_notify values
@@ -39,10 +48,7 @@ typedef	__sigset_t	sigset_t;
     NOTE: P1003.1c/D10, p. 34 adds sigev_notify_function and
           sigev_notify_attributes to the sigevent structure.  */
 
-union sigval {
-  int    sival_int;    /* Integer signal value */
-  void  *sival_ptr;    /* Pointer signal value */
-};
+
 
 struct sigevent {
   int              sigev_notify;               /* Notification type */
