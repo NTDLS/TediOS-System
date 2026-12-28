@@ -60,6 +60,7 @@ The code of TediOS uses neither, it has the [API](../API/README.md).
 - `malloc()` with the heap of TediOS, so C and C++ code can free what the other allocated. `posix_memalign()` too.
 - C++. With [LibStdCxx](GCC.md#the-c-library-in-the-build-on-the-pc) also exceptions and the C++ library. The constructors of global objects run before `main()`, and the destructors at the end.
 - The attributes `constructor` and `destructor` for functions, in C too.
+- [Sockets](#sockets), `poll()`, `select()`, `socketpair()`, `pipe()` and the names of systems.
 
 ## How TediOS does it
 
@@ -93,6 +94,32 @@ The code of TediOS uses neither, it has the [API](../API/README.md).
 
 An application also starts on a new line: the cursor is still behind its command, which code from others does not expect.
 
+## Sockets
+
+A socket is a file number: `read()`, `write()`, `close()`, `fcntl()` and `fstat()` work with it. They are the [network of TediOS](../API/Network.md)
+underneath. The headers are the usual ones: `sys/socket.h`, `netinet/in.h`, `netinet/tcp.h`, `arpa/inet.h`, `netdb.h`, `poll.h`, `sys/select.h` and
+`sys/uio.h`.
+
+| What | Functions |
+|---|---|
+| Connections and datagrams | `socket()`, `bind()`, `listen()`, `accept()`, `accept4()`, `connect()`, `shutdown()` |
+| Data | `send()`, `recv()`, `sendto()`, `recvfrom()`, `sendmsg()`, `recvmsg()`, `readv()`, `writev()` |
+| About a socket | `getsockopt()`, `setsockopt()`, `getsockname()`, `getpeername()` |
+| Waiting | `poll()`, `select()`, for at most `FD_SETSIZE` (256) files |
+| Two ends of its own | `socketpair()`, `pipe()` |
+| Names and addresses | `getaddrinfo()`, `freeaddrinfo()`, `getnameinfo()`, `gai_strerror()`, `gethostbyname()`, `getservbyname()`, `inet_pton()`, `inet_ntop()`, `inet_aton()`, `inet_addr()`, `inet_ntoa()` |
+
+`O_NONBLOCK`, `SOCK_NONBLOCK`, `FIONBIO`, `MSG_DONTWAIT`, `MSG_PEEK`, `MSG_WAITALL`, `SO_ERROR`, `SO_RCVTIMEO` and `SO_SNDTIMEO` do what they do elsewhere.
+
+Where it is not as on other systems:
+
+- Only IPv4. `socket()` with `AF_INET6` gives `EAFNOSUPPORT`. `inet_pton()` and `inet_ntop()` also know addresses of IPv6.
+- `socketpair()` and `pipe()` are connections of the system to itself, so `poll()` works with them. There is no file of `AF_UNIX`.
+- The options of TCP, like `TCP_NODELAY`, and the sizes of the buffers are accepted and change nothing.
+- `MSG_PEEK` shows what one read of the network got, at most 4096 bytes.
+- `getnameinfo()` gives numbers only. `getservbyname()` knows a few common services.
+- `poll()` of the keyboard together with sockets looks for keys every 20 ms. The end of another process's input is reported as ready.
+
 ## pthread_np.h
 
 What POSIX does not have, for garbage collectors and the like. They are [suspending threads](../API/Threads.md#suspending-threads) underneath, read
@@ -119,7 +146,7 @@ int pthread_getregisters_np(pthread_t id, struct pthread_registers_np *registers
 
 ## What is missing
 
-`fork()`, `exec*()`, `popen()`, `pipe()`, `select()`, `dlopen()`, `sbrk()` and sockets. Their headers can be there, so using one is a
+`fork()`, `exec*()`, `popen()`, `dlopen()`, `sbrk()` and IPv6. Their headers can be there, so using one is a
 link error that names it. Start processes with `spawnv()` and `spawnvp()` of `<process.h>`, which wait until it has ended, or with
 [`RunApplication()`](../API/Applications.md).
 

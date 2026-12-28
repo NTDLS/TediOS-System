@@ -112,6 +112,7 @@ See [Desktop and forms](Desktop.md). A process belongs to the desktop of the pro
 | 186 | `SYS_KBD_BREAKASKEY` | `(bool bKey)` -> previous value. With `true`, Ctrl+C is a key for this process like all others. |
 | 30 | `SYS_KBD_GETTEXT` | `(char *sText, int iMaxSize, LINEINPUT *pLine)` -> bool, false if CTRL+C cancelled it, or Ctrl+Z on an empty line ended the input. With `LINEINPUT_TAB` it also returns for Tab, and can go on with a changed line |
 | 31 | `SYS_KBD_GETKEY` | `(KEYPRESS *pOut, bool bWait)` -> bool, false if no key has been pressed and bWait is false |
+| 241 | `SYS_KBD_HASKEY` | `()` -> bool, there is a key for `SYS_KBD_GETKEY`. It stays there. |
 | 32 | `SYS_KBD_GETBREAK` | `()` -> bool, CTRL+C has been pressed |
 | 33 | `SYS_KBD_SETBREAK` | `(bool bValue)` -> previous value |
 | 34 | `SYS_KBD_GETSTATE` | `(KEYSTATE *pOut)` -> bool, the keys that are down now. False, and no keys, if another process has the keyboard: its console must be in front, or on a desktop, the active form must be its own. |
@@ -353,16 +354,18 @@ TCP/IP over the first network card that is found. An IP address is a `uint` with
 | 120 | `SYS_NET_CONFIGURE` | `(const SYSNETINFO *pIn)` -> bool, sets uIp, uMask, uGateway and uDns. With uIp 0, asks DHCP and waits up to 10 seconds for an address. False if none came. uDns is then used instead of the DNS servers of DHCP, if it has any. |
 | 121 | `SYS_NET_PING` | `(uint uIp, uint uTimeout, uint uSequence)` -> round trip in milliseconds, or `NET_TIMEOUT` |
 | 122 | `SYS_NET_RESOLVE` | `(const char *sName, uint *pIp)` -> bool, a name like "example.com", or "10.0.0.1" |
-| 123 | `SYS_NET_CONNECT` | `(uint uIp, uint uPort, uint uTimeout)` -> handle of a TCP connection, 0 if it failed |
-| 124 | `SYS_NET_LISTEN` | `(uint uPort)` -> handle that waits for TCP connections, 0 if it failed |
+| 123 | `SYS_NET_CONNECT` | `(uint uIp, uint uPort, uint uTimeout, uint uFlags)` -> handle of a TCP connection, 0 if it failed. With `NET_NOWAIT` the handle comes at once, and `SYS_NET_POLL` says when it is connected. |
+| 124 | `SYS_NET_LISTEN` | `(uint uPort)` -> handle that waits for TCP connections, 0 if it failed. Port 0 picks a free one. |
 | 125 | `SYS_NET_ACCEPT` | `(uint uHandle, uint uTimeout)` -> handle of the next connection, 0 if none came in time |
-| 126 | `SYS_NET_SEND` | `(uint uHandle, const void *pIn, uint uBytes)` -> uBytes, or `NET_ERROR`. Returns when the data is in the send buffer, which can mean waiting for the other side. |
+| 126 | `SYS_NET_SEND` | `(uint uHandle, const void *pIn, uint uBytes, uint uFlags)` -> uBytes, or `NET_ERROR`. Returns when the data is in the send buffer, which can mean waiting for the other side. With `NET_NOWAIT` it returns the bytes that had room, or `NET_TIMEOUT` if none had. |
 | 127 | `SYS_NET_RECEIVE` | `(uint uHandle, void *pOut, uint uMaxBytes, uint uTimeout)` -> bytes, 0 when the other side has closed the connection and everything was read, `NET_TIMEOUT` or `NET_ERROR` |
 | 128 | `SYS_NET_CLOSE` | `(uint uHandle)` -> bool, sends what is left and closes the connection, does not wait |
 | 129 | `SYS_NET_GETPEER` | `(uint uHandle, SYSNETPEER *pOut)` -> bool, both ends of a connection. For UDP: the local port, and where the last datagram came from. |
 | 130 | `SYS_NET_UDP_OPEN` | `(uint uPort)` -> handle for UDP on this local port, 0 picks a free one. 0 if it failed. `SYS_NET_CLOSE` closes it. |
 | 131 | `SYS_NET_UDP_SEND` | `(uint uHandle, uint uIp, uint uPort, const void *pIn, uint uBytes)` -> uBytes, `NET_TIMEOUT` if the receiver was not found, or `NET_ERROR`. At most `NET_UDP_MAX_DATA` bytes. |
 | 132 | `SYS_NET_UDP_RECEIVE` | `(uint uHandle, void *pOut, uint uMaxBytes, uint uTimeout, SYSNETPEER *pFrom)` -> bytes of one datagram, cut off at uMaxBytes, or `NET_TIMEOUT` / `NET_ERROR`. pFrom can be NULL. |
+| 239 | `SYS_NET_POLL` | `(NETPOLL *pItems, uint uCount, uint uTimeout)` -> how many are ready, after waiting for the first one. uTimeout can be `WAIT_FOREVER` or 0. At most `NETPOLL_MAX` (1024). A `NETPOLL` is `{ uint uHandle; ushort uWanted; ushort uReady; }` with `NETPOLL_IN` (1), `NETPOLL_OUT` (4), and in uReady also `NETPOLL_ERROR` (8), `NETPOLL_HANGUP` (0x10) and `NETPOLL_INVALID` (0x20). |
+| 240 | `SYS_NET_SHUTDOWN` | `(uint uHandle)` -> bool, sends no more on a connection. It can still receive. |
 | 203 | `SYS_NET_LIST` | `(NETCONNECTIONINFO *pOut, uint uMaxCount)` -> count, also those that did not fit. TCP and UDP of all processes. |
 
 [Wi-Fi](Network.md#wifi). None of these waits.

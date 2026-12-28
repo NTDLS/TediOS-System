@@ -212,7 +212,7 @@ Up to 16 connections wait until `Accept()`.
 | `bool GetPeer(SYSNETPEER *pOut)` | The local port, and who sent the last datagram |
 | `void Close()`<br>`bool IsOpen()` | Gives the port back |
 
-There are 8 UDP ports in all applications together. A datagram can get lost, also when it was sent: ask again after a timeout.
+There are 32 UDP ports in all applications together. A datagram can get lost, also when it was sent: ask again after a timeout.
 
 ## Addresses and settings as text
 

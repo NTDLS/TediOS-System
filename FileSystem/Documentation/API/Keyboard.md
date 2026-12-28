@@ -43,6 +43,7 @@ extern "C" int ApplicationMain(void)
 | `char GetKey()` | Waits for a key and returns its character, 0 for keys like the arrows |
 | `void GetKey(KEYPRESS *pOut)` | Waits for a key, with all about it |
 | `bool TryGetKey(KEYPRESS *pOut)` | `false` at once if no key was pressed |
+| `bool HasKey(void)` | Whether there is a key for `GetKey()`. It stays there |
 | `char GetAnswer(const char *sKeys)` | Waits for one of these capital letters and displays it. 0 after Ctrl+C |
 | `void Pause(const char *sText)` | Displays a text and waits for a key |
 | `bool GetState(KEYSTATE *pOut)` | The keys that are down now, in a `KEYSTATE`. `false`, and no keys, if another application has the keyboard |
