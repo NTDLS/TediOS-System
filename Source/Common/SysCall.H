@@ -532,8 +532,9 @@ typedef struct _tag_Driver_List_Item {
 } DRIVERLISTITEM, *LPDRIVERLISTITEM;
 
 enum PROCESSSTATE {
-	PROCESSSTATE_RUNNING = 0,	//Or ready to run.
-	PROCESSSTATE_WAITING		//For input, the network, a disk, time, or a process that it runs.
+	PROCESSSTATE_RUNNING = 0,	//A thread of it is on a CPU.
+	PROCESSSTATE_READY,			//It wants a CPU and has not got one: they are all busy.
+	PROCESSSTATE_IDLE			//It does not want one: it waits for input, the network, a disk, time, or a process that it runs.
 };
 
 typedef struct _tag_Process_Info {

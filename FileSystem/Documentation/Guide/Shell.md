@@ -79,7 +79,7 @@ These are made for the right side of a pipe:
 |---|---|
 | `start <application> [arguments]` | Starts an application on a console of its own, and displays its id |
 | `switch <id>` | Displays that console. Alt+F1 comes back to the shell |
-| `ps` | Displays the processes: the id, the one that started it, the CPU, threads, CPU time and memory |
+| `ps` | Displays the processes: the id, the one that started it, the state (`running`, `ready` for a CPU, or `idle`), the CPU, threads, CPU time and memory |
 | `libs` | Displays the [libraries](../Kernel/Libraries.md) in memory: how many processes use each, and what they share |
 | `drivers` | Displays the [drivers](../Kernel/Drivers.md) in `System\Drivers`, and which of them are used |
 | `kill <id>` | Terminates a process, and those that it runs |

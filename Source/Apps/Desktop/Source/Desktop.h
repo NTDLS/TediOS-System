@@ -147,6 +147,8 @@ public:
 	EventHandler Press;					//When the button of the mouse goes down. Click comes when it is released.
 	EventHandler MenuWanted;			//Before the menu of the right button is displayed.
 	void SetIcon(const Image *pIcon);	//It does not own the icon. Another size is made TASKBAR_ICON_SIZE.
+	//That much of the button, at its left and below, can be clicked but looks like the taskbar. Its size includes it.
+	void SetHitMargin(int iLeft, int iBottom);
 
 protected:
 	virtual void OnPaint(Painter *pPainter);
@@ -156,6 +158,8 @@ protected:
 
 private:
 	const Image *pIcon;
+	int iMarginLeft;
+	int iMarginBottom;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

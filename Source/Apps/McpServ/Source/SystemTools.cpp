@@ -195,7 +195,7 @@ static bool ListAllProcesses(ToolCall *pCall)
 		{
 			uUsed = (pBefore[uOld].uId == Info.uId) ? Info.uCpuTime - pBefore[uOld].uCpuTime : uUsed;
 		}
-		pCall->Print("%5u %6u %-8s %4u %7u %7u %9llu %s%s\n", Info.uId, Info.uParentId, (Info.uState == PROCESSSTATE_RUNNING) ? "running" : "waiting",
+		pCall->Print("%5u %6u %-8s %4u %7u %7u %9llu %s%s\n", Info.uId, Info.uParentId, (Info.uState == PROCESSSTATE_RUNNING) ? "running" : (Info.uState == PROCESSSTATE_READY) ? "ready" : "idle",
 			uPassed ? uUsed * 100 / uPassed : 0, Info.uCpuTime, Info.uThreads, Info.uMemory / 1024, Info.sPath, (Info.uId == GetProcessId()) ? "  (this server)" : "");
 	}
 	pCall->Print("100%% is one CPU.\n");

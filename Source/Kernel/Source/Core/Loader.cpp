@@ -859,7 +859,7 @@ uint ListProcesses(PROCESSINFO *pOut, uint uMaxCount)
 		pInfo->uId = pProcess->uId;
 		pInfo->uParentId = pProcess->uParentId;
 
-		pInfo->uState = PROCESSSTATE_WAITING;
+		pInfo->uState = PROCESSSTATE_IDLE;
 		pInfo->uCpu = 0;
 		pInfo->uCpuTime = 0;
 		ui64 uMicroseconds = 0;
@@ -875,10 +875,15 @@ uint ListProcesses(PROCESSINFO *pOut, uint uMaxCount)
 			{
 				pInfo->uThreads++;
 			}
-			if((pThread->uState == THREAD_RUNNING || pThread->uState == THREAD_READY)
-				&& pInfo->uState != PROCESSSTATE_RUNNING)
+			//One thread on a CPU makes it running, whatever the others do.
+			if(pThread->uState == THREAD_RUNNING && pInfo->uState != PROCESSSTATE_RUNNING)
 			{
 				pInfo->uState = PROCESSSTATE_RUNNING;
+				pInfo->uCpu = pThread->uCpu;
+			}
+			else if(pThread->uState == THREAD_READY && pInfo->uState == PROCESSSTATE_IDLE)
+			{
+				pInfo->uState = PROCESSSTATE_READY;
 				pInfo->uCpu = pThread->uCpu;
 			}
 		}

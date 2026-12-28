@@ -179,7 +179,7 @@ if(Input.Create() && Process.StartWithInput(sPath, "", Input.Id()) == PROCESS_EX
 | Member | Meaning |
 |---|---|
 | `uint uId`<br>`uint uParentId` | Its id, and the one of the application that started it. 0 is the kernel |
-| `uint uState` | `PROCESSSTATE_RUNNING` (0) or `PROCESSSTATE_WAITING` (1) |
+| `uint uState` | `PROCESSSTATE_RUNNING` (0): on a CPU. `PROCESSSTATE_READY` (1): wants a CPU and has not got one. `PROCESSSTATE_IDLE` (2): does not want one, it waits for input, the network, a disk, time or a process that it runs |
 | `uint uCpu` | The CPU that it is on, or was on last, from 0 |
 | `uint uCpuTime` | Milliseconds that it has used, all threads together |
 | `uint uThreads`<br>`ui64 uMemory` | How many threads, and how many bytes |

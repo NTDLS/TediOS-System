@@ -543,7 +543,7 @@ static void PrintPadded(const char *sText, int iWidth, bool bRight)
 
 static void ListCommand(void)
 {
-	static const char *sStates[] = { "running", "waiting" };
+	static const char *sStates[] = { "running", "ready", "idle" };
 	static PROCESSINFO Processes[64];
 	const uint uCount = ListProcesses(Processes, 64);
 	const uint uSelf = GetProcessId();
@@ -569,7 +569,7 @@ static void ListCommand(void)
 		char sMemory[32];
 		FriendlySize(sMemory, sizeof(sMemory), pInfo->uMemory, 0);
 		printf("%c%4u  %6u  ", (pInfo->uId == uSelf) ? '*' : ' ', pInfo->uId, pInfo->uParentId);
-		PrintPadded(sStates[(pInfo->uState <= PROCESSSTATE_WAITING) ? pInfo->uState : 0], 8, false);
+		PrintPadded(sStates[(pInfo->uState <= PROCESSSTATE_IDLE) ? pInfo->uState : 0], 8, false);
 		if(pInfo->uState == PROCESSSTATE_RUNNING)
 		{
 			printf("%4u", pInfo->uCpu);

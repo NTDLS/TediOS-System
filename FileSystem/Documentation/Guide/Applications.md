@@ -37,6 +37,7 @@ These need the desktop: start them from its Task menu, or by their name with *Ru
 | `chess` | [Game](#games) | An opponent that thinks in a thread of its own |
 | `lifegenesis` | [Game](#games) | A board game for two or against the computer |
 | `rattlerrace` | [Game](#games) | Snakes that the computer moves |
+| `turnippatrol` | [Game](#games) | Real time on a grid, mouse and keys, a table of high scores |
 | `cube` | A cube that turns | The smallest [Game3D](../Libraries/Game3D.md) application |
 | `demo3d` | Objects that turn, to walk around in | [Game3D](../Libraries/Game3D.md) |
 | `editortest [file]`, `editortest /test` | Tests the editor for source code | [ScintillaEditor](../Controls/ScintillaEditor.md) |
@@ -257,7 +258,7 @@ once, and counts from the next start of TediOS.
 
 ### taskman
 
-The running processes, with their CPU time and memory, and charts of the CPU and the memory. A click on the head of a column sorts by it.
+The running processes, with their CPU time and memory, and charts of the CPU and the memory. A click on the head of a column sorts by it. *State* is *Running* on a CPU, *Ready* when it wants one and they are all busy, and *Idle* when it has nothing to do.
 
 | Input | What it does |
 |---|---|
@@ -308,6 +309,7 @@ and without it there is none.
 | Chess | Against the computer or for two. All rules, with taking moves back |
 | Life Genesis | The game of life for two: each turn, add a cell of yours and take one of the other away. Who has none left loses |
 | Rattler Race | Eat all apples of the room and leave through the door, between the other snakes and the balls. Three lives |
+| Turnip Patrol | Push the hay bales, also whole rows, until a mole has no free cell around it, also not diagonally. It leaves a turnip to pick up. The arrows or W A S D, or click where to go. Space or P makes a pause. Nettles, mud, pumpkins that roll and molehills come with the levels. The ten best scores are kept |
 
 ### cmd
 

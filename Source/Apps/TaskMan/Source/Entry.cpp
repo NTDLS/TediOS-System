@@ -167,7 +167,7 @@ private:
 
 	void ShowList(void)
 	{
-		static const char *gStates[] = { "Running", "Waiting" };
+		static const char *gStates[] = { "Running", "Ready", "Idle" };
 		const uint uSelected = this->List.RowTag(this->List.SelectedRow());
 		this->Running.Sort(this->List.SortColumn(), this->List.SortDown());
 		int iRows = 0;
@@ -193,7 +193,7 @@ private:
 			this->List.SetCell(iRow, TASKFIELD_APPLICATION, Tasks::FileName(pTask));
 			snprintf(sText, sizeof(sText), "%u", pInfo->uId);
 			this->List.SetCell(iRow, TASKFIELD_ID, sText);
-			this->List.SetCell(iRow, TASKFIELD_STATE, (pInfo->uState <= PROCESSSTATE_WAITING) ? gStates[pInfo->uState] : "");
+			this->List.SetCell(iRow, TASKFIELD_STATE, (pInfo->uState <= PROCESSSTATE_IDLE) ? gStates[pInfo->uState] : "");
 			snprintf(sText, sizeof(sText), "%d.%d%%", pTask->iCpu / 10, pTask->iCpu % 10);
 			this->List.SetCell(iRow, TASKFIELD_CPU, sText);
 			const uint uSeconds = pInfo->uCpuTime / 1000;

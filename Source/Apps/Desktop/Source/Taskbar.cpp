@@ -38,12 +38,22 @@
 IconButton::IconButton(void)
 {
 	this->pIcon = NULL;
+	this->iMarginLeft = 0;
+	this->iMarginBottom = 0;
 	this->SetTabStop(false);
 }
 
 void IconButton::SetIcon(const Image *pIcon)
 {
 	this->pIcon = pIcon;
+	this->Invalidate();
+}
+
+//Where the button is drawn stays the same when its bounds grow by the margin.
+void IconButton::SetHitMargin(int iLeft, int iBottom)
+{
+	this->iMarginLeft = iLeft;
+	this->iMarginBottom = iBottom;
 	this->Invalidate();
 }
 
@@ -64,7 +74,8 @@ ContextMenu *IconButton::ClickMenu(void)
 
 void IconButton::PaintBack(Painter *pPainter)
 {
-	pPainter->FillRect(0, 0, this->iWidth, this->iHeight,
+	pPainter->FillRect(0, 0, this->iWidth, this->iHeight, COLOR_TASKBAR);
+	pPainter->FillRect(this->iMarginLeft, 0, this->iWidth - this->iMarginLeft, this->iHeight - this->iMarginBottom,
 		this->IsPressed() ? COLOR_TASKBAR_PRESSED : this->IsMouseOver() ? COLOR_TASKBAR_HOT : COLOR_TASKBAR);
 }
 
@@ -76,8 +87,8 @@ void IconButton::OnPaint(Painter *pPainter)
 		return;
 	}
 	this->PaintBack(pPainter);
-	pPainter->DrawImage(Rect((this->iWidth - TASKBAR_ICON_SIZE) / 2, (this->iHeight - TASKBAR_ICON_SIZE) / 2, TASKBAR_ICON_SIZE,
-		TASKBAR_ICON_SIZE), this->pIcon);
+	pPainter->DrawImage(Rect(this->iMarginLeft + (this->iWidth - this->iMarginLeft - TASKBAR_ICON_SIZE) / 2,
+		(this->iHeight - this->iMarginBottom - TASKBAR_ICON_SIZE) / 2, TASKBAR_ICON_SIZE, TASKBAR_ICON_SIZE), this->pIcon);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -169,7 +180,9 @@ Taskbar::Taskbar(void)
 
 	this->Task.SetText("Task");
 	this->Task.SetIcon(Resources::TaskButton.GetImage());
-	this->Task.SetBounds(GAP, BUTTON_TOP, TASK_WIDTH, BUTTON_HEIGHT);
+	//It reaches to the corner of the screen, so that the mouse can be pushed there and clicked.
+	this->Task.SetHitMargin(GAP, BUTTON_TOP);
+	this->Task.SetBounds(0, BUTTON_TOP, GAP + TASK_WIDTH, TASKBAR_HEIGHT - BUTTON_TOP);
 	this->Task.Press.Add(this, &Taskbar::OnTask);
 	this->TaskMenu.Chosen.Add(this, &Taskbar::OnMenuChosen);
 	this->Task.SetAllowDropFiles(true);

@@ -2,7 +2,7 @@
 # The Preferences form of Desktop changes them here: a right click on the desktop, or in the task menu. Every form shows a change at once.
 
 # The colors of all forms: a file of Apps\Desktop\Themes, without the .yaml.
-theme: Light
+theme: Dark
 # A color of your own for title bars and what is selected, like "#0078D7". Without one, they have the colors of the theme.
 accent:
 
