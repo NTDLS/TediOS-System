@@ -19,7 +19,8 @@
 class PreferencesForm : public PreferencesFormDesign {
 public:
 	PreferencesForm(void);
-	void Open(void);			//With what the files have now, in the middle of the screen.
+	//With what the files have now, in the middle of the screen. iPage is the tab, -1 the one that it had.
+	void Open(int iPage = -1);
 
 	EventHandler Saved;			//Settings.yaml may have changed.
 

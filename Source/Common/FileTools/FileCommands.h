@@ -48,11 +48,12 @@
 #define FILECOMMAND_RESTORE			0x8000	//From the Trash Bin.
 #define FILECOMMAND_EMPTY_TRASH		0x10000
 #define FILECOMMAND_RUN				0x20000	//A batch file: opening it displays it in an editor.
+#define FILECOMMAND_PIN				0x40000	//To the Task menu, or off it when the first one is on it.
 
 //For files and directories, and for an empty place between them.
 #define FILECOMMANDS_ITEM	(FILECOMMAND_OPEN | FILECOMMAND_RUN | FILECOMMAND_OPEN_WITH | FILECOMMAND_CUT | FILECOMMAND_COPY | FILECOMMAND_PASTE | \
 	FILECOMMAND_COPY_NAME | FILECOMMAND_COPY_PATH | FILECOMMAND_RENAME | FILECOMMAND_DELETE | FILECOMMAND_DELETE_FOREVER | FILECOMMAND_EXTRACT | FILECOMMAND_ADD_TO_ZIP | \
-	FILECOMMAND_NEW_DIRECTORY | FILECOMMAND_PROPERTIES)
+	FILECOMMAND_NEW_DIRECTORY | FILECOMMAND_PROPERTIES | FILECOMMAND_PIN)
 #define FILECOMMANDS_EMPTY	(FILECOMMAND_PASTE | FILECOMMAND_COPY_PATH | FILECOMMAND_NEW_DIRECTORY | FILECOMMAND_PROPERTIES)
 
 //For what is in the Trash Bin, and for the Trash Bin itself: its icon, or its directory.
@@ -121,6 +122,7 @@ private:
 	void Paste(void);
 	void Properties(void);
 	void ExtractHere(void);
+	void PinSelected(void);
 	void AddToZip(void);
 	void Transfer(const char *const *sPaths, uint uCount, const char *sDirectory, bool bMove);
 

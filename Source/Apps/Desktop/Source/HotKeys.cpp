@@ -14,7 +14,6 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define EXPLORE			"Explore"
 #define TASK_MANAGER	"TaskMan"
 #define TASK_TITLE		"Task Manager"
 
@@ -41,9 +40,9 @@ void Taskbar::OnSystemKey(const KEYPRESS *pKey)
 	{
 		return;
 	}
-	if(this->Menu.IsOpen())
+	if(this->TaskMenu.IsOpen())
 	{
-		this->Menu.Close();
+		this->TaskMenu.Close();
 	}
 	if(!bWindows)
 	{

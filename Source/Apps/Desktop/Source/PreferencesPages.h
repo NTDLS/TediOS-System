@@ -11,12 +11,14 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/FileTools/TaskPins.h"
 #include "Common/STDLib.H"
 #include "KeepFormDesign.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define PREFERENCES_PAGES		4
+#define PREFERENCES_PAGE_TASKMENU	4	//The tab "Task menu".
+#define PREFERENCES_PAGES		5
 #define PREFERENCES_MAX_FILES	32		//Themes, and fonts.
 
 //A ComboBox where each item has a value for the file.
@@ -159,6 +161,39 @@ private:
 	ChoiceBox ZoneBox;
 	Label SummerLabel;
 	ChoiceBox SummerBox;
+	Label Hint;
+};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//What is pinned to the Task menu: the order, the names and what is on it. See TaskMenuPage.cpp.
+class TaskMenuPage : public PreferencesPage {
+public:
+	TaskMenuPage(void);
+	virtual ~TaskMenuPage(void);
+	virtual void Load(Preferences *pPrefs);
+	virtual void Store(Preferences *pPrefs) { }	//It is not in Preferences.yaml.
+	bool StoreDesktop(void);					//Writes it, when it was changed here. False with FileSystem::LastErrorText().
+
+private:
+	void Fill(int iSelect);
+	void Enable(void);
+	void OnSelected(Component *pSender);
+	void OnAdd(Component *pSender);
+	void OnRemove(Component *pSender);
+	void OnRename(Component *pSender);
+	void OnUp(Component *pSender);
+	void OnDown(Component *pSender);
+
+	TaskPins *pPins;
+	bool bChanged;
+	Label Title;
+	ListBox List;
+	Button AddButton;
+	Button RemoveButton;
+	Button RenameButton;
+	Button UpButton;
+	Button DownButton;
 	Label Hint;
 };
 

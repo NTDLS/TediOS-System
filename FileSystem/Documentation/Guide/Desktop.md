@@ -7,7 +7,7 @@ shortcuts and a clock. Its settings are files next to it, in `Apps\Desktop`. Tha
 | | |
 |---|---|
 | `Apps\Desktop\Contents` | Everything in it is an icon on the desktop. |
-| `Apps\Desktop\Menu` | Everything in it is an item of the Task menu, a directory is a submenu, also in directories (8 deep). |
+| `Apps\Desktop\Menu` | Everything in it is an item of the Task menu, a directory can be opened in *All applications*, also in directories (8 deep). |
 | `Apps\Desktop\Taskbar` | Everything in it is an icon on the taskbar, beside the clock. |
 | `Apps\Desktop\Layout.yaml` | Where each icon is. Desktop writes it. |
 | `Apps\Desktop\Settings.yaml` | The color and the size of the desktop, and the [volume](#volume). |
@@ -39,7 +39,7 @@ It is no protection: everything else in TediOS, like the shell, still sees them.
 The [Preferences](#preferences) form changes the color, and the size of the screen.
 
 The size is in the same file, as the width and the height in pixels. A change that you make in the file counts the next time that Desktop starts:
-*End Session*, *Exit* in the Task menu, then `\apps\desktop\desktop`.
+*Exit to shell* in the Task menu (the arrow beside *Shutdown*), then `\apps\desktop\desktop`.
 
 ```yaml
 resolution: 1600x1200
@@ -51,7 +51,7 @@ An installed system keeps its own `Settings.yaml`, so add the line there.
 
 ## Preferences
 
-*Preferences...* is in the Task menu, and in the menu of the right button where the desktop is empty. *Apply* and *OK* change everything at once, in all open forms.
+*Preferences* is in the Task menu, and in the menu of the right button where the desktop is empty. *Apply* and *OK* change everything at once, in all open forms.
 
 | Tab | What is on it |
 |---|---|
@@ -202,13 +202,33 @@ Dragging it away by its title gives it its old size back. Forms with a fixed siz
 
 ## The Task menu
 
-Pressing Task opens the shortcuts of Menu, then `Run...` to start an application by its name, `Preferences...`, and
-[`End Session`](#ending-the-session). One click on an item opens it. A directory opens its submenu when the mouse is on it,
-on a click, or with the right arrow; the left arrow or Escape closes it again.
-Pressing Task again closes the menu. Desktop reads the files of Menu when it starts, so that the menu opens at once, and looks every 2 seconds whether they
-have changed.
+Pressing Task opens the menu, with a column of applications at the left and places at the right. Pressing Task again, Esc, or a click somewhere else
+closes it. One click on an item opens it.
 
-The Windows key opens the menu from any form, with its first item selected for the arrow keys and Enter. Pressed again, it closes the menu.
+| Part | What it has |
+|---|---|
+| The left column | The files of `Menu` itself, not those in its directories |
+| *All applications* | Everything in `Menu`. A directory opens and closes in the list. *Back* returns |
+| *Search...* | What is typed displays the 5 best matches in place of the list, the best one marked: Enter opens it |
+| The right column | *Computer*, *Desktop*, *Trash Bin*, *Preferences*, *Task Manager*, *Run...* and *Help*, which is this documentation |
+| *Shutdown* | See [Ending the session](#ending-the-session). The arrow beside it displays *Restart* and *Exit to shell* |
+
+The search box has the keys as soon as the menu is open, so just type. It looks in all files of `Menu`, also those in directories, and in the items of
+the right column, *Restart* and *Exit to shell*. Names that start with what was typed come first, then those with a word that does (`man` finds *Task
+Manager*), then those that have it anywhere. Among those, the shorter name is first. Esc empties the box.
+
+| Key | What it does |
+|---|---|
+| Up, Down | Marks the item above or below |
+| Right | Opens the marked directory, else goes to the right column. On *Shutdown* it displays *Restart* and *Exit to shell* |
+| Left | Goes back to the left column, or closes the directory |
+| Enter | Opens what is marked |
+| Esc | Empties the search box, goes back from *All applications*, or closes the menu |
+
+With text in the search box, Left and Right move in it. Desktop reads the files of `Menu` when it starts, so that the menu opens at once, and looks every
+2 seconds whether they have changed.
+
+The Windows key opens the menu from any form, with its first item marked for the arrow keys and Enter. Pressed again, it closes the menu.
 It works when it is released, and not after another key was pressed with it.
 
 The taskbar has a button for each form of the applications that Desktop started, and of those that they started, like from
@@ -222,11 +242,11 @@ directory every second, so a shortcut that is copied there or deleted displays a
 
 ### Ending the session
 
-*End Session* in the Task menu opens a form with three buttons. Each asks *Yes* or *No* first, and Esc closes the form.
+*Shutdown*, *Restart* and *Exit to shell* are in the Task menu. Each asks *Yes* or *No* first.
 
 | Button | What it does |
 |---|---|
-| *Exit* | Ends Desktop and goes back to the shell. The applications on it are closed at once: changes that are not saved are lost |
+| *Exit to shell* | Ends Desktop and goes back to the shell. The applications on it are closed at once: changes that are not saved are lost |
 | *Restart* | Restarts the system |
 | *Shutdown* | Turns the system off |
 
@@ -249,9 +269,8 @@ all the [games](Applications.md#games) and Cube, `Tools` with [SQL Studio](Appli
 ## The code
 
 `Source/Apps/Desktop/Source`: `Shortcut.cpp` reads the directories and the settings,
-`Background.cpp` has the icons (`IconView`), `Taskbar.cpp` the taskbar and its menu, `HotKeys.cpp` the keys, `SwitcherForm.cpp` the carousel of Alt+Tab, `Volume.cpp` the volume, `EndSession.cpp` the form that exits, restarts or shuts down, `Display.cpp` the form for the size of the screen. Shortcuts, the menu for files and dragging them
-are in the library [FileTools](../Libraries/FileTools.md). The submenus and the pictures of
-menu items are in the Forms library: `ContextMenu::AddSubMenu()` and `MenuItem::SetImage()`.
+`Background.cpp` has the icons (`IconView`), `Taskbar.cpp` the taskbar, `TaskMenu.cpp` the Task menu, `HotKeys.cpp` the keys, `SwitcherForm.cpp` the carousel of Alt+Tab, `Volume.cpp` the volume, `EndSession.cpp` exiting, restarting and shutting down, `Display.cpp` the form for the size of the screen. Shortcuts, the menu for files and dragging them
+are in the library [FileTools](../Libraries/FileTools.md). 
 
 | Constant | Where | Value | Meaning |
 |---|---|---|---|
@@ -265,4 +284,6 @@ menu items are in the Forms library: `ContextMenu::AddSubMenu()` and `MenuItem::
 | `MAX_SHORTCUTS` | `Desktop.h` | 16 | Shortcuts on the taskbar |
 | `TASKBAR_ICON_SIZE`, `SHORTCUT_WIDTH` | `Taskbar.cpp` | 24, 32 | Pixels of an icon on the taskbar, and of its button |
 | `MAX_MENU_DEPTH` | `Desktop.h` | 8 | Directories in directories in the Task menu |
+| `TASKMENU_MAX_NODES` | `TaskMenu.h` | 256 | Files and directories of `Menu` |
+| `TASKMENU_MAX_HITS` | `TaskMenu.h` | 5 | Matches of a search |
 | `MAX_PROCESSES` | `Desktop.h` | 32 | Applications that Desktop started and that still run |

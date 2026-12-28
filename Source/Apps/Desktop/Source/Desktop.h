@@ -18,7 +18,8 @@
                 form activates it, minimizes it when it is active, and displays it again when it is minimized.
     VolumeButton  The loudspeaker beside the clock: a click opens VolumeForm, and the wheel changes the volume. See Volume.cpp.
     RunForm     Asks for the name of an application, and starts it.
-    EndSessionForm  Exits Desktop, or restarts or shuts down the system, after a question. See EndSession.cpp.
+    TaskMenuForm    The menu of the Task button, see TaskMenu.h.
+    Session         Exits Desktop, or restarts or shuts down the system, after a question. See EndSession.cpp.
     PreferencesForm  The settings of the user, see PreferencesForm.h.
     SwitcherForm  Alt+Tab, see SwitcherForm.h. HotKeys.cpp has the other keys of the desktop, which work in every form.
     Shortcut.cpp  The files that Desktop displays, and its settings. Shortcuts (*.lnk) are in the FileTools library.
@@ -26,7 +27,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "RunFormDesign.h"
-#include "EndSessionFormDesign.h"
+#include "TaskMenu.h"
 #include "VolumeFormDesign.h"
 #include "Common/Imaging/ApplicationIcon.h"
 #include "Common/Imaging/Icons.h"
@@ -43,6 +44,8 @@
 #define MAX_FORMS			64		//That it looks at.
 #define MAX_MENU_DEPTH		8		//Directories in directories of Menu.
 #define MAX_SHORTCUTS		16		//Beside the clock.
+
+#define EXPLORE			"Explore"
 
 #define DESKTOP_CONTENTS	"Contents"
 #define DESKTOP_MENU		"Menu"
@@ -97,6 +100,8 @@ namespace DesktopFiles {
 	//With bExtensions, the label of a shortcut is the whole name of its file. NULL and 0 when there are none. FreeEntries() frees them.
 	DesktopEntry *ReadEntries(const char *sDirectory, int iIconSize, uint *pCount, bool bExtensions = false);
 	void FreeEntries(DesktopEntry *pEntries);
+	//One file or directory, anywhere, like those of ReadEntries(). False if it is not there.
+	bool ReadEntry(const char *sPath, int iIconSize, DesktopEntry *pEntry);
 	//Adds the Trash Bin at the end. NULL without memory, then nothing has changed.
 	DesktopEntry *AddTrash(DesktopEntry *pEntries, uint *pCount);
 	const Image *TrashIcon(bool bEmpty);
@@ -124,22 +129,12 @@ private:
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-class EndSessionForm : public EndSessionFormDesign {
-public:
-	EndSessionForm(void);
-	void Open(void);			//In the middle of the screen.
-
-protected:
-	virtual void OnFontChanged(void);
-	virtual bool OnKeyDown(const KEYPRESS *pKey);
-
-private:
-	void PlaceButtons(void);
-	bool Confirm(const char *sQuestion, const char *sCaption);
-	void OnExit(Component *pSender);
-	void OnRestart(Component *pSender);
-	void OnShutDown(Component *pSender);
-};
+//Each asks first. See EndSession.cpp.
+namespace Session {
+	void Exit(void);		//Ends Desktop.
+	void Restart(void);
+	void ShutDown(void);
+}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -149,11 +144,13 @@ public:
 	IconButton(void);
 	bool IsHeld(void) { return this->IsPressed(); }	//In the middle of a click.
 	EventHandler Press;					//When the button of the mouse goes down. Click comes when it is released.
+	EventHandler MenuWanted;			//Before the menu of the right button is displayed.
 	void SetIcon(const Image *pIcon);	//It does not own the icon. Another size is made TASKBAR_ICON_SIZE.
 
 protected:
 	virtual void OnPaint(Painter *pPainter);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
+	virtual ContextMenu *ClickMenu(void);
 	void PaintBack(Painter *pPainter);
 
 private:
@@ -215,8 +212,10 @@ public:
 	uint uForm;
 	uint uState;
 	bool bActive;		//The form has the keys.
+	EventHandler MenuWanted;	//Before the menu of the right button is displayed.
 
 protected:
+	virtual ContextMenu *ClickMenu(void);
 	virtual void OnPaint(Painter *pPainter);
 
 private:
@@ -231,7 +230,7 @@ public:
 	Taskbar(void);
 	virtual ~Taskbar(void);
 
-	void OpenPreferences(void);
+	void OpenPreferences(int iPage = -1);	//PREFERENCES_PAGE_*, -1 for the tab that it had.
 	EventHandler SettingsSaved;		//By the form of the preferences: Settings.yaml may have changed.
 	void ReadAgain(void);			//The shortcuts and the menu, also when their directories are the same.
 	void Started(uint uProcessId);	//An application that Desktop started: its forms get buttons.
@@ -258,12 +257,32 @@ private:
 	void CheckShortcuts(void);		//Loads them again when the directory has changed.
 	void OnShortcut(Component *pSender);
 
-	//The menu, from the directory Menu. Reading that takes a while, so it is done before the menu is needed, and again when the
-	//files have changed.
-	void BuildMenu(void);
+	//The menu of the Task button. Reading its files takes a while, so it is done before the menu is needed, and again when they
+	//have changed.
 	void OnCheckMenu(Component *pSender);
-	void AddDirectory(ContextMenu *pMenu, const char *sDirectory, uint uDepth);
-	void FreeMenuEntries(void);
+	void OnMenuChosen(Component *pSender);
+	void OpenPath(const char *sPath);	//Like a double click on it.
+	void PinToTaskbar(const char *sPath);	//A shortcut in the directory Taskbar.
+	void RenamePin(const char *sPath, const char *sName);
+	void OnTaskOver(Component *pSender);	//Files are dragged onto Task,
+	void OnTaskDrop(Component *pSender);	//and are pinned there.
+
+	//The menus of the right button. See TaskbarMenus.cpp.
+	void MakeMenus(void);
+	bool FindForm(SYSFORMINFO *pOut);		//The one of uMenuForm. False if it is gone.
+	void OnBarPreferences(Component *pSender);
+	void OnBarTaskManager(Component *pSender);
+	void OnBarShowDesktop(Component *pSender);
+	void OnBarOpenMenuDirectory(Component *pSender);
+	void OnFormMenu(Component *pSender);
+	void OnFormRestore(Component *pSender);
+	void OnFormMinimize(Component *pSender);
+	void OnFormMaximize(Component *pSender);
+	void OnFormClose(Component *pSender);
+	void OnFormToTaskbar(Component *pSender);
+	void OnShortcutMenu(Component *pSender);
+	void OnShortcutOpen(Component *pSender);
+	void OnShortcutUnpin(Component *pSender);
 
 	//The keys of the desktop, see HotKeys.cpp.
 	void ToggleMenu(void);
@@ -277,26 +296,30 @@ private:
 
 	void OpenMenu(bool bSelectFirst);
 	void OnTask(Component *pSender);
-	void OnMenuEntry(Component *pSender);
-	void OnRun(Component *pSender);
-	void OnPreferences(Component *pSender);
 	void OnSettingsSaved(Component *pSender);
 	void OnAbout(Component *pSender);
-	void OnEndSession(Component *pSender);
 	void OnFormButton(Component *pSender);
 	void OnTick(Component *pSender);
 	void OnVolume(Component *pSender);
 	void OnVolumeChanged(Component *pSender);
 
 	IconButton Task;
-	ContextMenu Menu;
+	ContextMenu BarMenu;			//Of an empty place on the taskbar.
+	ContextMenu TaskButtonMenu;		//Of Task.
+	ContextMenu FormMenu;			//Of the button of a form, uMenuForm.
+	MenuItem *pRestoreItem;
+	MenuItem *pMinimizeItem;
+	MenuItem *pMaximizeItem;
+	uint uMenuForm;
+	ContextMenu ShortcutMenu;		//Of a shortcut, the file sMenuShortcut.
+	char sMenuShortcut[APPLICATION_MAX_PATH];
+	TaskMenuForm TaskMenu;
 	VolumeButton Speaker;
 	VolumeForm Volume;
 	Label Clock;
 	int iClockWidth;
 	Timer Ticker;
 	RunForm Run;
-	EndSessionForm EndSession;
 	PreferencesForm Prefs;
 	SwitcherForm Switcher;
 	uint uHidden[MAX_FORMS];				//What ShowDesktop() has minimized.
@@ -313,13 +336,6 @@ private:
 	uint uProcesses[MAX_PROCESSES];
 	uint uProcessCount;
 
-	//The entries that the items of the menu point to, a block for each directory.
-	struct MenuBlock {
-		DesktopEntry *pEntries;
-		MenuBlock *pNext;
-	};
-	MenuBlock *pMenuBlocks;
-	uint uMenuSignature;
 	Timer MenuChecker;
 };
 

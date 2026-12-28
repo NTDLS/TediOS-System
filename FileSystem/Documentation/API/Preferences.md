@@ -3,7 +3,7 @@
 `API/Preferences.h`. The settings of the user that all applications share. They are in `System\Preferences.yaml`, on the disk that the application is on or else
 on `C:`. The settings of one application are in [its own directory](Settings.md).
 
-The *Preferences...* form of [Desktop](../Guide/Desktop.md#preferences) changes them, and so does an editor.
+The *Preferences* form of [Desktop](../Guide/Desktop.md#preferences) changes them, and so does an editor.
 
 ```yaml
 theme: Light

@@ -291,6 +291,22 @@ DesktopEntry *DesktopFiles::ReadEntries(const char *sDirectory, int iIconSize, u
 	return pEntries;
 }
 
+bool DesktopFiles::ReadEntry(const char *sPath, int iIconSize, DesktopEntry *pEntry)
+{
+	SYSFILEINFO Info;
+	memset(pEntry, 0, sizeof(DesktopEntry));
+	if(!FileSystem::GetFileInfo(sPath, &Info))
+	{
+		return false;
+	}
+	CopyText(pEntry->sPath, sizeof(pEntry->sPath), sPath);
+	CopyText(pEntry->sFile, sizeof(pEntry->sFile), Info.sName);
+	pEntry->iColumn = -1;
+	pEntry->iRow = -1;
+	Describe(pEntry, &Info, iIconSize, false);
+	return true;
+}
+
 const Image *DesktopFiles::TrashIcon(bool bEmpty)
 {
 	return FindIcon(bEmpty ? "TrashEmpty" : "TrashFull", ICONS_LARGE);

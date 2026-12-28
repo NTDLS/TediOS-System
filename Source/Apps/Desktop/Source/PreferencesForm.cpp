@@ -353,11 +353,12 @@ PreferencesForm::PreferencesForm(void)
 	this->pPages[1] = &this->Display;
 	this->pPages[2] = &this->Mouse;
 	this->pPages[3] = &this->Clock;
+	this->pPages[PREFERENCES_PAGE_TASKMENU] = &this->TaskMenu;
 
 	this->Display.Activated.Add(this, &PreferencesForm::OnApply);
 }
 
-void PreferencesForm::Open(void)
+void PreferencesForm::Open(int iPage)
 {
 	if(!this->IsOpen())
 	{
@@ -365,7 +366,13 @@ void PreferencesForm::Open(void)
 		this->LoadPages();
 		this->CenterToScreen();
 	}
+	if(iPage >= 0)
+	{
+		this->Tabs.SetSelectedIndex(iPage);
+		this->ShowPage(iPage);
+	}
 	this->Show();
+	this->Activate();
 	this->Tabs.Focus();
 }
 
@@ -409,7 +416,7 @@ bool PreferencesForm::Save(void)
 		this->pPages[iPage]->Store(&Prefs);
 	}
 
-	const bool bSaved = Prefs.Save() && this->Appearance.StoreDesktop();
+	const bool bSaved = Prefs.Save() && this->Appearance.StoreDesktop() && this->TaskMenu.StoreDesktop();
 	if(!bSaved)
 	{
 		snprintf(sError, sizeof(sError), "Not saved: %s", FileSystem::LastErrorText());

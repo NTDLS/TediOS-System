@@ -14,6 +14,7 @@
 #include "../Trash/Trash.h"
 
 #include "FileCommands.h"
+#include "TaskPins.h"
 #include "FileJob.h"
 #include "Shortcut.h"
 #include "DiskPropertiesForm.h"
@@ -35,6 +36,7 @@ static const COMMANDTEXT gCommands[] = {
 	{ FILECOMMAND_OPEN, 0, "&Open", 0, 0 },
 	{ FILECOMMAND_RUN, 0, "R&un", 0, 0 },
 	{ FILECOMMAND_OPEN_WITH, 0, NULL, 0, 0 },
+	{ FILECOMMAND_PIN, 0, "Pi&n to Task menu", 0, 0 },
 	{ FILECOMMAND_RESTORE, 0, "Re&store", 0, 0 },
 	{ FILECOMMAND_CUT, 1, "Cu&t", KEY_X, KEYMOD_CTRL },
 	{ FILECOMMAND_COPY, 1, "&Copy", KEY_C, KEYMOD_CTRL },
@@ -154,7 +156,7 @@ uint FileCommands::Usable(void)
 	uUsable |= this->pView->CanOpen(uCount) ? FILECOMMAND_OPEN : 0;
 	uUsable |= (uCount == 1 && !FilePaths::IsDirectory(Selected.Get(0))) ? FILECOMMAND_OPEN_WITH : 0;
 	uUsable |= (uCount == 1 && FilePaths::HasExtension(Selected.Get(0), BATCH_EXTENSION) && !FilePaths::IsDirectory(Selected.Get(0))) ? FILECOMMAND_RUN : 0;
-	uUsable |= uCount ? FILECOMMAND_COPY : 0;
+	uUsable |= uCount ? (FILECOMMAND_COPY | FILECOMMAND_PIN) : 0;
 	if(!FilePaths::IsReadOnly(sDirectory) && !TrashBin::IsInside(sDirectory))
 	{
 		uUsable |= FILECOMMAND_NEW_DIRECTORY;
@@ -175,6 +177,14 @@ void FileCommands::OnOpening(Component *pSender)
 	}
 	PathList Selected;
 	this->pView->SelectedFiles(&Selected);
+	const bool bPinned = Selected.Count() > 0 && TaskPins::IsPinned(Selected.Get(0));
+	for(uint uItem = 0; uItem < this->uItems; uItem++)
+	{
+		if((uint)(uintptr_t)this->pItems[uItem]->Tag() == FILECOMMAND_PIN)
+		{
+			this->pItems[uItem]->SetText(bPinned ? "Unpi&n from Task menu" : "Pi&n to Task menu");
+		}
+	}
 	for(uint uMenu = 0; uMenu < this->uOpenWith; uMenu++)
 	{
 		this->pOpenWith[uMenu]->SetFile(this->pView->OwnerForm(), (uUsable & FILECOMMAND_OPEN_WITH) ? Selected.Get(0) : NULL);
@@ -209,6 +219,28 @@ void FileCommands::RunBatchFile(void)
 	{
 		this->pView->ProcessStarted(uId);
 	}
+}
+
+//All of them: off the Task menu when the first one is on it, else onto it.
+void FileCommands::PinSelected(void)
+{
+	PathList Selected;
+	this->pView->SelectedFiles(&Selected);
+	if(!Selected.Count())
+	{
+		return;
+	}
+	const bool bUnpin = TaskPins::IsPinned(Selected.Get(0));
+	for(uint uPath = 0; uPath < Selected.Count(); uPath++)
+	{
+		if(!(bUnpin ? TaskPins::Unpin(Selected.Get(uPath)) : TaskPins::Pin(Selected.Get(uPath))))
+		{
+			MessageBox::Show(this->pView->OwnerForm(), "It could not be pinned: the Task menu is full, or its list can not be written.",
+				"Pin to Task menu", MB_OK, ICON_ERROR);
+			return;
+		}
+	}
+	this->pView->ShowStatus(bUnpin ? "Unpinned from the Task menu" : "Pinned to the Task menu");
 }
 
 void FileCommands::Run(uint uCommand)
@@ -246,6 +278,7 @@ void FileCommands::Choose(uint uCommand)
 			break;
 		}
 		case FILECOMMAND_PROPERTIES: this->Properties(); break;
+		case FILECOMMAND_PIN: this->PinSelected(); break;
 	}
 }
 

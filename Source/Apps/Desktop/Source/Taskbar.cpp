@@ -11,6 +11,8 @@
 #include "Common/sprintf.H"
 #include "Resources.h"
 #include "Desktop.h"
+#include "Common/Trash/Trash.h"
+#include "Common/FileTools/FilePropertiesForm.h"
 #include "TOSVersion.H"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -51,6 +53,12 @@ void IconButton::OnMouseDown(const MOUSEEVENT *pMouse)
 	{
 		this->Press.Raise(this);
 	}
+}
+
+ContextMenu *IconButton::ClickMenu(void)
+{
+	this->MenuWanted.Raise(this);
+	return Button::ClickMenu();
 }
 
 void IconButton::PaintBack(Painter *pPainter)
@@ -103,6 +111,12 @@ void TaskButton::Update(const SYSFORMINFO *pInfo)
 	this->SetText(pInfo->sTitle);
 }
 
+ContextMenu *TaskButton::ClickMenu(void)
+{
+	this->MenuWanted.Raise(this);
+	return Button::ClickMenu();
+}
+
 int TaskButton::NeededWidth(void)
 {
 	return Painter::TextWidth(this->Text()) + ICON_WIDTH + 2 * BUTTON_PADDING;
@@ -135,8 +149,6 @@ Taskbar::Taskbar(void)
 {
 	this->uButtonCount = 0;
 	this->uProcessCount = 0;
-	this->pMenuBlocks = NULL;
-	this->uMenuSignature = 0;
 	this->uShortcutCount = 0;
 	this->pShortcutEntries = NULL;
 	this->uShortcutEntries = 0;
@@ -157,7 +169,12 @@ Taskbar::Taskbar(void)
 	this->Task.SetIcon(Resources::TaskButton.GetImage());
 	this->Task.SetBounds(GAP, BUTTON_TOP, TASK_WIDTH, BUTTON_HEIGHT);
 	this->Task.Press.Add(this, &Taskbar::OnTask);
+	this->TaskMenu.Chosen.Add(this, &Taskbar::OnMenuChosen);
+	this->Task.SetAllowDropFiles(true);
+	this->Task.DragOver.Add(this, &Taskbar::OnTaskOver);
+	this->Task.DragDrop.Add(this, &Taskbar::OnTaskDrop);
 	this->Add(&this->Task);
+	this->MakeMenus(); //Before the buttons that use them.
 
 	this->Speaker.SetAnchor(ANCHOR_TOP | ANCHOR_RIGHT);
 	this->Speaker.Click.Add(this, &Taskbar::OnVolume);
@@ -187,8 +204,6 @@ Taskbar::~Taskbar(void)
 {
 	this->Speaker.Update();
 	this->Speaker.Save();
-	this->Menu.Clear();
-	this->FreeMenuEntries();
 	this->FreeShortcuts();
 	this->SetButtonCount(0);
 }
@@ -257,6 +272,8 @@ void Taskbar::SetButtonCount(uint uCount)
 	{
 		TaskButton *pButton = new TaskButton();
 		pButton->Click.Add(this, &Taskbar::OnFormButton);
+		pButton->MenuWanted.Add(this, &Taskbar::OnFormMenu);
+		pButton->SetContextMenu(&this->FormMenu);
 		this->pButtons[this->uButtonCount++] = pButton;
 		this->Add(pButton);
 	}
@@ -353,6 +370,8 @@ void Taskbar::LoadShortcuts(void)
 		pButton->SetTag(pEntry);
 		pButton->SetAnchor(ANCHOR_TOP | ANCHOR_RIGHT);
 		pButton->Click.Add(this, &Taskbar::OnShortcut);
+		pButton->MenuWanted.Add(this, &Taskbar::OnShortcutMenu);
+		pButton->SetContextMenu(&this->ShortcutMenu);
 		this->pShortcuts[this->uShortcutCount++] = pButton;
 		this->Add(pButton);
 	}
@@ -389,7 +408,7 @@ void Taskbar::FreeShortcuts(void)
 void Taskbar::ReadAgain(void)
 {
 	this->uShortcutSignature = 0;
-	this->uMenuSignature = 0;
+	this->TaskMenu.Forget();
 	this->CheckShortcuts();
 	this->OnCheckMenu(this);
 }
@@ -429,21 +448,16 @@ void Taskbar::OnShortcut(Component *pSender)
 
 void Taskbar::OpenMenu(bool bSelectFirst)
 {
-	//At the top of the button: there is no room below it, so the menu opens above it.
-	if(!this->Menu.First())
-	{
-		this->BuildMenu();
-	}
-	this->Menu.Show(&this->Task, 0, 0, bSelectFirst);
+	this->TaskMenu.Open(bSelectFirst);
 }
 
 void Taskbar::OnTask(Component *pSender)
 {
-	if(this->Menu.IsOpen())
+	if(this->TaskMenu.IsOpen())
 	{
-		this->Menu.Close();
+		this->TaskMenu.Close();
 	}
-	else if(!this->Menu.WasJustClosed()) //By this press.
+	else if(!this->TaskMenu.WasJustClosed()) //By this press.
 	{
 		this->OpenMenu(false);
 	}
@@ -451,9 +465,9 @@ void Taskbar::OnTask(Component *pSender)
 
 void Taskbar::ToggleMenu(void)
 {
-	if(this->Menu.IsOpen())
+	if(this->TaskMenu.IsOpen())
 	{
-		this->Menu.Close();
+		this->TaskMenu.Close();
 	}
 	else{
 		this->OpenMenu(true); //Ready for the arrow keys.
@@ -462,114 +476,122 @@ void Taskbar::ToggleMenu(void)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void Taskbar::FreeMenuEntries(void)
-{
-	while(this->pMenuBlocks)
-	{
-		MenuBlock *pBlock = this->pMenuBlocks;
-		this->pMenuBlocks = pBlock->pNext;
-		DesktopFiles::FreeEntries(pBlock->pEntries);
-		delete pBlock;
-	}
-}
-
-//The shortcuts and the other files of the directory Menu, its directories as submenus, then Run..., Preferences... and End Session.
-void Taskbar::BuildMenu(void)
-{
-	this->Menu.Clear();
-	this->FreeMenuEntries();
-	this->uMenuSignature = DesktopFiles::Signature(DESKTOP_MENU, true);
-	char sDirectory[APPLICATION_MAX_PATH];
-	DesktopFiles::Directory(DESKTOP_MENU, sDirectory);
-	this->AddDirectory(&this->Menu, sDirectory, 0);
-	if(this->Menu.First())
-	{
-		this->Menu.AddSeparator();
-	}
-	this->Menu.Add("Run...", this, &Taskbar::OnRun);
-	this->Menu.Add("Preferences...", this, &Taskbar::OnPreferences);
-	this->Menu.AddSeparator();
-	//this->Menu.Add("About " TOS_APP_NAME, this, &Taskbar::OnAbout);
-	this->Menu.Add("End Session", this, &Taskbar::OnEndSession);
-}
-
-
-//Builds the menu at the start and when its files have changed, but not while it is used.
+//Reads the menu at the start and when its files have changed, but not while it is used.
 void Taskbar::OnCheckMenu(Component *pSender)
 {
 	this->MenuChecker.SetInterval(MENU_INTERVAL);
-	if(this->bOpening || this->Menu.IsOpen())
+	if(!this->bOpening)
 	{
-		return;
-	}
-	if(!this->Menu.First() || DesktopFiles::Signature(DESKTOP_MENU, true) != this->uMenuSignature)
-	{
-		this->BuildMenu();
+		this->TaskMenu.Check();
 	}
 }
 
-void Taskbar::AddDirectory(ContextMenu *pMenu, const char *sDirectory, uint uDepth)
+void Taskbar::OpenPath(const char *sPath)
 {
-	uint uCount = 0;
-	DesktopEntry *pEntries = DesktopFiles::ReadEntries(sDirectory, ICONS_SMALL, &uCount);
-	if(!pEntries)
+	uint uId = 0;
+	if(FileOpener::Open(sPath, NULL, this, &uId) && uId)
 	{
-		return;
+		this->Started(uId);
 	}
-	MenuBlock *pBlock = new MenuBlock;
-	pBlock->pEntries = pEntries;
-	pBlock->pNext = this->pMenuBlocks;
-	this->pMenuBlocks = pBlock;
+}
 
-	for(uint i = 0; i < uCount; i++)
+void Taskbar::OnTaskOver(Component *pSender)
+{
+	this->SetDragEffect(DRAG_COPY);
+}
+
+void Taskbar::OnTaskDrop(Component *pSender)
+{
+	//A copy: the message can stay until the next drag.
+	PathList Dropped;
+	Dropped.AddAll(this->DragFiles(), this->DragFileCount());
+	for(uint uPath = 0; uPath < Dropped.Count(); uPath++)
 	{
-		DesktopEntry *pEntry = &pEntries[i];
-		if(pEntry->uKind == ENTRY_DIRECTORY && uDepth + 1 < MAX_MENU_DEPTH)
+		if(!TaskPins::Pin(Dropped.Get(uPath)))
 		{
-			ContextMenu *pSub = pMenu->AddSubMenu(pEntry->sLabel);
-			MenuItem *pItem = pMenu->First();
-			while(pMenu->Next(pItem))
-			{
-				pItem = pMenu->Next(pItem);
-			}
-			pItem->SetImage(pEntry->pIcon);
-			this->AddDirectory(pSub, pEntry->sPath, uDepth + 1);
-			if(!pSub->First())
-			{
-				pSub->Add("(empty)")->SetEnabled(false);
-			}
-		}
-		else
-		{
-			MenuItem *pItem = pMenu->Add(pEntry->sLabel, this, &Taskbar::OnMenuEntry);
-			pItem->SetTag(pEntry);
-			pItem->SetImage(pEntry->pIcon);
+			MessageBox::Show(NULL, "It could not be pinned: the Task menu is full, or its list can not be written.", "Pin to Task menu", MB_OK,
+				ICON_ERROR);
+			break;
 		}
 	}
 }
 
-void Taskbar::OnMenuEntry(Component *pSender)
+void Taskbar::RenamePin(const char *sPath, const char *sName)
 {
-	MenuItem *pItem = static_cast<MenuItem *>(pSender);
+	char sNew[FILE_MAX_NAME];
+	snprintf(sNew, sizeof(sNew), "%s", sName);
+	if(!InputBox::Show(NULL, "Rename", "The name in the Task menu:", sNew, sizeof(sNew)))
+	{
+		return;
+	}
+	TaskPins *pPins = new TaskPins;
+	pPins->Load();
+	const int iPin = pPins->Find(sPath);
+	if(iPin >= 0)
+	{
+		pPins->Rename((uint)iPin, sNew); //Empty: the name of the file again.
+		if(!pPins->Save())
+		{
+			MessageBox::Show(NULL, FileSystem::LastErrorText(), "Not renamed", MB_OK, ICON_ERROR);
+		}
+	}
+	delete pPins;
+}
+
+void Taskbar::OnMenuChosen(Component *pSender)
+{
+	char sPath[APPLICATION_MAX_PATH];
+	//A copy: opening the menu again reads them again, also while this displays a message.
+	DesktopEntry Entry;
+	if(this->TaskMenu.Entry())
+	{
+		Entry = *this->TaskMenu.Entry();
+	}
 	const bool bBefore = this->bOpening;
-	this->bOpening = true;
-	DesktopFiles::Open((const DesktopEntry *)pItem->Tag(), this, this);
+	this->bOpening = true; //What was chosen has to stay until this is done.
+	switch(this->TaskMenu.Command())
+	{
+		case TASKMENU_ENTRY:		DesktopFiles::Open(&Entry, this, this); break;
+		case TASKMENU_RENAME:		this->RenamePin(Entry.sPath, Entry.sLabel); break;
+		case TASKMENU_TO_TASKBAR:	this->PinToTaskbar(Entry.sPath); break;
+		case TASKMENU_PROPERTIES:
+		{
+			PathList Paths;
+			Paths.Add(Entry.sPath);
+			FilePropertiesForm::Show(NULL, &Paths);
+			break;
+		}
+		case TASKMENU_COMPUTER:		this->StartNamed(EXPLORE); break;
+		case TASKMENU_DESKTOP:
+			DesktopFiles::Directory(DESKTOP_CONTENTS, sPath);
+			this->OpenPath(sPath);
+			break;
+		case TASKMENU_TRASH:
+			(void)TrashBin::Prepare(); //Until something is deleted it is not there.
+			TrashBin::Directory(sPath);
+			this->OpenPath(sPath);
+			break;
+		case TASKMENU_HELP:
+			if(FindSystemFile("Documentation", sPath))
+			{
+				this->OpenPath(sPath);
+			}
+			break;
+		case TASKMENU_PREFERENCES:	this->OpenPreferences(); break;
+		case TASKMENU_TASKMANAGER:	this->OpenTaskManager(); break;
+		case TASKMENU_RUN:			this->Run.Open(); break;
+		case TASKMENU_SHUTDOWN:		Session::ShutDown(); break;
+		case TASKMENU_RESTART:		Session::Restart(); break;
+		case TASKMENU_EXIT:			Session::Exit(); break;
+	}
 	this->bOpening = bBefore;
 }
 
-void Taskbar::OnRun(Component *pSender)
-{
-	this->Run.Open();
-}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void Taskbar::OpenPreferences(void)
+void Taskbar::OpenPreferences(int iPage)
 {
-	this->Prefs.Open();
-}
-
-void Taskbar::OnPreferences(Component *pSender)
-{
-	this->OpenPreferences();
+	this->Prefs.Open(iPage);
 }
 
 void Taskbar::OnSettingsSaved(Component *pSender)
@@ -589,11 +611,6 @@ void Taskbar::OnAbout(Component *pSender)
 	this->bOpening = true; //The item that was chosen has to stay until this is done.
 	MessageBox::Show(this, sVerBlurb, sVerTitle, MB_OK, ICON_INFORMATION);
 	this->bOpening = bBefore;
-}
-
-void Taskbar::OnEndSession(Component *pSender)
-{
-	this->EndSession.Open();
 }
 
 void Taskbar::OnFormButton(Component *pSender)

@@ -1,6 +1,6 @@
 # Themes
 
-A theme is a file with the colors of all forms. TediOS comes with *Light* and *Dark*. Choose one in *Preferences...*, in the Task menu or with the right
+A theme is a file with the colors of all forms. TediOS comes with *Light* and *Dark*. Choose one in *Preferences*, in the Task menu or with the right
 button where the desktop is empty: every open form has it at once. The rest of that form is in [Desktop](Desktop.md#preferences).
 
 ## A theme of your own
