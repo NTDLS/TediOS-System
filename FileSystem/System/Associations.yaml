@@ -31,9 +31,9 @@ associations:
     applications: [MarkDown, Notepad]
 
   # Projects and source, for Visual Dev
-  - extensions: [vdsln, vdproj, c, cc, cpp, cxx, h, hh, hpp, inl, asm, s]
+  - extensions: [vdsln, vdproj, c, cc, cpp, cxx, h, hh, hpp, inl, asm, s, json, yaml, xml, bat,]
     applications: [VisualDev, Notepad]
 
   # Text files
-  - extensions: [txt, log, ini, csv, json, yaml, xml, bat, lnk]
+  - extensions: [txt, log, ini, csv, lnk]
     applications: [Notepad]
