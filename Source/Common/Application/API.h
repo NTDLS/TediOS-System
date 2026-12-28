@@ -17,6 +17,7 @@
 #include "API/MutexGuard.h"
 #include "API/Event.h"
 #include "API/Heap.h"
+#include "API/Memory.h"
 #include "API/Console.h"
 #include "API/Graphics.h"
 #include "API/Desktop.h"

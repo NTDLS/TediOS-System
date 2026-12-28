@@ -26,6 +26,7 @@
 #define PAGE_WRITE_COMBINING	PAGE_WRITE_THROUGH	//Without PAGE_NO_CACHE, see Processor::EnableWriteCombining().
 #define PAGE_LARGE			0x080u //In the third level: a page of 2 MB, not a table.
 #define PAGE_SHARED			0x200u //For us, the processor ignores it: the page belongs to a library, and not to the process.
+#define PAGE_ADDED			0x400u //For us: Paging_Commit() added it, and takes it back if it can not finish.
 #define PAGE_TABLE			(PAGE_PRESENT | PAGE_WRITABLE | PAGE_USER) //The last level decides who has access.
 #define PAGE_ADDRESS_MASK	0x000FFFFFFFFFF000ull
 
@@ -56,7 +57,7 @@
 		are only changed when the kernel starts, and with gDisplayLock. Checking the pointers of a process reads them without a lock. That works because:
 		- an entry is written at once, and a new table is clear before the entry that points to it is written;
 		- the tables of a process are only freed after its last thread has ended;
-		- the pages of a process only go away in two places. Paging_GrowHeap() takes back what it could not finish, and *pHeapEnd, which
+		- the pages of a process only go away in three places. Paging_Decommit() has the same locks as Paging_UnmapShared(). Paging_GrowHeap() takes back what it could not finish, and *pHeapEnd, which
 			IsProcessRange() checks, never had that. Paging_UnmapShared() has the storage lock and those of the network if the process has other threads, see
 			SysCall.cpp, so no such call is running then. Any other call that uses the memory after that has a page fault, which ends the process,
 			see HandleFault() in ISR.cpp.
@@ -322,6 +323,156 @@ bool Paging_IsStackRoom(uintptr_t uAddress)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//The entry of the page at *pAddress, or NULL after moving *pAddress to the next 2 MB, where no page of this one has a table. So a large range that was
+//	never committed takes no time.
+static PAGEENTRY *EntryOrSkip(PAGEENTRY *pSpace, uintptr_t *pAddress)
+{
+	PAGEENTRY *pEntry = GetEntry(pSpace, *pAddress, false);
+	if(!pEntry)
+	{
+		*pAddress = *pAddress - (*pAddress % TABLE_SPAN) + TABLE_SPAN;
+	}
+	return pEntry;
+}
+
+//A page without access is present for the kernel only: it keeps what is in it, and is freed like every other.
+static PAGEENTRY AccessFlags(uint uAccess)
+{
+	return PAGE_PRESENT | (uAccess == MEMORYACCESS_NONE ? 0 : PAGE_USER) | (uAccess == MEMORYACCESS_WRITE ? PAGE_WRITABLE : 0);
+}
+
+//No CPU remembers the old entries of the process after this.
+static void FlushEverywhere(void)
+{
+	FlushTLB();
+	Smp::FlushOthers();
+}
+
+bool Paging_Commit(PAGEENTRY *pSpace, uintptr_t uStart, uintptr_t uEnd, uint uAccess, uint *pAdded)
+{
+	uint uMissing = 0;
+	for(uintptr_t uAddress = uStart; uAddress < uEnd; )
+	{
+		const uintptr_t uHere = uAddress;
+		const PAGEENTRY *pEntry = EntryOrSkip(pSpace, &uAddress);
+		if(pEntry)
+		{
+			uMissing += (*pEntry & PAGE_PRESENT) ? 0 : 1;
+			uAddress += MEMORY_PAGE_SIZE;
+		}
+		else{
+			uMissing += (uint)(((uAddress < uEnd ? uAddress : uEnd) - uHere) / MEMORY_PAGE_SIZE);
+		}
+	}
+	//With the tables, as in Paging_GrowHeap().
+	*pAdded = 0;
+	if(((ui64)uMissing + uMissing / ENTRIES_PER_TABLE + 4) * MEMORY_PAGE_SIZE > GetFreeMemory())
+	{
+		return uMissing == 0;
+	}
+
+	bool bOK = true;
+	for(uintptr_t uAddress = uStart; uAddress < uEnd && bOK; uAddress += MEMORY_PAGE_SIZE)
+	{
+		PAGEENTRY *pEntry = GetEntry(pSpace, uAddress, true);
+		if(pEntry && !(*pEntry & PAGE_PRESENT))
+		{
+			void *pPage = Mem->AllocPage(MEMORY_PAGE_ATTRIB_PROCESS);
+			if(pPage)
+			{
+				*pEntry = PointerToPhysical(pPage) | AccessFlags(uAccess) | PAGE_ADDED;
+			}
+			bOK = pPage != NULL;
+		}
+		else{
+			bOK = pEntry != NULL;
+		}
+	}
+
+	//Other processes can have taken the memory in between: then what this added goes again.
+	for(uintptr_t uAddress = uStart; uAddress < uEnd; )
+	{
+		PAGEENTRY *pEntry = EntryOrSkip(pSpace, &uAddress);
+		if(!pEntry)
+		{
+			continue;
+		}
+		if(*pEntry & PAGE_ADDED)
+		{
+			*pEntry &= ~(PAGEENTRY)(PAGE_ADDED | (bOK ? 0 : PAGE_PRESENT));
+			*pAdded += bOK ? 1 : 0;
+		}
+		uAddress += MEMORY_PAGE_SIZE;
+	}
+	if(!bOK)
+	{
+		(void)Paging_Decommit(pSpace, uStart, uEnd);
+	}
+	return bOK; //Nothing was at these addresses before, so no CPU remembers an old entry.
+}
+
+//A page is first made not present, and only freed once no CPU remembers it. It is the only kind of entry that is not present and not zero.
+uint Paging_Decommit(PAGEENTRY *pSpace, uintptr_t uStart, uintptr_t uEnd)
+{
+	uint uPresent = 0;
+	for(uintptr_t uAddress = uStart; uAddress < uEnd; )
+	{
+		PAGEENTRY *pEntry = EntryOrSkip(pSpace, &uAddress);
+		if(pEntry)
+		{
+			uPresent += (*pEntry & PAGE_PRESENT) ? 1 : 0;
+			*pEntry &= ~(PAGEENTRY)PAGE_PRESENT;
+			uAddress += MEMORY_PAGE_SIZE;
+		}
+	}
+	FlushEverywhere();
+
+	uint uFreed = 0;
+	for(uintptr_t uAddress = uStart; uAddress < uEnd; )
+	{
+		PAGEENTRY *pEntry = EntryOrSkip(pSpace, &uAddress);
+		if(pEntry)
+		{
+			if(*pEntry)
+			{
+				Mem->Free(PhysicalToPointer(*pEntry & PAGE_ADDRESS_MASK));
+				*pEntry = 0;
+				uFreed++;
+			}
+			uAddress += MEMORY_PAGE_SIZE;
+		}
+	}
+	return uFreed; //Including the ones that Paging_Commit() took back, which were not present any more.
+}
+
+bool Paging_Protect(PAGEENTRY *pSpace, uintptr_t uStart, uintptr_t uEnd, uint uAccess)
+{
+	for(uintptr_t uAddress = uStart; uAddress < uEnd && uAccess != MEMORYACCESS_NONE; uAddress += MEMORY_PAGE_SIZE)
+	{
+		const PAGEENTRY *pEntry = GetEntry(pSpace, uAddress, false);
+		if(!pEntry || !(*pEntry & PAGE_PRESENT))
+		{
+			return false;
+		}
+	}
+	for(uintptr_t uAddress = uStart; uAddress < uEnd; )
+	{
+		PAGEENTRY *pEntry = EntryOrSkip(pSpace, &uAddress);
+		if(pEntry)
+		{
+			if(*pEntry & PAGE_PRESENT)
+			{
+				*pEntry = (*pEntry & PAGE_ADDRESS_MASK) | AccessFlags(uAccess);
+			}
+			uAddress += MEMORY_PAGE_SIZE;
+		}
+	}
+	FlushEverywhere();
+	return true;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //From the top down, one page at a time: when the memory runs out, *pStackStart is still where the mapped pages start.
 bool Paging_GrowStack(PAGEENTRY *pSpace, uintptr_t *pStackStart, uintptr_t uAddress)

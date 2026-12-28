@@ -192,6 +192,19 @@ static void TestUnix(void)
 	char *pMemory = (char *)mmap(NULL, 100000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
 	CHECK(pMemory != MAP_FAILED && pMemory[99999] == 0 && munmap(pMemory, 100000) == 0);
 
+	//Without a file it is memory of its own: it can be changed a page at a time, and mapped to a certain place.
+	char *pArea = (char *)mmap(NULL, 16 * iPage, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+	CHECK(pArea != MAP_FAILED);
+	CHECK(mprotect(pArea + iPage, 2 * iPage, PROT_READ | PROT_WRITE) == 0);
+	pArea[iPage] = 'x';
+	CHECK(mprotect(pArea + iPage, iPage, PROT_NONE) == 0 && mprotect(pArea + iPage, iPage, PROT_READ) == 0 && pArea[iPage] == 'x');
+	CHECK(mmap(pArea + iPage, iPage, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == pArea + iPage);
+	CHECK(pArea[iPage] == 0);
+	CHECK(mprotect(pArea, iPage, PROT_EXEC) == -1 && errno == ENOTSUP);
+	CHECK(munmap(pArea, 4 * iPage) == 0);
+	CHECK(mprotect(pArea, iPage, PROT_READ) == -1 && errno == ENOMEM);
+	CHECK(munmap(pArea + 4 * iPage, 12 * iPage) == 0);
+
 	CHECK(link("a", "b") == -1 && errno == EPERM && symlink("a", "b") == -1 && errno == EPERM);
 	struct passwd User;
 	struct passwd *pUser;

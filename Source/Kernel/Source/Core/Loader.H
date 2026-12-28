@@ -21,7 +21,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //Two locks: "the processes" (a KLOCK in Loader.cpp) is for the list, the threads in it, how a process ends, uDesktop, and
-//	pForeground of the consoles. Lock (a MUTEX) is for the page tables of the process, uHeapEnd, uStackStart, its directory and its variables.
+//	pForeground of the consoles. Lock (a MUTEX) is for the page tables of the process, uHeapEnd, uStackStart, its reserved memory, its directory and its variables.
 //	What is not listed there does not change while its threads run.
 typedef struct _tag_Process {
 	uint uId;							//0 for the kernel.
@@ -37,6 +37,9 @@ typedef struct _tag_Process {
 	uintptr_t uHeapEnd;
 	uintptr_t uStackStart;				//The lowest address of the stack of the first thread, see Paging_GrowStack().
 	uint uFormBytes;			//Of the pixels of its forms, see Desktops.cpp.
+	struct _tag_Region *pRegions;		//What it has reserved, see VirtualMemory.h. These three are under Lock.
+	uint uRegions;
+	uint uCommittedPages;				//Of what it has reserved.
 	APPLICATIONIMAGE *pImage;			//The application, with its libraries. NULL for the kernel.
 	char sFailedLibrary[LIBRARY_NAME_SIZE];	//See SYS_LIBRARY_GETFAILED.
 	char sPath[APPLICATION_MAX_PATH];

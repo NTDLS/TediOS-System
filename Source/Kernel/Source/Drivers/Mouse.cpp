@@ -144,12 +144,13 @@ bool Mouse::GetEvent(MOUSEEVENT *pOut)
 
 bool Mouse::TakeEvent(MOUSEEVENT *pOut)
 {
+	MOUSEEVENT Event;
 	bool bResult = false;
 
 	const uint uFlags = KLock_Acquire(&gInputLock); //The next event could arrive in the middle of this.
 	if(this->uEvents > 0)
 	{
-		memcpy(pOut, &this->Events[0], sizeof(MOUSEEVENT));
+		memcpy(&Event, &this->Events[0], sizeof(MOUSEEVENT));
 		this->uEvents--;
 		for(uint uEvent = 0; uEvent < this->uEvents; uEvent++)
 		{
@@ -158,6 +159,10 @@ bool Mouse::TakeEvent(MOUSEEVENT *pOut)
 		bResult = true;
 	}
 	KLock_Release(&gInputLock, uFlags);
+	if(bResult)
+	{
+		memcpy(pOut, &Event, sizeof(MOUSEEVENT)); //pOut can be in a process: not with a spinlock.
+	}
 
 	return bResult;
 }

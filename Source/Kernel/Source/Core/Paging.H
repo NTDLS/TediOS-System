@@ -20,6 +20,7 @@
             never mapped, so a stack that grows too large is caught.
         - The libraries are from PROCESS_LIBRARY_ADDRESS, see Libraries.h. All processes have the same pages of their code, which
             they can not write to, and each has its own pages for the variables.
+        - What the process reserves itself is from PROCESS_MEMORY_ADDRESS, see VirtualMemory.h.
         - The pixels of the forms of the process are at PROCESS_FORMS_ADDRESS. The kernel uses the same memory.
         - The memory of the video card is at DEVICE_ADDRESS, for the kernel only.
 
@@ -99,6 +100,12 @@ uintptr_t Paging_GrowHeap(PAGEENTRY *pSpace, uintptr_t *pHeapEnd, uint uPages);
 //	and moves. False if uAddress is not in the room for the stack, or there is not enough memory.
 bool Paging_GrowStack(PAGEENTRY *pSpace, uintptr_t *pStackStart, uintptr_t uAddress);
 bool Paging_IsStackRoom(uintptr_t uAddress);	//In the room for the stack, also in the page that is never mapped.
+
+//For the memory that a process reserves, see "VirtualMemory.h". The addresses are those of whole pages, uAccess is MEMORYACCESS_*, and the caller has the
+//	lock of the process. Commit adds zeroed pages where there are none, all or nothing, and returns false without memory.
+bool Paging_Commit(PAGEENTRY *pSpace, uintptr_t uStart, uintptr_t uEnd, uint uAccess, uint *pAdded);
+uint Paging_Decommit(PAGEENTRY *pSpace, uintptr_t uStart, uintptr_t uEnd);	//Returns how many pages it freed.
+bool Paging_Protect(PAGEENTRY *pSpace, uintptr_t uStart, uintptr_t uEnd, uint uAccess);	//See SYS_MEM_PROTECT.
 
 //Memory that a process shares with the kernel, for the pixels of a form. The kernel has it at the address that this
 //	returns, where it is contiguous, and the process at *pProcessAddress. Zeroed. NULL if there is not enough memory.

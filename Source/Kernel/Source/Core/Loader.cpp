@@ -21,6 +21,7 @@
 #include "../../../Common/SysCall.H"
 
 #include "Loader.H"
+#include "VirtualMemory.h"
 #include "LoadFiles.h"
 #include "BSOD.h"
 #include "Debugging.h"
@@ -339,6 +340,7 @@ static void FreeMemory(PROCESS *pProcess)
 	{
 		Paging_FreeSpace(pProcess->pDirectory);
 	}
+	VirtualMemory::FreeList(pProcess);
 	if(pProcess->pImage)
 	{
 		MutexGuard Guard(&gStorageLock); //Another process can be looking for its application or its libraries.
@@ -890,7 +892,7 @@ uint ListProcesses(PROCESSINFO *pOut, uint uMaxCount)
 		pInfo->uCpuTime = (uint)(uMicroseconds / 1000);
 		pInfo->uMemory = Images::PrivateBytes(pProcess->pImage)
 			+ (PROCESS_LIMIT_ADDRESS - pProcess->uStackStart)
-			+ (pProcess->uHeapEnd - PROCESS_HEAP_ADDRESS) + pProcess->uFormBytes;
+			+ (pProcess->uHeapEnd - PROCESS_HEAP_ADDRESS) + pProcess->uFormBytes + (ui64)pProcess->uCommittedPages * MEMORY_PAGE_SIZE;
 		CopyText(pInfo->sPath, pProcess->sPath, PROCESSINFO_PATH);
 	}
 	KLock_Release(&gProcessLock, uFlags);

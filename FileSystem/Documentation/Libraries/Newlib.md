@@ -79,7 +79,9 @@ The code of TediOS uses neither, it has the [API](../API/README.md).
 | Ctrl+C | `SIGINT`, the next time that the process reads, writes or sleeps. Without a handler the process exits with 130 |
 | `link()`, `symlink()` | Always `EPERM`: TediOS has no links |
 | Other signals | Only from the process itself, with `raise()` and `alarm()`. All threads have the same handlers. The handler of `sigaction()` can have three parameters, `SA_SIGINFO` |
-| `mmap()` | Reads the whole part of the file at once. `munmap()` or `msync()` writes it, with `MAP_SHARED` and `PROT_WRITE`. No `MAP_FIXED` and no `PROT_EXEC` |
+| `mmap()` of a file | Reads the whole part of the file at once. `munmap()` or `msync()` writes it, with `MAP_SHARED` and `PROT_WRITE`. No `MAP_FIXED` |
+| `mmap()` with `MAP_ANONYMOUS` | [Memory](../API/Memory.md) of its own: `MAP_FIXED`, `PROT_NONE`, which only reserves, `mprotect()` of single pages and `munmap()` of a part |
+| `PROT_EXEC` | Always `ENOTSUP` |
 | The stack of a thread | 1 MB with `pthread_create()`, other than the 64 KB of `CreateThread()` |
 | `pthread_cancel()` | Always `ENOSYS`: no thread can end another |
 | `system()` | Runs the command as `shell /c` does, with the environment as `setenv()` left it |

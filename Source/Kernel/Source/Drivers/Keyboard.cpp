@@ -137,12 +137,13 @@ bool Keyboard::CanGetKey(void)
 
 bool Keyboard::TakeKey(KEYPRESS *pKeyPress)
 {
+    KEYPRESS Key;
     bool bResult = false;
     const uint uFlags = KLock_Acquire(&gInputLock); //The next key could arrive in the middle of this.
     if(this->iCurrentChars > 0)
     {
         this->iCurrentChars--;
-        memcpy(pKeyPress, &this->KeyPress[0], sizeof(KEYPRESS));
+        memcpy(&Key, &this->KeyPress[0], sizeof(KEYPRESS));
 
         for(int iPos = 0; iPos < (SOFT_BUFFER_SIZE - 1); iPos++)
         {
@@ -151,6 +152,10 @@ bool Keyboard::TakeKey(KEYPRESS *pKeyPress)
         bResult = true;
     }
     KLock_Release(&gInputLock, uFlags);
+    if(bResult)
+    {
+        memcpy(pKeyPress, &Key, sizeof(KEYPRESS)); //pKeyPress can be in a process: not with a spinlock.
+    }
 
     return bResult;
 }

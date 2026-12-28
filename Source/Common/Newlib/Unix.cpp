@@ -14,6 +14,7 @@
 #include <sys/statvfs.h>
 #include <sys/utsname.h>
 #include "../Application/API/Console.h"
+#include "../Application/API/Memory.h"
 
 void *AllocateAligned(size_t uAlignment, size_t uBytes);	//Heap.h
 
@@ -60,15 +61,65 @@ static int WriteMapping(const MAPPING *pMapping)
 	return 0;
 }
 
-//All of it is read here. Changes that others make to the file later are not seen, which POSIX leaves open for MAP_PRIVATE.
-void *mmap(void *, size_t uBytes, int iProtection, int iFlags, int iFile, off_t iPosition)
+//Is it memory that mmap() reserved? Files are read to the heap, which is elsewhere.
+static bool IsReservedMemory(const void *pMemory)
+{
+	return (uintptr_t)pMemory >= PROCESS_MEMORY_ADDRESS && (uintptr_t)pMemory < PROCESS_MEMORY_LIMIT;
+}
+
+static uint AccessOf(int iProtection)
+{
+	return (iProtection & PROT_WRITE) ? MEMORYACCESS_WRITE : (iProtection & PROT_READ) ? MEMORYACCESS_READ : MEMORYACCESS_NONE;
+}
+
+//Memory without a file. With PROT_NONE it is only reserved, mprotect() commits it.
+static void *MapMemory(void *pAddress, size_t uBytes, int iProtection, int iFlags)
+{
+	const bool bFixed = (iFlags & MAP_FIXED) != 0;
+	void *pMemory;
+	if(bFixed)
+	{
+		//What is there already is replaced by zeros.
+		pMemory = (Memory::Reserve(uBytes, 0, pAddress) || Memory::Decommit(pAddress, uBytes)) ? pAddress : NULL;
+	}
+	else{
+		pMemory = pAddress ? Memory::Reserve(uBytes, 0, pAddress) : NULL; //A hint, and nothing more.
+		pMemory = pMemory ? pMemory : Memory::Reserve(uBytes);
+	}
+	if(pMemory && iProtection != PROT_NONE && !Memory::Commit(pMemory, uBytes, AccessOf(iProtection)))
+	{
+		if(!bFixed)
+		{
+			Memory::Release(pMemory, uBytes);
+		}
+		pMemory = NULL;
+	}
+	if(!pMemory)
+	{
+		errno = ENOMEM;
+		return MAP_FAILED;
+	}
+	return pMemory;
+}
+
+//A file is read here. Changes that others make to it later are not seen, which POSIX leaves open for MAP_PRIVATE.
+void *mmap(void *pAddress, size_t uBytes, int iProtection, int iFlags, int iFile, off_t iPosition)
 {
 	if(!uBytes || iPosition < 0 || iPosition % MEMORY_PAGE_SIZE)
 	{
 		errno = EINVAL;
 		return MAP_FAILED;
 	}
-	if((iFlags & MAP_FIXED) || (iProtection & PROT_EXEC))
+	if(iProtection & PROT_EXEC)
+	{
+		errno = ENOTSUP;
+		return MAP_FAILED;
+	}
+	if(iFlags & MAP_ANONYMOUS)
+	{
+		return MapMemory(pAddress, uBytes, iProtection, iFlags);
+	}
+	if(iFlags & MAP_FIXED)
 	{
 		errno = ENOTSUP;
 		return MAP_FAILED;
@@ -83,7 +134,6 @@ void *mmap(void *, size_t uBytes, int iProtection, int iFlags, int iFile, off_t 
 	}
 	size_t uDone = 0;
 	pMapping->iFile = -1;
-	if(!(iFlags & MAP_ANONYMOUS))
 	{
 		while(uDone < uBytes)
 		{
@@ -117,9 +167,13 @@ void *mmap(void *, size_t uBytes, int iProtection, int iFlags, int iFile, off_t 
 	return pMemory;
 }
 
-//Only all of it at once.
-int munmap(void *pMemory, size_t)
+//Memory without a file can also be unmapped in parts, a file only all at once.
+int munmap(void *pMemory, size_t uBytes)
 {
+	if(IsReservedMemory(pMemory))
+	{
+		return Memory::Release(pMemory, uBytes) ? 0 : Newlib::Fail(EINVAL);
+	}
 	gMappingsLock.Lock();
 	MAPPING **ppLink = &gMappings;
 	while(*ppLink && (*ppLink)->pMemory != pMemory)
@@ -148,6 +202,10 @@ int munmap(void *pMemory, size_t)
 
 int msync(void *pMemory, size_t, int)
 {
+	if(IsReservedMemory(pMemory))
+	{
+		return 0; //It has no file.
+	}
 	MutexGuard Guard(&gMappingsLock);
 	for(const MAPPING *pMapping = gMappings; pMapping; pMapping = pMapping->pNext)
 	{
@@ -159,10 +217,20 @@ int msync(void *pMemory, size_t, int)
 	return Newlib::Fail(ENOMEM);
 }
 
-//All memory of a process can be read and written, and none of it executed but the application itself.
-int mprotect(void *, size_t, int iProtection)
+//Only memory that mmap() reserved changes: all other memory of a process can be read and written.
+int mprotect(void *pMemory, size_t uBytes, int iProtection)
 {
-	return (iProtection & PROT_EXEC) ? Newlib::Fail(ENOTSUP) : 0;
+	if(iProtection & PROT_EXEC)
+	{
+		return Newlib::Fail(ENOTSUP);
+	}
+	if(!IsReservedMemory(pMemory))
+	{
+		return 0;
+	}
+	const uint uAccess = AccessOf(iProtection);
+	const bool bOK = (uAccess == MEMORYACCESS_NONE || Memory::Commit(pMemory, uBytes, uAccess)) && Memory::Protect(pMemory, uBytes, uAccess);
+	return bOK ? 0 : Newlib::Fail(ENOMEM);
 }
 
 int posix_madvise(void *, size_t, int)

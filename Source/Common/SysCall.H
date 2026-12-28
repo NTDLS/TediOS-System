@@ -442,13 +442,27 @@ enum SYSCALLNUMBER {
 								//	seconds the processes are terminated. Then the system turns off, or restarts.
 	SYS_INSTANCE_CLAIM,			//(const char *sKey) -> bool. False if another process of the same application, on the same desktop, has this key: its
 								//	form comes to the front. Otherwise the key is that of this process now. Upper and lower case are the same.
-	SYS_INSTANCE_SETKEY			//(const char *sKey) -> bool. Another key for this process.
+	SYS_INSTANCE_SETKEY,		//(const char *sKey) -> bool. Another key for this process.
+	SYS_MEM_RESERVE,			//(uintptr_t uAt, uintptr_t uBytes, uintptr_t uAlignment) -> the address, 0 if it failed. Keeps addresses from
+								//	PROCESS_MEMORY_ADDRESS free for this process, without memory. uAt 0: anywhere. uAlignment 0: a page.
+	SYS_MEM_COMMIT,				//(uintptr_t uAddress, uintptr_t uBytes, uint uAccess) -> bool. Zeroed memory for the reserved pages that have none,
+								//	with MEMORYACCESS_*. Those that have memory keep what is in it, and their access.
+	SYS_MEM_DECOMMIT,			//(uintptr_t uAddress, uintptr_t uBytes) -> bool. Frees the memory, the addresses stay reserved.
+	SYS_MEM_PROTECT,			//(uintptr_t uAddress, uintptr_t uBytes, uint uAccess) -> bool. All of it has to be committed, except with
+								//	MEMORYACCESS_NONE, which leaves what is not.
+	SYS_MEM_RELEASE				//(uintptr_t uAddress, uintptr_t uBytes) -> bool. Frees the memory and the addresses, of all or part of what was
+								//	reserved.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //The memory of a process. Physical memory is mapped below PROCESS_IMAGE_ADDRESS, for the kernel.
 
 #define MEMORY_PAGE_SIZE		4096u
+//What a process can do with a page, see SYS_MEM_COMMIT. Code can run from every page that can be read.
+#define MEMORYACCESS_NONE		0
+#define MEMORYACCESS_READ		1
+#define MEMORYACCESS_WRITE		2	//And read.
+
 #define PROCESS_IMAGE_ADDRESS	0x8000000000ull	//512 GB. The application. Must match link.ld of the application.
 #define PROCESS_LIMIT_ADDRESS	0x8010000000ull	//The stack is right below this address.
 #define PROCESS_STACK_SIZE		0x00010000u	//What the stack of the first thread starts with.
@@ -456,8 +470,10 @@ enum SYSCALLNUMBER {
 #define PROCESS_LIBRARY_ADDRESS	PROCESS_LIMIT_ADDRESS	//The libraries. Code can only reach what is at most 2 GB away.
 #define PROCESS_LIBRARY_LIMIT	0x8070000000ull
 #define PROCESS_HEAP_ADDRESS	0x8080000000ull
-#define PROCESS_HEAP_LIMIT		0xC000000000ull
-#define PROCESS_FORMS_ADDRESS	PROCESS_HEAP_LIMIT	//The pixels of its forms, see SYS_FORM_GETPIXELS.
+#define PROCESS_HEAP_LIMIT		0xA000000000ull
+#define PROCESS_MEMORY_ADDRESS	PROCESS_HEAP_LIMIT	//What a process reserves itself, see SYS_MEM_RESERVE: 128 GB of addresses.
+#define PROCESS_MEMORY_LIMIT	0xC000000000ull
+#define PROCESS_FORMS_ADDRESS	PROCESS_MEMORY_LIMIT	//The pixels of its forms, see SYS_FORM_GETPIXELS.
 #define PROCESS_FORMS_LIMIT		0x10000000000ull
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

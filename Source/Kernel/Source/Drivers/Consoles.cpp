@@ -359,15 +359,20 @@ bool Consoles::SendKey(VCONSOLE *pConsole, const KEYPRESS *pKey)
 
 bool Consoles::TakeHostedKey(VCONSOLE *pConsole, KEYPRESS *pKey)
 {
+	KEYPRESS Key;
 	const uint uFlags = KLock_Acquire(&gInputLock);
 	const bool bKey = pConsole->uKeyCount > 0;
 	if(bKey)
 	{
-		memcpy(pKey, &pConsole->Keys[0], sizeof(KEYPRESS));
+		memcpy(&Key, &pConsole->Keys[0], sizeof(KEYPRESS));
 		pConsole->uKeyCount--;
 		memmove(&pConsole->Keys[0], &pConsole->Keys[1], pConsole->uKeyCount * sizeof(KEYPRESS));
 	}
 	KLock_Release(&gInputLock, uFlags);
+	if(bKey)
+	{
+		memcpy(pKey, &Key, sizeof(KEYPRESS)); //pKey can be in a process: not with a spinlock.
+	}
 	return bKey;
 }
 

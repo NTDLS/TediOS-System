@@ -1,5 +1,6 @@
 /*
-    Files as memory. mmap() reads the whole part of the file at once, and munmap() writes it if it is shared and can be written. See Unix.cpp.
+    Memory and files as memory. Without a file (MAP_ANONYMOUS), mmap() reserves and commits memory of its own, see Memory.h, and can change it a page at a
+    time. With a file it reads the whole part of it at once, and munmap() writes it if it is shared and can be written. See Unix.cpp.
 */
 #ifndef _TEDIOS_SYS_MMAN_H_
 #define _TEDIOS_SYS_MMAN_H_
@@ -17,7 +18,7 @@ extern "C" {
 
 #define MAP_SHARED		1
 #define MAP_PRIVATE		2
-#define MAP_FIXED		0x10	/* Not possible here. */
+#define MAP_FIXED		0x10	/* Only with MAP_ANONYMOUS. */
 #define MAP_ANONYMOUS	0x20
 #define MAP_ANON		MAP_ANONYMOUS
 #define MAP_FAILED		((void *)-1)

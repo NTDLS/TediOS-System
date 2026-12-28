@@ -387,6 +387,11 @@ TCP/IP over the first network card that is found. An IP address is a `uint` with
 | 217 | `SYS_SHUTDOWN` | `(bool bRestart)` Returns at once. Every form is asked to close, and the processes are terminated after at most 15 seconds. Then the system turns off, or restarts. |
 | 218 | `SYS_INSTANCE_CLAIM` | `(const char *sKey)` -> bool. False if another process of the same application, on the same desktop, has this key: its form comes to the front. Otherwise the key is that of this process now. |
 | 219 | `SYS_INSTANCE_SETKEY` | `(const char *sKey)` -> bool. Another key for this process. |
+| 220 | `SYS_MEM_RESERVE` | `(uintptr_t uAt, uintptr_t uBytes, uintptr_t uAlignment)` -> the address, 0 if it failed. Keeps addresses free for the process, without memory. See [Memory](Memory.md). |
+| 221 | `SYS_MEM_COMMIT` | `(uintptr_t uAddress, uintptr_t uBytes, uint uAccess)` -> bool. Zeroed memory for the reserved pages that have none. |
+| 222 | `SYS_MEM_DECOMMIT` | `(uintptr_t uAddress, uintptr_t uBytes)` -> bool. Frees the memory, the addresses stay reserved. |
+| 223 | `SYS_MEM_PROTECT` | `(uintptr_t uAddress, uintptr_t uBytes, uint uAccess)` -> bool. Changes the access of committed pages. |
+| 224 | `SYS_MEM_RELEASE` | `(uintptr_t uAddress, uintptr_t uBytes)` -> bool. Frees the memory and the addresses. |
 
 ### Debugging
 

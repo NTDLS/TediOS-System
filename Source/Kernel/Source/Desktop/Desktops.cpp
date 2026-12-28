@@ -1882,15 +1882,20 @@ bool Desktops::Draw(uint uForm, uint uX, uint uY, uint uWidth, uint uHeight)
 //Takes the oldest event out of the queue. False if it is empty.
 static bool TakeEvent(EVENTQUEUE *pQueue, FORMEVENT *pOut)
 {
+	FORMEVENT Event; //pOut is in the process, which can take that memory away: not something to find out with a spinlock.
 	const uint uFlags = KLock_Acquire(&gEventLock);
 	const bool bEvent = pQueue->uCount > 0;
 	if(bEvent)
 	{
-		memcpy(pOut, &pQueue->Events[0], sizeof(FORMEVENT));
+		memcpy(&Event, &pQueue->Events[0], sizeof(FORMEVENT));
 		pQueue->uCount--;
 		memmove(&pQueue->Events[0], &pQueue->Events[1], pQueue->uCount * sizeof(FORMEVENT));
 	}
 	KLock_Release(&gEventLock, uFlags);
+	if(bEvent)
+	{
+		memcpy(pOut, &Event, sizeof(FORMEVENT));
+	}
 	return bEvent;
 }
 

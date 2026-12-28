@@ -29,6 +29,7 @@
 #include "Random.h"
 #include "Scheduler.h"
 #include "System.h"
+#include "VirtualMemory.h"
 
 #include "../Drivers/ATADisks.h"
 #include "../Drivers/Clock.h"
@@ -664,8 +665,8 @@ static uintptr_t Dispatch(struct regs *r)
 	uintptr_t uResult = 0;
 
 	//The disk drivers wait in the middle of their work. A process that crashes in the call gives the lock back.
-	//A call for a file or the network can use the pixels of a form of its process, to read a picture to it. While one runs in another thread,
-	//	these must not go away, so the two calls that free pixels wait for it.
+	//A call for a file or the network can use the pixels of a form of its process, to read a picture to it, or memory that it has committed. While one
+	//	runs in another thread, these must not go away, so the calls that free pixels or take memory away wait for it.
 	bool bStorage = IsStorageCall(r->rax);
 	if(bStorage && IsServedCall(r))
 	{
@@ -688,7 +689,8 @@ static uintptr_t Dispatch(struct regs *r)
 		}
 		Scheduler::Lock(&gNetworkLock);
 	}
-	else if((r->rax == SYS_FORM_DESTROY || r->rax == SYS_FORM_SETBOUNDS) && CurrentProcess()->uLiveThreads > 1)
+	else if((r->rax == SYS_FORM_DESTROY || r->rax == SYS_FORM_SETBOUNDS || r->rax == SYS_MEM_DECOMMIT || r->rax == SYS_MEM_PROTECT
+		|| r->rax == SYS_MEM_RELEASE) && CurrentProcess()->uLiveThreads > 1)
 	{
 		Scheduler::Lock(&gStorageLock);
 		Network::LockAll();
@@ -701,6 +703,21 @@ static uintptr_t Dispatch(struct regs *r)
 		//Memory:
 		case SYS_MEM_GROWHEAP:
 			uResult = GrowProcessHeap(uP1);
+			break;
+		case SYS_MEM_RESERVE:
+			uResult = VirtualMemory::Reserve(uP1, uP2, uP3);
+			break;
+		case SYS_MEM_COMMIT:
+			uResult = VirtualMemory::Commit(uP1, uP2, uP3);
+			break;
+		case SYS_MEM_DECOMMIT:
+			uResult = VirtualMemory::Decommit(uP1, uP2);
+			break;
+		case SYS_MEM_PROTECT:
+			uResult = VirtualMemory::Protect(uP1, uP2, uP3);
+			break;
+		case SYS_MEM_RELEASE:
+			uResult = VirtualMemory::Release(uP1, uP2);
 			break;
 		case SYS_MEM_GETINFO:
 			RequireOutput(r, uP1, sizeof(SYSMEMORYINFO));

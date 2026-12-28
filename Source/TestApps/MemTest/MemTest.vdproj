@@ -1,0 +1,22 @@
+{
+  "name": "MemTest",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "../../../Obj/Debug/FileSystem/Apps/MemTest.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/MemTest.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}
