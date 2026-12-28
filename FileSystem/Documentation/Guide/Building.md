@@ -13,6 +13,15 @@ zip file to a directory with its own name:
 | `nasm-3.02-win64\nasm-3.02` | The assembler, [NASM 3.02](https://nasm.us) for win64 | `NASM_EXE`, the path of `nasm.exe` |
 | `mingw-w64` | GCC 15.2 for Windows itself, which compiles the two [tools that build TediOS](#the-tools), from [WinLibs](https://github.com/brechtsanders/winlibs_mingw/releases): `winlibs-x86_64-posix-seh-gcc-15.2.0-mingw-w64ucrt-14.0.0-r7.zip`, 255 MB. The directory `mingw64` of the zip file is this one, so there is a `mingw-w64\bin\g++.exe` | `MINGW_HOME` |
 
+**For WebKit** in `TediOS-Browser`, three more tools are kept there too. They only make source files from other files on Windows, a build of TediOS
+does not need them:
+
+| Directory in `C:\tOSBuildTools` | What it is |
+|---|---|
+| `cmake-4.5.2-windows-x86_64` | [CMake 4.5.2](https://github.com/Kitware/CMake/releases/tag/v4.5.2): `cmake-4.5.2-windows-x86_64.zip`, 57 MB |
+| `rubyinstaller-3.4.13-1-x64` | [Ruby 3.4.13](https://github.com/oneclick/rubyinstaller2/releases/tag/RubyInstaller-3.4.13-1): `rubyinstaller-3.4.13-1-x64.7z`, 16 MB |
+| `gperf-3.3` | [gperf 3.3](https://ftp.gnu.org/gnu/gperf/), which has no build for Windows: compiled from `gperf-3.3.tar.gz` with the GCC in `mingw-w64` |
+
 `GCC_HOME`, `NASM_EXE` and `MINGW_HOME` are environment variables of Windows. Set them when the tools are somewhere else. The kernel and
 the applications are 64-bit.
 
