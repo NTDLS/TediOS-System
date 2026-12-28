@@ -13,3 +13,6 @@ user-include Original\include
 sources Original\common
 sources Original\dec
 sources Original\enc
+
+# Only for BROTLI_STATIC_INIT_LAZY, and it does not compile otherwise.
+exclude Original\enc\static_init_lazy.cc
