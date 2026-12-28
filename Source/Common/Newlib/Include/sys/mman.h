@@ -16,6 +16,7 @@ extern "C" {
 #define PROT_WRITE		2
 #define PROT_EXEC		4
 
+#define MAP_FILE		0
 #define MAP_SHARED		1
 #define MAP_PRIVATE		2
 #define MAP_FIXED		0x10	/* Only with MAP_ANONYMOUS. */

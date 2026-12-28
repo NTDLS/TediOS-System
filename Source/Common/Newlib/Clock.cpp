@@ -204,6 +204,13 @@ int clock_gettime(clockid_t uClock, struct timespec *pOut)
 		pOut->tv_nsec = iNow % MICROSECONDS * 1000;
 		return 0;
 	}
+	if(uClock == CLOCK_THREAD_CPUTIME_ID)
+	{
+		const ui64 uMicroseconds = GetThreadCpuTime();
+		pOut->tv_sec = uMicroseconds / MICROSECONDS;
+		pOut->tv_nsec = uMicroseconds % MICROSECONDS * 1000;
+		return 0;
+	}
 	if(uClock != CLOCK_MONOTONIC && uClock != CLOCK_PROCESS_CPUTIME_ID)
 	{
 		return Newlib::Fail(EINVAL);
@@ -216,7 +223,7 @@ int clock_gettime(clockid_t uClock, struct timespec *pOut)
 
 int clock_getres(clockid_t uClock, struct timespec *pOut)
 {
-	if(uClock != CLOCK_REALTIME && uClock != CLOCK_MONOTONIC && uClock != CLOCK_PROCESS_CPUTIME_ID)
+	if(uClock != CLOCK_REALTIME && uClock != CLOCK_MONOTONIC && uClock != CLOCK_PROCESS_CPUTIME_ID && uClock != CLOCK_THREAD_CPUTIME_ID)
 	{
 		return Newlib::Fail(EINVAL);
 	}

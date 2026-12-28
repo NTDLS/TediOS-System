@@ -30,6 +30,7 @@ typedef __uint32_t pthread_key_t;
 
 typedef struct {
 	size_t stacksize;
+	void *stackaddr;		/* The lowest address, only from pthread_getattr_np(). */
 	int detachstate;
 	struct sched_param schedparam;
 } pthread_attr_t;

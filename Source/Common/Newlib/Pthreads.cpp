@@ -9,7 +9,9 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "Platform.h"
+#include <pthread_np.h>
 #include <sched.h>
+#include <semaphore.h>
 #include <stdio.h>
 
 using Newlib::THREADRECORD;
@@ -422,6 +424,59 @@ int pthread_attr_getdetachstate(const pthread_attr_t *pAttributes, int *pState)
 {
 	*pState = pAttributes->detachstate;
 	return 0;
+}
+
+int pthread_attr_getstack(const pthread_attr_t *pAttributes, void **ppLowest, size_t *pBytes)
+{
+	*ppLowest = pAttributes->stackaddr;
+	*pBytes = pAttributes->stacksize;
+	return 0;
+}
+
+int pthread_attr_getstackaddr(const pthread_attr_t *pAttributes, void **ppLowest)
+{
+	*ppLowest = pAttributes->stackaddr;
+	return 0;
+}
+
+//A thread always gets a stack of its own.
+int pthread_attr_setstack(pthread_attr_t *, void *, size_t)
+{
+	return ENOTSUP;
+}
+
+int pthread_attr_setstackaddr(pthread_attr_t *, void *)
+{
+	return ENOTSUP;
+}
+
+//Only of the calling thread.
+int pthread_getattr_np(pthread_t uThread, pthread_attr_t *pAttributes)
+{
+	if(uThread != pthread_self())
+	{
+		return ENOTSUP;
+	}
+	void *pLowest;
+	uintptr_t uBytes;
+	GetThreadStack(&pLowest, &uBytes);
+	pthread_attr_init(pAttributes);
+	pAttributes->stackaddr = pLowest;
+	pAttributes->stacksize = uBytes;
+	return 0;
+}
+
+//TediOS schedules all threads the same way, without priorities.
+int pthread_getschedparam(pthread_t, int *pPolicy, struct sched_param *pParameters)
+{
+	*pPolicy = SCHED_OTHER;
+	memset(pParameters, 0, sizeof(*pParameters));
+	return 0;
+}
+
+int pthread_setschedparam(pthread_t, int iPolicy, const struct sched_param *pParameters)
+{
+	return (iPolicy == SCHED_OTHER && pParameters->sched_priority == 0) ? 0 : ENOTSUP;
 }
 
 int pthread_attr_setschedparam(pthread_attr_t *pAttributes, const struct sched_param *pParameters)
@@ -1019,3 +1074,105 @@ int pthread_spin_unlock(pthread_spinlock_t *pLock)
 	__atomic_store_n(pLock, 0, __ATOMIC_RELEASE);
 	return 0;
 }
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Semaphores: a number, with a mutex and a condition around it.
+
+int sem_init(sem_t *pSemaphore, int iShared, unsigned int uValue)
+{
+	if(iShared || uValue > SEM_VALUE_MAX)
+	{
+		return Newlib::Fail(iShared ? ENOSYS : EINVAL);
+	}
+	pthread_mutex_init(&pSemaphore->mutex, NULL);
+	pthread_cond_init(&pSemaphore->raised, NULL);
+	pSemaphore->value = uValue;
+	return 0;
+}
+
+int sem_destroy(sem_t *pSemaphore)
+{
+	pthread_cond_destroy(&pSemaphore->raised);
+	pthread_mutex_destroy(&pSemaphore->mutex);
+	return 0;
+}
+
+//Waits until the number is above 0, at most until a time (NULL for no end), and takes 1 from it.
+static int TakeSemaphore(sem_t *pSemaphore, const struct timespec *pUntil)
+{
+	int iError = 0;
+	pthread_mutex_lock(&pSemaphore->mutex);
+	while(!pSemaphore->value && !iError)
+	{
+		iError = pUntil ? pthread_cond_timedwait(&pSemaphore->raised, &pSemaphore->mutex, pUntil) : pthread_cond_wait(&pSemaphore->raised, &pSemaphore->mutex);
+	}
+	if(pSemaphore->value)
+	{
+		pSemaphore->value--;
+		iError = 0;
+	}
+	pthread_mutex_unlock(&pSemaphore->mutex);
+	return iError ? Newlib::Fail(iError) : 0;
+}
+
+int sem_wait(sem_t *pSemaphore)
+{
+	return TakeSemaphore(pSemaphore, NULL);
+}
+
+int sem_timedwait(sem_t *pSemaphore, const struct timespec *pUntil)
+{
+	return TakeSemaphore(pSemaphore, pUntil);
+}
+
+int sem_trywait(sem_t *pSemaphore)
+{
+	pthread_mutex_lock(&pSemaphore->mutex);
+	const bool bTaken = pSemaphore->value != 0;
+	pSemaphore->value -= bTaken ? 1 : 0;
+	pthread_mutex_unlock(&pSemaphore->mutex);
+	return bTaken ? 0 : Newlib::Fail(EAGAIN);
+}
+
+int sem_post(sem_t *pSemaphore)
+{
+	pthread_mutex_lock(&pSemaphore->mutex);
+	const bool bOK = pSemaphore->value < SEM_VALUE_MAX;
+	pSemaphore->value += bOK ? 1 : 0;
+	pthread_cond_signal(&pSemaphore->raised);
+	pthread_mutex_unlock(&pSemaphore->mutex);
+	return bOK ? 0 : Newlib::Fail(EOVERFLOW);
+}
+
+int sem_getvalue(sem_t *pSemaphore, int *pValue)
+{
+	pthread_mutex_lock(&pSemaphore->mutex);
+	*pValue = (int)pSemaphore->value;
+	pthread_mutex_unlock(&pSemaphore->mutex);
+	return 0;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//pthread_np.h. A pthread_t is the id of the thread in TediOS.
+
+int pthread_suspend_np(pthread_t uThread)
+{
+	return SuspendThread(uThread) ? 0 : ESRCH;
+}
+
+int pthread_resume_np(pthread_t uThread)
+{
+	return ResumeThread(uThread) ? 0 : ESRCH;
+}
+
+int pthread_getregisters_np(pthread_t uThread, struct pthread_registers_np *pRegisters)
+{
+	DEBUGREGISTERS Registers;
+	if(!GetThreadRegisters(uThread, &Registers))
+	{
+		return ESRCH;
+	}
+	memcpy(pRegisters->general, Registers.uGeneral, sizeof(pRegisters->general));
+	pRegisters->address = Registers.uAddress;
+	return 0;
+}
+
