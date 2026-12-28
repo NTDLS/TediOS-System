@@ -1,0 +1,19 @@
+# nghttp2: the frames of HTTP/2, for curl. See README.txt.
+separate
+archive
+uses Newlib
+
+option -O2
+option -w
+option -ffunction-sections
+option -fdata-sections
+
+user-include Original\includes
+include Original
+
+define HAVE_ARPA_INET_H=1
+define HAVE_NETINET_IN_H=1
+define HAVE_CLOCK_GETTIME=1
+define HAVE_DECL_CLOCK_MONOTONIC=1
+
+sources Original
