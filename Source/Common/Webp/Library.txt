@@ -1,0 +1,143 @@
+# libwebp: reads and writes WebP pictures, also moving ones. For applications and WebKit. See README.txt.
+separate
+archive
+uses Newlib
+
+option -O3
+option -w
+option -ffunction-sections
+option -fdata-sections
+option -Wa,-mrelax-relocations=no
+
+define __TediOS__=1
+define WEBP_USE_THREAD=1
+define WEBP_HAVE_SSE41=1
+define WEBP_HAVE_AVX2=1
+
+include Original
+user-include Original\src
+
+source Original\sharpyuv\sharpyuv.c
+source Original\sharpyuv\sharpyuv_cpu.c
+source Original\sharpyuv\sharpyuv_csp.c
+source Original\sharpyuv\sharpyuv_dsp.c
+source Original\sharpyuv\sharpyuv_gamma.c
+source Original\sharpyuv\sharpyuv_neon.c
+source Original\sharpyuv\sharpyuv_sse2.c
+source Original\src\dec\alpha_dec.c
+source Original\src\dec\buffer_dec.c
+source Original\src\dec\frame_dec.c
+source Original\src\dec\idec_dec.c
+source Original\src\dec\io_dec.c
+source Original\src\dec\quant_dec.c
+source Original\src\dec\tree_dec.c
+source Original\src\dec\vp8_dec.c
+source Original\src\dec\vp8l_dec.c
+source Original\src\dec\webp_dec.c
+source Original\src\demux\demux.c
+source Original\src\dsp\alpha_processing.c
+source Original\src\dsp\alpha_processing_mips_dsp_r2.c
+source Original\src\dsp\alpha_processing_neon.c
+source Original\src\dsp\alpha_processing_sse2.c
+source Original\src\dsp\alpha_processing_sse41.c -msse4.1
+source Original\src\dsp\cost.c
+source Original\src\dsp\cost_mips32.c
+source Original\src\dsp\cost_mips_dsp_r2.c
+source Original\src\dsp\cost_neon.c
+source Original\src\dsp\cost_sse2.c
+source Original\src\dsp\cpu.c
+source Original\src\dsp\dec.c
+source Original\src\dsp\dec_clip_tables.c
+source Original\src\dsp\dec_mips32.c
+source Original\src\dsp\dec_mips_dsp_r2.c
+source Original\src\dsp\dec_msa.c
+source Original\src\dsp\dec_neon.c
+source Original\src\dsp\dec_sse2.c
+source Original\src\dsp\dec_sse41.c -msse4.1
+source Original\src\dsp\enc.c
+source Original\src\dsp\enc_mips32.c
+source Original\src\dsp\enc_mips_dsp_r2.c
+source Original\src\dsp\enc_msa.c
+source Original\src\dsp\enc_neon.c
+source Original\src\dsp\enc_sse2.c
+source Original\src\dsp\enc_sse41.c -msse4.1
+source Original\src\dsp\filters.c
+source Original\src\dsp\filters_mips_dsp_r2.c
+source Original\src\dsp\filters_msa.c
+source Original\src\dsp\filters_neon.c
+source Original\src\dsp\filters_sse2.c
+source Original\src\dsp\lossless.c
+source Original\src\dsp\lossless_avx2.c -mavx2
+source Original\src\dsp\lossless_enc.c
+source Original\src\dsp\lossless_enc_avx2.c -mavx2
+source Original\src\dsp\lossless_enc_mips32.c
+source Original\src\dsp\lossless_enc_mips_dsp_r2.c
+source Original\src\dsp\lossless_enc_msa.c
+source Original\src\dsp\lossless_enc_neon.c
+source Original\src\dsp\lossless_enc_sse2.c
+source Original\src\dsp\lossless_enc_sse41.c -msse4.1
+source Original\src\dsp\lossless_mips_dsp_r2.c
+source Original\src\dsp\lossless_msa.c
+source Original\src\dsp\lossless_neon.c
+source Original\src\dsp\lossless_sse2.c
+source Original\src\dsp\lossless_sse41.c -msse4.1
+source Original\src\dsp\rescaler.c
+source Original\src\dsp\rescaler_mips32.c
+source Original\src\dsp\rescaler_mips_dsp_r2.c
+source Original\src\dsp\rescaler_msa.c
+source Original\src\dsp\rescaler_neon.c
+source Original\src\dsp\rescaler_sse2.c
+source Original\src\dsp\ssim.c
+source Original\src\dsp\ssim_sse2.c
+source Original\src\dsp\upsampling.c
+source Original\src\dsp\upsampling_mips_dsp_r2.c
+source Original\src\dsp\upsampling_msa.c
+source Original\src\dsp\upsampling_neon.c
+source Original\src\dsp\upsampling_sse2.c
+source Original\src\dsp\upsampling_sse41.c -msse4.1
+source Original\src\dsp\yuv.c
+source Original\src\dsp\yuv_mips32.c
+source Original\src\dsp\yuv_mips_dsp_r2.c
+source Original\src\dsp\yuv_neon.c
+source Original\src\dsp\yuv_sse2.c
+source Original\src\dsp\yuv_sse41.c -msse4.1
+source Original\src\enc\alpha_enc.c
+source Original\src\enc\analysis_enc.c
+source Original\src\enc\backward_references_cost_enc.c
+source Original\src\enc\backward_references_enc.c
+source Original\src\enc\config_enc.c
+source Original\src\enc\cost_enc.c
+source Original\src\enc\filter_enc.c
+source Original\src\enc\frame_enc.c
+source Original\src\enc\histogram_enc.c
+source Original\src\enc\iterator_enc.c
+source Original\src\enc\near_lossless_enc.c
+source Original\src\enc\picture_csp_enc.c
+source Original\src\enc\picture_enc.c
+source Original\src\enc\picture_psnr_enc.c
+source Original\src\enc\picture_rescale_enc.c
+source Original\src\enc\picture_tools_enc.c
+source Original\src\enc\predictor_enc.c
+source Original\src\enc\quant_enc.c
+source Original\src\enc\syntax_enc.c
+source Original\src\enc\token_enc.c
+source Original\src\enc\tree_enc.c
+source Original\src\enc\vp8l_enc.c
+source Original\src\enc\webp_enc.c
+source Original\src\mux\anim_encode.c
+source Original\src\mux\muxedit.c
+source Original\src\mux\muxinternal.c
+source Original\src\mux\muxread.c
+source Original\src\utils\bit_reader_utils.c
+source Original\src\utils\bit_writer_utils.c
+source Original\src\utils\color_cache_utils.c
+source Original\src\utils\filters_utils.c
+source Original\src\utils\huffman_encode_utils.c
+source Original\src\utils\huffman_utils.c
+source Original\src\utils\palette.c
+source Original\src\utils\quant_levels_dec_utils.c
+source Original\src\utils\quant_levels_utils.c
+source Original\src\utils\random_utils.c
+source Original\src\utils\rescaler_utils.c
+source Original\src\utils\thread_utils.c
+source Original\src\utils\utils.c
