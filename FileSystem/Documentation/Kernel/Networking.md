@@ -45,10 +45,10 @@ is, like `Network: no driver works with the card 8086:1533.`
 | `I225` | Only a model of the card on Windows, for each of its 14 device numbers: 1.8 million received and 2.5 million sent frames, with the same trouble |
 | `RTL8111` | Only a model of the card on Windows, for each of its 17 versions: 5 million received and 8 million sent frames, with damaged frames, full rings and errors of the bus |
 | `RTL8125` | Only a model of the card on Windows, for each of its 8 versions, cold and warm: 2.4 million received and 4 million sent frames, with the same trouble. Its settings are compared with the source of Linux |
-| `AX88179` | Nothing yet. Only the change from one device to another, see [below](#adapters-on-usb) |
-| `RTL8821AU` | Only a model of the chip with 6 access points, in VirtualBox: see [below](#how-wi-fi-was-tested) |
+| `AX88179` | A real adapter in a laptop with an EHCI controller, with 1 Gbit/s, for some minutes. Also unplugged and plugged in again twice while the `RTL8821AU` was connected: the address changed each time, and nothing crashed. More changes with a model, see [below](#adapters-on-usb) |
+| `RTL8821AU` | A real adapter in the same laptop, with 5 GHz and WPA2, for some minutes. The rest with a model of the chip with 6 access points, in VirtualBox: see [below](#how-wi-fi-was-tested) |
 
-No driver has run on a real card yet. The tests before December 2026 are from when the drivers were a part of the kernel. [A real PC](../Guide/Installing.md#the-network-of-a-real-pc) says what to look at.
+The two adapters on USB are the only ones that have run on real hardware yet. The tests before December 2026 are from when the drivers were a part of the kernel. [A real PC](../Guide/Installing.md#the-network-of-a-real-pc) says what to look at.
 
 [Changing the kernel](Extending.md#a-new-network-card) says how to
 add a card.
@@ -135,6 +135,7 @@ There is no public manual for this chip either. What its registers do is from th
 - It puts several received frames into one transfer. When the buffer is full, a frame goes on in the next one.
 - The end of a frame that is sent is a packet that is not full, so one that fills its last packet is followed by an empty one.
 - Its memory says how strong it may send on each channel, and which amplifiers it has.
+- Its light blinks while there is no connection, and is on with one. So it shows that the adapter has power and a driver.
 
 ### How Wi-Fi was tested
 

@@ -262,12 +262,14 @@ static bool HasText(byte *pData, uint uBytes, const String &Text)
 }
 
 //The kernel does not start an application that was linked with another version of a library. The images of Debug have that of Release when there is no other.
-void Builder::CheckOnDemand(const BuildTarget *pTarget)
+void Builder::CheckOnDemand(BuildTarget *pTarget)
 {
+	bool bFromDebug = this->bDebug;
 	String Output = this->GetOutput(pTarget);
 	if(this->bDebug && !Files::Exists(Output))
 	{
 		Output = FileSystemOf(pTarget->SourceRoot(), false) + Output.From(this->GetFileSystem(pTarget->SourceRoot()).Length());
+		bFromDebug = false;
 	}
 	if(!Files::Exists(Output))
 	{
@@ -286,8 +288,8 @@ void Builder::CheckOnDemand(const BuildTarget *pTarget)
 	free(pData);
 	if(!bCurrent)
 	{
-		printf("%s was built with other versions of the libraries, and can not start. Build it again: %s\\Build.bat\n", Files::Name(Output).Text(),
-			pTarget->Directory.Text());
+		pTarget->bDebug = bFromDebug;
+		this->Old.Add(pTarget);
 	}
 }
 

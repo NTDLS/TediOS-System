@@ -49,6 +49,7 @@
 #define LED_OWN					0x20
 #define LED_OFF					0x08
 #define REG_LED_SWITCH			0x04F
+#define BLINK_TIME				400		//Milliseconds. Less than WORK_TIME, so each call of Work() changes the light.
 #define REG_SYSTEM_INTERRUPTS	0x058
 #define REG_SWITCHES			0x067
 #define REG_MULTI				0x068
@@ -918,7 +919,9 @@ bool Chip::Start(const byte *pMac, const byte *pFirmware, uint uBytes)
 	this->uChannel = 0;
 	(void)this->SetChannel(1);
 	this->FinishStart();
-	this->SetLed(false);
+	this->SetLed(true); //It has power and a driver. Blink() goes on from here.
+	this->bLight = true;
+	this->uBlinked = GetTickCount();
 	Serial->Log("Wi-Fi: the chip runs, with version %u of its program, 0x%08x 0x%05x.", this->uFirmwareVersion, this->Read32(REG_PROGRAM),
 		this->ReadRadio(RADIO_CHANNEL));
 	return !this->bBroken;
@@ -1089,6 +1092,18 @@ void Chip::SetLed(bool bOn)
 		(void)this->Change8(REG_LED, 0x6F, LED_OFF);
 		(void)this->Change8(REG_PINS_MODE, 0x01, 0);
 	}
+}
+
+//An adapter without a light looks as if it had no power, so the light says that the driver runs. With a connection it stays on, see Join().
+void Chip::Blink(uint uNow)
+{
+	if(this->Link.bJoined || uNow - this->uBlinked < BLINK_TIME)
+	{
+		return;
+	}
+	this->uBlinked = uNow;
+	this->bLight = !this->bLight;
+	this->SetLed(this->bLight);
 }
 
 //The access point has accepted this system.

@@ -134,6 +134,17 @@ extern "C" int ApplicationMain(void)
 	}
 	Builder *pBuilder = new Builder(Root, Targets[0]->bDebug);
 	pBuilder->Build(Targets, bAll, bClean);
+
+	//Without this, the images would have applications that can not start.
+	const List<BuildTarget *> &Old = pBuilder->OldTargets();
+	for(uint uOld = 0; uOld < Old.Count(); uOld++)
+	{
+		printf("\n%s is from before a change in the libraries, and can not start with them. Building it again...\n", Old[uOld]->Name.Text());
+		List<BuildTarget *> One;
+		One.Add(Old[uOld]);
+		Builder *pAgain = new Builder(Root, Old[uOld]->bDebug);
+		pAgain->Build(One, false, false);
+	}
 	(void)FileSystem::DeleteFile(sListPath);
 	return 0;
 }

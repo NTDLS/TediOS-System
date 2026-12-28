@@ -65,6 +65,7 @@ public:
 	void SetProject(const Project *pProject) { this->pProject = pProject; this->pSolution = NULL; }
 	void SetSolution(const Solution *pSolution) { this->pSolution = pSolution; this->pProject = NULL; }	//The same: a file gets the settings of its project.
 	bool IsRunning(void) const { return this->pProcess != NULL; }
+	const String &WhyNot(void) const { return this->Reason; }	//After Tell() was false: a sentence for the user.
 	virtual void Stop(void);	//Forgets everything. The next Tell() starts it again.
 
 	//The text of a file, which does not have to be on the disk. Nothing happens if it has this uVersion already. False if clangd is not there.
@@ -124,6 +125,7 @@ private:
 	List<OpenFile> Files;
 	uint uQuestion;					//The last number that was used.
 	uint uCrashes;					//Since the last answer.
+	String Reason;					//See WhyNot().
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

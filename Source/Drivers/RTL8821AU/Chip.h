@@ -72,6 +72,7 @@ public:
 
 	bool SetChannel(uint uNew);
 	bool SetLink(const WIFILINK *pNew);
+	void Blink(uint uNow);			//Again and again: the light blinks while there is no connection.
 	void Calibrate(uint uNow);		//Again and again while there is a connection: the radio changes with its temperature.
 
 	void WriteHeader(byte *pOut, const byte *pFrame, uint uBytes, uint uRate) const;
@@ -99,6 +100,8 @@ private:
 	bool bReceiver5;
 	bool bReceiver2;
 	bool bOtherLed;
+	bool bLight;					//What Blink() did last.
+	uint uBlinked;					//When.
 
 	uint uTemperature;				//At the last calibration, 0xFF if it is not known.
 	bool bMeasuring;

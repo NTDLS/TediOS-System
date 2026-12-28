@@ -68,6 +68,7 @@ A class of yours inherits from it, and gets the answers. A line and a column are
 | `void Recheck(const String &Path)` | Other files have changed: looks for problems again, in all files that need it |
 | `bool Read(uint uTimeout)` | Handles what has come, and waits up to `uTimeout` milliseconds if there is nothing. `false` if `clangd` has ended: everything is forgotten then. Without `Read()` nothing is received |
 | `bool IsRunning() const` | `clangd` was started |
+| `const String &WhyNot() const` | After `Tell()` was `false`: why `clangd` does not run, as a sentence for the user |
 | `void Stop()` | Terminates it, and forgets everything. The next `Tell()` starts it again |
 
 | For the class that inherits | What it does |

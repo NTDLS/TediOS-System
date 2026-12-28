@@ -1908,8 +1908,7 @@ uint SimpleFileSystem::ListDisks(SYSDISKINFO *pOut, uint uMaxCount)
 		pInfo->uType = pDisk->pMemory ? DISKTYPE_BOOT : DISKTYPE_HARD;
 		pInfo->bReadOnly = pDisk->bReadOnly;
 
-		const uint uBlocks = pDisk->SB.uTotalBlocks;
-		pInfo->uCapacity = (uBlocks > 0xFFFFFFFFu / pDisk->SB.uBlockSize) ? 0xFFFFFFFFu : uBlocks * pDisk->SB.uBlockSize;
+		pInfo->uCapacity = (ui64)pDisk->SB.uTotalBlocks * pDisk->SB.uBlockSize;
 
 		char sPath[4] = "C:\\";
 		sPath[0] = pDisk->cIdentifier;

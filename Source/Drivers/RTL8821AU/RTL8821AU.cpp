@@ -429,6 +429,7 @@ static uint Work(void *pContext, uint uNow)
 	ReadBuffers();
 	const bool bGood = Repair();
 	gChip.Calibrate(uNow);
+	gChip.Blink(uNow);
 	if(!gReported && uNow - gStarted >= REPORT_TIME)
 	{
 		gReported = true; //For someone who has to find out why there is no connection.

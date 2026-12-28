@@ -20,6 +20,9 @@ public:
 	Builder(const String &Root, bool bDebug);	//The directory of TediOS, and which of the two builds.
 	//bAll: the targets are all applications that exist, others in FileSystem are deleted. bClean: compiles everything in the repositories of the targets again.
 	void Build(List<BuildTarget *> &Targets, bool bAll, bool bClean);
+	//Those on demand that Build() left out with bAll, but that are there and can not start with the libraries as they are now. Their bDebug is the build that
+	//	they are from.
+	const List<BuildTarget *> &OldTargets(void) const { return this->Old; }
 
 private:
 	void DeleteApplications(const List<BuildTarget *> &Targets, const List<BuildTarget *> &Complete);
@@ -30,7 +33,7 @@ private:
 	String GetNeighborOption(void);
 	bool IsOnDemand(const String &Name);
 	bool UsesOnDemand(const BuildTarget *pTarget);
-	void CheckOnDemand(const BuildTarget *pTarget);
+	void CheckOnDemand(BuildTarget *pTarget);
 	void AddLibraries(const List<BuildTarget *> &Targets);
 	void AddLibrary(const String &Common, const String &Name, const List<BuildTarget *> &Targets);
 	void AddLibrarySources(Library *pLibrary);
@@ -109,6 +112,7 @@ private:
 	List<COPIEDDIRECTORY> CopiedDirectories;
 	List<Library *> Libraries;
 	List<Driver *> Drivers;
+	List<BuildTarget *> Old;		//See OldTargets().
 	List<Job *> CompileJobs;
 	StringSet CompileOutputs;		//The index in CompileJobs of each object.
 	List<Job *> AssembleJobs;

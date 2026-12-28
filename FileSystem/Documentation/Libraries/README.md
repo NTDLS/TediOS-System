@@ -153,7 +153,7 @@ A library can also change how its applications are built, like [Newlib](Newlib.m
 | `user-sources <directory>` | Linked into each application |
 | `uses <library>` | In another library: it needs this separate one |
 | `archive [file in TediOS]` | There is no `.BXL`: what uses it gets its own copy of the parts that it needs. The file is for `ld` in TediOS |
-| `on-demand` | Only the `Build.bat` of an application that names it builds it, like [clangd](Clangd.md). `Build.bat` in the root leaves the library and those applications out, and keeps what is there of them |
+| `on-demand` | Only the `Build.bat` of an application that names it builds it, like [clangd](Clangd.md). `Build.bat` in the root leaves the library and those applications out, and keeps what is there of them. Only one that could not start anymore, because another library has changed, is built again |
 
 ## Headers that are not described
 

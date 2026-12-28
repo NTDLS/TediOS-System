@@ -70,7 +70,8 @@ It compiles several files at the same time, each shared file only once, and only
 is a header. With `clean`, both compile everything again. `Build.bat` of another repository builds only that one, with the libraries, and does not make
 images.
 
-[clangd](../Libraries/Clangd.md) is not built with the rest, because it is larger than all of it. `Source\Apps\Clangd\Build.bat` in `TediOS-Compilers` builds it.
+[clangd](../Libraries/Clangd.md) is not built with the rest, because it is larger than all of it. `Source\Apps\Clangd\Build.bat` in `TediOS-Compilers` builds it. If it is there and a library
+has changed so that it could not start anymore, it is built again after the rest.
 
 The first time, it also builds the [two tools](#the-tools) that do all this.
 

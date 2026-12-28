@@ -328,10 +328,16 @@ void CodeClient::Stop(void)
 bool CodeClient::Start(void)
 {
 	char sPath[APPLICATION_MAX_PATH];
-	if(this->uCrashes >= MAX_SERVER_CRASHES || !FindSystemFile(CLANGD, sPath))
+	if(!FindSystemFile(CLANGD, sPath))
 	{
+		this->Reason = "clangd is not installed in \\Development\\Compilers\\clang.";
 		return false;
 	}
+	if(this->uCrashes >= MAX_SERVER_CRASHES)
+	{
+		return false; //The reason is that of the last time.
+	}
+	this->Reason = "clangd has terminated several times.";
 	this->Development = ::Files::Directory(::Files::Directory(::Files::Directory(::Files::Directory(sPath))));
 
 	SYSMEMORYINFO Info;
@@ -341,8 +347,10 @@ bool CodeClient::Start(void)
 	Options += (Info.Status.uBytesFree >= MEMORY_FOR_HEADERS) ? "memory" : "disk";
 	this->pInput = new ProcessInput();
 	this->pProcess = new PipedProcess();
-	if(!this->pInput->Create(INPUT_SIZE) || this->pProcess->StartWithInput(sPath, Options.Text(), this->pInput->Id()) != PROCESS_EXITED)
+	const uint uResult = this->pInput->Create(INPUT_SIZE) ? this->pProcess->StartWithInput(sPath, Options.Text(), this->pInput->Id()) : PROCESS_NO_MEMORY;
+	if(uResult != PROCESS_EXITED)
 	{
+		this->Reason = String("clangd ") + StartErrorText(uResult) + ".";
 		this->HasEnded();
 		return false;
 	}
