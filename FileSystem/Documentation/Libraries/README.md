@@ -27,6 +27,8 @@ Directories of `Source/Common` that an application can use, next to the [API](..
 | [Gcc, Gmp](GCC.md) | What the parts of the compiler share | `LibStdCxx Gcc Gmp Newlib` | None |
 | [Llvm](Clangd.md) | What `clangd` consists of. Only built with it | `LibStdCxx Llvm Newlib` | None |
 | [ICU](ICU.md) | Unicode, time zones and the formats of languages | `LibStdCxx ICU Newlib` | `unicode/*.h` |
+| [FreeType, HarfBuzz](Graphics.md) | Fonts, and the shaping of text | `FreeType`, `HarfBuzz`, and what they use | `ft2build.h`, `hb.h` |
+| [Png, Jpeg, Webp](Graphics.md) | PNG, JPEG and WebP pictures, for applications from others | `Png`, `Jpeg` or `Webp` | `png.h`, `jpeglib.h`, `webp/decode.h` |
 | [WTF, JavaScriptCore](JavaScriptCore.md) | The JavaScript of WebKit | `ICU JavaScriptCore LibStdCxx Newlib WTF` | `JavaScriptCore/JavaScript.h` |
 | [TccRuntime](TinyCC.md) | What code of the C compiler `tcc` calls | Used by `tcc` | None |
 | [Game](Game.md) | Frames, held keys, sprites, math, several CPUs | `Forms Imaging Game` | `Game/Game.h` |
@@ -143,6 +145,9 @@ define LIBRARY_CONFIG="Config.h"
 Except for `copy`, they are only for the files of this library, `.cpp` files too. An application can have the same lines in `Application.txt`, next to its `Build.bat`, which names the libraries then, like
 [`as` and `ld`](Binutils.md) or [`tcc`](TinyCC.md). There, `output <directory of TediOS>` puts it somewhere else than in `Apps`, and
 `link-option <option>` is an option for the linker.
+
+A `source` line can also name an `.asm` file, which NASM assembles. The line `asm-option` gives it what it needs, like
+`asm-option -DPIC -IJpeg\\Original\\simd\\nasm\\`: it gets none of the other options. Directories with `.asm` files are not searched for them.
 
 A library can also change how its applications are built, like [Newlib](Newlib.md) and [Binutils](Binutils.md):
 

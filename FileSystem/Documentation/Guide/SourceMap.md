@@ -93,6 +93,9 @@ Libraries, which an application names in its [project](Building.md#the-project-o
 | `TweetNaCl` | Keys, signatures and passwords. [TweetNaCl](https://tweetnacl.cr.yp.to/) is from others, unchanged | [Crypto](../Libraries/Crypto.md) |
 | `Tls` | Encrypted connections, with OpenSSL | [TLS](../Libraries/Tls.md) |
 | `OpenSSL` | TLS and cryptography, from others | [TLS](../Libraries/Tls.md#openssl) |
+| `Brotli`, `Nghttp2`, `Psl` | Brotli compression, HTTP/2 and the list of public domain endings, from others | [Newlib](../Libraries/Newlib.md) |
+| `Curl` | libcurl, and what `curl` consists of, from others | [curl](Applications.md#curl) |
+| `FreeType`, `HarfBuzz`, `Png`, `Jpeg`, `Webp` | Fonts, text shaping and pictures, from others | [Graphics](../Libraries/Graphics.md) |
 | `Http` | A client and a server for HTTP, for `browser`, `git`, `fetch` and `webserv` | [Http](../Libraries/Http.md) |
 | `Crypto` | SHA-256 and ChaCha20, also in the kernel | [Crypto](../Libraries/Crypto.md) |
 | `Ssh` | SSH and SFTP, for `ssh`, `scp` and `sshserv` | [SSH](../Libraries/Ssh.md) |

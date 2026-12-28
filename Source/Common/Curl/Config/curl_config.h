@@ -10,8 +10,7 @@
 #define CURL_OS				"TediOS"
 
 //What it uses.
-#define HAVE_LIBZ 1
-#define HAVE_ZLIB_H 1
+#define CURL_HAVE_ZLIB		1
 #define USE_OPENSSL			1
 #define USE_NGHTTP2			1
 #define USE_LIBPSL			1
@@ -96,7 +95,6 @@
 #define HAVE_UTIMES 1
 #define HAVE_UTIME_H 1
 #define HAVE_WRITABLE_ARGV 1
-#define HAVE_ZLIB 1
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

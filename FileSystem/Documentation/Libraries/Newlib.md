@@ -144,6 +144,14 @@ int pthread_getregisters_np(pthread_t id, struct pthread_registers_np *registers
 | `pthread_resume_np()` | Lets it go on |
 | `pthread_getregisters_np()` | The registers of a suspended thread |
 
+## unistd_np.h
+
+```cpp
+char getbootdisk_np(void);
+```
+
+The letter of the disk that TediOS started from, like `'C'`, for the files in its `System` directory. Not every system has it on `C:`.
+
 ## What is missing
 
 `fork()`, `exec*()`, `popen()`, `dlopen()`, `sbrk()` and IPv6. Their headers can be there, so using one is a
