@@ -114,7 +114,7 @@ name. The others have forms, and a directory of their own: they start from the T
 | `C:\System\Associations.yaml` | [Which application opens which file](../Libraries/Associations.md) |
 | `C:\System\Preferences.yaml` | [What all applications share](../API/Preferences.md), like how the date and time are displayed, the time zone and the mouse |
 | `C:\System\Network.yaml` | [The address of the system](Network.md), the gateway and the DNS servers |
-| `C:\Apps\Browser` | [The browser](Applications.md#browser): settings, bookmarks, history and downloads |
+| `C:\Apps\Browser` | [The browser](Browser.md): settings, bookmarks, history and downloads |
 | `C:\Services\Scheduler.bxe.*` | [The scheduler](Applications.md#scheduler): the tasks and the log |
 | `C:\Services\WebServ` | [The web server](Applications.md#webserv): its settings, the site and the log |
 | `C:\Services\SshServ.bxe.*` | [The SSH server](Applications.md#sshserv): its settings, password, keys and log |

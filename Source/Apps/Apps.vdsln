@@ -1,7 +1,6 @@
 {
   "projects": [
     "ApplicationBuilder/ApplicationBuilder.vdproj",
-    "Browser/Browser.vdproj",
     "Calc/Calc.vdproj",
     "Clip/Clip.vdproj",
     "Clock/Clock.vdproj",

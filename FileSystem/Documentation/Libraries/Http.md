@@ -1,6 +1,6 @@
 # Http
 
-`Source/Common/Http` asks web servers for something, and is a web server itself. The [browser](../Guide/Applications.md#browser), [`git`](../Guide/Applications.md#git) and `fetch` use
+`Source/Common/Http` asks web servers for something, and is a web server itself. The [browser](../Guide/Browser.md), [`git`](../Guide/Applications.md#git) and `fetch` use
 its client, and [`webserv`](../Guide/Applications.md#webserv) its server. Name `Http Text Tls` in the [project](../Guide/Building.md#the-project-of-an-application).
 
 | Header | What is in it |
