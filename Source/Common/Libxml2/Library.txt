@@ -1,0 +1,54 @@
+# libxml2: reads and writes XML and HTML. For WebKit and applications from others. See README.txt.
+separate
+archive
+uses Newlib
+
+option -O2
+option -w
+option -ffunction-sections
+option -fdata-sections
+option -Wa,-mrelax-relocations=no
+
+define __TediOS__=1
+
+user-include Config
+user-include Original\include
+include Original
+
+source Original\HTMLparser.c
+source Original\HTMLtree.c
+source Original\SAX2.c
+source Original\buf.c
+source Original\c14n.c
+source Original\catalog.c
+source Original\chvalid.c
+source Original\debugXML.c
+source Original\dict.c
+source Original\encoding.c
+source Original\entities.c
+source Original\error.c
+source Original\globals.c
+source Original\hash.c
+source Original\list.c
+source Original\parser.c
+source Original\parserInternals.c
+source Original\pattern.c
+source Original\relaxng.c
+source Original\schematron.c
+source Original\threads.c
+source Original\tree.c
+source Original\uri.c
+source Original\valid.c
+source Original\xinclude.c
+source Original\xlink.c
+source Original\xmlIO.c
+source Original\xmlmemory.c
+source Original\xmlreader.c
+source Original\xmlregexp.c
+source Original\xmlsave.c
+source Original\xmlschemas.c
+source Original\xmlschemastypes.c
+source Original\xmlstring.c
+source Original\xmlwriter.c
+source Original\xpath.c
+source Original\xpointer.c
