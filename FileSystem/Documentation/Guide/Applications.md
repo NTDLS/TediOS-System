@@ -441,6 +441,7 @@ The exit code is 0 if it is done, 1 if you stopped it, and 2 if it was not possi
 | `wifi disconnect`<br>`wifi forget <name>` | Ends the connection, or removes the saved password | |
 | `ping <name> [count]` | Sends pings, 4 if not given. 0 goes on until Ctrl+C | `Network::Ping()` |
 | `fetch [http://\|https://]name[:port]/path [file]` | Gets a page over HTTP or [HTTPS](../Libraries/Tls.md), and displays or saves it. Goes where the server sends it | [Http](../Libraries/Http.md): a file in pieces |
+| <a id="curl"></a>`curl [options] url` | [curl](https://curl.se/docs/manpage.html), for transfers to and from servers, with all its options. Only IPv4. It trusts what is in [`System\TrustedRoots.pem`](../Libraries/Tls.md#the-trusted-roots). | `curl --help all` |
 | `git <command>` | [Git](#git): gets repositories, and keeps the history of files | A pack format, `Zlib`, `SHA1`, [HTTP](../Libraries/Http.md) with a login, comparing and merging texts |
 | `ntptime [server]` | Asks a time server for the time, and displays it in [your time zone](../API/Preferences.md). Without a server, it is the one of `Apps\NTPTime.bxe.yaml`: `pool.ntp.org` | `UdpSocket` |
 | `fileserv [port] [password]` | Lets other systems manage the files, up to 8 at once. Port 2424 if not given | [Packets](../Libraries/Packets.md), see the [protocol](../Protocols/FileServ-Protocol.md) |

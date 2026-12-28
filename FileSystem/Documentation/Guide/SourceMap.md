@@ -91,7 +91,8 @@ Libraries, which an application names in its [project](Building.md#the-project-o
 | `Packets` | Messages over TCP | [Packets](../Libraries/Packets.md) |
 | `SHA1` | SHA1 hashes | [Hashes](../Libraries/Hashes.md) |
 | `TweetNaCl` | Keys, signatures and passwords. [TweetNaCl](https://tweetnacl.cr.yp.to/) is from others, unchanged | [Crypto](../Libraries/Crypto.md) |
-| `Tls` | Encrypted connections. `Original` is [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) from others, unchanged | [TLS](../Libraries/Tls.md) |
+| `Tls` | Encrypted connections, with OpenSSL | [TLS](../Libraries/Tls.md) |
+| `OpenSSL` | TLS and cryptography, from others | [TLS](../Libraries/Tls.md#openssl) |
 | `Http` | A client and a server for HTTP, for `browser`, `git`, `fetch` and `webserv` | [Http](../Libraries/Http.md) |
 | `Crypto` | SHA-256 and ChaCha20, also in the kernel | [Crypto](../Libraries/Crypto.md) |
 | `Ssh` | SSH and SFTP, for `ssh`, `scp` and `sshserv` | [SSH](../Libraries/Ssh.md) |

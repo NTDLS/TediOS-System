@@ -1,13 +1,14 @@
 # TLS
 
-Encrypted connections, like for HTTPS: TLS 1.3, and 1.2 for servers that have no 1.3. `TLS.BXL` is [Mbed TLS](https://github.com/Mbed-TLS/mbedtls)
-4.1.2, unchanged, with `TlsConnection` and what it needs from TediOS around it.
+Encrypted connections, like for HTTPS: TLS 1.3, and 1.2 for servers that have no 1.3. `TLS.BXL` is `TlsConnection` and `TlsCertificate`, with
+[OpenSSL](https://github.com/openssl/openssl) 3.5.10 inside it.
 
 The [browser](../Guide/Browser.md) and `fetch https://example.com/` use it, and [`rdpserv`](../Guide/Applications.md#rdpserv) as a server. To get pages, [Http](Http.md) is easier: it does the rest too.
 
 ## In an application
 
-Name `Tls` in [project](../Guide/Building.md#the-project-of-an-application). It uses [CRuntime](CRuntime.md) by itself.
+Name `Tls` in [project](../Guide/Building.md#the-project-of-an-application), and nothing else: OpenSSL is inside it, and it uses
+[Newlib](Newlib.md) by itself. The application does not have to.
 
 ```bat
 CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0" MyApp Tls
@@ -99,7 +100,7 @@ Encryption is only worth something if the other side is who it says it is. `Conn
 - is for another name,
 - has expired, or is not valid yet,
 - is not signed by one of the roots in `System\TrustedRoots.pem`, directly or through others that may sign,
-- is signed with SHA-1, or has an RSA key of less than 2048 bits.
+- is signed or has a key that OpenSSL does not count as safe.
 
 There is no way around it, not even for a test. Certificates that were withdrawn before their time (revoked) are not noticed.
 
@@ -121,8 +122,10 @@ application reads it with its first connection. Everybody who has the key of a r
 |---|---|
 | `TlsConnection` | The class |
 | `TlsCertificate` | The certificate of a server |
-| `TlsPlatform` | What Mbed TLS calls: the mutexes, the time, and the [random numbers](../API/System.md#random-numbers) of the kernel |
-| `TlsConfig.h`, `CryptoConfig.h` | What is in it: only ciphers that also seal the data (AES-GCM and ChaCha20-Poly1305), and only keys that are new for each connection |
-| `Library.txt` | Where the sources are, see [Libraries](README.md#sources-in-several-directories) |
-| `README.txt` | The version, and how to update it |
-| `Original` | Mbed TLS, as it came |
+| `Library.txt` | It uses [OpenSSL](#openssl) and Newlib |
+
+## OpenSSL
+
+`Source/Common/OpenSSL` is the library itself, also for applications with [Newlib](Newlib.md) that want all of it, like [curl](../Guide/Applications.md#curl):
+their `Library.txt` or `Application.txt` has the line `uses OpenSSL`. It is an archive, so what uses it gets its own copy of the parts that it needs.
+`README.txt` there has the version, the two changes for TediOS and how to update it.

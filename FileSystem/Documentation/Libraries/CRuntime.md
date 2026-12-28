@@ -1,6 +1,6 @@
 # CRuntime
 
-The functions and headers of the C standard library that code from others needs, like [SQLite](SQLite.md) and [Mbed TLS](Tls.md). `.c` files get its directory as the place for
+The functions and headers of the C standard library that code from others needs, like [SQLite](SQLite.md) and zlib. `.c` files get its directory as the place for
 `#include <...>`, so `#include <string.h>` finds `Source/Common/CRuntime/string.h`. It is `CRUNTIME.BXL`, which a library that needs it uses by
 itself.
 

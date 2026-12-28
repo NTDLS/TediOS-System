@@ -117,14 +117,14 @@ extension.
 
 ## Sources in several directories
 
-Only the files in the directory itself are compiled. Code from others often has directories of its own, like [Mbed TLS](Tls.md). `Library.txt` in the
+Only the files in the directory itself are compiled. Code from others often has directories of its own, like [OpenSSL](Tls.md#openssl). `Library.txt` in the
 directory of the library says where the rest is:
 
 ```
 # Paths are from the directory of the library.
 sources Original\library
 include Original\include
-define MBEDTLS_CONFIG_FILE="TlsConfig.h"
+define LIBRARY_CONFIG="Config.h"
 ```
 
 | Line | What it does |
