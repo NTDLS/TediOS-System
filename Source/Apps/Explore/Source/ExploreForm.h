@@ -6,6 +6,9 @@
     Explore, a Forms application laid out like the Explorer of Windows: the disks and their directories in a tree on the
         left, what is in the selected directory on the right.
 
+    Above them are two rows of tool bars, as in the Explorer of Windows 7: Back, Forward, Up, the path, Refresh and the search box, and below
+        them the commands for files.
+
     ExploreForm.cpp has the form, the tree and the list. Operations.cpp opens files, and connects the form to the commands for files that it shares
         with Desktop: FileCommands of the FileTools library. Refresh.cpp keeps the tree and the list the same as the disks.
 
@@ -25,10 +28,17 @@
 #define MAX_PATH_SIZE		512
 #define MAX_DISKS			16
 #define TREE_WIDTH			210
-#define TOOLBAR_HEIGHT		32
+#define NAV_HEIGHT			32		//The row of Back, Forward and the path,
+#define COMMAND_HEIGHT		30		//and below it the one of the commands for files.
+#define SEARCH_WIDTH		190		//Less in a narrow form.
+#define SEARCH_SIZE			64
+#define HISTORY_SIZE		32		//How far Back goes.
 #define DISK_TIME			500		//Milliseconds between two looks at the disks.
 
 struct DIRECTORYWATCH;
+
+//Of what the list displays of an item, see Refresh.cpp.
+uint ItemNumber(const SYSFILEINFO *pInfo);
 
 class ExploreForm : public ExploreFormDesign, private FileView {
 public:
@@ -46,7 +56,8 @@ private:
 	bool Navigate(const char *sPath, bool bQuiet = false);
 	bool Before(const SYSFILEINFO *pA, const SYSFILEINFO *pB);	//In the list.
 	void SortItems(SYSFILEINFO *pItems, int iCount);
-	bool ReadItems(SYSFILEINFO **pOut, int *iOut);
+	bool ReadItems(SYSFILEINFO **pOut, int *iOut);	//Those that the search box does not leave out.
+	bool MatchesSearch(const SYSFILEINFO *pInfo);
 	void FillList(void);					//The rows, from pItems.
 	void LoadList(void);
 	void PlaceControls(void);
@@ -58,6 +69,10 @@ private:
 	void UpdateStatus(void);
 	void UpdatePanels(void);
 	bool TreeIsSource(void);				//The tree has the focus: commands work on the current directory.
+	void UpdateButtons(void);				//Enables those of the tool bars that can be used now.
+	void RunCommand(uint uCommand);			//A button of the command bar.
+	void ClearSearch(void);
+	void Travel(bool bBack);				//Back or Forward.
 
 	//Refresh.cpp:
 	void Refresh(void);
@@ -81,6 +96,19 @@ private:
 	void OnColumnResized(Component *pSender);
 	void OnBar(Component *pSender);
 	void OnViewOpening(Component *pSender);
+	void OnViewButton(Component *pSender);
+	void OnBack(Component *pSender);
+	void OnForward(Component *pSender);
+	void OnSearch(Component *pSender);
+	void OnFind(Component *pSender);
+	void OnFocusMoved(Component *pSender);
+	void OnNewDirectory(Component *pSender);
+	void OnCut(Component *pSender);
+	void OnCopy(Component *pSender);
+	void OnPaste(Component *pSender);
+	void OnRename(Component *pSender);
+	void OnDelete(Component *pSender);
+	void OnProperties(Component *pSender);
 	void OnShowExtensions(Component *pSender);
 	void OnShowHidden(Component *pSender);
 	void OnTrashActivate(Component *pSender);
@@ -138,6 +166,14 @@ private:
 	int iItemCount;
 	char sListed[MAX_PATH_SIZE];	//The directory that they are of. sDirectory can be another one until Refresh().
 	uint uSettingChecked;		//When the settings of the View menu were read.
+	uint uListedSum;			//Of ItemNumber() of everything in the directory, also what the search box leaves out.
+	char sSearch[SEARCH_SIZE];	//What the items in the list have in their name, "" for all.
+	bool bPasteable;			//There were files on the clipboard when the buttons were updated.
+	char *pBack[HISTORY_SIZE];	//The directories that were displayed before, the last one at the end,
+	int iBack;
+	char *pForward[HISTORY_SIZE];	//and those that Back left.
+	int iForward;
+	bool bTravelling;			//Navigate() is called by Back or Forward.
 	DIRECTORYWATCH *pWatches[2];	//For the disks of this PC, and the drives of a Remote Desktop client. NULL without memory.
 };
 

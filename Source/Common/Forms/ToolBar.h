@@ -9,12 +9,20 @@
             this->Tools.AddSeparator();
             this->pSaveButton->SetEnabled(false);
 
-    What a button does is displayed by the form, for example in its status bar: HintChanged is raised when the mouse goes to another one, and
-        Hint() is the text, or "". The bar never gets the focus, so the control that has it keeps it.
+    The hint of a button is displayed in a ToolTip when the mouse rests on it. The form can also display it, for example in its status bar:
+        HintChanged is raised when the mouse goes to another one, and Hint() is the text, or "". The bar never gets the focus, so the control that
+        has it keeps it.
+
+    A button can have a text at the right of its picture, with SetText(). When the bar is too narrow for all of them, only the pictures are
+        displayed. SetVisible() takes a button away, and SetDropDown() gives it an arrow, for one that opens a menu:
+
+            this->Menu.Show(&this->Tools, this->pViewButton->Area().iX, this->pViewButton->Area().Bottom());
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "Control.h"
+#include "Timer.h"
+#include "ToolTip.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -27,6 +35,12 @@ class ToolBarButton : public Component {
 public:
 	void SetEnabled(bool bEnabled);
 	bool Enabled(void) { return this->bEnabled; }
+	void SetVisible(bool bVisible);
+	bool Visible(void) { return this->bVisible; }
+	void SetText(const char *sText);			//At the right of the picture, "" for none.
+	void SetHint(const char *sHint);
+	void SetDropDown(bool bDropDown);			//A small arrow at the right.
+	Rect Area(void);							//In the bar. Empty when it is not visible.
 
 	EventHandler Click;
 
@@ -35,12 +49,16 @@ private:
 
 	ToolBarButton(ToolBar *pBar, const Image *pImage, const char *sHint);
 	virtual ~ToolBarButton(void);
-	int Width(void);
+	int Width(bool bTexts);
 
 	ToolBar *pBar;
 	const Image *pImage;	//NULL: a separator, or the picture is not there.
 	char *sHint;			//NULL for a separator.
+	char *sText;			//NULL for none.
 	bool bEnabled;
+	bool bVisible;
+	bool bDropDown;
+	Rect rArea;				//Of ToolBar::Arrange().
 	ToolBarButton *pNext;
 };
 
@@ -79,6 +97,7 @@ private:
 	ToolBar(const ToolBar &);
 	ToolBar &operator=(const ToolBar &);
 
+	bool Arrange(void);							//Gives each part its rArea. False when the texts do not fit.
 	ToolBarButton *ButtonAt(int iX, int iY);	//NULL if there is none, or a separator.
 	void SetHot(ToolBarButton *pButton);
 	ToolBarButton *Append(ToolBarButton *pButton);
@@ -86,6 +105,10 @@ private:
 	ToolBarButton *pFirst;
 	ToolBarButton *pHot;		//Under the mouse.
 	ToolBarButton *pPressed;	//The left button was pressed on it and is still down.
+	ToolTip Tip;				//The hint of pHot.
+	Timer TipTimer;				//Until it is displayed, and then until it goes away.
+
+	void OnTipTimer(Component *pSender);
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

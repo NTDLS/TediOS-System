@@ -74,7 +74,7 @@ static uint NameNumber(const char *sName)
 }
 
 //Of what the list displays of an item.
-static uint ItemNumber(const SYSFILEINFO *pInfo)
+uint ItemNumber(const SYSFILEINFO *pInfo)
 {
 	const SYSFILETIME *pTime = &pInfo->Modified;
 	const uint uDate = (pTime->uYear * 16u + pTime->uMonth) * 32u + pTime->uDay;
@@ -221,17 +221,9 @@ bool ExploreForm::CompareWatched(DIRECTORYWATCH *pWatch)
 			bGone = bGone || (bCurrent && (pWatched->uError == SFSERROR_NOT_FOUND || pWatched->uError == SFSERROR_PATH_NOT_FOUND));
 			continue;
 		}
-		if(bCurrent)
+		if(bCurrent && this->uListedSum != pWatched->uItems)
 		{
-			uint uItems = 0;
-			for(int iItem = 0; iItem < this->iItemCount; iItem++)
-			{
-				uItems += ItemNumber(&this->pItems[iItem]);
-			}
-			if(uItems != pWatched->uItems)
-			{
-				(void)this->UpdateList();
-			}
+			(void)this->UpdateList();
 		}
 		TreeNode *pNode = this->FindNode(pWatched->sPath, false);
 		if(pNode)
@@ -583,6 +575,10 @@ void ExploreForm::OnDiskTimer(Component *pSender)
 	if(this->bTrash && this->Trash.Check())
 	{
 		this->UpdateStatus();
+	}
+	if(this->bPasteable != Clipboard::HasFiles())
+	{
+		this->UpdateButtons();	//Another application has copied files, or something else.
 	}
 	this->CheckChanges();
 }

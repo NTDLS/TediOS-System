@@ -212,6 +212,11 @@ void ExploreForm::FileMoved(const char *sFrom, const char *sTo)
 
 void ExploreForm::FilesChanged(const char *sSelect)
 {
+	if(sSelect && this->sSearch[0])
+	{
+		this->ClearSearch();	//It could leave the new one out.
+		(void)this->UpdateList();
+	}
 	this->Refresh();
 	if(sSelect && !this->TreeIsSource())
 	{

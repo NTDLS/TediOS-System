@@ -55,13 +55,26 @@ Drag files from Explore or the desktop onto a form of one of these, and it opens
 
 ### explore
 
-The disks and directories in a tree, the selected directory in a list.
+The disks and directories in a tree, the selected directory in a list. Above them are two rows of tool bars, as in the Explorer of Windows 7:
+
+| Row | What it has |
+|---|---|
+| At the top | *Back*, *Forward* and *Up*, the path, *Refresh*, and the search box |
+| Below that | *New directory*, *Cut*, *Copy*, *Paste*, *Rename*, *Delete*, *Properties* and *View*. In the Trash Bin: *Cut*, *Copy*, *Delete*, *Restore*, *Empty Trash*, *Properties* and *View* |
+
+The mouse on a button displays what it does, and its key. What can not be done now is pale. *Cut*, *Copy* and the others work on what is selected in the list, or in the tree when that was
+used last. In a narrow form the buttons of the second row have only their pictures. *View* has *Extensions of shortcuts* and *Hidden files*, like the View menu.
+
+The search box displays only the items of the directory whose name has what is typed, in upper or lower case. It does not look in the directories below. Enter or the Down arrow goes to
+the list, and Esc, or another directory, displays everything again. The Trash Bin is not searched.
 
 | Input | What it does |
 |---|---|
 | Enter, a double click | Opens. Applications start next to it, and one without forms in a form of [Cmd](#cmd). Other files open in the application that [Associations.yaml](../Libraries/Associations.md) has for them |
 | A click on a directory in the tree | Displays it in the list. The `+`, or a double click, opens it in the tree |
 | Backspace | Goes up |
+| Alt+Left, Alt+Right | *Back* and *Forward*, through the directories that were displayed |
+| Ctrl+F | The search box |
 | Ctrl+L, a click on the path at the top | Another path can be typed or pasted there, also one that starts in the current directory. Enter goes to a directory, or opens a file. Esc puts the old path back |
 | The right button | The menu for files, which the [desktop](Desktop.md) has too. On a disk in the tree it has *Disk properties* |
 | Ctrl+X, Ctrl+C, Ctrl+V | Cut, copy and paste |

@@ -13,6 +13,14 @@ Controls:
         Text: "&View"
         Opening: OnViewOpening
         Items:
+          BackItem:
+            Text: "&Back"
+            Shortcut: Alt+Left
+            Click: OnBack
+          ForwardItem:
+            Text: "&Forward"
+            Shortcut: Alt+Right
+            Click: OnForward
           UpItem:
             Text: "&Up one directory"
             Click: OnUp
@@ -20,6 +28,10 @@ Controls:
             Text: "&Go to a path"
             Shortcut: Ctrl+L
             Click: OnAddress
+          SearchItem:
+            Text: "&Search this directory"
+            Shortcut: Ctrl+F
+            Click: OnFind
           RefreshItem:
             Text: "&Refresh"
             Shortcut: F5
@@ -52,45 +64,129 @@ Controls:
         Width: 110
       DiskPanel:
         Width: 170
-  Up:
-    Type: Button
-    Text: "&Up"
-    Location: [6, 26]
-    Size: [60, 24]
-    TabStop: false
-    Click: OnUp
-  Reload:
-    Type: Button
-    Text: "&Refresh"
-    Location: [70, 26]
-    Size: [72, 24]
-    TabStop: false
-    Click: OnRefresh
-  # These two are only displayed for the Trash Bin.
-  RestoreButton:
-    Type: Button
-    Text: Re&store
-    Location: [150, 26]
-    Size: [72, 24]
-    Visible: false
-    TabStop: false
-    Click: OnRestore
-  Empty:
-    Type: Button
-    Text: E&mpty
-    Location: [226, 26]
-    Size: [60, 24]
-    Visible: false
-    TabStop: false
-    Click: OnEmpty
+  # Back, Forward and Up at the left of the path, and Refresh at its right.
+  NavBar:
+    Type: ToolBar
+    Location: [0, 24]
+    Size: [78, 28]
+    Buttons:
+      BackButton:
+        Icon: Icons/Back_16.png
+        Hint: Back (Alt+Left)
+        Enabled: false
+        Click: OnBack
+      ForwardButton:
+        Icon: Icons/Forward_16.png
+        Hint: Forward (Alt+Right)
+        Enabled: false
+        Click: OnForward
+      UpButton:
+        Icon: Icons/Up_16.png
+        Hint: Up one directory (Backspace)
+        Click: OnUp
   Address:
     Type: TextBox
     MaxLength: 511
+  ReloadBar:
+    Type: ToolBar
+    Location: [0, 24]
+    Size: [30, 28]
+    Buttons:
+      ReloadButton:
+        Icon: Icons/Refresh_16.png
+        Hint: Refresh (F5)
+        Click: OnRefresh
+  # Displays only the items of the directory that have this in their name.
+  Search:
+    Type: TextBox
+    MaxLength: 63
+    TextChanged: OnSearch
+  # What can be done with what is selected. Restore and Empty Trash are only displayed for the Trash Bin.
+  CommandBar:
+    Type: ToolBar
+    Location: [0, 24]
+    Size: [792, 28]
+    Buttons:
+      NewDirectoryButton:
+        Icon: Icons/NewDirectory_16.png
+        Text: New directory
+        Hint: New directory (Ctrl+Shift+N)
+        Click: OnNewDirectory
+      Separator3:
+        Type: Separator
+      CutButton:
+        Icon: Icons/Cut_16.png
+        Text: Cut
+        Hint: Cut (Ctrl+X)
+        Click: OnCut
+      CopyButton:
+        Icon: Icons/Copy_16.png
+        Text: Copy
+        Hint: Copy (Ctrl+C)
+        Click: OnCopy
+      PasteButton:
+        Icon: Icons/Paste_16.png
+        Text: Paste
+        Hint: Paste (Ctrl+V)
+        Click: OnPaste
+      Separator4:
+        Type: Separator
+      RenameButton:
+        Icon: Icons/Rename_16.png
+        Text: Rename
+        Hint: Rename (F2)
+        Click: OnRename
+      DeleteButton:
+        Icon: Icons/Delete_16.png
+        Text: Delete
+        Hint: Delete (Del)
+        Click: OnDelete
+      Separator5:
+        Type: Separator
+      RestoreButton:
+        Icon: Icons/Restore_16.png
+        Text: Restore
+        Hint: Put back where it was
+        Visible: false
+        Click: OnRestore
+      EmptyButton:
+        Icon: Icons/EmptyTrash_16.png
+        Text: Empty Trash
+        Hint: Delete everything in the Trash Bin for good
+        Visible: false
+        Click: OnEmpty
+      Separator6:
+        Type: Separator
+      PropertiesButton:
+        Icon: Icons/Properties_16.png
+        Text: Properties
+        Hint: Properties (Alt+Enter)
+        Click: OnProperties
+      Separator7:
+        Type: Separator
+      ViewButton:
+        Icon: Icons/View_16.png
+        Text: View
+        Hint: What is displayed
+        DropDown: true
+        Click: OnViewButton
+  # What the View button opens.
+  ViewDrop:
+    Type: ContextMenu
+    Opening: OnViewOpening
+    Items:
+      DropExtensionsItem:
+        Text: "&Extensions of shortcuts"
+        Click: OnShowExtensions
+      DropHiddenItem:
+        Text: "&Hidden files"
+        Click: OnShowHidden
   Tree:
     Type: TreeView
     MultiSelect: true
     AllowDropFiles: true
     AfterSelect: OnTreeSelect
+    GotFocus: OnFocusMoved
     BeforeExpand: OnTreeExpand
     ItemDrag: OnItemDrag
     DragOver: OnFilesOver
@@ -103,6 +199,7 @@ Controls:
     MultiSelect: true
     AllowDropFiles: true
     SelectedRowChanged: OnListSelect
+    GotFocus: OnFocusMoved
     RowActivated: OnListActivate
     SortClicked: OnListSort
     ColumnResized: OnColumnResized

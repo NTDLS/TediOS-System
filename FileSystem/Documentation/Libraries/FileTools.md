@@ -75,7 +75,8 @@ private:
 | `void ProcessStarted(uint uId)` | Optional: a command has started an application |
 | `bool CanArrange()`<br>`void Arrange(const char *const *sPaths, uint uCount)` | Optional, for a view where each file has its place: the dragged files are in its directory already, and are dropped there |
 
-`void FileCommands::SetView(FileView *pView)` says which one it is.
+`void FileCommands::SetView(FileView *pView)` says which one it is. `void Run(uint uCommand)` does a command, if it can be used now, and `uint Usable()` says which ones can,
+for the buttons of a [tool bar](../Controls/ToolBar.md).
 
 | Command | What it does |
 |---|---|

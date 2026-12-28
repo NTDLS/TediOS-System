@@ -3,7 +3,7 @@
 #define _EXPLORE_EXPLOREFORM_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The form of Explore: the menus, the tree of disks and directories, the list of the current directory and the status
+    The form of Explore: the menus, the tool bars, the tree of disks and directories, the list of the current directory and the status
         bar. See ExploreForm.h.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -33,8 +33,11 @@ enum{
 
 #define MIN_TREE_WIDTH	80
 #define MIN_LIST_WIDTH	160
-#define ADDRESS_LEFT	150
-#define TRASH_BUTTONS	144		//The width of Restore and Empty.
+#define ADDRESS_TOP		4
+#define ADDRESS_HEIGHT	24
+#define NAV_WIDTH		78		//Of Back, Forward and Up,
+#define RELOAD_WIDTH	30		//and of Refresh.
+#define MIN_SEARCH		90
 
 //The names in Settings.yaml. The first column gets the rest of the width.
 static const char *gWidthSettings[COLUMNS] = { "", "sizeWidth", "typeWidth", "modifiedWidth" };
@@ -51,6 +54,12 @@ ExploreForm::ExploreForm(void)
 	this->bSyncing = false;
 	this->sListed[0] = '\0';
 	this->uSettingChecked = GetTickCount();
+	this->uListedSum = 0;
+	this->sSearch[0] = '\0';
+	this->bPasteable = false;
+	this->iBack = 0;
+	this->iForward = 0;
+	this->bTravelling = false;
 	(void)ViewSettings::Check();	//Before the threads use them.
 
 	//The menus. The commands for files are the same ones on the menu bar and on the menus of the right button.
@@ -82,6 +91,7 @@ ExploreForm::ExploreForm(void)
 	this->Trash.SelectedRowChanged.Add(this, &ExploreForm::OnListSelect);
 	this->Trash.RowActivated.Add(this, &ExploreForm::OnTrashActivate);
 	this->Trash.SetContextMenu(&this->TrashItemMenu);
+	this->Trash.GotFocus.Add(this, &ExploreForm::OnFocusMoved);
 	this->PlaceControls();
 	this->StartWatching();
 }
@@ -89,18 +99,35 @@ ExploreForm::ExploreForm(void)
 ExploreForm::~ExploreForm(void)
 {
 	free(this->pItems);
+	for(int i = 0; i < this->iBack; i++)
+	{
+		free(this->pBack[i]);
+	}
+	for(int i = 0; i < this->iForward; i++)
+	{
+		free(this->pForward[i]);
+	}
 }
 
 void ExploreForm::PlaceControls(void)
 {
 	const Rect rContent = this->ContentRect();
-	const int iTop = rContent.iY + TOOLBAR_HEIGHT;
-	const int iHeight = rContent.iHeight - TOOLBAR_HEIGHT;
+	const int iTop = rContent.iY + NAV_HEIGHT + COMMAND_HEIGHT;
+	const int iHeight = rContent.iHeight - NAV_HEIGHT - COMMAND_HEIGHT;
 	const int iMost = rContent.iWidth - MIN_LIST_WIDTH - SPLITTER_SIZE;
 	int iTree = (this->iTreeWidth > iMost) ? iMost : this->iTreeWidth;
 	iTree = (iTree < MIN_TREE_WIDTH) ? MIN_TREE_WIDTH : iTree;
-	const int iAddress = ADDRESS_LEFT + (this->bTrash ? TRASH_BUTTONS : 0);
-	this->Address.SetBounds(rContent.iX + iAddress, rContent.iY + 4, rContent.iWidth - iAddress - 6, 24);
+
+	//Back, Forward, Up, the path, Refresh and the search box.
+	int iSearch = rContent.iWidth / 4;
+	iSearch = (iSearch > SEARCH_WIDTH) ? SEARCH_WIDTH : (iSearch < MIN_SEARCH) ? MIN_SEARCH : iSearch;
+	const int iSearchLeft = rContent.iWidth - iSearch - 6;
+	this->NavBar.SetBounds(rContent.iX, rContent.iY + 2, NAV_WIDTH, TOOLBAR_DEFAULT_HEIGHT);
+	this->Address.SetBounds(rContent.iX + NAV_WIDTH, rContent.iY + ADDRESS_TOP, iSearchLeft - NAV_WIDTH - RELOAD_WIDTH - 2, ADDRESS_HEIGHT);
+	this->ReloadBar.SetBounds(rContent.iX + iSearchLeft - RELOAD_WIDTH - 2, rContent.iY + 2, RELOAD_WIDTH, TOOLBAR_DEFAULT_HEIGHT);
+	this->Search.SetBounds(rContent.iX + iSearchLeft, rContent.iY + ADDRESS_TOP, iSearch, ADDRESS_HEIGHT);
+	this->CommandBar.SetBounds(rContent.iX, rContent.iY + NAV_HEIGHT, rContent.iWidth, TOOLBAR_DEFAULT_HEIGHT);
+
 	this->Tree.SetBounds(rContent.iX, iTop, iTree, iHeight);
 	this->Bar.SetLimits(rContent.iX + MIN_TREE_WIDTH, rContent.iX + iMost);
 	this->Bar.SetBounds(rContent.iX + iTree, iTop, SPLITTER_SIZE, iHeight);
@@ -119,8 +146,13 @@ void ExploreForm::ShowTrash(bool bShow)
 	this->bTrash = bShow;
 	this->List.SetVisible(!bShow);
 	this->Trash.SetVisible(bShow);
-	this->RestoreButton.SetVisible(bShow);
-	this->Empty.SetVisible(bShow);
+	//The command bar has what can be done there.
+	this->NewDirectoryButton->SetVisible(!bShow);
+	this->PasteButton->SetVisible(!bShow);
+	this->RenameButton->SetVisible(!bShow);
+	this->RestoreButton->SetVisible(bShow);
+	this->EmptyButton->SetVisible(bShow);
+	this->Search.SetEnabled(!bShow);	//That list is not searched.
 	this->PlaceControls();
 	if(bFocused)
 	{
@@ -330,10 +362,60 @@ void ExploreForm::OnTreeSelect(Component *pSender)
 		snprintf(sPath, sizeof(sPath), "%d directories selected", iSelected);
 		this->Status.SetText(sPath);
 	}
+	this->UpdateButtons();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //The list:
+
+//Adds a directory to those of Back or Forward. The oldest one goes when there is no room.
+static void Remember(char **pList, int *iCount, const char *sDirectory)
+{
+	if(*iCount >= HISTORY_SIZE)
+	{
+		free(pList[0]);
+		memmove(pList, pList + 1, (HISTORY_SIZE - 1) * sizeof(char *));
+		(*iCount)--;
+	}
+	char *sCopy = (char *)malloc(strlen(sDirectory) + 1);
+	if(sCopy)
+	{
+		strcpy(sCopy, sDirectory);
+		pList[(*iCount)++] = sCopy;
+	}
+}
+
+//Goes to the last directory of Back or Forward that is still there, and remembers this one in the other list.
+void ExploreForm::Travel(bool bBack)
+{
+	char **pFrom = bBack ? this->pBack : this->pForward;
+	int *iFrom = bBack ? &this->iBack : &this->iForward;
+	char sLeft[MAX_PATH_SIZE];
+	strcpy(sLeft, this->sDirectory);
+	while(*iFrom)
+	{
+		char *sTarget = pFrom[--(*iFrom)];
+		this->bTravelling = true;
+		const bool bThere = strcmpi(sTarget, sLeft) != 0 && this->Navigate(sTarget, true);
+		this->bTravelling = false;
+		free(sTarget);
+		if(!bThere)
+		{
+			continue;
+		}
+		Remember(bBack ? this->pForward : this->pBack, bBack ? &this->iForward : &this->iBack, sLeft);
+		//Coming back out of a directory, that one is selected, as with Up.
+		char sParent[MAX_PATH_SIZE];
+		FilePaths::ParentOf(sLeft, sParent);
+		if(strcmpi(sParent, this->sDirectory) == 0)
+		{
+			this->SelectName(FilePaths::NameOf(sLeft));
+		}
+		this->FocusItems();
+		break;
+	}
+	this->UpdateButtons();
+}
 
 //With bQuiet, it does not say why it failed.
 bool ExploreForm::Navigate(const char *sPath, bool bQuiet)
@@ -366,9 +448,23 @@ bool ExploreForm::Navigate(const char *sPath, bool bQuiet)
 		return false;
 	}
 
+	if(strcmpi(this->sDirectory, sNew) != 0)
+	{
+		if(!this->bTravelling && this->sDirectory[0])
+		{
+			Remember(this->pBack, &this->iBack, this->sDirectory);
+			while(this->iForward)
+			{
+				free(this->pForward[--this->iForward]);
+			}
+		}
+		this->ClearSearch();
+	}
 	strcpy(this->sDirectory, sNew);
 	this->Address.SetText(this->sDirectory);
-	this->Up.SetEnabled(strlen(this->sDirectory) > 3);
+	char sPlaceholder[FILE_MAX_NAME + 16];
+	snprintf(sPlaceholder, sizeof(sPlaceholder), "Search %s", FilePaths::IsRoot(this->sDirectory) ? this->sDirectory : FilePaths::NameOf(this->sDirectory));
+	this->Search.SetPlaceholder(sPlaceholder);
 	this->LoadList();
 
 	this->bSyncing = true;
@@ -399,6 +495,7 @@ bool ExploreForm::ReadItems(SYSFILEINFO **pOut, int *iOut)
 	int iSpace = 0;
 	bool bResult = true;
 
+	uint uSum = 0;
 	SYSFILEINFO Batch[8];
 	uint uPosition = 0;
 	while(true)
@@ -412,6 +509,11 @@ bool ExploreForm::ReadItems(SYSFILEINFO **pOut, int *iOut)
 		for(uint uItem = 0; uItem < uCount; uItem++)
 		{
 			if(!ViewSettings::IsDisplayed(&Batch[uItem]))
+			{
+				continue;
+			}
+			uSum += ItemNumber(&Batch[uItem]);
+			if(!this->MatchesSearch(&Batch[uItem]))
 			{
 				continue;
 			}
@@ -434,10 +536,43 @@ bool ExploreForm::ReadItems(SYSFILEINFO **pOut, int *iOut)
 		pItems = NULL;
 		iItemCount = 0;
 	}
+	else{
+		this->uListedSum = uSum;
+	}
 	this->SortItems(pItems, iItemCount);
 	*pOut = pItems;
 	*iOut = iItemCount;
 	return bResult;
+}
+
+//The name as the list displays it has what is in the search box, in upper or lower case.
+bool ExploreForm::MatchesSearch(const SYSFILEINFO *pInfo)
+{
+	if(!this->sSearch[0])
+	{
+		return true;
+	}
+	char sName[FILE_MAX_NAME + 8];
+	if(pInfo->uAttributes & FILEATTRIB_DIRECTORY)
+	{
+		strcpy(sName, pInfo->sName);
+	}
+	else{
+		FilePaths::DisplayName(pInfo->sName, sName);
+	}
+	for(const char *sStart = sName; *sStart; sStart++)
+	{
+		int i = 0;
+		while(this->sSearch[i] && ToUpper(sStart[i]) == ToUpper(this->sSearch[i]))
+		{
+			i++;
+		}
+		if(!this->sSearch[i])
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 static int CompareTimes(const SYSFILETIME *pA, const SYSFILETIME *pB)
@@ -614,6 +749,7 @@ void ExploreForm::UpdateStatus(void)
 		}
 		this->Status.SetText(this->Trash.RowCount() ? sText : "The Trash Bin is empty.");
 		this->UpdatePanels();
+		this->UpdateButtons();
 		return;
 	}
 	const int iCount = this->List.SelectedCount();
@@ -638,9 +774,10 @@ void ExploreForm::UpdateStatus(void)
 		this->Status.SetText(sText);
 	}
 	else{
-		this->Status.SetText(this->iItemCount ? "" : "This directory is empty.");
+		this->Status.SetText(this->iItemCount ? "" : this->sSearch[0] ? "No items match the search." : "This directory is empty.");
 	}
 	this->UpdatePanels();
+	this->UpdateButtons();
 }
 
 //How many items there are, and the disk.
@@ -648,8 +785,6 @@ void ExploreForm::UpdatePanels(void)
 {
 	char sText[MAX_PATH_SIZE];
 	const int iItems = this->bTrash ? this->Trash.RowCount() : this->iItemCount;
-	this->RestoreButton.SetEnabled(this->Trash.SelectedCount() > 0);
-	this->Empty.SetEnabled(this->Trash.RowCount() > 0);
 	snprintf(sText, sizeof(sText), (iItems == 1) ? "%d item" : "%d items", iItems);
 	this->Status.SetPanelText(this->CountPanel, sText);
 
@@ -687,15 +822,81 @@ void ExploreForm::OnTrashActivate(Component *pSender)
 	this->Files.Run(FILECOMMAND_PROPERTIES);
 }
 
+//What can not be done now is pale. Cut and Copy are for what is selected, in the tree when that has the focus.
+void ExploreForm::UpdateButtons(void)
+{
+	const uint uUsable = this->sDirectory[0] && !this->IsSilent(this->sDirectory) ? this->Files.Usable() : 0;
+	this->bPasteable = Clipboard::HasFiles();
+	this->BackButton->SetEnabled(this->iBack > 0);
+	this->ForwardButton->SetEnabled(this->iForward > 0);
+	this->UpButton->SetEnabled(strlen(this->sDirectory) > 3);
+	this->NewDirectoryButton->SetEnabled((uUsable & FILECOMMAND_NEW_DIRECTORY) != 0);
+	this->CutButton->SetEnabled((uUsable & FILECOMMAND_CUT) != 0);
+	this->CopyButton->SetEnabled((uUsable & FILECOMMAND_COPY) != 0);
+	this->PasteButton->SetEnabled((uUsable & FILECOMMAND_PASTE) != 0);
+	this->RenameButton->SetEnabled((uUsable & FILECOMMAND_RENAME) != 0);
+	this->DeleteButton->SetEnabled((uUsable & (this->bTrash ? FILECOMMAND_DELETE_FOREVER : FILECOMMAND_DELETE)) != 0);
+	this->DeleteButton->SetHint(this->bTrash ? "Delete for good (Del)" : "Delete (Del)");
+	this->PropertiesButton->SetEnabled((uUsable & FILECOMMAND_PROPERTIES) != 0);
+	this->RestoreButton->SetEnabled((uUsable & FILECOMMAND_RESTORE) != 0);
+	this->EmptyButton->SetEnabled((uUsable & FILECOMMAND_EMPTY_TRASH) != 0);
+}
+
+void ExploreForm::OnFocusMoved(Component *pSender)
+{
+	this->UpdateButtons();
+}
+
+void ExploreForm::RunCommand(uint uCommand)
+{
+	this->Files.Run(uCommand);
+	this->UpdateButtons();
+}
+
+void ExploreForm::OnNewDirectory(Component *pSender)
+{
+	this->RunCommand(FILECOMMAND_NEW_DIRECTORY);
+}
+
+void ExploreForm::OnCut(Component *pSender)
+{
+	this->RunCommand(FILECOMMAND_CUT);
+}
+
+void ExploreForm::OnCopy(Component *pSender)
+{
+	this->RunCommand(FILECOMMAND_COPY);
+}
+
+void ExploreForm::OnPaste(Component *pSender)
+{
+	this->RunCommand(FILECOMMAND_PASTE);
+}
+
+void ExploreForm::OnRename(Component *pSender)
+{
+	this->RunCommand(FILECOMMAND_RENAME);
+}
+
+void ExploreForm::OnDelete(Component *pSender)
+{
+	this->RunCommand(this->bTrash ? FILECOMMAND_DELETE_FOREVER : FILECOMMAND_DELETE);
+}
+
+void ExploreForm::OnProperties(Component *pSender)
+{
+	this->RunCommand(FILECOMMAND_PROPERTIES);
+}
+
 void ExploreForm::OnRestore(Component *pSender)
 {
 	this->FocusItems();	//Else the tree can be what it works on.
-	this->Files.Run(FILECOMMAND_RESTORE);
+	this->RunCommand(FILECOMMAND_RESTORE);
 }
 
 void ExploreForm::OnEmpty(Component *pSender)
 {
-	this->Files.Run(FILECOMMAND_EMPTY_TRASH);
+	this->RunCommand(FILECOMMAND_EMPTY_TRASH);
 }
 
 bool ExploreForm::TreeIsSource(void)
@@ -710,6 +911,57 @@ void ExploreForm::OnViewOpening(Component *pSender)
 {
 	this->ExtensionsItem->SetChecked(ViewSettings::ShowExtensions());
 	this->HiddenItem->SetChecked(ViewSettings::ShowHidden());
+	this->DropExtensionsItem->SetChecked(ViewSettings::ShowExtensions());
+	this->DropHiddenItem->SetChecked(ViewSettings::ShowHidden());
+}
+
+//Its menu drops down below the button. A second click closes it, as with the menu bar.
+void ExploreForm::OnViewButton(Component *pSender)
+{
+	if(this->ViewDrop.WasJustClosed())
+	{
+		return;
+	}
+	const Rect rButton = this->ViewButton->Area();
+	this->ViewDrop.Show(&this->CommandBar, rButton.iX, rButton.Bottom());
+}
+
+void ExploreForm::OnBack(Component *pSender)
+{
+	this->Travel(true);
+}
+
+void ExploreForm::OnForward(Component *pSender)
+{
+	this->Travel(false);
+}
+
+void ExploreForm::OnFind(Component *pSender)
+{
+	if(!this->bTrash)
+	{
+		this->Search.Focus();
+		this->Search.SelectAll();
+	}
+}
+
+//For another directory: it starts with all of its items.
+void ExploreForm::ClearSearch(void)
+{
+	this->sSearch[0] = '\0';	//First: OnSearch() then has nothing to do.
+	this->Search.SetText("");
+}
+
+void ExploreForm::OnSearch(Component *pSender)
+{
+	if(strcmp(this->sSearch, this->Search.Text()) == 0)
+	{
+		return;
+	}
+	strncpy(this->sSearch, this->Search.Text(), sizeof(this->sSearch) - 1);
+	this->sSearch[sizeof(this->sSearch) - 1] = '\0';
+	(void)this->UpdateList();
+	this->UpdateStatus();
 }
 
 //These two are for Desktop too: the settings are its own.
@@ -758,7 +1010,7 @@ void ExploreForm::OnRefresh(Component *pSender)
 
 void ExploreForm::OnKeys(Component *pSender)
 {
-	MessageBox::Show(this, "Enter opens, Backspace goes up, F2 renames, Del moves to the Trash Bin, Shift+Del deletes for good, F5 refreshes. Alt+Enter displays the properties, Ctrl+Shift+N makes a directory. Ctrl+X, Ctrl+C and "
+	MessageBox::Show(this, "Enter opens, Backspace goes up, Alt+Left goes back and Alt+Right forward, Ctrl+F searches the directory, F2 renames, Del moves to the Trash Bin, Shift+Del deletes for good, F5 refreshes. Alt+Enter displays the properties, Ctrl+Shift+N makes a directory. Ctrl+X, Ctrl+C and "
 		"Ctrl+V cut, copy and paste files, Ctrl+Shift+C copies their paths. Ctrl+L goes to the path at the top, where you can type another one.", "Keys", MB_OK, ICON_INFORMATION);
 }
 
@@ -786,7 +1038,24 @@ bool ExploreForm::OnKeyDown(const KEYPRESS *pKey)
 		this->FocusItems();
 		return true;
 	}
-	if(pKey->uKey == KEY_BACKSPACE && !(pKey->uModifiers & (KEYMOD_CTRL | KEYMOD_ALT)))
+	if(this->Search.Focused() && pKey->uKey == KEY_ESCAPE)
+	{
+		this->ClearSearch();
+		(void)this->UpdateList();
+		this->UpdateStatus();
+		this->FocusItems();
+		return true;
+	}
+	if(this->Search.Focused() && (pKey->uKey == KEY_RETURN || pKey->uKey == KEY_ARROWDOWN))
+	{
+		if(this->iItemCount && !this->List.SelectedCount())
+		{
+			this->List.SetSelectedRow(0);
+		}
+		this->FocusItems();
+		return true;
+	}
+	if(pKey->uKey == KEY_BACKSPACE && !this->Address.Focused() && !this->Search.Focused() && !(pKey->uModifiers & (KEYMOD_CTRL | KEYMOD_ALT)))
 	{
 		this->GoUp();
 		return true;

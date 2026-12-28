@@ -97,6 +97,7 @@ public:
 	void SetView(FileView *pView) { this->pView = pView; }
 	void AddTo(ContextMenu *pMenu, uint uCommands, bool bShortcuts);	//FILECOMMAND_*. With bShortcuts its items have their shortcuts.
 	void Run(uint uCommand);				//As if it was chosen, nothing if it can not be used now.
+	uint Usable(void);						//FILECOMMAND_* that can be used now, like for the buttons of a tool bar.
 
 	void Drag(Control *pSource);			//The selected files.
 	//sDirectory is what is under the mouse, sName how that is displayed. NULL if nothing can be dropped there.
@@ -107,7 +108,6 @@ private:
 	FileCommands(const FileCommands &);
 	FileCommands &operator=(const FileCommands &);
 
-	uint Usable(void);						//FILECOMMAND_*, now.
 	void Choose(uint uCommand);
 	void Open(void);
 	void RunBatchFile(void);

@@ -218,7 +218,10 @@ static const PROPERTYTYPE gToolBarButton[] = {
 	{ "Icon", PROPERTY_ICON, NULL, NULL },
 	{ "Image", PROPERTY_IMAGE, NULL, NULL },
 	{ "Hint", PROPERTY_TEXT, NULL, NULL },
+	{ "Text", PROPERTY_TEXT, NULL, NULL },
+	{ "DropDown", PROPERTY_BOOL, NULL, "false" },
 	{ "Enabled", PROPERTY_BOOL, NULL, "true" },
+	{ "Visible", PROPERTY_BOOL, NULL, "true" },
 	LAST_PROPERTY
 };
 

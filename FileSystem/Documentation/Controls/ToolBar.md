@@ -1,6 +1,6 @@
 # ToolBar
 
-`Forms/ToolBar.h`. A row of buttons with small pictures, under the menu bar. Everything of [Control](Control.md) also works.
+`Forms/ToolBar.h`. A row of buttons with small pictures, which can have a text too, under the menu bar. Everything of [Control](Control.md) also works.
 
 ```cpp
 MainForm::MainForm(void)
@@ -40,12 +40,17 @@ The pictures are [resources](../Guide/Resources.md) of the application. A [form]
 | `template <class TObject> ToolBarButton *Add(const Image *pImage, const char *sHint, TObject *pObject, void (TObject::*pMethod)(Component *))` | Adds a button, and returns its `ToolBarButton`, which the bar owns. The picture has 16 x 16 pixels. The bar does not own that: it has to stay, like that of a [resource](../Guide/Resources.md) |
 | `ToolBarButton *Add(const Image *pImage, const char *sHint)` | The same without a handler: `pButton->Click.Add(this, &MyForm::OnSave)` adds one |
 | `void AddSeparator()` | A line between two groups |
-| `const char *Hint()` | What the button under the mouse does, `""` if there is none |
-| `Rect PartArea(int iIndex)` | Where a button or a separator is, in the bar. They count from 0, in the order in which they were added. Empty if there are not that many |
+| `const char *Hint()` | What the button under the mouse does, `""` if there is none. It is also displayed in a box below the button, when the mouse rests on it |
+| `Rect PartArea(int iIndex)` | Where a button or a separator is, in the bar. They count from 0, in the order in which they were added. Empty if there are not that many, or it is not displayed |
 
 | Member of `ToolBarButton` | What it does |
 |---|---|
 | `void SetEnabled(bool bEnabled)`<br>`bool Enabled()` | A disabled button is pale, and can not be clicked |
+| `void SetVisible(bool bVisible)`<br>`bool Visible()` | An invisible one takes no room. A separator is only displayed between two buttons that are |
+| `void SetText(const char *sText)` | A text at the right of the picture, `""` for none. When they do not all fit, the bar displays only the pictures |
+| `void SetHint(const char *sHint)` | Another hint than the one that `Add()` got |
+| `void SetDropDown(bool bDropDown)` | A small arrow at the right, for a button that opens a menu |
+| `Rect Area()` | Where it is, in the bar. Empty when it is not visible |
 
 | Event | When |
 |---|---|
@@ -53,6 +58,18 @@ The pictures are [resources](../Guide/Resources.md) of the application. A [form]
 | `HintChanged` | The mouse is over another button, or over none |
 
 The bar never gets the focus, so the editor keeps it when a button is clicked. `TOOLBAR_DEFAULT_HEIGHT` is 28 pixels.
+
+A button that opens a menu shows it below itself. `WasJustClosed()` lets a second click close it:
+
+```cpp
+void MainForm::OnViewButton(Component *pSender)
+{
+	if(!this->ViewDrop.WasJustClosed())
+	{
+		this->ViewDrop.Show(&this->Tools, this->pViewButton->Area().iX, this->pViewButton->Area().Bottom());
+	}
+}
+```
 
 ## From Control
 
