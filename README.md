@@ -10,7 +10,7 @@ TediOS (pronounced tedious, because it was a pain in the a$$ to write taking me 
 - It come bundled with a C/C++ compiler, a robust development IDE (we call Visual Dev), full API documentation in `C:\Documentation`.
 - Includes a full HTTP MCP for building, debugging, and much more with your favorite LLM. TediOS loves Qwen 4!
 - Come bundled with a port of Git, SSH and SCP.
-- Supports standard Remote Desktop protocol, just run `RdpServ password` to set the RDP password them connect with a tool like MSTSC.exe.
+- Supports standard Remote Desktop protocol, just run `RdpServ password` to set the RDP password then connect with a tool like MSTSC.exe.
   - Even supports connecting drives and clipboard!
 
 __TediOS building itself, yeah - it can do that__
