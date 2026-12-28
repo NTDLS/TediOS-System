@@ -209,6 +209,13 @@ uint GetThreadId(void)
 	return SysCall(SYS_THREAD_GETID);
 }
 
+ui64 GetThreadCpuTime(void)
+{
+	ui64 uMicroseconds = 0;
+	SysCall(SYS_THREAD_GETCPUTIME, (uintptr_t)&uMicroseconds);
+	return uMicroseconds;
+}
+
 void YieldThread(void)
 {
 	SysCall(SYS_THREAD_YIELD);

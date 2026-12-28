@@ -201,6 +201,7 @@ namespace Scheduler {
 	void AbandonAll(void);		//Gives back every mutex that this thread has, however often it was taken. For a process that crashes in a system call.
 
 	bool SetThreadBase(uintptr_t uBase);	//Of the current thread. False if that can not be an address of a process.
+	ui64 CpuMicroseconds(void);			//That the current thread has run.
 	const byte *FpuState(THREAD *pThread);	//As FXSAVE stores it, of a thread that does not run and has bFpuUsed.
 	void HandleFpuTrap(void);	//The "device not available" exception: an FPU or SSE instruction after a switch.
 

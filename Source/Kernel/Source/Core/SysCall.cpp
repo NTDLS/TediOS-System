@@ -720,6 +720,11 @@ static uintptr_t Dispatch(struct regs *r)
 		case SYS_MEM_RELEASE:
 			uResult = VirtualMemory::Release(uP1, uP2);
 			break;
+		case SYS_THREAD_GETCPUTIME:
+			RequireOutput(r, uP1, sizeof(ui64));
+			*(ui64 *)uP1 = Scheduler::CpuMicroseconds();
+			uResult = true;
+			break;
 		case SYS_THREAD_SUSPEND:
 			uResult = Debugging::SuspendThread(uP1);
 			break;

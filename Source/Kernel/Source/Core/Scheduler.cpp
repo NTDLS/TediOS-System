@@ -281,6 +281,16 @@ static void WriteThreadBase(uintptr_t uBase)
 }
 
 //The processor does not accept every number, and crashes in the kernel instead of the process.
+//That of the slices before, and of this one. With interrupts off, so that no switch changes the two in between.
+ui64 Scheduler::CpuMicroseconds(void)
+{
+	const uint uFlags = Irq_Save();
+	const THREAD *pThread = Current();
+	const ui64 uMicroseconds = pThread->uCpuMicroseconds + (GetMicroseconds() - pThread->uRunStartMicroseconds);
+	Irq_Restore(uFlags);
+	return uMicroseconds;
+}
+
 bool Scheduler::SetThreadBase(uintptr_t uBase)
 {
 	if(uBase >= PROCESS_FORMS_LIMIT)
