@@ -150,6 +150,11 @@ void Keyboard::GetKey(KEYPRESS *pOut)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+bool Keyboard::HasKey(void)
+{
+	return SysCall(SYS_KBD_HASKEY) != 0;
+}
+
 bool Keyboard::TryGetKey(KEYPRESS *pOut)
 {
 	return SysCall(SYS_KBD_GETKEY, (uintptr_t)pOut, false) != 0;

@@ -1,5 +1,5 @@
 /*
-    ioctl(), only for the size of the console. See Unix.cpp.
+    ioctl(), for the size of the console and for sockets. See Unix.cpp.
 */
 #ifndef _TEDIOS_SYS_IOCTL_H_
 #define _TEDIOS_SYS_IOCTL_H_
@@ -9,6 +9,8 @@ extern "C" {
 #endif
 
 #define TIOCGWINSZ	0x5413
+#define FIONREAD	0x541B	/* int *: the bytes of a socket that can be read at once, without waiting. */
+#define FIONBIO		0x5421	/* int *: not 0 is O_NONBLOCK. */
 
 struct winsize {
 	unsigned short ws_row;

@@ -12,7 +12,8 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Platform.h"
+#include "Descriptors.h"
+#include <sys/socket.h>
 #include <stdio.h>
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -21,33 +22,6 @@
 #define NO_POSITION			0xFFFFFFFFFFFFFFFFull
 #define NULL_DEVICE			"/dev/null"
 #define INPUT_LINE			4096
-
-enum FILEKIND {
-	KIND_FILE,
-	KIND_DIRECTORY,		//Only for fstat().
-	KIND_INPUT,
-	KIND_OUTPUT,
-	KIND_NOTHING		//NULL_DEVICE: empty, and forgets what is written.
-};
-
-//What a number stands for. dup() makes two numbers for one of these.
-struct OPENFILE {
-	FILEKIND Kind;
-	uint uReferences;		//The numbers, and the calls that use it now. gFilesLock is for this one.
-	int iFlags;				//O_*
-	bool bDelete;			//When it is closed.
-	uint uHandle;
-	ui64 uPosition;			//For C.
-	ui64 uHandlePosition;	//For the kernel, or NO_POSITION when it is not known.
-	char *sPath;
-
-	//KIND_INPUT without a pipe: the line that was typed, and how much of it was read.
-	char *sLine;
-	uint uLineLength;
-	uint uLineRead;
-
-	Mutex Lock;				//For everything but uReferences.
-};
 
 struct FILENUMBER {
 	OPENFILE *pFile;
@@ -82,7 +56,7 @@ static void PrepareLocked(void)
 }
 
 //Closes it when nothing uses it any more.
-static bool Release(OPENFILE *pFile)
+bool Newlib::ReleaseFile(OPENFILE *pFile)
 {
 	gFilesLock.Lock();
 	const bool bLast = --pFile->uReferences == 0;
@@ -100,26 +74,14 @@ static bool Release(OPENFILE *pFile)
 			FileSystem::DeleteFile(pFile->sPath);
 		}
 	}
+	else if(pFile->Kind == KIND_SOCKET)
+	{
+		bResult = Newlib::CloseSocket(pFile);
+	}
 	free(pFile->sPath);
 	free(pFile);
 	return bResult;
 }
-
-//The file of a number for as long as this object exists, also when another thread closes it. NULL with errno if there is none.
-class UsedFile {
-public:
-	UsedFile(int iFile);
-	~UsedFile(void);
-
-	OPENFILE *operator->(void) const { return this->pFile; }
-	OPENFILE *Get(void) const { return this->pFile; }
-
-private:
-	UsedFile(const UsedFile &);
-	UsedFile &operator=(const UsedFile &);
-
-	OPENFILE *pFile;
-};
 
 UsedFile::UsedFile(int iFile)
 {
@@ -139,13 +101,12 @@ UsedFile::~UsedFile(void)
 	if(this->pFile)
 	{
 		const int iError = errno;
-		Release(this->pFile);
+		Newlib::ReleaseFile(this->pFile);
 		errno = iError;
 	}
 }
 
-//Gives the file the lowest number from iFirst on. -1 with errno if all are used.
-static int AddNumber(OPENFILE *pFile, int iFirst)
+int Newlib::AddNumber(OPENFILE *pFile, int iFirst)
 {
 	MutexGuard Guard(&gFilesLock);
 	PrepareLocked();
@@ -258,10 +219,10 @@ extern "C" int open(const char *sPath, int iFlags, ...)
 			return Newlib::Fail(iError);
 		}
 	}
-	const int iFile = AddNumber(pFile, 0);
+	const int iFile = Newlib::AddNumber(pFile, 0);
 	if(iFile < 0)
 	{
-		Release(pFile);
+		Newlib::ReleaseFile(pFile);
 		return Newlib::Fail(EMFILE);
 	}
 	return iFile;
@@ -287,7 +248,7 @@ extern "C" int close(int iFile)
 	{
 		return Newlib::Fail(EBADF);
 	}
-	return Release(pFile) ? 0 : Newlib::FailFile();
+	return Newlib::ReleaseFile(pFile) ? 0 : Newlib::FailFile();
 }
 
 void Newlib::CloseFiles(void)
@@ -496,6 +457,10 @@ extern "C" ssize_t read(int iFile, void *pOut, size_t uBytes)
 	{
 		return Newlib::Fail(EBADF);
 	}
+	if(File->Kind == KIND_SOCKET)
+	{
+		return recv(iFile, pOut, uBytes, 0); //Without the lock: another thread can send while this waits.
+	}
 	MutexGuard Guard(&File->Lock);
 	switch(File->Kind)
 	{
@@ -538,6 +503,10 @@ extern "C" ssize_t write(int iFile, const void *pIn, size_t uBytes)
 	if(Newlib::CheckBreak())
 	{
 		return -1;
+	}
+	if(File->Kind == KIND_SOCKET)
+	{
+		return CanWrite(File->iFlags) ? send(iFile, pIn, uBytes, 0) : Newlib::Fail(EBADF);
 	}
 	MutexGuard Guard(&File->Lock);
 	if(File->iFlags & O_APPEND)
@@ -632,6 +601,10 @@ extern "C" int fstat(int iFile, struct stat *pOut)
 		case KIND_NOTHING:
 			pOut->st_mode = S_IFCHR | S_IRUSR | S_IWUSR;
 			return 0;
+		case KIND_SOCKET:
+			//Those of pipe() can only do one of the two.
+			pOut->st_mode = (((File->iFlags & O_ACCMODE) == O_RDWR) ? S_IFSOCK : S_IFIFO) | S_IRUSR | S_IWUSR;
+			return 0;
 		default:
 			break;
 	}
@@ -677,7 +650,7 @@ static int Duplicate(int iFile, int iFirst)
 	{
 		return Newlib::Fail(EINVAL);
 	}
-	const int iNew = AddNumber(File.Get(), iFirst);
+	const int iNew = Newlib::AddNumber(File.Get(), iFirst);
 	if(iNew >= 0)
 	{
 		MutexGuard Guard(&gFilesLock);
@@ -711,7 +684,7 @@ int dup2(int iFile, int iNew)
 	gFilesLock.Unlock();
 	if(pOld)
 	{
-		Release(pOld);
+		Newlib::ReleaseFile(pOld);
 	}
 	return iNew;
 }
@@ -738,9 +711,9 @@ extern "C" int fcntl(int iFile, int iCommand, ...)
 			gFiles[iFile].iFlags = iArgument & FD_CLOEXEC; //Another process never gets the files of this one.
 			return 0;
 		case F_GETFL:
-			return File->iFlags & (O_ACCMODE | O_APPEND);
+			return File->iFlags & (O_ACCMODE | O_APPEND | O_NONBLOCK);
 		case F_SETFL:
-			File->iFlags = (File->iFlags & ~O_APPEND) | (iArgument & O_APPEND);
+			File->iFlags = (File->iFlags & ~(O_APPEND | O_NONBLOCK)) | (iArgument & (O_APPEND | O_NONBLOCK));
 			return 0;
 		default:
 			return Newlib::Fail(EINVAL);

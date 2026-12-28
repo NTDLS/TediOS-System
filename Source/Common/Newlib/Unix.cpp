@@ -5,7 +5,8 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Platform.h"
+#include "Descriptors.h"
+#include <sys/socket.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <sys/ioctl.h>
@@ -335,6 +336,19 @@ int setrlimit(int iWhat, const struct rlimit *pIn)
 
 int ioctl(int iFile, unsigned long uRequest, ...)
 {
+	if(uRequest == FIONBIO || uRequest == FIONREAD)
+	{
+		va_list Arguments;
+		va_start(Arguments, uRequest);
+		int *pValue = va_arg(Arguments, int *);
+		va_end(Arguments);
+		if(uRequest == FIONREAD)
+		{
+			return Newlib::BytesToRead(iFile, pValue);
+		}
+		const int iFlags = fcntl(iFile, F_GETFL);
+		return (iFlags < 0) ? -1 : fcntl(iFile, F_SETFL, *pValue ? (iFlags | O_NONBLOCK) : (iFlags & ~O_NONBLOCK));
+	}
 	if(uRequest != TIOCGWINSZ)
 	{
 		return Newlib::Fail(EINVAL);

@@ -25,6 +25,7 @@ namespace Keyboard {
 	char GetKey(void);				//Waits for a key. Returns 0 for a key without a character, like the arrows.
 	void GetKey(KEYPRESS *pOut);	//Waits for a key. Also has the arrows, function keys, Shift, Ctrl and Alt.
 	bool TryGetKey(KEYPRESS *pOut);	//The same, but returns false if no key has been pressed.
+	bool HasKey(void);				//Is there one for GetKey()? It stays there.
 	char GetAnswer(const char *sKeys);	//Waits for one of these capital letters, like "YN", and displays it. 0 if CTRL+C cancelled it.
 	//The keys that are down now, for games. False, and no keys, if another application has the keyboard. A key that was pressed and
 	//	released in between is missing: use KEYPRESSes for what must never be missed.

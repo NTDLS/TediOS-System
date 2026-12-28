@@ -29,6 +29,9 @@ Ours:
   Threads.cpp       errno and the like for each thread, and the locks.
   Pthreads.cpp      pthread.h, with the threads of TediOS.
   Unix.cpp          mmap(), statvfs(), uname(), getrlimit() and ioctl().
+  Descriptors.h     What a file number stands for.
+  Sockets.cpp       sys/socket.h, poll() and select(), socketpair() and pipe().
+  Names.cpp         arpa/inet.h and netdb.h.
   Memory.cpp        malloc() with the heap of TediOS.
   Errors.cpp        The errors of TediOS as errno.
   ComplexLong.c     The complex functions for a long double.

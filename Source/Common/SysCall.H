@@ -270,10 +270,13 @@ enum SYSCALLNUMBER {
 								//	uDns is then used instead of the DNS servers of DHCP, if it has any.
 	SYS_NET_PING,				//(uint uIp, uint uTimeout, uint uSequence) -> round trip in milliseconds, or NET_TIMEOUT
 	SYS_NET_RESOLVE,			//(const char *sName, uint *pIp) -> bool, a name like "example.com", or "10.0.0.1"
-	SYS_NET_CONNECT,			//(uint uIp, uint uPort, uint uTimeout) -> handle of a TCP connection, 0 if it failed
-	SYS_NET_LISTEN,				//(uint uPort) -> handle that waits for TCP connections, 0 if it failed
+	SYS_NET_CONNECT,			//(uint uIp, uint uPort, uint uTimeout, uint uFlags) -> handle of a TCP connection, 0 if it failed. With
+								//	NET_NOWAIT it does not wait for the answer: SYS_NET_POLL says when it can send, or that it failed.
+	SYS_NET_LISTEN,				//(uint uPort) -> handle that waits for TCP connections, 0 if it failed. Port 0 picks a free one, which
+								//	SYS_NET_GETPEER tells.
 	SYS_NET_ACCEPT,				//(uint uHandle, uint uTimeout) -> handle of the next connection, 0 if none came in time
-	SYS_NET_SEND,				//(uint uHandle, const void *pIn, uint uBytes) -> uBytes, or NET_ERROR
+	SYS_NET_SEND,				//(uint uHandle, const void *pIn, uint uBytes, uint uFlags) -> uBytes, or NET_ERROR. With NET_NOWAIT:
+								//	what there was room for, which can be less, or NET_TIMEOUT if there was none.
 								//	Returns when the data is in the send buffer, which can mean waiting for the other side.
 	SYS_NET_RECEIVE,			//(uint uHandle, void *pOut, uint uMaxBytes, uint uTimeout) -> bytes, 0 when the other side
 								//	has closed the connection and everything was read, NET_TIMEOUT or NET_ERROR
@@ -472,7 +475,12 @@ enum SYSCALLNUMBER {
 	SYS_SHARED_MAP,				//(uint uShared, uint uAccess) -> where it is in this process, 0 if it failed. MEMORYACCESS_READ or WRITE.
 								//	SYS_MEM_RELEASE of that address and its size takes it away. It stays when the handle is closed.
 	SYS_SHARED_GETSIZE,			//(uint uShared) -> its bytes, whole pages, 0 if it is not shared memory.
-	SYS_HANDLE_CLOSE			//(uint uHandle) -> bool. A channel or shared memory.
+	SYS_HANDLE_CLOSE,			//(uint uHandle) -> bool. A channel or shared memory.
+	SYS_NET_POLL,				//(NETPOLL *pItems, uint uCount, uint uTimeout) -> how many have something in uReady, 0 when the time is up
+								//	or CTRL+C came. Waits for any of them. NET_ERROR for more than NETPOLL_MAX, or without memory.
+	SYS_NET_SHUTDOWN,			//(uint uHandle) -> bool. Nothing more is sent on this connection: the other side gets what is left and then
+								//	the end. It can still be read from.
+	SYS_KBD_HASKEY				//() -> bool, a key was pressed that SYS_KBD_GETKEY has not taken yet. It stays.
 };
 
 #define CHANNEL_MAX_BYTES		65536u		//Of one message.
@@ -1231,6 +1239,21 @@ typedef struct _tag_Disk_Info {
 	ui64 uFree;			//In bytes.
 	char sName[DISK_NAME_SIZE];	//Of DISKTYPE_SERVED, "" for the others.
 } SYSDISKINFO, *LPSYSDISKINFO;
+
+#define NET_NOWAIT				1u		//SYS_NET_CONNECT and SYS_NET_SEND.
+#define NETPOLL_MAX				1024u	//Items of one SYS_NET_POLL.
+//What is so of a handle, see NETPOLL. The last three are also there without asking for them.
+#define NETPOLL_IN				0x01	//Receive or accept does not wait: there is data, a connection, or the end.
+#define NETPOLL_OUT				0x04	//There is room to send.
+#define NETPOLL_ERROR			0x08	//The connection was reset or could not be made.
+#define NETPOLL_HANGUP			0x10	//Both directions have ended.
+#define NETPOLL_INVALID			0x20	//Not a handle of this process.
+
+typedef struct _tag_Net_Poll {
+	uint uHandle;		//Of TCP, listening or UDP.
+	ushort uWanted;		//NETPOLL_IN and NETPOLL_OUT.
+	ushort uReady;		//What is so.
+} NETPOLL;
 
 #define NET_ERROR				0xFFFFFFFFu
 #define NET_TIMEOUT				0xFFFFFFFEu

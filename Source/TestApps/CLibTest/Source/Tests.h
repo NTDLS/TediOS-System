@@ -25,6 +25,7 @@ void TestSystem(void);		//System.c
 void TestObjects(void);		//Objects.cpp
 void TestThreads(void);		//Objects.cpp
 void TestPosix(void);		//Posix.c
+void TestSockets(void);		//Sockets.c
 
 #ifdef __cplusplus
 }
