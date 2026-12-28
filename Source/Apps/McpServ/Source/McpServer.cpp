@@ -42,6 +42,7 @@ static const TOOLLIST * const gLists[] = { &gSystemTools, &gFileTools, &gSourceT
 static const char gInstructions[] =
 	"These tools run inside " OS_NAME " " OS_VERSION ", a small x86-64 operating system of its own (not Windows, not Linux), and control all of it. Use them to debug the "
 	"system and to develop applications for it.\n"
+	"- Read C:\\Documentation\\Guide\\McpTips.md before you start: what goes wrong most often, and how to make a test machine that skips Setup.\n"
 	"- Paths look like C:\\Apps\\Notepad\\Notepad.bxe. Capitals do not matter. Applications are ELF files named .bxe, libraries .BXL, drivers .bxd. C:\\Documentation has everything about "
 	"the system and its API as .md files: start with C:\\Documentation\\Guide\\README.md, and use search_files there before you guess.\n"
 	"- run_command runs any command of the shell and gives its text: dir, copy, del, git, g++ and so on. \"help\" lists its commands.\n"
