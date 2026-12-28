@@ -6,6 +6,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "Platform.h"
+#include <unistd_np.h>
 #include <malloc.h>
 #include <process.h>
 #include <pwd.h>
@@ -268,6 +269,11 @@ int gethostname(char *sOut, size_t uSize)
 int getdtablesize(void)
 {
 	return OPEN_MAX;
+}
+
+char getbootdisk_np(void)
+{
+	return (char)SysCall(SYS_SYSTEM_GETBOOTDISK);
 }
 
 //Random numbers that nobody can guess. At most 256 bytes, as elsewhere.
