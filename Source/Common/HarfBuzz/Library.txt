@@ -1,0 +1,25 @@
+# HarfBuzz: which letters of a font a text becomes, and where they go. For WebKit. See README.txt.
+separate
+archive
+uses LibStdCxx
+uses Newlib
+uses FreeType
+
+option -O3
+option -w
+option -ffunction-sections
+option -fdata-sections
+option -Wa,-mrelax-relocations=no
+
+define __TediOS__=1
+cpp-option -std=gnu++17
+cpp-option -fno-exceptions
+cpp-option -fno-rtti
+cpp-option -fno-threadsafe-statics
+
+define HAVE_FREETYPE=1
+define HAVE_PTHREAD=1
+
+user-include Original
+
+source Original\harfbuzz.cc
