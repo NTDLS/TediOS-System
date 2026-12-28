@@ -13,6 +13,7 @@
 | `FilePaths.h` | Parts of paths, and lists of them |
 | `ViewSettings.h` | Whether the user wants to see hidden files, and the extensions of shortcuts |
 | `TrashView.h` | The list with what is in the Trash Bin |
+| `TaskPins.h` | What is pinned to the Task menu |
 
 ## The menu for files
 
@@ -83,6 +84,7 @@ private:
 | `FILECOMMAND_CUT`, `FILECOMMAND_COPY`, `FILECOMMAND_PASTE` | With the clipboard |
 | `FILECOMMAND_COPY_NAME`, `FILECOMMAND_COPY_PATH` | Copies the name, or the complete path, as text |
 | `FILECOMMAND_RENAME` | Asks for another name |
+| `FILECOMMAND_PIN` | [Pins](#what-is-pinned-to-the-task-menu) all that is selected to the Task menu. When the first one is pinned it reads *Unpin from Task menu*, and unpins them |
 | `FILECOMMAND_DELETE`, `FILECOMMAND_DELETE_FOREVER` | See [below](#the-trash-bin) |
 | `FILECOMMAND_EXTRACT`, `FILECOMMAND_ADD_TO_ZIP` | [Zip files](Zip.md) |
 | `FILECOMMAND_NEW_DIRECTORY` | Makes a directory |
@@ -152,6 +154,40 @@ An application starts, a shortcut does what it says, a directory opens in Explor
 | `char sIcon[APPLICATION_MAX_PATH]` | The name of an icon of `System\Icons`, or the path of a PNG file. Empty for the one of the application |
 
 `SHORTCUT_EXTENSION` is `.lnk`, and `ZIP_EXTENSION` is `.zip`.
+
+## What is pinned to the Task menu
+
+```cpp
+#include "Common/FileTools/TaskPins.h"
+
+TaskPins::Pin("C:\\Files\\Notes.txt");		//Reads TaskMenu.yaml, adds it and writes it.
+
+TaskPins *pPins = new TaskPins;			//For more than one change. It is large for the stack.
+pPins->Load();
+pPins->Move(2, 0);
+pPins->Save();
+delete pPins;
+```
+
+The list is `Apps\Desktop\TaskMenu.yaml`, which the [Task menu](../Guide/Desktop.md#pinned-items) reads again when it changes. A `TaskPin` has `char sPath[APPLICATION_MAX_PATH]`,
+the complete path, and `char sName[FILE_MAX_NAME]`, what is displayed instead of the name of the file, or empty.
+
+| Member of `TaskPins` | What it does |
+|---|---|
+| `TaskPins()` | Empty |
+| `void Load()` | Reads the list. It is empty if there is no file |
+| `bool Save() const` | Writes it. `false` with `FileSystem::LastErrorText()` |
+| `uint Count() const`<br>`const TaskPin *Get(uint uIndex) const` | How many, and one of them, from 0 |
+| `int Find(const char *sPath) const` | Its index, or -1 |
+| `bool Add(const char *sPath)` | At the end. `true` if it is pinned now, `false` if there is no room for more than `TASKPINS_MAX` (32) |
+| `void Remove(uint uIndex)` | Takes one off |
+| `void Move(uint uFrom, uint uTo)` | It is at `uTo` afterwards |
+| `void Rename(uint uIndex, const char *sName)` | What is displayed, empty for the name of the file |
+| `uint Signature() const` | Changes with what is pinned |
+| `static bool IsPinned(const char *sPath)` | Reads the list to say so |
+| `static bool Pin(const char *sPath)`<br>`static bool Unpin(const char *sPath)` | Reads the list, changes it and writes it. `false` if that could not be done |
+
+`TASKPINS_FILE` is `TaskMenu.yaml`.
 
 ## Paths
 

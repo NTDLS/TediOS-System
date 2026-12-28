@@ -82,7 +82,7 @@ bool TaskPins::Save(void) const
 	DesktopDirectory(sDesktop);
 	AppSettings::GetPath("Desktop", TASKPINS_FILE, sFile);
 	File Output;
-	if(!Output.Open(sFile, FILE_WRITE | FILE_CREATE))
+	if(!Output.Open(sFile, FILE_WRITE | FILE_CREATE | FILE_TRUNCATE))
 	{
 		return false;
 	}

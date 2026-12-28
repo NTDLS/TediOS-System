@@ -9,6 +9,7 @@ shortcuts and a clock. Its settings are files next to it, in `Apps\Desktop`. Tha
 | `Apps\Desktop\Contents` | Everything in it is an icon on the desktop. |
 | `Apps\Desktop\Menu` | Everything in it is an item of the Task menu, a directory can be opened in *All applications*, also in directories (8 deep). |
 | `Apps\Desktop\Taskbar` | Everything in it is an icon on the taskbar, beside the clock. |
+| `Apps\Desktop\TaskMenu.yaml` | What is [pinned to the Task menu](#pinned-items). |
 | `Apps\Desktop\Layout.yaml` | Where each icon is. Desktop writes it. |
 | `Apps\Desktop\Settings.yaml` | The color and the size of the desktop, and the [volume](#volume). |
 
@@ -59,6 +60,7 @@ An installed system keeps its own `Settings.yaml`, so add the line there.
 | Display | The sizes that the screen has |
 | Mouse | The time between the clicks of a double click, with a place to try it, and the lines that a step of the wheel scrolls |
 | Clock | How the time and the date are displayed, with 9:05 on March 25 as the example, the time zone, and the summer time |
+| Task menu | What is [pinned](#pinned-items): add, remove, rename and move |
 
 A color is one of the squares, or typed like `#306080`.
 
@@ -207,13 +209,13 @@ closes it. One click on an item opens it.
 
 | Part | What it has |
 |---|---|
-| The left column | The files of `Menu` itself, not those in its directories |
+| The left column | What is [pinned](#pinned-items) |
 | *All applications* | Everything in `Menu`. A directory opens and closes in the list. *Back* returns |
 | *Search...* | What is typed displays the 5 best matches in place of the list, the best one marked: Enter opens it |
 | The right column | *Computer*, *Desktop*, *Trash Bin*, *Preferences*, *Task Manager*, *Run...* and *Help*, which is this documentation |
 | *Shutdown* | See [Ending the session](#ending-the-session). The arrow beside it displays *Restart* and *Exit to shell* |
 
-The search box has the keys as soon as the menu is open, so just type. It looks in all files of `Menu`, also those in directories, and in the items of
+The search box has the keys as soon as the menu is open, so just type. It looks in what is pinned, in all files of `Menu`, also those in directories, and in the items of
 the right column, *Restart* and *Exit to shell*. Names that start with what was typed come first, then those with a word that does (`man` finds *Task
 Manager*), then those that have it anywhere. Among those, the shorter name is first. Esc empties the box.
 
@@ -223,12 +225,47 @@ Manager*), then those that have it anywhere. Among those, the shorter name is fi
 | Right | Opens the marked directory, else goes to the right column. On *Shutdown* it displays *Restart* and *Exit to shell* |
 | Left | Goes back to the left column, or closes the directory |
 | Enter | Opens what is marked |
+| Shift+F10 | The menu of the right button, for the marked item |
 | Esc | Empties the search box, goes back from *All applications*, or closes the menu |
 
 With text in the search box, Left and Right move in it. Desktop reads the files of `Menu` when it starts, so that the menu opens at once, and looks every
 2 seconds whether they have changed.
 
 The Windows key opens the menu from any form, with its first item marked for the arrow keys and Enter. Pressed again, it closes the menu.
+
+### Pinned items
+
+Applications, files, directories and shortcuts can be pinned. There are three ways:
+
+- *Pin to Task menu* in the menu of the right button on an icon of the desktop or a file in Explore.
+- Drag them onto Task.
+- The right button on an item of *All applications* or of the search, or *Add...* on the tab *Task menu* of the [preferences](#preferences).
+
+The right button on an item at the left has *Open*, *Pin to Task menu* or *Unpin from Task menu*, *Rename...*, *Move up*, *Move down*,
+*Pin to taskbar* and *Properties...*. A pinned item can also be dragged up or down. *Rename...* only changes what the Task menu displays: an empty name
+gives the name of the file again.
+
+The list is `Apps\Desktop\TaskMenu.yaml`. A path without a disk is in the directory of Desktop. A pinned file that is not there is not displayed, and
+stays in the list.
+
+```yaml
+pinned:
+  - path: 'Menu\Browser.lnk'
+  - path: 'C:\Files\Notes.txt'
+    name: 'My notes'
+```
+
+### The menus of the taskbar
+
+| The right button on | Has |
+|---|---|
+| An empty place of the taskbar | *Preferences...*, *Task Manager*, *Show desktop* |
+| Task | *Preferences...*, *Open the menu's directory* |
+| The button of a form | *Restore*, *Minimize*, *Maximize*, *Close*, *Pin to taskbar* |
+| A shortcut beside the clock | *Open*, *Unpin from taskbar* |
+
+*Pin to taskbar* makes a shortcut in `Apps\Desktop\Taskbar` for the application of the form. *Unpin from taskbar* deletes the shortcut. *Preferences...*
+from these menus opens on the tab *Task menu*.
 It works when it is released, and not after another key was pressed with it.
 
 The taskbar has a button for each form of the applications that Desktop started, and of those that they started, like from
@@ -269,7 +306,7 @@ all the [games](Applications.md#games) and Cube, `Tools` with [SQL Studio](Appli
 ## The code
 
 `Source/Apps/Desktop/Source`: `Shortcut.cpp` reads the directories and the settings,
-`Background.cpp` has the icons (`IconView`), `Taskbar.cpp` the taskbar, `TaskMenu.cpp` the Task menu, `HotKeys.cpp` the keys, `SwitcherForm.cpp` the carousel of Alt+Tab, `Volume.cpp` the volume, `EndSession.cpp` exiting, restarting and shutting down, `Display.cpp` the form for the size of the screen. Shortcuts, the menu for files and dragging them
+`Background.cpp` has the icons (`IconView`), `Taskbar.cpp` the taskbar, `TaskMenu.cpp` the Task menu, `TaskbarMenus.cpp` the menus of the taskbar, `TaskMenuPage.cpp` its tab of the preferences, `HotKeys.cpp` the keys, `SwitcherForm.cpp` the carousel of Alt+Tab, `Volume.cpp` the volume, `EndSession.cpp` exiting, restarting and shutting down, `Display.cpp` the form for the size of the screen. Shortcuts, the menu for files and dragging them
 are in the library [FileTools](../Libraries/FileTools.md). 
 
 | Constant | Where | Value | Meaning |
