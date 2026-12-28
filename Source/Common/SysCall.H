@@ -455,7 +455,8 @@ enum SYSCALLNUMBER {
 	SYS_THREAD_SUSPEND,			//(uint uId) -> bool. Another thread of this process does not run its own code until it is resumed; returns once it
 								//	stopped. False also if the caller is being suspended itself. Each call needs its own SYS_THREAD_RESUME.
 	SYS_THREAD_RESUME,			//(uint uId) -> bool, false if it was not suspended.
-	SYS_THREAD_GETREGISTERS		//(uint uId, DEBUGREGISTERS *pOut) -> bool. Of a suspended thread of this process: what it has in its own code.
+	SYS_THREAD_GETREGISTERS,	//(uint uId, DEBUGREGISTERS *pOut) -> bool. Of a suspended thread of this process: what it has in its own code.
+	SYS_THREAD_GETCPUTIME		//(ui64 *pOut) -> bool. Microseconds that the calling thread has run.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

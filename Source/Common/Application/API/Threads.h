@@ -42,6 +42,7 @@ void ExitThread(int iExitCode); //Does not return. Its stack is freed by WaitThr
 //	PROCESS_RUNNING if the time was up or CTRL+C came first, PROCESS_NOT_FOUND if there is no such thread.
 uint WaitThread(uint uId, uint uTimeout, int *pExitCode);
 uint GetThreadId(void);
+void GetThreadStack(void **ppLowest, uintptr_t *pBytes);	//The addresses that the stack of the calling thread can use.
 ui64 GetThreadCpuTime(void);		//Microseconds that the calling thread has run.
 
 //Stops another thread of the application until ResumeThread(), for a garbage collector. Returns once it runs none of its own code; a system call that it

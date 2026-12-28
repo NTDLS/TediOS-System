@@ -38,6 +38,7 @@ struct THREADSTART {
 	void *pArgument;
 	uint uId;
 	void *pData;				//See SetThreadData().
+	uint uStackSize;			//Of the block that it is in.
 	void (*pFreeData)(void *pData);
 	THREADSTART *pNext;
 };
@@ -109,6 +110,7 @@ bool CreateThread(THREADPROC pProc, void *pArgument, uint *pId, uint uStackSize)
 	pStart->uId = 0;
 	pStart->pData = NULL;
 	pStart->pFreeData = NULL;
+	pStart->uStackSize = uStackSize;
 	pStart->pBase = CreateThreadBase(pBlock + uStackSize, pStart);
 
 	//The stack is at a multiple of 16 before a call, which then puts the return address on it.
@@ -203,6 +205,22 @@ void *GetThreadData(void)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void GetThreadStack(void **ppLowest, uintptr_t *pBytes)
+{
+	THREADSTART *pStart = FindThisThread();
+	if(!pStart)
+	{
+		//The first thread: its stack grows as it is used, down to here.
+		*ppLowest = (void *)(PROCESS_LIMIT_ADDRESS - PROCESS_STACK_MAX);
+		*pBytes = PROCESS_STACK_MAX;
+		return;
+	}
+	//Between what is at the start of the block and the variables of the thread, which are at its end.
+	const uintptr_t uTop = ((uintptr_t)pStart->pBase - gVariables.uBytes) & ~(uintptr_t)15;
+	*ppLowest = pStart + 1;
+	*pBytes = uTop - (uintptr_t)(pStart + 1);
+}
 
 uint GetThreadId(void)
 {
