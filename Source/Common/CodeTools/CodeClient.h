@@ -126,6 +126,16 @@ private:
 	uint uQuestion;					//The last number that was used.
 	uint uCrashes;					//Since the last answer.
 	String Reason;					//See WhyNot().
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedCodeClient1(void);
+	virtual void ReservedCodeClient2(void);
+	virtual void ReservedCodeClient3(void);
+	virtual void ReservedCodeClient4(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

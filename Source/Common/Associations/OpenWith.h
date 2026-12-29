@@ -42,6 +42,14 @@ private:
 	void OnSelected(Component *pSender);
 	void OnActivated(Component *pSender);
 	void OnSearch(Component *pSender);
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedOpenWithDialog1(void);
+	virtual void ReservedOpenWithDialog2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -80,6 +88,14 @@ private:
 	char sApplication[APPLICATION_MAX_PATH];
 	char *sPaths[OPENWITH_MAX_APPLICATIONS];	//Of the items, as their Tag().
 	uint uCount;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedOpenWithMenu1(void);
+	virtual void ReservedOpenWithMenu2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

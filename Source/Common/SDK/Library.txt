@@ -17,6 +17,7 @@ copy ..\String.H Development\Includes\TediOS
 copy ..\SysCall.H Development\Includes\TediOS
 copy ..\Types.h Development\Includes\TediOS
 copy ..\VAList.H Development\Includes\TediOS
+copy ..\Version.h Development\Includes\TediOS
 copy-headers ..\Application Development\Includes\TediOS\Application
 copy-headers ..\Application\API Development\Includes\TediOS\Application\API
 copy-headers ..\Associations Development\Includes\TediOS\Associations

@@ -317,4 +317,11 @@ void OpenWithMenu::OnAsk(Component *pSender)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void OpenWithMenu::ReservedOpenWithMenu1(void) {}
+void OpenWithMenu::ReservedOpenWithMenu2(void) {}
+void OpenWithDialog::ReservedOpenWithDialog1(void) {}
+void OpenWithDialog::ReservedOpenWithDialog2(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

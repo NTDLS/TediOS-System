@@ -84,6 +84,9 @@ private:
 	List<String> Reasons;		//For each project, empty if it could be read.
 	uint uStartup;
 	String Selected;
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

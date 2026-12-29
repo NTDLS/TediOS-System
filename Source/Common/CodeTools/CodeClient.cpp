@@ -755,4 +755,11 @@ void CodeClient::ReadProblems(const DataNode *pProblems, List<CodeProblem> *pOut
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void CodeClient::ReservedCodeClient1(void) {}
+void CodeClient::ReservedCodeClient2(void) {}
+void CodeClient::ReservedCodeClient3(void) {}
+void CodeClient::ReservedCodeClient4(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

@@ -54,6 +54,9 @@ private:
 	Mutex GuessLock;
 	GUESSES Guesses[GUESS_ADDRESSES];
 	Mutex HashLock;		//One password at a time: else many clients together could keep all CPUs busy.
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
