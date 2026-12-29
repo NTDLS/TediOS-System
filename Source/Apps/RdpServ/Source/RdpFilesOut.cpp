@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/Utf8.H"
 #include "Common/STDLib.H"
 #include "Common/String.H"
 #include "Common/sprintf.H"
@@ -489,9 +490,19 @@ void RdpFilesOut::AnswerList(const FILEREQUEST *pRequest)
 		Writer.Dword((uint)(uSize >> 32));
 		Writer.Dword((uint)uSize);
 		uint uChars = 0;
-		for(const char *sChar = pEntry->sPath + pEntry->uName; *sChar; sChar++, uChars++)
+		const char *sName = pEntry->sPath + pEntry->uName;
+		for(uint uByte = 0; sName[uByte];)
 		{
-			Writer.Word(Charset::FromFont((byte)*sChar));
+			ushort uUnits[2];
+			const uint uCount = RdpNames::Units(Utf8Next(sName, &uByte), uUnits);
+			if(uChars + uCount >= ENTRY_NAME)
+			{
+				break;
+			}
+			for(uint uUnit = 0; uUnit < uCount; uUnit++, uChars++)
+			{
+				Writer.Word(uUnits[uUnit]);
+			}
 		}
 		Writer.Zeros((ENTRY_NAME - uChars) * 2);
 	}

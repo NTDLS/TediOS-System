@@ -65,7 +65,6 @@ RdpClipboard::RdpClipboard(RdpTransport *pTransport) : Channel(pTransport, 0), S
 	this->pText = NULL;
 	this->pTextAt = NULL;
 	this->pTextEnd = NULL;
-	this->bTextUTF8 = false;
 	memset(this->pFiles, 0, sizeof(this->pFiles));
 	this->uFilesChange = 0;
 	this->uLocks = NO_LOCK;
@@ -263,28 +262,6 @@ bool RdpClipboard::Update(void)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//Is all of it UTF-8, with at least one character that is not ASCII? A text file often is, and an editor copies it as it is. Text of code page 437
-//	that looks the same by accident would be things like two characters for lines next to each other.
-static bool IsUTF8(const char *pText, const char *pEnd)
-{
-	bool bAny = false;
-	while(pText < pEnd)
-	{
-		const byte uFirst = (byte)*pText;
-		const char *pStart = pText;
-		(void)Charset::NextUTF8(&pText, pEnd);
-		if(uFirst >= 0x80)
-		{
-			if(pText == pStart + 1)
-			{
-				return false;
-			}
-			bAny = true;
-		}
-	}
-	return bAny;
-}
-
 //The next character of the text as Windows wants it: two units for the end of a line, and for characters above 0xFFFF.
 uint RdpClipboard::NextUnits(ushort *pOut)
 {
@@ -296,15 +273,7 @@ uint RdpClipboard::NextUnits(ushort *pOut)
 		pOut[1] = '\n';
 		return 2;
 	}
-	uint uCode;
-	if(this->bTextUTF8)
-	{
-		uCode = Charset::NextUTF8(&this->pTextAt, this->pTextEnd);
-	}
-	else{
-		uCode = Charset::FromFont((byte)cChar);
-		this->pTextAt++;
-	}
+	const uint uCode = Charset::NextUTF8(&this->pTextAt, this->pTextEnd);
 	if(uCode >= 0x10000)
 	{
 		pOut[0] = (ushort)(0xD800 + ((uCode - 0x10000) >> 10));
@@ -321,7 +290,6 @@ void RdpClipboard::SendText(void)
 	uint uLength = 0;
 	this->pText = (this->Channel.Waiting() < CLIPBOARD_MAX_SIZE / 16) ? Clipboard::GetText(&uLength) : NULL;
 	this->pTextEnd = this->pText + uLength;
-	this->bTextUTF8 = uLength && IsUTF8(this->pText, this->pTextEnd);
 
 	//The length comes first.
 	ushort uUnits[2];
@@ -479,7 +447,7 @@ void RdpClipboard::ReadText(RdpReader *pIn)
 		}
 		else if(uCode != '\r')
 		{
-			Charset::AddForFont(&this->Body, uCode);
+			Charset::AddText(&this->Body, uCode);
 		}
 	}
 }

@@ -71,7 +71,6 @@ private:
 	char *pText;				//A copy of what is sent now.
 	const char *pTextAt;
 	const char *pTextEnd;
-	bool bTextUTF8;
 
 	//From the client:
 	RdpFilesIn *pFiles[FILEIN_LISTS];	//The newest one first.

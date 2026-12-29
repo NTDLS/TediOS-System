@@ -214,7 +214,7 @@ const char *ToolCall::FontText(const char *sName, const char *sDefault)
 	return (pNode && pNode->Text()) ? this->ToFont(pNode->Text()) : sDefault;
 }
 
-//From UTF-8. As long as the call.
+//Without what is not UTF-8. As long as the call.
 const char *ToolCall::ToFont(const char *pText)
 {
 	TextBuffer Text;
@@ -227,7 +227,7 @@ const char *ToolCall::ToFont(const char *pText)
 			Text.Add((char)uCode);
 		}
 		else{
-			Charset::AddForFont(&Text, uCode);
+			Charset::AddText(&Text, uCode);
 		}
 	}
 	char *sText = Text.Take();
@@ -318,7 +318,7 @@ bool ToolCall::Fail(const char *sFormat, ...)
 
 void ToolCall::AddFont(const char *sText)
 {
-	Charset::FontToUTF8(&this->Out, sText);
+	this->Out.Add(sText);
 }
 
 void ToolCall::AddUTF8(const char *pText, uint uLength)

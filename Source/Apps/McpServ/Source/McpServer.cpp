@@ -458,7 +458,7 @@ bool McpSession::AnswerFiles(const char *sPath)
 	char sFull[APPLICATION_MAX_PATH];
 	TextBuffer Name;
 	(void)HttpDecode(sPath, strlen(sPath), sText, sizeof(sText));
-	Charset::UTF8ToFont(&Name, sText);
+	Charset::ToText(&Name, sText);
 	if(Name.Length() >= sizeof(sText))
 	{
 		return this->SendError(414);
@@ -497,7 +497,7 @@ bool McpSession::SendDirectory(const char *sPath)
 	{
 		for(uint uFile = 0; uFile < uCount; uFile++)
 		{
-			Charset::FontToUTF8(&Out, Info[uFile].sName);
+			Out.Add(Info[uFile].sName);
 			Out.Add((Info[uFile].uAttributes & FILEATTRIB_DIRECTORY) ? "/\n" : "\n");
 		}
 	}

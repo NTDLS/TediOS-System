@@ -108,6 +108,7 @@ private:
 	int FindImage(int iAddress);
 	const FACE *Face(uint uFace);
 	uint FaceOf(int iLevel, uint uStyle);
+	int BytesAt(uint uText, int iLeft) const;
 	int WidthOf(uint uFace, uint uText, int iLength);
 	int HeightOf(uint uFace);
 

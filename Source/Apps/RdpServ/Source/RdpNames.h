@@ -39,6 +39,9 @@ public:
 	~RdpNames(void);
 
 	//The name of a file in a directory of TediOS, which has no "\" at the end but for the root. sOut has FILE_MAX_NAME characters. False if it is none.
+	//A code point as the one or two units of UTF-16, and returns how many.
+	static uint Units(uint uCode, ushort *pOut);
+
 	bool FromWindows(const char *sDirectory, const byte *pUnits, uint uUnits, char *sOut);
 
 	//A path of TediOS that starts with "\". Without a null.

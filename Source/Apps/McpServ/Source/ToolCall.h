@@ -7,7 +7,7 @@
 
     The answer is text for a language model: short, and without anything that it does not need. A tool that could not do its work says so with Fail(), with
         what to do about it.
-    Text from the client is UTF-8. FontText() gives it as TediOS has it, in code page 437: for paths, names and forms.
+    FontText() gives text from the client without what is not UTF-8 or not text: for paths, names and forms.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

@@ -10,6 +10,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/Utf8.H"
 #include "Common/STDLib.H"
 #include "Common/String.H"
 
@@ -218,6 +219,14 @@ const MarkdownView::FACE *MarkdownView::Face(uint uFace)
 	return pFace;
 }
 
+//How many bytes the character at uText has, of the iLeft bytes there are.
+int MarkdownView::BytesAt(uint uText, int iLeft) const
+{
+	uint uByte = 0;
+	(void)Utf8Next(this->Doc.Text(uText), &uByte, iLeft);
+	return (int)uByte;
+}
+
 int MarkdownView::WidthOf(uint uFace, uint uText, int iLength)
 {
 	const FACE *pFace = this->Face(uFace);
@@ -358,13 +367,14 @@ void MarkdownView::AddWord(FLOW *pFlow, const PIECE *pPieces, int iPieces)
 			Part.iWidth = 0;
 			while(Part.iLength < Rest.iLength)
 			{
-				const int iChar = this->WidthOf(Rest.uFace, Rest.uText + Part.iLength, 1);
+				const int iBytes = this->BytesAt(Rest.uText + Part.iLength, Rest.iLength - Part.iLength);
+				const int iChar = this->WidthOf(Rest.uFace, Rest.uText + Part.iLength, iBytes);
 				if(pFlow->iX + Part.iWidth + iChar > pFlow->iRight && (Part.iLength > 0 || pFlow->iX > pFlow->iLeft))
 				{
 					break;
 				}
 				Part.iWidth += iChar;
-				Part.iLength++;
+				Part.iLength += iBytes;
 			}
 			if(Part.iLength > 0)
 			{
@@ -507,13 +517,18 @@ int MarkdownView::LayoutCode(const MDBLOCK *pBlock, int iLeft, int iRight, int i
 		int iStart = 0;
 		do
 		{
-			const int iPart = (pSpan->iLength - iStart < iColumns) ? pSpan->iLength - iStart : iColumns;
+			int iPart = 0;	//In bytes, of at most iColumns characters.
+			int iCharacters = 0;
+			for(; iStart + iPart < pSpan->iLength && iCharacters < iColumns; iCharacters++)
+			{
+				iPart += this->BytesAt(pSpan->uText + iStart + iPart, pSpan->iLength - iStart - iPart);
+			}
 			RUN *pRun = (iPart > 0) ? this->NewRun() : NULL;
 			if(pRun)
 			{
 				pRun->iX = iLeft + CODE_PADDING;
 				pRun->iY = iY;
-				pRun->iWidth = iPart * iChar;
+				pRun->iWidth = iCharacters * iChar;
 				pRun->iHeight = iHeight;
 				pRun->uText = pSpan->uText + iStart;
 				pRun->iLength = iPart;
@@ -551,9 +566,10 @@ void MarkdownView::Measure(const MDBLOCK *pBlock, int *pWidest, int *pNarrowest)
 				continue;
 			}
 			const uint uFace = this->FaceOf(0, pSpan->uStyle);
-			for(int iChar = 0; iChar < pSpan->iLength; iChar++)
+			for(int iChar = 0, iBytes = 0; iChar < pSpan->iLength; iChar += iBytes)
 			{
-				const int iWidth = this->WidthOf(uFace, pSpan->uText + iChar, 1);
+				iBytes = this->BytesAt(pSpan->uText + iChar, pSpan->iLength - iChar);
+				const int iWidth = this->WidthOf(uFace, pSpan->uText + iChar, iBytes);
 				iLine += iWidth;
 				iWord = (*this->Doc.Text(pSpan->uText + iChar) == ' ') ? 0 : iWord + iWidth;
 				*pNarrowest = (iWord > *pNarrowest) ? iWord : *pNarrowest;
@@ -858,10 +874,13 @@ void MarkdownView::PaintText(Painter *pPainter, const FACE *pFace, int iX, int i
 			pPainter->DrawText(NULL, iX, iY, pText, uColor, iLength);
 			return;
 		}
-		for(int iChar = 0; iChar < iLength; iChar++)
+		for(uint uByte = 0, uColumn = 0; uByte < (uint)iLength; uColumn++)
 		{
-			const char sChar[2] = { pText[iChar], '\0' };
-			pPainter->DrawBiosTextScaled(iX + iChar * CHAR_WIDTH * pFace->iScale, iY, sChar, uColor, pFace->iScale);
+			char sChar[UTF8_MAX_BYTES + 1] = {};
+			const uint uStart = uByte;
+			(void)Utf8Next(pText, &uByte, iLength);
+			memcpy(sChar, pText + uStart, uByte - uStart);
+			pPainter->DrawBiosTextScaled(iX + uColumn * CHAR_WIDTH * pFace->iScale, iY, sChar, uColor, pFace->iScale);
 		}
 		return;
 	}
@@ -871,9 +890,9 @@ void MarkdownView::PaintText(Painter *pPainter, const FACE *pFace, int iX, int i
 		return;
 	}
 	const int iBase = pFace->pFont->Height() * 4 / 5; //The foot of the letters stays where it is.
-	for(int iChar = 0; iChar < iLength; iChar++)
+	for(uint uByte = 0; uByte < (uint)iLength;)
 	{
-		const FONTGLYPH *pGlyph = pFace->pFont->Glyph(pText[iChar]);
+		const FONTGLYPH *pGlyph = pFace->pFont->Glyph(Utf8Next(pText, &uByte, iLength));
 		for(int iRow = 0; iRow < pGlyph->iHeight; iRow++)
 		{
 			//In parts of 256 of a pixel, so that the edges stay smooth.
@@ -1014,7 +1033,7 @@ static bool IsHeadingName(const char *pText, int iLength, const char *sName)
 bool MarkdownView::ScrollToHeading(const char *sName)
 {
 	TextBuffer Wanted;
-	Charset::UTF8ToFont(&Wanted, sName);
+	Charset::ToText(&Wanted, sName);
 	for(int iBlock = 0; iBlock < this->Doc.BlockCount() && this->pTops; iBlock++)
 	{
 		const MDBLOCK *pBlock = this->Doc.Block(iBlock);
