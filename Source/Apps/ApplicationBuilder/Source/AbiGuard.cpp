@@ -718,7 +718,9 @@ static List<String> CollectFacts(const ABIWORK *pWork)
 		const char *sVersion = Find(sSymbol, "@");
 		const String Symbol = sVersion ? String(sSymbol, (uint)(sVersion - sSymbol)) : String(sSymbol);
 		//Without headers, like the C library: all of them. Names with two "_" are of the compiler and the linker.
-		if(Symbol.IsEmpty() || (pWork->Headers.Count() && (!IsInHeaders(Symbol, Headers) || Hidden.Has(Symbol.Text()))))
+		//The name of a spare virtual function that got a use is in no header any more, but the library still has to have it for the
+		//	applications that are already built, see Compatibility.md.
+		if(Symbol.IsEmpty() || (pWork->Headers.Count() && ((!IsInHeaders(Symbol, Headers) && !Find(Symbol.Text(), "Reserved")) || Hidden.Has(Symbol.Text()))))
 		{
 			continue;
 		}

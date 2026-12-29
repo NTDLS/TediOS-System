@@ -46,12 +46,12 @@ extern "C" int ApplicationMain(void)
 | `const char *Name() const`<br>`int Size() const`<br>`bool IsBold() const` | What it is |
 | `bool IsFixedWidth() const` | Every character is as wide as the others. [TextEditor](../Controls/TextEditor.md) needs that |
 | `int Height() const` | Of a line, in pixels |
-| `int CharWidth(char cChar) const`<br>`int TextWidth(const char *sText, int iLength = -1) const` | In pixels |
-| `const FONTGLYPH *Glyph(char cChar) const` | The picture of a character, to draw it in another way |
+| `int CharWidth(uint uCharacter) const`<br>`int TextWidth(const char *sText, int iLength = -1) const` | In pixels. `iLength` is in bytes |
+| `const FONTGLYPH *Glyph(uint uCharacter) const` | The picture of a character, to draw it in another way |
 
 - `NULL` as the font draws with the one of the BIOS, so the result of `Get()` can be used as it is.
 - Get a font as often as you like, also in `OnPaint()`: the same one is made only once in each process. It is never deleted, and any thread can use it.
-- Text is in code page 437, like everywhere in TediOS. Characters that a font does not have, like the ones for drawing lines, come from DejaVu Sans Mono.
+- Text is [UTF-8](../API/Text.md). The pictures of ASCII are made when the font is loaded, those of other characters when they are first used. Characters that a font does not have, like the ones for drawing lines, come from DejaVu Sans Mono.
 
 [FontDialog](../Forms/Dialogs.md#fontdialog) lets the user choose one.
 

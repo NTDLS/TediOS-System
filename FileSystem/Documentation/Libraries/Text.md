@@ -171,15 +171,15 @@ read whole first, so `Load()` needs its size once more while it reads.
 | `char *Take()` | The text, for the caller to `free()`. The buffer is empty then |
 | `bool Reserve(uint uMore)`<br>`char *Data()`<br>`void SetLength(uint uLength)` | Room to write into directly |
 
-`Charset` converts text. The fonts of TediOS have the characters of code page 437, and most files are UTF-8:
+`Charset` takes care of text from elsewhere. Text of TediOS is [UTF-8](../API/Text.md), and so is most of the rest:
 
 | Function | What it does |
 |---|---|
-| `void UTF8ToFont(TextBuffer *pOut, const char *sText)`<br>`void FontToUTF8(TextBuffer *pOut, const char *sText)` | A whole text |
+| `void ToText(TextBuffer *pOut, const char *sText)` | Adds a whole text. A byte that is not UTF-8 is taken as Windows-1252, a control character but a tab or a line end becomes a space |
 | `uint NextUTF8(const char **ppText, const char *pEnd)` | The next character of UTF-8, and moves past it. A byte that is not UTF-8 is taken as Windows-1252 |
-| `void AddForFont(TextBuffer *pOut, uint uCode)`<br>`void AddUTF8(TextBuffer *pOut, uint uCode)` | Adds a character. For the font it is the closest one, or more than one, like `...` |
+| `void AddText(TextBuffer *pOut, uint uCode)`<br>`void AddUTF8(TextBuffer *pOut, uint uCode)` | Adds a character. With `AddText()` a control character becomes a space |
 | `uint Entity(const char **ppText, const char *pTextEnd)` | The character of an entity of HTML, like `&eacute;` or `&#233;`, and moves past it. 0 if it is none |
-| `uint FromWindows(byte uByte)`<br>`uint FromFont(byte uByte)` | A byte of Windows-1252 or code page 437 as Unicode |
+| `uint FromWindows(byte uByte)` | A byte of Windows-1252 as Unicode |
 
 ## JsonWriter
 
@@ -279,4 +279,3 @@ There are no groups to get out, and no `\1` or `(?=...)`. In return, the time on
 | `char *CopyString(const char *sText)` | A copy, for `free()`. `NULL` without memory |
 | `void CopyText(char *sOut, uint uSize, const char *sText)` | Copies to `sOut`, cut off at `uSize`, always with a 0 at the end |
 
-`CHAR_NBSP` (0xFF) is a space where no new line starts.

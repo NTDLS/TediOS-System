@@ -30,7 +30,7 @@
 #define CELL_BAD		'B'
 #define CELL_UNMOVABLE	'X'
 
-//Characters of code page 437.
+//Code points of the characters.
 #define CHAR_USED		0x25A0		//A small square.
 #define CHAR_UNUSED		0x2591
 

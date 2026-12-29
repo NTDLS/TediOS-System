@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/Utf8.H"
 #include "Common/STDLib.H"
 #include "Common/String.H"
 #include "Common/sprintf.H"
@@ -97,7 +98,9 @@ void NotepadForm::OnCursorMoved(Component *pSender)
 {
 	const TEXTPOS Cursor = this->Editor.CursorPosition();
 	char sText[48];
-	snprintf(sText, sizeof(sText), "Ln %d, Col %d", Cursor.iLine + 1, Cursor.iColumn + 1);
+	//The column of the editor is a byte of UTF-8, the one that the user sees counts characters.
+	const int iColumn = (int)Utf8Length(this->Editor.Document()->LineText(Cursor.iLine), Cursor.iColumn);
+	snprintf(sText, sizeof(sText), "Ln %d, Col %d", Cursor.iLine + 1, iColumn + 1);
 	this->Status.SetPanelText(this->PositionPanel, sText);
 	this->Status.SetPanelText(this->ModePanel, this->Editor.Overwrite() ? "OVR" : "INS");
 }

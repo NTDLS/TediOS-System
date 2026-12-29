@@ -41,7 +41,7 @@ bool Wanted::Read(ToolCall *pCall)
 	{
 		return false;
 	}
-	String All(pCall->FontText("name"));
+	String All(pCall->CleanText("name"));
 	if(All.Length() > 2 && All.From(All.Length() - 2).Is("()"))
 	{
 		All = All.Start(All.Length() - 2);
@@ -371,7 +371,7 @@ static bool FindUses(ToolCall *pCall, CodeSession *pCode)
 static bool ListNames(ToolCall *pCall, CodeSession *pCode)
 {
 	char sPath[APPLICATION_MAX_PATH];
-	const String Query(pCall->FontText("query"));
+	const String Query(pCall->CleanText("query"));
 	if(Query.IsEmpty())
 	{
 		return pCall->Fail("query is empty. outline_file has all names of one file.");
@@ -438,7 +438,7 @@ static void PrintProblem(ToolCall *pCall, CodeSession *pCode, const String &Path
 	Place.iLine = Problem.iLine;
 	const String Line = pCode->LineOf(Place);
 	pCall->Print("%s:%d:%d: %s: ", Path.Text(), Problem.iLine + 1, Problem.iColumn + 1, Problem.bError ? "error" : "warning");
-	pCall->AddFont(Problem.Text.Text());
+	pCall->AddText(Problem.Text.Text());
 	pCall->Print("\n    ");
 	pCall->AddUTF8(Line.Text(), (Line.Length() > MAX_LINE) ? MAX_LINE : Line.Length());
 	pCall->Print("\n");
@@ -451,7 +451,7 @@ static void PrintProblem(ToolCall *pCall, CodeSession *pCode, const String &Path
 			Note += (*sText != '\n') ? String(sText, 1) : (strncmp(sText + 1, "note:", 5) == 0) ? String(" ") : String("\n  ");
 		}
 		pCall->Print("  ");
-		pCall->AddFont(Note.Text());
+		pCall->AddText(Note.Text());
 		pCall->Print("\n");
 	}
 }

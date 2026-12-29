@@ -79,7 +79,7 @@ extern "C" int ApplicationMain(void)
 
 	SYSMEMORYINFO Memory;
 	GetMemoryInfo(&Memory);
-	Check(Memory.uPageSize == 4096, "memory information");
+	Check(Memory.uPageSize && Memory.uUsedPages && Memory.uUsedPages < Memory.uPageCount, "memory information");
 
 	Check(SetEnv("FROZEN", "yes") && GetEnv("FROZEN", sText, sizeof(sText)) && strcmp(sText, "yes") == 0, "environment");
 

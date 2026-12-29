@@ -22,7 +22,7 @@
 #define SURFACE_ROWS	11
 #define SURFACE_LEGEND	(LEFT + SURFACE_COLUMNS + 3)
 
-//Characters of code page 437.
+//Code points of the characters.
 #define CHAR_DONE		0x221A	//A check mark.
 #define CHAR_BUSY		0x00BB	//>>
 #define CHAR_USED		0x2593

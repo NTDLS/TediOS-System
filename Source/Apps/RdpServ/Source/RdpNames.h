@@ -5,7 +5,7 @@
 /*
     The names and times of files of Windows, as TediOS has them.
 
-    Names are Unicode there, and code page 437 here. A name with other characters, or a longer one than TediOS can have, gets another one: "R_sum_~3F2A.txt".
+    Names are UTF-16 there, and UTF-8 here. A name with characters that a file can not have, or a longer one than TediOS can have, gets another one: "R_sum_~3F2A.txt".
         The table remembers which one it is, so that the file can still be used.
     Times are those of the time zone of the client, which it tells at the start.
 */

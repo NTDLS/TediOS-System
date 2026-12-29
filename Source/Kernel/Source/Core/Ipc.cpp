@@ -36,6 +36,8 @@ typedef struct _tag_Handle {
 	uint uMessages;
 	uint uBytes;					//Of those messages.
 	uint uChannels;					//Channels in those messages.
+	char *sWatch;					//Of a watch: the directory. Its channel has no other end, the kernel sends to it.
+	uint uWatchFlags;				//FILEWATCH_*
 	struct _tag_Handle *pNext;		//All handles.
 } HANDLE;
 
@@ -51,6 +53,7 @@ static MUTEX gIpcLock;			//For all of this. The lock of a process can be held wh
 static WAITQUEUE gIpcChanged;	//Every change wakes all that wait, which then look again. So nothing that they look at has to stay.
 static HANDLE *gHandles;
 static uint gNextHandle = 1;
+static uint gWatches;			//How many handles are watches.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -129,6 +132,11 @@ static void Destroy(HANDLE *pDead)
 		if(pHandle->pPeer)
 		{
 			pHandle->pPeer->pPeer = NULL;
+		}
+		if(pHandle->sWatch)
+		{
+			free(pHandle->sWatch);
+			gWatches--;
 		}
 		while(pHandle->pFirst)
 		{
@@ -372,7 +380,7 @@ uint Ipc::Receive(uint uChannel, IPCRECEIVED *pOut, uint uTimeout)
 			Scheduler::WakeAll(&gIpcChanged); //There is room again.
 			return CHANNEL_OK;
 		}
-		if(!pTo->pPeer)
+		if(!pTo->pPeer && !pTo->sWatch)
 		{
 			return CHANNEL_CLOSED;
 		}
@@ -396,7 +404,7 @@ uint Ipc::Wait(const uint *pChannels, uint uCount, uint uTimeout)
 			{
 				return CHANNEL_WAIT_NONE;
 			}
-			if(pHandle->pFirst || !pHandle->pPeer)
+			if(pHandle->pFirst || (!pHandle->pPeer && !pHandle->sWatch))
 			{
 				return uChannel;
 			}
@@ -405,6 +413,158 @@ uint Ipc::Wait(const uint *pChannels, uint uCount, uint uTimeout)
 		{
 			return CHANNEL_WAIT_NONE;
 		}
+	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Watches of directories.
+
+uint Ipc::CreateWatch(const char *sPath, uint uFlags)
+{
+	HANDLE *pHandle = (HANDLE *)calloc(1, sizeof(HANDLE));
+	char *sCopy = (char *)malloc(strlen(sPath) + 1);
+	MutexGuard Guard(&gIpcLock);
+	if(!pHandle || !sCopy || !HasRoomForHandles(1))
+	{
+		if(pHandle)
+		{
+			free(pHandle);
+		}
+		if(sCopy)
+		{
+			free(sCopy);
+		}
+		return 0;
+	}
+	strcpy(sCopy, sPath);
+	pHandle->sWatch = sCopy;
+	pHandle->uWatchFlags = uFlags;
+	pHandle->uOwnerId = CurrentProcessId();
+	Link(pHandle);
+	gWatches++;
+	return pHandle->uId;
+}
+
+bool Ipc::HasWatches(void)
+{
+	return AtomicLoad(&gWatches) != 0;
+}
+
+//Is sStart the start of sPath? Like the file system, only A to Z have two cases.
+static bool StartsWith(const char *sPath, const char *sStart)
+{
+	for(; *sStart; sPath++, sStart++)
+	{
+		const char cPath = (*sPath >= 'a' && *sPath <= 'z') ? *sPath - 'a' + 'A' : *sPath;
+		const char cStart = (*sStart >= 'a' && *sStart <= 'z') ? *sStart - 'a' + 'A' : *sStart;
+		if(cPath != cStart)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+//Where sPath continues below the directory sDirectory, NULL if it is not in it. Only the root ends with a backslash.
+static const char *Below(const char *sPath, const char *sDirectory)
+{
+	const size_t uLength = strlen(sDirectory);
+	if(!StartsWith(sPath, sDirectory))
+	{
+		return NULL;
+	}
+	if(sDirectory[uLength - 1] == '\\')
+	{
+		return sPath[uLength] ? sPath + uLength : NULL;
+	}
+	return (sPath[uLength] == '\\') ? sPath + uLength + 1 : NULL;
+}
+
+//Is a name without a directory in it?
+static bool IsDirectlyIn(const char *sName)
+{
+	while(*sName && *sName != '\\')
+	{
+		sName++;
+	}
+	return *sName == '\0';
+}
+
+//Appends an event to a watch, with gIpcLock. The same one twice in a row is once: a file that is written in many pieces
+//	does not fill the queue.
+static void Post(HANDLE *pTo, uint uAction, const char *sName)
+{
+	const uint uBytes = (uint)(2 * sizeof(uint) + strlen(sName) + 1);
+	const SYSFILEEVENT *pLast = pTo->pFirst ? (const SYSFILEEVENT *)pTo->pLast->pData : NULL;
+	if(pLast && (pLast->uAction == FILEEVENT_OVERFLOW || (pLast->uAction == uAction && strcmp(pLast->sName, sName) == 0)))
+	{
+		return;
+	}
+	if(pTo->uMessages >= FILEWATCH_MAX_QUEUED && uAction != FILEEVENT_GONE && uAction != FILEEVENT_OVERFLOW)
+	{
+		Post(pTo, FILEEVENT_OVERFLOW, ""); //Once: after it, nothing is appended.
+		return;
+	}
+	MESSAGE *pMessage = (MESSAGE *)calloc(1, sizeof(MESSAGE));
+	SYSFILEEVENT *pEvent = (SYSFILEEVENT *)calloc(1, uBytes);
+	if(!pMessage || !pEvent)
+	{
+		if(pMessage)
+		{
+			free(pMessage);
+		}
+		if(pEvent)
+		{
+			free(pEvent);
+		}
+		return;
+	}
+	pEvent->uAction = uAction;
+	strcpy(pEvent->sName, sName);
+	pMessage->pData = (byte *)pEvent;
+	pMessage->uBytes = uBytes;
+	if(pTo->pFirst)
+	{
+		pTo->pLast->pNext = pMessage;
+	}
+	else{
+		pTo->pFirst = pMessage;
+	}
+	pTo->pLast = pMessage;
+	pTo->uMessages++;
+	pTo->uBytes += uBytes;
+}
+
+void Ipc::PostFileEvent(uint uAction, const char *sPath)
+{
+	const bool bGoes = (uAction == FILEEVENT_REMOVED || uAction == FILEEVENT_RENAMED_FROM);
+	bool bPosted = false;
+	MutexGuard Guard(&gIpcLock);
+	for(HANDLE *pHandle = gHandles; pHandle; pHandle = pHandle->pNext)
+	{
+		if(!pHandle->sWatch)
+		{
+			continue;
+		}
+		//The watched directory itself, or one that it is in?
+		const bool bItself = StartsWith(sPath, pHandle->sWatch) && strlen(sPath) == strlen(pHandle->sWatch);
+		if(bGoes && (bItself || Below(pHandle->sWatch, sPath)))
+		{
+			Post(pHandle, FILEEVENT_GONE, "");
+			bPosted = true;
+			continue;
+		}
+		const char *sName = Below(sPath, pHandle->sWatch);
+		if(!sName || (!(pHandle->uWatchFlags & FILEWATCH_SUBTREE) && !IsDirectlyIn(sName)))
+		{
+			continue;
+		}
+		Post(pHandle, uAction, sName);
+		bPosted = true;
+	}
+	if(bPosted)
+	{
+		Scheduler::WakeAll(&gIpcChanged);
 	}
 }
 

@@ -147,7 +147,7 @@ static uint GetCpuTime(void)
 		{
 			if(pList[uProcess].uId == uId)
 			{
-				uResult = pList[uProcess].uCpuTime;
+				uResult = (uint)pList[uProcess].uCpuTime;
 			}
 		}
 		free(pList);

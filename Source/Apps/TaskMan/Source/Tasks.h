@@ -62,7 +62,7 @@ private:
 
 	TASK List[TASKS_MAX];
 	int iCount;
-	uint uLastTimes[TASKS_MAX][2];		//The id and the CPU time of each application the last time.
+	ui64 uLastTimes[TASKS_MAX][2];		//The id and the CPU time of each application the last time.
 	int iLastCount;
 	uint uLastTick;
 

@@ -15,7 +15,7 @@ can do this.
 extern "C" int ApplicationMain(void)
 {
 	SYSSCREENSTATE State;
-	ushort *pText = (ushort *)malloc(SCREEN_TEXT_BYTES);
+	SCREENCELL *pText = (SCREENCELL *)malloc(SCREEN_TEXT_BYTES);
 	if(!pText || !RemoteScreen::Start() || !RemoteScreen::Read(&State, NULL, 0, 0, pText))
 	{
 		return 1;
@@ -38,8 +38,8 @@ extern "C" int ApplicationMain(void)
 |---|---|
 | `bool Start()` | `false` if another application does this. In the one that does it already, everything counts as changed again |
 | `void Stop()` | Ends it, and releases the keys and the buttons that are down. This also happens when the application ends |
-| `bool Read(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText)` | What is on the screen now. It does not wait for a change. `false` without `Start()` or without memory |
-| `bool Capture(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText)` | All of the screen as it is now, without `Start()` and also while another application has it. The pixels only if the size is right. `pPixels` and `pText` can be `NULL`. `uTiles` is not used |
+| `bool Read(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText)` | What is on the screen now. It does not wait for a change. `false` without `Start()` or without memory |
+| `bool Capture(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText)` | All of the screen as it is now, without `Start()` and also while another application has it. The pixels only if the size is right. `pPixels` and `pText` can be `NULL`. `uTiles` is not used |
 | `bool SetSize(uint uWidth, uint uHeight)` | Gives the desktops this size, from 200 x 200 to 4096 x 4096. 0, 0 gives them their own size again, and so does `Stop()` |
 | `bool Send(const SCREENINPUT *pIn, bool bForce = false)` | A key or the mouse. `false` if nobody has taken the last ones yet: try it again soon. With `bForce`, the oldest is lost then |
 

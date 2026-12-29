@@ -531,7 +531,7 @@ static bool Search(ToolCall *pCall, FILESEARCH *pSearch)
 	pSearch->bAll = pCall->Bool("all_directories");
 	::List<String> Patterns;
 	String Pattern;
-	for(const char *sPattern = pCall->FontText("pattern"); ; sPattern++)
+	for(const char *sPattern = pCall->CleanText("pattern"); ; sPattern++)
 	{
 		if(*sPattern && *sPattern != ';' && *sPattern != ',')
 		{

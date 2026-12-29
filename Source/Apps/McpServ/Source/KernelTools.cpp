@@ -78,7 +78,7 @@ static bool ReadLog(ToolCall *pCall)
 {
 	const uint uLog = (strcmp(pCall->Text("log", "current"), "previous") == 0) ? KERNELLOG_PREVIOUS : KERNELLOG_CURRENT;
 	const int iLines = pCall->Number("lines", DEFAULT_LOG_LINES);
-	const char *sContains = pCall->FontText("contains");
+	const char *sContains = pCall->CleanText("contains");
 	ui64 uAfter = 0;
 	if(pCall->Has("after") && !ParseNumber(pCall->Text("after"), &uAfter))
 	{
@@ -115,7 +115,7 @@ static bool ReadLog(ToolCall *pCall)
 	}
 	for(uint uIndex = ((int)Lines.Count() > iLines) ? Lines.Count() - (uint)iLines : 0; uIndex < Lines.Count(); uIndex++)
 	{
-		pCall->AddFont(pText + Lines[uIndex]);
+		pCall->AddText(pText + Lines[uIndex]);
 		pCall->AddUTF8("\n", 1);
 		PrintCode(pCall, pText + Lines[uIndex]);
 	}
@@ -131,13 +131,13 @@ static bool ListCrashes(ToolCall *pCall)
 {
 	static const char * const gRegisters[] = { "rax", "rdx", "rcx", "rbx", "rsi", "rdi", "rbp", "rsp", "r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15" };
 	const int iWanted = pCall->Number("count", 3);
-	const uint uNow = GetTickCount();
+	const ui64 uNow = GetTickCount64();
 	CRASHINFO *pCrashes = new CRASHINFO[MAX_CRASHES];
 	const uint uCount = Diagnostics::ListCrashes(pCrashes, MAX_CRASHES);
 	for(uint uCrash = 0; uCrash < uCount && uCrash < MAX_CRASHES && (int)uCrash < iWanted; uCrash++)
 	{
 		const CRASHINFO &Crash = pCrashes[uCrash];
-		pCall->Print("%s, process %u, thread %u, %u seconds ago: %s", Crash.sPath, Crash.uProcess, Crash.uThread, (uNow - Crash.uTime) / 1000, Crash.sReason);
+		pCall->Print("%s, process %u, thread %u, %u seconds ago: %s", Crash.sPath, Crash.uProcess, Crash.uThread, (uint)((uNow - Crash.uTime) / 1000), Crash.sReason);
 		if(Crash.bMemory)
 		{
 			pCall->Print(", it tried to %s 0x%llX", Crash.bWrite ? "write to" : "read", Crash.uMemory);
@@ -176,7 +176,7 @@ static bool FindSymbols(ToolCall *pCall)
 	{
 		return pCall->Fail("A device has no symbols.");
 	}
-	const char *sName = pCall->FontText("name");
+	const char *sName = pCall->CleanText("name");
 	if(ParseNumber(sName, &uAddress))
 	{
 		pCall->Print("%s", Symbols::Describe(uSpace, uAddress).Text());
@@ -208,7 +208,7 @@ static bool ReadMemory(ToolCall *pCall)
 {
 	uint uSpace;
 	ui64 uAddress;
-	if(!SpaceOf(pCall, &uSpace) || !Symbols::Resolve(pCall, uSpace, pCall->FontText("address"), &uAddress))
+	if(!SpaceOf(pCall, &uSpace) || !Symbols::Resolve(pCall, uSpace, pCall->CleanText("address"), &uAddress))
 	{
 		return false;
 	}
@@ -281,7 +281,7 @@ static bool WriteMemory(ToolCall *pCall)
 {
 	uint uSpace, uBytes = 0;
 	ui64 uAddress;
-	if(!SpaceOf(pCall, &uSpace) || !Symbols::Resolve(pCall, uSpace, pCall->FontText("address"), &uAddress))
+	if(!SpaceOf(pCall, &uSpace) || !Symbols::Resolve(pCall, uSpace, pCall->CleanText("address"), &uAddress))
 	{
 		return false;
 	}

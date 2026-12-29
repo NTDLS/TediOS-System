@@ -54,7 +54,7 @@ never used again.
 
 | Number | Call | Parameters, result and notes |
 |---|---|---|
-| 0x0201 | `SYS_SCREEN_PUTCH` | `(uchar cCharacter, bool bScroll)` |
+| 0x0201 | `SYS_SCREEN_PUTCH` | `(uint uCharacter, bool bScroll)`: a Unicode code point. The text of `SYS_SCREEN_PUTS` is UTF-8 |
 | 0x0202 | `SYS_SCREEN_PUTS` | `(const char *sText)` |
 | 0x0203 | `SYS_SCREEN_GOTOXY` | `(ushort uX, ushort uY)` |
 | 0x0204 | `SYS_SCREEN_SETATTRIB` | `(ushort uAttrib)` |
@@ -207,6 +207,7 @@ Paths look like "C:\Folder\File.txt", and always start at the root directory.
 | 0x2210 | `SYS_FILE_SYNC` | `(uint uHandle)` -> bool, returns when what was written to the disk of the file is on it. SQLite calls it at the end of each transaction |
 | 0x2211 | `SYS_FILE_WAITUNLOCK` | `(uint uTimeout)` -> bool, waits until any handle unlocks, locks, or closes with a lock, without locking anything. `false` when the time ran out first. For waiting on several locks, then trying them again. |
 | 0x2212 | `SYS_DIR_READ` | `(const char *sPath, uint *uPosition, SYSFILEINFO *pOut, uint uMaxCount)` -> count, 0 at the end. Start with `*uPosition` = 0, the kernel updates it. Returns `FILE_ERROR` if it failed. |
+| 0x2213 | `SYS_FILE_WATCH` | `(const char *sPath, uint uFlags)` -> handle of a channel that gets a `SYSFILEEVENT` for every change of the directory, 0 if it failed. `FILEWATCH_SUBTREE` for everything below it. See [Watching a directory](Files.md#watching-a-directory). |
 
 ### Processes
 
@@ -232,7 +233,7 @@ A process that displays the console of another one, see [HostedConsole](Desktop.
 |---|---|---|
 | 0x0901 | `SYS_CONSOLE_START` | `(const char *sPath, const char *sArguments, uint *pId, const SYSCONSOLESTART *pOptions)` -> PROCESSRESULT, like `SYS_PROCESS_START`, but this process is the host of its console. A process on it that uses graphics gets the whole screen until it stops. |
 | 0x0902 | `SYS_CONSOLE_GETINFO` | `(uint uId, SYSCONSOLEINFO *pOut)` -> bool. After this, the next change of the console posts a `FORMEVENT_CONSOLE`. False once it was killed, its text is gone then. |
-| 0x0903 | `SYS_CONSOLE_READ` | `(uint uId, uint uLine, uint uCount, ushort *pOut)` -> bool. Lines as SYSCONSOLEINFO counts them, uWidth characters each: the low byte is the character, the high one its colors. |
+| 0x0903 | `SYS_CONSOLE_READ` | `(uint uId, uint uLine, uint uCount, SCREENCELL *pOut)` -> bool. Lines as SYSCONSOLEINFO counts them, uWidth cells each. |
 | 0x0904 | `SYS_CONSOLE_SENDKEY` | `(uint uId, const KEYPRESS *pKey)` -> bool, false if it ended or does not read its keys. |
 | 0x0905 | `SYS_CONSOLE_BREAK` | `(uint uId)` -> bool. CTRL+C, for the process that runs on the console now. |
 | 0x0906 | `SYS_CONSOLE_WAIT` | `(uint uId, uint uTimeout)` -> bool. Waits for the next change after `SYS_CONSOLE_GETINFO`, for a process without forms. False if the time was up, or the console is gone. |
@@ -296,10 +297,10 @@ See [Remote screen](RemoteScreen.md).
 |---|---|---|
 | 0x0D01 | `SYS_REMOTE_START` | `()` -> bool, false if another process does this. |
 | 0x0D02 | `SYS_REMOTE_STOP` | `()` |
-| 0x0D03 | `SYS_REMOTE_READ` | `(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText)` -> bool. `pPixels` has `uWidth * uHeight` of them, and `pText` `SCREEN_TEXT_BYTES`. |
+| 0x0D03 | `SYS_REMOTE_READ` | `(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText)` -> bool. `pPixels` has `uWidth * uHeight` of them, and `pText` `SCREEN_TEXT_BYTES`. |
 | 0x0D04 | `SYS_REMOTE_INPUT` | `(const SCREENINPUT *pIn, bool bForce)` -> bool, false if there is no room for more keys, but not with `bForce`. |
 | 0x0D05 | `SYS_REMOTE_SETSIZE` | `(uint uWidth, uint uHeight)` -> bool. The size of the desktops, 0 for their own one. False if this process does not have the screen, or for a size that is not possible. |
-| 0x0D06 | `SYS_REMOTE_CAPTURE` | `(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText)` -> bool. All of the screen, with the parameters of `SYS_REMOTE_READ`, but without `SYS_REMOTE_START`. The pixels only if the size is right. `uTiles` is not used. |
+| 0x0D06 | `SYS_REMOTE_CAPTURE` | `(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText)` -> bool. All of the screen, with the parameters of `SYS_REMOTE_READ`, but without `SYS_REMOTE_START`. The pixels only if the size is right. `uTiles` is not used. |
 
 ### Sound
 

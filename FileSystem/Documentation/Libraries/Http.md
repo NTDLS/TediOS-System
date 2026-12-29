@@ -234,7 +234,7 @@ The answer, one for each request. All return `false` if the connection can not b
 | `uint Url::DefaultPort(const char *sUrl)` | 443 for `https`, otherwise 80 |
 | `const char *Url::Fragment(const char *sUrl)`<br>`bool Url::SamePage(const char *sUrl, const char *sOther)` | What comes after the `#`, or `NULL`. And whether two addresses are the same without it |
 | `void Url::FileName(const char *sUrl, char *sOut, uint uSize)` | The last name in it, as a file can have it. `page.html` if there is none |
-| `void Url::Encode(TextBuffer *pOut, const char *sText)` | Adds a text of code page 437 as a form sends it: UTF-8 with `%XX`, and `+` for a space |
+| `void Url::Encode(TextBuffer *pOut, const char *sText)` | Adds a text as a form sends it: its bytes with `%XX`, and `+` for a space |
 
 | `WEBADDRESS` | Meaning |
 |---|---|

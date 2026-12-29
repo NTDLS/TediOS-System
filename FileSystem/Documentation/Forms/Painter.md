@@ -69,7 +69,7 @@ extern "C" int ApplicationMain(void)
 
 Text has the font that the user chose in [Preferences](../API/Preferences.md). Its characters can all have another width, so measure text with
 `TextWidth()` and `LineHeight()`, and do not count characters. The font of the BIOS has 256 characters of `CHAR_WIDTH` (8) x `LINE_HEIGHT` (16)
-pixels. The text is in code page 437, not in UTF-8.
+pixels. Text is [UTF-8](../API/Text.md), and lengths are in bytes.
 
 | Member | What it draws |
 |---|---|
@@ -81,7 +81,7 @@ pixels. The text is in code page 437, not in UTF-8.
 | `int DrawTextScaled(int iX, int iY, const char *sText, uint uColor, int iScale)` | Larger: `iScale` times the size, but at most 72 points. Returns the width |
 | `int DrawBiosTextScaled(int iX, int iY, const char *sText, uint uColor, int iScale)` | The same with the font of the BIOS: every pixel of it becomes `iScale` x `iScale` pixels |
 | `static int TextWidth(const char *sText, int iScale = 1)` | Static: the width of the first line. `iScale` is the one of `DrawTextScaled()` |
-| `static int CharWidth(char cChar)`<br>`static int LineHeight(int iScale = 1)` | Static: the width of a character, and the height of a line |
+| `static int CharWidth(uint uCharacter)`<br>`static int LineHeight(int iScale = 1)` | Static: the width of a character, and the height of a line |
 | `static int RowHeight()` | Static: the height of a line in a list, 18 or more |
 | `static const Font *TextFont()` | Static: the font of the user, `NULL` for the one of the BIOS |
 | `static const Font *FixedFont()` | Static: the same for text in columns. Also `NULL` if the font has no fixed width |

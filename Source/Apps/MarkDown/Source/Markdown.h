@@ -7,7 +7,7 @@
         for bold, links and pictures work too, the other ones are left out and their text stays.
 
     The result is a list of blocks in the order of the text. Those that hold others, like lists, have a block at their start and one at
-        their end. The text of a block is spans, each with one style. Text for the font is in code page 437, addresses are UTF-8.
+        their end. The text of a block is spans, each with one style. Text and addresses are UTF-8.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

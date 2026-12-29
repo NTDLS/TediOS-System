@@ -196,7 +196,7 @@ private:
 			this->List.SetCell(iRow, TASKFIELD_STATE, (pInfo->uState <= PROCESSSTATE_IDLE) ? gStates[pInfo->uState] : "");
 			snprintf(sText, sizeof(sText), "%d.%d%%", pTask->iCpu / 10, pTask->iCpu % 10);
 			this->List.SetCell(iRow, TASKFIELD_CPU, sText);
-			const uint uSeconds = pInfo->uCpuTime / 1000;
+			const uint uSeconds = (uint)(pInfo->uCpuTime / 1000);
 			snprintf(sText, sizeof(sText), "%u:%02u:%02u", uSeconds / 3600, uSeconds / 60 % 60, uSeconds % 60);
 			this->List.SetCell(iRow, TASKFIELD_TIME, sText);
 			snprintf(sText, sizeof(sText), "%u", pInfo->uThreads);

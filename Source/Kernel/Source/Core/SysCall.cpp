@@ -25,6 +25,7 @@
 #include "Paging.H"
 #include "Pipes.h"
 #include "Ipc.h"
+#include "FileWatch.h"
 #include "Power.h"
 #include "Clipboard.h"
 #include "Processor.h"
@@ -563,6 +564,7 @@ static bool IsServedCall(struct regs *r)
 		case SYS_DIR_CREATE:
 		case SYS_DIR_DELETE:
 		case SYS_DIR_READ:
+		case SYS_FILE_WATCH:
 			RequireText(r, r->rsi);
 			return Drives::Has((const char *)r->rsi);
 	}
@@ -577,6 +579,12 @@ static uintptr_t ServedCall(struct regs *r)
 	const char *sPath = (const char *)uP1; //IsServedCall() has checked it.
 	switch(r->rax)
 	{
+		case SYS_FILE_WATCH:
+		{
+			SYSFILEINFO Info;
+			const bool bDirectory = !(uP2 & ~FILEWATCH_SUBTREE) && Drives::GetFileInfo(sPath, &Info) && (Info.uAttributes & FILEATTRIB_DIRECTORY);
+			return bDirectory ? FileWatch::Create(sPath, uP2) : 0;
+		}
 		case SYS_FILE_OPEN:
 			return (uP2 & ~FILE_OPEN_FLAGS) ? 0 : Drives::OpenFile(sPath, uP2);
 		case SYS_FILE_CLOSE:
@@ -777,6 +785,41 @@ static uint DebugMemory(struct regs *r, uint uId, uintptr_t uAddress, uintptr_t 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//Dispatch() for the calls that can change a file, which the watches of SYS_FILE_WATCH then learn about.
+static uintptr_t DispatchWatched(struct regs *r)
+{
+	const uint uCall = (uint)r->rax;
+	const char *sFirst = NULL;
+	const char *sSecond = NULL;
+	switch(uCall)
+	{
+		case SYS_FILE_RENAME:
+			RequireText(r, r->rdx);
+			sSecond = (const char *)r->rdx;
+			//Falls through.
+		case SYS_FILE_OPEN:
+		case SYS_FILE_DELETE:
+		case SYS_DIR_CREATE:
+		case SYS_DIR_DELETE:
+		case SYS_FILE_SETTIME:
+		case SYS_FILE_SETATTRIBUTES:
+			RequireText(r, r->rsi);
+			sFirst = (const char *)r->rsi;
+			break;
+		case SYS_FILE_CLOSE:
+		case SYS_FILE_WRITE:
+		case SYS_FILE_SETSIZE:
+			break;
+		default:
+			return Dispatch(r);
+	}
+	FileWatch::CHANGE Change; //A copy: the process can change its own while the call runs.
+	FileWatch::Before(&Change, uCall, r->rsi, r->rdx, sFirst, sSecond);
+	const uintptr_t uResult = Dispatch(r);
+	FileWatch::After(&Change, uResult);
+	return uResult;
+}
+
 extern "C" void SysCall_Handler(struct regs *r)
 {
 	//No system call has the kernel lock: each takes the locks of what it uses, see Locks.h. The first ones here only read a value.
@@ -812,7 +855,7 @@ extern "C" void SysCall_Handler(struct regs *r)
 		{
 			const uint uCall = (uint)r->rax;
 			const ui64 uBefore = Scheduler::Current()->uMutexWaited;
-			r->rax = Dispatch(r);
+			r->rax = DispatchWatched(r);
 			CountCall(uCall, Scheduler::Current()->uMutexWaited - uBefore);
 			break;
 		}
@@ -1461,6 +1504,15 @@ static uintptr_t Dispatch(struct regs *r)
 			uResult = Files->ReadDirectory((const char *)uP1, (uint *)uP2, (SYSFILEINFO *)uP3, uMaxCount);
 			break;
 		}
+		case SYS_FILE_WATCH:
+		{
+			RequireText(r, uP1);
+			SYSFILEINFO Info;
+			const bool bDirectory = !(uP2 & ~FILEWATCH_SUBTREE) && Files->GetFileInfo((const char *)uP1, &Info)
+				&& (Info.uAttributes & FILEATTRIB_DIRECTORY);
+			uResult = bDirectory ? FileWatch::Create((const char *)uP1, uP2) : 0;
+			break;
+		}
 
 		//Processes:
 		case SYS_PROCESS_RUN:
@@ -1835,7 +1887,7 @@ static uintptr_t Dispatch(struct regs *r)
 			}
 			for(uint uCpu = 0; uCpu < uFilled; uCpu++)
 			{
-				((SYSCPUINFO *)uP1)[uCpu].uTime = GetTickCount();
+				((SYSCPUINFO *)uP1)[uCpu].uTime = GetTickCount64();
 				((SYSCPUINFO *)uP1)[uCpu].uIdleTime = Scheduler::IdleTime(uCpu);
 			}
 			break;

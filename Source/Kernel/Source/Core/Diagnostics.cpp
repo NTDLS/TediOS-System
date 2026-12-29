@@ -77,7 +77,7 @@ void Diagnostics::ProcessCrashed(const char *sReason, const struct regs *r, uint
 	}
 	pInfo->uProcess = pProcess->uId;
 	pInfo->uThread = Scheduler::Current()->uId;
-	pInfo->uTime = GetTickCount();
+	pInfo->uTime = GetTickCount64();
 	strncpy(pInfo->sPath, pProcess->sPath, sizeof(pInfo->sPath) - 1);
 	strncpy(pInfo->sReason, sReason, sizeof(pInfo->sReason) - 1);
 	pInfo->bMemory = r->int_no == INT_PAGE_FAULT;

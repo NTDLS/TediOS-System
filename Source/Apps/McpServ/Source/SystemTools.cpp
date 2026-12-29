@@ -62,8 +62,8 @@ static bool SystemInfo(ToolCall *pCall)
 	uCpus = (uCpus < MAX_CPUS) ? uCpus : MAX_CPUS;
 	for(uint uCpu = 0; uCpu < uCpus; uCpu++)
 	{
-		const uint uTime = After[uCpu].uTime - Before[uCpu].uTime;
-		const uint uIdle = After[uCpu].uIdleTime - Before[uCpu].uIdleTime;
+		const uint uTime = (uint)(After[uCpu].uTime - Before[uCpu].uTime);
+		const uint uIdle = (uint)(After[uCpu].uIdleTime - Before[uCpu].uIdleTime);
 		pCall->Print(" %u%%", (uTime && uIdle < uTime) ? (uTime - uIdle) * 100 / uTime : 0);
 	}
 	SYSMEMORYINFO Memory;
@@ -191,13 +191,13 @@ static bool ListAllProcesses(ToolCall *pCall)
 	for(uint uProcess = 0; uProcess < uAfter; uProcess++)
 	{
 		const PROCESSINFO &Info = pAfter[uProcess];
-		uint uUsed = 0;
+		ui64 uUsed = 0;
 		for(uint uOld = 0; uOld < uBefore; uOld++)
 		{
 			uUsed = (pBefore[uOld].uId == Info.uId) ? Info.uCpuTime - pBefore[uOld].uCpuTime : uUsed;
 		}
-		pCall->Print("%5u %6u %-8s %4u %7u %7u %9llu %s%s\n", Info.uId, Info.uParentId, (Info.uState == PROCESSSTATE_RUNNING) ? "running" : (Info.uState == PROCESSSTATE_READY) ? "ready" : "idle",
-			uPassed ? uUsed * 100 / uPassed : 0, Info.uCpuTime, Info.uThreads, Info.uMemory / 1024, Info.sPath, (Info.uId == GetProcessId()) ? "  (this server)" : "");
+		pCall->Print("%5u %6u %-8s %4u %7llu %7u %9llu %s%s\n", Info.uId, Info.uParentId, (Info.uState == PROCESSSTATE_RUNNING) ? "running" : (Info.uState == PROCESSSTATE_READY) ? "ready" : "idle",
+			uPassed ? (uint)(uUsed * 100 / uPassed) : 0, Info.uCpuTime, Info.uThreads, Info.uMemory / 1024, Info.sPath, (Info.uId == GetProcessId()) ? "  (this server)" : "");
 	}
 	pCall->Print("100%% is one CPU.\n");
 	delete[] pBefore;
@@ -242,7 +242,7 @@ static bool ListAllThreads(ToolCall *pCall)
 		{
 			(void)Symbols::FindProcessPath(Thread.uProcess, sPath);
 		}
-		pCall->Print("thread %u of process %u %s %s: %s, cpu %u, %u ms", Thread.uId, Thread.uProcess, sPath + LastIndexOf(sPath, '\\') + 1, Thread.sName,
+		pCall->Print("thread %u of process %u %s %s: %s, cpu %u, %llu ms", Thread.uId, Thread.uProcess, sPath + LastIndexOf(sPath, '\\') + 1, Thread.sName,
 			gStates[(Thread.uState <= THREADSTATE_ENDED) ? Thread.uState : 0], Thread.uCpu, Thread.uCpuTime);
 		if(Thread.uQueue)
 		{
@@ -323,7 +323,7 @@ static bool RunCommand(ToolCall *pCall)
 	const char *sInput = pCall->Text("input");
 	PipedProcess Process;
 	const uint uStart = GetTickCount();
-	if(!Launcher::StartCommand(pCall, &Process, pCall->FontText("command"), sDirectory, sInput))
+	if(!Launcher::StartCommand(pCall, &Process, pCall->CleanText("command"), sDirectory, sInput))
 	{
 		return false;
 	}
@@ -370,12 +370,12 @@ static bool StartOne(ToolCall *pCall)
 	{
 		return false;
 	}
-	if(!Launcher::Find(pCall, pCall->FontText("application"), sDirectory, sPath))
+	if(!Launcher::Find(pCall, pCall->CleanText("application"), sDirectory, sPath))
 	{
 		return false;
 	}
 	uint uId;
-	const uint uResult = Launcher::Start(sPath, pCall->FontText("arguments"), sDirectory, &uId);
+	const uint uResult = Launcher::Start(sPath, pCall->CleanText("arguments"), sDirectory, &uId);
 	if(uResult != PROCESS_EXITED)
 	{
 		return pCall->Fail("%s %s.", sPath, StartErrorText(uResult));
@@ -459,10 +459,10 @@ static bool PrintConsole(ToolCall *pCall, uint uId, uint uLines)
 		}
 		for(; uEmpty; uEmpty--)
 		{
-			pCall->AddFont("\n");
+			pCall->AddText("\n");
 		}
-		pCall->AddFont(sLine);
-		pCall->AddFont("\n");
+		pCall->AddText(sLine);
+		pCall->AddText("\n");
 	}
 	delete[] pCells;
 	delete[] sLine;
@@ -499,13 +499,13 @@ static bool ConsoleStart(ToolCall *pCall)
 	{
 		return pCall->Fail("columns is 20 to %d, lines at least 5, and both together at most %d characters.", MAX_COLUMNS, CONSOLE_MAX_CELLS);
 	}
-	const char *sApplication = pCall->FontText("application", "Shell");
+	const char *sApplication = pCall->CleanText("application", "Shell");
 	if(!Launcher::Find(pCall, sApplication, sDirectory, sPath))
 	{
 		return false;
 	}
 	uint uId;
-	const uint uResult = Launcher::StartConsole(sPath, pCall->FontText("arguments", (strcmpi(sApplication, "Shell") == 0) ? "NOSTARTUP" : ""), sDirectory,
+	const uint uResult = Launcher::StartConsole(sPath, pCall->CleanText("arguments", (strcmpi(sApplication, "Shell") == 0) ? "NOSTARTUP" : ""), sDirectory,
 		(uint)iColumns, (uint)iLines, &uId);
 	if(uResult != PROCESS_EXITED)
 	{
@@ -533,7 +533,7 @@ static bool ConsoleType(ToolCall *pCall)
 	{
 		return pCall->Fail("There is no console %u. console_start makes one.", uId);
 	}
-	const char *sTyped = pCall->FontText("text");
+	const char *sTyped = pCall->CleanText("text");
 	for(uint uByte = 0; sTyped[uByte];)
 	{
 		const uint uCharacter = Utf8Next(sTyped, &uByte);

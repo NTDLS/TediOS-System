@@ -482,6 +482,10 @@ enum SYSCALLNUMBER {
 	SYS_DIR_READ                   = 0x2212,	//(const char *sPath, uint *uPosition, SYSFILEINFO *pOut, uint uMaxCount) -> count, 0 at the end
 												//	Start with *uPosition = 0, the kernel updates it. Returns FILE_ERROR if it failed.
 
+	SYS_FILE_WATCH                 = 0x2213,	//(const char *sPath, uint uFlags) -> handle, or 0 if it failed: of a channel on which the kernel
+												//	sends a SYSFILEEVENT for every change of the directory, only as long as its name. FILEWATCH_SUBTREE
+												//	for everything below it too. SYS_CHANNEL_RECEIVE and SYS_CHANNEL_WAIT, closed with SYS_HANDLE_CLOSE.
+
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//The network: 0x30xx.
 	//Network: TCP/IP over the first network card that is found. An IP address is a uint with its 4 numbers as the bytes
@@ -678,8 +682,9 @@ typedef struct _tag_Process_Info {
 
 	uint uState;				//PROCESSSTATE_*
 	uint uCpu;					//The CPU that runs it, or ran it last. 0 is the first one.
-	uint uCpuTime;				//Milliseconds it has run, all of its threads together.
+	ui64 uCpuTime;				//Milliseconds it has run, all of its threads together.
 	uint uThreads;
+	uint uReserved1;
 	ui64 uMemory;				//Bytes of the process, its stack and its heap.
 	char sPath[PROCESSINFO_PATH];
 	uint uConsoleHost;			//The process that displays its console, see SYS_CONSOLE_START and SYS_CONSOLE_ATTACH. 0 for none.
@@ -688,8 +693,8 @@ typedef struct _tag_Process_Info {
 } PROCESSINFO;
 
 typedef struct _tag_Cpu_Info {
-	uint uTime;					//Milliseconds since boot, when this was read.
-	uint uIdleTime;				//Milliseconds of them that the CPU had nothing to run.
+	ui64 uTime;					//Milliseconds since boot, when this was read.
+	ui64 uIdleTime;				//Milliseconds of them that the CPU had nothing to run.
 	uint uReserved[2];
 } SYSCPUINFO;
 
@@ -1265,6 +1270,26 @@ typedef struct _tag_IO_Cache_Info {
 #define FILE_APPEND				0x0010u //Start at the end of the file.
 #define FILE_SHARED				0x0020u //Others can open it at the same time with FILE_SHARED, also for writing. See SYS_FILE_LOCK.
 
+//SYS_FILE_WATCH.
+#define FILEWATCH_SUBTREE		0x0001u	//Also what is in the directories in it, and so on.
+
+//SYSFILEEVENT.uAction.
+#define FILEEVENT_ADDED			1	//A file or directory was created.
+#define FILEEVENT_REMOVED		2	//It was deleted.
+#define FILEEVENT_CHANGED		3	//What is in the file, its time or its attributes.
+#define FILEEVENT_RENAMED_FROM	4	//Renamed or moved away: the old name.
+#define FILEEVENT_RENAMED_TO	5	//The new name, or something that was moved here.
+#define FILEEVENT_OVERFLOW		6	//Too many were not received, some are lost. Read the directory again.
+#define FILEEVENT_GONE			7	//The watched directory was deleted or renamed. Nothing more comes.
+#define FILEWATCH_MAX_QUEUED	256	//Events that wait to be received, before some are lost.
+
+//What a watch sends. As large as its name needs: the fields before sName, the name and its null.
+typedef struct _tag_SYS_FileEvent {
+	uint uAction;						//FILEEVENT_*
+	uint uReserved;						//0.
+	char sName[APPLICATION_MAX_PATH];	//Within the watched directory, "" for FILEEVENT_OVERFLOW and GONE.
+} SYSFILEEVENT;
+
 //Locks of SYS_FILE_LOCK. They belong to the handle, and go when it is closed. Reading and writing do not look at them: they are for
 //	handles that agree to use them. Each handle has at most FILE_MAX_LOCKS ranges.
 #define FILE_LOCK_NONE			0	//Unlocks.
@@ -1548,7 +1573,7 @@ typedef struct _tag_Crash_Frame {
 typedef struct _tag_Crash_Info {
 	uint uProcess;
 	uint uThread;
-	uint uTime;					//GetTickCount()
+	ui64 uTime;					//GetTickCount64()
 	char sPath[PROCESSINFO_PATH];
 	char sReason[DEBUG_MAX_REASON];
 	bool bMemory;				//It tried to use uMemory,
@@ -1572,7 +1597,7 @@ typedef struct _tag_Thread_Info {
 	uint uProcess;				//0 for the kernel.
 	uint uState;				//THREADSTATE_*
 	uint uCpu;					//The one that runs it, or ran it last.
-	uint uCpuTime;				//Milliseconds.
+	ui64 uCpuTime;				//Milliseconds.
 	uint uSysCall;				//The SYS_* that it is in, SYSCALL_INVALID for none.
 	uint uMutexes;				//Of the kernel, that it has now.
 	ui64 uQueue;				//The address of what it waits for, in the kernel. 0 if it does not wait.

@@ -178,6 +178,42 @@ A copy of a hidden file is hidden too, and so is the new file after `Replace()`.
 
 `CD_DISK_LETTER` is `'D'`, and `BOOT_DISK_LETTER` is `'X'`.
 
+## Watching a directory
+
+A program that shows what is in a directory asks the kernel to tell it about changes, and does not read the directory again and again:
+
+```cpp
+const uint uWatch = FileSystem::Watch("C:\\Temp");
+SYSFILEEVENT Event;
+while(FileSystem::NextChange(uWatch, &Event))	//Waits for the next one. Ctrl+C ends it.
+{
+	printf("\n%u %s", Event.uAction, Event.sName);
+}
+FileSystem::StopWatching(uWatch);
+```
+
+| Function | What it does |
+|---|---|
+| `uint FileSystem::Watch(const char *sPath, uint uFlags = 0)` | Starts watching a directory. With `FILEWATCH_SUBTREE` also everything below it. 0 if it is no directory |
+| `bool FileSystem::NextChange(uint uWatch, SYSFILEEVENT *pOut, uint uTimeout = WAIT_FOREVER)` | The next event, `false` when the time is up. A timeout of 0 does not wait |
+| `bool FileSystem::HasChanged(uint uWatch)` | Takes all events that wait, `true` if there was one. For a timer that reads the directory again |
+| `void FileSystem::StopWatching(uint uWatch)` | Ends it. It also ends with the process |
+
+A watch is a [channel](Channels.md), so `Channel::Wait()` waits for several watches and other channels at once.
+
+| `uAction` | `sName`, within the watched directory |
+|---|---|
+| `FILEEVENT_ADDED` | A new file or directory |
+| `FILEEVENT_REMOVED` | One that was deleted |
+| `FILEEVENT_CHANGED` | A file that was written or made shorter, or whose time or attributes were set. It comes while the file is still open |
+| `FILEEVENT_RENAMED_FROM`, `FILEEVENT_RENAMED_TO` | The old and the new name. Something moved in from elsewhere is only the second one |
+| `FILEEVENT_OVERFLOW` | Empty. More than `FILEWATCH_MAX_QUEUED` (256) events waited and some are lost: read the directory again |
+| `FILEEVENT_GONE` | Empty. The watched directory was deleted or renamed, nothing more comes |
+
+The same event twice in a row, like many writes to one file, is kept once. Events are about what programs do: not about what the kernel
+writes itself, like its log, nor about a disk that is formatted, repaired or taken out. `FileSystem::GetChanges()` of a
+[disk](Disks.md) notices those too.
+
 ## Copying, moving and deleting
 
 | Member | What it does |

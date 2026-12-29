@@ -58,7 +58,7 @@ namespace Charset {
 	uint Entity(const char **ppText, const char *pTextEnd);
 	void AddText(TextBuffer *pOut, uint uCode);		//Adds a character as text: a control character becomes a space.
 	void AddUTF8(TextBuffer *pOut, uint uCode);		//Also a null or a control character.
-	//Adds text that should be UTF-8. A byte that is not is taken as Windows-1252, control characters but '\t' and '\n' become spaces.
+	//Adds text that should be UTF-8. A byte that is not is taken as Windows-1252, control characters but tabs and line ends become spaces.
 	void ToText(TextBuffer *pOut, const char *sText);
 }
 

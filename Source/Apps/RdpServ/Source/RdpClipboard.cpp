@@ -397,7 +397,7 @@ void RdpClipboard::ReadHeader(void)
 	this->bTooLong = false;
 }
 
-//Unicode, which becomes code page 437 here. A piece can end in the middle of a character.
+//Unicode, which becomes UTF-8 here. A piece can end in the middle of a character.
 void RdpClipboard::ReadText(RdpReader *pIn)
 {
 	this->uAskedAt = GetTickCount();

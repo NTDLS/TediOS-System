@@ -11,7 +11,7 @@
     The file of a font has its name without the spaces: "Cascadia Mono" is CascadiaMono.ttf, and its bold one CascadiaMono_Bold.ttf.
     Fonts are never deleted: the same name, size and style give the same one again, so an application does not have to keep them. Any
         thread can use them.
-    A character is a byte, with the characters of code page 437, like in the font of the BIOS.
+    Text is UTF-8. A character is its Unicode code point.
         Those that a font does not have come from DejaVu Sans Mono.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

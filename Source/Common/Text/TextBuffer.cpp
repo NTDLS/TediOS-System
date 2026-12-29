@@ -279,7 +279,7 @@ void Charset::ToText(TextBuffer *pOut, const char *sText)
 	while(sText < pEnd)
 	{
 		const uint uCode = NextUTF8(&sText, pEnd);
-		if(uCode == '\t' || uCode == '\n')
+		if(uCode == '\t' || uCode == '\n' || uCode == '\r')
 		{
 			pOut->Add((char)uCode);
 		}

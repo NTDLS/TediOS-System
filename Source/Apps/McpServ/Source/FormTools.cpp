@@ -154,7 +154,7 @@ static bool ReadForm(ToolCall *pCall)
 		return false;
 	}
 	pCall->Print("form %u\n", uForm);
-	pCall->AddFont(pText);
+	pCall->AddText(pText);
 	free(pText);
 	return true;
 }
@@ -476,7 +476,7 @@ static bool Click(ToolCall *pCall)
 		{
 			return false;
 		}
-		const char *sText = pCall->FontText("text");
+		const char *sText = pCall->CleanText("text");
 		const List<FORMPLACE> Places = FindPlaces(pDescription, sText);
 		free(pDescription);
 		const uint uWhich = (uint)pCall->Number("which", 0);
@@ -582,7 +582,7 @@ static bool MoveMouse(ToolCall *pCall)
 
 static bool TypeText(ToolCall *pCall)
 {
-	const char *sText = pCall->FontText("text");
+	const char *sText = pCall->CleanText("text");
 	if(strlen(sText) > MAX_TYPED)
 	{
 		return pCall->Fail("That is too much to type: use the clipboard and Ctrl+V.");
@@ -719,8 +719,8 @@ static void PrintTextScreen(ToolCall *pCall, const SYSSCREENSTATE &State, const 
 			uLength = (c && c != ' ') ? uBytes : uLength;
 		}
 		sLine[uLength] = '\0';
-		pCall->AddFont(sLine);
-		pCall->AddFont("\n");
+		pCall->AddText(sLine);
+		pCall->AddText("\n");
 	}
 	delete[] sLine;
 }
@@ -822,9 +822,9 @@ static bool WaitFor(ToolCall *pCall)
 	const int iTimeout = pCall->Number("timeout_seconds", 10);
 	const uint uTimeout = (uint)((iTimeout < 0) ? 0 : (iTimeout > 600) ? 600 : iTimeout) * 1000;
 	const bool bGone = pCall->Bool("gone");
-	const char *sTitle = pCall->Has("form_title") ? pCall->FontText("form_title") : NULL;
-	const char *sText = pCall->Has("text") ? pCall->FontText("text") : NULL;
-	const char *sLog = pCall->Has("log_text") ? pCall->FontText("log_text") : NULL;
+	const char *sTitle = pCall->Has("form_title") ? pCall->CleanText("form_title") : NULL;
+	const char *sText = pCall->Has("text") ? pCall->CleanText("text") : NULL;
+	const char *sLog = pCall->Has("log_text") ? pCall->CleanText("log_text") : NULL;
 	const uint uProcess = (uint)pCall->Number("process_exit", 0);
 	if((sTitle ? 1 : 0) + (sText ? 1 : 0) + (sLog ? 1 : 0) + (uProcess ? 1 : 0) != 1)
 	{
@@ -896,7 +896,7 @@ static bool UseClipboard(ToolCall *pCall)
 	uint uLength;
 	if(pCall->Has("text"))
 	{
-		const char *sText = pCall->FontText("text");
+		const char *sText = pCall->CleanText("text");
 		if(!Clipboard::SetText(sText, strlen(sText)))
 		{
 			return pCall->Fail("The text is too long for the clipboard.");
@@ -909,7 +909,7 @@ static bool UseClipboard(ToolCall *pCall)
 	{
 		return pCall->Fail(Clipboard::HasPicture() ? "The clipboard has a picture." : Clipboard::HasFiles() ? "The clipboard has files." : "The clipboard is empty.");
 	}
-	pCall->AddFont(pText);
+	pCall->AddText(pText);
 	free(pText);
 	return true;
 }

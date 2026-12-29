@@ -157,7 +157,7 @@ Displays the console of another process in this one, like *Cmd*. [ConsoleView](.
 | `bool Attach(uint uProcessId, uint *pId)` | Displays the console that a running process is on. `*pId` is for the other members. See [below](#attaching) |
 | `bool Detach(uint uId)` | Lets go of an attached console, its processes go on |
 | `bool GetInfo(uint uId, SYSCONSOLEINFO *pOut)` | A `SYSCONSOLEINFO`. `false` once it was killed. The next change after it sends a `FORMEVENT_CONSOLE` |
-| `bool ReadLines(uint uId, uint uLine, uint uCount, ushort *pOut)` | Lines of the console, `uWidth` values for each: the low byte is the character, the high one its colors |
+| `bool ReadLines(uint uId, uint uLine, uint uCount, SCREENCELL *pOut)` | Lines of the console, `uWidth` cells for each. `SCREENCELL_CHARACTER()` of a cell is its code point, `SCREENCELL_ATTRIBUTES()` its colors |
 | `bool SendKey(uint uId, const KEYPRESS *pKey)` | Gives it a key |
 | `bool Break(uint uId)` | Ctrl+C |
 | `bool WaitForChange(uint uId, uint uTimeout)` | For an application without forms: waits for the next change after `GetInfo()`. `false` if the time was up, or the console is gone |

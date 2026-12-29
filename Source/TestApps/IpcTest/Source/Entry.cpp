@@ -450,6 +450,88 @@ static void TestThreads(void)
 	}
 }
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Watches of directories.
+
+#define WATCHED		"C:\\WatchTest"
+
+//Is the next event this one?
+static bool IsEvent(uint uWatch, uint uAction, const char *sName)
+{
+	SYSFILEEVENT Event;
+	if(!FileSystem::NextChange(uWatch, &Event, 0))
+	{
+		return false;
+	}
+	if(Event.uAction == uAction && strcmp(Event.sName, sName) == 0)
+	{
+		return true;
+	}
+	printf("Got %u [%s]\n", Event.uAction, Event.sName);
+	return false;
+}
+
+static void TestWatches(void)
+{
+	(void)FileSystem::DeleteTree(WATCHED);
+	CHECK(FileSystem::Watch(WATCHED) == 0); //Not there.
+	CHECK(FileSystem::CreateDirectory(WATCHED));
+	const uint uWatch = FileSystem::Watch("c:/watchtest/"); //Written in another way.
+	const uint uTree = FileSystem::Watch(WATCHED, FILEWATCH_SUBTREE);
+	CHECK(uWatch && uTree);
+	CHECK(!FileSystem::HasChanged(uWatch));
+
+	File Out;
+	CHECK(Out.Open(WATCHED "\\a.txt", FILE_WRITE | FILE_CREATE));
+	CHECK(IsEvent(uWatch, FILEEVENT_ADDED, "a.txt"));
+	CHECK(Out.Write("one", 3) == 3);
+	CHECK(Out.Write("two", 3) == 3);
+	Out.Close();
+	CHECK(IsEvent(uWatch, FILEEVENT_CHANGED, "a.txt")); //Twice in a row is once.
+	CHECK(!FileSystem::HasChanged(uWatch));
+
+	CHECK(FileSystem::Rename(WATCHED "\\a.txt", WATCHED "\\b.txt"));
+	CHECK(IsEvent(uWatch, FILEEVENT_RENAMED_FROM, "a.txt"));
+	CHECK(IsEvent(uWatch, FILEEVENT_RENAMED_TO, "b.txt"));
+	CHECK(FileSystem::DeleteFile(WATCHED "\\b.txt"));
+	CHECK(IsEvent(uWatch, FILEEVENT_REMOVED, "b.txt"));
+
+	//Below a directory in it, only for the watch of the tree.
+	CHECK(FileSystem::CreateDirectory(WATCHED "\\Sub"));
+	CHECK(IsEvent(uWatch, FILEEVENT_ADDED, "Sub"));
+	CHECK(FileSystem::CreateDirectory(WATCHED "\\Sub\\Deeper"));
+	CHECK(!FileSystem::HasChanged(uWatch));
+	uint uChannels[2] = { uWatch, uTree };
+	CHECK(Channel::Wait(uChannels, 2, 0) == 1);
+	CHECK(FileSystem::HasChanged(uTree));
+
+	//Too many.
+	for(uint uFile = 0; uFile < FILEWATCH_MAX_QUEUED; uFile++)
+	{
+		char sPath[64];
+		snprintf(sPath, sizeof(sPath), WATCHED "\\Sub\\Deeper\\%u", uFile);
+		CHECK(FileSystem::CreateDirectory(sPath));
+	}
+	CHECK(FileSystem::CreateDirectory(WATCHED "\\Sub\\Deeper\\last"));
+	SYSFILEEVENT Event;
+	uint uCount = 0;
+	while(FileSystem::NextChange(uTree, &Event, 0))
+	{
+		uCount++;
+	}
+	CHECK(uCount == FILEWATCH_MAX_QUEUED + 1 && Event.uAction == FILEEVENT_OVERFLOW);
+
+	CHECK(FileSystem::DeleteTree(WATCHED));
+	bool bGone = false;
+	while(FileSystem::NextChange(uWatch, &Event, 0))
+	{
+		bGone = (Event.uAction == FILEEVENT_GONE);
+	}
+	CHECK(bGone);
+	FileSystem::StopWatching(uWatch);
+	FileSystem::StopWatching(uTree);
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 extern "C" int ApplicationMain(void)
@@ -470,6 +552,7 @@ extern "C" int ApplicationMain(void)
 	TestShared();
 	TestProcesses();
 	TestThreads();
+	TestWatches();
 	printf("%u tests, %u failed\n", guTests, guFailed);
 	return guFailed ? 1 : 0;
 }

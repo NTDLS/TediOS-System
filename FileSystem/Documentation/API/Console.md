@@ -14,7 +14,7 @@ extern "C" int ApplicationMain(void)
 	Console::SetColor(WHITE, BLUE);
 	Console::Clear();
 	printf(2, 1, "The screen has %u x %u characters.", Console::Width(), Console::Height());
-	Console::FillLine(0, 2, 0xC4, Console::Width());		//A line, in code page 437.
+	Console::FillLine(0, 2, 0x2500, Console::Width());	//A line: the code point of the character for it.
 
 	Console::SetColor(BLACK, LIGHTGRAY);
 	Console::ClearLine(0, uLine, Console::Width());
@@ -29,14 +29,14 @@ extern "C" int ApplicationMain(void)
 | Member | What it does |
 |---|---|
 | `void PutS(const char *sText)` | Writes text. `\n` starts a new line |
-| `void PutCh(uchar c, bool bScroll = true)` | Writes one character. With `false`, one in the last place of the screen does not scroll it |
+| `void PutCh(uint uCharacter, bool bScroll = true)` | Writes one character, as its Unicode code point. With `false`, one in the last place of the screen does not scroll it. Text is UTF-8: write it with `PutS()`, not byte by byte with this |
 | `void Clear()` | Clears the screen in the current color, and goes to the top left |
 | `void SetColor(uchar uForeColor, uchar uBackColor)` | The color of what is written next |
 | `ushort GetAttributes()`<br>`void SetAttributes(ushort uAttributes)` | Both colors in one value: the background times 16, and the text. To change them and put them back |
 | `void GetXY(ushort *uX, ushort *uY)`<br>`void GotoXY(ushort uX, ushort uY)` | Where the cursor is, from 0, 0 |
 | `void ShowCursor()`<br>`void HideCursor()` | The blinking cursor |
 | `ushort Width()`<br>`ushort Height()` | The size in characters, usually 80 x 25. Do not count on it |
-| `void FillLine(ushort uX, ushort uY, uchar cChar, ushort uLength)` | Writes a character a number of times |
+| `void FillLine(ushort uX, ushort uY, uint uCharacter, ushort uLength)` | Writes a character a number of times |
 | `void ClearLine(ushort uX, ushort uY, ushort uLength)` | The same with spaces |
 | `VIDEOSNAPSHOT *TakeSnapshot()` | Keeps all that is on the screen, with the cursor and the color, as a `VIDEOSNAPSHOT` |
 | `void RestoreSnapshot(VIDEOSNAPSHOT *pVS)`<br>`void DeleteSnapshot(VIDEOSNAPSHOT *pVS)`<br>`void RestoreAndDeleteSnapshot(VIDEOSNAPSHOT *pVS)` | Displays it again, and frees it |

@@ -1,6 +1,7 @@
 # Showing a running console in a form
 
-A plan, nothing of it is built yet.
+A plan. Of it, the kernel calls, `HostedConsole::Attach()` and the two members of `PROCESSINFO` are written, with a test in `TestApps\ConsoleAttach`. The form of
+`cmd` and TaskMan are not.
 
 ## The goal
 

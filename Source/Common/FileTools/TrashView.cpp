@@ -32,7 +32,7 @@ enum{
 TrashView::TrashView(void)
 {
 	this->uSignature = 0;
-	this->uChanges = 0;
+	this->uWatch = 0;
 	this->AddColumn("Name", 0);
 	this->AddColumn("Size", SIZE_WIDTH, true);
 	this->AddColumn("Deleted", Painter::TextWidth("0") * (Application::Prefs()->FileTimeWidth() + 2) + 8);
@@ -177,16 +177,22 @@ bool TrashView::Load(void)
 	return bRead;
 }
 
+TrashView::~TrashView(void)
+{
+	FileSystem::StopWatching(this->uWatch);
+}
+
 bool TrashView::Check(void)
 {
+	if(this->uWatch && !FileSystem::HasChanged(this->uWatch))
+	{
+		return false;	//Nothing happened in the trash.
+	}
+	//Again after every change: the directory can have been deleted and made again. Before reading it, so nothing is missed.
+	FileSystem::StopWatching(this->uWatch);
 	char sDirectory[APPLICATION_MAX_PATH];
 	TrashBin::Directory(sDirectory);
-	const uint uNow = FileSystem::GetChanges(sDirectory);
-	if(uNow && uNow == this->uChanges)
-	{
-		return false;	//Nothing was written to the disk.
-	}
-	this->uChanges = uNow;
+	this->uWatch = FileSystem::Watch(sDirectory, FILEWATCH_SUBTREE);
 	if(TrashBin::Signature() == this->uSignature)
 	{
 		return false;

@@ -22,6 +22,7 @@
 class TrashView : public ListView {
 public:
 	TrashView(void);
+	virtual ~TrashView(void);
 
 	bool Load(void);						//Reads it. What was selected stays selected. False if it can not be read.
 	bool Check(void);						//Reads it again if something was added or taken away, true if so.
@@ -35,7 +36,7 @@ private:
 
 	TrashList Items;
 	uint uSignature;						//Of the trash when it was read.
-	uint uChanges;							//Of its disk when it was looked at, 0 if that does not tell.
+	uint uWatch;							//Of the directory of the trash, 0 if it can not be watched.
 
 protected:
 	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.

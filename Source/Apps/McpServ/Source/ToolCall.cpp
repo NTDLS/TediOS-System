@@ -208,14 +208,14 @@ const char *ToolCall::Text(const char *sName, const char *sDefault) const
 	return (pNode && pNode->Text()) ? pNode->Text() : sDefault;
 }
 
-const char *ToolCall::FontText(const char *sName, const char *sDefault)
+const char *ToolCall::CleanText(const char *sName, const char *sDefault)
 {
 	const DataNode *pNode = this->Find(sName);
-	return (pNode && pNode->Text()) ? this->ToFont(pNode->Text()) : sDefault;
+	return (pNode && pNode->Text()) ? this->ToText(pNode->Text()) : sDefault;
 }
 
 //Without what is not UTF-8. As long as the call.
-const char *ToolCall::ToFont(const char *pText)
+const char *ToolCall::ToText(const char *pText)
 {
 	TextBuffer Text;
 	const char *pEnd = pText + strlen(pText);
@@ -274,7 +274,7 @@ bool ToolCall::Path(const char *sName, char *sOut)
 
 bool ToolCall::ToPath(const char *sText, const char *sName, char *sOut)
 {
-	sText = this->ToFont(sText);
+	sText = this->ToText(sText);
 	char sPath[APPLICATION_MAX_PATH];
 	if(strlen(sText) >= sizeof(sPath))
 	{
@@ -302,7 +302,7 @@ void ToolCall::Print(const char *sFormat, ...)
 	va_start(args, sFormat);
 	vsnprintf(sText, sizeof(sText), sFormat, args);
 	va_end(args);
-	this->AddFont(sText);
+	this->AddText(sText);
 }
 
 bool ToolCall::Fail(const char *sFormat, ...)
@@ -312,11 +312,11 @@ bool ToolCall::Fail(const char *sFormat, ...)
 	va_start(args, sFormat);
 	vsnprintf(sText, sizeof(sText), sFormat, args);
 	va_end(args);
-	this->AddFont(sText);
+	this->AddText(sText);
 	return false;
 }
 
-void ToolCall::AddFont(const char *sText)
+void ToolCall::AddText(const char *sText)
 {
 	this->Out.Add(sText);
 }
@@ -335,7 +335,7 @@ void ToolCall::AddOutput(const char *pText, uint uLength)
 	}
 	TextBuffer Copy;	//With a null at the end.
 	Copy.Add(pText, uLength);
-	this->AddFont(Copy.Text());
+	Charset::ToText(&this->Out, Copy.Text());
 }
 
 void ToolCall::SetPicture(byte *pData, uint uBytes)

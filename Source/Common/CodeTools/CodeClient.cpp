@@ -35,7 +35,7 @@ static bool StartsWith(const char *sText, const char *sStart)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Writing JSON.
 
-//The text between quotes. Code page 437 becomes Unicode.
+//The text between quotes. It is UTF-8.
 static void AddText(TextBuffer *pOut, const char *pText, uint uLength)
 {
 	pOut->Reserve(uLength + 2);

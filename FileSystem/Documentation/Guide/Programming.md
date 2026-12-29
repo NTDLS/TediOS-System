@@ -49,7 +49,7 @@ C++98, without the standard library:
 | `dynamic_cast`, `typeid` | A normal cast, when you know what it is |
 | `auto`, lambdas, `nullptr`, `override`, range-based `for` | C++98: `NULL`, and so on |
 | `%s` with a width, `%i`, `%p` in `printf()` | [What printf() knows](../API/Text.md#printf-and-snprintf) |
-| Environment, locale, Unicode | Text is bytes, in code page 437 on the screen |
+| Environment, locale, Unicode | Text is [UTF-8](../API/Text.md) |
 
 The types are in `Source\Common\Types.h`:
 

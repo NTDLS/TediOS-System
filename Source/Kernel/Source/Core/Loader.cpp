@@ -31,6 +31,7 @@
 #include "Paging.H"
 #include "Pipes.h"
 #include "Ipc.h"
+#include "FileWatch.h"
 #include "Processor.h"
 #include "Scheduler.h"
 #include "System.h"
@@ -508,6 +509,7 @@ static void FreeProcess(PROCESS *pProcess)
 		Files->CloseAllFiles(pProcess->uId);
 	}
 	Drives::CloseProcess(pProcess->uId);
+	FileWatch::CloseProcess(pProcess->uId);
 	Network::CloseProcess(pProcess->uId);
 	while(pProcess->pThreads)
 	{
@@ -900,7 +902,7 @@ uint ListProcesses(PROCESSINFO *pOut, uint uMaxCount)
 				pInfo->uCpu = pThread->uCpu;
 			}
 		}
-		pInfo->uCpuTime = (uint)(uMicroseconds / 1000);
+		pInfo->uCpuTime = uMicroseconds / 1000;
 		pInfo->uMemory = Images::PrivateBytes(pProcess->pImage)
 			+ (PROCESS_LIMIT_ADDRESS - pProcess->uStackStart)
 			+ (pProcess->uHeapEnd - PROCESS_HEAP_ADDRESS) + pProcess->uFormBytes + (ui64)pProcess->uCommittedPages * MEMORY_PAGE_SIZE;

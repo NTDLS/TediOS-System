@@ -65,8 +65,8 @@ void Tasks::UpdateCpus(void)
 	GetCpuInfo(Cpus, TASKS_MAX_CPUS);
 	for(int iCpu = 0; iCpu < this->iCpus; iCpu++)
 	{
-		const uint uTime = Cpus[iCpu].uTime - this->LastCpus[iCpu].uTime;
-		const uint uIdle = Cpus[iCpu].uIdleTime - this->LastCpus[iCpu].uIdleTime;
+		const uint uTime = (uint)Cpus[iCpu].uTime - (uint)this->LastCpus[iCpu].uTime;
+		const uint uIdle = (uint)Cpus[iCpu].uIdleTime - (uint)this->LastCpus[iCpu].uIdleTime;
 		this->iLoads[iCpu] = (uTime && uIdle < uTime) ? (int)((uTime - uIdle) * 1000 / uTime) : 0;
 		this->LastCpus[iCpu] = Cpus[iCpu];
 	}
@@ -123,7 +123,7 @@ void Tasks::Update(void)
 		pTask->Info = this->Processes[iTask];
 		for(int iLast = 0; iLast < this->iLastCount; iLast++)
 		{
-			const uint uUsed = pTask->Info.uCpuTime - this->uLastTimes[iLast][1];
+			const ui64 uUsed = pTask->Info.uCpuTime - this->uLastTimes[iLast][1];
 			if(this->uLastTimes[iLast][0] == pTask->Info.uId && uPassed)
 			{
 				pTask->iCpu = (uUsed >= uPassed) ? 1000 : (int)(uUsed * 1000 / uPassed);

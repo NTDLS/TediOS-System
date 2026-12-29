@@ -41,6 +41,12 @@ namespace Ipc {
 	uint DuplicateShared(uint uShared);
 	bool Close(uint uHandle);
 
+	//A channel that the kernel sends to, see SYS_FILE_WATCH. sPath is a normalized path, see FileWatch.cpp. 0 without memory.
+	uint CreateWatch(const char *sPath, uint uFlags);
+	//Tells every watch that sees sPath what happened to it, FILEEVENT_*.
+	void PostFileEvent(uint uAction, const char *sPath);
+	bool HasWatches(void);		//Without a lock: is there anybody to tell?
+
 	void *const *SharedPages(struct _tag_Shared *pShared, uint *pCount);	//They do not change.
 	void ReleaseShared(struct _tag_Shared *pShared);	//A mapping of it is gone.
 	bool Give(uint uHandle, uint uProcessId);			//A handle of the caller becomes one of that process.

@@ -42,7 +42,7 @@ void DrawSingleHLineAt(ushort uX, ushort uY, ushort uLength);
 void DrawDoubleHLineAt(ushort uX, ushort uY, ushort uLength);
 
 void DrawWindow(const char *sTitle, ushort uLeft, ushort uTop, ushort uWidth, ushort uBodyHeight);
-void DrawWindow(const char *sTitle, ushort uLeft, ushort uTop, ushort uWidth, ushort uBodyHeight, unsigned char cFill);
+void DrawWindow(const char *sTitle, ushort uLeft, ushort uTop, ushort uWidth, ushort uBodyHeight, uint uFill);
 
 void DrawParentWindow(const char *sText);
 void DrawParentWindow(ushort uX, ushort uY,
