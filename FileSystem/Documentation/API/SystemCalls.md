@@ -259,6 +259,15 @@ Bytes that this process writes and another one reads with `SYS_PIPE_GETINPUT`, b
 | 0x090D | `SYS_INPUT_WRITE` | `(uint uId, const void *pIn, uint uBytes)` -> bool. Waits while it is full. False if CTRL+C came, or if every process that had it has ended. |
 | 0x090E | `SYS_INPUT_END` | `(uint uId)`, that was all. It is freed once nobody reads it any more. When no process had it yet, it waits for one: then a second call frees it. |
 
+### Consoles that run already
+
+See [HostedConsole](Desktop.md#hostedconsole).
+
+| Number | Call | Parameters, result and notes |
+|---|---|---|
+| 0x090F | `SYS_CONSOLE_ATTACH` | `(uint uProcessId, uint *pId)` -> bool. This process becomes the host of the console that the process is on. `*pId` is its id for the other `SYS_CONSOLE_*` calls. False for the first console, one of a desktop, one with a host, in graphics mode, or with a pipe. |
+| 0x0910 | `SYS_CONSOLE_DETACH` | `(uint uId)` -> bool. Lets go of an attached console, its processes go on. The same happens when the host ends. |
+
 ### Disks of a process
 
 See [A disk of your own](DriveServer.md).

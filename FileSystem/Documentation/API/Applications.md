@@ -213,6 +213,8 @@ if(Input.Create() && Process.StartWithInput(sPath, "", Input.Id()) == PROCESS_EX
 | `uint uCpuTime` | Milliseconds that it has used, all threads together |
 | `uint uThreads`<br>`ui64 uMemory` | How many threads, and how many bytes |
 | `char sPath[PROCESSINFO_PATH]` | Its file, cut off at `PROCESSINFO_PATH` (128) |
+| `uint uConsoleHost` | The process that displays its console, see [HostedConsole](Desktop.md#hostedconsole). 0 for none |
+| `uint uConsoleFlags` | `PROCESSCONSOLE_ATTACHABLE` (1): `HostedConsole::Attach()` works. `PROCESSCONSOLE_GRAPHICS` (2): in graphics mode. `PROCESSCONSOLE_ELSEWHERE` (4): another system displays it, or its text goes into a pipe |
 
 ## Paths
 

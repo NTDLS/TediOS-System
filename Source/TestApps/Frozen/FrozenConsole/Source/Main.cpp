@@ -43,7 +43,9 @@ extern "C" int ApplicationMain(void)
 
 	const char *sPath = GetApplicationPath();
 	Check(strlen(sPath) > 2 && sPath[1] == ':', "application path");
-	char sDirectory[APPLICATION_MAX_PATH], sFile[APPLICATION_MAX_PATH];
+	//Not on the stack: if the system writes more into a structure there than this application has room for, the path that is deleted below
+	//	must stay what it is.
+	static char sDirectory[APPLICATION_MAX_PATH], sFile[APPLICATION_MAX_PATH];
 	snprintf(sDirectory, sizeof(sDirectory), "%c:\\FrozenTest.tmp", sPath[0]);
 	snprintf(sFile, sizeof(sFile), "%s\\Data.txt", sDirectory);
 	FileSystem::DeleteTree(sDirectory);

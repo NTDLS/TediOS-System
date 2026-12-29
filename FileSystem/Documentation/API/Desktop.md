@@ -154,11 +154,23 @@ Displays the console of another process in this one, like *Cmd*. [ConsoleView](.
 | Member | What it does |
 |---|---|
 | `uint Start(const char *sPath, const char *sArguments, uint *pId, const SYSCONSOLESTART *pOptions = NULL)` | Like `StartApplication()`, but this application displays its console. Options can be left out |
+| `bool Attach(uint uProcessId, uint *pId)` | Displays the console that a running process is on. `*pId` is for the other members. See [below](#attaching) |
+| `bool Detach(uint uId)` | Lets go of an attached console, its processes go on |
 | `bool GetInfo(uint uId, SYSCONSOLEINFO *pOut)` | A `SYSCONSOLEINFO`. `false` once it was killed. The next change after it sends a `FORMEVENT_CONSOLE` |
 | `bool ReadLines(uint uId, uint uLine, uint uCount, ushort *pOut)` | Lines of the console, `uWidth` values for each: the low byte is the character, the high one its colors |
 | `bool SendKey(uint uId, const KEYPRESS *pKey)` | Gives it a key |
 | `bool Break(uint uId)` | Ctrl+C |
 | `bool WaitForChange(uint uId, uint uTimeout)` | For an application without forms: waits for the next change after `GetInfo()`. `false` if the time was up, or the console is gone |
+
+### Attaching
+
+`Attach()` works for a console that `SYS_PROCESS_START` made and that nothing else displays. It does not work for the console of the first shell or of a desktop, nor
+for one in graphics mode or with a pipe, nor for the own one. `PROCESSINFO::uConsoleFlags` says beforehand whether it does.
+
+- `uId` is the process that the console was started for, which can be another one than `uProcessId`.
+- The console keeps its size. Lines that scrolled off before are gone: the history starts when a host comes.
+- When the host ends or calls `Detach()`, the processes go on, and their keys come from the keyboard again. A started one is ended instead.
+- When its process exits, the host keeps the last text, as with a started one.
 
 The options are a `SYSCONSOLESTART`. A member that is 0 keeps the normal value:
 
