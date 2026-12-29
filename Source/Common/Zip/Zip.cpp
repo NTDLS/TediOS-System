@@ -11,6 +11,7 @@
 #include "Zip.h"
 #include "ZipFormat.h"
 #include "ZlibSetup.h"
+#include "../Application/API/Preferences.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -53,8 +54,22 @@ uint ZipError::Fail(uint uError)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void ZipFromFileTime(const SYSFILETIME *pTime, ushort *pDate, ushort *pClock)
+//The preferences of the user, for the time zone.
+static const Preferences *ZipPreferences(void)
 {
+	static const Preferences *pPreferences;
+	if(!pPreferences)
+	{
+		pPreferences = new Preferences();
+	}
+	return pPreferences;
+}
+
+void ZipFromFileTime(const SYSFILETIME *pUtc, ushort *pDate, ushort *pClock)
+{
+	SYSFILETIME Local;
+	ZipPreferences()->ToLocalTime(pUtc, &Local);
+	const SYSFILETIME *pTime = &Local;
 	if(pTime->uYear < 1980 || pTime->uYear > 2107)
 	{
 		*pDate = (1 << 5) | 1; //1 January 1980, the first that there is.
@@ -74,6 +89,10 @@ void ZipToFileTime(ushort uDate, ushort uClock, SYSFILETIME *pOut)
 	pOut->uMinute = (byte)((uClock >> 5) & 63);
 	pOut->uSecond = (byte)((uClock & 31) * 2);
 	pOut->uReserved = 0;
+	if(pOut->uMonth && pOut->uDay)
+	{
+		ZipPreferences()->ToUtcTime(pOut, pOut);
+	}
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

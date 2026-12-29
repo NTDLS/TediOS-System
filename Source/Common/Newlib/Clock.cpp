@@ -32,15 +32,7 @@ static const Preferences *GetPreferences(void)
 	return pPreferences;
 }
 
-//From seconds since 1970 in the time of the user.
-static time_t LocalToUtc(time_t iLocal)
-{
-	const Preferences *pPreferences = GetPreferences();
-	const time_t iAbout = iLocal - pPreferences->UtcOffset((uint)iLocal) * 60;
-	return iLocal - pPreferences->UtcOffset((uint)iAbout) * 60;
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 time_t Newlib::ToUtc(const SYSFILETIME *pTime)
 {
@@ -48,26 +40,24 @@ time_t Newlib::ToUtc(const SYSFILETIME *pTime)
 	{
 		return 0;
 	}
-	return LocalToUtc((time_t)DayNumber(pTime->uYear, pTime->uMonth, pTime->uDay) * SECONDS_PER_DAY
-		+ pTime->uHour * 3600 + pTime->uMinute * 60 + pTime->uSecond);
+	return (time_t)DayNumber(pTime->uYear, pTime->uMonth, pTime->uDay) * SECONDS_PER_DAY + pTime->uHour * 3600 + pTime->uMinute * 60 + pTime->uSecond;
 }
 
 void Newlib::ToFileTime(time_t iTime, SYSFILETIME *pOut)
 {
-	const time_t iLocal = iTime + GetPreferences()->UtcOffset((uint)iTime) * 60;
-	const uint uLocal = (iLocal > 0) ? (uint)iLocal : 0;
+	const uint uTime = (iTime > 0) ? (uint)iTime : 0;
 	SystemDate Date;
-	DateOfDay(uLocal / SECONDS_PER_DAY, &Date);
+	DateOfDay(uTime / SECONDS_PER_DAY, &Date);
 	memset(pOut, 0, sizeof(*pOut));
 	pOut->uYear = Date.Year;
 	pOut->uMonth = Date.Month;
 	pOut->uDay = Date.Date;
-	pOut->uHour = uLocal % SECONDS_PER_DAY / 3600;
-	pOut->uMinute = uLocal % 3600 / 60;
-	pOut->uSecond = uLocal % 60;
+	pOut->uHour = uTime % SECONDS_PER_DAY / 3600;
+	pOut->uMinute = uTime % 3600 / 60;
+	pOut->uSecond = uTime % 60;
 }
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //What localtime() uses. The rules for summer time are those of Preferences::UtcOffset().
 void Newlib::SetTimeZone(void)
@@ -105,15 +95,9 @@ bool Newlib::IsOwnTimeZone(const char *sVariable)
 //Seconds since 1970 in UTC, from the clock of the system.
 static time_t ReadClock(void)
 {
-	SystemDate Date;
-	SystemDate Before;
-	SystemTime Time;
-	do { //Again if midnight was in between.
-		GetDate(&Before);
-		GetTime(&Time);
-		GetDate(&Date);
-	} while(Date.Date != Before.Date);
-	return LocalToUtc((time_t)DayNumber(Date.Year, Date.Month, Date.Date) * SECONDS_PER_DAY + Time.Hour * 3600 + Time.Minute * 60 + Time.Second);
+	SYSFILETIME Now;
+	GetUtcTime(&Now);
+	return Newlib::ToUtc(&Now);
 }
 
 //The clock only has seconds. The milliseconds since the start of the system give the rest: from the first time on they count, unless the clock says

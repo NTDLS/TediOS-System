@@ -176,6 +176,7 @@ enum SYSCALLNUMBER {
 	SYS_TIME_GETDATE               = 0x0702,	//(SystemDate *pOut)
 	SYS_TIME_GETTICKS              = 0x0703,	//() -> milliseconds since boot, 64 bits
 	SYS_TIME_SLEEP                 = 0x0704,	//(milliseconds) -> 1, or 0 when CTRL+C ended it early. Uses no CPU meanwhile.
+	SYS_TIME_GETUTC                = 0x0705,	//(SYSFILETIME *pOut). Now in UTC, like the times of files.
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//Processes: 0x08xx.

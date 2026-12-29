@@ -318,17 +318,7 @@ static void TextToTime(const char *sText, SYSFILETIME *pOut)
 
 static void Now(SYSFILETIME *pOut)
 {
-	SystemDate Date;
-	SystemTime Time;
-	GetDate(&Date);
-	GetTime(&Time);
-	memset(pOut, 0, sizeof(*pOut));
-	pOut->uYear = Date.Year;
-	pOut->uMonth = Date.Month;
-	pOut->uDay = Date.Date;
-	pOut->uHour = Time.Hour;
-	pOut->uMinute = Time.Minute;
-	pOut->uSecond = Time.Second;
+	GetUtcTime(pOut);
 }
 
 static bool OpenOnce(SQLite *pDb, const char *sPath)

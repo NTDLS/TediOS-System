@@ -46,7 +46,9 @@ public:
 	void FormatTime(const SystemTime *pTime, bool bSeconds, char *sOut, uint uSize) const;
 	void FormatDate(const SystemDate *pDate, bool bLong, char *sOut, uint uSize) const;
 	//The short date and time of a file, "" if it has none. FileTimeWidth() is how many characters the longest one has, for a column.
+	//	The times of files are in UTC, this shows them as the clock of the user. FormatLocalTime() is for one that is already like that.
 	void FormatFileTime(const SYSFILETIME *pTime, char *sOut, uint uSize) const;
+	void FormatLocalTime(const SYSFILETIME *pTime, char *sOut, uint uSize) const;
 	uint FileTimeWidth(void) const;
 
 	//The mouse: milliseconds between the clicks of a double click, and lines that one step of the wheel scrolls.
@@ -62,6 +64,10 @@ public:
 
 	//The minutes that the clock of the user is ahead of UTC, at a time in seconds since 1970 in UTC. With summer time.
 	int UtcOffset(uint uTime) const;
+
+	//Between UTC, which the times of files are in, and the clock of the user. A time without a date stays as it is.
+	void ToLocalTime(const SYSFILETIME *pUtc, SYSFILETIME *pLocal) const;
+	void ToUtcTime(const SYSFILETIME *pLocal, SYSFILETIME *pUtc) const;
 
 private:
 	struct VALUE {
