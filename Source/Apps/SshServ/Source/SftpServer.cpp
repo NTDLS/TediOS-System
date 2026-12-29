@@ -709,11 +709,10 @@ static uint ReadDisks(uint *uPosition, SYSFILEINFO *pOut, uint uMaxCount)
 }
 
 //A line like that of "ls -l". Some clients display it as it is.
-static void MakeLine(const SYSFILEINFO *pInfo, char *sOut, uint uSize)
+static void MakeLine(const Preferences *pPreferences, const SYSFILEINFO *pInfo, char *sOut, uint uSize)
 {
-	static const Preferences Prefs;
 	SYSFILETIME Local;
-	Prefs.ToLocalTime(&pInfo->Modified, &Local);
+	pPreferences->ToLocalTime(&pInfo->Modified, &Local);
 	const SYSFILETIME *pTime = &Local;
 	const char *sMode = (pInfo->uAttributes & FILEATTRIB_DIRECTORY) ? "drwxr-xr-x"
 		: (pInfo->uAttributes & FILEATTRIB_READONLY) ? "-r--r--r--" : "-rw-r--r--";
@@ -757,7 +756,7 @@ void SftpServer::OnReadDirectory(void)
 		for(uint uItem = 0; uItem < uCount; uItem++)
 		{
 			char sLine[FILE_MAX_NAME + 80];
-			MakeLine(&pInfo[uItem], sLine, sizeof(sLine));
+			MakeLine(&this->Prefs, &pInfo[uItem], sLine, sizeof(sLine));
 			this->Writer.Text(pInfo[uItem].sName);
 			this->Writer.Text(sLine);
 			this->PutAttributes(&pInfo[uItem]);
