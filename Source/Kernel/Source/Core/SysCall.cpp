@@ -975,11 +975,11 @@ static uintptr_t Dispatch(struct regs *r)
 		case SYS_SCREEN_PUTCH:
 			if(Pipes::Current())
 			{
-				const char cText = (char)uP1;
-				Pipes::Write(Pipes::Current(), &cText, 1);
+				char sCharacter[UTF8_MAX_BYTES];
+				Pipes::Write(Pipes::Current(), sCharacter, Utf8Encode(uP1, sCharacter));
 				break;
 			}
-			Console->PutCh((uchar)uP1, uP2 != 0);
+			Console->PutCh((uint)uP1, uP2 != 0);
 			break;
 		case SYS_SCREEN_PUTS:
 			RequireText(r, uP1);
@@ -1090,7 +1090,7 @@ static uintptr_t Dispatch(struct regs *r)
 			{
 				RequireOutput(r, uP2, uP3 * uP4 * sizeof(uint));
 			}
-			uResult = RemoteScreen::Read((SYSSCREENSTATE *)uP1, (uint *)uP2, uP3, uP4, (ushort *)uP5);
+			uResult = RemoteScreen::Read((SYSSCREENSTATE *)uP1, (uint *)uP2, uP3, uP4, (SCREENCELL *)uP5);
 			break;
 		case SYS_REMOTE_SETSIZE:
 			uResult = RemoteScreen::SetSize(uP1, uP2);
@@ -1752,8 +1752,8 @@ static uintptr_t Dispatch(struct regs *r)
 			if(pConsole && uP3 <= CONSOLE_HISTORY_LINES + TEXT_MAX_CELLS) //The size can not overflow.
 			{
 				pConsole->Text.GetInfo(&Info);
-				RequireOutput(r, uP4, uP3 * Info.uWidth * sizeof(ushort));
-				uResult = pConsole->Text.ReadLines(uP2, uP3, (ushort *)uP4);
+				RequireOutput(r, uP4, uP3 * Info.uWidth * sizeof(SCREENCELL));
+				uResult = pConsole->Text.ReadLines(uP2, uP3, (SCREENCELL *)uP4);
 			}
 			break;
 		}
@@ -2091,7 +2091,7 @@ static uintptr_t Dispatch(struct regs *r)
 			{
 				RequireOutput(r, uP2, uP3 * uP4 * sizeof(uint));
 			}
-			uResult = RemoteScreen::Capture((SYSSCREENSTATE *)uP1, (uint *)uP2, uP3, uP4, (ushort *)uP5);
+			uResult = RemoteScreen::Capture((SYSSCREENSTATE *)uP1, (uint *)uP2, uP3, uP4, (SCREENCELL *)uP5);
 			break;
 		case SYS_FORM_DESCRIBE:
 		{

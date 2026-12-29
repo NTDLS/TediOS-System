@@ -24,9 +24,26 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void TextConsole::Log(uchar c)
+void TextConsole::Log(uint uCharacter)
 {
-	Serial->WriteConsole(this->uIndex, (const char *)&c, 1);
+	char sBytes[UTF8_MAX_BYTES];
+	Serial->WriteConsole(this->uIndex, sBytes, Utf8Encode(uCharacter, sBytes));
+}
+
+static SCREENCELL gVga[TEXT_MAX_CELLS];	//What is in the video memory, which is slow to read and write.
+
+void TextConsole::ShowOnVga(void)
+{
+	volatile ushort *pVideo = (volatile ushort *)VGA_COLOR_TEXT;
+	for(uint uCell = 0; uCell < (uint)this->uWidth * this->uHeight; uCell++)
+	{
+		const SCREENCELL Cell = this->pText[uCell];
+		if(gVga[uCell] != Cell)
+		{
+			gVga[uCell] = Cell;
+			pVideo[uCell] = (ushort)(UnicodeToCp437(SCREENCELL_CHARACTER(Cell)) | (SCREENCELL_ATTRIBUTES(Cell) << 8));
+		}
+	}
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -36,7 +53,7 @@ void TextConsole::DrawHRule(void)
 	MutexGuard Guard(&this->Lock);
 	for(ushort uPos = 0; uPos < this->uWidth; uPos++)
 	{
-		this->PutCh((unsigned char)196, false);
+		this->PutCh(0x2500, false);
 	}
 	Serial->EndLine();
 }
@@ -51,7 +68,7 @@ void TextConsole::Scroll(void)
 
     /* A blank is defined as a space... we need to give it
     *  backcolor too */
-    blank = 0x20 | (this->uAttributes << 8);
+    blank = SCREENCELL_MAKE(' ', this->uAttributes);
 
     /* Row uHeight is the end, this means we need to Scroll up */
     if(this->iY >= this->uHeight)
@@ -65,7 +82,7 @@ void TextConsole::Scroll(void)
             for(unsigned uLine = 0; uLine < temp && uLine < this->uHeight; uLine++)
             {
                 memcpy(this->pHistory + (this->uScrolled % CONSOLE_HISTORY_LINES) * this->uWidth,
-                    this->pText + uLine * this->uWidth, this->uWidth * 2);
+                    this->pText + uLine * this->uWidth, this->uWidth * sizeof(SCREENCELL));
                 this->uScrolled++;
             }
             if(this->uScrolled - this->uFirstLine > CONSOLE_HISTORY_LINES)
@@ -75,12 +92,14 @@ void TextConsole::Scroll(void)
         }
         memcpy(this->pText,
             this->pText + temp * this->uWidth,
-            (this->uHeight - temp) * this->uWidth * 2);
+            (this->uHeight - temp) * this->uWidth * sizeof(SCREENCELL));
 
         /* Finally, we set the chunk of memory that occupies
         *  the last line of text to our 'blank' character */
-        memsetw(this->pText + (this->uHeight - temp)
-            * this->uWidth, blank, this->uWidth);
+        for(uint uCell = (this->uHeight - temp) * this->uWidth; uCell < (uint)this->uHeight * this->uWidth; uCell++)
+        {
+            this->pText[uCell] = blank;
+        }
 
         this->iY = this->uHeight - 1;
     }
@@ -178,7 +197,11 @@ void TextConsole::GetPicture(TEXTPICTURE *pOut)
 //The lock must be held.
 void TextConsole::ScreenChanged(void)
 {
-	if(TextScreen::IsUsed() && this->bAttached && !this->bHoldDrawing)
+	if(!TextScreen::IsUsed() && this->bAttached && !this->bHoldDrawing && !Efi::Info())
+	{
+		this->ShowOnVga();
+	}
+	else if(TextScreen::IsUsed() && this->bAttached && !this->bHoldDrawing)
 	{
 		TEXTPICTURE Picture;
 		this->GetPicture(&Picture);
@@ -204,13 +227,16 @@ void TextConsole::DrawScreen(void)
 void TextConsole::Clear(void)
 {
     MutexGuard Guard(&this->Lock);
-    //Again, we need the 'short' that will be used to represent a space with color.
-    ushort uBlank = 0x20 | (this->uAttributes << 8);
+    //A space with color.
+    const SCREENCELL uBlank = SCREENCELL_MAKE(' ', this->uAttributes);
 
     //Sets the entire screen to spaces in our current color.
     for(ushort uPos = 0; uPos < this->uHeight; uPos++)
 	{
-        memsetw(this->pText + uPos * this->uWidth, uBlank, this->uWidth);
+        for(uint uColumn = 0; uColumn < this->uWidth; uColumn++)
+        {
+            this->pText[uPos * this->uWidth + uColumn] = uBlank;
+        }
 	}
 
     Serial->EndLine();
@@ -229,7 +255,7 @@ void TextConsole::Clear(void)
 void TextConsole::MoveCursorForward(void)
 {
     MutexGuard Guard(&this->Lock);
-    this->Log((uchar)this->pText[this->iY * this->uWidth + this->iX]);
+    this->Log(SCREENCELL_CHARACTER(this->pText[this->iY * this->uWidth + this->iX]));
 
     this->iX++;
 
@@ -273,18 +299,17 @@ void TextConsole::MoveCursorBack(void)
 /*
     Draws a single character on the screen and moves the cursor.
 */
-void TextConsole::PutCh(uchar c, bool bScroll)
+void TextConsole::PutCh(uint uCharacter, bool bScroll)
 {
     MutexGuard Guard(&this->Lock);
-    this->Log(c);
-    this->Draw(c, bScroll);
+    this->uPending = 0;
+    this->Log(uCharacter);
+    this->Draw(uCharacter, bScroll);
 }
 
 //The same without the log. The lock must be held.
-void TextConsole::Draw(uchar c, bool bScroll)
+void TextConsole::Draw(uint c, bool bScroll)
 {
-    ushort *where;
-    unsigned att = this->uAttributes << 8;
 
     /* Handle a backspace, by moving the cursor back one space */
     if(c == '\b')
@@ -317,8 +342,7 @@ void TextConsole::Draw(uchar c, bool bScroll)
     *  Index = [(y * width) + x] */
     else if(c >= ' ')
     {
-        where = this->pText + (this->iY * this->uWidth + this->iX);
-        *where = c | att;	/* Character AND attributes: color */
+        this->pText[this->iY * this->uWidth + this->iX] = SCREENCELL_MAKE(c, this->uAttributes);
         this->iX++;
     }
 
@@ -354,9 +378,24 @@ void TextConsole::PutS(const char *sText)
         }
         Serial->WriteConsole(this->uIndex, sPart, uLength);
         this->bHoldDrawing = true;
-        for(uint uChar = 0; uChar < uLength; uChar++)
+        for(uint uByte = 0; uByte < uLength; uByte++)
         {
-            this->Draw(sPart[uChar], true);
+            //A character can be split between two parts, or two calls.
+            if(this->uPending && !Utf8IsContinuation(sPart[uByte]))
+            {
+                this->uPending = 0;
+                this->Draw(UTF8_REPLACEMENT, true);
+            }
+            this->sPending[this->uPending++] = sPart[uByte];
+            const uchar uFirst = (uchar)this->sPending[0];
+            const uint uNeeded = (uFirst >= 0xF0) ? 4 : (uFirst >= 0xE0) ? 3 : (uFirst >= 0xC0) ? 2 : 1;
+            if(this->uPending >= uNeeded)
+            {
+                uint uAt = 0;
+                const uint uCharacter = Utf8Next(this->sPending, &uAt, this->uPending);
+                this->uPending = 0;
+                this->Draw(uCharacter, true);
+            }
         }
         this->bHoldDrawing = false;
         this->ScreenChanged();
@@ -426,7 +465,7 @@ void TextConsole::GetInfo(SYSSCREENINFO *pOut)
 void TextConsole::StartHosting(struct _tag_Virtual_Console *pConsole)
 {
 	MutexGuard Guard(&this->Lock);
-	this->pHistory = (ushort *)malloc(CONSOLE_HISTORY_LINES * this->uWidth * sizeof(ushort));
+	this->pHistory = (SCREENCELL *)malloc(CONSOLE_HISTORY_LINES * this->uWidth * sizeof(SCREENCELL));
 	this->pHosted = pConsole;
 }
 
@@ -455,7 +494,7 @@ void TextConsole::GetHostInfo(SYSCONSOLEINFO *pOut)
 	this->bChangeTold = false;
 }
 
-bool TextConsole::ReadLines(uint uLine, uint uCount, ushort *pOut)
+bool TextConsole::ReadLines(uint uLine, uint uCount, SCREENCELL *pOut)
 {
 	MutexGuard Guard(&this->Lock);
 	if(uLine < this->uFirstLine || uCount > (uint)(CONSOLE_HISTORY_LINES + this->uHeight)
@@ -465,9 +504,9 @@ bool TextConsole::ReadLines(uint uLine, uint uCount, ushort *pOut)
 	}
 	for(; uCount > 0; uCount--, uLine++, pOut += this->uWidth)
 	{
-		const ushort *pLine = (uLine < this->uScrolled) ? this->pHistory + (uLine % CONSOLE_HISTORY_LINES) * this->uWidth
+		const SCREENCELL *pLine = (uLine < this->uScrolled) ? this->pHistory + (uLine % CONSOLE_HISTORY_LINES) * this->uWidth
 			: this->pText + (uLine - this->uScrolled) * this->uWidth;
-		memcpy(pOut, pLine, this->uWidth * sizeof(ushort));
+		memcpy(pOut, pLine, this->uWidth * sizeof(SCREENCELL));
 	}
 	return true;
 }
@@ -487,15 +526,7 @@ void TextConsole::Changed(void)
 void TextConsole::Detach(void)
 {
 	MutexGuard Guard(&this->Lock);
-	if(this->bAttached)
-	{
-		if(this->pText != this->Buffer)
-		{
-			memcpy(this->Buffer, this->pText, this->uPageBytes);
-			this->pText = this->Buffer;
-		}
-		this->bAttached = false;
-	}
+	this->bAttached = false;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -509,12 +540,12 @@ void TextConsole::Attach(void)
 	}
 	if(!this->bAttached)
 	{
+		this->bAttached = true;
 		if(!Efi::Info())
 		{
-			this->pText = (ushort *)VGA_COLOR_TEXT;
-			memcpy(this->pText, this->Buffer, this->uPageBytes);
+			memset(gVga, 0xFF, sizeof(gVga)); //All of it again.
+			this->ShowOnVga();
 		}
-		this->bAttached = true;
 	}
 	this->UpdateCursor();
 	this->SetCursorSize(this->uCursorTop, this->uCursorBottom);
@@ -575,11 +606,12 @@ bool TextConsole::Initialize(uint uIndex)
 		this->uWidth = bScreen ? TextScreen::Width() : 80;
 		this->uHeight = bScreen ? TextScreen::Height() : 25;
 		this->uAttributes = 0x0F;
-		this->uPageBytes = this->uWidth * this->uHeight * sizeof(ushort);
+		this->uPageBytes = this->uWidth * this->uHeight * sizeof(SCREENCELL);
 	}
 	else if((inportb(VGA_MISC_READ) & 0x01) != 0)
 	{
-		this->pText = (ushort *)VGA_COLOR_TEXT;
+		this->pText = this->Buffer;
+		memset(gVga, 0xFF, sizeof(gVga));
 		this->uCRTCAddress = 0x3d4;
 
 		this->uWidth = *(ushort *)0x44A;
@@ -587,17 +619,17 @@ bool TextConsole::Initialize(uint uIndex)
 		this->uTextMode = *(unsigned char *)0x449 & 0x7F;
 	    this->uAttributes = 0x0F;
 
-		this->uPageBytes = (this->uWidth * this->uHeight) * 2;
+		this->uPageBytes = this->uWidth * this->uHeight * sizeof(SCREENCELL);
 		if(this->uPageBytes > sizeof(this->Buffer))
 		{
 			this->uHeight = TEXT_MAX_CELLS / this->uWidth;
-			this->uPageBytes = (this->uWidth * this->uHeight) * 2;
+			this->uPageBytes = this->uWidth * this->uHeight * sizeof(SCREENCELL);
 			this->Clear();
 			BSOD("The text mode is too large");
 		}
 	}
 	else { //Unsupported.
-		this->pText = (ushort *)0xB0000; //Monochrome Video Address.
+		this->pText = this->Buffer;
 		this->uWidth = *(ushort *)0x44A;
 		this->uHeight = *(unsigned char *)0x484 + 1;
 		this->Clear();
@@ -644,7 +676,7 @@ bool TextConsole::SetSize(uint uWidth, uint uHeight)
 	}
 	this->uWidth = uWidth;
 	this->uHeight = uHeight;
-	this->uPageBytes = uWidth * uHeight * sizeof(ushort);
+	this->uPageBytes = uWidth * uHeight * sizeof(SCREENCELL);
 	this->Clear();
 	return true;
 }
@@ -656,7 +688,7 @@ void TextConsole::UseScreenSize(void)
 	{
 		this->uWidth = this->uScreenWidth;
 		this->uHeight = this->uScreenHeight;
-		this->uPageBytes = this->uWidth * this->uHeight * sizeof(ushort);
+		this->uPageBytes = this->uWidth * this->uHeight * sizeof(SCREENCELL);
 		this->uScreenWidth = 0;
 		this->Clear();
 	}

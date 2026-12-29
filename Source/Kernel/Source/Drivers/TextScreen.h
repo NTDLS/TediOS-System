@@ -16,7 +16,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 typedef struct _tag_Text_Picture { //What has to be on the screen.
-	const ushort *pText;	//Each with the character in the lower half, and its colors in the upper half.
+	const SCREENCELL *pText;
 	uint uCursor;			//Which character has the cursor.
 	uint uCursorTop;		//The lines of it that are the cursor, from 0 to 15. None if the first one is above that.
 	uint uCursorBottom;

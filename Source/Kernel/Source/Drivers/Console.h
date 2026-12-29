@@ -13,6 +13,7 @@
 #include "../../../Common/Types.H"
 #include "../../../Common/SysCall.H"
 #include "../Core/Locks.h"
+#include "../../../Common/Utf8.H"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -40,8 +41,8 @@ public:
 	bool SetSize(uint uWidth, uint uHeight);
 	void UseScreenSize(void);						//The size of the screen again, for the blue screen.
 
-	void PutCh(uchar c, bool bScroll = true);
-	void PutS(const char *sText);
+	void PutCh(uint uCharacter, bool bScroll = true);	//A code point.
+	void PutS(const char *sText);					//UTF-8. A character can be split between two calls.
 	void Clear(void);
 	void DrawHRule(void); //Draws a line across the screen at the current line.
 
@@ -76,7 +77,7 @@ public:
 	void StartHosting(struct _tag_Virtual_Console *pConsole);	//The console that this is the text of.
 	void EndHosting(void);
 	void GetHostInfo(SYSCONSOLEINFO *pOut);	//Only the fields about the text. The next change is told again.
-	bool ReadLines(uint uLine, uint uCount, ushort *pOut);
+	bool ReadLines(uint uLine, uint uCount, SCREENCELL *pOut);
 	bool HasChanged(void) { return this->bChangeTold; }	//Since GetHostInfo().
 	void Changed(void);						//Tells the host, once until it asked for the info.
 	ushort GetTextMode(void) { return this->uTextMode; } //For the BIOS.
@@ -87,13 +88,14 @@ private:
 	void UpdateCursor(void);
 	void ScreenChanged(void);	//For a screen without text mode.
 	void GetPicture(struct _tag_Text_Picture *pOut);
-	void Log(uchar c);		//To the serial log.
-	void Draw(uchar c, bool bScroll);
+	void Log(uint uCharacter);		//To the serial log.
+	void Draw(uint uCharacter, bool bScroll);
+	void ShowOnVga(void);			//In a text mode of VGA: what has changed, in code page 437.
 
 	MUTEX Lock;
 	struct _tag_Virtual_Console *pHosted;	//While it is hosted, else NULL.
 
-	ushort *pText;			//The video memory while attached, otherwise Buffer. Always Buffer if the screen has no text mode.
+	SCREENCELL *pText;		//Buffer.
 	bool bAttached;
 	bool bHoldDrawing;		//More text comes at once.
 	uint uIndex;			//Of the console, 0 for the shell, see Consoles.h.
@@ -114,12 +116,15 @@ private:
 	int iY;
 
 	volatile bool bChangeTold;
-	ushort *pHistory;		//The last CONSOLE_HISTORY_LINES that scrolled off, in a circle. NULL without memory.
+	SCREENCELL *pHistory;	//The last CONSOLE_HISTORY_LINES that scrolled off, in a circle. NULL without memory.
 	uint uScrolled;			//Number of lines that scrolled off.
 	uint uScrollCount;		//The same, but also counted without history, and never reset.
 	uint uFirstLine;		//The oldest one that is kept.
 
-	ushort Buffer[TEXT_MAX_CELLS];
+	char sPending[UTF8_MAX_BYTES];	//The start of a character that PutS() has not got all of.
+	uint uPending;
+
+	SCREENCELL Buffer[TEXT_MAX_CELLS];
 };
 
 TextConsole *CurrentTextConsole(void); //See Consoles.cpp.

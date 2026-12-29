@@ -252,7 +252,7 @@ static void CopyTiles(uint *pPixels, uint *pTiles)
 }
 
 //The console in front, in text mode.
-static bool ReadText(SYSSCREENSTATE *pOut, ushort *pText)
+static bool ReadText(SYSSCREENSTATE *pOut, SCREENCELL *pText)
 {
 	TextConsole *pConsole = &Consoles::Front()->Text;
 	SYSSCREENINFO Info;
@@ -264,7 +264,7 @@ static bool ReadText(SYSSCREENSTATE *pOut, ushort *pText)
 	return !pText || (Info.uPageBytes <= SCREEN_TEXT_BYTES && pConsole->ReadPage(pText, Info.uPageBytes));
 }
 
-bool RemoteScreen::Read(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText)
+bool RemoteScreen::Read(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText)
 {
 	MutexGuard Guard(&gDisplayLock);
 	if(!gWatcher || gWatcher != CurrentProcessId() || (gWidth && !gPixels))
@@ -305,7 +305,7 @@ static bool GetSize(uint *pWidth, uint *pHeight)
 	return true;
 }
 
-bool RemoteScreen::Capture(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText)
+bool RemoteScreen::Capture(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText)
 {
 	MutexGuard Guard(&gDisplayLock);
 	memset(pOut, 0, sizeof(*pOut));
@@ -370,7 +370,7 @@ bool RemoteScreen::Input(const SCREENINPUT *pIn, bool bForce)
 		case SCREENINPUT_CHARACTER:
 		{
 			const uint uFlags = KLock_Acquire(&gInputLock);
-			KBD->HandleCharacter((uchar)pIn->uKey);
+			KBD->HandleCharacter((ushort)pIn->uKey);
 			KLock_Release(&gInputLock, uFlags);
 			break;
 		}
