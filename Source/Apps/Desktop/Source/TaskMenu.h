@@ -31,6 +31,7 @@
 #define TASKMENU_PROPERTIES		13		//Of Entry().
 #define TASKMENU_TO_TASKBAR		14		//A shortcut for Entry() in the directory Taskbar.
 #define TASKMENU_RECENT_FILE	15		//ChosenFile() with the application of Entry().
+#define TASKMENU_LOCATION		16		//Of the shortcut Entry().
 
 struct DesktopEntry;
 
@@ -130,6 +131,7 @@ private:
 	void OnItemDown(Component *pSender);
 	void OnItemTaskbar(Component *pSender);
 	void OnItemProperties(Component *pSender);
+	void OnItemLocation(Component *pSender);
 	void OnWatch(Component *pSender);
 	bool IsVisible(int iNode);		//All directories that it is in are expanded.
 

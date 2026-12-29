@@ -116,6 +116,9 @@ Directories come first, then everything by the name that is displayed.
 
 The right button on an icon of the desktop displays the same menu as in Explore: *Open* does the same as a double click, *Open with* has the applications for the
 file, and *Open with...* any other one, see [Associations](../Libraries/Associations.md). For a shortcut that is the `.lnk` file itself, so Notepad edits it.
+
+A shortcut also has *Open file location*, which displays the directory of what it opens in Explore, with that selected: the file or directory of `file`, or the
+application of `application`. It is in that menu, in Explore and in the Task menu. Explore goes there in its own window.
 The menu also cuts, copies, pastes, renames, deletes and zips, and *Copy name* and *Copy path* put the name of the file or its complete path on the clipboard as text. F2, Del, Ctrl+X, Ctrl+C, Ctrl+V and
 Ctrl+Shift+C work without it. Where there is no icon, the menu has *Paste* and *New directory*, for that place. *Properties* (Alt+Enter) displays the type, the size and the
 dates, and for a directory what is in it.

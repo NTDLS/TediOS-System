@@ -869,6 +869,10 @@ void TaskMenuForm::ShowItemMenu(int iRow)
 	const int iNode = this->Rows[iRow].iNode;
 	this->ItemMenu.Clear();
 	this->ItemMenu.Add("&Open", this, &TaskMenuForm::OnItemOpen);
+	if(FilePaths::IsShortcut(pFile->sPath))
+	{
+		this->ItemMenu.Add("Open &file location", this, &TaskMenuForm::OnItemLocation);
+	}
 	this->ItemMenu.AddSeparator();
 	this->ItemMenu.Add((iPin >= 0) ? "Unpi&n from Task menu" : "Pi&n to Task menu", this, &TaskMenuForm::OnItemPin);
 	if(iPin >= 0)
@@ -1023,6 +1027,11 @@ void TaskMenuForm::OnItemTaskbar(Component *pSender)
 void TaskMenuForm::OnItemProperties(Component *pSender)
 {
 	this->Pick(TASKMENU_PROPERTIES, this->EntryOf(&this->Rows[this->iMenuRow]));
+}
+
+void TaskMenuForm::OnItemLocation(Component *pSender)
+{
+	this->Pick(TASKMENU_LOCATION, this->EntryOf(&this->Rows[this->iMenuRow]));
 }
 
 void TaskMenuForm::OnItemPin(Component *pSender)

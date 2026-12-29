@@ -211,6 +211,25 @@ void ExploreForm::FileMoved(const char *sFrom, const char *sTo)
 	(void)Instance::SetKey(this->sDirectory);
 }
 
+//A search is ended: the list then has the whole directory.
+bool ExploreForm::ShowFile(const char *sPath)
+{
+	if(FilePaths::IsRoot(sPath))
+	{
+		(void)this->Navigate(sPath);
+		return true;
+	}
+	char sParent[APPLICATION_MAX_PATH];
+	FilePaths::ParentOf(sPath, sParent);
+	this->ClearSearch();
+	if(this->Navigate(sParent))
+	{
+		this->SelectName(FilePaths::NameOf(sPath));
+		this->FocusItems();
+	}
+	return true;
+}
+
 void ExploreForm::FilesChanged(const char *sSelect)
 {
 	if(sSelect && this->sSearch[0])

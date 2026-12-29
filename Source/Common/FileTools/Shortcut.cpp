@@ -326,6 +326,53 @@ bool FileOpener::Open(const char *sPath, const char *sDirectory, Form *pOwner, u
 	return OpenPath(sPath, sDirectory, pOwner, pId, 0);
 }
 
+//An application is found like when the shortcut is opened.
+bool FileOpener::Target(const char *sPath, char *sTarget, Form *pOwner)
+{
+	char sText[APPLICATION_MAX_PATH + 96];
+	Shortcut *pShortcut = new Shortcut();
+	bool bFound = false;
+	if(!pShortcut->Load(sPath, sText, sizeof(sText)))
+	{
+		(void)Refuse(pOwner, sText);
+	}
+	else if(pShortcut->sApplication[0])
+	{
+		bFound = FindInstalledApplication(pShortcut->sApplication, sTarget);
+		if(!bFound)
+		{
+			snprintf(sText, sizeof(sText), "There is no application \"%s\".", pShortcut->sApplication);
+			(void)Refuse(pOwner, sText);
+		}
+	}
+	else{
+		bFound = FilePaths::Exists(pShortcut->sFile);
+		if(bFound)
+		{
+			CopyText(sTarget, APPLICATION_MAX_PATH, pShortcut->sFile);
+		}
+		else{
+			snprintf(sText, sizeof(sText), "Could not find %s.", pShortcut->sFile);
+			(void)Refuse(pOwner, sText);
+		}
+	}
+	delete pShortcut;
+	return bFound;
+}
+
+bool FileOpener::OpenLocation(const char *sPath, Form *pOwner, uint *pId)
+{
+	char sTarget[APPLICATION_MAX_PATH];
+	*pId = 0;
+	if(!FileOpener::Target(sPath, sTarget, pOwner))
+	{
+		return false;
+	}
+	char sArguments[APPLICATION_MAX_PATH + 16];
+	snprintf(sArguments, sizeof(sArguments), "/select \"%s\"", sTarget);
+	return Start("Explore", sArguments, NULL, pOwner, pId);
+}
+
 bool FileOpener::RunBatchFile(const char *sPath, const char *sDirectory, Form *pOwner, uint *pId)
 {
 	return StartPath(sPath, "", sDirectory, pOwner, pId);

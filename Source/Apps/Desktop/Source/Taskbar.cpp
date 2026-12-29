@@ -671,6 +671,12 @@ void Taskbar::OnMenuChosen(Component *pSender)
 		case TASKMENU_PAGE:			this->OpenPreferences(this->TaskMenu.ChosenPage()); break;
 		case TASKMENU_RENAME:		this->RenamePin(Entry.sPath, Entry.sLabel); break;
 		case TASKMENU_TO_TASKBAR:	this->PinToTaskbar(Entry.sPath); break;
+		case TASKMENU_LOCATION:
+		{
+			uint uId;
+			(void)FileOpener::OpenLocation(Entry.sPath, NULL, &uId);
+			break;
+		}
 		case TASKMENU_PROPERTIES:
 		{
 			PathList Paths;

@@ -45,7 +45,9 @@ public:
 	ExploreForm(void);
 	virtual ~ExploreForm(void);
 
-	bool Start(const char *sDirectory);	//Empty: the first hard disk. False if another Explore displays it: that one is in front.
+	//Empty: the first hard disk. False if another Explore displays it: that one is in front. With bSelect, sPath is a file or directory: its
+	//	directory is displayed with it selected, also when another Explore has that one.
+	bool Start(const char *sPath, bool bSelect);
 
 private:
 	//ExploreForm.cpp, the disks, the tree and the list:
@@ -139,6 +141,7 @@ private:
 	virtual void FileMoved(const char *sFrom, const char *sTo);
 	virtual void FilesChanged(const char *sSelect);
 	virtual void ShowStatus(const char *sText);
+	virtual bool ShowFile(const char *sPath);
 
 	void Open(int iItem);
 	void OpenFile(const char *sPath);

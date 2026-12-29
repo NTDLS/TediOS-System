@@ -36,6 +36,7 @@ static const COMMANDTEXT gCommands[] = {
 	{ FILECOMMAND_OPEN, 0, "&Open", 0, 0 },
 	{ FILECOMMAND_RUN, 0, "R&un", 0, 0 },
 	{ FILECOMMAND_OPEN_WITH, 0, NULL, 0, 0 },
+	{ FILECOMMAND_OPEN_LOCATION, 0, "Open &file location", 0, 0 },
 	{ FILECOMMAND_PIN, 0, "Pi&n to Task menu", 0, 0 },
 	{ FILECOMMAND_RESTORE, 0, "Re&store", 0, 0 },
 	{ FILECOMMAND_CUT, 1, "Cu&t", KEY_X, KEYMOD_CTRL },
@@ -156,6 +157,7 @@ uint FileCommands::Usable(void)
 	uUsable |= this->pView->CanOpen(uCount) ? FILECOMMAND_OPEN : 0;
 	uUsable |= (uCount == 1 && !FilePaths::IsDirectory(Selected.Get(0))) ? FILECOMMAND_OPEN_WITH : 0;
 	uUsable |= (uCount == 1 && FilePaths::HasExtension(Selected.Get(0), BATCH_EXTENSION) && !FilePaths::IsDirectory(Selected.Get(0))) ? FILECOMMAND_RUN : 0;
+	uUsable |= (uCount == 1 && FilePaths::IsShortcut(Selected.Get(0)) && !FilePaths::IsDirectory(Selected.Get(0))) ? FILECOMMAND_OPEN_LOCATION : 0;
 	uUsable |= uCount ? (FILECOMMAND_COPY | FILECOMMAND_PIN) : 0;
 	if(!FilePaths::IsReadOnly(sDirectory) && !TrashBin::IsInside(sDirectory))
 	{
@@ -221,6 +223,23 @@ void FileCommands::RunBatchFile(void)
 	}
 }
 
+//In the view when it can go there, else in Explore.
+void FileCommands::OpenLocation(void)
+{
+	PathList Selected;
+	char sTarget[APPLICATION_MAX_PATH];
+	uint uId;
+	this->pView->SelectedFiles(&Selected);
+	if(Selected.Count() != 1 || !FileOpener::Target(Selected.Get(0), sTarget, this->pView->OwnerForm()) || this->pView->ShowFile(sTarget))
+	{
+		return;
+	}
+	if(FileOpener::OpenLocation(Selected.Get(0), this->pView->OwnerForm(), &uId))
+	{
+		this->pView->ProcessStarted(uId);
+	}
+}
+
 //All of them: off the Task menu when the first one is on it, else onto it.
 void FileCommands::PinSelected(void)
 {
@@ -279,6 +298,7 @@ void FileCommands::Choose(uint uCommand)
 		}
 		case FILECOMMAND_PROPERTIES: this->Properties(); break;
 		case FILECOMMAND_PIN: this->PinSelected(); break;
+		case FILECOMMAND_OPEN_LOCATION: this->OpenLocation(); break;
 	}
 }
 

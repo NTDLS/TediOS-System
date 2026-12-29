@@ -94,12 +94,13 @@ What other applications add, change or delete appears by itself, within about a 
 The selection, the open directories and the scroll bars stay as they are. If the directory that is displayed is deleted, Explore goes to the one that held it.
 Nothing changes by itself while a dialog or a menu is open, or while you drag. A CD is only read again with F5.
 
-Starting Explore for a directory that an Explore already displays brings that one to the front.
+Starting Explore for a directory that an Explore already displays brings that one to the front. `explore /select <path>` displays the directory of a
+file or directory with it selected, always in a new form.
 
 *Extract here* unpacks the selected zip files into the directory they are in, and *Add to zip* makes one of what is selected. *Open with* has
 the other applications for a file. *Run* starts a batch file in [Cmd](#cmd), since opening one displays it in Notepad. What takes longer than a moment displays how far it is, with a button to cancel it.
 
-A shortcut (`.lnk`) opens what it is for. Its extension is only displayed with *Extensions of shortcuts* in the View menu, a setting that
+A shortcut (`.lnk`) opens what it is for, and its *Open file location* goes to the directory of that and selects it. Its extension is only displayed with *Extensions of shortcuts* in the View menu, a setting that
 [Desktop](Desktop.md) has too. So is *Hidden files*, which displays [those](Desktop.md#hidden-files) in gray. The widths and the order of the list are kept in `Apps\Explore\Settings.yaml`.
 
 *Disk properties* displays how full a disk is, how many files and directories it has and the largest one, the blocks of its

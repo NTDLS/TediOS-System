@@ -49,11 +49,12 @@
 #define FILECOMMAND_EMPTY_TRASH		0x10000
 #define FILECOMMAND_RUN				0x20000	//A batch file: opening it displays it in an editor.
 #define FILECOMMAND_PIN				0x40000	//To the Task menu, or off it when the first one is on it.
+#define FILECOMMAND_OPEN_LOCATION	0x80000	//The directory of what a shortcut opens.
 
 //For files and directories, and for an empty place between them.
 #define FILECOMMANDS_ITEM	(FILECOMMAND_OPEN | FILECOMMAND_RUN | FILECOMMAND_OPEN_WITH | FILECOMMAND_CUT | FILECOMMAND_COPY | FILECOMMAND_PASTE | \
 	FILECOMMAND_COPY_NAME | FILECOMMAND_COPY_PATH | FILECOMMAND_RENAME | FILECOMMAND_DELETE | FILECOMMAND_DELETE_FOREVER | FILECOMMAND_EXTRACT | FILECOMMAND_ADD_TO_ZIP | \
-	FILECOMMAND_NEW_DIRECTORY | FILECOMMAND_PROPERTIES | FILECOMMAND_PIN)
+	FILECOMMAND_NEW_DIRECTORY | FILECOMMAND_PROPERTIES | FILECOMMAND_PIN | FILECOMMAND_OPEN_LOCATION)
 #define FILECOMMANDS_EMPTY	(FILECOMMAND_PASTE | FILECOMMAND_COPY_PATH | FILECOMMAND_NEW_DIRECTORY | FILECOMMAND_PROPERTIES)
 
 //For what is in the Trash Bin, and for the Trash Bin itself: its icon, or its directory.
@@ -81,6 +82,8 @@ public:
 	virtual void FilesChanged(const char *sSelect) = 0;		//Display them again. sSelect is the name of the new one in the directory, or NULL.
 	virtual void ShowStatus(const char *sText) { }			//Something was done.
 	virtual void ProcessStarted(uint uId) { }
+	//Goes to a file or directory and selects it. False if this view can not: then Explore is started.
+	virtual bool ShowFile(const char *sPath) { return false; }
 
 	//The dragged files are in its directory already, and are dropped there: a view where each has its place puts them there.
 	virtual bool CanArrange(void) { return false; }
@@ -111,6 +114,7 @@ private:
 	void Choose(uint uCommand);
 	void Open(void);
 	void RunBatchFile(void);
+	void OpenLocation(void);
 	void NewDirectory(void);
 	void Rename(void);
 	void Delete(bool bForever);

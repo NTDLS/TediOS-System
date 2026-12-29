@@ -73,6 +73,7 @@ private:
 | `void FileMoved(const char *sFrom, const char *sTo)` | Optional: a file has another path now. `sTo` is `NULL` when it was deleted |
 | `void ShowStatus(const char *sText)` | Optional: something was done, for a status bar |
 | `void ProcessStarted(uint uId)` | Optional: a command has started an application |
+| `bool ShowFile(const char *sPath)` | Optional: goes to a file or directory and selects it. By itself `false`: then Explore is started |
 | `bool CanArrange()`<br>`void Arrange(const char *const *sPaths, uint uCount)` | Optional, for a view where each file has its place: the dragged files are in its directory already, and are dropped there |
 
 `void FileCommands::SetView(FileView *pView)` says which one it is. `void Run(uint uCommand)` does a command, if it can be used now, and `uint Usable()` says which ones can,
@@ -82,6 +83,7 @@ for the buttons of a [tool bar](../Controls/ToolBar.md).
 |---|---|
 | `FILECOMMAND_OPEN`, `FILECOMMAND_OPEN_WITH` | Opens it, or asks for the application first |
 | `FILECOMMAND_RUN` | Runs a batch file, which `FILECOMMAND_OPEN` displays in an editor |
+| `FILECOMMAND_OPEN_LOCATION` | For a shortcut: goes to what it opens, in the view or else in Explore |
 | `FILECOMMAND_CUT`, `FILECOMMAND_COPY`, `FILECOMMAND_PASTE` | With the clipboard |
 | `FILECOMMAND_COPY_NAME`, `FILECOMMAND_COPY_PATH` | Copies the name, or the complete path, as text |
 | `FILECOMMAND_RENAME` | Asks for another name |
@@ -138,6 +140,8 @@ An application starts, a shortcut does what it says, a directory opens in Explor
 |---|---|
 | `bool Open(const char *sPath, const char *sDirectory, Form *pOwner, uint *pId)` | Like a double click. `pId` gets the id of the process. `false` after displaying why not |
 | `bool OpenWith(const char *sApplication, const char *sFile, const char *sDirectory, Form *pOwner, uint *pId)` | Opens a file with this application, a name or a path. A shortcut is a file too: this opens the shortcut itself. The file is recorded as a [recent file](../Forms/Dialogs.md#recent-files) |
+| `bool OpenLocation(const char *sPath, Form *pOwner, uint *pId)` | Starts Explore in the directory of what the shortcut `sPath` opens, with that selected |
+| `bool Target(const char *sPath, char *sTarget, Form *pOwner)` | The complete path of what the shortcut opens, room for `APPLICATION_MAX_PATH`. `false` after displaying why not |
 | `bool RunBatchFile(const char *sPath, const char *sDirectory, Form *pOwner, uint *pId)` | Runs a batch file, which `Open()` displays in an editor |
 | `uint StartOnDesktop(const char *sPath, const char *sArguments, uint *pId)` | For everything on the desktop that starts an application. One with forms just starts. One without forms, or a batch file, gets a form of [Cmd](../Guide/Applications.md#cmd), and `pId` the process of that. Displays no message: `PROCESS_EXITED` means that it started, see [Applications](../API/Applications.md) |
 

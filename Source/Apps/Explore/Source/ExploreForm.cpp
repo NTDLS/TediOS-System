@@ -232,7 +232,7 @@ static void Normalize(const char *sPath, char *sOut)
 	}
 }
 
-bool ExploreForm::Start(const char *sStart)
+bool ExploreForm::Start(const char *sStart, bool bSelect)
 {
 	this->UpdateDisks();
 
@@ -241,6 +241,14 @@ bool ExploreForm::Start(const char *sStart)
 	if(sStart[0] && !FullPath(sStart, sPath))
 	{
 		sPath[0] = '\0';
+	}
+	char sSelect[FILE_MAX_NAME] = "";
+	if(bSelect && sPath[0] && !FilePaths::IsRoot(sPath))
+	{
+		char sParent[MAX_PATH_SIZE];
+		snprintf(sSelect, sizeof(sSelect), "%s", FilePaths::NameOf(sPath));
+		FilePaths::ParentOf(sPath, sParent);
+		strcpy(sPath, sParent);
 	}
 	if(!sPath[0])
 	{
@@ -259,7 +267,7 @@ bool ExploreForm::Start(const char *sStart)
 	//Before anything is displayed: the Explore that has this directory comes to the front instead.
 	char sKey[MAX_PATH_SIZE];
 	Normalize(sPath, sKey);
-	if(sKey[0] && !Instance::Claim(sKey))
+	if(sKey[0] && !sSelect[0] && !Instance::Claim(sKey))
 	{
 		return false;
 	}
@@ -271,6 +279,10 @@ bool ExploreForm::Start(const char *sStart)
 	if(this->Tree.SelectedNode())
 	{
 		this->Tree.SelectedNode()->Expand();
+	}
+	if(sSelect[0])
+	{
+		this->SelectName(sSelect);
 	}
 	this->FocusItems();
 	return true;

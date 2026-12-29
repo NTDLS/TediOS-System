@@ -508,7 +508,7 @@ void ExploreForm::Refresh(void)
 	this->UpdateDisks();
 	if(!this->DiskOf(this->sDirectory) && this->iDiskCount)
 	{
-		this->Start(""); //All of the disk is gone.
+		this->Start("", false); //All of the disk is gone.
 		return;
 	}
 	this->UpdateOpen(this->Tree.FirstNode());
