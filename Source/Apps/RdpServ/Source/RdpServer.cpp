@@ -248,6 +248,8 @@ void RdpServer::Run(void)
 		{
 			uSlot++;
 		}
+		//The time to log in starts now, not when the session was made: Reap() can cut off what it takes for stuck at once.
+		pNext->uStarted = GetTickCount();
 		if(uSlot == RDP_MAX_CLIENTS || !CreateThread(&RdpSession::ThreadProc, pNext, &pNext->uThread))
 		{
 			this->Log("A client was refused, there are too many.");

@@ -109,7 +109,7 @@ RdpSession::RdpSession(void) : Clip(&this->Transport), WindowSize(&this->Transpo
 	this->bLoggedIn = false;
 	this->uWrong = 0;
 	this->uThread = 0;
-	this->uStarted = GetTickCount();
+	this->uStarted = 0; //Set when its client arrives: it can be made long before that.
 	this->uReplacedAt = 0;
 	this->uReplaced = 0;
 	this->uFinished = 0;
