@@ -22,7 +22,7 @@
 static uint guTests;
 static uint guFailed;
 static PROCESSINFO gProcesses[MAX_PROCESSES];
-static ushort gScreen[CONSOLE_MAX_CELLS];
+static SCREENCELL gScreen[CONSOLE_MAX_CELLS];
 
 #define CHECK(What)		Check((What), #What, __LINE__)
 
@@ -76,7 +76,7 @@ static bool WaitForText(uint uId, const char *sText)
 		for(uint uCell = 0; uCell + uLength <= (uint)Info.uWidth * Info.uHeight; uCell++)
 		{
 			size_t uAt = 0;
-			while(uAt < uLength && (char)(gScreen[uCell + uAt] & 0xFF) == sText[uAt])
+			while(uAt < uLength && SCREENCELL_CHARACTER(gScreen[uCell + uAt]) == (byte)sText[uAt])
 			{
 				uAt++;
 			}

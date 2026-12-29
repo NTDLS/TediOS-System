@@ -588,7 +588,7 @@ static bool IsReady(uint uId)
 {
 	SYSCONSOLEINFO Info;
 	const uint uStart = GetTickCount();
-	ushort Cells[132];
+	SCREENCELL Cells[132];
 	while(GetTickCount() - uStart < MAX_TIME)
 	{
 		if(!HostedConsole::GetInfo(uId, &Info))
@@ -669,7 +669,7 @@ static bool TestKeys(uint uRandom)
 	{
 		return false;
 	}
-	ushort Cells[132];
+	SCREENCELL Cells[132];
 	if(!HostedConsole::ReadLines(uId, 1, 1, Cells))
 	{
 		return Fail("keys, read", 1, 0);
