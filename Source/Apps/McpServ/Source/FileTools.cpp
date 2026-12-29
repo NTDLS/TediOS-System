@@ -499,10 +499,12 @@ static bool SearchDirectory(FILESEARCH *pSearch, const char *sPath)
 			{
 				char sSize[24];
 				snprintf(sSize, sizeof(sSize), "%llu", Info.uSize);
-				static const Preferences Prefs;
-				Prefs.ToLocalTime(&Info.Modified, &Info.Modified);
-				pSearch->pCall->Print("%04u-%02u-%02u %02u:%02u %10s %s\n", Info.Modified.uYear, Info.Modified.uMonth, Info.Modified.uDay, Info.Modified.uHour,
-					Info.Modified.uMinute, bDirectory ? "<dir>" : sSize, pSearch->bRecursive ? Path.Text() : Info.sName);
+				static const Preferences *pPrefs;		//Read at the first file.
+				pPrefs = pPrefs ? pPrefs : new Preferences();
+				SYSFILETIME Local;
+				pPrefs->ToLocalTime(&Info.Modified, &Local);
+				pSearch->pCall->Print("%04u-%02u-%02u %02u:%02u %10s %s\n", Local.uYear, Local.uMonth, Local.uDay, Local.uHour,
+					Local.uMinute, bDirectory ? "<dir>" : sSize, pSearch->bRecursive ? Path.Text() : Info.sName);
 			}
 		}
 	}
