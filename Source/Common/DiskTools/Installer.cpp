@@ -25,6 +25,8 @@ static const char * const gKeep[] = { "Startup.yaml", "Associations.yaml", "Netw
 //	already stay, except applications in Apps.
 static const char * const gReplaced[] = { INSTALL_SYSTEM_DIRECTORY, INSTALL_DEVELOPMENT_DIRECTORY, INSTALL_DOCUMENTATION_DIRECTORY };
 
+#define INSTALL_THEMES_DIRECTORY	"Themes"
+
 enum EXISTINGFILES {
 	EXISTING_REPLACE,		//Except those of gKeep.
 	EXISTING_APPLICATIONS,	//Only replaces applications.
@@ -171,7 +173,9 @@ static bool CopyDirectory(INSTALLRUN *pRun, const char *sSourceDirectory, const 
 
 		if(Info.uAttributes & FILEATTRIB_DIRECTORY)
 		{
-			if(!CopyDirectory(pRun, sSource, sTarget, eExisting))
+			//The themes are in System, but the user changes them: the ones that are there stay.
+			const bool bThemes = strcmpi(Info.sName, INSTALL_THEMES_DIRECTORY) == 0;
+			if(!CopyDirectory(pRun, sSource, sTarget, bThemes ? EXISTING_KEEP : eExisting))
 			{
 				return false;
 			}

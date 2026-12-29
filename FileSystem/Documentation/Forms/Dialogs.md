@@ -141,6 +141,28 @@ if(Dialog.ShowDialog(this) == DIALOG_OK)
 }
 ```
 
+`OpenFileDialog` can take several files at once, chosen with Ctrl and Shift like in a [ListBox](../Controls/ListBox.md), or Ctrl+A for all of
+them. Directories are left out, and *File name* says how many there are.
+
+```cpp
+OpenFileDialog Dialog;
+Dialog.SetMultiSelect(true);
+if(Dialog.ShowDialog(this) == DIALOG_OK)
+{
+	for(int iFile = 0; iFile < Dialog.FileCount(); iFile++)
+	{
+		this->Add(Dialog.FileName(iFile));
+	}
+}
+```
+
+| Member | Of | Meaning |
+|---|---|---|
+| `void SetMultiSelect(bool bMulti);` | `OpenFileDialog` | More than one file can be chosen. Before `ShowDialog()` |
+| `int FileCount(void);` | `FileDialog` | After `DIALOG_OK`: how many were chosen |
+| `const char *FileName(int iFile);` | `FileDialog` | One of them, from 0. `""` for any other number |
+| `const char *FileName(void);` | `FileDialog` | The path, the first one if there are several |
+
 Both derive from `FileDialog`:
 
 | Member | What it does |

@@ -126,8 +126,7 @@ The compiler checks the values of `printf()` against the format.
 | What several applications use: [associations](../Libraries/Associations.md), [preferences](../API/Preferences.md) | `\System`. `FindSystemFile("System\\Fonts", sPath)` finds it on the right disk |
 | The files of the user | Where the user wants: use the [file dialogs](../Forms/Dialogs.md#openfiledialog-and-savefiledialog) |
 
-**One application: next to it. More than one: `System`.** An application never reads or writes the files of another one, except for the [themes](Themes.md), which
-the library reads from the one of Desktop. When a second application
+**One application: next to it. More than one: `System`.** An application never reads or writes the files of another one. When a second application
 needs a setting, move it to `System\Preferences.yaml`. When a second application needs a file that has to be different for each, like the cards of the
 card games, each has its own copy.
 

@@ -17,6 +17,17 @@
         Enter, opens it. The directory is the current directory of the application at first, and the button Desktop goes to that of
         the desktop. A right click has a menu to make a directory, and to move a file or directory to the Trash Bin (also Del).
 
+    Open can also take several files, chosen with Ctrl and Shift like in a ListBox, or Ctrl+A for all of them:
+
+        Dialog.SetMultiSelect(true);
+        if(Dialog.ShowDialog(this) == DIALOG_OK)
+        {
+            for(int iFile = 0; iFile < Dialog.FileCount(); iFile++)
+            {
+                this->Add(Dialog.FileName(iFile));
+            }
+        }
+
     The extensions that the application knows, and the one that a name without any gets:
 
         Dialog.SetExtensions(".txt;.md;*");     //"*": all files can be chosen too.
@@ -44,16 +55,20 @@
 class FileDialog : public FileDialogDesign {
 public:
 	virtual const char *TypeName(void) { return "FileDialog"; }
+	virtual ~FileDialog(void);
 	void SetDirectory(const char *sDirectory);	//Where it starts. A relative path is from the current directory.
 	void SetFileName(const char *sName);	//The name it suggests, for Save.
 	//The ends of the names that are displayed, like ".bxe" or ".bmp;.png;*". "*" is all files. NULL or "" for all files only.
 	void SetExtensions(const char *sExtensions);
 	void SetDefaultExtension(const char *sExtension);	//Like ".txt": a name that is typed without an extension gets it. NULL for none.
-	const char *FileName(void) { return this->sResult; }	//After DIALOG_OK.
+	const char *FileName(void) { return this->sResult; }	//After DIALOG_OK. The first one, if there are several.
+	int FileCount(void);					//After DIALOG_OK.
+	const char *FileName(int iFile);		//From 0 to FileCount() - 1, "" for any other.
 	const char *Directory(void) { return this->sDirectory; }
 
 protected:
 	FileDialog(bool bSave, bool bDirectories = false);
+	void AllowSeveral(bool bSeveral) { this->Files.SetMultiSelect(bSeveral); }
 	virtual bool OnKeyDown(const KEYPRESS *pKey);
 	virtual void OnClosed(void);
 
@@ -66,6 +81,9 @@ private:
 	const char *Filter(void);	//The extensions of the chosen line, "" for all files.
 	const char *AddedExtension(void);	//What a name without one gets, "" for nothing.
 	bool Selected(char *sPath);		//The complete path of the selected item. False if none is.
+	int MarkedFiles(void);			//The files that are selected, without the directories.
+	bool AcceptMarked(void);		//Takes all of them. False if the name does not stand for them.
+	void ForgetMany(void);
 	void OnDisk(Component *pSender);
 	void OnUp(Component *pSender);
 	void OnSelected(Component *pSender);
@@ -90,12 +108,17 @@ private:
 	MenuItem *pDelete;
 	char sDirectory[APPLICATION_MAX_PATH];
 	char sResult[APPLICATION_MAX_PATH];
+	char *pMany;			//The paths of several files, APPLICATION_MAX_PATH each. NULL for one.
+	int iMany;
+	char sMarked[32];		//What "File name" says while several are selected, "" else.
 	char cDisks[FILEDIALOG_MAX_DISKS];
 };
 
 class OpenFileDialog : public FileDialog {
 public:
 	OpenFileDialog(void) : FileDialog(false) { }
+	//More than one file can be chosen. Before ShowDialog().
+	void SetMultiSelect(bool bMulti) { this->AllowSeveral(bMulti); }
 };
 
 class SaveFileDialog : public FileDialog {

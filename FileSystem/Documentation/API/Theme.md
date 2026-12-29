@@ -28,5 +28,5 @@ const uint uColor = Theme::Color(COLOR_CONTENT);		//0x00RRGGBB. Only needed to c
 | `THEME_COLOR_COUNT` | | How many there are |
 | `THEME_COLOR(uIndex)` | | The `COLOR_*` of a `THEME_*`: the index, with `THEME_MARKER` (1) in the top byte |
 | `THEME_COLOR_LIST(ENTRY)` | | The list that all of them are made from: the name in the source, the name in the files, and the light color. A new color only has to be added there. `THEME_ENTRY` is only for that header |
-| `THEME_DIRECTORY` | `Apps\Desktop\Themes` | Where the files are |
+| `THEME_DIRECTORY` | `System\Themes` | Where the files are |
 | `THEME_EXTENSION` | `.yaml` | Of these files |

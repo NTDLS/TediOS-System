@@ -120,6 +120,9 @@ FileDialog::FileDialog(bool bSave, bool bDirectories)
 	this->iFilters = 0;
 	this->sDirectory[0] = 0;
 	this->sResult[0] = 0;
+	this->pMany = NULL;
+	this->iMany = 0;
+	this->sMarked[0] = 0;
 	this->SetText(bSave ? "Save as" : "Open");
 	this->Name.SetMaxLength(FILE_MAX_NAME - 1);
 
@@ -138,6 +141,32 @@ FileDialog::FileDialog(bool bSave, bool bDirectories)
 	this->pDelete->SetShortcut(KEY_DELETE, 0);
 	this->Menu.Opening.Add(this, &FileDialog::OnMenuOpening);
 	this->Files.SetContextMenu(&this->Menu);
+}
+
+FileDialog::~FileDialog(void)
+{
+	free(this->pMany);
+}
+
+void FileDialog::ForgetMany(void)
+{
+	free(this->pMany);
+	this->pMany = NULL;
+	this->iMany = 0;
+}
+
+int FileDialog::FileCount(void)
+{
+	return this->pMany ? this->iMany : (this->sResult[0] ? 1 : 0);
+}
+
+const char *FileDialog::FileName(int iFile)
+{
+	if(iFile < 0 || iFile >= this->FileCount())
+	{
+		return "";
+	}
+	return this->pMany ? this->pMany + iFile * APPLICATION_MAX_PATH : this->sResult;
 }
 
 void FileDialog::SetExtensions(const char *sExtensions)
@@ -188,6 +217,8 @@ void FileDialog::OnShown(Component *pSender)
 	if(!this->bLoaded)
 	{
 		this->bLoaded = true;
+		this->ForgetMany();
+		this->sResult[0] = 0;
 		if(!this->sDirectory[0])
 		{
 			strncpy(this->sDirectory, GetCurrentDirectory(), APPLICATION_MAX_PATH - 1);
@@ -538,13 +569,81 @@ void FileDialog::OnDelete(Component *pSender)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+int FileDialog::MarkedFiles(void)
+{
+	int iMarked = 0;
+	for(int iItem = 0; iItem < this->Files.Count(); iItem++)
+	{
+		iMarked += (this->Files.IsSelected(iItem) && this->Files.ItemTag(iItem) == TAG_FILE) ? 1 : 0;
+	}
+	return iMarked;
+}
+
 void FileDialog::OnSelected(Component *pSender)
 {
-	const int iItem = this->Files.SelectedIndex();
-	if(!this->bLoading && iItem >= 0 && this->Files.ItemTag(iItem) == (this->bDirectories ? TAG_DIRECTORY : TAG_FILE))
+	if(this->bLoading)
+	{
+		return;
+	}
+	int iItem = this->Files.SelectedIndex();
+	if(this->Files.MultiSelect())
+	{
+		const int iMarked = this->MarkedFiles();
+		if(iMarked > 1)
+		{
+			snprintf(this->sMarked, sizeof(this->sMarked), "%d files", iMarked);
+			this->Name.SetText(this->sMarked);
+			return;
+		}
+		//What the name said about several is not true anymore.
+		if(this->sMarked[0] && strcmp(this->Name.Text(), this->sMarked) == 0)
+		{
+			this->Name.SetText("");
+		}
+		this->sMarked[0] = 0;
+		//The current item need not be the selected one.
+		for(int iOther = 0; iMarked == 1 && iOther < this->Files.Count(); iOther++)
+		{
+			iItem = (this->Files.IsSelected(iOther) && this->Files.ItemTag(iOther) == TAG_FILE) ? iOther : iItem;
+		}
+		if(iItem >= 0 && !this->Files.IsSelected(iItem))
+		{
+			return;
+		}
+	}
+	if(iItem >= 0 && this->Files.ItemTag(iItem) == (this->bDirectories ? TAG_DIRECTORY : TAG_FILE))
 	{
 		this->Name.SetText(this->Files.ItemText(iItem));
 	}
+}
+
+bool FileDialog::AcceptMarked(void)
+{
+	const int iMarked = this->Files.MultiSelect() ? this->MarkedFiles() : 0;
+	if(iMarked < 2 || !this->sMarked[0] || strcmp(this->Name.Text(), this->sMarked) != 0)
+	{
+		return false;
+	}
+	this->ForgetMany();
+	this->pMany = (char *)malloc(iMarked * APPLICATION_MAX_PATH);
+	if(!this->pMany)
+	{
+		MessageBox::Show(this, "There is not enough memory for that many files.", this->Text(), MB_OK, ICON_ERROR);
+		return true;
+	}
+	for(int iItem = 0; iItem < this->Files.Count() && this->iMany < iMarked; iItem++)
+	{
+		if(this->Files.IsSelected(iItem) && this->Files.ItemTag(iItem) == TAG_FILE)
+		{
+			char *sPath = this->pMany + this->iMany * APPLICATION_MAX_PATH;
+			JoinPath(sPath, this->sDirectory, this->Files.ItemText(iItem));
+			RecentItems::AddOwnFile(sPath);
+			this->iMany++;
+		}
+	}
+	strcpy(this->sResult, this->pMany);
+	this->SetDialogResult(DIALOG_OK);
+	return true;
 }
 
 void FileDialog::OnActivated(Component *pSender)
@@ -560,7 +659,8 @@ void FileDialog::OnActivated(Component *pSender)
 		JoinPath(sPath, this->sDirectory, this->Files.ItemText(iItem));
 		this->Load(sPath);
 	}
-	else{
+	else if(!this->AcceptMarked())
+	{
 		this->Name.SetText(this->Files.ItemText(iItem));
 		this->Accept();
 	}
@@ -602,6 +702,10 @@ bool FileDialog::OnKeyDown(const KEYPRESS *pKey)
 void FileDialog::Accept(void)
 {
 	const char *sName = this->Name.Text();
+	if(this->AcceptMarked())
+	{
+		return;
+	}
 	if(this->bDirectories)
 	{
 		char sChosen[APPLICATION_MAX_PATH];

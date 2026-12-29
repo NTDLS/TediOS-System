@@ -5,7 +5,7 @@ button where the desktop is empty: every open form has it at once. The rest of t
 
 ## A theme of your own
 
-The themes are the files of `Apps\Desktop\Themes`. Copy one of them under another name and change it, for example `Ocean.yaml`:
+The themes are the files of `System\Themes`. Copy one of them under another name and change it, for example `Ocean.yaml`:
 
 ```yaml
 name: Ocean

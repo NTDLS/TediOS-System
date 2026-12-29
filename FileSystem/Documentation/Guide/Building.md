@@ -168,6 +168,7 @@ the next build.
 | `System\Kernel.sym` | `\System\Kernel.sym` | The [names and lines](../Kernel/Diagnostics.md#the-blue-screen) of the kernel, for finding errors. Built together with it, not in git |
 | `System\Drivers` | `\System\Drivers` | The [drivers](../Kernel/Drivers.md) that the kernel loads. Built together with it, not in git |
 | `System\Icons` | `\System\Icons` | [A package of icons](../Libraries/Imaging.md#the-icon-package) to choose from, and those of files |
+| `System\Themes` | `\System\Themes` | [The themes](Themes.md): the colors of all forms |
 | `System\Fonts` | `\System\Fonts` | [Fonts](../Libraries/Fonts.md) |
 | `System\Associations.yaml` | `\System\Associations.yaml` | [Which application opens which file](../Libraries/Associations.md) |
 | `System\Preferences.yaml` | `\System\Preferences.yaml` | [The settings that all applications share](../API/Preferences.md) |

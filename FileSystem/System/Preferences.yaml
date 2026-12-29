@@ -1,7 +1,7 @@
 # The settings of the user for all applications. The settings of one application are next to it, in Apps.
 # The Preferences form of Desktop changes them here: a right click on the desktop, or in the task menu. Every form shows a change at once.
 
-# The colors of all forms: a file of Apps\Desktop\Themes, without the .yaml.
+# The colors of all forms: a file of System\Themes, without the .yaml.
 theme: Dark
 # A color of your own for title bars and what is selected, like "#0078D7". Without one, they have the colors of the theme.
 accent:
