@@ -36,7 +36,7 @@ A part of the kernel that needs a driver asks for one of a kind, with `DriverLoa
 
 1. The devices that Hyper-V offers on the [VMBus](HyperV.md).
 2. The PCI devices, in the order of the bus. A driver names them by their vendor and device, or by their class, when all devices of a kind work in the same way.
-3. ISA cards. Nobody can say whether one is there, so the driver looks for it.
+3. ISA cards. Nobody can say whether one is there, so the driver looks for it. Not on a PC that has started with UEFI: those have no ISA slots.
 
 Devices on USB are different, because they can come at any time. Nobody asks for their driver: when one is plugged in that the kernel has no use for, the USB thread looks for its file with `DriverLoader::StartUsb()`. Those
 that are there from the start wait until the files are known. Only network adapters are possible so far.

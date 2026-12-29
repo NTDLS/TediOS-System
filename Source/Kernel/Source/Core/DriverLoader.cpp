@@ -14,6 +14,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "DriverLoader.h"
+#include "Efi.h"
 #include "ElfImage.h"
 #include "LoadFiles.h"
 #include "Loader.H"
@@ -300,7 +301,8 @@ bool DriverLoader::Start(uint uKind, DRIVERSTART *pStart)
 			}
 		}
 	}
-	return StartOnBus(DRIVERBUS_ISA, uKind, pStart);
+	//A PC that has started with UEFI has no ISA slots: the drivers would only write to ports where nothing is.
+	return !Efi::Info() && StartOnBus(DRIVERBUS_ISA, uKind, pStart);
 }
 
 static bool IsForUsb(const DRIVER *pDriver, const USBDEVICE *pUsb)
