@@ -22,17 +22,19 @@
 
 ## A new system call
 
-1. **`Source/Common/SysCall.H`**: add the number to `SYSCALLNUMBER`, at the group where it belongs, with its parameters and result as a comment.
-   Add its structures. Raise `SYSCALL_VERSION`. A call for disks or files has to be before `SYS_DIR_READ`: the kernel locks the disks for the
-   numbers from `SYS_ATA_GETCHANNELCOUNT` to there. Without the lock, two processes at once can damage a disk.
+1. **`Source/Common/SysCall.H`**: add the call to `SYSCALLNUMBER`, at the end of its group, with the next free number of it, and its parameters and
+   result as a comment. Never use a number again, and never change one. Add its structures: a structure that goes in gets `uint uReserved[...]` at
+   its end. The group also says which lock the kernel takes: a call for disks or files has to be in one of the storage groups, one of the network in
+   the network group. Without the lock, two processes at once can damage a disk. Raise `TEDIOS_ABI_MINOR` in `Version.h`, see
+   [Compatibility](Compatibility.md).
 
    ```cpp
-   SYS_TIME_GETUPTIME,			//(SYSUPTIME *pOut) -> bool, how long the PC has been on
+   SYS_TIME_GETUPTIME             = 0x0706,	//(SYSUPTIME *pOut) -> bool, how long the PC has been on
    ```
 
 2. **`Source/Kernel/Source/Core/SysCall.cpp`**: add a `case`. The parameters are `uP1` to `uP5`, the result is `uResult`. Check every pointer
    first: `RequireText()` for text, `RequireOutput()` with the size for what the kernel writes, and `RequireInput()` for what it only reads.
-   A wrong one terminates the process. `RequireOutput()` also refuses the code of a [library](Libraries.md), which every process shares.
+   A wrong one terminates the process. Refuse reserved fields that are not 0, with `IsReservedClear()`, and flags that you do not know. `RequireOutput()` also refuses the code of a [library](Libraries.md), which every process shares.
 
    ```cpp
    case SYS_TIME_GETUPTIME:
@@ -52,7 +54,8 @@
    }
    ```
 
-4. Build everything with `Build.bat`. All applications need the new version, also those on the disk: run `install` again.
+4. Build everything with `Build.bat`, which writes the new record of `TEDIOS.BXL`, see [Compatibility](Compatibility.md#the-check-of-the-build).
+   Applications that are already built keep running.
 5. Add it to [System calls](../API/SystemCalls.md), and the function to its page of the API.
 
 The kernel only fills in buffers of the caller. It never returns a pointer to its own data, and never calls a process.
@@ -61,6 +64,10 @@ In the kernel, `uP1` to `uP5` are `uintptr_t`, as they can be addresses. Never k
 
 Before adding one, look whether the application library can do it with what there is. `Mutex`, for example, only calls the kernel when a thread has to
 wait.
+
+## A new function in a library
+
+See [Compatibility](Compatibility.md#how-to-add-something): a member takes reserved room, a virtual function takes a spare one.
 
 ## Physical addresses
 
@@ -130,7 +137,7 @@ Commands are in `Source/Apps/Shell`, see [The shell](../Guide/Shell.md#in-the-so
 ## Testing
 
 - `Serial->Log()` writes to the [log](../Guide/Running.md#the-log), also where nothing can be displayed.
-- `procstress` starts, kills and crashes processes from many threads, and `iostress` and `sqlstress` use the files, `netstress` the network, `memtest` the memory of processes, and `suspendtest` suspending threads. Run them after every change of the kernel.
+- `procstress` starts, kills and crashes processes from many threads, and `iostress` and `sqlstress` use the files, `netstress` the network, `memtest` the memory of processes, and `suspendtest` suspending threads. Run them after every change of the kernel. `frozentest` runs applications that were built for an earlier TediOS, which shows that they still run, see [Compatibility](Compatibility.md#the-test).
 - Test with one and with several CPUs: `Emulators\HyperV\Run.bat --cpus 1`, and without.
 - `ps` before and after displays threads and memory that were not freed. `memory` does too.
 - `desktoptest`, `vidtest` and `formtest` test the desktop, graphics and forms. `hashcol` keeps every CPU busy.

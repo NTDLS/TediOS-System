@@ -166,8 +166,8 @@ network use no CPU while they wait. Times are in milliseconds, and `WAIT_FOREVER
 | UDP ports | 8 |
 | Applications and threads | Memory |
 
-## The version of the system calls
+## The version of TediOS
 
-Each application has the `SYSCALL_VERSION` that it was built with, and the kernel only starts applications with its own. After a new build of
-TediOS, use the applications of that build: `install` copies them all. "Was built for another version of TediOS" means that an application has to
-be built again.
+An application keeps running on newer versions of TediOS with the same Major version, without being built again: see
+[Compatibility](../Kernel/Compatibility.md). It does not run on an older version than the one that it was built on. "Was built for an older TediOS"
+means that it has to be built again.

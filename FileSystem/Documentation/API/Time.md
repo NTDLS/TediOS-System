@@ -24,6 +24,7 @@ extern "C" int ApplicationMain(void)
 | `void GetTime(SystemTime *pOut)` | A `SystemTime`: `Hour` (0 to 23), `Minute`, `Second` |
 | `void GetDate(SystemDate *pOut)` | A `SystemDate`: `Year`, `Month` (1 to 12), `Date` (1 to 31), `Day` (0 is Sunday) |
 | `uint GetTickCount()` | Milliseconds since the PC started. Starts again at 0 after 49 days: only use the difference of two |
+| `ui64 GetTickCount64()` | The same, without starting again at 0 |
 | `bool Sleep(uint uMilliseconds)` | Waits without using the CPU. `false` if Ctrl+C ended it early |
 | `void PrintTime()`<br>`void PrintDate()` | Prints them, like the shell does. They are as the user wants to see them, see [Preferences](Preferences.md) |
 | `int DayNumber(int iYear, int iMonth, int iDay)` | The days since 1970-01-01, for the days between two dates |

@@ -370,6 +370,9 @@ Every directory of `Source\Common` with sources is a library, also in [another d
 [on demand](../Libraries/README.md#sources-in-several-directories). Which library uses which comes from what
 their objects need and have, so they are linked in the right order. Two libraries that use each other are an error.
 
+A *Release* build also compares what applications are built against, in each library of TediOS, with its record in `Source\Abi`, see
+[Compatibility](../Kernel/Compatibility.md#the-check-of-the-build).
+
 Applications and libraries are linked with `Source\Common\Application\link.ld`. The linker writes the finished ELF file, `.bxe` or `.BXL`: see
 [Libraries](../Kernel/Libraries.md) for what is in it. An application starts with the code in `Source\Common\Application\Start.asm`, which calls
 `ApplicationMain()`.
@@ -434,8 +437,7 @@ BuildEverything.bat
 ```
 
 `Source\Apps\<Name>\Build.bat` builds one application here too. The results are in the `FileSystem` of the source, not on the disk that TediOS runs from.
-To use an application, copy it to its directory in `\Apps`. An application only starts with the version of a library that it was linked with, so if a library has changed,
-[install](Installing.md) from the new image instead.
+To use an application, copy it to its directory in `\Apps`. After a new Major version of TediOS, [install](Installing.md) from the new image instead.
 
 | Measured in a virtual machine with 12 CPUs and 8 GB | Time |
 |---|---|
@@ -479,6 +481,7 @@ The files are the same as those of the PC, byte for byte, with these exceptions:
 | `Warning: the CD does not have this file` | Its name has a space or another character that is not a letter, a digit, `_`, `-`, `+` or a dot. The CD is made without it, or without the whole directory. The USB image has it |
 | `The image can only have one ...` | Two [repositories](#images-with-several-repositories) have the same file in `FileSystem` |
 | `The name is not valid on the USB stick` | A name in `FileSystem` has characters that are not ASCII. Spaces are fine, up to 95 characters |
+| `This change to <Name> breaks applications that are already built`, `<Name> has something new` | A library of TediOS changed, and `Version.h` does not say so: see [Compatibility](../Kernel/Compatibility.md#the-check-of-the-build) |
 | `Two files make the same object` | Two sources in one directory only differ in their extension |
 | `undefined reference to ...` for something of a library | It is not in the `libraries` of the [project](#the-project-of-an-application) |
 | The image can not be written | Bochs keeps the CD image open: close it |

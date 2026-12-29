@@ -24,7 +24,7 @@ Both are ordinary ELF files. `ld` makes them, and `readelf`, `objdump` and other
 | A table | Code finds what is in a library through a table of addresses (the GOT). The kernel fills it in when it loads the file, before anything runs. A call into a library reads the address from there, which takes about 1 ns more than a direct call. Calls inside a file are direct |
 | Shared and private | The code, the constants and the tables of a library or an application are in memory once. Each process gets its own copy of the variables |
 | Read-only | A process can not write to the shared pages, nor to the code of its application, and neither can the kernel for it: system calls that write check for it |
-| Versions | A library gets another version when one of its headers changes. An application that was linked with another one does not start |
+| Versions | A library of TediOS has the Major version of TediOS. A later one has everything that an earlier one had, see [Compatibility](Compatibility.md). One of another repository gets another version when one of its headers changes, and has to be the same |
 
 ## The build
 
@@ -36,9 +36,9 @@ table out again for what turns out to be in the same file. So the same options a
 | The segments | `link.ld`: one that is never written to, and one with the variables, which starts on another page |
 | The address | An application is linked for 0x8000000000. A library is linked for 0, and the kernel decides where it goes |
 | What it uses | `--as-needed`: only the libraries that it really needs |
-| The version of a library | A symbol version like `FORMS_62904D48C5DBDC0D`, from `Obj/Libraries/FORMS.ver`. The number is a hash of all headers in the directory of the library, and of the versions of the libraries that it uses. The linker puts it in every file that uses the library |
+| The version of a library | A symbol version from `Obj/Libraries/FORMS.ver`, which the linker puts in every file that uses the library. For a library of TediOS, the Major version, like `FORMS_1`. For one of another repository, a hash of its headers and of the versions of the libraries that it uses |
 | The build ID | `--build-id`: files with the same one are the same |
-| The version of the system calls | `Source/Common/Application/Note.cpp`, a note named `TediOS` with `SYSCALL_VERSION` |
+| The version of TediOS that it was built for | `Source/Common/Application/Note.cpp`, a note named `TediOS` with the Major and Minor version |
 
 To see what is in a file:
 
@@ -79,8 +79,8 @@ freed with the last application that uses it. `libs` in the shell displays the l
 ## Replacing a library
 
 A new `.BXL` can be copied over the old one while it is in use. Processes that run keep the old one, and new ones get the new one, next to it.
-So a change in a `.cpp` file of a library only needs the new library. After a change in a header, the applications that use it need to be built
-again too: they would not start.
+Applications that were built with an older version of the same Major version run with it, without being built again. After a new Major version,
+[install](../Guide/Installing.md) the whole system: single libraries of it do not fit the applications that are there.
 
 ## Limits
 

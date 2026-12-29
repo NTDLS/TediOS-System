@@ -118,7 +118,7 @@ extern "C" int ApplicationMain(void)
 | `FORMSTATE_TOPLEFT`, `FORMSTATE_TOPRIGHT`, `FORMSTATE_BOTTOMLEFT`, `FORMSTATE_BOTTOMRIGHT` | 6 to 9 | A quarter |
 
 `FORMCREATE` is what `Create()` gives the kernel. `SYSFORMINFO` has `uForm`, `uProcessId`, `iX`, `iY`, `uWidth`, `uHeight`, `uFlags`,
-`uState`, `uIcon` (0 without an icon, see `GetIcon()`), `bActive` and `sTitle`, which is `FORM_TITLE_SIZE` (64) with the 0.
+`uState`, `uIcon` (0 without an icon, see `GetIcon()`), `bActive` and `sTitle`, which is `FORM_TITLE_SIZE` (128) with the 0.
 
 ## FORMEVENT
 

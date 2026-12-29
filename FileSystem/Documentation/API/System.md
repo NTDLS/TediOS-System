@@ -77,3 +77,7 @@ extern "C" int ApplicationMain(void)
 ## The version
 
 `Common/OS.h` has `OS_NAME` and `OS_VERSION`, which `ver` displays.
+
+`uint GetSystemVersion()` is the version of the system that the application runs on, which can be newer than the one that it was built for, see
+[Compatibility](../Kernel/Compatibility.md). Compare it with `TEDIOS_VERSION(1, 3)`, or take it apart with `TEDIOS_VERSION_MAJOR()` and
+`TEDIOS_VERSION_MINOR()`, all from `Common/Version.h`.

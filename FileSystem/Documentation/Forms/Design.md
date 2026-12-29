@@ -77,6 +77,13 @@ There are three layers:
 - **A parent does not own its children.** A control leaves its parent when it is destroyed, so members are destroyed in any order.
 - **Ctrl+C as a key**: unless `SetExitOnCtrlC(true)` was called, the library turns it into a `KEY_C` for the active form.
 
+## Applications that derive from controls
+
+An application that derives from `Form` or a control has its own table of virtual functions, with the addresses of those of the library that it
+does not override. It keeps running when the library gets more: the classes end in reserved room for new members, and in spare virtual functions that
+new ones take the place of. A class that an application derives from does not call a virtual function that came after the application was built:
+it has the one of `Control` there. See [Compatibility](../Kernel/Compatibility.md#a-virtual-function).
+
 ## Consoles in a form
 
 [ConsoleView](../Controls/ConsoleView.md) starts an application with `SYS_CONSOLE_START`, which makes this application the host of its console. The kernel gives the
