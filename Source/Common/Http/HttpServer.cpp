@@ -223,4 +223,15 @@ void HttpServer::Run(void)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void HttpServer::ReservedHttpServer1(void) {}
+void HttpServer::ReservedHttpServer2(void) {}
+void HttpServer::ReservedHttpServer3(void) {}
+void HttpServer::ReservedHttpServer4(void) {}
+void HttpSession::ReservedHttpSession1(void) {}
+void HttpSession::ReservedHttpSession2(void) {}
+void HttpSession::ReservedHttpSession3(void) {}
+void HttpSession::ReservedHttpSession4(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

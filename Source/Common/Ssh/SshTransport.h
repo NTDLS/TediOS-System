@@ -102,6 +102,9 @@ private:
 	bool bSendKeys;
 	byte SendKeys[SSH_KEYS_SIZE];
 	uint uSendNumber;
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

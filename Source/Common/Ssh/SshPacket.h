@@ -85,6 +85,9 @@ public:
 
 private:
 	uint uSize;
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 //A SshWriter with its own memory, for the short messages.

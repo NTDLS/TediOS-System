@@ -20,7 +20,7 @@
 
 class SoundEffect {
 public:
-	SoundEffect(void) : pSamples(NULL), uFrames(0) { }
+	SoundEffect(void);
 	~SoundEffect(void) { free(this->pSamples); }
 
 	bool Load(const char *sPath);								//At most SOUND_MAX_BUFFER frames of it, 5 seconds.
@@ -36,6 +36,9 @@ private:
 	bool Take(WaveFile *pWave);	//What is open there.
 	short *pSamples;
 	uint uFrames;
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

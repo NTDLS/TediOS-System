@@ -187,4 +187,15 @@ void PacketServer::Run(void)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void PacketServer::ReservedPacketServer1(void) {}
+void PacketServer::ReservedPacketServer2(void) {}
+void PacketServer::ReservedPacketServer3(void) {}
+void PacketServer::ReservedPacketServer4(void) {}
+void PacketSession::ReservedPacketSession1(void) {}
+void PacketSession::ReservedPacketSession2(void) {}
+void PacketSession::ReservedPacketSession3(void) {}
+void PacketSession::ReservedPacketSession4(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

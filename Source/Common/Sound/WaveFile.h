@@ -71,6 +71,9 @@ private:
 	byte *pBuffer;									//Of the file, the frames from uBuffered.
 	uint uBuffered;
 	uint uInBuffer;
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

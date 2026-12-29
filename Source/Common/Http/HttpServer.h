@@ -168,6 +168,16 @@ private:
 	ui64 uLeft;					//What Write() still has to get.
 	ui64 uSent;					//Of the content.
 	bool bBroken;				//The connection can not be used any more.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedHttpSession1(void);
+	virtual void ReservedHttpSession2(void);
+	virtual void ReservedHttpSession3(void);
+	virtual void ReservedHttpSession4(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -215,6 +225,16 @@ private:
 	uint uAllowedIp;							//Everyone with these bits in uAllowedMask.
 	uint uAllowedMask;
 	volatile bool bStopping;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedHttpServer1(void);
+	virtual void ReservedHttpServer2(void);
+	virtual void ReservedHttpServer3(void);
+	virtual void ReservedHttpServer4(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

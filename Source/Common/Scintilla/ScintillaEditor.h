@@ -294,6 +294,16 @@ private:
 	bool bTipOver;					//And not under it.
 	Timer TipTimer;
 	int iTipAway;					//How often this timer has found the mouse somewhere else.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedScintillaEditor1(void);
+	virtual void ReservedScintillaEditor2(void);
+	virtual void ReservedScintillaEditor3(void);
+	virtual void ReservedScintillaEditor4(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

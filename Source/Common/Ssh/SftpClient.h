@@ -102,6 +102,14 @@ private:
 	uint uInSize;
 	uint uInUsed;
 	uint uInDone;				//Of those, the bytes before the next answer.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedSftpClient1(void);
+	virtual void ReservedSftpClient2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
