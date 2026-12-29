@@ -1287,6 +1287,7 @@ typedef struct _tag_Net_Info {
 	bool bDhcp;			//The address came from DHCP.
 	bool bConfigured;	//Has an address.
 	bool bNoLink;			//No cable is connected, or no Wi-Fi network. False for a card that can not tell, like an NE2000.
+	bool bWired;		//There is a card for a cable, used or not.
 	uint uSpeed;			//Of the link in Mbit/s, 0 without one and for a card that can not tell. See Wifi for the rate of a wireless one.
 	uint uIp;
 	uint uMask;

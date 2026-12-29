@@ -16,7 +16,7 @@
     Taskbar     The shortcuts of Taskbar are icons beside the clock.
                 Always on top, and a click on it leaves the keys with the active form: a click on the button of a
                 form activates it, minimizes it when it is active, and displays it again when it is minimized.
-    VolumeButton  The loudspeaker beside the clock: a click opens VolumeForm, and the wheel changes the volume. See Volume.cpp.
+    StatusButton  The network, sound and battery beside the clock: a click opens ControlCenterForm, the control center.
     RunForm     Asks for the name of an application, and starts it.
     TaskMenuForm    The menu of the Task button, see TaskMenu.h.
     Session         Exits Desktop, or restarts or shuts down the system, after a question. See EndSession.cpp.
@@ -28,9 +28,8 @@
 
 #include "RunFormDesign.h"
 #include "TaskMenu.h"
-#include "VolumeFormDesign.h"
 #include "NetworkFormDesign.h"
-#include "PowerFormDesign.h"
+#include "ControlCenterFormDesign.h"
 #include "NetworkPropertiesFormDesign.h"
 #include "Common/Imaging/ApplicationIcon.h"
 #include "Common/FileTools/FileCommands.h"
@@ -166,41 +165,20 @@ private:
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//Opens above the taskbar, and closes when another form is activated.
-class VolumeForm : public VolumeFormDesign {
+//The volume of the system, which is kept in Settings.yaml. See Volume.cpp.
+class VolumeSetting {
 public:
-	VolumeForm(void);
-	void Open(int iRight, int iBottom);
-	void Update(void);
-
-	EventHandler Changed;		//The volume, by the user.
-
-protected:
-	virtual void OnPaint(Painter *pPainter);
-	virtual bool OnKeyDown(const KEYPRESS *pKey);
-
-private:
-	void OnLevel(Component *pSender);
-	void OnMute(Component *pSender);
-	void OnDeactivated(Component *pSender);
-};
-
-//The volume of the system. It is kept in Settings.yaml.
-class VolumeButton : public IconButton {
-public:
-	VolumeButton(void);
+	VolumeSetting(void);
 	void Restore(void);
-	bool Update(void);			//True if it has changed since the last time.
 	void Check(void);			//Every second: another application can change it. Saves it when it has changed.
 	void Save(void);
-
-	EventHandler Changed;		//By the wheel.
-
-protected:
-	virtual bool OnMouseWheel(const MOUSEEVENT *pMouse);
+	void Step(int iSteps);		//Louder, or quieter if negative, as the wheel does.
+	void ToggleMute(void);
+	static bool Present(const SYSSOUNDSTATE *pState);	//Somebody hears it.
+	static const Image *Icon(const SYSSOUNDSTATE *pState);
 
 private:
-	const Image *StateIcon(void);	//Of the volume.
+	bool Read(void);			//True if it has changed since the last time.
 
 	uint uVolume;
 	bool bMuted;
@@ -210,36 +188,11 @@ private:
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//The battery and the brightness of a laptop. A click opens PowerForm, and the wheel changes the brightness. See Power.cpp.
-class PowerForm : public PowerFormDesign {
-public:
-	PowerForm(void);
-	void Open(int iRight, int iBottom);
-	void Update(void);
-
-protected:
-	virtual void OnPaint(Painter *pPainter);
-	virtual bool OnKeyDown(const KEYPRESS *pKey);
-	virtual void OnPowerChanged(void);
-
-private:
-	void OnBrightness(Component *pSender);
-	void OnDeactivated(Component *pSender);
-};
-
-class PowerButton : public IconButton {
-public:
-	PowerButton(void);
-	bool Update(void);			//True if it appeared or went away: the taskbar places the icons again.
-
-	SYSPOWERINFO Info;
-
-protected:
-	virtual bool OnMouseWheel(const MOUSEEVENT *pMouse);
-
-private:
-	const Image *StateIcon(void);	//Of Info.
-};
+//The battery of a laptop, see Power.cpp.
+namespace PowerView {
+	const Image *Icon(const SYSPOWERINFO *pInfo);
+	void Describe(const SYSPOWERINFO *pInfo, char *sOut, uint uMaxSize);	//"73%, 2 h 10 min left".
+}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -253,22 +206,11 @@ struct NetworkState {
 	bool bAdapter;		//There is an adapter for Wi-Fi, used or not.
 	bool bWireless;		//It is the one that is used.
 	bool bConnected;
+
+	const Image *Icon(void) const;
+	const Image *WifiIcon(void) const;	//Bars, or a cross without a connection.
 };
 
-//The network beside the clock. A click opens NetworkForm.
-class NetworkButton : public IconButton {
-public:
-	NetworkButton(void);
-	void Check(void);			//Every second.
-
-	NetworkState State;
-
-private:
-	int Bars(const NetworkState *pState);
-	const Image *StateIcon(void);	//Of State.
-};
-
-//Opens above the taskbar, and closes when another form is activated.
 class NetworkForm : public NetworkFormDesign {
 public:
 	NetworkForm(Taskbar *pTaskbar);
@@ -302,6 +244,85 @@ private:
 	void OnCancel(Component *pSender);
 
 	uint uThirdDns;		//Of the file, which the form does not show and keeps.
+};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//The control center: see ControlCenter.cpp.
+
+//The button beside the clock, with an icon for the network, the sound and the battery, as far as there are any.
+class StatusButton : public Button {
+public:
+	StatusButton(void);
+	bool Update(void);			//True if it needs another width: the taskbar places the icons again.
+	int NeededWidth(void);
+
+	NetworkState Network;
+	SYSSOUNDSTATE Sound;
+	SYSPOWERINFO Power;
+	VolumeSetting Volume;
+	EventHandler MenuWanted;	//Before the menu of the right button is displayed.
+	EventHandler Changed;		//The volume, by the wheel.
+
+protected:
+	virtual void OnPaint(Painter *pPainter);
+	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
+	virtual bool OnMouseWheel(const MOUSEEVENT *pMouse);
+	virtual ContextMenu *ClickMenu(void);
+
+private:
+	uint Icons(const Image **pOut);	//Up to 3 of them.
+
+	const Image *pShown[3];
+	uint uShown;
+};
+
+//A large button of the control center: an icon on a tile that is colored while what it stands for is on.
+class QuickTile : public Button {
+public:
+	QuickTile(void);
+	void Set(const Image *pIcon, bool bOn);
+
+protected:
+	virtual void OnPaint(Painter *pPainter);
+
+private:
+	const Image *pIcon;
+	bool bOn;
+};
+
+//Opens above the taskbar, and closes when another form is activated. It only shows the rows for what the PC has.
+class ControlCenterForm : public ControlCenterFormDesign {
+public:
+	ControlCenterForm(Taskbar *pTaskbar, StatusButton *pStatus);
+	void Open(int iRight, int iBottom);
+	void Update(void);
+
+protected:
+	virtual void OnPaint(Painter *pPainter);
+	virtual bool OnKeyDown(const KEYPRESS *pKey);
+	virtual void OnPowerChanged(void);
+
+private:
+	void OnBrightness(Component *pSender);
+	void OnLevel(Component *pSender);
+	void OnMute(Component *pSender);
+	void OnWifi(Component *pSender);
+	void OnWifiSettings(Component *pSender);
+	void OnEthernet(Component *pSender);
+	void OnSettings(Component *pSender);
+	void OnDeactivated(Component *pSender);
+
+	Taskbar *pTaskbar;
+	StatusButton *pStatus;
+	QuickTile Wifi;
+	QuickTile WifiMore;			//The ">" beside it, for its card.
+	QuickTile Ethernet;
+	QuickTile Mute;
+	QuickTile Gear;
+	int iRight;
+	int iBottom;
+	int iSoundLine;				//Lines between the parts, -1 for none.
+	int iBottomLine;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -407,12 +428,13 @@ private:
 	void OnAbout(Component *pSender);
 	void OnFormButton(Component *pSender);
 	void OnTick(Component *pSender);
-	void OnVolume(Component *pSender);
-	void OnVolumeChanged(Component *pSender);
-	void OnPower(Component *pSender);
+	void OnStatus(Component *pSender);
+	void OnStatusChanged(Component *pSender);
+	void UpdateStatus(void);
+	void OnStatusDetails(Component *pSender);
+	void OnStatusMute(Component *pSender);
 
 	//The network, see Network.cpp.
-	void OnNetwork(Component *pSender);
 	void OnNetworkMenu(Component *pSender);
 	void OnNetworkProperties(Component *pSender);
 	void OnNetworkWireless(Component *pSender);
@@ -434,14 +456,11 @@ private:
 	void RecordStarted(uint uProcessId);	//For the recent applications of the menu.
 	uint uRecorded[MAX_PROCESSES];
 	uint uRecordedCount;
-	VolumeButton Speaker;
-	VolumeForm Volume;
-	PowerButton Battery;			//Only on a PC with a battery or a brightness that can be set.
-	PowerForm PowerPopup;
-	NetworkButton Net;
+	StatusButton Status;
+	ControlCenterForm Center;
 	NetworkForm NetworkPopup;
 	NetworkPropertiesForm NetworkProperties;
-	ContextMenu NetworkMenu;		//Of Net.
+	ContextMenu NetworkMenu;		//Of Status.
 	MenuItem *pNetworkWireless;
 	MenuItem *pNetworkCopy;
 	MenuItem *pNetworkRenew;

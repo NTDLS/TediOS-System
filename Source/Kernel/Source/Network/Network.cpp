@@ -1661,6 +1661,11 @@ bool Network::GetInfo(SYSNETINFO *pOut)
 	uint uSpeed = gpDevice->uSpeed;
 	const bool bCable = !gpDevice->ReadLink || gpDevice->ReadLink(&uSpeed);
 	pOut->bNoLink = gpDevice->bNoLink || !bCable;
+	pOut->bWired = gHaveCard && !gCard.bWireless;
+	for(uint uAdapter = 0; uAdapter < NET_ADAPTERS; uAdapter++)
+	{
+		pOut->bWired = pOut->bWired || (gAdapterWorks[uAdapter] && !gAdapters[uAdapter].bWireless);
+	}
 	pOut->uSpeed = pOut->bNoLink ? 0 : uSpeed;
 	pOut->bDhcp = (gDhcpState != DHCPSTATE_OFF);
 	pOut->bConfigured = (uIp != 0);

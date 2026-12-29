@@ -102,6 +102,7 @@ extern "C" int ApplicationMain(void)
 | `char sCard[32]`<br>`byte uMac[6]` | The name of the card, and its 6 bytes |
 | `bool bDhcp`<br>`bool bConfigured` | The address came from DHCP, and there is one |
 | `bool bNoLink` | No cable is connected, or no Wi-Fi network. `false` for a card that can not tell, like an NE2000 |
+| `bool bWired` | There is a card for a cable, also when another one is used |
 | `uint uSpeed` | Of the link in Mbit/s, 0 without one or when the card can not tell. The rate of Wi-Fi is in `WIFISTATUS` |
 | `uint uIp`<br>`uint uMask`<br>`uint uGateway` | The addresses |
 | `uint uDns[NET_DNS_SERVERS]` | The DNS servers, 0 for those that are not there |

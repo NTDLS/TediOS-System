@@ -1,0 +1,42 @@
+Text: Control Center
+BorderStyle: None
+ClientSize: [320, 200]
+ShowInTaskbar: false
+Layer: Topmost
+Deactivated: OnDeactivated
+Controls:
+  WifiName:
+    Type: Label
+    AutoSize: false
+    TextAlign: Center
+    Size: [110, 18]
+  EthernetName:
+    Type: Label
+    AutoSize: false
+    TextAlign: Center
+    Text: Ethernet
+    Size: [94, 18]
+  BrightnessLevel:
+    Type: Slider
+    Steps: [10, 20]
+    Size: [206, 24]
+    Changed: OnBrightness
+  BrightnessValue:
+    Type: Label
+    AutoSize: false
+    TextAlign: Right
+    Size: [44, 20]
+  SoundLevel:
+    Type: Slider
+    Steps: [5, 20]
+    Size: [206, 24]
+    Changed: OnLevel
+  SoundValue:
+    Type: Label
+    AutoSize: false
+    TextAlign: Right
+    Size: [44, 20]
+  Battery:
+    Type: Label
+    AutoSize: false
+    Size: [220, 20]

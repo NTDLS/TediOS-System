@@ -19,6 +19,8 @@ images:
   Battery3: Icons/Battery3_24.png
   Battery4: Icons/Battery4_24.png
   BatteryCharging: Icons/BatteryCharging_24.png
+  Brightness: Icons/Brightness_24.png
+  Gear: Icons/Gear_24.png
   Folder16: Icons/Folder_16.png
   Folder32: Icons/Folder_32.png
   Document16: Icons/Document_16.png

@@ -3,7 +3,7 @@
 #define _DESKTOP_NETWORK_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The network on the taskbar: the icon, its popup with the state, and the properties of the address, see Desktop.h.
+    The network of the taskbar: its icons, the popup with its details, and the properties of the address, see Desktop.h.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -132,45 +132,26 @@ static void Apply(const SYSNETINFO *pSettings)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-NetworkButton::NetworkButton(void)
+//1 to 4 bars for the signal of Wi-Fi, from -90 dBm, hardly there, to -30, very strong, and a cross without a connection.
+const Image *NetworkState::WifiIcon(void) const
 {
-	this->State.Read();
-	this->SetText("Network");
-	this->SetIcon(this->StateIcon());
-}
-
-//Looks every second, and displays another icon when the state has one.
-void NetworkButton::Check(void)
-{
-	this->State.Read();
-	this->SetIcon(this->StateIcon());
-}
-
-//1 to 4 for the signal of Wi-Fi, from -90 dBm, hardly there, to -30, very strong.
-int NetworkButton::Bars(const NetworkState *pState)
-{
-	const int iSignal = pState->Status.iSignal;
-	return (iSignal >= -55) ? 4 : (iSignal >= -67) ? 3 : (iSignal >= -78) ? 2 : 1;
-}
-
-//A screen for a cable, bars for Wi-Fi, and a cross on it without a connection. Without a card it is that of a cable.
-const Image *NetworkButton::StateIcon(void)
-{
-	if(!this->State.bWireless)
-	{
-		return this->State.bConnected ? Resources::NetworkWired.GetImage() : Resources::NetworkWiredOff.GetImage();
-	}
-	if(!this->State.bConnected)
+	if(!this->bWireless || !this->bConnected)
 	{
 		return Resources::NetworkWifiOff.GetImage();
 	}
-	switch(this->Bars(&this->State))
+	const int iSignal = this->Status.iSignal;
+	return (iSignal >= -55) ? Resources::NetworkWifi4.GetImage() : (iSignal >= -67) ? Resources::NetworkWifi3.GetImage()
+		: (iSignal >= -78) ? Resources::NetworkWifi2.GetImage() : Resources::NetworkWifi1.GetImage();
+}
+
+//A screen for a cable, else that of Wi-Fi. Without a card it is that of a cable, with a cross.
+const Image *NetworkState::Icon(void) const
+{
+	if(!this->bWireless)
 	{
-		case 4: return Resources::NetworkWifi4.GetImage();
-		case 3: return Resources::NetworkWifi3.GetImage();
-		case 2: return Resources::NetworkWifi2.GetImage();
-		default: return Resources::NetworkWifi1.GetImage();
+		return this->bConnected ? Resources::NetworkWired.GetImage() : Resources::NetworkWiredOff.GetImage();
 	}
+	return this->WifiIcon();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -448,23 +429,12 @@ void NetworkPropertiesForm::OnOk(Component *pSender)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Of the taskbar.
 
-void Taskbar::OnNetwork(Component *pSender)
-{
-	if(this->NetworkPopup.IsOpen())
-	{
-		this->NetworkPopup.Close();
-	}
-	else{
-		this->NetworkPopup.Open(this->Left() + this->Net.Left() + this->Net.Width(), this->Top());
-	}
-}
-
 void Taskbar::OnNetworkMenu(Component *pSender)
 {
-	this->Net.Check();
-	this->pNetworkWireless->SetEnabled(this->Net.State.bAdapter);
-	this->pNetworkCopy->SetEnabled(this->Net.State.Info.uIp != 0);
-	this->pNetworkRenew->SetEnabled(this->Net.State.bCard && this->Net.State.Info.bDhcp);
+	this->Status.Network.Read();
+	this->pNetworkWireless->SetEnabled(this->Status.Network.bAdapter);
+	this->pNetworkCopy->SetEnabled(this->Status.Network.Info.uIp != 0);
+	this->pNetworkRenew->SetEnabled(this->Status.Network.bCard && this->Status.Network.Info.bDhcp);
 }
 
 void Taskbar::OnNetworkProperties(Component *pSender)
@@ -479,7 +449,7 @@ void Taskbar::OnNetworkWireless(Component *pSender)
 
 void Taskbar::OnNetworkCopy(Component *pSender)
 {
-	CopyAddress(&this->Net.State);
+	CopyAddress(&this->Status.Network);
 }
 
 void Taskbar::OnNetworkRenew(Component *pSender)

@@ -157,7 +157,7 @@ void TaskButton::OnPaint(Painter *pPainter)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 Taskbar::Taskbar(void)
-	: Run(this), NetworkPopup(this)
+	: Run(this), Center(this, &Status), NetworkPopup(this)
 {
 	this->uButtonCount = 0;
 	this->uProcessCount = 0;
@@ -191,24 +191,14 @@ Taskbar::Taskbar(void)
 	this->Add(&this->Task);
 	this->MakeMenus(); //Before the buttons that use them.
 
-	this->Speaker.SetAnchor(ANCHOR_TOP | ANCHOR_RIGHT);
-	this->Speaker.Click.Add(this, &Taskbar::OnVolume);
-	this->Speaker.Changed.Add(this, &Taskbar::OnVolumeChanged);
-	this->Volume.Changed.Add(this, &Taskbar::OnVolumeChanged);
-	this->Speaker.Restore();
-	this->Add(&this->Speaker);
-
-	this->Battery.SetAnchor(ANCHOR_TOP | ANCHOR_RIGHT);
-	this->Battery.Click.Add(this, &Taskbar::OnPower);
-	this->Battery.SetVisible(false);
-	this->Add(&this->Battery);
-	(void)this->Battery.Update(); //Later changes come with OnPowerChanged().
-
-	this->Net.SetAnchor(ANCHOR_TOP | ANCHOR_RIGHT);
-	this->Net.Click.Add(this, &Taskbar::OnNetwork);
-	this->Net.MenuWanted.Add(this, &Taskbar::OnNetworkMenu);
-	this->Net.SetContextMenu(&this->NetworkMenu);
-	this->Add(&this->Net);
+	this->Status.SetAnchor(ANCHOR_TOP | ANCHOR_RIGHT);
+	this->Status.Click.Add(this, &Taskbar::OnStatus);
+	this->Status.Changed.Add(this, &Taskbar::OnStatusChanged);
+	this->Status.MenuWanted.Add(this, &Taskbar::OnNetworkMenu);
+	this->Status.SetContextMenu(&this->NetworkMenu);
+	this->Status.Volume.Restore();
+	(void)this->Status.Update(); //Later changes of the battery come with OnPowerChanged().
+	this->Add(&this->Status);
 
 	this->Clock.SetAutoSize(false);
 	this->Clock.SetTextAlign(TEXTALIGN_CENTER);
@@ -229,8 +219,7 @@ Taskbar::Taskbar(void)
 
 Taskbar::~Taskbar(void)
 {
-	this->Speaker.Update();
-	this->Speaker.Save();
+	this->Status.Volume.Save();
 	this->FreeShortcuts();
 	this->SetButtonCount(0);
 }
@@ -429,7 +418,7 @@ void Taskbar::Refresh(void)
 void Taskbar::PlaceButtons(void)
 {
 	const int iLeft = GAP + TASK_WIDTH + 2 * GAP;
-	const int iRoom = this->Width() - this->iClockWidth - (int)(this->uShortcutCount + 2 + (this->Battery.Visible() ? 1 : 0)) * SHORTCUT_WIDTH - GAP - iLeft;
+	const int iRoom = this->Width() - this->iClockWidth - this->Status.NeededWidth() - (int)this->uShortcutCount * SHORTCUT_WIDTH - GAP - iLeft;
 	int iWidths[MAX_TASK_BUTTONS];
 	int iLimit = MAX_BUTTON_WIDTH + 1;
 	int iTotal;
@@ -490,15 +479,11 @@ void Taskbar::PlaceRight(void)
 {
 	const int iClock = this->Width() - this->iClockWidth;
 	this->Clock.SetBounds(iClock, (TASKBAR_HEIGHT - Painter::LineHeight()) / 2, this->iClockWidth, Painter::LineHeight());
-	const int iSpeaker = iClock - SHORTCUT_WIDTH;
-	this->Speaker.SetBounds(iSpeaker, BUTTON_TOP, SHORTCUT_WIDTH, BUTTON_HEIGHT);
-	const int iNet = iSpeaker - SHORTCUT_WIDTH;
-	this->Net.SetBounds(iNet, BUTTON_TOP, SHORTCUT_WIDTH, BUTTON_HEIGHT);
-	const int iShortcuts = this->Battery.Visible() ? iNet - SHORTCUT_WIDTH : iNet; //The right end of the shortcuts.
-	this->Battery.SetBounds(iShortcuts, BUTTON_TOP, SHORTCUT_WIDTH, BUTTON_HEIGHT);
+	const int iStatus = iClock - this->Status.NeededWidth(); //The right end of the shortcuts.
+	this->Status.SetBounds(iStatus, BUTTON_TOP, this->Status.NeededWidth(), BUTTON_HEIGHT);
 	for(uint uIndex = 0; uIndex < this->uShortcutCount; uIndex++)
 	{
-		this->pShortcuts[uIndex]->SetBounds(iShortcuts - (int)(this->uShortcutCount - uIndex) * SHORTCUT_WIDTH, BUTTON_TOP, SHORTCUT_WIDTH,
+		this->pShortcuts[uIndex]->SetBounds(iStatus - (int)(this->uShortcutCount - uIndex) * SHORTCUT_WIDTH, BUTTON_TOP, SHORTCUT_WIDTH,
 			BUTTON_HEIGHT);
 	}
 }
@@ -760,36 +745,14 @@ void Taskbar::OnFormButton(Component *pSender)
 	}
 }
 
-//A click on the taskbar does not take the keys from the form, so a second click finds it open.
-void Taskbar::OnVolume(Component *pSender)
-{
-	if(this->Volume.IsOpen())
-	{
-		this->Volume.Close();
-	}
-	else{
-		this->Volume.Open(this->Left() + this->Speaker.Left() + this->Speaker.Width(), this->Top());
-	}
-}
-
-void Taskbar::OnVolumeChanged(Component *pSender)
-{
-	this->Speaker.Update();
-	this->Volume.Update();
-}
-
 void Taskbar::OnTick(Component *pSender)
 {
 	this->UpdateClock();
-	this->Speaker.Check();
-	this->Net.Check();
+	this->Status.Volume.Check();
+	this->UpdateStatus();
 	if(this->NetworkPopup.IsOpen())
 	{
 		this->NetworkPopup.Update();
-	}
-	if(this->Volume.IsOpen())
-	{
-		this->Volume.Update();
 	}
 	this->CheckShortcuts();
 

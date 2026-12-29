@@ -345,14 +345,8 @@ A button is as wide as its title, up to 180 pixels. Without room for all of them
 
 The clock displays the time like `shortTime` in [`System\Preferences.yaml`](../API/Preferences.md), and follows a change within a second.
 
-At the left of the clock is the [volume](#volume), at its left the [network](#network), and then, on a laptop, the [battery](#battery-and-brightness), and the shortcuts of `Apps\Desktop\Taskbar`, up to 16, in the order of their names. One click opens one. Desktop looks at the
+At the left of the clock is the [control center](#control-center), and then the shortcuts of `Apps\Desktop\Taskbar`, up to 16, in the order of their names. One click opens one. Desktop looks at the
 directory every second, so a shortcut that is copied there or deleted displays at once. Task Manager comes with TediOS.
-
-### Battery and brightness
-
-On a PC with a battery, or a screen whose brightness can be set, an icon left of the network shows how full the battery is, and whether it
-is charging. A click shows the percentage and the time that is left, with a slider for the brightness. The wheel over the icon changes the
-brightness too, and so do the brightness keys of a laptop. Shutting the lid turns the screen off. See [ACPI](../Kernel/ACPI.md).
 
 ### Ending the session
 
@@ -367,13 +361,32 @@ brightness too, and so do the brightness keys of a laptop. Shutting the lid turn
 Before *Restart* and *Shutdown*, every form is asked to close, so Notepad asks about changes that are not saved. After 15 seconds, the system
 [goes on anyway](../Kernel/HyperV.md#shutting-down).
 
+### Control center
+
+One button beside the clock shows what the PC has: the network, a loudspeaker if there is somebody to hear it, and on a laptop the
+battery. A click opens the control center, and another one, Esc or a click elsewhere closes it. It has only the parts for what is there:
+
+| Part | What it does |
+|---|---|
+| *Wi-Fi* | Colored while connected, with the name of the network. A click opens [Wireless](Applications.md#wireless), `>` the properties of the network |
+| *Ethernet* | Colored while connected. A click opens the properties of the network |
+| Sun | The brightness of the screen |
+| Loudspeaker | The volume. A click on the loudspeaker turns the sound off, or on again |
+| Battery | How full it is, and the time that is left or that it is charging |
+| Gear | [Preferences](#preferences) |
+
+The wheel over the button changes the volume. The right button has *Properties...*, *Wi-Fi...*, *Copy IP address*, *Renew address*,
+*Network status...* and *Mute or unmute*.
+
 ### Volume
 
-The loudspeaker on the taskbar has more waves when it is louder, and a cross when the sound is off. The wheel over it changes the volume. A click opens a slider and
-*Mute*, and another one, Esc or a click elsewhere closes them. Moving the slider turns the sound on again.
-
 This is the volume of the whole system, the one that `play volume` changes too. Desktop writes it to `Settings.yaml` when it has changed, as `volume` and `muted`, and sets it when
-it starts. Where the sound goes is in [Sound](../API/Sound.md).
+it starts. Where the sound goes is in [Sound](../API/Sound.md). There is a loudspeaker when there is a sound card with a driver, or a PC listens
+through [`rdpserv`](Applications.md#rdpserv).
+
+### Battery and brightness
+
+The brightness can also be changed with the keys of a laptop, and shutting the lid turns the screen off. See [ACPI](../Kernel/ACPI.md).
 
 Ctrl+C does not end Desktop. Alt+F1 goes to the shell, and `switch` there comes back.
 
@@ -382,10 +395,9 @@ all the [games](Applications.md#games) and Cube, `Tools` with [SQL Studio](Appli
 
 ### Network
 
-The icon beside the loudspeaker shows the network: a screen for a cable, bars by the signal for Wi-Fi, a red cross without a connection, and dim without a card.
-A click opens its state: the speed, the address, where it comes from, the mask, the gateway, the DNS servers, how many frames were sent and received (in K above
-1,000, then M) and the card. *Copy* puts the address on the clipboard. *Wi-Fi...* opens [Wireless](Applications.md), and is there when the PC has an adapter for
-Wi-Fi. The right button has *Properties...*, *Wi-Fi...*, *Copy IP address* and *Renew address*.
+Its icon is a screen for a cable, bars by the signal for Wi-Fi, a red cross without a connection, and dim without a card.
+*Network status...* shows the speed, the address, where it comes from, the mask, the gateway, the DNS servers, how many frames were sent and
+received (in K above 1,000, then M) and the card. *Copy* puts the address on the clipboard.
 
 *Properties...* sets DHCP or an own address, and up to two DNS servers of your own. *OK* writes [`System\Network.yaml`](Network.md) and uses it at once, so it
 stays after a restart. A third DNS server in the file is kept. *Renew* asks DHCP again.
@@ -393,7 +405,7 @@ stays after a restart. A third DNS server in the file is kept. *Renew* asks DHCP
 ## The code
 
 `Source/Apps/Desktop/Source`: `Shortcut.cpp` reads the directories and the settings,
-`Background.cpp` has the icons (`IconView`), `Taskbar.cpp` the taskbar, `TaskMenu.cpp` the Task menu, `TaskMenuSettings.cpp` its options, `TaskSearch.cpp` what the search knows, `TaskbarMenus.cpp` the menus of the taskbar, `TaskMenuPage.cpp` its tab of the preferences, `HotKeys.cpp` the keys, `SwitcherForm.cpp` the carousel of Alt+Tab, `Volume.cpp` the volume, `Network.cpp` the network, `EndSession.cpp` exiting, restarting and shutting down, `Display.cpp` the form for the size of the screen. Shortcuts, the menu for files and dragging them
+`Background.cpp` has the icons (`IconView`), `Taskbar.cpp` the taskbar, `TaskMenu.cpp` the Task menu, `TaskMenuSettings.cpp` its options, `TaskSearch.cpp` what the search knows, `TaskbarMenus.cpp` the menus of the taskbar, `TaskMenuPage.cpp` its tab of the preferences, `HotKeys.cpp` the keys, `SwitcherForm.cpp` the carousel of Alt+Tab, `ControlCenter.cpp` the control center and its button, `Volume.cpp` the volume, `Power.cpp` the battery, `Network.cpp` the network, `EndSession.cpp` exiting, restarting and shutting down, `Display.cpp` the form for the size of the screen. Shortcuts, the menu for files and dragging them
 are in the library [FileTools](../Libraries/FileTools.md). 
 
 | Constant | Where | Value | Meaning |
