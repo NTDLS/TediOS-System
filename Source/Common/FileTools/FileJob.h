@@ -61,6 +61,14 @@ private:
 	char sName[FILE_MAX_NAME];
 	uint uPercent;
 	char *sError;					//NULL if there is none.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedFileJob1(void);
+	virtual void ReservedFileJob2(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

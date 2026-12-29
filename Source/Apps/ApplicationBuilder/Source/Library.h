@@ -31,6 +31,7 @@ public:
 	bool bLinked;
 	StringSet *ExcludedFiles;			//Can be NULL.
 	List<String> NamedLibraries;		//The separate libraries that it uses.
+	String ProbeOptions;				//For the compiler, to read its headers for the check of its interface, see AbiGuard.h.
 	COMPILEROPTIONS UserOptions;		//For the compiler, when it compiles an application that uses this library.
 	List<SOURCEPATH> UserDirectories;
 	List<String> UserObjects;			//Linked into each application that uses this library.

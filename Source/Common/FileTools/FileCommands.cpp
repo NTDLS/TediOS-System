@@ -712,4 +712,13 @@ void FileCommands::OnDropShortcut(Component *pSender)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void FileCommands::ReservedFileCommands1(void) {}
+void FileCommands::ReservedFileCommands2(void) {}
+void FileView::ReservedFileView1(void) {}
+void FileView::ReservedFileView2(void) {}
+void FileView::ReservedFileView3(void) {}
+void FileView::ReservedFileView4(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

@@ -88,6 +88,13 @@ public:
 	//The dragged files are in its directory already, and are dropped there: a view where each has its place puts them there.
 	virtual bool CanArrange(void) { return false; }
 	virtual void Arrange(const char *const *sPaths, uint uCount) { }
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedFileView1(void);
+	virtual void ReservedFileView2(void);
+	virtual void ReservedFileView3(void);
+	virtual void ReservedFileView4(void);
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -155,6 +162,14 @@ private:
 	MenuItem *pDropShortcut;
 	PathList Dropped;
 	char sDropDirectory[APPLICATION_MAX_PATH];
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedFileCommands1(void);
+	virtual void ReservedFileCommands2(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

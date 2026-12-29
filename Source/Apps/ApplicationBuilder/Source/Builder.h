@@ -61,6 +61,7 @@ private:
 		const String &LastOptions);
 
 	void LinkLibraries(void);
+	void CheckInterfaces(void);
 	void FindUsedLibraries(void);
 	static void ReadSymbols(void *pContext, uint uIndex);
 	void LinkReady(const List<Library *> &Ready);

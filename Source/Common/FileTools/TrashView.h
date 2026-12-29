@@ -36,6 +36,14 @@ private:
 	TrashList Items;
 	uint uSignature;						//Of the trash when it was read.
 	uint uChanges;							//Of its disk when it was looked at, 0 if that does not tell.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedTrashView1(void);
+	virtual void ReservedTrashView2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

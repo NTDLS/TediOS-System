@@ -39,6 +39,14 @@ private:
 	FILEFACTS *pFacts;						//NULL without memory.
 	PathList Paths;
 	bool bChanged;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedFilePropertiesForm1(void);
+	virtual void ReservedFilePropertiesForm2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -15,7 +15,7 @@ public:
 	~ElfFile(void);
 
 	//Adds the names that others can use (bDefined), or those that it needs from others.
-	void GetSymbols(bool bDefined, StringSet *pNames);
+	void GetSymbols(bool bDefined, StringSet *pNames, bool bWeak = true);	//bWeak: also those that others may have a copy of.
 	bool HasSection(const char *sName);	//One that is not empty.
 
 private:

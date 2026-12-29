@@ -13,6 +13,7 @@
 #include "Common/Crypto/Sha256.h"
 
 #include "Builder.h"
+#include "AbiGuard.h"
 #include "ElfFile.h"
 #include "Common/BuildTools/Files.h"
 #include "Common/BuildTools/ObjectState.h"
@@ -133,6 +134,10 @@ void Builder::Build(List<BuildTarget *> &AllTargets, bool bAll, bool bClean)
 
 	printf("Linking...\n");
 	this->LinkLibraries();
+	if(bApplications && !this->bDebug)
+	{
+		this->CheckInterfaces();
+	}
 	List<Job *> LinkJobs;
 	for(uint uTarget = 0; uTarget < Targets.Count(); uTarget++)
 	{
@@ -589,6 +594,7 @@ void Builder::AddLibrarySources(Library *pLibrary)
 	const String &Common = pLibrary->CommonDirectory;
 	Options.All += Common.Is(this->CommonDirectory.Text()) ? String() : this->GetNeighborOption();
 	Options.All += How;
+	pLibrary->ProbeOptions = Options.All + Options.Cpp;
 	for(uint uDirectory = 0; uDirectory < pLibrary->Directories.Count(); uDirectory++)
 	{
 		const SOURCEPATH &Directory = pLibrary->Directories[uDirectory];
@@ -1082,6 +1088,25 @@ void Builder::LinkReady(const List<Library *> &Ready)
 		}
 		Ready[uLibrary]->bLinked = true;
 	}
+}
+
+//The libraries of TediOS keep what applications are built against, see AbiGuard.h. Debug has the same interface.
+void Builder::CheckInterfaces(void)
+{
+	List<ABILIBRARY> Checked;
+	for(uint uLibrary = 0; uLibrary < this->Libraries.Count(); uLibrary++)
+	{
+		const Library *pLibrary = this->Libraries[uLibrary];
+		if(!pLibrary->bArchive && pLibrary->CommonDirectory.Is(this->CommonDirectory.Text()))
+		{
+			ABILIBRARY Item;
+			Item.pLibrary = pLibrary;
+			Item.Output = this->GetOutput(pLibrary);
+			Checked.Add(Item);
+		}
+	}
+	CheckAbi(this->CommonDirectory, this->ObjectsDirectory, this->ApplicationTools, Checked, this->GetAbiNumber("TEDIOS_ABI_MAJOR"),
+		this->GetAbiNumber("TEDIOS_ABI_MINOR"));
 }
 
 //The names that each library has, and that it needs. NULL when nothing looks at them.

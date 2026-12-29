@@ -105,7 +105,7 @@ bool ElfFile::HasSection(const char *sName)
 	return false;
 }
 
-void ElfFile::GetSymbols(bool bDefined, StringSet *pNames)
+void ElfFile::GetSymbols(bool bDefined, StringSet *pNames, bool bWeak)
 {
 	for(uint uSection = 0; uSection < this->uSections; uSection++)
 	{
@@ -119,7 +119,8 @@ void ElfFile::GetSymbols(bool bDefined, StringSet *pNames)
 		const uint uCount = (uint)(pSection->uSize / sizeof(ELFSYMBOL));
 		for(uint uSymbol = 0; uSymbol < uCount; uSymbol++)
 		{
-			if((pSymbols[uSymbol].uInfo >> 4) != 0 && (pSymbols[uSymbol].uSection != 0) == bDefined)
+			const uint uBinding = pSymbols[uSymbol].uInfo >> 4;	//0 local, 1 global, 2 weak.
+			if(uBinding != 0 && (bWeak || uBinding != 2) && (pSymbols[uSymbol].uSection != 0) == bDefined)
 			{
 				pNames->Add(this->TextAt(uTexts + pSymbols[uSymbol].uName));
 			}
