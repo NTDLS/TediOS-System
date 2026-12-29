@@ -138,6 +138,7 @@ files with `#pragma GCC optimize`, which draw, encrypt or calculate hashes. The 
 |---|---|
 | `Build.bat [debug] [clean]` | Builds `TediOS-System`, but not the tools, and makes the images with it alone |
 | `BuildEverything.bat [debug] [clean]` | The same with all repositories next to it |
+| `ImageEverything.bat [debug]` | Makes the images with all of them from what is built already, and compiles nothing: build what you changed first. After changing what a shared library offers, use `BuildEverything.bat`, so that no application is left with the old one |
 | `BuildTools.bat [builders]` | Builds the [tools for Windows](#the-tools) into `Tools\Bin`. With `builders`, only `ApplicationBuilder` and `ImageBuilder`. The others only do this when a tool is missing: run it again after changing one, or one of the libraries `BuildTools`, `CodeTools`, `FormFiles` and `Text` |
 | `BuildProject.bat <file> [options]` | Builds a [project or a solution](#the-project-of-an-application), in the configuration that you want, like `vdbuild` in TediOS |
 | `BuildAndRunHyperV.bat [debug]` | Builds everything and starts it in Hyper-V |
