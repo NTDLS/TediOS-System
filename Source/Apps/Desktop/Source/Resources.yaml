@@ -13,3 +13,13 @@ images:
   Volume1: Icons/Volume1_24.png
   Volume2: Icons/Volume2_24.png
   Volume3: Icons/Volume3_24.png
+  Folder16: Icons/Folder_16.png
+  Folder32: Icons/Folder_32.png
+  Document16: Icons/Document_16.png
+  Document32: Icons/Document_32.png
+  Application16: Icons/Application_16.png
+  Application32: Icons/Application_32.png
+  TrashEmpty16: Icons/TrashEmpty_16.png
+  TrashEmpty32: Icons/TrashEmpty_32.png
+  TrashFull16: Icons/TrashFull_16.png
+  TrashFull32: Icons/TrashFull_32.png

@@ -113,8 +113,7 @@ public:
 	int DrawTextScaled(int iX, int iY, const char *sText, uint uColor, int iScale);
 	//The same with the font of the BIOS: every pixel of it becomes iScale x iScale pixels.
 	int DrawBiosTextScaled(int iX, int iY, const char *sText, uint uColor, int iScale);
-	//ICON_*, ICON_SIZE pixels, or ICON_LARGE_SIZE for the large ones. They are icons of System\Icons (see
-	//	Imaging/Icons.h), or drawn here when that directory is not there. Icons::Get() has all the others.
+	//ICON_*, ICON_SIZE pixels, or ICON_LARGE_SIZE for the large ones. The pictures are compiled into this library (see Resources.yaml).
 	void DrawIcon(int iX, int iY, uint uIcon);
 
 	//A picture at its size, stretched to rTarget, or a part of it (like one icon of many in a row) stretched to

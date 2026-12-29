@@ -56,7 +56,7 @@ public:
 	void *ItemTag(int iIndex);
 	void SetItemTag(int iIndex, void *pTag);
 	void SetItemIcon(int iIndex, uint uIcon);
-	void SetItemImage(int iIndex, const Image *pImage);	//ICON_SIZE pixels, like Icons::Get("Folder"). It must stay as long as the item.
+	void SetItemImage(int iIndex, const Image *pImage);	//ICON_SIZE pixels, like one of Resources. It must stay as long as the item.
 	int ItemWidth(int iIndex);				//That the row needs, with the picture and the detail.
 	int IndexOf(const char *sText);			//-1 if it is not there. Upper and lower case are the same.
 

@@ -4,7 +4,8 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     Which applications open a file, from System\Associations.yaml, see Documentation/Libraries/Associations.md. It is read again each
-        time, so a change works at once. Applications themselves (.bxe) and directories are not in it.
+        time, so a change works at once. Applications themselves (.bxe) and directories are not in it. The icons of files, "icons:" in it, are read by
+    Forms/FileIcons.h.
 
     Most applications only need OpenWith.h, which also asks the user when there is no application for a file.
 

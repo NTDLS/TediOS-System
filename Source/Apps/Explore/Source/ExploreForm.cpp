@@ -15,7 +15,7 @@
 
 #include "Common/FileTools/ViewSettings.h"
 #include "Common/Imaging/ApplicationIcon.h"
-#include "Common/Imaging/Icons.h"
+#include "Common/Forms/FileIcons.h"
 #include "Common/FileTools/Shortcut.h"
 #include "Common/Trash/Trash.h"
 #include "ExploreForm.h"
@@ -690,7 +690,7 @@ void ExploreForm::FillList(void)
 		this->List.SetRowDim(iItem, ViewSettings::IsHidden(pInfo));
 		this->List.SetRowIcon(iItem, bBin ? ICON_TRASH : bDirectory ? ICON_DIRECTORY : FilePaths::IsApplication(pInfo->sName) ? ICON_APPLICATION : ICON_FILE);
 		this->List.SetRowImage(iItem, bDirectory ? NULL : FilePaths::IsApplication(pInfo->sName) ? ApplicationIcon::Get(sPath, ICON_SIZE)
-			: FilePaths::IsShortcut(pInfo->sName) ? Shortcut::IconOf(sPath, ICON_SIZE) : NULL);
+			: FilePaths::IsShortcut(pInfo->sName) ? Shortcut::IconOf(sPath, ICON_SIZE) : FileIcons::Get(pInfo->sName, ICON_SIZE));
 		if(bDirectory)
 		{
 			strcpy(sText, pInfo->sName);
@@ -1030,7 +1030,6 @@ void ExploreForm::OnUp(Component *pSender)
 
 void ExploreForm::OnRefresh(Component *pSender)
 {
-	Icons::Refresh();
 	(void)ViewSettings::Check();
 	this->Refresh();
 }

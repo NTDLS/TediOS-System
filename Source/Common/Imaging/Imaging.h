@@ -3,8 +3,7 @@
 #define _IMAGING_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The Imaging library: pictures in memory (Image), read from PNG files (PNG), the icons that come with TediOS
-        (Icons), files that are compiled into an application (Resource) and its icon (ApplicationIcon), and the decompressor that PNG uses (Inflate), which is there for anything else that is compressed with
+    The Imaging library: pictures in memory (Image), read from PNG files (PNG), files that are compiled into an application (Resource) and its icon (ApplicationIcon), and the decompressor that PNG uses (Inflate), which is there for anything else that is compressed with
         deflate or zlib too.
     An application that uses it names the directory in its Build.bat: BuildApplication.bat "%~dp0" NAME Imaging
 */
@@ -13,7 +12,6 @@
 #include "Inflate.h"
 #include "Image.h"
 #include "PNG.h"
-#include "Icons.h"
 #include "Resource.h"
 #include "ApplicationIcon.h"
 

@@ -9,6 +9,7 @@
 
 #include "../STDLib.H"
 #include "../String.H"
+#include "../sprintf.H"
 #include "../Elf.h"
 #include "ApplicationIcon.h"
 #include "PNG.h"
@@ -230,5 +231,38 @@ const Image *ApplicationIcon::Get(const char *sPath, int iSize)
 	return pNew->pImage;
 }
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//See GetNamed() for what sIcon can be.
+static const Image *GetOne(const char *sIcon, const char *sNamedIn, int iSize)
+{
+	if(!sIcon[0])
+	{
+		return NULL;
+	}
+	char sPath[APPLICATION_MAX_PATH];
+	if(sIcon[1] == ':')
+	{
+		snprintf(sPath, sizeof(sPath), "%s", sIcon);
+	}
+	else if(sIcon[0] == '\\')
+	{
+		snprintf(sPath, sizeof(sPath), "%c:%s", sNamedIn[0], sIcon);
+	}
+	else{
+		const int iName = LastIndexOf(sNamedIn, '\\') + 1;
+		snprintf(sPath, sizeof(sPath), "%.*s%s", iName, sNamedIn, sIcon);
+	}
+	return ApplicationIcon::Get(sPath, iSize);
+}
+
+//Neither is wider than iSize, so the wider one is the better one.
+const Image *ApplicationIcon::GetNamed(const char *sSmall, const char *sLarge, const char *sNamedIn, int iSize)
+{
+	const Image *pSmall = GetOne(sSmall, sNamedIn, iSize);
+	const Image *pLarge = GetOne(sLarge, sNamedIn, iSize);
+	return (pLarge && (!pSmall || pLarge->Width() > pSmall->Width())) ? pLarge : pSmall;
+}
+
+////////
 #endif

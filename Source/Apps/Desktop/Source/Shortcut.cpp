@@ -10,7 +10,7 @@
         application: explore
         arguments: C:\Files
         directory: C:\Files
-        icon: Computer
+        icon: [\System\Icons\Computer_16.png, \System\Icons\Computer_32.png]
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -21,6 +21,8 @@
 #include "Common/FileTools/ViewSettings.h"
 #include "Common/Trash/Trash.h"
 #include "Desktop.h"
+#include "Resources.h"
+#include "Common/Forms/FileIcons.h"
 #include "Common/Forms/RecentItems.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -167,27 +169,32 @@ void DesktopFiles::Directory(const char *sSub, char *sOut)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//An icon of System\Icons. Not all have every size: then it is the large one, and who draws it makes it fit.
-static const Image *FindIcon(const char *sName, int iSize)
+//The icon of what has none of its own: ICON_DIRECTORY, ICON_FILE or ICON_APPLICATION. They are compiled into Desktop (see Resources.yaml).
+static const Image *DefaultIcon(uint uIcon, int iSize)
 {
-	const Image *pIcon = Icons::Get(sName, iSize);
-	return pIcon ? pIcon : Icons::Get(sName, ICONS_LARGE);
+	const bool bSmall = iSize <= ICONS_SMALL;
+	switch(uIcon)
+	{
+		case ICON_DIRECTORY: return (bSmall ? Resources::Folder16 : Resources::Folder32).GetImage();
+		case ICON_APPLICATION: return (bSmall ? Resources::Application16 : Resources::Application32).GetImage();
+		default: return (bSmall ? Resources::Document16 : Resources::Document32).GetImage();
+	}
 }
 
 //Fills in what an entry is, how it is called and its icon.
 static void Describe(DesktopEntry *pEntry, const SYSFILEINFO *pInfo, int iIconSize, bool bExtensions)
 {
-	const char *sDefaultIcon = "Document";
+	uint uDefaultIcon = ICON_FILE;
 	CopyText(pEntry->sLabel, sizeof(pEntry->sLabel), pInfo->sName);
 	if(pInfo->uAttributes & FILEATTRIB_DIRECTORY)
 	{
 		pEntry->uKind = ENTRY_DIRECTORY;
-		sDefaultIcon = "Folder";
+		uDefaultIcon = ICON_DIRECTORY;
 	}
 	else if(FilePaths::IsShortcut(pInfo->sName))
 	{
 		pEntry->uKind = ENTRY_SHORTCUT;
-		sDefaultIcon = "Form";
+		uDefaultIcon = ICON_APPLICATION;
 		if(!bExtensions)
 		{
 			pEntry->sLabel[strlen(pEntry->sLabel) - strlen(SHORTCUT_EXTENSION)] = '\0';
@@ -209,7 +216,7 @@ static void Describe(DesktopEntry *pEntry, const SYSFILEINFO *pInfo, int iIconSi
 			}
 			if(pShortcut->sFile[0] && !pShortcut->sApplication[0])
 			{
-				sDefaultIcon = FilePaths::IsDirectory(pShortcut->sFile) ? "Folder" : "Document";
+				uDefaultIcon = FilePaths::IsDirectory(pShortcut->sFile) ? ICON_DIRECTORY : ICON_FILE;
 			}
 		}
 		delete pShortcut;
@@ -219,15 +226,16 @@ static void Describe(DesktopEntry *pEntry, const SYSFILEINFO *pInfo, int iIconSi
 		pEntry->uKind = ENTRY_APPLICATION;
 		RecentItems::NameOf(pEntry->sPath, pEntry->sProgram);
 		pEntry->pIcon = ApplicationIcon::Get(pEntry->sPath, iIconSize);
-		sDefaultIcon = "Form";
+		uDefaultIcon = ICON_APPLICATION;
 	}
 	else
 	{
 		pEntry->uKind = ENTRY_FILE;
+		pEntry->pIcon = FileIcons::Get(pEntry->sPath, iIconSize);
 	}
 	if(!pEntry->pIcon)
 	{
-		pEntry->pIcon = FindIcon(sDefaultIcon, iIconSize);
+		pEntry->pIcon = DefaultIcon(uDefaultIcon, iIconSize);
 	}
 }
 
@@ -315,7 +323,7 @@ bool DesktopFiles::ReadEntry(const char *sPath, int iIconSize, DesktopEntry *pEn
 
 const Image *DesktopFiles::TrashIcon(bool bEmpty)
 {
-	return FindIcon(bEmpty ? "TrashEmpty" : "TrashFull", ICONS_LARGE);
+	return (bEmpty ? Resources::TrashEmpty32 : Resources::TrashFull32).GetImage();
 }
 
 DesktopEntry *DesktopFiles::AddTrash(DesktopEntry *pEntries, uint *pCount)

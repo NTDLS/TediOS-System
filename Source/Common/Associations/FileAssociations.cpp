@@ -126,6 +126,8 @@ bool FileAssociations::Find(const char *sFile, char *sOut, char *sWhy)
 	return false;
 }
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 bool FileAssociations::SameApplication(const char *sOne, const char *sOther)
 {
 	char sOnePath[APPLICATION_MAX_PATH];
@@ -174,10 +176,38 @@ static bool AddValues(DataText *pOut, const DataNode *pNode, const char *sExtens
 	return bOk;
 }
 
-static bool AddAssociation(DataText *pOut, const DataText *pExtensions, const DataText *pApplications)
+//sKey is "applications" or "icon".
+static bool AddEntry(DataText *pOut, const DataText *pExtensions, const char *sKey, const DataText *pValues)
 {
 	return AddText(pOut, "  - extensions: ") && pOut->Add(pExtensions->sText, pExtensions->uLength)
-		&& AddText(pOut, "]\r\n    applications: ") && pOut->Add(pApplications->sText, pApplications->uLength) && AddText(pOut, "]\r\n");
+		&& AddText(pOut, "]\r\n    ") && AddText(pOut, sKey) && AddText(pOut, ": ") && pOut->Add(pValues->sText, pValues->uLength)
+		&& AddText(pOut, "]\r\n");
+}
+
+//"icons:", which stays as it is.
+static bool AddIcons(DataText *pOut, const DataDocument *pDocument)
+{
+	const DataNode *pList = pDocument->Find("icons");
+	if(!pList || !pList->First())
+	{
+		return true;
+	}
+	bool bOk = AddText(pOut, "\r\nicons:\r\n");
+	for(const DataNode *pItem = pList->First(); pItem && bOk; pItem = pItem->Next())
+	{
+		DataText Extensions;
+		DataText Icons;
+		Extensions.Init();
+		Icons.Init();
+		bOk = AddValues(&Extensions, pItem->Child("extensions"), NULL, NULL) && AddValues(&Icons, pItem->Child("icon"), NULL, NULL);
+		if(bOk && Extensions.uLength && Icons.uLength)
+		{
+			bOk = AddEntry(pOut, &Extensions, "icon", &Icons);
+		}
+		Extensions.Free();
+		Icons.Free();
+	}
+	return bOk;
 }
 
 //The whole file, with pNew as the applications for the extension. It goes to the first association with the same applications, or else to
@@ -201,7 +231,7 @@ static bool MakeFile(DataText *pOut, const DataDocument *pDocument, const char *
 		}
 		if(bOk && Extensions.uLength && Applications.uLength)
 		{
-			bOk = AddAssociation(pOut, &Extensions, &Applications);
+			bOk = AddEntry(pOut, &Extensions, "applications", &Applications);
 		}
 		Extensions.Free();
 		Applications.Free();
@@ -210,10 +240,10 @@ static bool MakeFile(DataText *pOut, const DataDocument *pDocument, const char *
 	{
 		DataText Extensions;
 		Extensions.Init();
-		bOk = AddValue(&Extensions, sExtension) && AddAssociation(pOut, &Extensions, pNew);
+		bOk = AddValue(&Extensions, sExtension) && AddEntry(pOut, &Extensions, "applications", pNew);
 		Extensions.Free();
 	}
-	return bOk;
+	return bOk && AddIcons(pOut, pDocument);
 }
 
 //To a temporary file first, so the old one stays when the disk is full. NULL, or what went wrong.

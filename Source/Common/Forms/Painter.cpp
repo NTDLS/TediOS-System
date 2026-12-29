@@ -447,7 +447,7 @@ static const Image *IconImage(uint uIcon)
 	{
 		case ICON_DIRECTORY: return Resources::Folder.GetImage();
 		case ICON_FILE: return Resources::Document.GetImage();
-		case ICON_APPLICATION: return Resources::Form.GetImage();
+		case ICON_APPLICATION: return Resources::Application.GetImage();
 		case ICON_DISK: return Resources::HardDisk.GetImage();
 		case ICON_CD: return Resources::CDROM.GetImage();
 		case ICON_TRASH: return Resources::TrashEmpty.GetImage();

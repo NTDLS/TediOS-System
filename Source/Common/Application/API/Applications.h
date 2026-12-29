@@ -75,8 +75,8 @@ bool FindApplication(const char *sName, char *sOut);
 //The same for a batch file, which the shell runs. BATCH_EXTENSION (".BAT") is added if the name has no extension.
 bool FindBatchFile(const char *sName, char *sOut);
 
-//Finds a file or directory that comes with TediOS, like "System\Icons": next to one of the directories that this application is in
-//	("D:\Apps\Paint\Paint.bxe" gives "D:\System\Icons"), or else on the disk that TediOS started from, C:, the CD or X:. sOut must have room for APPLICATION_MAX_PATH characters.
+//Finds a file or directory that comes with TediOS, like "System\Fonts": next to one of the directories that this application is in
+//	("D:\Apps\Paint\Paint.bxe" gives "D:\System\Fonts"), or else on the disk that TediOS started from, C:, the CD or X:. sOut must have room for APPLICATION_MAX_PATH characters.
 bool FindSystemFile(const char *sName, char *sOut);
 
 //An application that comes with TediOS by its name: "Paint" is Apps\Paint\Paint.bxe, and "Edit" is Apps\Edit.bxe, on a disk of

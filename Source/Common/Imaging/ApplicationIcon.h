@@ -3,7 +3,8 @@
 #define _IMAGING_APPLICATIONICON_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    ApplicationIcon: the icon that an application has in its own file, read without starting it. Visual Dev puts it there, from "icon" in
+    ApplicationIcon: icons. The one that an application has in its own file, read without starting it, and the PNG files that a shortcut or
+        Associations.yaml names. Visual Dev puts it there, from "icon" in
         Resources.yaml:
 
             Image Icon;
@@ -18,6 +19,9 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#define ICONS_SMALL					16
+#define ICONS_LARGE					32
+
 #define APPLICATIONICON_SECTION		".tedios.icon"
 #define APPLICATIONICON_ALIGNMENT	8
 
@@ -29,6 +33,11 @@ namespace ApplicationIcon {
 	//The same for lists and the desktop: read again only when the file has changed. NULL if it has none. The Image is kept until the process exits:
 	//	do not change or delete it.
 	const Image *Get(const char *sPath, int iSize);
+
+	//The icon that a file names, like a shortcut does: of sSmall and sLarge, which is "" for none, the one that is best for iSize. A path with a drive is
+	//	complete, one that starts with "\" is on the disk of sNamedIn, the file that names it, and any other is next to sNamedIn. NULL if there is none.
+	//	The same as Get() otherwise.
+	const Image *GetNamed(const char *sSmall, const char *sLarge, const char *sNamedIn, int iSize);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

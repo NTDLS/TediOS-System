@@ -9,9 +9,9 @@
         application: explore
         arguments: C:\Files
         directory: C:\Files
-        icon: Computer
+        icon: [\System\Icons\Computer_16.png, \System\Icons\Computer_32.png]
 
-    Without an icon, it has the one of its application. Or, for a file or directory that opens like it was double-clicked itself:
+    "icon" is one PNG file or one for each size, see ApplicationIcon::GetNamed(). Without it, it has the one of its application. Or, for a file or directory that opens like it was double-clicked itself:
 
         file: C:\Files\Notes.txt
 
@@ -38,8 +38,8 @@ public:
 	//	FileSystem::LastErrorText(). A shortcut to a shortcut is a copy of it.
 	static bool Create(const char *sTarget, const char *sDirectory, char *sName);
 
-	//Its icon: the one that it names, or else the one that its application has itself. sPath is the shortcut, for a PNG file next to it. NULL if there is
-	//	none, or if it opens a file or directory. It is kept until the process exits: do not change or delete it.
+	//Its icon: the one that it names, or else the one that its application has itself. sPath is the shortcut, for a PNG file next to it. For a file it is
+	//	that of FileIcons::Get(). NULL if there is none, or if it opens a directory. It is kept until the process exits: do not change or delete it.
 	const Image *Icon(const char *sPath, int iSize) const;
 	static const Image *IconOf(const char *sPath, int iSize);	//The same for a file, also NULL when it can not be read.
 
@@ -48,7 +48,8 @@ public:
 	char sApplication[APPLICATION_MAX_PATH];	//A name found like the shell finds it, or a path.
 	char *sArguments;						//Allocated.
 	char sDirectory[APPLICATION_MAX_PATH];	//The current directory of the application, "" for that of who starts it.
-	char sIcon[APPLICATION_MAX_PATH];		//The name of an icon of System\Icons, or the path of a PNG file. "" for that of the application.
+	char sIcon[APPLICATION_MAX_PATH];		//The path of a PNG file. "" for the icon of the application.
+	char sIconLarge[APPLICATION_MAX_PATH];	//The second one of "icon: [small, large]", or "".
 
 private:
 	Shortcut(const Shortcut &);

@@ -21,7 +21,7 @@ public:
 	void SetDialogResult(int iResult) { this->iDialogResult = iResult; }	//DIALOG_*, see Form.h.
 	int DialogResult(void) { return this->iDialogResult; }
 
-	void SetImage(const Image *pImage);		//Not owned: it has to stay, like one of Icons::Get(). NULL for none.
+	void SetImage(const Image *pImage);		//Not owned: it has to stay, like one of Resources. NULL for none.
 	int ContentWidth(void);					//Of the picture and the text, without the room around them.
 
 protected:

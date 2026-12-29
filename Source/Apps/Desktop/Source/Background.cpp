@@ -417,7 +417,6 @@ void IconView::OnSettingsSaved(Component *pSender)
 //F5: also what is only read again when its file has changed, and the taskbar with its menu.
 void IconView::OnRefresh(Component *pSender)
 {
-	Icons::Refresh();
 	(void)ViewSettings::Check();
 	this->uSettingsSize = 0;
 	this->CheckSettings();

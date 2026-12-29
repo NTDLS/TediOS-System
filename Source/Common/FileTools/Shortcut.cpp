@@ -13,7 +13,7 @@
 #include "../Text/Text.h"
 #include "../Associations/OpenWith.h"
 #include "../Imaging/ApplicationIcon.h"
-#include "../Imaging/Icons.h"
+#include "../Forms/FileIcons.h"
 
 #include "Shortcut.h"
 #include "../Forms/RecentItems.h"
@@ -40,6 +40,7 @@ Shortcut::Shortcut(void)
 	this->sArguments = NULL;
 	this->sDirectory[0] = '\0';
 	this->sIcon[0] = '\0';
+	this->sIconLarge[0] = '\0';
 }
 
 Shortcut::~Shortcut(void)
@@ -72,7 +73,11 @@ bool Shortcut::Load(const char *sPath, char *sError, uint uErrorSize)
 		return false;
 	}
 	CopyText(this->sDirectory, sizeof(this->sDirectory), Document.GetText("directory", ""));
-	CopyText(this->sIcon, sizeof(this->sIcon), Document.GetText("icon", ""));
+	const DataNode *pIcon = Document.Find("icon");
+	const DataNode *pSmall = FileAssociations::FirstValue(pIcon);
+	const DataNode *pLarge = pSmall ? FileAssociations::NextValue(pIcon, pSmall) : NULL;
+	CopyText(this->sIcon, sizeof(this->sIcon), pSmall ? pSmall->Text() : "");
+	CopyText(this->sIconLarge, sizeof(this->sIconLarge), pLarge ? pLarge->Text() : "");
 	Trim(this->sApplication);
 	Trim(this->sFile);
 	if(!this->sApplication[0] && !this->sFile[0])
@@ -147,48 +152,21 @@ bool Shortcut::Create(const char *sTarget, const char *sDirectory, char *sName)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//An icon of System\Icons. Not all have every size: then it is made from the large one.
-static const Image *SystemIcon(const char *sName, int iSize)
-{
-	const Image *pIcon = Icons::Get(sName, iSize);
-	const char *sDirectory = Icons::Directory();
-	if(pIcon || !sDirectory || !Icons::Get(sName, ICONS_LARGE))
-	{
-		return pIcon;
-	}
-	char sPath[APPLICATION_MAX_PATH];
-	snprintf(sPath, sizeof(sPath), "%s\\%s_%d.png", sDirectory, sName, ICONS_LARGE);
-	return ApplicationIcon::Get(sPath, iSize);
-}
-
 const Image *Shortcut::Icon(const char *sPath, int iSize) const
 {
 	char sFound[APPLICATION_MAX_PATH];
-	const Image *pIcon = NULL;
-	if(FilePaths::HasExtension(this->sIcon, ".png"))
-	{
-		if(this->sIcon[1] == ':')
-		{
-			strcpy(sFound, this->sIcon);
-		}
-		else{
-			char sParent[APPLICATION_MAX_PATH];
-			FilePaths::ParentOf(sPath, sParent);
-			FilePaths::Join(sFound, sParent, this->sIcon);
-		}
-		pIcon = ApplicationIcon::Get(sFound, iSize);
-	}
-	else if(this->sIcon[0])
-	{
-		pIcon = SystemIcon(this->sIcon, iSize);
-	}
+	const Image *pIcon = ApplicationIcon::GetNamed(this->sIcon, this->sIconLarge, sPath, iSize);
 	if(pIcon)
 	{
 		return pIcon;
 	}
 	if(this->sFile[0])
 	{
-		return FilePaths::IsApplication(this->sFile) ? ApplicationIcon::Get(this->sFile, iSize) : NULL;
+		if(FilePaths::IsApplication(this->sFile))
+		{
+			return ApplicationIcon::Get(this->sFile, iSize);
+		}
+		return FilePaths::IsDirectory(this->sFile) ? NULL : FileIcons::Get(this->sFile, iSize);
 	}
 	return FindInstalledApplication(this->sApplication, sFound) ? ApplicationIcon::Get(sFound, iSize) : NULL;
 }
