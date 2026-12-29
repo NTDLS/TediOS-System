@@ -3,6 +3,8 @@
 # extensions:   the ends of the names, without the dot. Capitals do not matter. The first association that fits is used.
 # applications: names of those that come with TediOS or are in PATH, or complete paths. The first one opens the file, all of them are
 #               in the menu "Open with". The application gets the path of the file.
+# icons:        the icon of the files with these extensions, one PNG file or [small, large]. Directories, applications and shortcuts
+#               are not in it.
 # The form "Open with" writes this file again when it remembers a choice, without the comments.
 
 associations:
@@ -37,3 +39,46 @@ associations:
   # Text files
   - extensions: [txt, log, ini, csv, lnk]
     applications: [Notepad]
+
+# The icons of files, by extension. A path that starts with \ is on the disk of this file.
+icons:
+  - extensions: [png, bmp]
+    icon: [\System\Icons\FileTypes\Picture_16.png, \System\Icons\FileTypes\Picture_32.png]
+  - extensions: [wav]
+    icon: [\System\Icons\FileTypes\Sound_16.png, \System\Icons\FileTypes\Sound_32.png]
+  - extensions: [obj]
+    icon: [\System\Icons\FileTypes\Model_16.png, \System\Icons\FileTypes\Model_32.png]
+  - extensions: [html, htm]
+    icon: [\System\Icons\FileTypes\Web_16.png, \System\Icons\FileTypes\Web_32.png]
+  - extensions: [db]
+    icon: [\System\Icons\FileTypes\Database_16.png, \System\Icons\FileTypes\Database_32.png]
+  - extensions: [md]
+    icon: [\System\Icons\FileTypes\Markdown_16.png, \System\Icons\FileTypes\Markdown_32.png]
+  - extensions: [vdsln]
+    icon: [\System\Icons\FileTypes\Solution_16.png, \System\Icons\FileTypes\Solution_32.png]
+  - extensions: [vdproj]
+    icon: [\System\Icons\FileTypes\Project_16.png, \System\Icons\FileTypes\Project_32.png]
+  - extensions: [c]
+    icon: [\System\Icons\FileTypes\C_16.png, \System\Icons\FileTypes\C_32.png]
+  - extensions: [cc, cpp, cxx]
+    icon: [\System\Icons\FileTypes\Cpp_16.png, \System\Icons\FileTypes\Cpp_32.png]
+  - extensions: [h, hh, hpp, inl]
+    icon: [\System\Icons\FileTypes\Header_16.png, \System\Icons\FileTypes\Header_32.png]
+  - extensions: [asm, s]
+    icon: [\System\Icons\FileTypes\Assembly_16.png, \System\Icons\FileTypes\Assembly_32.png]
+  - extensions: [json]
+    icon: [\System\Icons\FileTypes\Json_16.png, \System\Icons\FileTypes\Json_32.png]
+  - extensions: [yaml]
+    icon: [\System\Icons\FileTypes\Yaml_16.png, \System\Icons\FileTypes\Yaml_32.png]
+  - extensions: [xml]
+    icon: [\System\Icons\FileTypes\Xml_16.png, \System\Icons\FileTypes\Xml_32.png]
+  - extensions: [bat]
+    icon: [\System\Icons\FileTypes\Batch_16.png, \System\Icons\FileTypes\Batch_32.png]
+  - extensions: [txt]
+    icon: [\System\Icons\FileTypes\Text_16.png, \System\Icons\FileTypes\Text_32.png]
+  - extensions: [log]
+    icon: [\System\Icons\FileTypes\Log_16.png, \System\Icons\FileTypes\Log_32.png]
+  - extensions: [ini]
+    icon: [\System\Icons\FileTypes\Settings_16.png, \System\Icons\FileTypes\Settings_32.png]
+  - extensions: [csv]
+    icon: [\System\Icons\FileTypes\Table_16.png, \System\Icons\FileTypes\Table_32.png]
