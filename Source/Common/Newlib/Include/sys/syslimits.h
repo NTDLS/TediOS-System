@@ -11,7 +11,7 @@
 #undef OPEN_MAX
 #undef PATH_MAX
 #define ARG_MAX		1048576	/* PROCESS_MAX_ARGUMENTS */
-#define NAME_MAX	95		/* FILE_MAX_NAME, without the zero at the end */
+#define NAME_MAX	255		/* FILE_MAX_NAME, without the zero at the end */
 #define OPEN_MAX	256		/* See Newlib/Files.cpp. */
 #define PATH_MAX	512		/* APPLICATION_MAX_PATH */
 

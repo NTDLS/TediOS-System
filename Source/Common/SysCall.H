@@ -1250,7 +1250,7 @@ typedef struct _tag_IO_Cache_Info {
 #define FILE_LOCK_EXCLUSIVE		2	//Others can have no lock on these bytes.
 #define FILE_MAX_LOCKS			8
 
-#define FILE_MAX_NAME			96 //Including the terminating null.
+#define FILE_MAX_NAME			256 //Bytes of UTF-8, including the terminating null.
 
 #define FILEATTRIB_USED			0x0001
 #define FILEATTRIB_DIRECTORY	0x0002

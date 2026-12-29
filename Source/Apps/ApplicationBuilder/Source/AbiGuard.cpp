@@ -379,8 +379,13 @@ DebugInfo::DebugInfo(const String &Dump)
 		{
 			sValue++;
 		}
-		//Long texts are not in the entry itself: "(indirect string, offset: 0x1f): Control".
-		if(StartsWith(sValue, "(indirect"))
+		//The form of the value is before it, like "(data1) 4". Long texts are not in the entry itself: "(strp) (offset: 0x1f): Control".
+		if(*sValue == '(')
+		{
+			const char *sAfter = Find(sValue, ") ");
+			sValue = sAfter ? sAfter + 2 : sValue;
+		}
+		if(StartsWith(sValue, "(offset:") || StartsWith(sValue, "(indirect"))
 		{
 			const char *sText = Find(sValue, "): ");
 			sValue = sText ? sText + 3 : sValue;
@@ -641,7 +646,7 @@ static void RunProbe(void *pContext, uint uIndex)
 	Compile.Name = pWork->pLibrary->Name;
 	Compile.Executable = pWork->pTools->Compiler;
 	Compile.Arguments = String("-c \"") + Source + "\" " + pWork->pTools->CompilerOptions + pWork->Compile
-		+ " -g -gdwarf-4 -fno-eliminate-unused-debug-types -fno-debug-types-section -w -o \"" + Object + "\"";
+		+ " -g -gdwarf-4 -fno-eliminate-unused-debug-types -femit-class-debug-always -fno-debug-types-section -w -o \"" + Object + "\"";
 	Compile.Directory = pWork->CommonDirectory;
 	Compile.Output = Object;
 	String Text;
@@ -872,10 +877,15 @@ static List<String> PublicHeaders(const String &CommonDirectory)
 	return Headers;
 }
 
-//The one with a source directory that the header is in. The application library has all that no other one has.
+//Whether the file is in the directory, or in one below it.
+static bool IsBelow(const String &Path, const String &Directory)
+{
+	return Path.Length() > Directory.Length() && Path.Text()[Directory.Length()] == '\\' && Path.Start(Directory.Length()).IsSameName(Directory.Text());
+}
+
+//The one with the deepest source directory that the header is in or below. The application library has all that no other one has.
 static const Library *OwnerOf(const String &Header, const String &CommonDirectory, const List<ABILIBRARY> &Libraries)
 {
-	const String Directory = Files::Directory(Header);
 	const Library *pOwner = NULL;
 	uint uOwner = 0;
 	for(uint uLibrary = 0; uLibrary < Libraries.Count(); uLibrary++)
@@ -884,10 +894,13 @@ static const Library *OwnerOf(const String &Header, const String &CommonDirector
 		for(uint uDirectory = 0; uDirectory < pLibrary->Directories.Count(); uDirectory++)
 		{
 			const String &Path = pLibrary->Directories[uDirectory].Path;
-			if(!Path.IsEmpty() && Path.Length() >= uOwner && Directory.IsSameName(Files::Combine(CommonDirectory, Path).Text()))
+			//"Scintilla\Original\..." is a source directory, and its headers are part of "Scintilla" too.
+			const char *sEnd = Find(Path.Text(), "\\");
+			const String Top = sEnd ? Path.Start((uint)(sEnd - Path.Text())) : Path;
+			if(!Path.IsEmpty() && !Top.IsSameName("Application") && Top.Length() >= uOwner && IsBelow(Header, Files::Combine(CommonDirectory, Top)))
 			{
 				pOwner = pLibrary;
-				uOwner = Path.Length();
+				uOwner = Top.Length();
 			}
 		}
 	}
@@ -1054,7 +1067,7 @@ void CheckAbi(const String &CommonDirectory, const String &ObjectsDirectory, con
 	if(!Why.IsEmpty())
 	{
 		printf("%s\n", Why.Text());	//FailBuild() would cut it off.
-		FailBuild("The interface of a library was changed, see above.");
+		FailBuild("The check of the interfaces of the libraries failed, see above.");
 	}
 }
 

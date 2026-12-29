@@ -230,7 +230,7 @@ bool SimpleFileSystem::CreateBootDisk(BootStatusMsg bootStatusMsg, const BOOTINF
 		return true;
 	}
 
-	uint uSectors = pBoot->uFileCount; //Directory entries, there are several in each sector.
+	uint uSectors = pBoot->uFileCount; //Directory entries, one in each sector.
 	for(uint uFile = 0; uFile < pBoot->uFileCount; uFile++)
 	{
 		const BOOTFILE *pFile = &pBoot->Files[uFile];

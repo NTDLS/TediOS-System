@@ -594,7 +594,8 @@ void Builder::AddLibrarySources(Library *pLibrary)
 	const String &Common = pLibrary->CommonDirectory;
 	Options.All += Common.Is(this->CommonDirectory.Text()) ? String() : this->GetNeighborOption();
 	Options.All += How;
-	pLibrary->ProbeOptions = Options.All + Options.Cpp;
+	//Headers that are made include others from Source, and zlib.h is used without the headers of a system, like its .c files are.
+	pLibrary->ProbeOptions = Options.All + Options.Cpp + this->GetMadeOptions() + " -DZ_SOLO";
 	for(uint uDirectory = 0; uDirectory < pLibrary->Directories.Count(); uDirectory++)
 	{
 		const SOURCEPATH &Directory = pLibrary->Directories[uDirectory];
