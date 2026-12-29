@@ -84,6 +84,7 @@ The code of TediOS uses neither, it has the [API](../API/README.md).
 | `mmap()` of a file | Reads the whole part of the file at once. `munmap()` or `msync()` writes it, with `MAP_SHARED` and `PROT_WRITE`. No `MAP_FIXED` |
 | `mmap()` with `MAP_ANONYMOUS` | [Memory](../API/Memory.md) of its own: `MAP_FIXED`, `PROT_NONE`, which only reserves, `mprotect()` of single pages and `munmap()` of a part |
 | `PROT_EXEC` | Always `ENOTSUP` |
+| `int pthread_kill(pthread_t thread, int sig)` | For the calling thread it is `raise()`. For another thread only `sig` 0 returns 0, any other signal gives `ENOTSUP`: no thread can signal another |
 | The stack of a thread | 1 MB with `pthread_create()`, other than the 64 KB of `CreateThread()` |
 | `pthread_cancel()` | Always `ENOSYS`: no thread can end another |
 | `pthread_attr_setstack()`, `pthread_attr_setstackaddr()` | Always `ENOTSUP`: a thread gets a stack of its own |

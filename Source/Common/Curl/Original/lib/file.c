@@ -63,7 +63,7 @@
 #include "curlx/win32-fopen.h"
 #include "curl_range.h"
 
-#if defined(_WIN32) || defined(MSDOS)
+#if defined(_WIN32) || defined(MSDOS) || defined(__TediOS__)
 #define DOS_FILESYSTEM 1
 #elif defined(__amigaos4__)
 #define AMIGA_FILESYSTEM 1
