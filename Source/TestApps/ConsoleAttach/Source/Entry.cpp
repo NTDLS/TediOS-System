@@ -90,11 +90,11 @@ static bool WaitForText(uint uId, const char *sText)
 	return false;
 }
 
-static bool SendCharacter(uint uId, char cCharacter)
+static bool SendCharacter(uint uId, uint uCharacter)
 {
 	KEYPRESS Key;
 	memset(&Key, 0, sizeof(Key));
-	Key.cCharacter = cCharacter;
+	Key.uCharacter = uCharacter;
 	return HostedConsole::SendKey(uId, &Key);
 }
 
@@ -106,13 +106,13 @@ static int Child(void)
 	{
 		KEYPRESS Key;
 		Keyboard::GetKey(&Key);
-		if(Key.cCharacter == 'q')
+		if(Key.uCharacter == 'q')
 		{
 			return CHILD_EXIT;
 		}
-		if(Key.cCharacter)
+		if(Key.uCharacter)
 		{
-			printf("got %c\n", Key.cCharacter);
+			printf("got %c\n", (char)Key.uCharacter);
 		}
 	}
 }

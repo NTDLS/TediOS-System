@@ -180,7 +180,7 @@ static void HandleMouse(TESTFORM *pTest, const MOUSEEVENT *pMouse)
 static void HandleKey(TESTFORM *pForms, TESTFORM *pTest, const KEYPRESS *pKey)
 {
 	FormSurface *pSurface = &pTest->Surface;
-	const char cKey = ToUpper(pKey->cCharacter);
+	const char cKey = ToUpper((char)pKey->uCharacter);
 	if(pKey->uKey == KEY_ESCAPE)
 	{
 		pSurface->Destroy();
@@ -294,7 +294,7 @@ extern "C" int ApplicationMain(void)
 				}
 				break;
 			case FORMEVENT_KEY:
-				printf("DesktopTest %u: form %u key %u '%c'\n", uId, Event.uForm, Event.Key.uKey, Event.Key.cCharacter ? Event.Key.cCharacter : ' ');
+				printf("DesktopTest %u: form %u key %u '%c'\n", uId, Event.uForm, Event.Key.uKey, Event.Key.uCharacter ? (char)Event.Key.uCharacter : ' ');
 				if(pTest)
 				{
 					HandleKey(Windows, pTest, &Event.Key);

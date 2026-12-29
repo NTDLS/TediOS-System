@@ -198,9 +198,9 @@ static void ShowKey(const KEYPRESS *pKeyPress)
 
 	snprintf(sText, sizeof(sText), "Key: %u%s%s%s", pKeyPress->uKey, (pKeyPress->uModifiers & KEYMOD_CTRL) ? " Ctrl" : "",
 		(pKeyPress->uModifiers & KEYMOD_ALT) ? " Alt" : "", (pKeyPress->uModifiers & KEYMOD_SHIFT) ? " Shift" : "");
-	if(pKeyPress->cCharacter >= ' ')
+	if(pKeyPress->uCharacter >= ' ' && pKeyPress->uCharacter < 127)
 	{
-		snprintf(sText + strlen(sText), sizeof(sText) - strlen(sText), " '%c'", pKeyPress->cCharacter);
+		snprintf(sText + strlen(sText), sizeof(sText) - strlen(sText), " '%c'", (char)pKeyPress->uCharacter);
 	}
 	printf("%s\n", sText);
 	ShowStatus(sText);
