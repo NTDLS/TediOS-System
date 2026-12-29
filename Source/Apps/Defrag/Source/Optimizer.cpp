@@ -586,6 +586,7 @@ uint Optimizer::Move(uint uFrom, uint uTo, uint uCount)
 	OPTIMIZERITEM *pItem = &this->pItems[uOwner];
 
 	SFSMOVE Change;
+	memset(&Change, 0, sizeof(Change));
 	Change.uChanges = this->uChanges;
 	Change.uFrom = uFrom;
 	Change.uTo = uTo;

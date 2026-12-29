@@ -350,7 +350,7 @@ void FileCommands::PrintStartError(const char *sPath, uint uResult)
 		case PROCESS_FILE_ERROR:
 			this->PrintError(sPath);
 			break;
-		case PROCESS_WRONG_VERSION:
+		case PROCESS_TOO_OLD:
 		case PROCESS_WRONG_LIBRARY:
 			StartLine();
 			printf("%s %s. Run Install from the CD or the USB stick to update the applications.", sPath, StartErrorText(uResult));

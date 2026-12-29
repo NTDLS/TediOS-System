@@ -1217,9 +1217,40 @@ static String HashHeaders(const List<String> &Directories, const List<Library *>
 	return Text;
 }
 
-//See Library.Interface.
+//A number of Version.h, from the file: this program can be older than the sources that it builds.
+uint Builder::GetAbiNumber(const char *sName)
+{
+	const String Path = this->CommonDirectory + "\\Version.h";
+	const String Text = Files::ReadText(Path);
+	const String Define = String("#define ") + sName;
+	const int iFound = InStr(Define.Text(), Text.Text());
+	if(iFound < 0)
+	{
+		FailBuild("%s has no %s.", Path.Text(), sName);
+	}
+	const char *sFound = Text.Text() + iFound + Define.Length();
+	while(*sFound == ' ' || *sFound == '\t')
+	{
+		sFound++;
+	}
+	uint uNumber = 0;
+	while(*sFound >= '0' && *sFound <= '9')
+	{
+		uNumber = uNumber * 10 + (*sFound++ - '0');
+	}
+	return uNumber;
+}
+
+//See Library.Interface. The libraries of TediOS are the same for all applications of one Major version, so they are named after that. Those of another
+//	repository belong to its applications, and come with them: their name changes with every change in a header.
 String Builder::GetInterface(const Library *pLibrary)
 {
+	if(pLibrary->CommonDirectory.Is(this->CommonDirectory.Text()))
+	{
+		char sMajor[16];
+		snprintf(sMajor, sizeof(sMajor), "_%u", this->GetAbiNumber("TEDIOS_ABI_MAJOR"));
+		return pLibrary->Name + sMajor;
+	}
 	List<String> Directories;
 	for(uint uDirectory = 0; uDirectory < pLibrary->HeaderDirectories.Count(); uDirectory++)
 	{

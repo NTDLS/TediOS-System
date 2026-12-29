@@ -364,7 +364,7 @@ namespace FileTransfer.Cli
             _output.Data($"Memory:    {Format.Size(system.MemoryUsedBytes)} of {Format.Size(system.MemoryBytes)} used");
             _output.Data($@"Uptime:    {system.Uptime:d\.hh\:mm\:ss}");
             _output.Data($"Clients:   {system.Clients}");
-            _output.Data($"SysCalls:  version {system.SysCallVersion}");
+            _output.Data($"TediOS:    version {system.SystemVersion >> 16}.{system.SystemVersion & 0xFFFF}");
         }
 
         /// <summary>One command per line, on this connection. Errors say the file and line; the first one ends it.</summary>

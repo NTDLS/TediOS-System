@@ -679,7 +679,7 @@ bool FileSession::OnSystem(Packet *pIn)
 	SYSMEMORYINFO Memory;
 	GetMemoryInfo(&Memory);
 	Packet Out(MSG_OK);
-	Out.PutUInt(SYSCALL_VERSION);
+	Out.PutUInt(TEDIOS_VERSION(TEDIOS_ABI_MAJOR, TEDIOS_ABI_MINOR)); //The system that runs: FileServ comes with it.
 	Out.PutString(sIp);
 	Out.PutUInt(GetCpuCount());
 	Out.PutUInt64((ui64)Memory.uPageCount * Memory.uPageSize);
