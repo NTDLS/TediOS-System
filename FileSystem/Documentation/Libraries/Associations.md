@@ -51,7 +51,9 @@ icons:
 
 Desktop, Explore, its Trash Bin and the file dialog display these for the files with the extensions. `icon` is one PNG file, or one for each size, the small one first.
 A path that starts with `\` is on the disk of `Associations.yaml`. A file with another extension has a general icon, and so does one whose picture is
-not there. Directories, applications and shortcuts are not in it. It is a list of its own: *Always use this app* does not change it.
+not there. Directories, applications and shortcuts are not in it: an application has its own icon, and a shortcut the one that
+it names or that of what it opens. It is a list of its own: *Always use this app* does not change it. An application gets these icons with
+[FileIcons](../Forms/FileIcons.md).
 
 ## Open with
 
@@ -136,14 +138,6 @@ extern "C" int ApplicationMain(void)
 	return Application::Run(&Main);
 }
 ```
-
-### FileIcons
-
-It is in the Forms library, `Common/Forms/FileIcons.h`.
-
-| Member | What it does |
-|---|---|
-| `const Image *FileIcons::Get(const char *sFile, int iSize)` | The icon of `icons:` for a file, by its extension, `NULL` if there is none |
 
 ### OpenWithDialog
 

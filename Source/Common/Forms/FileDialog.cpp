@@ -14,7 +14,6 @@
 #include "FileDialog.h"
 #include "MessageBox.h"
 #include "../Trash/Trash.h"
-#include "../Imaging/ApplicationIcon.h"
 #include "FileIcons.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -359,15 +358,11 @@ void FileDialog::Load(const char *sDirectory)
 			}
 			const uint uIcon = bDirectory ? ICON_DIRECTORY : EndsWith(pInfo->sName, APPLICATION_EXTENSION) ? ICON_APPLICATION : ICON_FILE;
 			iAt = this->Files.Insert(iAt, pInfo->sName, bDirectory ? TAG_DIRECTORY : TAG_FILE, uIcon);
-			if(uIcon == ICON_APPLICATION && iAt >= 0)
+			if(!bDirectory && iAt >= 0)
 			{
 				char sPath[APPLICATION_MAX_PATH];
 				JoinPath(sPath, sNew, pInfo->sName);
-				this->Files.SetItemImage(iAt, ApplicationIcon::Get(sPath, ICON_SIZE));
-			}
-			else if(uIcon == ICON_FILE && iAt >= 0)
-			{
-				this->Files.SetItemImage(iAt, FileIcons::Get(pInfo->sName, ICON_SIZE));
+				this->Files.SetItemImage(iAt, FileIcons::Get(sPath, ICON_SIZE));
 			}
 			if(bDirectory)
 			{

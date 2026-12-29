@@ -9,6 +9,7 @@
 
 #include "../STDLib.H"
 #include "../String.H"
+#include "../sprintf.H"
 #include "../Application/API.h"
 #include "../Text/Text.h"
 #include "../Imaging/ApplicationIcon.h"
@@ -17,6 +18,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define ASSOCIATIONS_FILE	"System\\Associations.yaml"
+#define SHORTCUT_ENDING		".lnk"
 
 //The file is read again only when it has changed: a list asks for each of its files. All zero at the start: no constructors.
 static Mutex IconLock;
@@ -59,15 +61,29 @@ static bool HasExtension(const DataNode *pExtensions, const char *sExtension)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-const Image *FileIcons::Get(const char *sFile, int iSize)
+//Whether the path ends with this, like ".lnk".
+static bool Ends(const char *sPath, const char *sEnding)
 {
-	const char *sName = sFile + LastIndexOf(sFile, '\\') + 1;
+	const size_t uPath = strlen(sPath);
+	const size_t uEnding = strlen(sEnding);
+	return uPath > uEnding && strcmpi(sPath + uPath - uEnding, sEnding) == 0;
+}
+
+//The icon of "icons:" for the extension of sPath.
+static const Image *OfExtension(const char *sPath, int iSize)
+{
+	const char *sName = sPath + LastIndexOf(sPath, '\\') + 1;
 	const int iDot = LastIndexOf(sName, '.');
 	if(iDot < 0 || !sName[iDot + 1])
 	{
 		return NULL;
 	}
 	const char *sExtension = sName + iDot + 1;
+	SYSFILEINFO Target;
+	if(FileSystem::GetFileInfo(sPath, &Target) && (Target.uAttributes & FILEATTRIB_DIRECTORY))
+	{
+		return NULL;
+	}
 
 	MutexGuard Guard(&IconLock);
 
@@ -103,6 +119,58 @@ const Image *FileIcons::Get(const char *sFile, int iSize)
 		}
 	}
 	return NULL;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//The value of a shortcut without spaces around it, "" if it is not there or too long.
+static void Value(const DataDocument *pDocument, const char *sName, char *sOut)
+{
+	const char *sText = pDocument->GetText(sName, "");
+	snprintf(sOut, APPLICATION_MAX_PATH, "%s", (strlen(sText) < APPLICATION_MAX_PATH) ? sText : "");
+	Trim(sOut);
+}
+
+//The icon that a shortcut names, or else that of what it opens. NULL if it can not be read.
+static const Image *OfShortcut(const char *sPath, int iSize)
+{
+	DataDocument Document;
+	if(!Document.Load(sPath))
+	{
+		return NULL;
+	}
+	//"icon: path" or "icon: [small, large]".
+	const DataNode *pIcon = Document.Find("icon");
+	const bool bOne = !pIcon || pIcon->Kind() == DATA_VALUE;
+	const DataNode *pSmall = bOne ? pIcon : pIcon->First();
+	const DataNode *pLarge = (bOne || !pSmall) ? NULL : pSmall->Next();
+	const Image *pNamed = ApplicationIcon::GetNamed(TextOf(pSmall), TextOf(pLarge), sPath, iSize);
+	if(pNamed)
+	{
+		return pNamed;
+	}
+
+	char sTarget[APPLICATION_MAX_PATH];
+	Value(&Document, "file", sTarget);
+	if(sTarget[0])
+	{
+		//A shortcut to a shortcut is not followed: it could be its own.
+		return Ends(sTarget, APPLICATION_EXTENSION) ? ApplicationIcon::Get(sTarget, iSize) : OfExtension(sTarget, iSize);
+	}
+	char sApplication[APPLICATION_MAX_PATH];
+	Value(&Document, "application", sTarget);
+	return (sTarget[0] && FindInstalledApplication(sTarget, sApplication)) ? ApplicationIcon::Get(sApplication, iSize) : NULL;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+const Image *FileIcons::Get(const char *sPath, int iSize)
+{
+	if(Ends(sPath, APPLICATION_EXTENSION))
+	{
+		return ApplicationIcon::Get(sPath, iSize);
+	}
+	return Ends(sPath, SHORTCUT_ENDING) ? OfShortcut(sPath, iSize) : OfExtension(sPath, iSize);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

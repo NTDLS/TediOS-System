@@ -68,6 +68,7 @@
 #include "ConsoleView.h"
 #include "MessageBox.h"
 #include "FileDialog.h"
+#include "FileIcons.h"
 #include "FontDialog.h"
 #include "ColorPicker.h"
 

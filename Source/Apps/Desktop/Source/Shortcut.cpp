@@ -209,7 +209,6 @@ static void Describe(DesktopEntry *pEntry, const SYSFILEINFO *pInfo, int iIconSi
 			{
 				CopyText(pEntry->sLabel, sizeof(pEntry->sLabel), pShortcut->sName);
 			}
-			pEntry->pIcon = pShortcut->Icon(pEntry->sPath, iIconSize);
 			if(pShortcut->sApplication[0])
 			{
 				RecentItems::NameOf(pShortcut->sApplication, pEntry->sProgram);
@@ -225,14 +224,13 @@ static void Describe(DesktopEntry *pEntry, const SYSFILEINFO *pInfo, int iIconSi
 	{
 		pEntry->uKind = ENTRY_APPLICATION;
 		RecentItems::NameOf(pEntry->sPath, pEntry->sProgram);
-		pEntry->pIcon = ApplicationIcon::Get(pEntry->sPath, iIconSize);
 		uDefaultIcon = ICON_APPLICATION;
 	}
 	else
 	{
 		pEntry->uKind = ENTRY_FILE;
-		pEntry->pIcon = FileIcons::Get(pEntry->sPath, iIconSize);
 	}
+	pEntry->pIcon = FileIcons::Get(pEntry->sPath, iIconSize);	//NULL for a directory.
 	if(!pEntry->pIcon)
 	{
 		pEntry->pIcon = DefaultIcon(uDefaultIcon, iIconSize);

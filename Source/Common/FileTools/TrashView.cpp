@@ -11,8 +11,6 @@
 #include "../String.H"
 #include "../sprintf.H"
 #include "../Text/Text.h"
-#include "../Imaging/ApplicationIcon.h"
-#include "Shortcut.h"
 #include "../Forms/FileIcons.h"
 
 #include "TrashView.h"
@@ -157,8 +155,7 @@ void TrashView::Fill(void)
 		const char *sName = FilePaths::NameOf(pItem->sOriginal);
 		const bool bApplication = !pItem->bDirectory && FilePaths::IsApplication(sName);
 		this->SetRowIcon(uRow, pItem->bDirectory ? ICON_DIRECTORY : bApplication ? ICON_APPLICATION : ICON_FILE);
-		this->SetRowImage(uRow, bApplication ? ApplicationIcon::Get(pItem->sPath, ICON_SIZE)
-			: pItem->bDirectory ? NULL : FilePaths::IsShortcut(sName) ? Shortcut::IconOf(pItem->sPath, ICON_SIZE) : FileIcons::Get(sName, ICON_SIZE));
+		this->SetRowImage(uRow, pItem->bDirectory ? NULL : FileIcons::Get(pItem->sPath, ICON_SIZE));
 		this->SetCell(uRow, COLUMN_NAME, sName);
 		FileSizeText(sText, sizeof(sText), pItem->uSize);
 		this->SetCell(uRow, COLUMN_SIZE, sText);

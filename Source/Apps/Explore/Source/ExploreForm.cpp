@@ -14,7 +14,6 @@
 #include "Common/Application/API.h"
 
 #include "Common/FileTools/ViewSettings.h"
-#include "Common/Imaging/ApplicationIcon.h"
 #include "Common/Forms/FileIcons.h"
 #include "Common/FileTools/Shortcut.h"
 #include "Common/Trash/Trash.h"
@@ -689,8 +688,7 @@ void ExploreForm::FillList(void)
 		const bool bBin = bDirectory && TrashBin::IsTrash(sPath);
 		this->List.SetRowDim(iItem, ViewSettings::IsHidden(pInfo));
 		this->List.SetRowIcon(iItem, bBin ? ICON_TRASH : bDirectory ? ICON_DIRECTORY : FilePaths::IsApplication(pInfo->sName) ? ICON_APPLICATION : ICON_FILE);
-		this->List.SetRowImage(iItem, bDirectory ? NULL : FilePaths::IsApplication(pInfo->sName) ? ApplicationIcon::Get(sPath, ICON_SIZE)
-			: FilePaths::IsShortcut(pInfo->sName) ? Shortcut::IconOf(sPath, ICON_SIZE) : FileIcons::Get(pInfo->sName, ICON_SIZE));
+		this->List.SetRowImage(iItem, bDirectory ? NULL : FileIcons::Get(sPath, ICON_SIZE));
 		if(bDirectory)
 		{
 			strcpy(sText, pInfo->sName);

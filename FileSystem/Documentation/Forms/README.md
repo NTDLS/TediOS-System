@@ -10,6 +10,7 @@ The Forms library, `Source/Common/Forms`, is how an application displays forms o
 | [Layout](Layout.md) | Placing controls, anchors, sizes |
 | [Dialogs](Dialogs.md) | `ShowDialog()`, `MessageBox`, `InputBox`, `OpenFileDialog`, `SaveFileDialog`, `DirectoryDialog`, `FontDialog`, recent files |
 | [Painter](Painter.md) | Drawing, `Rect`, icons, and all colors |
+| [FileIcons](FileIcons.md) | The icon of a file, for lists of files |
 | [Custom controls](CustomControls.md) | A control of your own |
 | [FormDescription](FormDescription.md) | What is on a form as text, for tests and language models |
 | [Drag and drop](DragAndDrop.md) | Inside a form, and files to other applications |

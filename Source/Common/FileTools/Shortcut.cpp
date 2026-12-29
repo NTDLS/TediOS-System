@@ -12,8 +12,6 @@
 #include "../sprintf.H"
 #include "../Text/Text.h"
 #include "../Associations/OpenWith.h"
-#include "../Imaging/ApplicationIcon.h"
-#include "../Forms/FileIcons.h"
 
 #include "Shortcut.h"
 #include "../Forms/RecentItems.h"
@@ -39,8 +37,6 @@ Shortcut::Shortcut(void)
 	this->sApplication[0] = '\0';
 	this->sArguments = NULL;
 	this->sDirectory[0] = '\0';
-	this->sIcon[0] = '\0';
-	this->sIconLarge[0] = '\0';
 }
 
 Shortcut::~Shortcut(void)
@@ -73,11 +69,6 @@ bool Shortcut::Load(const char *sPath, char *sError, uint uErrorSize)
 		return false;
 	}
 	CopyText(this->sDirectory, sizeof(this->sDirectory), Document.GetText("directory", ""));
-	const DataNode *pIcon = Document.Find("icon");
-	const DataNode *pSmall = FileAssociations::FirstValue(pIcon);
-	const DataNode *pLarge = pSmall ? FileAssociations::NextValue(pIcon, pSmall) : NULL;
-	CopyText(this->sIcon, sizeof(this->sIcon), pSmall ? pSmall->Text() : "");
-	CopyText(this->sIconLarge, sizeof(this->sIconLarge), pLarge ? pLarge->Text() : "");
 	Trim(this->sApplication);
 	Trim(this->sFile);
 	if(!this->sApplication[0] && !this->sFile[0])
@@ -148,36 +139,6 @@ bool Shortcut::Create(const char *sTarget, const char *sDirectory, char *sName)
 	const bool bSaved = Output.Open(sPath, FILE_WRITE | FILE_CREATE) && Output.Write(sText, uLength) == uLength;
 	free(sText);
 	return bSaved;
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-const Image *Shortcut::Icon(const char *sPath, int iSize) const
-{
-	char sFound[APPLICATION_MAX_PATH];
-	const Image *pIcon = ApplicationIcon::GetNamed(this->sIcon, this->sIconLarge, sPath, iSize);
-	if(pIcon)
-	{
-		return pIcon;
-	}
-	if(this->sFile[0])
-	{
-		if(FilePaths::IsApplication(this->sFile))
-		{
-			return ApplicationIcon::Get(this->sFile, iSize);
-		}
-		return FilePaths::IsDirectory(this->sFile) ? NULL : FileIcons::Get(this->sFile, iSize);
-	}
-	return FindInstalledApplication(this->sApplication, sFound) ? ApplicationIcon::Get(sFound, iSize) : NULL;
-}
-
-const Image *Shortcut::IconOf(const char *sPath, int iSize)
-{
-	Shortcut *pShortcut = new Shortcut();
-	char sError[8];
-	const Image *pIcon = pShortcut->Load(sPath, sError, sizeof(sError)) ? pShortcut->Icon(sPath, iSize) : NULL;
-	delete pShortcut;
-	return pIcon;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
