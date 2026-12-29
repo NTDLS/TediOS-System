@@ -2,7 +2,7 @@
 
 The disk format of TediOS. The driver is `Source/Kernel/Source/FileSystems/SimpleFileSystem.cpp`.
 
-This is version 3. Version 2 had 32-bit file sizes and version 1 only had names. Disks of an older version get no drive letter, and have to
+This is version 4. Version 3 had names of 95 bytes in code page 437 and local times. Version 2 had 32-bit file sizes and version 1 only had names. Disks of an older version get no drive letter, and have to
 be formatted again with `diskman`.
 
 ## Layout
@@ -39,7 +39,7 @@ The magic number, version and block sizes stay where they are, so both versions 
 | 404 | 4 | `uMapBlocks` | Was `uDataBlocks` |
 | 408 | 4 | `uRootBlock` | First block of the root directory. Was `uIndexBlocks` |
 | 412 | 2 | `uMagicNumber` | 128 |
-| 414 | 2 | `uVersion` | 2 |
+| 414 | 2 | `uVersion` | 4 |
 | 416 | 4 | `uTotalBlocks` | All blocks of the file system, including block 0 |
 | 420 | 4 | `uStartingBlock` | First block of the map |
 | 424 | 2 | `uBlockSize` | In bytes |
@@ -73,27 +73,28 @@ Example, a file of 5000 bytes on disk 0 needs three blocks of 2048 bytes. They d
     Map[101] = 250
     Map[250] = 0xFFFFFFFF
 
-## Directory entry (128 bytes)
+## Directory entry (512 bytes)
 
-A directory is a chain of blocks that contain these entries. An entry with the directory attribute points to the first block of
+A directory is a chain of blocks that contain these entries, one in each sector. An entry with the directory attribute points to the first block of
 another directory, so directories can be nested. There are no entries for `.` and `..`, processes resolve those themselves.
 
 | Offset | Size | Field | Notes |
 |---|---|---|---|
-| 0 | 96 | `sName` | Up to 95 characters and a null |
-| 96 | 2 | `uAttributes` | 0 = entry is free, 0x0001 = used, 0x0002 = directory, 0x0004 = read-only, 0x0008 = hidden. Any other bit is damage |
-| 98 | 2 | Reserved | 0 |
-| 100 | 4 | `uFirstBlock` | 0 if the file is empty |
-| 104 | 8 | `uSize` | In bytes, 64 bits. Not used for directories, their size follows from their blocks |
-| 112 | 8 | `Created` | `ushort` year, then one byte each for month, day, hour, minute, second and 0 |
-| 120 | 8 | `Modified` | The same |
-
-Name, attributes, first block and the low half of the size are where version 2 had them, so the boot loader reads them the same way. It
-only loads small files.
+| 0 | 256 | `sName` | UTF-8, up to 255 bytes and a null |
+| 256 | 2 | `uAttributes` | 0 = entry is free, 0x0001 = used, 0x0002 = directory, 0x0004 = read-only, 0x0008 = hidden. Any other bit is damage |
+| 258 | 2 | Reserved | 0 |
+| 260 | 4 | `uFirstBlock` | 0 if the file is empty |
+| 264 | 8 | `uSize` | In bytes, 64 bits. Not used for directories, their size follows from their blocks |
+| 272 | 8 | `Created` | In UTC: `ushort` year, then one byte each for month, day, hour, minute, second and 0 |
+| 280 | 8 | `Modified` | The same |
+| 288 | 4 | `uOwner` | For users and permissions, which TediOS does not have yet: 0, and ignored |
+| 292 | 4 | `uGroup` | The same |
+| 296 | 4 | `uPermissions` | The same |
+| 300 | 212 | Reserved | 0 |
 
 - A free entry can be reused and does not mark the end of the directory. The end is the end of the last block.
 - Names do not contain the drive letter. It is only assigned at startup and changes when disks are added or removed.
-- Names keep their case, but are compared without it. They cannot contain `\`, `/`, `:` or control characters.
+- Names keep their case, but are compared without it: only `A` to `Z` have two cases here. They cannot contain `\`, `/`, `:` or control characters.
 
 ## Order of writing
 

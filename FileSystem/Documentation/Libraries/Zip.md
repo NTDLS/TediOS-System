@@ -35,7 +35,7 @@ The status bar displays the progress, and Ctrl+C stops. They are gray on a disk 
 - Passwords.
 - Zip64: zip files of 4 GB or more, or with 65,535 files or more.
 - Compression methods other than deflate, like LZMA. Files that are not compressed are fine.
-- Names that a disk of TediOS can not have: parts of 96 characters or more, a `:`, or control characters. `unzip` also refuses names
+- Names that a disk of TediOS can not have: parts of 256 bytes or more, a `:`, or control characters. `unzip` also refuses names
   with `..`, which could lead out of the directory. It extracts the other files, and says which ones failed.
 - Letters like é in names are kept as they are stored, TediOS does not translate them.
 

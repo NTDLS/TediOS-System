@@ -111,7 +111,7 @@ The compiler checks the values of `printf()` against the format.
 
 - Text ends with a 0. Give functions the size of the buffer, like `snprintf(sText, sizeof(sText), ...)`.
 - A path is complete for the kernel: `C:\Folder\File.txt`. `FullPath()` makes one of what the user typed, like `..\notes.txt`.
-- The size of a path is `APPLICATION_MAX_PATH` (512), and that of a name `FILE_MAX_NAME` (96). Both include the 0.
+- The size of a path is `APPLICATION_MAX_PATH` (512), and that of a name `FILE_MAX_NAME` (256). Both include the 0.
 - Capitals in names are kept, but do not matter.
 - In C++, `\` is written twice: `"C:\\Folder"`.
 

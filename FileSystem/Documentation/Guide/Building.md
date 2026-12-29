@@ -176,7 +176,7 @@ the next build.
 | `System\TrustedRoots.pem` | `\System\TrustedRoots.pem` | [Who may sign certificates](../Libraries/Tls.md#the-trusted-roots) |
 | `System\Startup.yaml` | `\System\Startup.yaml` | [What runs at the start](Shell.md#startupyaml) |
 
-Names are letters, digits, `_`, `-`, `+` and dots, up to 95 characters.
+Names are letters, digits, `_`, `-`, `+` and dots, up to 219 characters.
 
 ## The project of an application
 

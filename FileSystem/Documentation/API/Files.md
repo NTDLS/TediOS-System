@@ -157,7 +157,7 @@ While a directory is read, do not make or delete files in it: collect the names 
 
 | Member | Meaning |
 |---|---|
-| `char sName[FILE_MAX_NAME]` | The name, without the path. Up to `FILE_MAX_NAME` (96) with the 0 |
+| `char sName[FILE_MAX_NAME]` | The name, without the path. UTF-8, up to `FILE_MAX_NAME` (256) bytes with the 0 |
 | `uint uAttributes` | `FILEATTRIB_DIRECTORY` (2), `FILEATTRIB_READONLY` (4), `FILEATTRIB_HIDDEN` (8). `FILEATTRIB_USED` (1) is always there |
 | `ui64 uSize` | In bytes, 0 for a directory |
 | `SYSFILETIME Created`<br>`SYSFILETIME Modified` | A `SYSFILETIME`: `uYear`, `uMonth`, `uDay`, `uHour`, `uMinute`, `uSecond` |
@@ -324,6 +324,6 @@ or deleting anything: each call changes it. Each thread has its own.
 
 ## Names
 
-Up to 95 characters. `\` and `/` separate directories, so a name can not have them, and neither a `:` or control characters. `.` and `..` are not
+Up to 255 bytes of UTF-8. `\` and `/` separate directories, so a name can not have them, and neither a `:` or control characters. `.` and `..` are not
 names for the kernel: `FullPath()` takes them out. Capitals are kept, but `Notes.txt` and `NOTES.TXT` are the same file. The
 [format of the disk](../Kernel/SFS-Format.md) has the details.

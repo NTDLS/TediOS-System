@@ -515,7 +515,7 @@ git push -u origin my-change
 - The settings of `--global` are in `Apps\Git.bxe.config`. `core.editor` is the editor for messages.
 - `log`, `diff` and `show` wait after each screen. `git --no-pager log` does not.
 - `.gitignore` works, also in subdirectories.
-- Names that a disk of TediOS can not have are left out when files are written: those with a `:` or a `\`, those with more than 95 characters, and the
+- Names that a disk of TediOS can not have are left out when files are written: those with a `:` or a `\`, those with more than 255 bytes, and the
   second of two names that only differ in capitals. They stay in the commits.
 - Ctrl+C stops it. A clone that was stopped is deleted.
 
@@ -751,7 +751,7 @@ type the address that `rdpserv` prints or that `ipconfig` displays.
   also delete files: share only what you need. `drives: false` turns this off.
 - **Files on the clipboard.** Copy files or directories in the Explorer of Windows and paste them in `explore` or `fileman`, or the other way around. What is in them is only
   sent when you paste, so stay connected until that is done. Drives do not have to be shared for it.
-- A name with characters that TediOS does not have, or longer than 95 characters, gets another one here, like `___~D6A3.txt`. On your PC it stays as it is.
+- A name with characters that TediOS does not have, or longer than 255 bytes, gets another one here, like `___~D6A3.txt`. On your PC it stays as it is.
 - The clipboard is shared, for files, and for text up to 80 MB. Pictures stay in TediOS. TediOS gets what you copy on the PC at once, not only when you paste it, also passwords. To
   keep it apart, clear *Clipboard* in *Local Resources* of the client, or set `clipboard` to `false`.
 - You hear what TediOS plays, about a tenth of a second later. *Local Resources*, *Remote audio* of the client turns that off, and so does `sound`.
