@@ -1,6 +1,6 @@
 # Associations: which application opens a file
 
-`System\Associations.yaml` says which applications open which files. Desktop and Explore use it for every file that is not an application, and
+`System\Associations.yaml` says which applications open which files, and which icons they have. Desktop and Explore use it for every file that is not an application, and
 Desktop not for shortcuts.
 
 ```yaml
@@ -40,6 +40,18 @@ read again each time something is opened, so a change works at once.
 
 It is `System\Associations.yaml` on the disk of the application, or else the one on the disk that TediOS started from, `C:`, the CD or the boot
 disk. It comes from `FileSystem\System` of the source. `install` does not replace one that is there.
+
+## The icons of files
+
+```yaml
+icons:
+  - extensions: [png, bmp]
+    icon: [\System\Icons\FileTypes\Picture_16.png, \System\Icons\FileTypes\Picture_32.png]
+```
+
+Desktop, Explore, its Trash Bin and the file dialog display these for the files with the extensions. `icon` is one PNG file, or one for each size, the small one first.
+A path that starts with `\` is on the disk of `Associations.yaml`. A file with another extension has a general icon, and so does one whose picture is
+not there. Directories, applications and shortcuts are not in it. It is a list of its own: *Always use this app* does not change it.
 
 ## Open with
 
@@ -124,6 +136,14 @@ extern "C" int ApplicationMain(void)
 	return Application::Run(&Main);
 }
 ```
+
+### FileIcons
+
+It is in the Forms library, `Common/Forms/FileIcons.h`.
+
+| Member | What it does |
+|---|---|
+| `const Image *FileIcons::Get(const char *sFile, int iSize)` | The icon of `icons:` for a file, by its extension, `NULL` if there is none |
 
 ### OpenWithDialog
 

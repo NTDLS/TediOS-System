@@ -170,7 +170,7 @@ A list under the cursor to choose from, while the user still types:
 |---|---|
 | `const char *sText` | What is displayed, and entered |
 | `const char *sDetail` | At the right, in gray. `NULL` for none |
-| `const Image *pImage` | At the left, `ICONS_SMALL` (16) pixels, like `Icons::Get("Box")`. `NULL` for none. It must stay as long as the list |
+| `const Image *pImage` | At the left, `ICONS_SMALL` (16) pixels, like one of the [resources](../Guide/Resources.md). `NULL` for none. It must stay as long as the list |
 
 The list copies the texts.
 

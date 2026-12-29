@@ -225,7 +225,7 @@ if(Input.Create() && Process.StartWithInput(sPath, "", Input.Id()) == PROCESS_EX
 | `bool FindBatchFile(const char *sName, char *sOut)` | The same for a [batch file](../Guide/BatchFiles.md). Only the shell can run it |
 | `bool FindInstalledApplication(const char *sName, char *sOut)` | The same, and then `FindSystemApplication()`: for what starts applications with forms, which are not in the `PATH`. A path without a disk, like `Apps\Desktop\Desktop.bxe`, can also be one of `FindSystemFile()` |
 | `bool FindSystemApplication(const char *sName, char *sOut)` | One that comes with TediOS, by its name: `Paint` is `Apps\Paint\Paint.bxe`, and `Edit` is `Apps\Edit.bxe`, on a disk of `FindSystemFile()`. Then the services: `WebServ` is `Services\WebServ\WebServ.bxe`, and `SshServ` is `Services\SshServ.bxe` |
-| `bool FindSystemFile(const char *sName, char *sOut)` | A file or directory that comes with TediOS, like `System\Icons`: on the disk of this application, next to one of the directories that it is in, or else on the disk that TediOS started from, `C:`, the CD or `X:` |
+| `bool FindSystemFile(const char *sName, char *sOut)` | A file or directory that comes with TediOS, like `System\Fonts`: on the disk of this application, next to one of the directories that it is in, or else on the disk that TediOS started from, `C:`, the CD or `X:` |
 
 `sOut` needs room for `APPLICATION_MAX_PATH` (512) characters. `APPLICATION_EXTENSION` is `".bxe"`, `APPS_DIRECTORY` is `"Apps"`, and `SERVICES_DIRECTORY` is `"Services"`.
 

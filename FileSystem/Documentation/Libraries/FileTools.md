@@ -156,7 +156,8 @@ An application starts, a shortcut does what it says, a directory opens in Explor
 | `char sApplication[APPLICATION_MAX_PATH]` | A name found like the shell finds it, or a path |
 | `char *sArguments` | For the application |
 | `char sDirectory[APPLICATION_MAX_PATH]` | Its current directory, empty for that of who starts it |
-| `char sIcon[APPLICATION_MAX_PATH]` | The name of an icon of `System\Icons`, or the path of a PNG file. Empty for the one of the application |
+| `char sIcon[APPLICATION_MAX_PATH]` | The path of a PNG file. Empty for the icon of the application |
+| `char sIconLarge[APPLICATION_MAX_PATH]` | The second one of `icon: [small, large]`, or empty |
 
 `SHORTCUT_EXTENSION` is `.lnk`, and `ZIP_EXTENSION` is `.zip`.
 

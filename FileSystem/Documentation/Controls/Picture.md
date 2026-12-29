@@ -8,7 +8,7 @@ on it.
 
 ```cpp
 #include "Common/Forms/Forms.h"
-#include "Common/Imaging/Icons.h"
+#include "Resources.h"
 
 class PictureForm : public Form {
 public:
@@ -17,9 +17,9 @@ public:
 		this->SetText("Picture");
 		this->SetClientSize(260, 180);
 
-		//An icon of TediOS. Icons owns it.
+		//An icon from Resources.yaml. The resource owns it.
 		this->Icon.SetBounds(16, 16, 32, 32);
-		this->Icon.SetImage((Image *)Icons::Get("Computer", ICONS_LARGE));
+		this->Icon.SetImage(Resources::Computer.GetImage());
 		this->Add(&this->Icon);
 
 		//A file. The control owns it.

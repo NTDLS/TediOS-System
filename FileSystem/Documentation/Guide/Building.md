@@ -166,7 +166,7 @@ the next build.
 | `Development` | `\Development` | [The SDK](SDK.md): headers, compilers and what is linked into applications, for `gcc`, `tcc` and `ld` in TediOS. Built, not in git |
 | `System\Kernel.sym` | `\System\Kernel.sym` | The [names and lines](../Kernel/Diagnostics.md#the-blue-screen) of the kernel, for finding errors. Built together with it, not in git |
 | `System\Drivers` | `\System\Drivers` | The [drivers](../Kernel/Drivers.md) that the kernel loads. Built together with it, not in git |
-| `System\Icons` | `\System\Icons` | [Icons](../Libraries/Imaging.md#icons) |
+| `System\Icons` | `\System\Icons` | [A package of icons](../Libraries/Imaging.md#the-icon-package) to choose from, and those of files |
 | `System\Fonts` | `\System\Fonts` | [Fonts](../Libraries/Fonts.md) |
 | `System\Associations.yaml` | `\System\Associations.yaml` | [Which application opens which file](../Libraries/Associations.md) |
 | `System\Preferences.yaml` | `\System\Preferences.yaml` | [The settings that all applications share](../API/Preferences.md) |

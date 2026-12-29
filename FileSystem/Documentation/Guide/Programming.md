@@ -123,7 +123,7 @@ The compiler checks the values of `printf()` against the format.
 | All others, like those for the shell | `\Apps\<Name>.bxe`, which is in the `PATH` |
 | A service: it runs in the background, like a server | `\Services\<Name>.bxe`. With directories of its own, like the site of `webserv`: `\Services\<Name>\<Name>.bxe`. The shell finds both by their name |
 | What one application uses: its settings, scores, pictures and logs | Next to it: in `\Apps\<Name>`, or in `\Apps` and `\Services` with names that start with `<Name>.bxe`, see [Settings](../API/Settings.md#where-the-files-are) |
-| What several applications use: icons, [associations](../Libraries/Associations.md), [preferences](../API/Preferences.md) | `\System`. `FindSystemFile("System\\Icons", sPath)` finds it on the right disk |
+| What several applications use: [associations](../Libraries/Associations.md), [preferences](../API/Preferences.md) | `\System`. `FindSystemFile("System\\Fonts", sPath)` finds it on the right disk |
 | The files of the user | Where the user wants: use the [file dialogs](../Forms/Dialogs.md#openfiledialog-and-savefiledialog) |
 
 **One application: next to it. More than one: `System`.** An application never reads or writes the files of another one, except for the [themes](Themes.md), which

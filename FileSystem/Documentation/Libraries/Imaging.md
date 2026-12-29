@@ -1,6 +1,6 @@
 # Imaging: pictures and icons
 
-`Source/Common/Imaging` reads PNG and BMP files into an `Image`, has the icons of TediOS, and unpacks deflate data.
+`Source/Common/Imaging` reads PNG and BMP files into an `Image`, the icons of applications, and unpacks deflate data.
 `Source/Common/ImageWriter` saves an `Image`. The Forms library uses Imaging, so an application with forms always names it:
 
 ```json
@@ -120,37 +120,15 @@ the application has forms.
 
 `OUTPUT_SIZE` (32768) in `ImageWriter.cpp` is how much is written at once, and `PNG_FILTERS` (5) how many filters it tries for each row.
 
-## Icons
+## The icon package
 
-An application has [its own copy](../Guide/Resources.md#the-icons-of-a-project) of the icons that it uses, compiled into it. It does not need these.
-
-TediOS comes with icons in `System\Icons`, in 16 and 32 pixels: files like `Folder_16.png` and `Folder_32.png`. They are for [shortcuts](../Guide/Desktop.md#shortcuts), for the lists and message boxes of
-the Forms library, and to copy from with Visual Dev. `Icons` has one by name and size, for an application that displays what a file names, like Desktop does with a shortcut:
-
-```cpp
-const Image *pIcon = Icons::Get("Warning", ICONS_LARGE);
-if(pIcon)
-{
-	pPainter->DrawImage(10, 10, pIcon);
-}
-```
-
-| Member | What it does |
-|---|---|
-| `const Image *Icons::Get(const char *sName, int iSize = ICONS_SMALL)` | The icon, `NULL` if there is none. `ICONS_SMALL` is 16 and `ICONS_LARGE` is 32. Those of the taskbar are 24: `Icons::Get("Taskbar\\TaskButton", 24)` |
-| `void Icons::Refresh()` | The next `Get()` of each icon looks at its file again, for F5. One that has changed is another `Image`, and the old one stays |
-| `const char *Icons::Directory()` | The directory, `NULL` if there is none |
-
-- Each icon is read once and kept until the process exits. All callers get the same `Image`: do not change or delete it.
-- A name that is not there gives `NULL` every time, without reading the disk again. Always look at the result.
-- Names are letters, digits and `_`, up to `ICONS_MAX_NAME` (64) with the 0. An icon in a directory of `System\Icons` has the directory and a `\` before it. Capitals do not matter.
-- The directory is `System\Icons` on the disk of the application: `D:\System\Icons` for `D:\Apps\Explore\Explore.bxe`. Otherwise it is the first of
-  the disk that TediOS started from, `C:`, the CD and `X:` that has one.
-- [Painter::DrawIcon()](../Forms/Painter.md#icons) draws the ones that lists, trees and message boxes use, and has simple ones when the directory
-  is not there.
+An application has [its own copy](../Guide/Resources.md#the-icons-of-a-project) of the icons that it uses, compiled into it, and no library looks for
+icons anywhere else. `System\Icons` is only a directory of pictures to choose from, in 16 and 32 pixels: files like `Folder_16.png` and
+`Folder_32.png`. A [shortcut](../Guide/Desktop.md#shortcuts) or [Associations.yaml](Associations.md#the-icons-of-files) can name them by their path,
+and `ApplicationIcon::GetNamed()` reads what such a file names. To use one in an application, copy it to the `Icons` of the project.
 
 To see which there are, look in `FileSystem\System\Icons` of the source. To add one, put both sizes there, named `Name_16.png` and
-`Name_32.png`, in up to 30 characters. The next build puts them on the disks.
+`Name_32.png`. The next build puts them on the disks.
 
 ## Resources
 
@@ -171,6 +149,7 @@ An application can have an [icon in its own file](../Guide/Resources.md#the-icon
 |---|---|
 | `bool ApplicationIcon::Load(const char *sPath, int iSize, Image *pOut)` | The icon in `iSize` pixels, made smaller from the next larger one if that size is not there. `false` if the application has none. A PNG file is an icon itself |
 | `const Image *ApplicationIcon::Get(const char *sPath, int iSize)` | The same for lists: it is only read again when the file has changed. `NULL` if there is none. Do not change or delete it |
+| `const Image *ApplicationIcon::GetNamed(const char *sSmall, const char *sLarge, const char *sNamedIn, int iSize)` | The PNG files that the file `sNamedIn` names, the one that is best for `iSize`. `sLarge` is `""` for none. A path that starts with `\` is on the disk of `sNamedIn` |
 
 In the file it is the section `.tedios.icon` (`APPLICATIONICON_SECTION`), which is not loaded into memory with the application. It has a PNG file for each size, each after
 its size in bytes as a `uint`. Each of them starts at a multiple of 8 (`APPLICATIONICON_ALIGNMENT`).

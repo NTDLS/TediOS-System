@@ -13,7 +13,7 @@
 
 ```cpp
 #include "Common/Forms/Forms.h"
-#include "Common/Imaging/Icons.h"
+#include "Resources.h"
 
 class MenuForm : public Form {
 public:
@@ -26,7 +26,7 @@ public:
 		ContextMenu *pFile = this->Bar.Add("&File");
 		MenuItem *pOpen = pFile->Add("&Open...", this, &MenuForm::OnOpen);
 		pOpen->SetShortcut(KEY_O, KEYMOD_CTRL);
-		pOpen->SetImage(Icons::Get("Folder"));
+		pOpen->SetImage(Resources::Open.GetImage());	//Open in Resources.yaml.
 		ContextMenu *pRecent = pFile->AddSubMenu("&Recent");
 		pRecent->Add("Notes.txt", this, &MenuForm::OnRecent);
 		pRecent->Add("Todo.txt", this, &MenuForm::OnRecent);

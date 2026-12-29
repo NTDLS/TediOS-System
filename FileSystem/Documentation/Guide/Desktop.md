@@ -84,12 +84,19 @@ name: Computer          # What is displayed. Without it: the name of the file, w
 application: explore    # Needed. A name found like the shell finds it (PATH, .bxe added), or a complete path.
 arguments: C:\Files     # For the application.
 directory: C:\Files     # Its current directory. Without it: the one of Desktop.
-icon: Computer          # An icon of System\Icons by its name, or the path of a PNG file.
+icon: \Files\Mine.png   # The path of a PNG file, or [small, large].
 ```
 
-`icon: Computer` is `System\Icons\Computer_32.png` on the desktop and `Computer_16.png` in the menu: the name is
-without the size. On the taskbar it is the one of 24 pixels, or the one of 32 made smaller. An icon in a directory of `System\Icons` has that directory before it: `icon: Games\Dice`. The path of a PNG file, complete or next to the shortcut like `icon: Mine.png`, is one picture, made as large
-as needed. Without `icon`, a shortcut displays the [icon that the application has itself](Resources.md#the-icon-of-the-application), and `Form` if it has none. Explore displays the same icons.
+`icon` is one PNG file, or one for each size like `icon: [Mine_16.png, Mine_32.png]`, and then the one that fits best is used: 16 pixels in small menus,
+32 on the desktop, and on the taskbar the large one made smaller to 24. A path with a drive is complete, one that starts with `\` is on the disk of the
+shortcut, and any other is next to it. TediOS comes with [a package of icons](../Libraries/Imaging.md#the-icon-package) to choose from:
+
+```yaml
+icon: [\System\Icons\Computer3_16.png, \System\Icons\Computer3_32.png]
+```
+
+Without `icon`, a shortcut displays the [icon that the application has itself](Resources.md#the-icon-of-the-application), and a general one if it has
+none. One for a file has the [icon of its extension](../Libraries/Associations.md#the-icons-of-files). Explore displays the same icons.
 
 A shortcut can also be for a file or a directory, which opens like it was double-clicked itself:
 

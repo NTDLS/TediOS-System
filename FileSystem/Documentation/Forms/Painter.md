@@ -7,7 +7,8 @@ the part that is being drawn again changes. Colors are `0x00RRGGBB`: `RGB(255, 1
 
 ```cpp
 #include "Common/Forms/Forms.h"
-#include "Common/Imaging/Icons.h"
+#include "Common/Imaging/ApplicationIcon.h"
+#include "Resources.h"
 
 class Drawing : public Control {
 protected:
@@ -21,7 +22,7 @@ protected:
 		pPainter->DrawTextFit(100, 50, "Some text that does not fit", COLOR_GRAY_TEXT, 90);
 		pPainter->DrawTextAligned(Rect(0, 120, this->Width(), Painter::LineHeight()), "In the middle", COLOR_TEXT, TEXTALIGN_CENTER);
 		pPainter->DrawIcon(10, 10, ICON_DIRECTORY);
-		const Image *pIcon = Icons::Get("Computer", ICONS_LARGE);
+		const Image *pIcon = Resources::Computer.GetImage();	//From Resources.yaml.
 		if(pIcon)
 		{
 			pPainter->DrawImage(150, 70, pIcon, 128);		//Half transparent.
@@ -104,12 +105,12 @@ Pixels of an [Image](../Libraries/Imaging.md) that are not opaque are blended wi
 
 ## Icons
 
-| Icon | Value | Size | The file in `System\Icons` |
+| Icon | Value | Size | The picture |
 |---|---|---|---|
 | `ICON_NONE` | 0 | | Nothing |
 | `ICON_DIRECTORY` | 1 | 16 | Directory |
 | `ICON_FILE` | 2 | 16 | Document |
-| `ICON_APPLICATION` | 3 | 16 | Form |
+| `ICON_APPLICATION` | 3 | 16 | Application |
 | `ICON_DISK` | 4 | 16 | HardDisk |
 | `ICON_CD` | 5 | 16 | CDROM |
 | `ICON_TRASH` | 6 | 16 | TrashEmpty |
@@ -118,9 +119,8 @@ Pixels of an [Image](../Libraries/Imaging.md) that are not opaque are blended wi
 | `ICON_ERROR` | 18 | 32 | Abort |
 | `ICON_QUESTION` | 19 | 32 | QuestionMark |
 
-The small ones are `ICON_SIZE` (16) pixels, for lists and trees. The large ones are `ICON_LARGE_SIZE` (32), for message boxes. Without
-the directory `System\Icons`, simple ones are drawn instead. `Icons::Get()` has all the other icons, see
-[Imaging](../Libraries/Imaging.md#icons).
+The small ones are `ICON_SIZE` (16) pixels, for lists and trees. The large ones are `ICON_LARGE_SIZE` (32), for message boxes. The pictures are compiled
+into the Forms library. An application has its other icons in its [resources](../Guide/Resources.md).
 
 ## For the library
 

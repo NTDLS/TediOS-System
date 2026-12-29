@@ -289,10 +289,10 @@ Make the file `FileSystem\Apps\Desktop\Menu\Accessories\Todo.lnk`:
 ```yaml
 name: Todo
 application: todo
-icon: Notes
+icon: [\System\Icons\Notes_16.png, \System\Icons\Notes_32.png]
 ```
 
-`icon` is one of `System\Icons`. Without that line, it is the [icon of the application](Resources.md#the-icon-of-the-application), which Explore, the title bar and the taskbar display too. For that, put a
+`icon` is here [one of the package](../Libraries/Imaging.md#the-icon-package) that TediOS comes with. Without that line, it is the [icon of the application](Resources.md#the-icon-of-the-application), which Explore, the title bar and the taskbar display too. For that, put a
 picture in `Source\Apps\Todo\Source\Icons`, and name it in `Source\Apps\Todo\Source\Resources.yaml`:
 
 ```yaml
