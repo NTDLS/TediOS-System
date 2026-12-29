@@ -143,6 +143,7 @@ extern "C" int ApplicationMain(void)
 | `FORMEVENT_DRAGLEAVE` | 15 | They are not over it any more, or Esc was pressed |
 | `FORMEVENT_DRAGEND` | 16 | For the form that called `StartDrag()`: it is over |
 | `FORMEVENT_DESCRIBE` | 17 | Somebody wants to know what is on it. `uData` is the `uId` for `AnswerDescribe()` |
+| `FORMEVENT_POWER` | 18 | The battery, the lid or the brightness changed. Once for each process. Forms get [`OnPowerChanged()`](../Forms/Form.md) |
 
 There is no event to draw: the kernel has the pixels of every form.
 

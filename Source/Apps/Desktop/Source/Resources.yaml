@@ -13,6 +13,12 @@ images:
   Volume1: Icons/Volume1_24.png
   Volume2: Icons/Volume2_24.png
   Volume3: Icons/Volume3_24.png
+  Battery0: Icons/Battery0_24.png
+  Battery1: Icons/Battery1_24.png
+  Battery2: Icons/Battery2_24.png
+  Battery3: Icons/Battery3_24.png
+  Battery4: Icons/Battery4_24.png
+  BatteryCharging: Icons/BatteryCharging_24.png
   Folder16: Icons/Folder_16.png
   Folder32: Icons/Folder_32.png
   Document16: Icons/Document_16.png

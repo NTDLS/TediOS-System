@@ -398,6 +398,8 @@ TCP/IP over the first network card that is found. An IP address is a `uint` with
 | 225 | `SYS_THREAD_SUSPEND` | `(uint uId)` -> bool. Another thread of this process does not run its own code until it is resumed. |
 | 226 | `SYS_THREAD_RESUME` | `(uint uId)` -> bool, false if it was not suspended. |
 | 227 | `SYS_THREAD_GETREGISTERS` | `(uint uId, DEBUGREGISTERS *pOut)` -> bool. Of a suspended thread of this process. |
+| 243 | `SYS_POWER_GETINFO` | `(SYSPOWERINFO *pOut)` -> bool. Battery, lid and brightness, see [PowerStatus](PowerStatus.md). |
+| 244 | `SYS_POWER_SETBRIGHTNESS` | `(uint uPercent)` -> bool, false if the brightness can not be set. |
 | 228 | `SYS_THREAD_GETCPUTIME` | `(ui64 *pOut)` -> bool. The microseconds of CPU that the calling thread has used. |
 
 ### Channels and shared memory

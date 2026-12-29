@@ -34,6 +34,7 @@ namespace Desktops {
 	bool SetSize(uint uWidth, uint uHeight);	//Only for the owner, see SYS_DESKTOP_SETSIZE.
 	void SetRemoteSize(uint uWidth, uint uHeight);	//See SYS_REMOTE_SETSIZE.
 	bool PreferencesChanged(void);	//See SYS_DESKTOP_PREFERENCES.
+	void PowerChanged(void);		//FORMEVENT_POWER to the applications of every desktop. From any thread.
 	uint List(SYSFORMINFO *pOut, uint uMaxCount);
 	uint CreateForm(const FORMCREATE *pIn);
 	bool DestroyForm(uint uForm);

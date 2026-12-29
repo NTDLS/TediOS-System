@@ -39,6 +39,7 @@ desktops and the drivers for disks, screens and keyboards are in it. The [driver
 | | `Paging`, `MemoryManager` | Address spaces, and the memory of the PC |
 | | `GDT`, `IDT`, `ISR`, `IRQ` | Tables of the processor, errors of processes, interrupts |
 | | `Acpi`, `Power` | The tables of the BIOS, the power button, and shutting down |
+| | `AcpiSystem`, `AcpiHost`, `EmbeddedController`, `Battery` | [ACPI](ACPI.md): battery, lid and events, with uACPI |
 | | `BIOS` | Calls of the BIOS, for the screen and some disks |
 | | `Efi` | What the loader for [UEFI](Boot.md#uefi) passed on, and restarting with the firmware |
 | | `BSOD` | The blue screen |
@@ -50,6 +51,7 @@ desktops and the drivers for disks, screens and keyboards are in it. The [driver
 | | `TextScreen`, `Font8x16.h` | Text on the screen of UEFI, which has no text mode |
 | | `PS2Controller`, `Keyboard`, `Mouse` | Input |
 | | `Timer`, `Clock` | Milliseconds, and the date |
+| | `Backlight` | The brightness of the screen of a laptop, see [ACPI](ACPI.md) |
 | | `SerialPort` | COM1 and COM2, and the log |
 | | `IDE`, `AHCI`, `ATADisks`, `CDDrive`, `BiosDisks`, `PCI` | Disks |
 | `FileSystems` | `SimpleFileSystem`, `CDFileSystem`, `FileManager` | Disks of TediOS, CDs, and the one that picks between them by the letter |

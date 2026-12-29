@@ -1199,15 +1199,9 @@ void Desktops::SetRemoteSize(uint uWidth, uint uHeight)
 	}
 }
 
-//A process gets one event, for its lowest form: it has the same preferences in all of them.
-bool Desktops::PreferencesChanged(void)
+//One event for each process of the desktop, for its lowest form: for what concerns the whole application. With gDisplayLock.
+static void PostToProcesses(const DESKTOP *pDesktop, uint uType)
 {
-	MutexGuard Guard(&gDisplayLock);
-	const DESKTOP *pDesktop = CurrentDesktop();
-	if(!pDesktop)
-	{
-		return false;
-	}
 	for(const KFORM *pForm = pDesktop->pBottom; pForm; pForm = pForm->pAbove)
 	{
 		const KFORM *pFirst = pDesktop->pBottom;
@@ -1217,9 +1211,30 @@ bool Desktops::PreferencesChanged(void)
 		}
 		if(pFirst == pForm)
 		{
-			PostSimple(pForm, FORMEVENT_PREFERENCES, 0);
+			PostSimple(pForm, uType, 0);
 		}
 	}
+}
+
+void Desktops::PowerChanged(void)
+{
+	MutexGuard Guard(&gDisplayLock);
+	for(const DESKTOP *pDesktop = gDesktops; pDesktop; pDesktop = pDesktop->pNext)
+	{
+		PostToProcesses(pDesktop, FORMEVENT_POWER);
+	}
+}
+
+//See PostToProcesses().
+bool Desktops::PreferencesChanged(void)
+{
+	MutexGuard Guard(&gDisplayLock);
+	const DESKTOP *pDesktop = CurrentDesktop();
+	if(!pDesktop)
+	{
+		return false;
+	}
+	PostToProcesses(pDesktop, FORMEVENT_PREFERENCES);
 	return true;
 }
 

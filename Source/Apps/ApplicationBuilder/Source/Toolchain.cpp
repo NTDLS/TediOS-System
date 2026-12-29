@@ -112,9 +112,9 @@ String Toolchain::GetSystemOptions(bool bDebug)
 	return String(" ") + GetVariable(bDebug ? "DEBUG_FLAGS" : "RELEASE_FLAGS");
 }
 
-Toolchain::Toolchain(const char *sCompilerOptions)
+Toolchain::Toolchain(const char *sCompilerOptions, const char *sCOptions)
 	: Compiler(GetApplication("GXX")), CompilerOptions(GetVariable(sCompilerOptions)),
-	CCompiler(GetApplication("GCC")), CCompilerOptions(GetVariable("C_FLAGS")),
+	CCompiler(GetApplication("GCC")), CCompilerOptions(GetVariable(sCOptions)),
 	Linker(GetApplication("LD")), LinkerOptions(GetVariable("LDFLAGS")),
 	Assembler(GetApplication("NASM_EXE")), AssemblerOptions(GetVariable("NASMFLAGS")),
 	Archiver(GetApplication("AR")), Stripper(GetApplication("STRIP")), CompilerLibrary(GetCompilerLibrary())

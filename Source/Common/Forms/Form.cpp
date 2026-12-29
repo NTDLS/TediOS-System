@@ -662,6 +662,10 @@ void Form::OnScreenSize(void)
 	this->SetBounds(rFit.iX, rFit.iY, rFit.iWidth, rFit.iHeight);
 }
 
+void Form::OnPowerChanged(void)
+{
+}
+
 void Form::OnConsoleChanged(uint uProcessId)
 {
 }

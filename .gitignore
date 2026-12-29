@@ -22,6 +22,8 @@ Resources.h
 Resources.cpp
 *Design.h
 *Design.cpp
+# uACPI's own files have such names too.
+!Source/Common/Uacpi/Original/**
 
 Emulators/HyperV/*.iso
 Emulators/HyperV/*.vhdx

@@ -157,6 +157,7 @@ There is no event for the first `Show()`. Do it in the constructor, or in a publ
 | `void OnDesktopChanged(uint uForm)` | Only for the owner of the desktop, like a taskbar: a form was created, closed, activated, or changed its title or state |
 | `void OnSystemKey(const KEYPRESS *pKey)` | Only for the owner of the desktop: a key that is not for the active form, like Alt+Tab. See `FORMEVENT_SYSTEMKEY` in [Desktop and forms](../API/Desktop.md#formevent) |
 | `void OnScreenSize()` | The desktop has another size. `Form::OnScreenSize()` moves the form back onto the screen, makes it smaller if it has to, and gives a maximized one the new work area |
+| `void OnPowerChanged()` | The battery, the lid or the brightness changed: [`PowerStatus::GetInfo()`](../API/PowerStatus.md) tells what they are now |
 | `void OnConsoleChanged(uint uProcessId)` | A console that the application hosts changed. Give it to [ConsoleView::ConsoleChanged()](../Controls/ConsoleView.md) |
 | `const char *TypeName()` | `"Form"`, for the form [as text](FormDescription.md) |
 

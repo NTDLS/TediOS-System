@@ -296,6 +296,17 @@ bool ApplicationLoop::HandleOne(void)
 		}
 		return true;
 	}
+	if(Event.uType == FORMEVENT_POWER)
+	{
+		for(Form *pForm = gForms; pForm; pForm = pForm->pNextForm)
+		{
+			if(pForm->IsOpen())
+			{
+				pForm->OnPowerChanged();
+			}
+		}
+		return true;
+	}
 	if(Event.uType == FORMEVENT_SYSTEMKEY)
 	{
 		for(Form *pForm = gForms; pForm; pForm = pForm->pNextForm)

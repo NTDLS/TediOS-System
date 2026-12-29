@@ -67,6 +67,7 @@
 
 #define ENABLE_TIME				1000	//Milliseconds that the BIOS gets to turn ACPI on.
 
+static ui64 gRsdp;						//Physical.
 static const byte *gRsdt;				//Or the XSDT, which has the same list with addresses of 64 bits.
 static uint gAddressBytes;
 
@@ -135,6 +136,11 @@ static const byte *FindRsdp(void)
 		}
 	}
 	return NULL;
+}
+
+ui64 Acpi::RsdpAddress(void)
+{
+	return gRsdp;
 }
 
 const byte *Acpi::FindTable(const char *sSignature)
@@ -220,6 +226,7 @@ bool Acpi::Initialize(BootStatusMsg bootStatusMsg)
 	    bootStatusMsg(BMS_FAIL, "Root System Description Pointer not found.");
 		return false;
 	}
+	gRsdp = PointerToPhysical(pRsdp);
 	//The XSDT is the newer one, and the RSDT can be missing then.
 	const ui64 uXsdt = (pRsdp[RSDP_REVISION] >= 2) ? Read64(pRsdp + RSDP_XSDT) : 0;
 	const byte *pXsdt = (const byte *)PhysicalToPointer(uXsdt);
@@ -352,6 +359,7 @@ bool Acpi::PowerButtonPressed(void)
 
 void Acpi::PowerOff(void)
 {
+	Acpi::PowerOffByPrograms();
 	if(!gCanPowerOff)
 	{
 		return;
@@ -372,6 +380,7 @@ void Acpi::PowerOff(void)
 
 void Acpi::Restart(void)
 {
+	Acpi::RestartByPrograms();
 	if(gResetPort)
 	{
 		outportb(gResetPort, gResetValue);

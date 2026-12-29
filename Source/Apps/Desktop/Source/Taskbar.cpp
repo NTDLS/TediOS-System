@@ -198,6 +198,12 @@ Taskbar::Taskbar(void)
 	this->Speaker.Restore();
 	this->Add(&this->Speaker);
 
+	this->Battery.SetAnchor(ANCHOR_TOP | ANCHOR_RIGHT);
+	this->Battery.Click.Add(this, &Taskbar::OnPower);
+	this->Battery.SetVisible(false);
+	this->Add(&this->Battery);
+	(void)this->Battery.Update(); //Later changes come with OnPowerChanged().
+
 	this->Net.SetAnchor(ANCHOR_TOP | ANCHOR_RIGHT);
 	this->Net.Click.Add(this, &Taskbar::OnNetwork);
 	this->Net.MenuWanted.Add(this, &Taskbar::OnNetworkMenu);
@@ -423,7 +429,7 @@ void Taskbar::Refresh(void)
 void Taskbar::PlaceButtons(void)
 {
 	const int iLeft = GAP + TASK_WIDTH + 2 * GAP;
-	const int iRoom = this->Width() - this->iClockWidth - (int)(this->uShortcutCount + 2) * SHORTCUT_WIDTH - GAP - iLeft;
+	const int iRoom = this->Width() - this->iClockWidth - (int)(this->uShortcutCount + 2 + (this->Battery.Visible() ? 1 : 0)) * SHORTCUT_WIDTH - GAP - iLeft;
 	int iWidths[MAX_TASK_BUTTONS];
 	int iLimit = MAX_BUTTON_WIDTH + 1;
 	int iTotal;
@@ -488,9 +494,11 @@ void Taskbar::PlaceRight(void)
 	this->Speaker.SetBounds(iSpeaker, BUTTON_TOP, SHORTCUT_WIDTH, BUTTON_HEIGHT);
 	const int iNet = iSpeaker - SHORTCUT_WIDTH;
 	this->Net.SetBounds(iNet, BUTTON_TOP, SHORTCUT_WIDTH, BUTTON_HEIGHT);
+	const int iShortcuts = this->Battery.Visible() ? iNet - SHORTCUT_WIDTH : iNet; //The right end of the shortcuts.
+	this->Battery.SetBounds(iShortcuts, BUTTON_TOP, SHORTCUT_WIDTH, BUTTON_HEIGHT);
 	for(uint uIndex = 0; uIndex < this->uShortcutCount; uIndex++)
 	{
-		this->pShortcuts[uIndex]->SetBounds(iNet - (int)(this->uShortcutCount - uIndex) * SHORTCUT_WIDTH, BUTTON_TOP, SHORTCUT_WIDTH,
+		this->pShortcuts[uIndex]->SetBounds(iShortcuts - (int)(this->uShortcutCount - uIndex) * SHORTCUT_WIDTH, BUTTON_TOP, SHORTCUT_WIDTH,
 			BUTTON_HEIGHT);
 	}
 }

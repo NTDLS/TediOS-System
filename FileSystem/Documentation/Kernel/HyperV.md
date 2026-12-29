@@ -179,9 +179,4 @@ Changes that nobody saved within these 15 seconds are lost.
 
 ## ACPI
 
-`Core/Acpi.cpp` reads the tables of the BIOS. The kernel uses them to find the [other CPUs](Scheduler-Design.md), to turn off, and for the
-power button. It has no interpreter for the programs in those tables (AML), which has two results:
-
-- Only a "fixed" power button works, which is a bit in a register. `Power` looks at it 5 times per second. With the other kind, ACPI stays
-  off, and the BIOS turns the system off at once. The log says which one it is.
-- The button of a laptop, its lid and its battery are not supported.
+See [ACPI](ACPI.md).

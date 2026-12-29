@@ -345,8 +345,14 @@ A button is as wide as its title, up to 180 pixels. Without room for all of them
 
 The clock displays the time like `shortTime` in [`System\Preferences.yaml`](../API/Preferences.md), and follows a change within a second.
 
-At the left of the clock is the [volume](#volume), at its left the [network](#network), and then the shortcuts of `Apps\Desktop\Taskbar`, up to 16, in the order of their names. One click opens one. Desktop looks at the
+At the left of the clock is the [volume](#volume), at its left the [network](#network), and then, on a laptop, the [battery](#battery-and-brightness), and the shortcuts of `Apps\Desktop\Taskbar`, up to 16, in the order of their names. One click opens one. Desktop looks at the
 directory every second, so a shortcut that is copied there or deleted displays at once. Task Manager comes with TediOS.
+
+### Battery and brightness
+
+On a PC with a battery, or a screen whose brightness can be set, an icon left of the network shows how full the battery is, and whether it
+is charging. A click shows the percentage and the time that is left, with a slider for the brightness. The wheel over the icon changes the
+brightness too, and so do the brightness keys of a laptop. Shutting the lid turns the screen off. See [ACPI](../Kernel/ACPI.md).
 
 ### Ending the session
 

@@ -72,6 +72,29 @@ void PCI::Write(const PCIDEVICE *pDevice, byte uOffset, uint uValue)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//Only the bytes that are named are written: the others can have bits that a 1 clears.
+void PCI::WritePart(const PCIDEVICE *pDevice, byte uOffset, uint uValue, uint uBytes)
+{
+	const uint uFlags = KLock_Acquire(&gPciLock);
+	outportl(PCI_ADDRESS, 0x80000000u | ((uint)pDevice->uBus << 16) | ((uint)pDevice->uDevice << 11)
+		| ((uint)pDevice->uFunction << 8) | (uOffset & 0xFC));
+	const ushort uPort = PCI_DATA + (uOffset & 3);
+	if(uBytes == 1)
+	{
+		outportb(uPort, (byte)uValue);
+	}
+	else if(uBytes == 2)
+	{
+		outportw(uPort, (ushort)uValue);
+	}
+	else{
+		outportl(uPort, uValue);
+	}
+	KLock_Release(&gPciLock, uFlags);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 //Fills pOut with what PCI.h displays of the device.
 static void Describe(uint uBus, uint uDevice, uint uFunction, PCIDEVICE *pOut)
 {

@@ -139,6 +139,8 @@ protected:
 	virtual void OnSystemKey(const KEYPRESS *pKey);
 	//The desktop has another size. This one keeps the form on the screen, and a maximized one in the work area.
 	virtual void OnScreenSize(void);
+	//The battery, the lid or the brightness changed: PowerStatus::GetInfo() tells what they are now. Every open form gets it.
+	virtual void OnPowerChanged(void);
 	//A console that the application hosts changed, uProcessId runs on it. Give it to ConsoleView::ConsoleChanged().
 	virtual void OnConsoleChanged(uint uProcessId);
 

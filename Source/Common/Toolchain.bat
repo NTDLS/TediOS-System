@@ -46,3 +46,6 @@ SET DRIVER_CFLAGS=%KERNEL_CFLAGS% %LIBRARY_FLAGS%
 REM C files are from others: zlib, SQLite and others. Z_SOLO is for zlib without a C library. ApplicationBuilder adds where
 REM the headers of the C library are: in CRuntime, or in Newlib for what uses that.
 SET C_FLAGS=-m64 -O2 %LIBRARY_FLAGS% -ffreestanding -nostdlib -fno-builtin -DZ_SOLO
+
+REM The C files of the kernel (uACPI) follow the rules of its C++ files.
+SET KERNEL_C_FLAGS=-m64 -O2 -ffreestanding -nostdlib -fno-builtin -fno-omit-frame-pointer -fno-strict-aliasing -mno-red-zone -mgeneral-regs-only -DKERNEL

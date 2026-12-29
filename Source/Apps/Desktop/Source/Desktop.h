@@ -30,6 +30,7 @@
 #include "TaskMenu.h"
 #include "VolumeFormDesign.h"
 #include "NetworkFormDesign.h"
+#include "PowerFormDesign.h"
 #include "NetworkPropertiesFormDesign.h"
 #include "Common/Imaging/ApplicationIcon.h"
 #include "Common/FileTools/FileCommands.h"
@@ -209,6 +210,39 @@ private:
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//The battery and the brightness of a laptop. A click opens PowerForm, and the wheel changes the brightness. See Power.cpp.
+class PowerForm : public PowerFormDesign {
+public:
+	PowerForm(void);
+	void Open(int iRight, int iBottom);
+	void Update(void);
+
+protected:
+	virtual void OnPaint(Painter *pPainter);
+	virtual bool OnKeyDown(const KEYPRESS *pKey);
+	virtual void OnPowerChanged(void);
+
+private:
+	void OnBrightness(Component *pSender);
+	void OnDeactivated(Component *pSender);
+};
+
+class PowerButton : public IconButton {
+public:
+	PowerButton(void);
+	bool Update(void);			//True if it appeared or went away: the taskbar places the icons again.
+
+	SYSPOWERINFO Info;
+
+protected:
+	virtual bool OnMouseWheel(const MOUSEEVENT *pMouse);
+
+private:
+	const Image *StateIcon(void);	//Of Info.
+};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 //What the network is doing, for its icon and popup.
 struct NetworkState {
 	void Read(void);
@@ -308,6 +342,7 @@ public:
 	void Started(uint uProcessId);	//An application that Desktop started: its forms get buttons.
 
 protected:
+	virtual void OnPowerChanged(void);
 	virtual void OnPaint(Painter *pPainter);
 	virtual void OnDesktopChanged(uint uForm);
 	virtual void OnSystemKey(const KEYPRESS *pKey);	//Alt+Tab, Print Screen, and the ones with the Windows key.
@@ -374,6 +409,7 @@ private:
 	void OnTick(Component *pSender);
 	void OnVolume(Component *pSender);
 	void OnVolumeChanged(Component *pSender);
+	void OnPower(Component *pSender);
 
 	//The network, see Network.cpp.
 	void OnNetwork(Component *pSender);
@@ -400,6 +436,8 @@ private:
 	uint uRecordedCount;
 	VolumeButton Speaker;
 	VolumeForm Volume;
+	PowerButton Battery;			//Only on a PC with a battery or a brightness that can be set.
+	PowerForm PowerPopup;
 	NetworkButton Net;
 	NetworkForm NetworkPopup;
 	NetworkPropertiesForm NetworkProperties;

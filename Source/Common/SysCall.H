@@ -481,8 +481,27 @@ enum SYSCALLNUMBER {
 	SYS_NET_SHUTDOWN,			//(uint uHandle) -> bool. Nothing more is sent on this connection: the other side gets what is left and then
 								//	the end. It can still be read from.
 	SYS_KBD_HASKEY,				//() -> bool, a key was pressed that SYS_KBD_GETKEY has not taken yet. It stays.
-	SYS_SHARED_DUPLICATE		//(uint uShared) -> another handle of the same shared memory, 0 if it failed.
+	SYS_SHARED_DUPLICATE,		//(uint uShared) -> another handle of the same shared memory, 0 if it failed.
+
+	//Battery, lid and the brightness of the screen.
+	SYS_POWER_GETINFO,			//(SYSPOWERINFO *pOut) -> bool. What is not known, like on a PC without a battery, has no flag.
+	SYS_POWER_SETBRIGHTNESS		//(uint uPercent) -> bool, false if the screen has no brightness that can be set. At least POWER_DIMMEST.
 };
+
+#define POWER_BATTERY			1u		//There is one: uPercent, uMinutes and POWER_CHARGING are about it.
+#define POWER_MAINS				2u		//It runs from the mains.
+#define POWER_CHARGING			4u
+#define POWER_LID				8u		//There is a lid.
+#define POWER_LID_CLOSED		16u
+#define POWER_BRIGHTNESS		32u		//uBrightness is known, and can be set.
+#define POWER_DIMMEST			5u		//Percent: below that the screen can not be read.
+
+typedef struct _tag_Power_Info {
+	unsigned int uFlags;		//POWER_*
+	unsigned int uPercent;		//Charge of the battery, 0 to 100.
+	unsigned int uMinutes;		//Until it is empty, or full when it charges. 0 if the firmware does not say.
+	unsigned int uBrightness;	//0 to 100.
+} SYSPOWERINFO;
 
 #define CHANNEL_MAX_BYTES		65536u		//Of one message.
 #define CHANNEL_MAX_HANDLES		64u			//In one message.
@@ -972,6 +991,7 @@ typedef struct _tag_Form_Info {
 #define FORMEVENT_DROP			14	//The button was released there.
 #define FORMEVENT_DRAGLEAVE		15	//They are not over it any more, or Esc was pressed.
 #define FORMEVENT_DRAGEND		16	//For the form that the drag started from: it is over.
+#define FORMEVENT_POWER			18	//The battery, lid or brightness changed, see SYS_POWER_GETINFO. Once for each process, like PREFERENCES.
 #define FORMEVENT_DESCRIBE		17	//Somebody wants to know what is on it: SYS_FORM_ANSWER with uData as the id.
 
 typedef struct _tag_Form_Event {

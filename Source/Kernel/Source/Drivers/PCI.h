@@ -37,6 +37,7 @@ namespace PCI {
 	void Initialize(void);	//Before all others.
 	uint Read(const PCIDEVICE *pDevice, byte uOffset);	//32 bits, uOffset must be a multiple of 4.
 	void Write(const PCIDEVICE *pDevice, byte uOffset, uint uValue);
+	void WritePart(const PCIDEVICE *pDevice, byte uOffset, uint uValue, uint uBytes); //1, 2 or 4 bytes, at a multiple of that.
 
 	//Finds the first device with this vendor and one of the device ids, which ends with 0. Returns false if there is none.
 	bool Find(ushort uVendor, const ushort *pDeviceIds, PCIDEVICE *pOut);

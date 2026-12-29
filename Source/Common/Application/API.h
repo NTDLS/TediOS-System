@@ -31,6 +31,7 @@
 #include "API/Mouse.h"
 #include "API/SerialPort.h"
 #include "API/Network.h"
+#include "API/PowerStatus.h"
 #include "API/Wifi.h"
 #include "API/TcpConnection.h"
 #include "API/TcpListener.h"

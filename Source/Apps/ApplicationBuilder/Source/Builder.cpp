@@ -21,7 +21,8 @@
 #include "Common/CodeTools/Project.h"
 
 static const char *const KernelDirectories[] = { "Core", "Drivers", "FileSystems", "HyperV", "Network", "Desktop", "USB", "Sound" };
-static const char *const KernelLibraries[] = { "", "Crypto", "SHA1", "Wifi" };
+static const char *const KernelLibraries[] = { "", "Crypto", "SHA1", "Wifi", "Uacpi\\Original\\source" };
+#define UACPI_INCLUDES		"Uacpi\\Original\\include"	//In Common. The kernel and uACPI itself need them.
 static const char *const KernelAssemblies[] = { "Start", "BIOS", "ApStart" };	//The start comes first: it has the header.
 
 #define COUNT(List)	(sizeof(List) / sizeof(List[0]))
@@ -41,7 +42,7 @@ static const char *const KernelAssemblies[] = { "Start", "BIOS", "ApStart" };	//
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 Builder::Builder(const String &Root, bool bDebug)
-	: bDebug(bDebug), ApplicationTools("CFLAGS"), KernelTools("KERNEL_CFLAGS"), DriverTools("DRIVER_CFLAGS"), CompileOutputs(true)
+	: bDebug(bDebug), ApplicationTools("CFLAGS"), KernelTools("KERNEL_CFLAGS", "KERNEL_C_FLAGS"), DriverTools("DRIVER_CFLAGS"), CompileOutputs(true)
 {
 	this->SourceDirectory = Root + "\\Source";
 	this->CommonDirectory = this->SourceDirectory + "\\Common";
@@ -699,14 +700,17 @@ void Builder::AddKernel(BuildTarget *pTarget, const String &ObjectDirectory)
 		this->AddAssembly(this->KernelTools, Output, pTarget->SourceDirectory() + "\\Core\\" + KernelAssemblies[uAssembly] + ".asm");
 		pTarget->Objects.Add(Output);
 	}
+	COMPILEROPTIONS Options = this->GetSystemOptions();
+	Options.All += String(" -I") + Quoted(this->CommonDirectory + "\\" UACPI_INCLUDES);
 	List<String> Objects;
 	for(uint uDirectory = 0; uDirectory < COUNT(KernelDirectories); uDirectory++)
 	{
-		Objects.Add(this->AddSources(this->KernelTools, pTarget->SourceDirectory(), KernelDirectories[uDirectory], ObjectDirectory, this->GetSystemOptions()));
+		Objects.Add(this->AddSources(this->KernelTools, pTarget->SourceDirectory(), KernelDirectories[uDirectory], ObjectDirectory, Options));
 	}
 	for(uint uLibrary = 0; uLibrary < COUNT(KernelLibraries); uLibrary++)
 	{
-		Objects.Add(this->AddCommon(this->KernelTools, "KernelCommon", KernelLibraries[uLibrary]));
+		const String Name(KernelLibraries[uLibrary]);
+		Objects.Add(this->AddSources(this->KernelTools, this->CommonDirectory, Name, this->GetCommonObjects(this->ObjectsDirectory, "KernelCommon", Name), Options));
 	}
 	Objects.Sort(CompareFileNames);
 	pTarget->Objects.Add(Objects);

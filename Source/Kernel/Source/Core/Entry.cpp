@@ -312,6 +312,11 @@ int main(const BOOTINFO *pBootInfo, uint uMagic)
 		EndInitText(&ist, Power::Initialize() ? BSR_SUCCESS : BSR_HALT);
 
 		//----------------------------------------------------------------------------------------------
+		//The battery, the lid and the brightness keys. Its thread does the work after the start.
+		BeginInitText(&ist, "ACPI programs");
+		EndInitText(&ist, Acpi::StartSystem() ? BSR_SUCCESS : BSR_FAIL);
+
+		//----------------------------------------------------------------------------------------------
 		//After the CPUs, so that what they write is cached too.
 		BeginInitText(&ist, "I/O Cache");
 		EndInitText(&ist, IOCache->Start(BootStatusMsgCallbak) ? BSR_SUCCESS : BSR_HALT);

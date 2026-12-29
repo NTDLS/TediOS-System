@@ -29,6 +29,7 @@ Every application gets this library. Nothing has to be named in its [project](..
 | [Theme](Theme.md) | The colors that all applications share |
 | [Memory and system](System.md) | `malloc()`, `new`, `Exit()`, `ShutDown()`, `Reboot()` |
 | [Time](Time.md) | The clock, `Sleep()` |
+| [PowerStatus](PowerStatus.md) | `PowerStatus`: the battery, the lid and the brightness of a laptop |
 | [Network](Network.md) | `Network`, `TcpConnection`, `TcpListener`, `UdpSocket` |
 | [Serial ports](SerialPort.md) | `SerialPort` |
 | [Graphics](Graphics.md) | `Graphics`: the whole screen |

@@ -12,7 +12,8 @@
 
 class Toolchain {
 public:
-	Toolchain(const char *sCompilerOptions);	//The variable with the options: CFLAGS, KERNEL_CFLAGS or DRIVER_CFLAGS.
+	//The variables with the options: CFLAGS, KERNEL_CFLAGS or DRIVER_CFLAGS for C++, and C_FLAGS or KERNEL_C_FLAGS for C.
+	Toolchain(const char *sCompilerOptions, const char *sCOptions = "C_FLAGS");
 
 	String Compiler;
 	String CompilerOptions;

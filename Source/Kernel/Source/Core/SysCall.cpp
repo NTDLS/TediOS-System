@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Acpi.h"
 #include "../../../Common/STDLib.H"
 
 #include "Efi.h"
@@ -32,6 +33,7 @@
 #include "System.h"
 #include "VirtualMemory.h"
 
+#include "../Drivers/Backlight.h"
 #include "../Drivers/ATADisks.h"
 #include "../Drivers/Clock.h"
 #include "../Drivers/Consoles.h"
@@ -1492,6 +1494,14 @@ static uintptr_t Dispatch(struct regs *r)
 			break;
 		case SYS_NET_CLOSE:
 			uResult = Network::Close(uP1, CurrentProcessId());
+			break;
+		case SYS_POWER_GETINFO:
+			RequireOutput(r, uP1, sizeof(SYSPOWERINFO));
+			uResult = Acpi::GetPowerInfo((SYSPOWERINFO *)uP1);
+			break;
+		case SYS_POWER_SETBRIGHTNESS:
+			uResult = Backlight::Set((uint)uP1);
+			Acpi::WakeThread(); //It tells the other applications.
 			break;
 		case SYS_NET_GETPEER:
 			RequireOutput(r, uP2, sizeof(SYSNETPEER));
