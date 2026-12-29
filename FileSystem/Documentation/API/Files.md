@@ -140,7 +140,7 @@ Data.Lock(0, 1, FILE_LOCK_NONE);
 | `bool DeleteDirectory(const char *sPath)` | Deletes an empty directory |
 | `CopyFile()`, `CopyTree()`, `CountTree()`, `DeleteTree()`, `Move()` | [Files and whole directories](#copying-moving-and-deleting) |
 | `bool Rename(const char *sFrom, const char *sTo)` | Renames or moves a file or directory, on the same disk. Never replaces one that exists. `Move()` also goes to another disk |
-| `bool SetFileTime(const char *sPath, const SYSFILETIME *pModified)` | When it was changed last. The file must be closed |
+| `bool SetFileTime(const char *sPath, const SYSFILETIME *pModified)` | When it was changed last, in UTC. The file must be closed |
 | `bool SetAttributes(const char *sPath, uint uAttributes)` | Which of `FILEATTRIB_HIDDEN` and `FILEATTRIB_READONLY` it has now. Take those of `GetFileInfo()` and change one |
 | `bool MakeTemporary(const char *sPath, char *sOut)`<br>`bool Replace(const char *sTemporary, const char *sPath)` | [Saving safely](#saving-without-losing-the-old-file) |
 | `uint LastError()`<br>`const char *LastErrorText()`<br>`const char *ErrorText(uint uError)` | Why the last call failed, see [Errors](#errors) |
@@ -160,7 +160,7 @@ While a directory is read, do not make or delete files in it: collect the names 
 | `char sName[FILE_MAX_NAME]` | The name, without the path. UTF-8, up to `FILE_MAX_NAME` (256) bytes with the 0 |
 | `uint uAttributes` | `FILEATTRIB_DIRECTORY` (2), `FILEATTRIB_READONLY` (4), `FILEATTRIB_HIDDEN` (8). `FILEATTRIB_USED` (1) is always there |
 | `ui64 uSize` | In bytes, 0 for a directory |
-| `SYSFILETIME Created`<br>`SYSFILETIME Modified` | A `SYSFILETIME`: `uYear`, `uMonth`, `uDay`, `uHour`, `uMinute`, `uSecond` |
+| `SYSFILETIME Created`<br>`SYSFILETIME Modified` | A `SYSFILETIME`: `uYear`, `uMonth`, `uDay`, `uHour`, `uMinute`, `uSecond`. In UTC, see [Preferences](Preferences.md) for the clock of the user |
 
 Explore and Desktop only display a hidden file when the [user wants to see those](../Guide/Desktop.md#hidden-files). Nothing else treats it differently: it can be opened, and `dir` lists it.
 A copy of a hidden file is hidden too, and so is the new file after `Replace()`.

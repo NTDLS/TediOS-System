@@ -88,7 +88,10 @@ extern "C" int ApplicationMain(void)
 | `static void Preferences::Format(const char *sFormat, const SystemDate *pDate, const SystemTime *pTime, char *sOut, uint uSize)` | The text for any format, like `"HH:mm"`. The date or the time can be `NULL` |
 | `void FormatTime(const SystemTime *pTime, bool bSeconds, char *sOut, uint uSize) const` | The time as `longTime` or `shortTime` |
 | `void FormatDate(const SystemDate *pDate, bool bLong, char *sOut, uint uSize) const` | The date as `longDate` or `shortDate` |
-| `void FormatFileTime(const SYSFILETIME *pTime, char *sOut, uint uSize) const` | The short date and time of a `SYSFILETIME`, or an empty text if the file has none |
+| `void FormatFileTime(const SYSFILETIME *pTime, char *sOut, uint uSize) const` | The short date and time of a file, as the clock of the user displayed it, or an empty text if it has none |
+| `void FormatLocalTime(const SYSFILETIME *pTime, char *sOut, uint uSize) const` | The same for a time that is not in UTC |
+| `void ToLocalTime(const SYSFILETIME *pUtc, SYSFILETIME *pLocal) const` | From UTC, which the times of files are in, to the clock of the user |
+| `void ToUtcTime(const SYSFILETIME *pLocal, SYSFILETIME *pUtc) const` | The other way, like before `SetFileTime()` |
 | `uint FileTimeWidth() const` | How many characters the longest one of those has, for a column |
 | `int UtcOffset(uint uTime) const` | The minutes that the user is ahead of UTC at a time in seconds since 1970, with summer time |
 | `uint DoubleClickTime() const`<br>`int WheelLines() const` | The settings of the mouse |

@@ -23,6 +23,7 @@ extern "C" int ApplicationMain(void)
 |---|---|
 | `void GetTime(SystemTime *pOut)` | A `SystemTime`: `Hour` (0 to 23), `Minute`, `Second` |
 | `void GetDate(SystemDate *pOut)` | A `SystemDate`: `Year`, `Month` (1 to 12), `Date` (1 to 31), `Day` (0 is Sunday) |
+| `void GetUtcTime(SYSFILETIME *pOut)` | Now, in UTC like the times of files. [Preferences](Preferences.md) converts to and from the clock of the user |
 | `uint GetTickCount()` | Milliseconds since the PC started. Starts again at 0 after 49 days: only use the difference of two |
 | `ui64 GetTickCount64()` | The same, without starting again at 0 |
 | `bool Sleep(uint uMilliseconds)` | Waits without using the CPU. `false` if Ctrl+C ended it early |
@@ -30,6 +31,6 @@ extern "C" int ApplicationMain(void)
 | `int DayNumber(int iYear, int iMonth, int iDay)` | The days since 1970-01-01, for the days between two dates |
 | `void DateOfDay(uint uDays, SystemDate *pOut)` | The other way, with the day of the week |
 
-The time is the one of the clock of the PC, which is local time. It can not be set. How far it is from UTC is in the [Preferences](Preferences.md). `WAIT_FOREVER` is for timeouts, not for `Sleep()`.
+`GetTime()` and `GetDate()` give the clock of the PC, which is local time. The times of files are in UTC. It can not be set. How far it is from UTC is in the [Preferences](Preferences.md). `WAIT_FOREVER` is for timeouts, not for `Sleep()`.
 
 In an application with forms, a [Timer](../Controls/Timer.md) does something every so often.

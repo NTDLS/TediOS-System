@@ -339,6 +339,15 @@ void GetDate(SystemDate *pOut)
 	pOut->Day = 0; //Nothing here asks for it.
 }
 
+static void SetTime(SYSFILETIME *pOut, const ushort Time[6]);
+
+void GetUtcTime(SYSFILETIME *pOut)
+{
+	unsigned short Time[6];
+	HostUtcTime(Time);
+	SetTime(pOut, Time);
+}
+
 void GetTime(SystemTime *pOut)
 {
 	ushort Now[6];

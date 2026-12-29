@@ -152,6 +152,7 @@ Only in graphics mode.
 | 0x0702 | `SYS_TIME_GETDATE` | `(SystemDate *pOut)` |
 | 0x0703 | `SYS_TIME_GETTICKS` | `()` -> milliseconds since boot |
 | 0x0704 | `SYS_TIME_SLEEP` | `(milliseconds)` -> 1, or 0 when CTRL+C ended it early. Uses no CPU meanwhile. |
+| 0x0705 | `SYS_TIME_GETUTC` | `(SYSFILETIME *pOut)`: now, in UTC like the times of files |
 
 ### Physical disks
 
