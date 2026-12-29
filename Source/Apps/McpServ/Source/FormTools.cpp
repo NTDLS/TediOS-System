@@ -8,6 +8,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/Utf8.H"
 #include "Common/STDLib.H"
 #include "Common/String.H"
 #include "Common/sprintf.H"
@@ -704,17 +705,18 @@ static bool SetPicture(ToolCall *pCall, const uint *pPixels, int iFullWidth, int
 	return true;
 }
 
-static void PrintTextScreen(ToolCall *pCall, const SYSSCREENSTATE &State, const ushort *pText)
+static void PrintTextScreen(ToolCall *pCall, const SYSSCREENSTATE &State, const SCREENCELL *pText)
 {
-	char *sLine = new char[State.uWidth + 1];
+	char *sLine = new char[State.uWidth * UTF8_MAX_BYTES + 1];
 	for(uint uLine = 0; uLine < State.uHeight; uLine++)
 	{
-		uint uLength = 0;
+		uint uLength = 0;	//In bytes, without the spaces at the end.
+		uint uBytes = 0;
 		for(uint uColumn = 0; uColumn < State.uWidth; uColumn++)
 		{
-			const char c = (char)(pText[uLine * State.uWidth + uColumn] & 0xFF);
-			sLine[uColumn] = c ? c : ' ';
-			uLength = (sLine[uColumn] != ' ') ? uColumn + 1 : uLength;
+			const uint c = SCREENCELL_CHARACTER(pText[uLine * State.uWidth + uColumn]);
+			uBytes += Utf8Encode(c ? c : ' ', sLine + uBytes);
+			uLength = (c && c != ' ') ? uBytes : uLength;
 		}
 		sLine[uLength] = '\0';
 		pCall->AddFont(sLine);
@@ -746,7 +748,7 @@ static bool Screenshot(ToolCall *pCall)
 		pCall->Print("form %u \"%s\", %d x %d, positions count from its corner, which is at %d,%d of the screen\n", uForm, pForm->sTitle, iWidth, iHeight, pForm->iX, pForm->iY);
 	}
 	else{
-		ushort *pText = (ushort *)calloc(1, SCREEN_TEXT_BYTES);
+		SCREENCELL *pText = (SCREENCELL *)calloc(1, SCREEN_TEXT_BYTES);
 		//It can get another size between the two.
 		for(uint uTry = 0; uTry < 3 && pText && !bOK; uTry++)
 		{

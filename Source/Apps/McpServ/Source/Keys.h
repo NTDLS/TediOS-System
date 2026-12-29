@@ -13,7 +13,7 @@
 
 namespace Keys {
 	bool Parse(const char *sKeys, KEYPRESS *pOut);		//One key with KEYMOD_*, and the character that it types. False if there is no such key.
-	bool OfCharacter(char cCharacter, KEYPRESS *pOut);	//The key that types it on a US keyboard. Without one, only the character. False for control characters.
+	bool OfCharacter(uint uCharacter, KEYPRESS *pOut);	//The key that types it on a US keyboard. Without one, only the character. False for control characters.
 	uint OfModifier(uint uIndex, uint *pKey);			//Each KEYMOD_* with its key, 0 after the last one.
 }
 

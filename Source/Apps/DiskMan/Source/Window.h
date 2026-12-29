@@ -11,25 +11,25 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-#define CHAR_SNGL_TOP_RIGHT		(unsigned char)191
-#define CHAR_SNGL_TOP_LEFT		(unsigned char)218
-#define CHAR_SNGL_BOT_RIGHT		(unsigned char)217
-#define CHAR_SNGL_BOT_LEFT		(unsigned char)192
-#define CHAR_SNGL_HORIZONTAL	(unsigned char)196
-#define CHAR_SNGL_VERTICAL		(unsigned char)179
-#define CHAR_SNGL_RIGHT_H_SPLIT	(unsigned char)195
-#define CHAR_SNGL_LEFT_H_SPLIT	(unsigned char)180
+#define CHAR_SNGL_TOP_RIGHT		0x2510
+#define CHAR_SNGL_TOP_LEFT		0x250C
+#define CHAR_SNGL_BOT_RIGHT		0x2518
+#define CHAR_SNGL_BOT_LEFT		0x2514
+#define CHAR_SNGL_HORIZONTAL	0x2500
+#define CHAR_SNGL_VERTICAL		0x2502
+#define CHAR_SNGL_RIGHT_H_SPLIT	0x251C
+#define CHAR_SNGL_LEFT_H_SPLIT	0x2524
 
-#define CHAR_DBL_TOP_RIGHT		(unsigned char)187
-#define CHAR_DBL_TOP_LEFT		(unsigned char)201
-#define CHAR_DBL_BOT_RIGHT		(unsigned char)188
-#define CHAR_DBL_BOT_LEFT		(unsigned char)200
-#define CHAR_DBL_HORIZONTAL		(unsigned char)205
-#define CHAR_DBL_VERTICAL		(unsigned char)186
-#define CHAR_DBL_RIGHT_H_SPLIT	(unsigned char)185
-#define CHAR_DBL_LEFT_H_SPLIT	(unsigned char)204
+#define CHAR_DBL_TOP_RIGHT		0x2557
+#define CHAR_DBL_TOP_LEFT		0x2554
+#define CHAR_DBL_BOT_RIGHT		0x255D
+#define CHAR_DBL_BOT_LEFT		0x255A
+#define CHAR_DBL_HORIZONTAL		0x2550
+#define CHAR_DBL_VERTICAL		0x2551
+#define CHAR_DBL_RIGHT_H_SPLIT	0x2563
+#define CHAR_DBL_LEFT_H_SPLIT	0x2560
 
-#define CHAR_PROGRESS_BLOCK		(unsigned char)177
+#define CHAR_PROGRESS_BLOCK		0x2592
 
 
 void MessageBox(const char *sText);

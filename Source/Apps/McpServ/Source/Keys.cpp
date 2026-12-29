@@ -30,7 +30,7 @@ static const struct {
 static const struct {
 	const char *sName;
 	uint uKey;
-	char cCharacter;
+	byte uCharacter;
 } gNames[] = {
 	{ "Enter", KEY_RETURN, '\r' }, { "Return", KEY_RETURN, '\r' }, { "Tab", KEY_TAB, '\t' }, { "Escape", KEY_ESCAPE, 27 }, { "Esc", KEY_ESCAPE, 27 },
 	{ "Space", KEY_SPACE, ' ' }, { "Backspace", KEY_BACKSPACE, '\b' }, { "Delete", KEY_DELETE, 0 }, { "Del", KEY_DELETE, 0 }, { "Insert", KEY_INSERT, 0 },
@@ -57,11 +57,12 @@ uint Keys::OfModifier(uint uIndex, uint *pKey)
 	return (uIndex < MODIFIER_COUNT) ? gModifiers[uIndex].uModifier : 0;
 }
 
-bool Keys::OfCharacter(char cCharacter, KEYPRESS *pOut)
+bool Keys::OfCharacter(uint uCharacter, KEYPRESS *pOut)
 {
 	pOut->uKey = 0;
 	pOut->uModifiers = 0;
-	pOut->cCharacter = (uchar)cCharacter;
+	pOut->uCharacter = uCharacter;
+	const char cCharacter = (uCharacter < 128) ? (char)uCharacter : '\0';
 	for(uint uRow = 0; cCharacter && uRow < sizeof(gRows) / sizeof(gRows[0]); uRow++)
 	{
 		const int iPlain = IndexOf(gRows[uRow].sPlain, cCharacter);
@@ -73,7 +74,7 @@ bool Keys::OfCharacter(char cCharacter, KEYPRESS *pOut)
 			return true;
 		}
 	}
-	return (uchar)cCharacter >= ' ';
+	return uCharacter >= ' ';
 }
 
 bool Keys::Parse(const char *sKeys, KEYPRESS *pOut)
@@ -91,10 +92,10 @@ bool Keys::Parse(const char *sKeys, KEYPRESS *pOut)
 	}
 	pOut->uKey = 0;
 	pOut->uModifiers = 0;
-	pOut->cCharacter = 0;
+	pOut->uCharacter = 0;
 	if(sKeys[0] && !sKeys[1])
 	{
-		if(!OfCharacter((uModifiers & KEYMOD_SHIFT) ? sKeys[0] : (uModifiers ? ToLower(sKeys[0]) : sKeys[0]), pOut))
+		if(!OfCharacter((byte)((uModifiers & KEYMOD_SHIFT) ? sKeys[0] : (uModifiers ? ToLower(sKeys[0]) : sKeys[0])), pOut))
 		{
 			return false;
 		}
@@ -109,16 +110,16 @@ bool Keys::Parse(const char *sKeys, KEYPRESS *pOut)
 			if(strcmpi(gNames[uName].sName, sKeys) == 0)
 			{
 				pOut->uKey = (ushort)gNames[uName].uKey;
-				pOut->cCharacter = (uchar)gNames[uName].cCharacter;
+				pOut->uCharacter = gNames[uName].uCharacter;
 			}
 		}
 	}
 	pOut->uModifiers = (ushort)(uModifiers | (uModifiers ? 0 : pOut->uModifiers));
 	if(uModifiers & (KEYMOD_CTRL | KEYMOD_ALT | KEYMOD_WIN))
 	{
-		pOut->cCharacter = 0;
+		pOut->uCharacter = 0;
 	}
-	return pOut->uKey != 0 || pOut->cCharacter != 0;
+	return pOut->uKey != 0 || pOut->uCharacter != 0;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

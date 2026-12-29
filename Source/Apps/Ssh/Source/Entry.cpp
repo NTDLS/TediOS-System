@@ -126,24 +126,24 @@ void SshSession::SendKeys(void)
 		KEYPRESS Key;
 		while(uLength + KEYS_SEQUENCE + 1 < sizeof(sText) && Keyboard::TryGetKey(&Key))
 		{
-			if(bTilde && Key.cCharacter == '.')
+			if(bTilde && Key.uCharacter == '.')
 			{
 				this->bLeft = true;
 				this->Client.Close(); //The other thread sees that.
 				return;
 			}
-			if(bLineStart && !bTilde && Key.cCharacter == '~')
+			if(bLineStart && !bTilde && Key.uCharacter == '~')
 			{
 				bTilde = true;
 				continue;
 			}
-			if(bTilde && Key.cCharacter != '~') //~~ is one of them.
+			if(bTilde && Key.uCharacter != '~') //~~ is one of them.
 			{
 				sText[uLength++] = '~';
 			}
 			bTilde = false;
 			uLength += KeyToTerminal(&Key, this->Display.ApplicationKeys(), sText + uLength);
-			bLineStart = Key.uKey == KEY_RETURN || Key.cCharacter == '\r' || (Key.uKey == KEY_C && (Key.uModifiers & KEYMOD_CTRL));
+			bLineStart = Key.uKey == KEY_RETURN || Key.uCharacter == '\r' || (Key.uKey == KEY_C && (Key.uModifiers & KEYMOD_CTRL));
 		}
 		if(uLength)
 		{

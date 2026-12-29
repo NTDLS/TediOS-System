@@ -18,7 +18,7 @@
 
 typedef struct _tag_Input_Event {
 	SCREENINPUT Input;
-	char cCharacter;		//When a key was pressed: also '\r', '\b' and 27 for Escape. 0 for a key without one.
+	uint uCharacter;		//When a key was pressed: also '\r', '\b' and 27 for Escape. 0 for a key without one.
 	bool bClick;			//The left button was pressed now.
 } INPUTEVENT;
 
@@ -34,7 +34,7 @@ public:
 
 private:
 	void Key(uint uCode, bool bReleased, bool bExtended, bool bPause);
-	char CharacterOf(uint uCode, bool bExtended) const;
+	uint CharacterOf(uint uCode, bool bExtended) const;
 	void Character(uint uCharacter);
 	void Mouse(uint uFlags, uint uX, uint uY);
 	void Locks(uint uFlags);

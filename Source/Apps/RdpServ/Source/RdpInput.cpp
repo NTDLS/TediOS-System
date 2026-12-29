@@ -119,16 +119,17 @@ void RdpInput::Character(uint uCharacter)
 	INPUTEVENT Event;
 	memset(&Event, 0, sizeof(Event));
 	Event.Input.uType = SCREENINPUT_CHARACTER;
-	Event.cCharacter = (uCharacter < 127) ? (char)uCharacter : '\0';
-	Event.Input.uKey = Event.cCharacter;
-	if(Event.cCharacter)
+	//A unit of UTF-16. A key has room for no more, so the two halves of the rare characters above that are left out.
+	Event.uCharacter = (uCharacter == 127 || (uCharacter >= 0xD800 && uCharacter < 0xE000) || uCharacter > 0xFFFF) ? 0 : uCharacter;
+	Event.Input.uKey = (ushort)Event.uCharacter;
+	if(Event.uCharacter)
 	{
 		this->Add(&Event);
 	}
 }
 
 //What a key types, 0 for nothing. Shift and the others are known already.
-char RdpInput::CharacterOf(uint uCode, bool bExtended) const
+uint RdpInput::CharacterOf(uint uCode, bool bExtended) const
 {
 	if(this->bControl || (bExtended && uCode != CODE_ENTER && uCode != CODE_SLASH))
 	{
@@ -191,7 +192,7 @@ void RdpInput::Key(uint uCode, bool bReleased, bool bExtended, bool bPause)
 	Event.Input.uType = SCREENINPUT_KEY;
 	Event.Input.uKey = (bExtended && uCode != CODE_ENTER) ? uCode + KEY_EXTENDED : uCode; //The Enter of the numeric keypad is the same.
 	Event.Input.bDown = !bReleased;
-	Event.cCharacter = bReleased ? '\0' : this->CharacterOf(uCode, bExtended);
+	Event.uCharacter = bReleased ? '\0' : this->CharacterOf(uCode, bExtended);
 	this->Add(&Event);
 }
 

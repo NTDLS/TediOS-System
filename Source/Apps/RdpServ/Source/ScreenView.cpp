@@ -52,7 +52,7 @@ void ScreenView::DrawTile(Surface *pSurface, uint uX, uint uY) const
 	pSurface->Changed(this->iLeft + uX, this->iTop + uY, uTileWidth, uTileHeight);
 }
 
-void ScreenView::Draw(Surface *pSurface, const SYSSCREENSTATE *pState, const ushort *pText)
+void ScreenView::Draw(Surface *pSurface, const SYSSCREENSTATE *pState, const SCREENCELL *pText)
 {
 	const uint uNowWidth = pState->bText ? pState->uWidth * TEXT_CELL_WIDTH : pState->uWidth;
 	const uint uNowHeight = pState->bText ? pState->uHeight * TEXT_CELL_HEIGHT : pState->uHeight;

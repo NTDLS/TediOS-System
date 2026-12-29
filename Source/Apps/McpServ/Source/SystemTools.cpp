@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/Utf8.H"
 #include "Common/STDLib.H"
 #include "Common/String.H"
 #include "Common/sprintf.H"
@@ -433,8 +434,8 @@ static bool PrintConsole(ToolCall *pCall, uint uId, uint uLines)
 	}
 	const uint uEnd = Info.uTopLine + Info.uHeight;
 	uint uFirst = (uEnd - Info.uFirstLine > uLines) ? uEnd - uLines : Info.uFirstLine;
-	ushort *pCells = new ushort[Info.uWidth];
-	char *sLine = new char[Info.uWidth + 1];
+	SCREENCELL *pCells = new SCREENCELL[Info.uWidth];
+	char *sLine = new char[Info.uWidth * UTF8_MAX_BYTES + 1];
 	uint uEmpty = 0;
 	for(uint uLine = uFirst; uLine < uEnd; uLine++)
 	{
@@ -442,12 +443,13 @@ static bool PrintConsole(ToolCall *pCall, uint uId, uint uLines)
 		{
 			break;
 		}
-		uint uLength = 0;
+		uint uLength = 0;	//In bytes, without the spaces at the end.
+		uint uBytes = 0;
 		for(uint uColumn = 0; uColumn < Info.uWidth; uColumn++)
 		{
-			const char c = (char)(pCells[uColumn] & 0xFF);
-			sLine[uColumn] = c ? c : ' ';
-			uLength = (sLine[uColumn] != ' ') ? uColumn + 1 : uLength;
+			const uint c = SCREENCELL_CHARACTER(pCells[uColumn]);
+			uBytes += Utf8Encode(c ? c : ' ', sLine + uBytes);
+			uLength = (c && c != ' ') ? uBytes : uLength;
 		}
 		sLine[uLength] = '\0';
 		if(!uLength)
@@ -531,9 +533,11 @@ static bool ConsoleType(ToolCall *pCall)
 	{
 		return pCall->Fail("There is no console %u. console_start makes one.", uId);
 	}
-	for(const char *pChar = pCall->FontText("text"); *pChar; pChar++)
+	const char *sTyped = pCall->FontText("text");
+	for(uint uByte = 0; sTyped[uByte];)
 	{
-		const bool bKnown = (*pChar == '\n') ? Keys::Parse("Enter", &Key) : (*pChar == '\t') ? Keys::Parse("Tab", &Key) : Keys::OfCharacter(*pChar, &Key);
+		const uint uCharacter = Utf8Next(sTyped, &uByte);
+		const bool bKnown = (uCharacter == '\n') ? Keys::Parse("Enter", &Key) : (uCharacter == '\t') ? Keys::Parse("Tab", &Key) : Keys::OfCharacter(uCharacter, &Key);
 		if(bKnown && !HostedConsole::SendKey(uId, &Key))
 		{
 			return pCall->Fail("Console %u does not take keys: it belongs to another application, or its process has ended.", uId);

@@ -27,7 +27,7 @@ public:
 
 	void DrawAll(void) { this->bAll = true; }	//The next time: the picture is a new one.
 	//What has changed. The picture has to be large enough.
-	void Draw(Surface *pSurface, const SYSSCREENSTATE *pState, const ushort *pText);
+	void Draw(Surface *pSurface, const SYSSCREENSTATE *pState, const SCREENCELL *pText);
 
 	//Where the screen is in the picture.
 	int Left(void) const { return this->iLeft; }

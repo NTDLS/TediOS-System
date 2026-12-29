@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/Utf8.H"
 #include "Common/STDLib.H"
 #include "Common/String.H"
 #include "Common/Application/API.h"
@@ -820,10 +821,10 @@ void Editor::HandleKey(KEYPRESS *pKey)
 		}
 	}
 
-	if(pKey->cCharacter >= 32 && pKey->cCharacter != 127)
+	if(pKey->uCharacter >= 32 && pKey->uCharacter != 127)
 	{
-		const char cChar = (char)pKey->cCharacter;
-		this->TypeText(&cChar, 1, EDIT_TYPE);
+		char sCharacter[UTF8_MAX_BYTES + 1] = {};
+		this->TypeText(sCharacter, Utf8Encode(pKey->uCharacter, sCharacter), EDIT_TYPE);
 	}
 }
 

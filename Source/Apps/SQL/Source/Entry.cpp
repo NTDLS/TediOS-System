@@ -13,6 +13,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
+#include "Common/Utf8.H"
 #include "Common/STDLib.H"
 #include "Common/Application/API.h"
 #include "Common/SQLite/sqlite3.h"
@@ -46,7 +47,8 @@ struct ROWS {
 //Writes sText in a column of uWidth characters, cut off with "~" when it is longer.
 static void PutColumn(const char *sText, uint uWidth)
 {
-	const uint uLength = strlen(sText);
+	const uint uLength = Utf8Length(sText);
+	uint uByte = 0;
 	for(uint u = 0; u < uWidth; u++)
 	{
 		if(u + 1 == uWidth && uLength > uWidth)
@@ -54,7 +56,7 @@ static void PutColumn(const char *sText, uint uWidth)
 			Console::PutCh('~');
 		}
 		else{
-			Console::PutCh((u < uLength) ? sText[u] : ' ');
+			Console::PutCh((u < uLength) ? Utf8Next(sText, &uByte) : ' ');
 		}
 	}
 }
@@ -101,7 +103,7 @@ static void StartRows(sqlite3_stmt *pStatement, ROWS *pRows)
 	pRows->uRows = 0;
 	for(uint uColumn = 0; uColumn < pRows->uColumns; uColumn++)
 	{
-		pRows->uWidths[uColumn] = Shorter(strlen(sqlite3_column_name(pStatement, uColumn)));
+		pRows->uWidths[uColumn] = Shorter(Utf8Length(sqlite3_column_name(pStatement, uColumn)));
 	}
 }
 
@@ -118,7 +120,7 @@ static void KeepRow(sqlite3_stmt *pStatement, ROWS *pRows)
 		{
 			sValue = sqlite3_mprintf("%s", (const char *)sqlite3_column_text(pStatement, uColumn));
 		}
-		const uint uWidth = Shorter(strlen(sValue ? sValue : SQL_NULL_TEXT));
+		const uint uWidth = Shorter(Utf8Length(sValue ? sValue : SQL_NULL_TEXT));
 		if(uWidth > pRows->uWidths[uColumn])
 		{
 			pRows->uWidths[uColumn] = uWidth;

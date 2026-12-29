@@ -676,9 +676,9 @@ static bool TestKeys(uint uRandom)
 	}
 	for(uint uKey = 0; uKey < 26; uKey++)
 	{
-		if((Cells[uKey] & 0xFF) != 'A' + uKey)
+		if(SCREENCELL_CHARACTER(Cells[uKey]) != 'A' + uKey)
 		{
-			return Fail("keys, text", 'A' + uKey, Cells[uKey] & 0xFF);
+			return Fail("keys, text", 'A' + uKey, SCREENCELL_CHARACTER(Cells[uKey]));
 		}
 	}
 	return KillProcess(uId) || Fail("keys, dismiss", 1, 0);

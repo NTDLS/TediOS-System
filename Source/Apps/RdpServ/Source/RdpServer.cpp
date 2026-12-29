@@ -141,7 +141,7 @@ uint RdpServer::ReadSound(const RdpSession *pSession, short *pOut, uint uFrames)
 	return (this->pActive == pSession) ? Sound::Read(pOut, uFrames) : 0;
 }
 
-bool RdpServer::ReadScreen(const RdpSession *pSession, SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText)
+bool RdpServer::ReadScreen(const RdpSession *pSession, SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText)
 {
 	MutexGuard Guard(&this->ActiveLock);
 	return this->pActive == pSession && RemoteScreen::Read(pOut, pPixels, uWidth, uHeight, pText);

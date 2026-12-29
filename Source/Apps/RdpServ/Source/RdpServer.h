@@ -42,7 +42,7 @@ public:
 	uint ReadSound(const RdpSession *pSession, short *pOut, uint uFrames);
 	void SetScreenSize(const RdpSession *pSession, uint uWidth, uint uHeight);
 	//The screen of the system, for the one that is logged in. See RemoteScreen.h.
-	bool ReadScreen(const RdpSession *pSession, SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText);
+	bool ReadScreen(const RdpSession *pSession, SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText);
 	bool SendInput(const RdpSession *pSession, const SCREENINPUT *pIn, bool bForce);
 	void LoggedOut(RdpSession *pSession);	//Also if it never was.
 	//Only one can have drives. A new one waits until those of the last one are gone, so that it gets the same letters.

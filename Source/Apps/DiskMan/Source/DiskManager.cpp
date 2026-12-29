@@ -39,7 +39,7 @@ static void ProgressCallback(float fPercentComplete, void *pUserData)
 	if(iStatus > pData->uLastStatus)
 	{
 		Console::GotoXY(pData->uLastX, pData->uLastY);
-		Console::PutCh((uchar)178);
+		Console::PutCh(0x2593);
 		Console::GetXY(&pData->uLastX, &pData->uLastY);
 		pData->uLastStatus = iStatus;
 	}
@@ -244,7 +244,7 @@ void DiskManager::Erase(ushort uIndex, bool bWipe)
 	Data.uHeight = 4;
 	Data.uLastStatus = 0;
 
-	DrawWindow(sTitle, Data.uLeft, Data.uTop, Data.uWidth, Data.uHeight, (uchar)176);
+	DrawWindow(sTitle, Data.uLeft, Data.uTop, Data.uWidth, Data.uHeight, 0x2591);
 	Console::GetXY(&Data.uLastX, &Data.uLastY);
 
 	char sError[128];

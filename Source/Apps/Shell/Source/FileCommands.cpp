@@ -543,7 +543,7 @@ void FileCommands::PrintTree(char *sPath, char *sPrefix, uint *pDirectories, uin
 			}
 			const bool bLast = --uLeft == 0;
 			Console::PutS(sPrefix);
-			Console::PutS(bPiped ? (bLast ? "`-- " : "|-- ") : (bLast ? "\xC0\xC4\xC4 " : "\xC3\xC4\xC4 "));
+			Console::PutS(bPiped ? (bLast ? "`-- " : "|-- ") : (bLast ? "\xE2\x94\x94\xE2\x94\x80\xE2\x94\x80 " : "\xE2\x94\x9C\xE2\x94\x80\xE2\x94\x80 "));
 			Console::PutS(pItem->sName);
 			Console::PutCh('\n');
 			(*(bDirectory ? pDirectories : pFiles))++;
@@ -551,7 +551,7 @@ void FileCommands::PrintTree(char *sPath, char *sPrefix, uint *pDirectories, uin
 			{
 				strcat(sPath, bSlash ? "\\" : "");
 				strcat(sPath, pItem->sName);
-				strcat(sPrefix, bLast ? "    " : bPiped ? "|   " : "\xB3   ");
+				strcat(sPrefix, bLast ? "    " : bPiped ? "|   " : "\xE2\x94\x82   ");
 				this->PrintTree(sPath, sPrefix, pDirectories, pFiles);
 				sPath[uPath] = '\0';
 				sPrefix[uPrefix] = '\0';

@@ -13,6 +13,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/Utf8.H"
 #include "Common/STDLib.H"
 #include "Common/String.H"
 #include "Common/Application/API.h"
@@ -98,19 +99,19 @@ static bool AskPassword(char *sOut)
 	printf("Password (nothing if it has none, or is saved): ");
 	for(;;)
 	{
-		const char cKey = Keyboard::GetKey();
+		const uint cKey = Keyboard::GetKey();
 		if(Keyboard::KillCommand() || cKey == '\r' || cKey == '\n')
 		{
 			break;
 		}
 		if(cKey == '\b' && uLength)
 		{
-			uLength--;
+			uLength = Utf8Before(sOut, uLength);
 			printf("\b \b");
 		}
-		else if((byte)cKey >= ' ' && uLength < WIFI_MAX_PASSWORD)
+		else if(cKey >= ' ' && uLength + UTF8_MAX_BYTES <= WIFI_MAX_PASSWORD)
 		{
-			sOut[uLength++] = cKey;
+			uLength += Utf8Encode(cKey, sOut + uLength);
 			printf("*");
 		}
 	}

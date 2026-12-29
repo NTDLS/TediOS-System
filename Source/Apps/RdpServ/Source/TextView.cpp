@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/Utf8.H"
 #include "Common/STDLib.H"
 #include "TextView.h"
 
@@ -31,11 +32,11 @@ TextView::TextView(void)
 	Graphics::GetFont(this->Font);
 }
 
-void TextView::DrawCell(Surface *pSurface, uint uX, uint uY, ushort uCell, bool bCursor) const
+void TextView::DrawCell(Surface *pSurface, uint uX, uint uY, SCREENCELL Cell, bool bCursor) const
 {
-	const byte *pGlyph = this->Font + (uCell & 0xFF) * GRAPHICS_FONT_HEIGHT;
-	const uint uFront = gColors[(uCell >> 8) & 15];
-	const uint uBack = gColors[uCell >> 12];
+	const byte *pGlyph = this->Font + UnicodeToCp437(SCREENCELL_CHARACTER(Cell)) * GRAPHICS_FONT_HEIGHT;
+	const uint uFront = gColors[SCREENCELL_ATTRIBUTES(Cell) & 15];
+	const uint uBack = gColors[SCREENCELL_ATTRIBUTES(Cell) >> 4];
 	for(uint uRow = 0; uRow < TEXT_CELL_HEIGHT; uRow++)
 	{
 		uint *pOut = pSurface->Pixels() + (uY + uRow) * pSurface->Width() + uX;
@@ -48,7 +49,7 @@ void TextView::DrawCell(Surface *pSurface, uint uX, uint uY, ushort uCell, bool 
 	pSurface->Changed(uX, uY, TEXT_CELL_WIDTH, TEXT_CELL_HEIGHT);
 }
 
-void TextView::Draw(Surface *pSurface, int iX, int iY, const SYSSCREENSTATE *pState, const ushort *pText)
+void TextView::Draw(Surface *pSurface, int iX, int iY, const SYSSCREENSTATE *pState, const SCREENCELL *pText)
 {
 	for(uint uCell = 0; uCell < pState->uWidth * pState->uHeight; uCell++)
 	{

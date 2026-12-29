@@ -99,7 +99,7 @@ RdpSession::RdpSession(void) : Clip(&this->Transport), WindowSize(&this->Transpo
 	this->uFollowedAt = 0;
 	this->bTooLarge = false;
 	this->uTooLargeAt = 0;
-	this->pText = (ushort *)malloc(SCREEN_TEXT_BYTES);
+	this->pText = (SCREENCELL *)malloc(SCREEN_TEXT_BYTES);
 	this->bReady = false;
 	this->bPointer = true;
 	this->bMore = false;
