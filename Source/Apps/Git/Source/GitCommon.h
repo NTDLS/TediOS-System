@@ -258,7 +258,7 @@ bool DirectoryExists(const char *sPath);
 bool MakeDirectories(const char *sPath);	//Also those that it is in.
 bool MakeDirectoriesFor(const char *sPath);	//The directories that a file needs.
 bool JoinPath(char *sOut, const char *sDirectory, const char *sName);	//"/" in sName becomes "\". False if it is too long.
-uint FileTimeNumber(const SYSFILETIME *pTime);	//Seconds since 1970, as the clock of the user displayed them.
+uint FileTimeNumber(const SYSFILETIME *pTime);	//Seconds since 1970 of the time of a file, in UTC.
 
 //Seconds since 1970 in UTC, and the minutes that the clock of the user is ahead of that.
 uint CurrentTime(int *pOffset);

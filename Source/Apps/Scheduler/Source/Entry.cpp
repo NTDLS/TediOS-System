@@ -83,7 +83,7 @@ static void ShowTasks(TaskList *pTasks)
 		else if(pTask->Cron.Next(&Now, &Next))
 		{
 			const SYSFILETIME NextTime = { (ushort)Next.iYear, (byte)Next.iMonth, (byte)Next.iDay, (byte)Next.iHour, (byte)Next.iMinute, 0, 0 };
-			Prefs.FormatFileTime(&NextTime, sNext, sizeof(sNext));
+			Prefs.FormatLocalTime(&NextTime, sNext, sizeof(sNext));
 		}
 		else{
 			strcpy(sNext, "Never");

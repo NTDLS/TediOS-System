@@ -558,22 +558,12 @@ uint FileTimeNumber(const SYSFILETIME *pTime)
 
 uint CurrentTime(int *pOffset)
 {
-	SystemDate Date;
-	SystemDate Later;
-	SystemTime Time;
-	GetDate(&Date);
-	GetTime(&Time);
-	GetDate(&Later);
-	if(Later.Date != Date.Date)
-	{
-		GetTime(&Time);	//Midnight was in between.
-	}
-	const uint uLocal = (uint)DayNumber(Later.Year, Later.Month, Later.Date) * 86400 + Time.Hour * 3600u + Time.Minute * 60u + Time.Second;
+	SYSFILETIME Now;
+	GetUtcTime(&Now);
+	const uint uUtc = FileTimeNumber(&Now);
 	const Preferences Prefs;
-	int iOffset = Prefs.UtcOffset(uLocal);
-	iOffset = Prefs.UtcOffset(uLocal - (uint)(iOffset * 60));	//Around the start of summer time the first one can be wrong.
-	*pOffset = iOffset;
-	return uLocal - (uint)(iOffset * 60);
+	*pOffset = Prefs.UtcOffset(uUtc);
+	return uUtc;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

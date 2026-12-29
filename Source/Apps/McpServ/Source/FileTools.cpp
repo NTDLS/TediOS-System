@@ -10,6 +10,7 @@
 #include "Common/STDLib.H"
 #include "Common/String.H"
 #include "Common/sprintf.H"
+#include "Common/Application/API/Preferences.h"
 
 #include "Common/Text/Regex.h"
 #include "TextEdit.h"
@@ -498,6 +499,8 @@ static bool SearchDirectory(FILESEARCH *pSearch, const char *sPath)
 			{
 				char sSize[24];
 				snprintf(sSize, sizeof(sSize), "%llu", Info.uSize);
+				static const Preferences Prefs;
+				Prefs.ToLocalTime(&Info.Modified, &Info.Modified);
 				pSearch->pCall->Print("%04u-%02u-%02u %02u:%02u %10s %s\n", Info.Modified.uYear, Info.Modified.uMonth, Info.Modified.uDay, Info.Modified.uHour,
 					Info.Modified.uMinute, bDirectory ? "<dir>" : sSize, pSearch->bRecursive ? Path.Text() : Info.sName);
 			}

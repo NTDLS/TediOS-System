@@ -190,7 +190,7 @@ void SftpServer::SendHandle(const OPEN *pOpen)
 void SftpServer::PutAttributes(const SYSFILEINFO *pInfo)
 {
 	const bool bDirectory = (pInfo->uAttributes & FILEATTRIB_DIRECTORY) != 0;
-	const uint uTime = SftpTime::ToUnix(&this->Prefs, &pInfo->Modified);
+	const uint uTime = SftpTime::ToUnix(&pInfo->Modified);
 	this->Writer.Number(SFTP_ATTR_SIZE | SFTP_ATTR_OWNER | SFTP_ATTR_MODE | (uTime ? SFTP_ATTR_TIME : 0));
 	this->Writer.Long(pInfo->uSize);
 	this->Writer.Number(0); //The user and the group.
@@ -650,7 +650,7 @@ void SftpServer::OnSetStat(bool bHandle)
 	if(uWhich & SFTP_ATTR_TIME)
 	{
 		SYSFILETIME Modified;
-		SftpTime::FromUnix(&this->Prefs, uTime, &Modified);
+		SftpTime::FromUnix(uTime, &Modified);
 		if(pFile)
 		{
 			pFile->Modified = Modified;
@@ -711,7 +711,10 @@ static uint ReadDisks(uint *uPosition, SYSFILEINFO *pOut, uint uMaxCount)
 //A line like that of "ls -l". Some clients display it as it is.
 static void MakeLine(const SYSFILEINFO *pInfo, char *sOut, uint uSize)
 {
-	const SYSFILETIME *pTime = &pInfo->Modified;
+	static const Preferences Prefs;
+	SYSFILETIME Local;
+	Prefs.ToLocalTime(&pInfo->Modified, &Local);
+	const SYSFILETIME *pTime = &Local;
 	const char *sMode = (pInfo->uAttributes & FILEATTRIB_DIRECTORY) ? "drwxr-xr-x"
 		: (pInfo->uAttributes & FILEATTRIB_READONLY) ? "-r--r--r--" : "-rw-r--r--";
 	char sSize[24];

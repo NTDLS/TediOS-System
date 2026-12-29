@@ -486,7 +486,7 @@ void RdpFilesOut::AnswerList(const FILEREQUEST *pRequest)
 			| ((uAttributes & FILEATTRIB_HIDDEN) ? WINDOWS_HIDDEN : 0);
 		Writer.Dword(uWindows ? uWindows : WINDOWS_NORMAL);
 		Writer.Zeros(16);
-		Writer.Long(RdpTimes::ToWindows(&pEntry->Info.Modified, this->pZone));
+		Writer.Long(RdpTimes::ToWindows(&pEntry->Info.Modified));
 		const ui64 uSize = (uAttributes & FILEATTRIB_DIRECTORY) ? 0 : pEntry->Info.uSize;
 		Writer.Dword((uint)(uSize >> 32));
 		Writer.Dword((uint)uSize);

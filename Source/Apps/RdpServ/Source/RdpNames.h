@@ -27,8 +27,8 @@ typedef struct _tag_Rdp_Time_Zone {
 } RDPTIMEZONE;
 
 namespace RdpTimes {
-	void FromWindows(ui64 uTime, const RDPTIMEZONE *pZone, SYSFILETIME *pOut);
-	ui64 ToWindows(const SYSFILETIME *pTime, const RDPTIMEZONE *pZone);
+	void FromWindows(ui64 uTime, SYSFILETIME *pOut);
+	ui64 ToWindows(const SYSFILETIME *pTime);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

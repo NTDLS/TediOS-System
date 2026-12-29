@@ -668,7 +668,7 @@ void RdpDrive::Opened(JOB *pJob)
 		case DRIVE_SETTIME:
 			Writer.Long(0);			//These stay as they are.
 			Writer.Long(0);
-			Writer.Long(RdpTimes::ToWindows(&pJob->Request.Time, this->pZone));
+			Writer.Long(RdpTimes::ToWindows(&pJob->Request.Time));
 			Writer.Long(0);
 			Writer.Dword(0);
 			this->SendSet(pJob, KIND_BASIC, &Writer);
@@ -757,9 +757,9 @@ void RdpDrive::Work(JOB *pJob, uint uPart, RdpReader *pIn)
 				pJob->Info.uSize = pIn->Long();
 			}
 			else{
-				RdpTimes::FromWindows(pIn->Long(), this->pZone, &pJob->Info.Created);
+				RdpTimes::FromWindows(pIn->Long(), &pJob->Info.Created);
 				pIn->Skip(8);
-				RdpTimes::FromWindows(pIn->Long(), this->pZone, &pJob->Info.Modified);
+				RdpTimes::FromWindows(pIn->Long(), &pJob->Info.Modified);
 				pIn->Skip(8);
 				pJob->Info.uAttributes = AttributesOf(pIn->Dword());
 			}
@@ -835,9 +835,9 @@ bool RdpDrive::AddToList(JOB *pJob, RdpReader *pEntry)
 	}
 	SYSFILEINFO *pInfo = &pList->pInfos[pList->uCount];
 	pEntry->Skip(4);
-	RdpTimes::FromWindows(pEntry->Long(), this->pZone, &pInfo->Created);
+	RdpTimes::FromWindows(pEntry->Long(), &pInfo->Created);
 	pEntry->Skip(8);
-	RdpTimes::FromWindows(pEntry->Long(), this->pZone, &pInfo->Modified);
+	RdpTimes::FromWindows(pEntry->Long(), &pInfo->Modified);
 	pEntry->Skip(8);
 	pInfo->uSize = pEntry->Long();
 	pEntry->Skip(8);

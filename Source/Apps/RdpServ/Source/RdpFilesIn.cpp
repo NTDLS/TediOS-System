@@ -109,7 +109,7 @@ bool RdpFilesIn::AddEntry(RdpReader *pIn, uint uIndex, const RDPTIMEZONE *pZone)
 	pIn->Skip(32);
 	const uint uAttributes = pIn->Dword();
 	pIn->Skip(16);
-	RdpTimes::FromWindows((uHas & ENTRY_HAS_TIME) ? pIn->Long() : (pIn->Skip(8), 0), pZone, &Info.Modified);
+	RdpTimes::FromWindows((uHas & ENTRY_HAS_TIME) ? pIn->Long() : (pIn->Skip(8), 0), &Info.Modified);
 	Info.Created = Info.Modified;
 	const bool bDirectory = (uHas & ENTRY_HAS_ATTRIBUTES) && (uAttributes & WINDOWS_DIRECTORY);
 	Info.uAttributes = FILEATTRIB_USED | (bDirectory ? FILEATTRIB_DIRECTORY : 0);

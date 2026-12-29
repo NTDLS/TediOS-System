@@ -86,7 +86,7 @@ static int BiasAt(si64 iLocal, const RDPTIMEZONE *pZone)
 	return pZone->iBias + (bIsDaylight ? pZone->iDaylightBias : pZone->iStandardBias);
 }
 
-void RdpTimes::FromWindows(ui64 uTime, const RDPTIMEZONE *pZone, SYSFILETIME *pOut)
+void RdpTimes::FromWindows(ui64 uTime, SYSFILETIME *pOut)
 {
 	memset(pOut, 0, sizeof(*pOut));
 	const si64 iUtc = (si64)(uTime / TICKS_PER_SECOND) - (si64)DAYS_BEFORE_1970 * SECONDS_PER_DAY;
@@ -97,12 +97,9 @@ void RdpTimes::FromWindows(ui64 uTime, const RDPTIMEZONE *pZone, SYSFILETIME *pO
 		pOut->uDay = 1;
 		return;
 	}
-	si64 iLocal = iUtc - pZone->iBias * 60; //Close enough to know the part of the year, but for one hour.
-	iLocal = iUtc - BiasAt(iLocal, pZone) * 60;
-	iLocal = (iLocal < 0) ? 0 : iLocal;
 	int iYear, iMonth, iDay;
-	DateOf((int)(iLocal / SECONDS_PER_DAY), &iYear, &iMonth, &iDay);
-	const uint uSeconds = (uint)(iLocal % SECONDS_PER_DAY);
+	DateOf((int)(iUtc / SECONDS_PER_DAY), &iYear, &iMonth, &iDay);
+	const uint uSeconds = (uint)(iUtc % SECONDS_PER_DAY);
 	pOut->uYear = (ushort)iYear;
 	pOut->uMonth = (byte)iMonth;
 	pOut->uDay = (byte)iDay;
@@ -111,14 +108,14 @@ void RdpTimes::FromWindows(ui64 uTime, const RDPTIMEZONE *pZone, SYSFILETIME *pO
 	pOut->uSecond = (byte)(uSeconds % 60);
 }
 
-ui64 RdpTimes::ToWindows(const SYSFILETIME *pTime, const RDPTIMEZONE *pZone)
+ui64 RdpTimes::ToWindows(const SYSFILETIME *pTime)
 {
 	if(pTime->uYear < 1970 || pTime->uYear > 9999 || pTime->uMonth < 1 || pTime->uMonth > 12 || pTime->uDay < 1 || pTime->uDay > 31)
 	{
 		return 0;
 	}
-	const si64 iLocal = (si64)DaysOf(pTime->uYear, pTime->uMonth, pTime->uDay) * SECONDS_PER_DAY + pTime->uHour * 3600 + pTime->uMinute * 60 + pTime->uSecond;
-	return (ui64)(iLocal + BiasAt(iLocal, pZone) * 60 + (si64)DAYS_BEFORE_1970 * SECONDS_PER_DAY) * TICKS_PER_SECOND;
+	const si64 iUtc = (si64)DaysOf(pTime->uYear, pTime->uMonth, pTime->uDay) * SECONDS_PER_DAY + pTime->uHour * 3600 + pTime->uMinute * 60 + pTime->uSecond;
+	return (ui64)(iUtc + (si64)DAYS_BEFORE_1970 * SECONDS_PER_DAY) * TICKS_PER_SECOND;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
