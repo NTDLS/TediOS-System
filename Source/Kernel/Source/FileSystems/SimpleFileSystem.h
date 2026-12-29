@@ -244,5 +244,10 @@ private:
 
 extern SimpleFileSystem *SFS;
 
+//Times of files are in UTC, the clock of the PC has the time of the user.
+void GetUtcFileTime(SYSFILETIME *pOut);
+void LocalToFileTime(long long iLocal, SYSFILETIME *pOut);	//iLocal is in seconds since 1970 in the time of the user.
+void LoadTimeZone(void);	//From the preferences. At the start, and when they have changed.
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

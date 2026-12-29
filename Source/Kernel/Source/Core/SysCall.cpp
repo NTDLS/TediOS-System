@@ -1069,6 +1069,7 @@ static uintptr_t Dispatch(struct regs *r)
 			uResult = Desktops::SetSize(uP1, uP2);
 			break;
 		case SYS_DESKTOP_PREFERENCES:
+			LoadTimeZone();	//It may have changed.
 			uResult = Desktops::PreferencesChanged();
 			break;
 		case SYS_REMOTE_START:
@@ -1288,6 +1289,10 @@ static uintptr_t Dispatch(struct regs *r)
 			break;
 		case SYS_TIME_GETTICKS:
 			uResult = GetTickCount64();
+			break;
+		case SYS_TIME_GETUTC:
+			RequireOutput(r, uP1, sizeof(SYSFILETIME));
+			GetUtcFileTime((SYSFILETIME *)uP1);
 			break;
 
 		case SYS_TIME_SLEEP:

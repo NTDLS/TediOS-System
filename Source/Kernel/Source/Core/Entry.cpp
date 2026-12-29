@@ -326,6 +326,7 @@ int main(const BOOTINFO *pBootInfo, uint uMagic)
 		BeginInitText(&ist, "Device drivers");
 		DriverLoader::Find(BootStatusMsgCallbak);
 		EndInitText(&ist, BSR_SUCCESS);
+		LoadTimeZone();		//For the times of the files that are written from here on.
 
 		//----------------------------------------------------------------------------------------------
         BeginInitText(&ist, "Network and TCP/IP");
