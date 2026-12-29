@@ -29,7 +29,7 @@ public:
 	~RdpFilesIn(void);
 
 	//pList is what the client sent. sError gets what is wrong.
-	bool Create(const byte *pList, uint uBytes, const RDPTIMEZONE *pZone, const char **sError);
+	bool Create(const byte *pList, uint uBytes, const char **sError);
 	bool ToClipboard(uint *pChange);
 	uint Lock(void) const { return this->uLock; }
 	uint Slot(void) const { return this->uSlot; }
@@ -63,7 +63,7 @@ private:
 		uint uPartBytes[4];
 	} JOB;
 
-	bool AddEntry(RdpReader *pIn, uint uIndex, const RDPTIMEZONE *pZone);
+	bool AddEntry(RdpReader *pIn, uint uIndex);
 	bool AddPath(const char *sPath, uint uIndex, const SYSFILEINFO *pInfo, bool bHasSize);
 	void Sort(void);
 	void Sift(uint uAt, uint uCount);

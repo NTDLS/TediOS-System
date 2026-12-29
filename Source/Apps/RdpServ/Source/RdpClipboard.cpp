@@ -54,7 +54,6 @@
 
 RdpClipboard::RdpClipboard(RdpTransport *pTransport) : Channel(pTransport, 0), Sender(&this->Channel)
 {
-	this->pZone = NULL;
 	this->bLongNames = false;
 	this->bCanFiles = false;
 	this->bCanLock = false;
@@ -121,11 +120,10 @@ const char *RdpClipboard::TakeProblem(void)
 	return sResult;
 }
 
-bool RdpClipboard::Start(uint uChannel, bool bShow, const RDPTIMEZONE *pNewZone)
+bool RdpClipboard::Start(uint uChannel, bool bShow)
 {
-	this->pZone = pNewZone;
 	this->pData = (byte *)malloc(DRIVE_MAX_DATA);
-	if(!this->pData || !this->Sender.Start(pNewZone) || !this->Channel.Open(uChannel, bShow))
+	if(!this->pData || !this->Sender.Start() || !this->Channel.Open(uChannel, bShow))
 	{
 		return false;
 	}
@@ -655,7 +653,7 @@ void RdpClipboard::HandleFiles(void)
 	const char *sError = "copied too many files for the clipboard";
 	uint uChange = 0;
 	RdpFilesIn *pNew = this->bTooLong ? NULL : new RdpFilesIn(&this->Channel, uSlot, this->uLock);
-	if(!pNew || !pNew->Create((const byte *)this->Body.Text(), this->Body.Length(), this->pZone, &sError) || !pNew->ToClipboard(&uChange))
+	if(!pNew || !pNew->Create((const byte *)this->Body.Text(), this->Body.Length(), &sError) || !pNew->ToClipboard(&uChange))
 	{
 		this->sProblem = sError;
 		delete pNew;

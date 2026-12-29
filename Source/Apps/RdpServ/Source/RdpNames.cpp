@@ -48,44 +48,6 @@ static void DateOf(int iDays, int *pYear, int *pMonth, int *pDay)
 	*pYear = iYearOfEra + iEra * 400 + ((*pMonth <= 2) ? 1 : 0);
 }
 
-//When a part of the year starts, in seconds since 1970 of the local time.
-static si64 StartOf(const ushort *pDate, int iYear)
-{
-	int iDay = pDate[3];
-	if(!pDate[0]) //Not a date of one year, but like "the last Sunday".
-	{
-		const int iFirst = DaysOf(iYear, pDate[1], 1);
-		const int iWeekDay = (iFirst + 4) % 7; //1970 started with a Thursday.
-		iDay = 1 + (pDate[2] + 7 - iWeekDay) % 7 + (pDate[3] - 1) * 7;
-		const int iNext = (pDate[1] == 12) ? DaysOf(iYear + 1, 1, 1) : DaysOf(iYear, pDate[1] + 1, 1);
-		while(iDay > iNext - iFirst)
-		{
-			iDay -= 7;
-		}
-	}
-	return (si64)DaysOf(iYear, pDate[1], iDay) * SECONDS_PER_DAY + pDate[4] * 3600 + pDate[5] * 60 + pDate[6];
-}
-
-static bool IsDate(const ushort *pDate)
-{
-	return pDate[1] >= 1 && pDate[1] <= 12 && pDate[2] < 7 && pDate[3] >= 1 && pDate[3] <= 31 && pDate[4] < 24 && pDate[5] < 60 && pDate[6] < 60;
-}
-
-//Minutes that UTC is later than this local time.
-static int BiasAt(si64 iLocal, const RDPTIMEZONE *pZone)
-{
-	if(!IsDate(pZone->Standard) || !IsDate(pZone->Daylight))
-	{
-		return pZone->iBias + pZone->iStandardBias;
-	}
-	int iYear, iMonth, iDay;
-	DateOf((int)(iLocal / SECONDS_PER_DAY), &iYear, &iMonth, &iDay);
-	const si64 iDaylight = StartOf(pZone->Daylight, iYear);
-	const si64 iStandard = StartOf(pZone->Standard, iYear);
-	const bool bIsDaylight = (iDaylight < iStandard) ? (iLocal >= iDaylight && iLocal < iStandard) : (iLocal >= iDaylight || iLocal < iStandard);
-	return pZone->iBias + (bIsDaylight ? pZone->iDaylightBias : pZone->iStandardBias);
-}
-
 void RdpTimes::FromWindows(ui64 uTime, SYSFILETIME *pOut)
 {
 	memset(pOut, 0, sizeof(*pOut));

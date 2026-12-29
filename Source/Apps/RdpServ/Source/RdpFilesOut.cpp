@@ -41,7 +41,6 @@
 RdpFilesOut::RdpFilesOut(RdpChannel *pNewChannel)
 {
 	this->pChannel = pNewChannel;
-	this->pZone = NULL;
 	this->uThread = 0;
 	memset(&this->ListLock, 0, sizeof(this->ListLock));
 	memset(&this->Wake, 0, sizeof(this->Wake));
@@ -81,9 +80,8 @@ RdpFilesOut::~RdpFilesOut(void)
 	}
 }
 
-bool RdpFilesOut::Start(const RDPTIMEZONE *pNewZone)
+bool RdpFilesOut::Start(void)
 {
-	this->pZone = pNewZone;
 	return CreateThread(&RdpFilesOut::ThreadProc, this, &this->uThread);
 }
 

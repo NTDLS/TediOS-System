@@ -123,10 +123,9 @@ static uint ErrorOf(uint uStatus, uint uType)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-RdpDrive::RdpDrive(RdpChannel *pNewChannel, const RDPTIMEZONE *pNewZone, uint uNewDevice)
+RdpDrive::RdpDrive(RdpChannel *pNewChannel, uint uNewDevice)
 {
 	this->pChannel = pNewChannel;
-	this->pZone = pNewZone;
 	this->uDevice = uNewDevice;
 	this->pJobs = (JOB *)calloc(DRIVE_JOBS, sizeof(JOB));
 	this->uJobs = 0;
