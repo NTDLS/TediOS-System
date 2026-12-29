@@ -247,6 +247,20 @@ private:
 	uint uLastTitleClick;	//For a double click.
 
 	Form *pNextForm;		//All forms of the application, see Application.cpp.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedForm1(void);
+	virtual void ReservedForm2(void);
+	virtual void ReservedForm3(void);
+	virtual void ReservedForm4(void);
+	virtual void ReservedForm5(void);
+	virtual void ReservedForm6(void);
+	virtual void ReservedForm7(void);
+	virtual void ReservedForm8(void);
+
+private:
+	void *pReserved[16];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

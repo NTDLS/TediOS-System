@@ -38,6 +38,14 @@ private:
 	int iPanelCount;
 	int iPanelWidths[STATUSBAR_MAX_PANELS];
 	char *sPanelTexts[STATUSBAR_MAX_PANELS];
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedStatusBar1(void);
+	virtual void ReservedStatusBar2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

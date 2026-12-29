@@ -31,4 +31,13 @@ void EditMenu::OnOpening(Component *pSender)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void EditMenu::ReservedEditMenu1(void) {}
+void EditMenu::ReservedEditMenu2(void) {}
+void EditTarget::ReservedEditTarget1(void) {}
+void EditTarget::ReservedEditTarget2(void) {}
+void EditTarget::ReservedEditTarget3(void) {}
+void EditTarget::ReservedEditTarget4(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

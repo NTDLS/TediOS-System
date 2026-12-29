@@ -60,6 +60,14 @@ private:
 	uint uLoadError;
 	uint uSizeMode;
 	bool bBorder;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedPicture1(void);
+	virtual void ReservedPicture2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

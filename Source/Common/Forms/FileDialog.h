@@ -112,6 +112,16 @@ private:
 	int iMany;
 	char sMarked[32];		//What "File name" says while several are selected, "" else.
 	char cDisks[FILEDIALOG_MAX_DISKS];
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedFileDialog1(void);
+	virtual void ReservedFileDialog2(void);
+	virtual void ReservedFileDialog3(void);
+	virtual void ReservedFileDialog4(void);
+
+private:
+	void *pReserved[16];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 class OpenFileDialog : public FileDialog {

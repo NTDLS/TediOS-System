@@ -56,6 +56,14 @@ private:
 	ContextMenu *pMenus[MAINMENU_MAX_MENUS];
 	int iCount;
 	int iHot;						//Under the mouse, -1 if none.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedMainMenu1(void);
+	virtual void ReservedMainMenu2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -82,6 +82,14 @@ private:
 	int iClosing;
 	int iHotClose;						//The tab with the "x" under the mouse, -1 for none.
 	bool bCloseButtons;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedTabStrip1(void);
+	virtual void ReservedTabStrip2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

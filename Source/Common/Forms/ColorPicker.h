@@ -44,6 +44,14 @@ private:
 	int Selected(void);			//-1 if the color is none of them.
 
 	ColorPicker *pPicker;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedColorSquares1(void);
+	virtual void ReservedColorSquares2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 class ColorPicker : public Control {
@@ -66,6 +74,14 @@ private:
 	uint uColor;
 	bool bValid;
 	bool bSetting;				//The text changes by SetColor().
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedColorPicker1(void);
+	virtual void ReservedColorPicker2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

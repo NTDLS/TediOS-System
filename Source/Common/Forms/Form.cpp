@@ -1838,4 +1838,15 @@ void Form::Forget(Control *pControl)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void Form::ReservedForm1(void) {}
+void Form::ReservedForm2(void) {}
+void Form::ReservedForm3(void) {}
+void Form::ReservedForm4(void) {}
+void Form::ReservedForm5(void) {}
+void Form::ReservedForm6(void) {}
+void Form::ReservedForm7(void) {}
+void Form::ReservedForm8(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

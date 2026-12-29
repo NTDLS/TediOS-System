@@ -80,6 +80,9 @@ private:
 	bool bExpanded;
 	bool bHasChildren;
 	bool bSelected;						//With MultiSelect().
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -158,6 +161,16 @@ private:
 	bool bClickDeselects;				//When Ctrl was down with it.
 	int iTop;							//The first row that is displayed.
 	ScrollBar Bar;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedTreeView1(void);
+	virtual void ReservedTreeView2(void);
+	virtual void ReservedTreeView3(void);
+	virtual void ReservedTreeView4(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -36,6 +36,14 @@ protected:
 private:
 	int iDialogResult;
 	const Image *pImage;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedButton1(void);
+	virtual void ReservedButton2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

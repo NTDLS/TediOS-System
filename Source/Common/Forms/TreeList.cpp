@@ -822,4 +822,19 @@ void TreeList::OnLostFocus(void)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void TreeList::ReservedTreeList1(void) {}
+void TreeList::ReservedTreeList2(void) {}
+void TreeList::ReservedTreeList3(void) {}
+void TreeList::ReservedTreeList4(void) {}
+void TreeListBox::ReservedTreeListBox1(void) {}
+void TreeListBox::ReservedTreeListBox2(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Not in the class, so that applications do not have a copy of it: a later version can have more members to set.
+TreeListBox::TreeListBox(void)
+{
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

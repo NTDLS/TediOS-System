@@ -206,6 +206,20 @@ private:
 	uint uForeColor;
 	ContextMenu *pContextMenu;
 	void *pTag;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedControl1(void);
+	virtual void ReservedControl2(void);
+	virtual void ReservedControl3(void);
+	virtual void ReservedControl4(void);
+	virtual void ReservedControl5(void);
+	virtual void ReservedControl6(void);
+	virtual void ReservedControl7(void);
+	virtual void ReservedControl8(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

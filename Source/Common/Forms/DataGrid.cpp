@@ -549,4 +549,15 @@ void DataGrid::OnLostFocus(void)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void DataGrid::ReservedDataGrid1(void) {}
+void DataGrid::ReservedDataGrid2(void) {}
+void DataGrid::ReservedDataGrid3(void) {}
+void DataGrid::ReservedDataGrid4(void) {}
+void GridSource::ReservedGridSource1(void) {}
+void GridSource::ReservedGridSource2(void) {}
+void GridSource::ReservedGridSource3(void) {}
+void GridSource::ReservedGridSource4(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

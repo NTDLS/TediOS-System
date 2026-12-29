@@ -771,4 +771,11 @@ void ContextMenu::Choose(MenuItem *pItem)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void ContextMenu::ReservedContextMenu1(void) {}
+void ContextMenu::ReservedContextMenu2(void) {}
+void MenuItem::ReservedMenuItem1(void) {}
+void MenuItem::ReservedMenuItem2(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

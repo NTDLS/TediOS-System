@@ -80,6 +80,14 @@ private:
 	uint uShortcutKey;
 	uint uShortcutModifiers;
 	MenuItem *pNext;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedMenuItem1(void);
+	virtual void ReservedMenuItem2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -136,6 +144,14 @@ private:
 	uint uClosedAt;
 	MenuItem *pFirst;
 	MenuPopup *pPopup;		//Made when it is displayed the first time.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedContextMenu1(void);
+	virtual void ReservedContextMenu2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

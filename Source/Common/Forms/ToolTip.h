@@ -32,6 +32,9 @@ private:
 	ToolTip &operator=(const ToolTip &);
 
 	ToolTipPopup *pPopup;	//Made when it is displayed the first time.
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -52,6 +52,14 @@ private:
 	const Font *pSelected;
 	const Font *pCurrent;		//In the lists, only the selected one after OK.
 	FONTINFO Infos[FONTDIALOG_MAX_FONTS];
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedFontDialog1(void);
+	virtual void ReservedFontDialog2(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

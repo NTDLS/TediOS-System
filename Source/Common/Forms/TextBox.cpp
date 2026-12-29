@@ -518,4 +518,11 @@ void TextBox::OnMouseMove(const MOUSEEVENT *pMouse)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void TextBox::ReservedTextBox1(void) {}
+void TextBox::ReservedTextBox2(void) {}
+void TextBox::ReservedTextBox3(void) {}
+void TextBox::ReservedTextBox4(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

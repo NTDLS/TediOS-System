@@ -171,6 +171,16 @@ private:
 	int iSizingLeft;						//The widths of the columns beside it when that started.
 	int iSizingRight;
 	ScrollBar Bar;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedListView1(void);
+	virtual void ReservedListView2(void);
+	virtual void ReservedListView3(void);
+	virtual void ReservedListView4(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

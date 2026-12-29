@@ -785,4 +785,11 @@ void FileDialog::Accept(void)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void FileDialog::ReservedFileDialog1(void) {}
+void FileDialog::ReservedFileDialog2(void) {}
+void FileDialog::ReservedFileDialog3(void) {}
+void FileDialog::ReservedFileDialog4(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

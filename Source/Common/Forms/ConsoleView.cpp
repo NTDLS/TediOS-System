@@ -578,4 +578,11 @@ void ConsoleView::OnPaint(Painter *pPainter)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void ConsoleView::ReservedConsoleView1(void) {}
+void ConsoleView::ReservedConsoleView2(void) {}
+void ConsoleView::ReservedConsoleView3(void) {}
+void ConsoleView::ReservedConsoleView4(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

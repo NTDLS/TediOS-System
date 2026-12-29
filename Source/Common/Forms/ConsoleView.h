@@ -97,6 +97,16 @@ private:
 	ushort *pCells;					//What is displayed: iCellRows lines of Info.uWidth characters.
 	int iCellRows;
 	ushort *pNew;					//The same size, to compare.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedConsoleView1(void);
+	virtual void ReservedConsoleView2(void);
+	virtual void ReservedConsoleView3(void);
+	virtual void ReservedConsoleView4(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

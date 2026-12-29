@@ -567,4 +567,15 @@ bool Control::DropShown(void)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void Control::ReservedControl1(void) {}
+void Control::ReservedControl2(void) {}
+void Control::ReservedControl3(void) {}
+void Control::ReservedControl4(void) {}
+void Control::ReservedControl5(void) {}
+void Control::ReservedControl6(void) {}
+void Control::ReservedControl7(void) {}
+void Control::ReservedControl8(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

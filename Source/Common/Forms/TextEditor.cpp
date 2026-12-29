@@ -1247,4 +1247,11 @@ bool TextEditor::OnKeyDown(const KEYPRESS *pKey)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void TextEditor::ReservedTextEditor1(void) {}
+void TextEditor::ReservedTextEditor2(void) {}
+void TextEditor::ReservedTextEditor3(void) {}
+void TextEditor::ReservedTextEditor4(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

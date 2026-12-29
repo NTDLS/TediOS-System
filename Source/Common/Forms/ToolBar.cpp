@@ -372,4 +372,11 @@ void ToolBar::OnMouseLeave(void)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void ToolBar::ReservedToolBar1(void) {}
+void ToolBar::ReservedToolBar2(void) {}
+void ToolBarButton::ReservedToolBarButton1(void) {}
+void ToolBarButton::ReservedToolBarButton2(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

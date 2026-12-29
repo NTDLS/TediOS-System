@@ -69,6 +69,16 @@ private:
 	char cPassword;
 	char *sPlaceholder;	//NULL for none.
 	EditMenu *pEditMenu;	//Made when it is needed.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedTextBox1(void);
+	virtual void ReservedTextBox2(void);
+	virtual void ReservedTextBox3(void);
+	virtual void ReservedTextBox4(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

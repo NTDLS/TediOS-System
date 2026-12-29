@@ -136,6 +136,9 @@ private:
 	int iOriginY;
 	Rect rClip;			//In the form.
 	FormDescription *pRecorder;	//NULL for none.
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 #define TEXTALIGN_LEFT		0

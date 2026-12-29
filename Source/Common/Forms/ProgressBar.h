@@ -33,6 +33,14 @@ private:
 	int iMaximum;
 	int iValue;
 	bool bShowText;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedProgressBar1(void);
+	virtual void ReservedProgressBar2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
