@@ -433,7 +433,7 @@ uint Drives::Create(SYSDISKINFO *pInOut, bool bHidden)
 	}
 	Info.uType = DISKTYPE_SERVED;
 	Info.bReadOnly = *(const byte *)&Info.bReadOnly != 0;
-	Info.uReserved = 0;
+	Info.uPadding = 0;
 	Info.sName[DISK_NAME_SIZE - 1] = '\0';
 
 	DRIVE *pDrive = &gDrives[uDrive];
@@ -1049,6 +1049,7 @@ bool Drives::LockFile(uint uHandle, ui64 uStart, ui64 uLength, uint uMode, uint 
 //What the process says about a file: a name that ends, and is one.
 static void CheckInfo(SYSFILEINFO *pInfo)
 {
+	memset(pInfo->uReserved, 0, sizeof(pInfo->uReserved)); //They are of the process that answered.
 	pInfo->sName[FILE_MAX_NAME - 1] = '\0';
 	for(char *sChar = pInfo->sName; *sChar; sChar++)
 	{

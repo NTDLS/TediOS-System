@@ -271,7 +271,11 @@ static uint AttachOne(const char *sApplication, const ELFLIBRARY *pNeeded, LIBRA
 			uResult = AttachFile(sApplication, pNeeded, pState, pSet, uDepth, ppOut);
 			CloseElf(&pState->File);
 		}
-		uResult = (uResult == PROCESS_WRONG_VERSION || uResult == PROCESS_INVALID) ? (uint)PROCESS_WRONG_LIBRARY : uResult;
+		if(uResult == PROCESS_TOO_NEW)
+		{
+			pSet->uNeededVersion = pState->File.uVersion; //The system has to be updated, not the library.
+		}
+		uResult = (uResult == PROCESS_TOO_OLD || uResult == PROCESS_INVALID) ? (uint)PROCESS_WRONG_LIBRARY : uResult;
 	}
 	if(uResult == PROCESS_EXITED && pSet->uCount >= BINARY_MAX_LIBRARIES)
 	{

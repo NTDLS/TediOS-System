@@ -387,9 +387,9 @@ int main(const BOOTINFO *pBootInfo, uint uMagic)
 			sShell[0] = SFS->BootDisk();
 		}
 		uint uResult = CheckApplication(sShell);
-		if(uResult == PROCESS_WRONG_VERSION)
+		if(uResult == PROCESS_TOO_OLD || uResult == PROCESS_TOO_NEW)
 		{
-			printf(" The shell was built for another version of the kernel. Rebuild both ");
+			printf(" The shell was built for another version of TediOS. Install the whole system ");
 		}
 		EndInitText(&ist, uResult == PROCESS_EXITED ? BSR_SUCCESS : BSR_FAIL);
 

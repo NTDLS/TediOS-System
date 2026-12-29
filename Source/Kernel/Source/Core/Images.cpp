@@ -102,7 +102,7 @@ static APPLICATIONIMAGE *FindLoaded(const char *sPath, const ELFFILE *pFile)
 	return NULL;
 }
 
-static uint Load(const char *sPath, const ELFFILE *pFile, APPLICATIONIMAGE **ppOut, char *sFailed)
+static uint Load(const char *sPath, const ELFFILE *pFile, APPLICATIONIMAGE **ppOut, char *sFailed, uint *puNeededVersion)
 {
 	APPLICATIONIMAGE *pImage = (APPLICATIONIMAGE *)calloc(1, sizeof(APPLICATIONIMAGE));
 	if(!pImage)
@@ -123,6 +123,7 @@ static uint Load(const char *sPath, const ELFFILE *pFile, APPLICATIONIMAGE **ppO
 	if(uResult != PROCESS_EXITED)
 	{
 		strcpy(sFailed, pImage->Libraries.sFailed);
+		*puNeededVersion = pImage->Libraries.uNeededVersion;
 		FreeImage(pImage);
 		return uResult;
 	}
@@ -130,22 +131,24 @@ static uint Load(const char *sPath, const ELFFILE *pFile, APPLICATIONIMAGE **ppO
 	return PROCESS_EXITED;
 }
 
-uint Images::Attach(const char *sPath, APPLICATIONIMAGE **ppOut, char *sFailed)
+uint Images::Attach(const char *sPath, APPLICATIONIMAGE **ppOut, char *sFailed, uint *puNeededVersion)
 {
 	ELFFILE File;
 	sFailed[0] = '\0';
+	*puNeededVersion = 0;
 	uint uResult = OpenElf(sPath, ELFTYPE_APPLICATION, &File);
 	if(uResult != PROCESS_EXITED)
 	{
+		*puNeededVersion = (uResult == PROCESS_TOO_NEW) ? File.uVersion : 0;
 		return uResult;
 	}
 	*ppOut = FindLoaded(sPath, &File);
 	if(!*ppOut)
 	{
-		uResult = Load(sPath, &File, ppOut, sFailed);
+		uResult = Load(sPath, &File, ppOut, sFailed, puNeededVersion);
 		if(uResult == PROCESS_NO_MEMORY && FreeUnused())
 		{
-			uResult = Load(sPath, &File, ppOut, sFailed);
+			uResult = Load(sPath, &File, ppOut, sFailed, puNeededVersion);
 		}
 	}
 	CloseElf(&File);

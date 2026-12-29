@@ -27,7 +27,7 @@ typedef struct _tag_Elf_File {
 	ui64 uBytes;
 	ELFHEADER Header;
 	ELFSEGMENT Segments[ELF_MAX_SEGMENTS];	//Header.uSegments of them.
-	uint uVersion;							//SYSCALL_VERSION it was built with, 0 if it does not say that.
+	uint uVersion;							//TEDIOS_VERSION() it was built for, 0 if it does not say that. Also set after PROCESS_TOO_OLD and TOO_NEW.
 	byte BuildId[BUILD_ID_SIZE];			//Files with the same number are the same.
 	bool bBuildId;
 	ui64 uDriverOffset;						//Of a driver: where the data of its ELFNOTE_DRIVER is in the file.

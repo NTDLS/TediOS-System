@@ -302,14 +302,14 @@ void EndIfKilled(void)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Makes the address space of a new process, with its application and the libraries of that. sFailed is as in Images::Attach(). After an error, FreeMemory()
 //	frees what there is.
-static uint PrepareMemory(PROCESS *pProcess, char *sFailed)
+static uint PrepareMemory(PROCESS *pProcess, char *sFailed, uint *puNeededVersion)
 {
 	uint uResult;
 	LOADSET *pSet = LoadFiles::Begin(pProcess->sPath);
 	do {
 		MutexGuard Guard(&gStorageLock);
 		LoadFiles::Use(pSet);
-		uResult = Images::Attach(pProcess->sPath, &pProcess->pImage, sFailed);
+		uResult = Images::Attach(pProcess->sPath, &pProcess->pImage, sFailed, puNeededVersion);
 		if(uResult == PROCESS_EXITED && LoadFiles::IsMissing(pSet)) //There can be another library next to the application.
 		{
 			Images::Release(pProcess->pImage);
@@ -370,6 +370,7 @@ static uint CreateProcess(const char *sPath, const char *sArguments, PROCESS *pP
 	PROCESS *pCreator = CurrentProcess();
 	Scheduler::Lock(&pCreator->Lock);
 	pCreator->sFailedLibrary[0] = '\0';
+	pCreator->uFailedVersion = 0;
 	Scheduler::Unlock(&pCreator->Lock);
 	const uint uArguments = strlen(sArguments) + 1;
 	if(uArguments > PROCESS_MAX_ARGUMENTS)
@@ -416,11 +417,13 @@ static uint CreateProcess(const char *sPath, const char *sArguments, PROCESS *pP
 	pProcess->uStackStart = PROCESS_LIMIT_ADDRESS - PROCESS_STACK_SIZE;
 
 	char sFailed[LIBRARY_NAME_SIZE];
-	const uint uResult = PrepareMemory(pProcess, sFailed);
+	uint uNeededVersion = 0;
+	const uint uResult = PrepareMemory(pProcess, sFailed, &uNeededVersion);
 	if(uResult != PROCESS_EXITED)
 	{
 		Scheduler::Lock(&pCreator->Lock);
 		strcpy(pCreator->sFailedLibrary, sFailed);
+		pCreator->uFailedVersion = uNeededVersion;
 		Scheduler::Unlock(&pCreator->Lock);
 		FreeMemory(pProcess);
 		FreeRecord(pProcess);
@@ -1124,6 +1127,14 @@ void GetFailedLibrary(char *sOut, uint uMaxSize)
 		MutexGuard Guard(&CurrentProcess()->Lock);
 		CopyText(sOut, CurrentProcess()->sFailedLibrary, uMaxSize);
 	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+uint GetFailedVersion(void)
+{
+	MutexGuard Guard(&CurrentProcess()->Lock);
+	return CurrentProcess()->uFailedVersion;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -43,6 +43,7 @@ typedef struct _tag_Process {
 	uint uCommittedPages;				//Of what it has reserved.
 	APPLICATIONIMAGE *pImage;			//The application, with its libraries. NULL for the kernel.
 	char sFailedLibrary[LIBRARY_NAME_SIZE];	//See SYS_LIBRARY_GETFAILED.
+	uint uFailedVersion;						//See SYS_PROCESS_GETFAILEDVERSION.
 	char sPath[APPLICATION_MAX_PATH];
 	char *sArguments;					//Allocated.
 	char sDirectory[APPLICATION_MAX_PATH];	//A process starts in the directory of the one that started it.
@@ -151,6 +152,7 @@ bool IsProcessRange(uintptr_t uAddress, uintptr_t uBytes, bool bWrite);
 
 //The library that the last application that this process wanted to start could not use. Empty if there was none.
 void GetFailedLibrary(char *sOut, uint uMaxSize);
+uint GetFailedVersion(void);
 
 extern "C" void StartUserMode(uintptr_t uEntryAddress, uintptr_t uStackAddress, uintptr_t uArgument, uintptr_t uFlags); //Exists in "Start.asm". Does not return.
 

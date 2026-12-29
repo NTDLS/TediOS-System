@@ -209,6 +209,30 @@ static void RequireOutput(struct regs *r, uintptr_t uAddress, uintptr_t uBytes)
 	}
 }
 
+//The same for structures that the kernel only writes to: cleared first, so that their reserved fields, and those that are not written, are 0.
+static void RequireRecords(struct regs *r, uintptr_t uAddress, uintptr_t uBytes)
+{
+	RequireOutput(r, uAddress, uBytes);
+	memset((void *)uAddress, 0, uBytes);
+}
+
+//The reserved fields of what a process passes in are 0: a later version can give them a meaning, and an application that does not know it must not set it.
+template <class TRecord> static bool IsReservedClear(const TRecord &Record)
+{
+	for(uint uField = 0; uField < sizeof(Record.uReserved) / sizeof(Record.uReserved[0]); uField++)
+	{
+		if(Record.uReserved[uField])
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+//Flags and values that have no meaning yet are refused, for the same reason.
+#define FILE_OPEN_FLAGS		(FILE_READ | FILE_WRITE | FILE_CREATE | FILE_TRUNCATE | FILE_APPEND | FILE_SHARED)
+#define FORM_FLAGS			(FORM_BOTTOM | FORM_TOPMOST | FORM_NOTASKBAR | FORM_NOACTIVATE | FORM_NOMOUSE | FORM_NOMAXIMIZE)
+
 //With gDisplayLock.
 static bool DrawGraphics(struct regs *r, uintptr_t uAddress)
 {
@@ -217,7 +241,7 @@ static bool DrawGraphics(struct regs *r, uintptr_t uAddress)
 	memcpy(&Image, (const void *)uAddress, sizeof(GRAPHICSIMAGE)); //Another thread of the process could change it.
 
 	GRAPHICSMODE Mode;
-	if(!Graphics->IsValid(&Image) || !Graphics->GetCurrentMode(&Mode))
+	if(!IsReservedClear(Image) || !Graphics->IsValid(&Image) || !Graphics->GetCurrentMode(&Mode))
 	{
 		return false;
 	}
@@ -267,7 +291,7 @@ static bool RepairDisk(struct regs *r, const char *sPath, uintptr_t uAddress)
 	memcpy(&Repair, (const void *)uAddress, sizeof(SFSREPAIR)); //Another thread of the process could change it.
 
 	SFSENUMDISK *pDisk = SFS->GetDisk(sPath);
-	if(!pDisk)
+	if(!pDisk || !IsReservedClear(Repair))
 	{
 		return false;
 	}
@@ -283,7 +307,7 @@ static bool MoveDiskBlocks(struct regs *r, const char *sPath, uintptr_t uAddress
 	memcpy(&Move, (const void *)uAddress, sizeof(SFSMOVE));
 
 	SFSENUMDISK *pDisk = SFS->GetDisk(sPath);
-	if(!pDisk)
+	if(!pDisk || !IsReservedClear(Move))
 	{
 		return false;
 	}
@@ -320,6 +344,10 @@ static uint StartProcess(struct regs *r, const char *sArguments)
 	{
 		RequireInput(r, r->r8, sizeof(SYSCONSOLESTART));
 		memcpy(&Options, (const void *)r->r8, sizeof(SYSCONSOLESTART));
+		if(!IsReservedClear(Options))
+		{
+			return PROCESS_INVALID;
+		}
 	}
 	return StartApplication(sPath, sArguments, (uint *)r->r10, bHosted, bOptions ? &Options : NULL);
 }
@@ -381,7 +409,7 @@ static uint SendMessageCall(struct regs *r, uint uChannel, uintptr_t uMessage, u
 	CHANNELMESSAGE Message;
 	RequireInput(r, uMessage, sizeof(Message));
 	memcpy(&Message, (const void *)uMessage, sizeof(Message));
-	if(Message.uBytes > CHANNEL_MAX_BYTES || Message.uHandles > CHANNEL_MAX_HANDLES)
+	if(Message.uBytes > CHANNEL_MAX_BYTES || Message.uHandles > CHANNEL_MAX_HANDLES || !IsReservedClear(Message))
 	{
 		return CHANNEL_INVALID;
 	}
@@ -418,6 +446,10 @@ static uint ReceiveMessageCall(struct regs *r, uint uChannel, uintptr_t uMessage
 	CHANNELMESSAGE Message;
 	RequireOutput(r, uMessage, sizeof(Message));
 	memcpy(&Message, (const void *)uMessage, sizeof(Message));
+	if(!IsReservedClear(Message))
+	{
+		return CHANNEL_INVALID;
+	}
 	const uint uBytes = (Message.uBytes > CHANNEL_MAX_BYTES) ? CHANNEL_MAX_BYTES : Message.uBytes;
 	const uint uRoom = (Message.uHandles > CHANNEL_MAX_HANDLES) ? CHANNEL_MAX_HANDLES : Message.uHandles;
 	if(uBytes)
@@ -482,7 +514,7 @@ static uint CreateForm(struct regs *r, uintptr_t uAddress)
 	RequireOutput(r, uAddress, sizeof(FORMCREATE));
 	memcpy(&Create, (const void *)uAddress, sizeof(FORMCREATE));
 	Create.sTitle[FORM_TITLE_SIZE - 1] = '\0';
-	return Desktops::CreateForm(&Create);
+	return (!IsReservedClear(Create) || (Create.uFlags & ~FORM_FLAGS)) ? 0 : Desktops::CreateForm(&Create);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -494,7 +526,8 @@ static uintptr_t Dispatch(struct regs *r);
 //The system calls for files and disks. They have gStorageLock, see FileManager.h.
 static bool IsStorageCall(uintptr_t uCall)
 {
-	return uCall >= SYS_ATA_GETCHANNELCOUNT && uCall <= SYS_DIR_READ;
+	const uintptr_t uGroup = uCall & SYS_GROUP_MASK;
+	return uGroup == SYS_GROUP_ATA || uGroup == SYS_GROUP_SFS || uGroup == SYS_GROUP_FILE;
 }
 
 //Is it a call for a file of a disk that another process has? Then ServedCall() does it, without gStorageLock: see Drives.h.
@@ -545,7 +578,7 @@ static uintptr_t ServedCall(struct regs *r)
 	switch(r->rax)
 	{
 		case SYS_FILE_OPEN:
-			return Drives::OpenFile(sPath, uP2);
+			return (uP2 & ~FILE_OPEN_FLAGS) ? 0 : Drives::OpenFile(sPath, uP2);
 		case SYS_FILE_CLOSE:
 			return Drives::CloseFile(uP1);
 		case SYS_FILE_READ:
@@ -561,11 +594,11 @@ static uintptr_t ServedCall(struct regs *r)
 		case SYS_FILE_GETSIZE:
 			return Drives::GetFileSize(uP1);
 		case SYS_FILE_LOCK:
-			return Drives::LockFile(uP1, uP2, uP3, r->r8, r->r9);
+			return (r->r8 > FILE_LOCK_EXCLUSIVE) ? false : Drives::LockFile(uP1, uP2, uP3, r->r8, r->r9);
 		case SYS_FILE_SYNC:
 			return Drives::SyncFile(uP1);
 		case SYS_FILE_GETINFO:
-			RequireOutput(r, uP2, sizeof(SYSFILEINFO));
+			RequireRecords(r, uP2, sizeof(SYSFILEINFO));
 			return Drives::GetFileInfo(sPath, (SYSFILEINFO *)uP2);
 		case SYS_FILE_DELETE:
 			return Drives::DeleteFile(sPath);
@@ -579,12 +612,12 @@ static uintptr_t ServedCall(struct regs *r)
 			RequireInput(r, uP2, sizeof(SYSFILETIME));
 			return Drives::SetFileTime(sPath, (const SYSFILETIME *)uP2);
 		case SYS_FILE_SETATTRIBUTES:
-			return Drives::SetAttributes(sPath, uP2);
+			return (uP2 & ~FILEATTRIB_ALL) ? false : Drives::SetAttributes(sPath, uP2);
 		case SYS_DIR_READ:
 		{
 			const uint uMaxCount = (r->r8 < 1024) ? r->r8 : 1024; //The size of the buffer must not overflow.
 			RequireOutput(r, uP2, sizeof(uint));
-			RequireOutput(r, uP3, uMaxCount * sizeof(SYSFILEINFO));
+			RequireRecords(r, uP3, uMaxCount * sizeof(SYSFILEINFO));
 			return Drives::ReadDirectory(sPath, (uint *)uP2, (SYSFILEINFO *)uP3, uMaxCount);
 		}
 		case SYS_SFS_GETFREE:
@@ -597,7 +630,7 @@ static uintptr_t ServedCall(struct regs *r)
 //The system calls for the network. They have gNetworkLock, except those of TCP: these take the lock of a lane themselves, see Network.h.
 static bool IsNetworkCall(uintptr_t uCall)
 {
-	return uCall >= SYS_NET_GETINFO && uCall <= SYS_NET_UDP_RECEIVE;
+	return (uCall & SYS_GROUP_MASK) == SYS_GROUP_NETWORK;
 }
 
 static bool TakesOwnLock(uintptr_t uCall)
@@ -607,15 +640,23 @@ static bool TakesOwnLock(uintptr_t uCall)
 }
 
 //For the log (Scroll Lock): how often each system call ran, and how long it waited for locks. Several CPUs count at once.
-static volatile uint gCalls[256];
-static ui64 gWaited[256];		//Microseconds.
+#define STAT_GROUPS		0x40	//The numbers of the groups of system calls are below this.
+#define STAT_PER_GROUP	0x40	//And each has less calls than this.
+#define STAT_CALLS		(STAT_GROUPS * STAT_PER_GROUP)
+static volatile uint gCalls[STAT_CALLS];
+static ui64 gWaited[STAT_CALLS];	//Microseconds.
 
 static void CountCall(uint uCall, ui64 uWaited)
 {
-	(void)AtomicAdd(&gCalls[uCall & 255], 1);
+	if((uCall >> 8) >= STAT_GROUPS || (uCall & 0xFF) >= STAT_PER_GROUP)
+	{
+		return; //There is no such call.
+	}
+	const uint uIndex = (uCall >> 8) * STAT_PER_GROUP + (uCall & 0xFF);
+	(void)AtomicAdd(&gCalls[uIndex], 1);
 	if(uWaited)
 	{
-		(void)__atomic_fetch_add(&gWaited[uCall & 255], uWaited, __ATOMIC_RELAXED);
+		(void)__atomic_fetch_add(&gWaited[uIndex], uWaited, __ATOMIC_RELAXED);
 	}
 }
 
@@ -635,11 +676,12 @@ void SysCall_DumpStats(void)
 	}
 	Network::DumpStats();
 	Serial->Log("System calls that waited for locks:");
-	bool bShown[256] = { false };
+	static bool bShown[STAT_CALLS]; //Too large for the stack.
+	memset(bShown, 0, sizeof(bShown));
 	for(uint uRank = 0; uRank < 12; uRank++)
 	{
 		int iBest = -1;
-		for(uint uCall = 0; uCall < 256; uCall++)
+		for(uint uCall = 0; uCall < STAT_CALLS; uCall++)
 		{
 			if(!bShown[uCall] && gCalls[uCall] && (iBest < 0 || gWaited[uCall] > gWaited[iBest]))
 			{
@@ -651,8 +693,9 @@ void SysCall_DumpStats(void)
 			break;
 		}
 		bShown[iBest] = true;
-		Serial->Log("  call %d (%s): %u times, waited %llu us, %llu us each.", iBest,
-			IsStorageCall(iBest) ? "storage" : IsNetworkCall(iBest) ? "network" : "other", gCalls[iBest],
+		const uint uNumber = ((uint)iBest / STAT_PER_GROUP << 8) | ((uint)iBest % STAT_PER_GROUP);
+		Serial->Log("  call 0x%04x (%s): %u times, waited %llu us, %llu us each.", uNumber,
+			IsStorageCall(uNumber) ? "storage" : IsNetworkCall(uNumber) ? "network" : "other", gCalls[iBest],
 			gWaited[iBest], gWaited[iBest] / gCalls[iBest]);
 	}
 }
@@ -744,7 +787,7 @@ extern "C" void SysCall_Handler(struct regs *r)
 			r->rax = KBD->KillCommand();
 			break;
 		case SYS_TIME_GETTICKS:
-			r->rax = GetTickCount();
+			r->rax = GetTickCount64();
 			break;
 		case SYS_PROCESS_GETID:
 			r->rax = CurrentProcessId();
@@ -924,7 +967,7 @@ static uintptr_t Dispatch(struct regs *r)
 			break;
 		}
 		case SYS_MEM_GETINFO:
-			RequireOutput(r, uP1, sizeof(SYSMEMORYINFO));
+			RequireRecords(r, uP1, sizeof(SYSMEMORYINFO));
 			GetMemoryInfo((SYSMEMORYINFO *)uP1);
 			break;
 
@@ -966,7 +1009,7 @@ static uintptr_t Dispatch(struct regs *r)
 			}
 			break;
 		case SYS_SCREEN_GETINFO:
-			RequireOutput(r, uP1, sizeof(SYSSCREENINFO));
+			RequireRecords(r, uP1, sizeof(SYSSCREENINFO));
 			Console->GetInfo((SYSSCREENINFO *)uP1);
 			if(Pipes::Current())
 			{
@@ -984,7 +1027,7 @@ static uintptr_t Dispatch(struct regs *r)
 
 		//Graphics:
 		case SYS_GRAPHICS_GETMODE:
-			RequireOutput(r, uP2, sizeof(GRAPHICSMODE));
+			RequireRecords(r, uP2, sizeof(GRAPHICSMODE));
 			SyntheticVideo::WaitUntilReady();
 		{
 			MutexGuard Guard(&gDisplayLock);
@@ -1055,11 +1098,11 @@ static uintptr_t Dispatch(struct regs *r)
 		{
 			RequireInput(r, uP1, sizeof(SCREENINPUT));
 			const SCREENINPUT Input = *(const SCREENINPUT *)uP1; //Another thread can change it meanwhile.
-			uResult = RemoteScreen::Input(&Input, uP2 != 0);
+			uResult = IsReservedClear(Input) && RemoteScreen::Input(&Input, uP2 != 0);
 			break;
 		}
 		case SYS_DESKTOP_GETINFO:
-			RequireOutput(r, uP1, sizeof(SYSDESKTOPINFO));
+			RequireRecords(r, uP1, sizeof(SYSDESKTOPINFO));
 			uResult = Desktops::GetInfo((SYSDESKTOPINFO *)uP1);
 			break;
 		case SYS_DESKTOP_JOIN:
@@ -1073,7 +1116,7 @@ static uintptr_t Dispatch(struct regs *r)
 			{
 				CrashProcess("Invalid pointer passed to the kernel", r, 0);
 			}
-			RequireOutput(r, uP1, uP2 * sizeof(SYSFORMINFO));
+			RequireRecords(r, uP1, uP2 * sizeof(SYSFORMINFO));
 			uResult = Desktops::List((SYSFORMINFO *)uP1, uP2);
 			break;
 		case SYS_FORM_CREATE:
@@ -1113,7 +1156,7 @@ static uintptr_t Dispatch(struct regs *r)
 			uResult = Desktops::Draw(uP1, uP2, uP3, uP4, uP5);
 			break;
 		case SYS_FORM_WAITEVENT:
-			RequireOutput(r, uP1, sizeof(FORMEVENT));
+			RequireRecords(r, uP1, sizeof(FORMEVENT));
 			uResult = Desktops::WaitEvent((FORMEVENT *)uP1, uP2);
 			break;
 
@@ -1137,7 +1180,7 @@ static uintptr_t Dispatch(struct regs *r)
 			RequireInput(r, uP2, sizeof(FORMPREVIEW));
 			{
 				const FORMPREVIEW Preview = *(const FORMPREVIEW *)uP2; //Another thread can change it meanwhile.
-				uResult = Desktops::SetPreview(uP1, &Preview);
+				uResult = IsReservedClear(Preview) && Desktops::SetPreview(uP1, &Preview);
 			}
 			break;
 		case SYS_DESKTOP_CAPTURE:
@@ -1153,7 +1196,8 @@ static uintptr_t Dispatch(struct regs *r)
 		case SYS_KBD_GETTEXT:
 			RequireOutput(r, uP1, uP2);
 			RequireOutput(r, uP3, sizeof(LINEINPUT));
-			uResult = Editor->GetText((char *)uP1, uP2, (LINEINPUT *)uP3);
+			uResult = IsReservedClear(*(const LINEINPUT *)uP3) && !(((const LINEINPUT *)uP3)->uFlags & ~(LINEINPUT_TAB | LINEINPUT_TABBED | LINEINPUT_BACK | LINEINPUT_INSERT))
+				&& Editor->GetText((char *)uP1, uP2, (LINEINPUT *)uP3);
 			break;
 		case SYS_KBD_HASKEY:
 			uResult = KBD->CanGetKey();
@@ -1201,7 +1245,7 @@ static uintptr_t Dispatch(struct regs *r)
 			break;
 		}
 		case SYS_MOUSE_GETMOTION:
-			RequireOutput(r, uP1, sizeof(MOUSEMOTION));
+			RequireRecords(r, uP1, sizeof(MOUSEMOTION));
 			uResult = Mouse->GetMotion((MOUSEMOTION *)uP1);
 			break;
 
@@ -1243,7 +1287,7 @@ static uintptr_t Dispatch(struct regs *r)
 			GetDate((SystemDate *)uP1);
 			break;
 		case SYS_TIME_GETTICKS:
-			uResult = GetTickCount();
+			uResult = GetTickCount64();
 			break;
 
 		case SYS_TIME_SLEEP:
@@ -1255,11 +1299,11 @@ static uintptr_t Dispatch(struct regs *r)
 			uResult = ATA->ChannelCount();
 			break;
 		case SYS_ATA_GETCHANNEL:
-			RequireOutput(r, uP2, sizeof(SYSCHANNELINFO));
+			RequireRecords(r, uP2, sizeof(SYSCHANNELINFO));
 			uResult = ATA->GetChannelInfo(uP1, (SYSCHANNELINFO *)uP2);
 			break;
 		case SYS_ATA_GETDISK:
-			RequireOutput(r, uP3, sizeof(ATADISKINFO));
+			RequireRecords(r, uP3, sizeof(ATADISKINFO));
 			uResult = GetATADisk(uP1, uP2, (ATADISKINFO *)uP3);
 			break;
 		case SYS_ATA_ZEROSECTORS:
@@ -1272,7 +1316,7 @@ static uintptr_t Dispatch(struct regs *r)
 		//File system:
 		case SYS_SFS_GETDISK:
 			RequireText(r, uP1);
-			RequireOutput(r, uP2, sizeof(SYSSFSDISKINFO));
+			RequireRecords(r, uP2, sizeof(SYSSFSDISKINFO));
 			uResult = GetSFSDisk((const char *)uP1, (SYSSFSDISKINFO *)uP2);
 			break;
 		case SYS_SFS_FORMATSTEP:
@@ -1280,7 +1324,7 @@ static uintptr_t Dispatch(struct regs *r)
 			uResult = SFS->FormatStep(uP1, uP2, uP3, (uint *)uP4);
 			break;
 		case SYS_SFS_LISTDISKS:
-			RequireOutput(r, uP1, ((uP2 > 32) ? 32 : uP2) * sizeof(SYSDISKINFO));
+			RequireRecords(r, uP1, ((uP2 > 32) ? 32 : uP2) * sizeof(SYSDISKINFO));
 			uResult = Files->ListDisks((SYSDISKINFO *)uP1, (uP2 > 32) ? 32 : uP2);
 			break;
 		case SYS_SFS_GETFREE:
@@ -1324,14 +1368,14 @@ static uintptr_t Dispatch(struct regs *r)
 			uResult = Files->Sync((const char *)uP1);
 			break;
 		case SYS_SFS_GETCACHE:
-			RequireOutput(r, uP1, sizeof(SYSIOCACHEINFO));
+			RequireRecords(r, uP1, sizeof(SYSIOCACHEINFO));
 			IOCache->GetInfo((SYSIOCACHEINFO *)uP1);
 			break;
 		case SYS_SFS_SETCACHE:
 		{
 			RequireInput(r, uP1, sizeof(SYSIOCACHESETTINGS));
 			const SYSIOCACHESETTINGS Settings = *(const SYSIOCACHESETTINGS *)uP1; //The process can change it meanwhile.
-			uResult = Files->SetCache(&Settings);
+			uResult = IsReservedClear(Settings) && Files->SetCache(&Settings);
 			break;
 		}
 		case SYS_SFS_RECOVER:
@@ -1341,7 +1385,7 @@ static uintptr_t Dispatch(struct regs *r)
 		//Files and directories:
 		case SYS_FILE_OPEN:
 			RequireText(r, uP1);
-			uResult = Files->OpenFile((const char *)uP1, uP2);
+			uResult = (uP2 & ~FILE_OPEN_FLAGS) ? 0 : Files->OpenFile((const char *)uP1, uP2);
 			break;
 		case SYS_FILE_CLOSE:
 			uResult = Files->CloseFile(uP1);
@@ -1364,7 +1408,7 @@ static uintptr_t Dispatch(struct regs *r)
 			uResult = Files->GetFileSize(uP1);
 			break;
 		case SYS_FILE_LOCK:
-			uResult = Files->LockFile(uP1, uP2, uP3, uP4, uP5);
+			uResult = (uP4 <= FILE_LOCK_EXCLUSIVE) && Files->LockFile(uP1, uP2, uP3, uP4, uP5);
 			break;
 		case SYS_FILE_SYNC:
 			uResult = Files->SyncFile(uP1);
@@ -1374,7 +1418,7 @@ static uintptr_t Dispatch(struct regs *r)
 			break;
 		case SYS_FILE_GETINFO:
 			RequireText(r, uP1);
-			RequireOutput(r, uP2, sizeof(SYSFILEINFO));
+			RequireRecords(r, uP2, sizeof(SYSFILEINFO));
 			uResult = Files->GetFileInfo((const char *)uP1, (SYSFILEINFO *)uP2);
 			break;
 		case SYS_FILE_DELETE:
@@ -1401,14 +1445,14 @@ static uintptr_t Dispatch(struct regs *r)
 			break;
 		case SYS_FILE_SETATTRIBUTES:
 			RequireText(r, uP1);
-			uResult = Files->SetAttributes((const char *)uP1, uP2);
+			uResult = !(uP2 & ~FILEATTRIB_ALL) && Files->SetAttributes((const char *)uP1, uP2);
 			break;
 		case SYS_DIR_READ:
 		{
 			const uint uMaxCount = (uP4 < 1024) ? uP4 : 1024; //The size of the buffer must not overflow.
 			RequireText(r, uP1);
 			RequireOutput(r, uP2, sizeof(uint));
-			RequireOutput(r, uP3, uMaxCount * sizeof(SYSFILEINFO));
+			RequireRecords(r, uP3, uMaxCount * sizeof(SYSFILEINFO));
 			uResult = Files->ReadDirectory((const char *)uP1, (uint *)uP2, (SYSFILEINFO *)uP3, uMaxCount);
 			break;
 		}
@@ -1446,13 +1490,14 @@ static uintptr_t Dispatch(struct regs *r)
 			break;
 		//Network:
 		case SYS_NET_GETINFO:
-			RequireOutput(r, uP1, sizeof(SYSNETINFO));
+			RequireRecords(r, uP1, sizeof(SYSNETINFO));
 			uResult = Network::GetInfo((SYSNETINFO *)uP1);
 			break;
 		case SYS_NET_CONFIGURE:
 		{
 			RequireInput(r, uP1, sizeof(SYSNETINFO));
-			uResult = Network::Configure((const SYSNETINFO *)uP1);
+			const SYSNETINFO Info = *(const SYSNETINFO *)uP1; //The process can change it meanwhile.
+			uResult = IsReservedClear(Info) && Network::Configure(&Info);
 			break;
 		}
 		case SYS_NET_PING:
@@ -1476,7 +1521,7 @@ static uintptr_t Dispatch(struct regs *r)
 			break;
 		}
 		case SYS_NET_CONNECT:
-			uResult = Network::Connect(uP1, uP2, uP3, uP4, CurrentProcessId());
+			uResult = (uP4 & ~NET_NOWAIT) ? 0 : Network::Connect(uP1, uP2, uP3, uP4, CurrentProcessId());
 			break;
 		case SYS_NET_LISTEN:
 			uResult = Network::Listen(uP1, CurrentProcessId());
@@ -1486,7 +1531,7 @@ static uintptr_t Dispatch(struct regs *r)
 			break;
 		case SYS_NET_SEND:
 			RequireInput(r, uP2, uP3);
-			uResult = Network::Send(uP1, (const void *)uP2, uP3, uP4, CurrentProcessId());
+			uResult = (uP4 & ~NET_NOWAIT) ? NET_ERROR : Network::Send(uP1, (const void *)uP2, uP3, uP4, CurrentProcessId());
 			break;
 		case SYS_NET_RECEIVE:
 			RequireOutput(r, uP2, uP3);
@@ -1496,7 +1541,7 @@ static uintptr_t Dispatch(struct regs *r)
 			uResult = Network::Close(uP1, CurrentProcessId());
 			break;
 		case SYS_POWER_GETINFO:
-			RequireOutput(r, uP1, sizeof(SYSPOWERINFO));
+			RequireRecords(r, uP1, sizeof(SYSPOWERINFO));
 			uResult = Acpi::GetPowerInfo((SYSPOWERINFO *)uP1);
 			break;
 		case SYS_POWER_SETBRIGHTNESS:
@@ -1504,7 +1549,7 @@ static uintptr_t Dispatch(struct regs *r)
 			Acpi::WakeThread(); //It tells the other applications.
 			break;
 		case SYS_NET_GETPEER:
-			RequireOutput(r, uP2, sizeof(SYSNETPEER));
+			RequireRecords(r, uP2, sizeof(SYSNETPEER));
 			uResult = Network::GetPeer(uP1, (SYSNETPEER *)uP2, CurrentProcessId());
 			break;
 		case SYS_NET_UDP_OPEN:
@@ -1518,7 +1563,7 @@ static uintptr_t Dispatch(struct regs *r)
 			RequireOutput(r, uP2, uP3);
 			if(uP5)
 			{
-				RequireOutput(r, uP5, sizeof(SYSNETPEER));
+				RequireRecords(r, uP5, sizeof(SYSNETPEER));
 			}
 			uResult = Network::UdpReceive(uP1, (void *)uP2, uP3, uP4, (SYSNETPEER *)uP5, CurrentProcessId());
 			break;
@@ -1592,11 +1637,11 @@ static uintptr_t Dispatch(struct regs *r)
 			uResult = Mixer::SetVolume(uP1, uP2 != 0);
 			break;
 		case SYS_SOUND_GETSTATE:
-			RequireOutput(r, uP1, sizeof(SYSSOUNDSTATE));
+			RequireRecords(r, uP1, sizeof(SYSSOUNDSTATE));
 			Mixer::GetState((SYSSOUNDSTATE *)uP1);
 			break;
 		case SYS_SOUND_LISTEN:
-			uResult = Mixer::Listen(uP1);
+			uResult = (uP1 <= SOUNDLISTEN_TOO) && Mixer::Listen(uP1);
 			break;
 		case SYS_SOUND_READ:
 		{
@@ -1609,7 +1654,7 @@ static uintptr_t Dispatch(struct regs *r)
 		{
 			RequireOutput(r, uP1, sizeof(SYSDISKINFO));
 			MutexGuard Guard(&gStorageLock); //For the letters of the other disks.
-			uResult = Drives::Create((SYSDISKINFO *)uP1, uP2 != 0);
+			uResult = IsReservedClear(*(const SYSDISKINFO *)uP1) ? Drives::Create((SYSDISKINFO *)uP1, uP2 != 0) : 0;
 			break;
 		}
 		case SYS_DRIVE_REMOVE:
@@ -1631,7 +1676,7 @@ static uintptr_t Dispatch(struct regs *r)
 			{
 				RequireInput(r, uP3, Answer.uBytes);
 			}
-			uResult = Drives::Answer(uP1, &Answer, (Answer.uBytes <= DRIVE_MAX_DATA) ? (const void *)uP3 : NULL);
+			uResult = IsReservedClear(Answer) && Drives::Answer(uP1, &Answer, (Answer.uBytes <= DRIVE_MAX_DATA) ? (const void *)uP3 : NULL);
 			break;
 		}
 		case SYS_CLIPBOARD_GETCHANGES:
@@ -1657,7 +1702,7 @@ static uintptr_t Dispatch(struct regs *r)
 			const uint uMaxCount = (uP2 > 1024) ? 1024 : uP2;
 			if(uMaxCount > 0)
 			{
-				RequireOutput(r, uP1, uMaxCount * sizeof(DRIVERLISTITEM));
+				RequireRecords(r, uP1, uMaxCount * sizeof(DRIVERLISTITEM));
 			}
 			uResult = DriverLoader::List((DRIVERLISTITEM *)uP1, uMaxCount);
 			break;
@@ -1667,7 +1712,7 @@ static uintptr_t Dispatch(struct regs *r)
 			const uint uMaxCount = (uP2 > 1024) ? 1024 : uP2; //So that the size can not overflow.
 			if(uMaxCount > 0)
 			{
-				RequireOutput(r, uP1, uMaxCount * sizeof(LIBRARYINFO));
+				RequireRecords(r, uP1, uMaxCount * sizeof(LIBRARYINFO));
 			}
 			MutexGuard Guard(&gStorageLock);
 			uResult = Libraries::List((LIBRARYINFO *)uP1, uMaxCount);
@@ -1677,6 +1722,12 @@ static uintptr_t Dispatch(struct regs *r)
 			RequireOutput(r, uP1, uP2);
 			GetFailedLibrary((char *)uP1, uP2);
 			break;
+		case SYS_SYSTEM_GETVERSION:
+			uResult = TEDIOS_VERSION(TEDIOS_ABI_MAJOR, TEDIOS_ABI_MINOR);
+			break;
+		case SYS_PROCESS_GETFAILEDVERSION:
+			uResult = GetFailedVersion();
+			break;
 		case SYS_SYSTEM_ISUEFI:
 			uResult = Efi::Info() != NULL;
 			break;
@@ -1685,7 +1736,7 @@ static uintptr_t Dispatch(struct regs *r)
 			uResult = (uintptr_t)(byte)SFS->BootDisk();
 			break;
 		case SYS_CONSOLE_GETINFO:
-			RequireOutput(r, uP2, sizeof(SYSCONSOLEINFO));
+			RequireRecords(r, uP2, sizeof(SYSCONSOLEINFO));
 			uResult = GetConsoleInfo(uP1, (SYSCONSOLEINFO *)uP2);
 			break;
 		case SYS_CONSOLE_READ:
@@ -1742,7 +1793,7 @@ static uintptr_t Dispatch(struct regs *r)
 				RequireOutput(r, uP1, uMaxCount * sizeof(PROCESSINFO));
 			}
 			//Through a copy, because the list has a KLOCK.
-			PROCESSINFO *pList = uMaxCount ? (PROCESSINFO *)malloc(uMaxCount * sizeof(PROCESSINFO)) : NULL;
+			PROCESSINFO *pList = uMaxCount ? (PROCESSINFO *)calloc(uMaxCount, sizeof(PROCESSINFO)) : NULL;
 			uResult = ListProcesses(pList, pList ? uMaxCount : 0);
 			if(pList)
 			{
@@ -1764,7 +1815,7 @@ static uintptr_t Dispatch(struct regs *r)
 			const uint uFilled = (uP2 < uResult) ? uP2 : uResult;
 			if(uFilled > 0)
 			{
-				RequireOutput(r, uP1, uFilled * sizeof(SYSCPUINFO));
+				RequireRecords(r, uP1, uFilled * sizeof(SYSCPUINFO));
 			}
 			for(uint uCpu = 0; uCpu < uFilled; uCpu++)
 			{
@@ -1774,7 +1825,7 @@ static uintptr_t Dispatch(struct regs *r)
 			break;
 		}
 		case SYS_INTERRUPT_GETINFO:
-			RequireOutput(r, uP2, sizeof(SYSINTERRUPTINFO));
+			RequireRecords(r, uP2, sizeof(SYSINTERRUPTINFO));
 			uResult = IRQ_GetInfo(uP1, (SYSINTERRUPTINFO *)uP2);
 			break;
 		case SYS_INTERRUPT_SETCPU:
@@ -1837,7 +1888,7 @@ static uintptr_t Dispatch(struct regs *r)
 		{
 			RequireInput(r, uP2, sizeof(DEBUGCONTINUE));
 			const DEBUGCONTINUE Continue = *(const DEBUGCONTINUE *)uP2;
-			uResult = Debugging::Continue(uP1, &Continue);
+			uResult = IsReservedClear(Continue) && !(Continue.uFlags & ~(DEBUGCONTINUE_STEP | DEBUGCONTINUE_ONLY)) && Debugging::Continue(uP1, &Continue);
 			break;
 		}
 		case SYS_DEBUG_BREAK:
@@ -1872,7 +1923,7 @@ static uintptr_t Dispatch(struct regs *r)
 		{
 			const uint uMaxCount = (uP3 > MAX_DEBUG_THREADS) ? MAX_DEBUG_THREADS : uP3;
 			RequireOutput(r, uP2, uMaxCount * sizeof(DEBUGTHREAD));
-			DEBUGTHREAD *pList = (DEBUGTHREAD *)malloc(MAX_DEBUG_THREADS * sizeof(DEBUGTHREAD));
+			DEBUGTHREAD *pList = (DEBUGTHREAD *)calloc(MAX_DEBUG_THREADS, sizeof(DEBUGTHREAD));
 			if(pList)
 			{
 				uResult = Debugging::ListThreads(uP1, pList, uMaxCount);
@@ -1884,7 +1935,7 @@ static uintptr_t Dispatch(struct regs *r)
 		case SYS_DEBUG_LISTMODULES:
 		{
 			const uint uMaxCount = (uP3 > BINARY_MAX_LIBRARIES + 1) ? BINARY_MAX_LIBRARIES + 1 : uP3;
-			RequireOutput(r, uP2, uMaxCount * sizeof(DEBUGMODULE));
+			RequireRecords(r, uP2, uMaxCount * sizeof(DEBUGMODULE));
 			uResult = Debugging::ListModules(uP1, (DEBUGMODULE *)uP2, uMaxCount);
 			break;
 		}
@@ -1979,7 +2030,7 @@ static uintptr_t Dispatch(struct regs *r)
 			break;
 		}
 		case SYS_WIFI_GETSTATUS:
-			RequireOutput(r, uP1, sizeof(WIFISTATUS));
+			RequireRecords(r, uP1, sizeof(WIFISTATUS));
 			uResult = Wifi::GetStatus((WIFISTATUS *)uP1);
 			break;
 		case SYS_WIFI_SEARCH:
@@ -1996,7 +2047,7 @@ static uintptr_t Dispatch(struct regs *r)
 			RequireInput(r, uP1, sizeof(WIFICONNECT));
 			WIFICONNECT Request = *(const WIFICONNECT *)uP1; //The process can change its own meanwhile.
 			Request.sName[WIFI_MAX_NAME] = Request.sPassword[WIFI_MAX_PASSWORD] = '\0';
-			uResult = Wifi::Connect(&Request);
+			uResult = IsReservedClear(Request) && Wifi::Connect(&Request);
 			memset(&Request, 0, sizeof(Request));
 			break;
 		}
