@@ -22,9 +22,9 @@ static void GetInfo(SYSSCREENINFO *pOut)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void Console::PutCh(uchar c, bool bScroll)
+void Console::PutCh(uint uCharacter, bool bScroll)
 {
-	SysCall(SYS_SCREEN_PUTCH, c, bScroll);
+	SysCall(SYS_SCREEN_PUTCH, uCharacter, bScroll);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -115,13 +115,13 @@ ushort Console::Height(void)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void Console::FillLine(ushort uX, ushort uY, uchar cChar, ushort uLength)
+void Console::FillLine(ushort uX, ushort uY, uint uCharacter, ushort uLength)
 {
 	GotoXY(uX, uY);
 
 	for(ushort uPos = 0; uPos < uLength; uPos++)
 	{
-		PutCh(cChar, false);
+		PutCh(uCharacter, false);
 	}
 }
 

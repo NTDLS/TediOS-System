@@ -24,7 +24,7 @@ namespace HostedConsole {
 	bool Detach(uint uId);							//Only one that was attached.
 	bool GetInfo(uint uId, SYSCONSOLEINFO *pOut);	//False once the process was killed.
 	//uWidth characters for each line: the low byte is the character, the high one its colors.
-	bool ReadLines(uint uId, uint uLine, uint uCount, ushort *pOut);
+	bool ReadLines(uint uId, uint uLine, uint uCount, SCREENCELL *pOut);
 	bool SendKey(uint uId, const KEYPRESS *pKey);
 	bool Break(uint uId);							//CTRL+C
 	//For an application without forms: waits for the next change after GetInfo(). False if the time was up, or it is gone.

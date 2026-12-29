@@ -22,7 +22,7 @@ namespace Keyboard {
 	typedef bool (*COMPLETEPROC)(void *pUserData, char *sLine, uint uMaxSize, int *pPosition, bool bBack);
 	char *GetLine(uint *pOutLength = NULL, COMPLETEPROC pComplete = NULL, void *pUserData = NULL);
 	void Pause(const char *sText);
-	char GetKey(void);				//Waits for a key. Returns 0 for a key without a character, like the arrows.
+	uint GetKey(void);				//Waits for a key. Returns its code point, or 0 for a key without a character, like the arrows.
 	void GetKey(KEYPRESS *pOut);	//Waits for a key. Also has the arrows, function keys, Shift, Ctrl and Alt.
 	bool TryGetKey(KEYPRESS *pOut);	//The same, but returns false if no key has been pressed.
 	bool HasKey(void);				//Is there one for GetKey()? It stays there.

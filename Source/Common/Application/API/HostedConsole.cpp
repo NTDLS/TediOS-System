@@ -31,7 +31,7 @@ bool HostedConsole::GetInfo(uint uId, SYSCONSOLEINFO *pOut)
 	return SysCall(SYS_CONSOLE_GETINFO, uId, (uintptr_t)pOut) != 0;
 }
 
-bool HostedConsole::ReadLines(uint uId, uint uLine, uint uCount, ushort *pOut)
+bool HostedConsole::ReadLines(uint uId, uint uLine, uint uCount, SCREENCELL *pOut)
 {
 	return SysCall(SYS_CONSOLE_READ, uId, uLine, uCount, (uintptr_t)pOut) != 0;
 }
