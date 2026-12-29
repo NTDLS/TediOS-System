@@ -152,6 +152,15 @@ char getbootdisk_np(void);
 
 The letter of the disk that TediOS started from, like `'C'`, for the files in its `System` directory. Not every system has it on `C:`.
 
+## Headers that TediOS adds
+
+| Header | What it has |
+|---|---|
+| `<alloca.h>` | `void *alloca(size_t size)`, a macro: memory on the stack, gone when the function returns. |
+| `<limits.h>` | As of Newlib, and `LLONG_MIN`, `LLONG_MAX` and `ULLONG_MAX` also in C++. |
+| `<sys/ioctl.h>` | `ioctl()`, and `_IO`, `_IOR`, `_IOW` and `_IOWR`, which make the number of a request as Linux does. |
+| `<sys/random.h>` | `int getentropy(void *pBuffer, size_t uBytes);` |
+
 ## What is missing
 
 `fork()`, `exec*()`, `popen()`, `dlopen()`, `sbrk()` and IPv6. Their headers can be there, so using one is a

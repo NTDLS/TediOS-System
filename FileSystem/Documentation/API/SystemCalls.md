@@ -416,6 +416,7 @@ TCP/IP over the first network card that is found. An IP address is a `uint` with
 | 236 | `SYS_SHARED_MAP` | `(uint uShared, uint uAccess)` -> its address in this process, 0 if it failed. `SYS_MEM_RELEASE` of all of it takes it away. |
 | 237 | `SYS_SHARED_GETSIZE` | `(uint uShared)` -> its bytes, 0 if it is not shared memory. |
 | 238 | `SYS_HANDLE_CLOSE` | `(uint uHandle)` -> bool. A channel or shared memory. |
+| 242 | `SYS_SHARED_DUPLICATE` | `(uint uShared)` -> another handle of the same shared memory, 0 if it failed. |
 
 ```cpp
 typedef struct _tag_Channel_Message {

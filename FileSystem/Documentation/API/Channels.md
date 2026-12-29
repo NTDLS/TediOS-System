@@ -78,6 +78,7 @@ namespace SharedMemory {
 	bool Unmap(void *pAddress, uintptr_t uBytes);
 	uintptr_t Size(uint uShared);
 	bool Close(uint uShared);
+	uint Duplicate(uint uShared);
 }
 ```
 
@@ -88,6 +89,7 @@ namespace SharedMemory {
 | `Unmap()` | Takes a mapping away. It has to be all of it: the address of `Map()` and the size of `Size()` |
 | `Size()` | Its bytes, 0 if the handle is not shared memory |
 | `Close()` | Closes the handle. The mappings stay |
+| `Duplicate()` | Another handle of the same memory, for a second owner that closes it on its own. 0 if it failed |
 
 The memory is freed once no process has a handle or a mapping of it, and no message that waits has it. What one process writes, the others see at
 once: use [atomic functions](Threads.md) or messages to say when something is there. A mapping is among the addresses of [Memory](Memory.md), where
