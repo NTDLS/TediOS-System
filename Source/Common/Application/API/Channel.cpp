@@ -3,6 +3,7 @@
 #define _API_CHANNEL_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "../../STDLib.H"
 #include "Channel.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -38,6 +39,7 @@ uint Channel::Parent(void)
 uint Channel::Send(uint uChannel, const void *pData, uint uBytes, const uint *pHandles, uint uHandles, uint uTimeout)
 {
 	CHANNELMESSAGE Message;
+	memset(&Message, 0, sizeof(Message));
 	Message.pData = (void *)pData;
 	Message.uBytes = uBytes;
 	Message.pHandles = (uint *)pHandles;
@@ -48,6 +50,7 @@ uint Channel::Send(uint uChannel, const void *pData, uint uBytes, const uint *pH
 uint Channel::Receive(uint uChannel, void *pData, uint *puBytes, uint *pHandles, uint *puHandles, uint uTimeout)
 {
 	CHANNELMESSAGE Message;
+	memset(&Message, 0, sizeof(Message));
 	Message.pData = pData;
 	Message.uBytes = *puBytes;
 	Message.pHandles = pHandles;

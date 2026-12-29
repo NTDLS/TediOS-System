@@ -53,6 +53,9 @@ private:
 	char *pLine;
 	uint uLineSize;
 	uint uLineLength;
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

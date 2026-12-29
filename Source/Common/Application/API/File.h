@@ -41,6 +41,9 @@ private:
 	File &operator=(const File &);
 
 	uint uHandle; //0 when closed.
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

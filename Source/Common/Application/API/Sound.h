@@ -25,7 +25,7 @@
 
 class SoundStream {
 public:
-	SoundStream(void) : uId(0), uSize(0) { }
+	SoundStream(void);
 	~SoundStream(void) { this->Close(); }
 
 	//A longer buffer needs less attention, a shorter one is heard sooner. At most 5 seconds. False without memory, or with too many streams.
@@ -51,6 +51,9 @@ private:
 
 	uint uId;
 	uint uSize;
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

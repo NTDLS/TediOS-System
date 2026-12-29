@@ -17,7 +17,8 @@ void GetTime(SystemTime *pOut);		//The time of the clock of the system.
 void GetDate(SystemDate *pOut);
 int DayNumber(int iYear, int iMonth, int iDay);		//Days since 1970-01-01.
 void DateOfDay(uint uDays, SystemDate *pOut);		//The other way.
-uint GetTickCount(void);
+uint GetTickCount(void);			//Milliseconds since the start. Starts over after 49 days: compare differences.
+ui64 GetTickCount64(void);		//The same without starting over.
 bool Sleep(uint uMilliseconds); //Without using the CPU. False if CTRL+C ended it early.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

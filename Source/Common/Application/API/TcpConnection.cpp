@@ -126,4 +126,11 @@ bool TcpConnection::GetPeer(SYSNETPEER *pOut)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void TcpConnection::ReservedTcpConnection1(void) {}
+void TcpConnection::ReservedTcpConnection2(void) {}
+void TcpConnection::ReservedTcpConnection3(void) {}
+void TcpConnection::ReservedTcpConnection4(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

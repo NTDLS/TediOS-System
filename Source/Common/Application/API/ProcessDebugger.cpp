@@ -63,6 +63,7 @@ bool ProcessDebugger::Continue(void)
 bool ProcessDebugger::Step(uint uThread, ui64 uFrom, ui64 uTo, bool bOnly)
 {
 	DEBUGCONTINUE How;
+	memset(&How, 0, sizeof(How));
 	How.uThread = uThread;
 	How.uFlags = DEBUGCONTINUE_STEP | (bOnly ? DEBUGCONTINUE_ONLY : 0);
 	How.uFrom = uFrom;

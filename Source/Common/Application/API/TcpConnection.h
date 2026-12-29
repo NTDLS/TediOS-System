@@ -40,6 +40,16 @@ private:
 
 	friend class TcpListener;
 	uint uHandle; //0 when closed.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedTcpConnection1(void);
+	virtual void ReservedTcpConnection2(void);
+	virtual void ReservedTcpConnection3(void);
+	virtual void ReservedTcpConnection4(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

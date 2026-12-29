@@ -75,6 +75,11 @@ void DateOfDay(uint uDays, SystemDate *pOut)
 
 uint GetTickCount(void)
 {
+	return (uint)SysCall(SYS_TIME_GETTICKS);
+}
+
+ui64 GetTickCount64(void)
+{
 	return SysCall(SYS_TIME_GETTICKS);
 }
 

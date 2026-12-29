@@ -29,7 +29,7 @@
 
 class DriveServer {
 public:
-	DriveServer(void) : uId(0), cLetter(0) { }
+	DriveServer(void);
 	~DriveServer(void) { this->Remove(); }
 
 	//The letter is the one that it gets if that is free. A hidden one is not in the list of disks, and has a digit as its letter: whoever knows a path
@@ -54,6 +54,9 @@ private:
 
 	uint uId;
 	char cLetter;
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

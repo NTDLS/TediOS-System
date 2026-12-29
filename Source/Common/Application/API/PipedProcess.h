@@ -47,6 +47,9 @@ private:
 
 	uint uId;		//INPUT_NONE if there is none.
 	bool bEnded;
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 class PipedProcess {
@@ -72,6 +75,9 @@ private:
 	PipedProcess &operator=(const PipedProcess &);
 
 	uint uId;
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 //For the application that was started: takes the next bytes of its input, and waits until there are some. 0 at the end, if there is none, or

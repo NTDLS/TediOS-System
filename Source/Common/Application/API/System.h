@@ -14,6 +14,9 @@
 void GetMemoryInfo(SYSMEMORYINFO *pOut); //The memory of the PC, from the kernel.
 void GetRandomBytes(void *pOut, uint uBytes); //That nobody can guess, like for keys. For a game, rand() is enough.
 bool IsUefi(void); //Has the PC started TediOS with UEFI? Otherwise with a BIOS.
+//Of the TediOS that runs: TEDIOS_VERSION_MAJOR() and TEDIOS_VERSION_MINOR() of it. The one that the application was built for is TEDIOS_ABI_MAJOR and
+//	TEDIOS_ABI_MINOR, and it only runs on that one or a newer one.
+uint GetSystemVersion(void);
 void Reboot(void); //At once, without asking the forms. Does not return.
 void ShutDown(bool bRestart); //Returns at once. The forms are asked to close first, and have 15 seconds for it. Turns off, or restarts.
 void Abort(const char *sReason); //Terminates the process as crashed, does not return.
