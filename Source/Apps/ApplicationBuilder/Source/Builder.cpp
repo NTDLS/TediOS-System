@@ -452,9 +452,54 @@ void Builder::AddLibraries(const List<BuildTarget *> &Targets)
 			this->AddLibrary(this->CommonDirectories[uCommon], Files::Name(Directories[uDirectory]), Targets);
 		}
 	}
+	this->AddNeighborLibraries(Targets);
 	for(uint uLibrary = 0; uLibrary < this->Libraries.Count(); uLibrary++)
 	{
 		this->AddLibrarySources(this->Libraries[uLibrary]);
+	}
+}
+
+//A library that is used, but that none of the directories in Common has, can be in another repository next to TediOS: TediOS-Graphics has OpenGL.
+//	Only what is used comes from there, not all that such a repository has.
+void Builder::AddNeighborLibraries(const List<BuildTarget *> &Targets)
+{
+	const List<String> Neighbors = Files::InDirectory(Files::Directory(Files::Directory(this->SourceDirectory)), true);
+	List<String> Used;
+	for(uint uTarget = 0; uTarget < Targets.Count(); uTarget++)
+	{
+		Used.Add(Targets[uTarget]->Libraries);
+	}
+	for(uint uLibrary = 0; uLibrary < this->Libraries.Count(); uLibrary++)
+	{
+		Used.Add(this->Libraries[uLibrary]->NamedLibraries);
+	}
+	//What an added library uses comes to the end of the list.
+	for(uint uName = 0; uName < Used.Count(); uName++)
+	{
+		const String Name = Used[uName];
+		for(uint uNeighbor = 0; uNeighbor < Neighbors.Count() && !this->FindLibrary(Name); uNeighbor++)
+		{
+			const String Common = Neighbors[uNeighbor] + "\\Source\\Common";
+			if(!Files::Name(Neighbors[uNeighbor]).Start(7).IsSameName("TediOS-") || !Files::DirectoryExists(Common + "\\" + Name))
+			{
+				continue;
+			}
+			bool bKnown = false;
+			for(uint uCommon = 0; uCommon < this->CommonDirectories.Count() && !bKnown; uCommon++)
+			{
+				bKnown = Common.IsSameName(this->CommonDirectories[uCommon].Text());
+			}
+			if(!bKnown)
+			{
+				this->CommonDirectories.Add(Common);
+			}
+			this->AddLibrary(Common, Name, Targets);
+			const Library *pAdded = this->FindLibrary(Name);
+			if(pAdded)
+			{
+				Used.Add(pAdded->NamedLibraries);
+			}
+		}
 	}
 }
 
@@ -773,6 +818,8 @@ void Builder::AddProject(BuildTarget *pTarget, const String &ObjectDirectory)
 	const String More = pProject->AllCompilerOptions();
 	Options.All += More.IsEmpty() ? More : String(" ") + More;
 	Options.Cpp += pProject->Standard.Is("gnu++98") ? String() : String(" -std=") + pProject->Standard;
+	//Again after the options of the libraries, such as -fexceptions of LibStdCxx: what the project says wins.
+	Options.Cpp += More.IsEmpty() ? More : String(" ") + More;
 
 	(void)pProject->ReadFiles();
 	StringSet Made(true);

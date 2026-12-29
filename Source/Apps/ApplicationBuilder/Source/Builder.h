@@ -29,6 +29,7 @@ private:
 	void Compile(const List<BuildTarget *> &Cleaned);
 
 	void FindCommonDirectories(const List<BuildTarget *> &Targets);
+	void AddNeighborLibraries(const List<BuildTarget *> &Targets);
 	String GetSourceOptions(const String &SourceRoot);
 	String GetNeighborOption(void);
 	bool IsOnDemand(const String &Name);

@@ -267,6 +267,13 @@ bool HostWrite(unsigned int uHandle, const void *pIn, unsigned int uBytes)
 	return WriteFile(HandleOf(uHandle), pIn, uBytes, &uWritten, NULL) && uWritten == uBytes;
 }
 
+bool HostSeek(unsigned int uHandle, unsigned long long uPosition)
+{
+	LARGE_INTEGER Position;
+	Position.QuadPart = (LONGLONG)uPosition;
+	return SetFilePointerEx(HandleOf(uHandle), Position, NULL, FILE_BEGIN) != 0;
+}
+
 bool HostSize(unsigned int uHandle, unsigned long long *pSize)
 {
 	LARGE_INTEGER Size;

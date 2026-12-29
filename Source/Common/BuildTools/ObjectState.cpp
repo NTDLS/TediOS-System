@@ -16,6 +16,72 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//What FindEarlier() has found, for all jobs: it asks the disk about every header once for each directory that is searched before its own. With the
+//	thousands of headers and hundreds of directories of something like WebKit, doing that again for each file takes more time than compiling it.
+//Not in the cache: a Mutex has no constructor, it is unlocked because global memory starts as zeros.
+static Mutex EarlierMutex;
+
+typedef struct _tag_Earlier_Cache {
+	StringSet Directories;			//The sets of directories, and their numbers.
+	StringSet Headers;				//A set and a header. The number is the place in Found.
+	List<List<String> *> Found;
+	_tag_Earlier_Cache(void) : Directories(true), Headers(true) { }
+} EARLIERCACHE;
+
+//Made by the first ObjectState, before there are jobs: inside TediOS, nothing calls the constructors of global objects.
+static EARLIERCACHE *gpEarlier = NULL;
+
+ObjectState::ObjectState(void) : Paths(true)
+{
+	if(!gpEarlier)
+	{
+		gpEarlier = new EARLIERCACHE();
+	}
+}
+
+//The number of this set of directories.
+static uint NumberOfSet(const List<String> &Searched)
+{
+	String All;
+	for(uint uDirectory = 0; uDirectory < Searched.Count(); uDirectory++)
+	{
+		All += Searched[uDirectory] + "|";
+	}
+	EarlierMutex.Lock();
+	gpEarlier->Directories.Add(All.Text(), gpEarlier->Directories.Count());
+	const uint uSet = *gpEarlier->Directories.Find(All.Text());
+	EarlierMutex.Unlock();
+	return uSet;
+}
+
+//FindEarlier(), but each only once. Jobs that end at the same time all call it: the disk is asked without the lock.
+const List<String> &ObjectState::Earlier(const List<String> &Searched, uint uSet, const String &Header)
+{
+	char sSet[16];
+	snprintf(sSet, sizeof(sSet), "%u ", uSet);
+	const String Key = String(sSet) + Header;
+	EarlierMutex.Lock();
+	const uint *pNumber = gpEarlier->Headers.Find(Key.Text());
+	const List<String> *pKnown = pNumber ? gpEarlier->Found[*pNumber] : NULL;
+	EarlierMutex.Unlock();
+	if(pKnown)
+	{
+		return *pKnown;
+	}
+	List<String> *pFound = new List<String>(FindEarlier(Searched, Header));
+	EarlierMutex.Lock();
+	if(gpEarlier->Headers.Add(Key.Text(), gpEarlier->Found.Count()))
+	{
+		gpEarlier->Found.Add(pFound);
+	}
+	else{
+		delete pFound; //Another job was faster.
+		pFound = gpEarlier->Found[*gpEarlier->Headers.Find(Key.Text())];
+	}
+	EarlierMutex.Unlock();
+	return *pFound;
+}
+
 String ObjectState::ListPath(const String &Object)
 {
 	return Object + ".d";
@@ -57,14 +123,7 @@ bool ObjectState::IsCurrent(const Job *pJob)
 		return false;
 	}
 	const List<String> Searched = IncludeDirectories(pJob);
-	String AllSearched;
-	for(uint uDirectory = 0; uDirectory < Searched.Count(); uDirectory++)
-	{
-		AllSearched += Searched[uDirectory] + "|";
-	}
-	this->Directories.Add(AllSearched.Text(), this->Directories.Count());
-	char sSet[16];
-	snprintf(sSet, sizeof(sSet), "%u ", *this->Directories.Find(AllSearched.Text()));
+	const uint uSet = NumberOfSet(Searched);
 	StringSet Known(true); //The paths in Lines, filled when it is needed.
 	for(uint uLine = 1; uLine + 1 < Lines.Count(); uLine += 2)
 	{
@@ -76,12 +135,7 @@ bool ObjectState::IsCurrent(const Job *pJob)
 		{
 			return false;
 		}
-		const String Header = String(sSet) + Lines[uLine];
-		if(this->Headers.Add(Header.Text(), this->Earlier.Count()))
-		{
-			this->Earlier.Add(FindEarlier(Searched, Lines[uLine]));
-		}
-		const List<String> &Found = this->Earlier[*this->Headers.Find(Header.Text())];
+		const List<String> &Found = Earlier(Searched, uSet, Lines[uLine]);
 		if(Found.Count() && !Known.Count())
 		{
 			for(uint uPath = 1; uPath + 1 < Lines.Count(); uPath += 2)
@@ -110,6 +164,7 @@ void ObjectState::Save(const Job *pJob, bool bSavedBefore)
 {
 	String Text = pJob->CommandLine() + "\r\n";
 	const List<String> Searched = IncludeDirectories(pJob);
+	const uint uSet = NumberOfSet(Searched);
 	const List<String> Used = ReadList(pJob);
 	List<String> Paths;
 	StringSet Known(true);
@@ -123,7 +178,7 @@ void ObjectState::Save(const Job *pJob, bool bSavedBefore)
 	//Also for those that are added here, as IsCurrent() looks at all of them: with directories inside each other, one can hide another one too.
 	for(uint uNext = 0; uNext < Paths.Count(); uNext++)
 	{
-		const List<String> Found = FindEarlier(Searched, String(Paths[uNext])); //A copy: Paths grows.
+		const List<String> &Found = Earlier(Searched, uSet, String(Paths[uNext])); //A copy: Paths grows.
 		for(uint uFound = 0; uFound < Found.Count(); uFound++)
 		{
 			if(Known.Add(Found[uFound].Text()))

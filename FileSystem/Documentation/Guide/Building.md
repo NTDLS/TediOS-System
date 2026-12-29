@@ -25,6 +25,28 @@ does not need them:
 `GCC_HOME`, `NASM_EXE` and `MINGW_HOME` are environment variables of Windows. Set them when the tools are somewhere else. The kernel and
 the applications are 64-bit.
 
+### On another computer
+
+Everything that building needs is in the repositories or in `C:\tOSBuildTools`.
+
+1. Copy `C:\tOSBuildTools`, to the same place. To compile, `x86_64-elf-tools-windows`, `nasm-3.02-win64` and `mingw-w64` are enough: `Work` can
+   be left out, and `Downloads` is only for [updating a library](#updating-a-library).
+2. Put all the `TediOS-` repositories side by side in one directory, with a path of less than 100 characters, as some files are deep.
+3. Build as usual. The first time, WebKit takes hours.
+
+What happens on the way, and needs nothing from you:
+
+- The builder lets `cc1.exe` and `cc1plus.exe` use 4 GB of memory instead of 2, which the largest files of WebKit need: it changes one bit in those
+  two files the first time, also in a newly downloaded compiler. Without that, the build ends with `cc1plus.exe: out of memory`.
+
+Outside the two places, a computer needs Windows, Git to get the repositories, and the .NET 10 SDK for the tools around the build (below).
+
+### Updating a library
+
+The build compiles sources that are in the repositories, with what the library's own scripts made. Only another version of a library needs more
+tools, all in `C:\tOSBuildTools` too: `python311` (with mako, PyYAML and packaging), `msys64` (MSYS2, with bison, flex, make and Perl), CMake, Ruby,
+gperf and Ninja (in `mingw-w64`). The `README.txt` of each library says how, and for WebKit `Config\regenerate.bat` does all of it.
+
 **The [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)** is only for the tools around it, like those that start a
 virtual machine or copy files to it. Building TediOS does not need it. It needs `dotnet` in the `PATH`.
 

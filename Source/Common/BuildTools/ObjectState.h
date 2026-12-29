@@ -15,7 +15,7 @@
 
 class ObjectState {
 public:
-	ObjectState(void) : Paths(true), Directories(true), Headers(true) { }
+	ObjectState(void);
 	bool IsCurrent(const Job *pJob);			//The same command made the object from the same files.
 	static void Remove(const Job *pJob);		//Before compiling: what is there is not used again, also if the build is stopped.
 	//After compiling. A file that was changed in the second in which the job started can have been read before or after that: normally the object is then
@@ -29,13 +29,10 @@ private:
 	static List<String> ReadList(const Job *pJob);
 	static List<String> IncludeDirectories(const Job *pJob);
 	static List<String> FindEarlier(const List<String> &Directories, const String &Header);
+	static const List<String> &Earlier(const List<String> &Searched, uint uSet, const String &Header);
 	//Many files include the same headers, so each is only looked up once.
 	StringSet Paths;
 	List<String> Stamps;
-	//What FindEarlier() found: by the number of the directories in their set, and the header. The number in Headers is the place in Earlier.
-	StringSet Directories;
-	StringSet Headers;
-	List<List<String> > Earlier;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

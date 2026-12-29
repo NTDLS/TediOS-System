@@ -135,6 +135,20 @@ int raise(int iSignal)
 	return 0;
 }
 
+//Nothing can send a signal to another thread. It can be asked whether it is there.
+int pthread_kill(pthread_t uThread, int iSignal)
+{
+	if(iSignal < 0 || iSignal >= NSIG)
+	{
+		return EINVAL;
+	}
+	if(uThread != pthread_self())
+	{
+		return (iSignal == 0) ? 0 : ENOTSUP;
+	}
+	return (iSignal == 0 || raise(iSignal) == 0) ? 0 : errno;
+}
+
 //A handler always runs on the stack of the thread.
 int sigaltstack(const stack_t *__restrict, stack_t *__restrict pOld)
 {

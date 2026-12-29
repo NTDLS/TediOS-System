@@ -388,6 +388,11 @@ uint File::Write(const void *pIn, uint uBytes)
 	return HostWrite(this->uHandle, pIn, uBytes) ? uBytes : FILE_ERROR;
 }
 
+bool File::Seek(ui64 uPosition)
+{
+	return HostSeek(this->uHandle, uPosition);
+}
+
 ui64 File::Size(void)
 {
 	unsigned long long uSize;

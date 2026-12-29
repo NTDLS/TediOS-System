@@ -41,6 +41,7 @@ void HostFree(void *pMemory);
 unsigned int HostOpen(const char *sPath, bool bWrite, bool bCreate, bool bTruncate);
 bool HostRead(unsigned int uHandle, void *pOut, unsigned int uBytes, unsigned int *pRead);
 bool HostWrite(unsigned int uHandle, const void *pIn, unsigned int uBytes);
+bool HostSeek(unsigned int uHandle, unsigned long long uPosition);
 bool HostSize(unsigned int uHandle, unsigned long long *pSize);
 void HostClose(unsigned int uHandle);
 bool HostGetInfo(const char *sPath, HOSTFILE *pOut);
