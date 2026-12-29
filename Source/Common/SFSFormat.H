@@ -84,6 +84,7 @@ typedef struct _tag_SFS_Repair {
 	uint uIndex;
 	uint uLostSectors;	//Returned by SFSREPAIR_COPY: how many sectors could not be read.
 	INDEXENTRY Entry;
+	uint uReserved[4];
 } SFSREPAIR;
 
 #define SFS_MAX_MOVE_BYTES	65536u
@@ -97,6 +98,7 @@ typedef struct _tag_SFS_Move {
 	uint uPrevious;		//The block of the file before uFrom. 0 if uFrom is the first one, then the directory entry has the link to it:
 	uint uEntryBlock;
 	uint uEntryIndex;
+	uint uReserved[4];
 } SFSMOVE;
 
 //How much of a disk the file system gets when it is formatted, in sectors. After that is the room for UEFI, if there is any.

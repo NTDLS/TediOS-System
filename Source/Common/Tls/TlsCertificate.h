@@ -52,6 +52,9 @@ private:
 
 	STATE *pState;		//NULL if there is none.
 	char sError[TLS_CERTIFICATE_ERROR];
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

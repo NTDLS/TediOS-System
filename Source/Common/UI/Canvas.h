@@ -57,6 +57,9 @@ private:
 	int iWidth;
 	int iHeight;
 	byte uFont[GRAPHICS_FONT_BYTES];
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

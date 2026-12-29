@@ -49,6 +49,9 @@ private:
 
 	TextBuffer *pOut;
 	bool bFirst;		//Nothing is in this object or list yet.
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
