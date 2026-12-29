@@ -88,5 +88,5 @@ again too: they would not start.
 |---|---|
 | Libraries in one process | 32 (`BINARY_MAX_LIBRARIES`) |
 | All libraries in memory | 1.5 GB of addresses (`PROCESS_LIBRARY_ADDRESS` to `PROCESS_LIBRARY_LIMIT`) |
-| An application or library | 64 MB |
+| An application or library | 192 MB |
 | The name of a library | 31 characters |

@@ -18,7 +18,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define IMAGE_MAX_MEMORY	(64u * ONEMEGABYTE)
+#define IMAGE_MAX_MEMORY	(192u * ONEMEGABYTE)	//The stack of the process is above, below PROCESS_LIMIT_ADDRESS. The Browser needs more than 64 MB.
 #define MAX_NOTE_BYTES		4096
 
 static uint WholePages(ui64 uBytes)
