@@ -96,11 +96,16 @@ bool Consoles::IsFront(void)
 	return !Scheduler::CanWait() || (pCurrent == gFront && !pCurrent->pDesktop);
 }
 
-static bool WaitForFront(void)
+static bool WaitForFront(bool bForGraphics)
 {
 	uint uSeen = gFrontQueue.uGeneration;
 	while(!Consoles::IsFront())
 	{
+		//A host can attach while the thread waits to start graphics. Nobody could bring the console to the front then.
+		if(bForGraphics && Consoles::Current()->bHosted)
+		{
+			Consoles::RequestSwitch(Consoles::Current()->uIndex);
+		}
 		if(CurrentProcess()->bKilled || Scheduler::Wait(&gFrontQueue, uSeen, WAIT_FOREVER, true) == WAKE_KILLED)
 		{
 			return false;
@@ -110,18 +115,23 @@ static bool WaitForFront(void)
 	return true;
 }
 
-bool Consoles::LockFront(void)
+static bool LockWhenFront(bool bForGraphics)
 {
-	while(WaitForFront())
+	while(WaitForFront(bForGraphics))
 	{
 		Scheduler::Lock(&gDisplayLock);
-		if(IsFront())
+		if(Consoles::IsFront())
 		{
 			return true;
 		}
 		Scheduler::Unlock(&gDisplayLock); //Another one came to the front in between.
 	}
 	return false;
+}
+
+bool Consoles::LockFront(void)
+{
+	return LockWhenFront(false);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -248,7 +258,7 @@ bool Consoles::LockForGraphics(void)
 	{
 		RequestSwitch(Current()->uIndex);
 	}
-	return LockFront();
+	return LockWhenFront(true);
 }
 
 bool Consoles::StartGraphics(uint uWidth, uint uHeight)
@@ -438,6 +448,77 @@ bool Consoles::CanUseGraphics(void)
 	return !Current()->bTextOnly && !Current()->pPipe;
 }
 
+//Can a host attach to it? With gDisplayLock.
+static bool IsAttachable(const VCONSOLE *pConsole)
+{
+	return pConsole != &gShellConsole && pConsole->bInUse && !pConsole->bHosted && !pConsole->pDesktop && !pConsole->pPipe
+		&& !pConsole->uGraphicsWidth;
+}
+
+bool Consoles::Attach(uint uProcessId, uint *pId)
+{
+	MutexGuard Guard(&gDisplayLock);
+	const uint uFlags = KLock_Acquire(&gProcessLock);
+	const PROCESS *pProcess = uProcessId ? FindProcess(uProcessId) : NULL;
+	VCONSOLE *pConsole = pProcess ? pProcess->pConsole : NULL; //That stays as long as gDisplayLock.
+	KLock_Release(&gProcessLock, uFlags);
+
+	//Not the own one: its keys would have to come from itself.
+	if(!pConsole || pConsole == Current() || !IsAttachable(pConsole))
+	{
+		return false;
+	}
+	const uint uKeys = KLock_Acquire(&gInputLock);
+	pConsole->uKeyCount = 0;
+	KLock_Release(&gInputLock, uKeys);
+
+	pConsole->bAttached = true;
+	StartHosting(pConsole, NULL);
+	*pId = pConsole->uProcessId;
+	PS2Controller::WakeWaiters();		//Its keys come from the host now.
+	Scheduler::WakeAll(&gFrontQueue);	//Also for a thread that waits to start graphics.
+	if(pConsole == gFront)
+	{
+		ShowHome(pConsole);
+	}
+	return true;
+}
+
+//Makes an attached console one without a host again. With gDisplayLock.
+static void Unhost(VCONSOLE *pConsole)
+{
+	const uint uFlags = KLock_Acquire(&gInputLock);
+	pConsole->uKeyCount = 0;
+	KLock_Release(&gInputLock, uFlags);
+	Clipboard::StopPaste(pConsole);
+	pConsole->bHosted = false;
+	pConsole->bAttached = false;
+	pConsole->uHostId = 0;
+	pConsole->Text.EndHosting();
+	PS2Controller::WakeWaiters();		//Its keys come from the keyboard again.
+	Consoles::Dismiss(pConsole);		//Only if its process exited.
+}
+
+bool Consoles::Detach(uint uId)
+{
+	MutexGuard Guard(&gDisplayLock);
+	VCONSOLE *pConsole = FindHosted(uId);
+	if(!pConsole || !pConsole->bAttached)
+	{
+		return false;
+	}
+	Unhost(pConsole);
+	return true;
+}
+
+void Consoles::Describe(const VCONSOLE *pConsole, PROCESSINFO *pOut)
+{
+	pOut->uConsoleHost = pConsole->uHostId;
+	pOut->uConsoleFlags = (IsAttachable(pConsole) ? PROCESSCONSOLE_ATTACHABLE : 0)
+		| (pConsole->uGraphicsWidth ? PROCESSCONSOLE_GRAPHICS : 0)
+		| ((pConsole->bTextOnly || pConsole->pPipe) ? PROCESSCONSOLE_ELSEWHERE : 0);
+}
+
 void Consoles::CloseHost(uint uProcessId)
 {
 	MutexGuard Guard(&gDisplayLock);
@@ -446,6 +527,11 @@ void Consoles::CloseHost(uint uProcessId)
 		VCONSOLE *pConsole = gConsoles[uIndex];
 		if(pConsole && pConsole->uHostId == uProcessId)
 		{
+			if(pConsole->bAttached)
+			{
+				Unhost(pConsole);
+				continue;
+			}
 			pConsole->uHostId = 0;
 			if(pConsole->bInUse)
 			{

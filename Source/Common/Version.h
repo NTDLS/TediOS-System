@@ -12,7 +12,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define TEDIOS_ABI_MAJOR	1	//Raise for a change that breaks older applications. Minor goes back to 0.
-#define TEDIOS_ABI_MINOR	0	//Raise when something is only added.
+#define TEDIOS_ABI_MINOR	1	//Raise when something is only added.
 
 //Both in one number, as SYS_SYSTEM_GETVERSION has them.
 #define TEDIOS_VERSION(uMajor, uMinor)	(((uMajor) << 16) | (uMinor))

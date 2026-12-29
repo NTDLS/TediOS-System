@@ -1777,6 +1777,17 @@ static uintptr_t Dispatch(struct regs *r)
 			uResult = (pConsole != NULL);
 			break;
 		}
+		case SYS_CONSOLE_ATTACH:
+		{
+			RequireOutput(r, uP2, sizeof(uint));
+			uint uId = 0;
+			uResult = Consoles::Attach(uP1, &uId);
+			*(uint *)uP2 = uId;
+			break;
+		}
+		case SYS_CONSOLE_DETACH:
+			uResult = Consoles::Detach(uP1);
+			break;
 		case SYS_CONSOLE_WAIT:
 			uResult = Consoles::WaitForChange(uP1, uP2);
 			break;

@@ -855,6 +855,7 @@ void KillDesktopProcesses(uint uDesktop)
 uint ListProcesses(PROCESSINFO *pOut, uint uMaxCount)
 {
 	uint uCount = 0;
+	MutexGuard Guard(&gDisplayLock); //For the consoles.
 	const uint uFlags = KLock_Acquire(&gProcessLock);
 	for(PROCESS *pProcess = gProcesses; pProcess; pProcess = pProcess->pNext)
 	{
@@ -869,6 +870,7 @@ uint ListProcesses(PROCESSINFO *pOut, uint uMaxCount)
 		PROCESSINFO *pInfo = &pOut[uCount - 1];
 		pInfo->uId = pProcess->uId;
 		pInfo->uParentId = pProcess->uParentId;
+		Consoles::Describe(pProcess->pConsole, pInfo);
 
 		pInfo->uState = PROCESSSTATE_IDLE;
 		pInfo->uCpu = 0;

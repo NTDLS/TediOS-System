@@ -16,6 +16,16 @@ uint HostedConsole::Start(const char *sPath, const char *sArguments, uint *pId, 
 	return SysCall(SYS_CONSOLE_START, (uintptr_t)sPath, (uintptr_t)sArguments, (uintptr_t)pId, (uintptr_t)pOptions);
 }
 
+bool HostedConsole::Attach(uint uProcessId, uint *pId)
+{
+	return SysCall(SYS_CONSOLE_ATTACH, uProcessId, (uintptr_t)pId) != 0;
+}
+
+bool HostedConsole::Detach(uint uId)
+{
+	return SysCall(SYS_CONSOLE_DETACH, uId) != 0;
+}
+
 bool HostedConsole::GetInfo(uint uId, SYSCONSOLEINFO *pOut)
 {
 	return SysCall(SYS_CONSOLE_GETINFO, uId, (uintptr_t)pOut) != 0;

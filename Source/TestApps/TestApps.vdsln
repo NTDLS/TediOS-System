@@ -1,6 +1,7 @@
 {
   "projects": [
     "CLibTest/CLibTest.vdproj",
+    "ConsoleAttach/ConsoleAttach.vdproj",
     "CryptoTest/CryptoTest.vdproj",
     "DataTest/DataTest.vdproj",
     "DesktopTest/DesktopTest.vdproj",

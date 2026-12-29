@@ -20,6 +20,9 @@
         comes back when the graphics end. The host still has the last text after that process exited, until the host ends
         or calls SYS_PROCESS_KILL.
 
+    A process can also attach to a console that runs already (SYS_CONSOLE_ATTACH), and is its host then. The difference
+        is at the end: the processes on an attached console go on when their host lets go or ends.
+
     Switching happens in a thread of its own, because it can take a while: a console in graphics mode keeps a copy of the
         screen while it is in the background, and the video BIOS has to change the mode. The same thread does CTRL+C, so that the
         interrupt of the keyboard needs no locks but its own.
@@ -67,6 +70,7 @@ typedef struct _tag_Virtual_Console {
 	uint uResult;				//PROCESS_RUNNING, or how its process exited.
 	int iExitCode;
 	bool bTextOnly;				//Its host is somewhere else, see SYSCONSOLESTART.
+	bool bAttached;				//Its host did not start it: it is only let go of, not ended.
 	KEYPRESS Keys[HOSTED_KEYS];	//From the host, the oldest first.
 	volatile uint uKeyCount;
 
@@ -105,6 +109,11 @@ namespace Consoles {
 	bool StartGraphics(uint uWidth, uint uHeight); //For the console of the current process: waits until it is in front.
 	void GraphicsStarted(uint uWidth, uint uHeight); //For the console of the current process, which is in front. With gDisplayLock.
 	//Hosted consoles:
+	//The current process becomes the host of the console that a process is on, see SYS_CONSOLE_ATTACH. *pId is the id of
+	//	the console for the other calls of a host.
+	bool Attach(uint uProcessId, uint *pId);
+	bool Detach(uint uId);		//Lets go of one that the current process attached.
+	void Describe(const VCONSOLE *pConsole, PROCESSINFO *pOut); //The uConsole* members. With gDisplayLock.
 	void StartHosting(VCONSOLE *pConsole, const SYSCONSOLESTART *pOptions); //The current process is the host. pOptions can be NULL.
 	VCONSOLE *FindHosted(uint uProcessId); //Started and hosted by the current process, NULL if there is no such console. With gDisplayLock.
 	VCONSOLE *FindShown(uint uProcessId);	//The same, or else the console that the process is on: to read it. With gDisplayLock.

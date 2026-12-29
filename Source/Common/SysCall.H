@@ -245,6 +245,12 @@ enum SYSCALLNUMBER {
 												//	process that had it has ended.
 	SYS_INPUT_END                  = 0x090E,	//(uint uId), that was all. It is freed once nobody reads it any more. When no process had it yet, it waits for one:
 												//	then a second call frees it.
+	//Consoles that run already, see HostedConsole.
+	SYS_CONSOLE_ATTACH             = 0x090F,	//(uint uProcessId, uint *pId) -> bool. This process becomes the host of the console that
+												//	the process is on. *pId is its id for the other SYS_CONSOLE_* calls. False for the
+												//	first console, one of a desktop, one with a host, in graphics mode, or with a pipe.
+	SYS_CONSOLE_DETACH             = 0x0910,	//(uint uId) -> bool. Lets go of an attached console, its processes go on. The same happens
+												//	when the host ends.
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//Threads: 0x0Axx.
@@ -661,6 +667,11 @@ enum PROCESSSTATE {
 	PROCESSSTATE_IDLE			//It does not want one: it waits for input, the network, a disk, time, or a process that it runs.
 };
 
+//PROCESSINFO::uConsoleFlags
+#define PROCESSCONSOLE_ATTACHABLE	0x1		//SYS_CONSOLE_ATTACH works for it.
+#define PROCESSCONSOLE_GRAPHICS		0x2		//It is in graphics mode.
+#define PROCESSCONSOLE_ELSEWHERE	0x4		//Another system displays it, or its text goes into a pipe.
+
 typedef struct _tag_Process_Info {
 	uint uId;
 	uint uParentId;				//The process that started it, 0 for the kernel.
@@ -671,7 +682,9 @@ typedef struct _tag_Process_Info {
 	uint uThreads;
 	ui64 uMemory;				//Bytes of the process, its stack and its heap.
 	char sPath[PROCESSINFO_PATH];
-	uint uReserved[4];
+	uint uConsoleHost;			//The process that displays its console, see SYS_CONSOLE_START and SYS_CONSOLE_ATTACH. 0 for none.
+	uint uConsoleFlags;			//PROCESSCONSOLE_*
+	uint uReserved[2];
 } PROCESSINFO;
 
 typedef struct _tag_Cpu_Info {
