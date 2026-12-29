@@ -1,0 +1,27 @@
+{
+  "name": "FrozenForms",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": [
+      "Forms"
+    ]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "../../../../Obj/Debug/FileSystem/Tests/Frozen/FrozenForms.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../../FileSystem/Tests/Frozen/FrozenForms.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}
