@@ -38,6 +38,7 @@ namespace Ipc {
 	uint CreateShared(uintptr_t uBytes);
 	uintptr_t Map(uint uShared, uint uAccess);
 	uintptr_t SharedSize(uint uShared);
+	uint DuplicateShared(uint uShared);
 	bool Close(uint uHandle);
 
 	void *const *SharedPages(struct _tag_Shared *pShared, uint *pCount);	//They do not change.

@@ -884,6 +884,9 @@ static uintptr_t Dispatch(struct regs *r)
 		case SYS_SHARED_MAP:
 			uResult = Ipc::Map(uP1, uP2);
 			break;
+		case SYS_SHARED_DUPLICATE:
+			uResult = Ipc::DuplicateShared(uP1);
+			break;
 		case SYS_SHARED_GETSIZE:
 			uResult = Ipc::SharedSize(uP1);
 			break;

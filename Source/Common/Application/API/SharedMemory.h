@@ -21,6 +21,7 @@ namespace SharedMemory {
 	bool Unmap(void *pAddress, uintptr_t uBytes);	//All of a mapping, with the size that Size() gave.
 	uintptr_t Size(uint uShared);					//Its bytes, 0 if it is not shared memory.
 	bool Close(uint uShared);						//The mappings stay.
+	uint Duplicate(uint uShared);					//Another handle of the same memory, to be closed on its own. 0 if it failed.
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -27,6 +27,11 @@ uintptr_t SharedMemory::Size(uint uShared)
 	return SysCall(SYS_SHARED_GETSIZE, uShared);
 }
 
+uint SharedMemory::Duplicate(uint uShared)
+{
+	return SysCall(SYS_SHARED_DUPLICATE, uShared);
+}
+
 bool SharedMemory::Close(uint uShared)
 {
 	return SysCall(SYS_HANDLE_CLOSE, uShared) != 0;

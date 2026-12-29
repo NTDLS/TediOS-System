@@ -480,7 +480,8 @@ enum SYSCALLNUMBER {
 								//	or CTRL+C came. Waits for any of them. NET_ERROR for more than NETPOLL_MAX, or without memory.
 	SYS_NET_SHUTDOWN,			//(uint uHandle) -> bool. Nothing more is sent on this connection: the other side gets what is left and then
 								//	the end. It can still be read from.
-	SYS_KBD_HASKEY				//() -> bool, a key was pressed that SYS_KBD_GETKEY has not taken yet. It stays.
+	SYS_KBD_HASKEY,				//() -> bool, a key was pressed that SYS_KBD_GETKEY has not taken yet. It stays.
+	SYS_SHARED_DUPLICATE		//(uint uShared) -> another handle of the same shared memory, 0 if it failed.
 };
 
 #define CHANNEL_MAX_BYTES		65536u		//Of one message.

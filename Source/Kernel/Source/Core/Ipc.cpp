@@ -500,6 +500,27 @@ uintptr_t Ipc::SharedSize(uint uShared)
 	return (pHandle && pHandle->pShared) ? (uintptr_t)pHandle->pShared->uPages * MEMORY_PAGE_SIZE : 0;
 }
 
+uint Ipc::DuplicateShared(uint uShared)
+{
+	HANDLE *pCopy = (HANDLE *)calloc(1, sizeof(HANDLE));
+	if(!pCopy)
+	{
+		return 0;
+	}
+	MutexGuard Guard(&gIpcLock);
+	const HANDLE *pHandle = Find(uShared);
+	if(!pHandle || !pHandle->pShared || !HasRoomForHandles(1))
+	{
+		free(pCopy);
+		return 0;
+	}
+	pCopy->pShared = pHandle->pShared;
+	pCopy->pShared->uRefs++;
+	pCopy->uOwnerId = CurrentProcessId();
+	Link(pCopy);
+	return pCopy->uId;
+}
+
 bool Ipc::Close(uint uHandle)
 {
 	MutexGuard Guard(&gIpcLock);

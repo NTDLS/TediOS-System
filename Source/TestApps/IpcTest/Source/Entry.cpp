@@ -271,6 +271,10 @@ static void TestShared(void)
 	CHECK(SharedMemory::Create((uintptr_t)SHARED_MAX_BYTES + 1) == 0);
 	CHECK(SharedMemory::Size(123456789) == 0 && SharedMemory::Map(123456789) == NULL);
 	CHECK(SharedMemory::Map(uShared, MEMORYACCESS_NONE) == NULL);
+	const uint uCopy = SharedMemory::Duplicate(uShared);
+	CHECK(uCopy != 0 && uCopy != uShared && SharedMemory::Size(uCopy) == 8 * MB);
+	CHECK(SharedMemory::Close(uCopy) && SharedMemory::Size(uShared) == 8 * MB);
+	CHECK(SharedMemory::Duplicate(123456789) == 0);
 
 	byte *pWrite = (byte *)SharedMemory::Map(uShared);
 	byte *pRead = (byte *)SharedMemory::Map(uShared, MEMORYACCESS_READ);
