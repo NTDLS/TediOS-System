@@ -65,7 +65,7 @@ public:
 		int iTop = 1;
 		for(MenuItem *pItem = this->pMenu->pFirst; pItem && pItem != pFind; pItem = pItem->pNext)
 		{
-			iTop += pItem->bSeparator ? SEPARATOR_HEIGHT : ITEM_HEIGHT;
+			iTop += HeightOf(pItem);
 		}
 		return iTop;
 	}
@@ -76,12 +76,16 @@ public:
 		int iHeight = 2;
 		for(MenuItem *pItem = this->pMenu->pFirst; pItem; pItem = pItem->pNext)
 		{
+			if(!pItem->bVisible)
+			{
+				continue;
+			}
 			char sShortcut[24];
 			pItem->ShortcutText(sShortcut);
 			const int iShortcutWidth = sShortcut[0] ? SHORTCUT_GAP + Painter::TextWidth(sShortcut) : 0;
 			const int iItemWidth = TEXT_LEFT + Painter::MnemonicWidth(pItem->Text()) + iShortcutWidth + TEXT_RIGHT;
 			iWidth = (iItemWidth > iWidth) ? iItemWidth : iWidth;
-			iHeight += pItem->bSeparator ? SEPARATOR_HEIGHT : ITEM_HEIGHT;
+			iHeight += HeightOf(pItem);
 		}
 		*pWidth = iWidth;
 		*pHeight = iHeight;
@@ -104,6 +108,10 @@ protected:
 		int iY = 1;
 		for(MenuItem *pItem = this->pMenu->pFirst; pItem; pItem = pItem->pNext)
 		{
+			if(!pItem->bVisible)
+			{
+				continue;
+			}
 			if(pItem->bSeparator)
 			{
 				pPainter->FillRect(4, iY + SEPARATOR_HEIGHT / 2, this->iWidth - 8, 1, COLOR_BORDER);
@@ -255,7 +263,7 @@ protected:
 		{
 			for(MenuItem *pItem = this->pMenu->pFirst; pItem; pItem = pItem->pNext)
 			{
-				if(!pItem->bSeparator && pItem->bEnabled && Painter::MnemonicOf(pItem->Text()) == cLetter)
+				if(!pItem->bSeparator && pItem->bEnabled && pItem->bVisible && Painter::MnemonicOf(pItem->Text()) == cLetter)
 				{
 					this->SetHot(pItem);
 					this->Activate(pItem, true);
@@ -267,6 +275,11 @@ protected:
 	}
 
 private:
+	static int HeightOf(MenuItem *pItem)
+	{
+		return !pItem->bVisible ? 0 : pItem->bSeparator ? SEPARATOR_HEIGHT : ITEM_HEIGHT;
+	}
+
 	void OnDeactivated(Component *pSender)
 	{
 		this->pMenu->Close();
@@ -294,7 +307,7 @@ private:
 		int iTop = 1;
 		for(MenuItem *pItem = this->pMenu->pFirst; pItem; pItem = pItem->pNext)
 		{
-			const int iHeight = pItem->bSeparator ? SEPARATOR_HEIGHT : ITEM_HEIGHT;
+			const int iHeight = HeightOf(pItem);
 			if(iY >= iTop && iY < iTop + iHeight)
 			{
 				return pItem->bSeparator ? NULL : pItem;
@@ -319,7 +332,7 @@ private:
 				bSeen = true;
 				continue;
 			}
-			if(pItem->bSeparator || !pItem->bEnabled)
+			if(pItem->bSeparator || !pItem->bEnabled || !pItem->bVisible)
 			{
 				continue;
 			}
@@ -359,6 +372,7 @@ MenuItem::MenuItem(const char *sText)
 {
 	this->sText = NULL;
 	this->bEnabled = true;
+	this->bVisible = true;
 	this->bChecked = false;
 	this->bSeparator = (sText == NULL);
 	this->pTag = NULL;
@@ -741,7 +755,7 @@ bool ContextMenu::HandleShortcut(const KEYPRESS *pKey)
 	this->Opening.Raise(this); //The application enables and disables the items.
 	for(MenuItem *pItem = this->pFirst; pItem; pItem = pItem->pNext)
 	{
-		if(pItem->IsShortcut(pKey) && pItem->bEnabled && !pItem->bSeparator)
+		if(pItem->IsShortcut(pKey) && pItem->bEnabled && pItem->bVisible && !pItem->bSeparator)
 		{
 			this->Choose(pItem);
 			return true;

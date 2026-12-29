@@ -175,7 +175,13 @@ void FileCommands::OnOpening(Component *pSender)
 	const uint uUsable = this->Usable();
 	for(uint uItem = 0; uItem < this->uItems; uItem++)
 	{
-		this->pItems[uItem]->SetEnabled((uUsable & (uint)(uintptr_t)this->pItems[uItem]->Tag()) != 0);
+		const uint uCommand = (uint)(uintptr_t)this->pItems[uItem]->Tag();
+		this->pItems[uItem]->SetEnabled((uUsable & uCommand) != 0);
+		//Only a shortcut has it: for anything else it is not there, instead of gray.
+		if(uCommand == FILECOMMAND_OPEN_LOCATION)
+		{
+			this->pItems[uItem]->SetVisible((uUsable & uCommand) != 0);
+		}
 	}
 	PathList Selected;
 	this->pView->SelectedFiles(&Selected);

@@ -83,7 +83,7 @@ for the buttons of a [tool bar](../Controls/ToolBar.md).
 |---|---|
 | `FILECOMMAND_OPEN`, `FILECOMMAND_OPEN_WITH` | Opens it, or asks for the application first |
 | `FILECOMMAND_RUN` | Runs a batch file, which `FILECOMMAND_OPEN` displays in an editor |
-| `FILECOMMAND_OPEN_LOCATION` | For a shortcut: goes to what it opens, in the view or else in Explore |
+| `FILECOMMAND_OPEN_LOCATION` | For a shortcut: goes to what it opens, in the view or else in Explore. It is not in the menu for anything else |
 | `FILECOMMAND_CUT`, `FILECOMMAND_COPY`, `FILECOMMAND_PASTE` | With the clipboard |
 | `FILECOMMAND_COPY_NAME`, `FILECOMMAND_COPY_PATH` | Copies the name, or the complete path, as text |
 | `FILECOMMAND_RENAME` | Asks for another name |

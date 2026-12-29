@@ -47,6 +47,8 @@ public:
 	const char *Text(void) { return this->sText ? this->sText : ""; }
 	void SetEnabled(bool bEnabled) { this->bEnabled = bEnabled; }
 	bool Enabled(void) { return this->bEnabled; }
+	void SetVisible(bool bVisible) { this->bVisible = bVisible; }	//A hidden item takes no room in the menu, for the next time that it opens.
+	bool Visible(void) { return this->bVisible; }
 	void SetChecked(bool bChecked) { this->bChecked = bChecked; }
 	bool Checked(void) { return this->bChecked; }
 	bool IsSeparator(void) { return this->bSeparator; }
@@ -68,6 +70,7 @@ private:
 
 	char *sText;
 	bool bEnabled;
+	bool bVisible;
 	bool bChecked;
 	bool bSeparator;
 	void *pTag;

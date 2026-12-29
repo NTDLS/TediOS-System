@@ -82,6 +82,7 @@ extern "C" int ApplicationMain(void)
 | `MenuItem(const char *sText)` | Usually not called: `ContextMenu::Add()` makes items. `NULL` makes a separator |
 | `void SetText(const char *sText)`<br>`const char *Text()` | The text, with the `&` |
 | `void SetEnabled(bool bEnabled)`<br>`bool Enabled()` | A disabled item is gray and can not be chosen. `true` by default |
+| `void SetVisible(bool bVisible)`<br>`bool Visible()` | A hidden item takes no room and can not be chosen, not by its shortcut either. It counts from the next time that the menu opens, so set it in `Opening`. `true` by default |
 | `void SetChecked(bool bChecked)`<br>`bool Checked()` | Displays a check mark (`CHECK_MARK`) at the left. The application changes it, a click does not |
 | `bool IsSeparator()` | `true` for a line made by `AddSeparator()` |
 | `void SetShortcut(uint uKey, uint uModifiers)` | A key that chooses the item while the menu is closed: `SetShortcut(KEY_S, KEYMOD_CTRL)`. `0, 0` for none. The keys are in [Keyboard](../API/Keyboard.md) |
