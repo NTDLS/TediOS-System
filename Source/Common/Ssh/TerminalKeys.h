@@ -37,11 +37,5 @@ private:
 //	the arrows.
 uint KeyToTerminal(const KEYPRESS *pKey, bool bApplication, char *sOut);
 
-//The characters of the screen of TediOS, code page 437, as the numbers of Unicode.
-extern const ushort gCodePage[256];
-
-//Writes it as UTF-8. Returns the bytes, at most 3.
-uint ToUtf8(uint uCode, char *sOut);
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

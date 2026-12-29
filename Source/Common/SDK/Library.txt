@@ -15,6 +15,7 @@ copy ..\sprintf.H Development\Includes\TediOS
 copy ..\STDLib.H Development\Includes\TediOS
 copy ..\String.H Development\Includes\TediOS
 copy ..\SysCall.H Development\Includes\TediOS
+copy ..\Utf8.H Development\Includes\TediOS
 copy ..\Types.h Development\Includes\TediOS
 copy ..\VAList.H Development\Includes\TediOS
 copy ..\Version.h Development\Includes\TediOS

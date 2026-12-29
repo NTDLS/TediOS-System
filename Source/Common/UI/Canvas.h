@@ -35,10 +35,10 @@ public:
 	void DrawCircle(int iCenterX, int iCenterY, int iRadius, uint uColor);
 
 	//Each pixel of the font becomes a square of iScale pixels. The background stays as it is.
-	void DrawChar(int iX, int iY, unsigned char cCharacter, uint uColor, int iScale);
+	void DrawChar(int iX, int iY, uint uCharacter, uint uColor, int iScale);
 	void DrawText(int iX, int iY, const char *sText, uint uColor, int iScale);
 	//One character with its background, the fast way to draw a grid of text.
-	void DrawCell(int iX, int iY, unsigned char cCharacter, uint uColor, uint uBackground);
+	void DrawCell(int iX, int iY, uint uCharacter, uint uColor, uint uBackground);
 	//Without scaling, and ends with "..." if it is wider than iMaxWidth pixels.
 	void DrawTextFit(int iX, int iY, const char *sText, uint uColor, int iMaxWidth);
 

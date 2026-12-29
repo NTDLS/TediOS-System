@@ -12,6 +12,7 @@
 #include "../Application/API.h"
 
 #include "Dialogs.h"
+#include "../Utf8.H"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -156,7 +157,7 @@ int Dialogs::Ask(const char *sTitle, const char *sText, const char **sButtons, i
 					//The first letter of a button chooses it, like Y for Yes.
 					for(int iButton = 0; iButton < iButtons; iButton++)
 					{
-						if(Key.cCharacter && ToUpper(Key.cCharacter) == ToUpper(sButtons[iButton][0]))
+						if(Key.uCharacter && Key.uCharacter < 128 && ToUpper((char)Key.uCharacter) == ToUpper(sButtons[iButton][0]))
 						{
 							return iButton;
 						}
@@ -193,6 +194,19 @@ void Dialogs::Message(const char *sTitle, const char *sText)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//The byte after the character that starts at iByte.
+static int NextCharacter(const char *sText, int iByte, int iLength)
+{
+	uint uByte = iByte;
+	if(iByte < iLength)
+	{
+		(void)Utf8Next(sText, &uByte, iLength);
+	}
+	return (int)uByte;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 bool Dialogs::Confirm(const char *sTitle, const char *sText)
 {
@@ -236,20 +250,28 @@ bool Dialogs::InputText(const char *sTitle, const char *sPrompt, char *sInOut, i
 		this->pScreen->DrawRect(iBoxX, iBoxY, iBoxWidth, iBoxHeight, COLOR_SELECT);
 
 		//Scroll the text so that the cursor stays visible.
-		const int iFirst = (iPos >= iVisible) ? iPos - iVisible + 1 : 0;
+		//Positions are bytes of the UTF-8 text, always at the start of a character.
+		const int iCaret = Utf8Length(sText, iPos);
+		const int iFirst = (iCaret >= iVisible) ? iCaret - iVisible + 1 : 0;
 		const int iTextY = iBoxY + (iBoxHeight - GRAPHICS_FONT_HEIGHT) / 2;
-		for(int iChar = iFirst; iChar < iLength && iChar - iFirst < iVisible; iChar++)
+		uint uByte = 0;
+		for(int iChar = 0; uByte < (uint)iLength && iChar - iFirst < iVisible; iChar++)
 		{
+			const uint uCharacter = Utf8Next(sText, &uByte, iLength);
+			if(iChar < iFirst)
+			{
+				continue;
+			}
 			const int iCharX = iBoxX + 4 + (iChar - iFirst) * GRAPHICS_FONT_WIDTH;
 			if(bSelectAll)
 			{
 				this->pScreen->FillRect(iCharX, iTextY, GRAPHICS_FONT_WIDTH, GRAPHICS_FONT_HEIGHT, COLOR_SELECT);
 			}
-			this->pScreen->DrawChar(iCharX, iTextY, (unsigned char)sText[iChar], bSelectAll ? COLOR_SELECT_TEXT : COLOR_TEXT, 1);
+			this->pScreen->DrawChar(iCharX, iTextY, uCharacter, bSelectAll ? COLOR_SELECT_TEXT : COLOR_TEXT, 1);
 		}
 		if(!bSelectAll)
 		{
-			this->pScreen->FillRect(iBoxX + 4 + (iPos - iFirst) * GRAPHICS_FONT_WIDTH, iTextY, 1, GRAPHICS_FONT_HEIGHT, COLOR_TEXT);
+			this->pScreen->FillRect(iBoxX + 4 + (iCaret - iFirst) * GRAPHICS_FONT_WIDTH, iTextY, 1, GRAPHICS_FONT_HEIGHT, COLOR_TEXT);
 		}
 
 		for(int iButton = 0; iButton < 2; iButton++)
@@ -276,8 +298,8 @@ bool Dialogs::InputText(const char *sTitle, const char *sPrompt, char *sInOut, i
 				case KEY_RETURN:	iResult = 0; break;
 				case KEY_HOME:		iPos = 0; bSelectAll = false; break;
 				case KEY_END:		iPos = iLength; bSelectAll = false; break;
-				case KEY_ARROWLEFT:	iPos = (iPos > 0 && !bSelectAll) ? iPos - 1 : (bSelectAll ? 0 : iPos); bSelectAll = false; break;
-				case KEY_ARROWRIGHT:iPos = (iPos < iLength) ? iPos + 1 : iPos; bSelectAll = false; break;
+				case KEY_ARROWLEFT:	iPos = (iPos > 0 && !bSelectAll) ? Utf8Before(sText, iPos) : (bSelectAll ? 0 : iPos); bSelectAll = false; break;
+				case KEY_ARROWRIGHT:iPos = NextCharacter(sText, iPos, iLength); bSelectAll = false; break;
 				case KEY_BACKSPACE:
 				case KEY_DELETE:
 					if(bSelectAll)
@@ -288,14 +310,16 @@ bool Dialogs::InputText(const char *sTitle, const char *sPrompt, char *sInOut, i
 					}
 					else if(Key.uKey == KEY_BACKSPACE && iPos > 0)
 					{
-						memmove(sText + iPos - 1, sText + iPos, iLength - iPos + 1);
-						iPos--;
-						iLength--;
+						const int iFrom = Utf8Before(sText, iPos);
+						memmove(sText + iFrom, sText + iPos, iLength - iPos + 1);
+						iLength -= iPos - iFrom;
+						iPos = iFrom;
 					}
 					else if(Key.uKey == KEY_DELETE && iPos < iLength)
 					{
-						memmove(sText + iPos, sText + iPos + 1, iLength - iPos);
-						iLength--;
+						const int iTo = NextCharacter(sText, iPos, iLength);
+						memmove(sText + iPos, sText + iTo, iLength - iTo + 1);
+						iLength -= iTo - iPos;
 					}
 					break;
 				case KEY_V:
@@ -314,18 +338,26 @@ bool Dialogs::InputText(const char *sTitle, const char *sPrompt, char *sInOut, i
 						sText[0] = '\0';
 						bSelectAll = false;
 					}
-					for(uint uChar = 0; pText && uChar < uLength && pText[uChar] >= ' ' && pText[uChar] < 127 && iLength < iMaxLength; uChar++)
+					for(uint uChar = 0; pText && uChar < uLength && (byte)pText[uChar] >= ' ' && pText[uChar] != 127;)
 					{
-						memmove(sText + iPos + 1, sText + iPos, iLength - iPos + 1);
-						sText[iPos++] = pText[uChar];
-						iLength++;
+						const uint uStart = uChar;
+						(void)Utf8Next(pText, &uChar, uLength);
+						const int iBytes = uChar - uStart;
+						if(iLength + iBytes > iMaxLength)
+						{
+							break;
+						}
+						memmove(sText + iPos + iBytes, sText + iPos, iLength - iPos + 1);
+						memcpy(sText + iPos, pText + uStart, iBytes);
+						iPos += iBytes;
+						iLength += iBytes;
 					}
 					free(pText);
 					break;
 				}
 				default:
 				Character:
-					if(Key.cCharacter >= ' ' && Key.cCharacter < 127)
+					if(Key.uCharacter >= ' ' && Key.uCharacter != 127)
 					{
 						if(bSelectAll)
 						{
@@ -333,11 +365,14 @@ bool Dialogs::InputText(const char *sTitle, const char *sPrompt, char *sInOut, i
 							sText[0] = '\0';
 							bSelectAll = false;
 						}
-						if(iLength < iMaxLength)
+						char sCharacter[UTF8_MAX_BYTES];
+						const int iBytes = Utf8Encode(Key.uCharacter, sCharacter);
+						if(iLength + iBytes <= iMaxLength)
 						{
-							memmove(sText + iPos + 1, sText + iPos, iLength - iPos + 1);
-							sText[iPos++] = Key.cCharacter;
-							iLength++;
+							memmove(sText + iPos + iBytes, sText + iPos, iLength - iPos + 1);
+							memcpy(sText + iPos, sCharacter, iBytes);
+							iPos += iBytes;
+							iLength += iBytes;
 						}
 					}
 					break;
@@ -555,9 +590,9 @@ int Dialogs::Menu(int iX, int iY, const char **sItems, const bool *pEnabled, int
 					break;
 				default:
 					//The first letter of an item chooses it.
-					for(int iItem = 0; iItem < iCount && Key.cCharacter; iItem++)
+					for(int iItem = 0; iItem < iCount && Key.uCharacter && Key.uCharacter < 128; iItem++)
 					{
-						if(ToUpper(sItems[iItem][0]) == ToUpper(Key.cCharacter) && (!pEnabled || pEnabled[iItem]))
+						if(ToUpper(sItems[iItem][0]) == ToUpper((char)Key.uCharacter) && (!pEnabled || pEnabled[iItem]))
 						{
 							return iItem;
 						}

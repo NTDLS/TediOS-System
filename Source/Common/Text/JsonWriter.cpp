@@ -107,9 +107,7 @@ void JsonWriter::AddText(const char *sName, const char *sText)
 		this->AddRaw(sName, "null");
 		return;
 	}
-	TextBuffer Converted;
-	Charset::FontToUTF8(&Converted, sText);
-	this->AddUTF8(sName, Converted.Text(), Converted.Length());
+	this->AddUTF8(sName, sText, strlen(sText));
 }
 
 void JsonWriter::AddUTF8(const char *sName, const char *pText, uint uLength)

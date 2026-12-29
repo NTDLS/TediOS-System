@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "../Utf8.H"
 #include "ScintillaPlatform.h"
 
 #define LIST_WIDTH_MORE		20	//For the border and the scroll bar of the list.
@@ -90,7 +91,6 @@ std::unique_ptr<SI::Surface> SurfaceTediOS::AllocatePixMap(int width, int height
 	}
 	pSurface->pPainter = new Painter(pSurface->pPixels, width, height);
 	pSurface->rArea = Rect(0, 0, width, height);
-	pSurface->bUTF8 = this->bUTF8;
 	return pSurface;
 }
 
@@ -352,52 +352,24 @@ void SurfaceTediOS::Copy(SI::PRectangle rc, SI::Point from, SI::Surface &surface
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Text:
 
-//For each character of UTF-8: what the font has for it, which can be more than one character, and how many bytes it had.
-template<typename FUNCTION> static void ForEachCharacter(std::string_view text, FUNCTION Function)
-{
-	TextBuffer Characters;
-	const char *pText = text.data();
-	const char *const pEnd = pText + text.size();
-	while(pText < pEnd)
-	{
-		const char *const pStart = pText;
-		Characters.Clear();
-		Charset::AddForFont(&Characters, Charset::NextUTF8(&pText, pEnd));
-		Function(Characters.Text(), pText - pStart);
-	}
-}
-
-double SurfaceTediOS::Measure(const ::Font *pFont, std::string_view text, SI::XYPOSITION *positions, bool bUTF8)
+double SurfaceTediOS::Measure(const ::Font *pFont, std::string_view text, SI::XYPOSITION *positions)
 {
 	double dWidth = 0;
-	if(!bUTF8)
+	for(uint uByte = 0; uByte < text.size();)
 	{
-		for(size_t uByte = 0; uByte < text.size(); uByte++)
-		{
-			dWidth += pFont ? pFont->CharWidth(text[uByte]) : CHAR_WIDTH;
-			if(positions)
-			{
-				positions[uByte] = dWidth;
-			}
-		}
-		return dWidth;
-	}
-	ForEachCharacter(text, [&](const char *sCharacters, size_t uBytes)
-	{
-		for(; *sCharacters; sCharacters++)
-		{
-			dWidth += pFont ? pFont->CharWidth(*sCharacters) : CHAR_WIDTH;
-		}
-		for(; positions && uBytes; uBytes--)
+		const uint uStart = uByte;
+		const uint uCharacter = Utf8Next(text.data(), &uByte, text.size());
+		dWidth += pFont ? pFont->CharWidth(uCharacter) : CHAR_WIDTH;
+		for(uint uOf = uStart; positions && uOf < uByte; uOf++)
 		{
 			*positions++ = dWidth;
 		}
-	});
+	}
 	return dWidth;
 }
 
 void SurfaceTediOS::DrawTextAt(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore,
-	const SI::ColourRGBA *pBack, bool bClip, bool bUTF8)
+	const SI::ColourRGBA *pBack, bool bClip)
 {
 	if(!this->pPainter)
 	{
@@ -411,12 +383,6 @@ void SurfaceTediOS::DrawTextAt(SI::PRectangle rc, const SI::Font *font_, SI::XYP
 	{
 		this->SetClip(rc);
 	}
-	std::string Converted;
-	if(bUTF8)
-	{
-		ForEachCharacter(text, [&](const char *sCharacters, size_t) { Converted += sCharacters; });
-		text = Converted;
-	}
 	const ::Font *pFont = FontOf(font_);
 	this->pPainter->DrawText(pFont, (int)std::floor(rc.left + 0.5), (int)std::lround(ybase - this->Ascent(font_)), text.data(), ColorOf(fore), (int)text.size());
 	if(bClip)
@@ -427,52 +393,52 @@ void SurfaceTediOS::DrawTextAt(SI::PRectangle rc, const SI::Font *font_, SI::XYP
 
 void SurfaceTediOS::DrawTextNoClip(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore, SI::ColourRGBA back)
 {
-	this->DrawTextAt(rc, font_, ybase, text, fore, &back, false, this->bUTF8);
+	this->DrawTextAt(rc, font_, ybase, text, fore, &back, false);
 }
 
 void SurfaceTediOS::DrawTextClipped(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore, SI::ColourRGBA back)
 {
-	this->DrawTextAt(rc, font_, ybase, text, fore, &back, true, this->bUTF8);
+	this->DrawTextAt(rc, font_, ybase, text, fore, &back, true);
 }
 
 void SurfaceTediOS::DrawTextTransparent(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore)
 {
-	this->DrawTextAt(rc, font_, ybase, text, fore, nullptr, false, this->bUTF8);
+	this->DrawTextAt(rc, font_, ybase, text, fore, nullptr, false);
 }
 
 void SurfaceTediOS::MeasureWidths(const SI::Font *font_, std::string_view text, SI::XYPOSITION *positions)
 {
-	this->Measure(FontOf(font_), text, positions, this->bUTF8);
+	this->Measure(FontOf(font_), text, positions);
 }
 
 SI::XYPOSITION SurfaceTediOS::WidthText(const SI::Font *font_, std::string_view text)
 {
-	return this->Measure(FontOf(font_), text, nullptr, this->bUTF8);
+	return this->Measure(FontOf(font_), text, nullptr);
 }
 
 void SurfaceTediOS::DrawTextNoClipUTF8(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore, SI::ColourRGBA back)
 {
-	this->DrawTextAt(rc, font_, ybase, text, fore, &back, false, true);
+	this->DrawTextAt(rc, font_, ybase, text, fore, &back, false);
 }
 
 void SurfaceTediOS::DrawTextClippedUTF8(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore, SI::ColourRGBA back)
 {
-	this->DrawTextAt(rc, font_, ybase, text, fore, &back, true, true);
+	this->DrawTextAt(rc, font_, ybase, text, fore, &back, true);
 }
 
 void SurfaceTediOS::DrawTextTransparentUTF8(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore)
 {
-	this->DrawTextAt(rc, font_, ybase, text, fore, nullptr, false, true);
+	this->DrawTextAt(rc, font_, ybase, text, fore, nullptr, false);
 }
 
 void SurfaceTediOS::MeasureWidthsUTF8(const SI::Font *font_, std::string_view text, SI::XYPOSITION *positions)
 {
-	this->Measure(FontOf(font_), text, positions, true);
+	this->Measure(FontOf(font_), text, positions);
 }
 
 SI::XYPOSITION SurfaceTediOS::WidthTextUTF8(const SI::Font *font_, std::string_view text)
 {
-	return this->Measure(FontOf(font_), text, nullptr, true);
+	return this->Measure(FontOf(font_), text, nullptr);
 }
 
 //The bottom of an H: fonts of other sizes on the same line stand on the same height then.

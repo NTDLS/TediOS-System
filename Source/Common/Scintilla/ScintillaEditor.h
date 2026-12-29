@@ -21,7 +21,7 @@
             this->Editor.Send(SCI_SETWRAPMODE, SC_WRAP_WORD);
 
     A position is a byte from the start of the text. Lines and columns are from 0.
-    The text has code page 437, like everywhere in TediOS, unless the application changes that: Send(SCI_SETCODEPAGE, SC_CP_UTF8).
+    The text is UTF-8, like everywhere in TediOS.
     An application that uses it names the directory in its Build.bat: BuildApplication.bat "%~dp0" NAME Forms Imaging Scintilla
     Only the thread with the forms can use it.
 */

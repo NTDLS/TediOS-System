@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "../Utf8.H"
 #include "../STDLib.H"
 #include "../String.H"
 #include "../sprintf.H"
@@ -195,7 +196,7 @@ static bool AskPassword(const char *sQuestion, char *sOut, uint uMaxSize)
 	{
 		KEYPRESS Key;
 		while(!Keyboard::TryGetKey(&Key) && Sleep(KEY_INTERVAL)); //Sleep() ends at CTRL+C, GetKey() would not.
-		if(Keyboard::KillCommand() || uLength + 1 == uMaxSize)
+		if(Keyboard::KillCommand() || uLength + 1 >= uMaxSize)
 		{
 			printf("\n");
 			return false;
@@ -210,13 +211,13 @@ static bool AskPassword(const char *sQuestion, char *sOut, uint uMaxSize)
 		{
 			if(uLength)
 			{
-				uLength--;
+				uLength = Utf8Before(sOut, uLength);
 				printf("\b \b");
 			}
 		}
-		else if(Key.cCharacter >= ' ')
+		else if(Key.uCharacter >= ' ' && uLength + UTF8_MAX_BYTES < uMaxSize)
 		{
-			sOut[uLength++] = (char)Key.cCharacter;
+			uLength += Utf8Encode(Key.uCharacter, sOut + uLength);
 			printf("*");
 		}
 	}

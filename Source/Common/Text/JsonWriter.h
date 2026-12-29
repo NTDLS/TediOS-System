@@ -34,7 +34,7 @@ public:
 	void BeginList(const char *sName = NULL);
 	void EndList(void);
 
-	void AddText(const char *sName, const char *sText);						//In code page 437, like all text of TediOS. NULL becomes null.
+	void AddText(const char *sName, const char *sText);						//NULL becomes null.
 	void AddUTF8(const char *sName, const char *pText, uint uLength);		//Bytes that are not UTF-8 are taken as Windows-1252.
 	void AddNumber(const char *sName, si64 iValue);
 	void AddBool(const char *sName, bool bValue);
