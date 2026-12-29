@@ -21,7 +21,7 @@ void RemoteScreen::Stop(void)
 	SysCall(SYS_REMOTE_STOP);
 }
 
-bool RemoteScreen::Read(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText)
+bool RemoteScreen::Read(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText)
 {
 	return SysCall(SYS_REMOTE_READ, (uintptr_t)pOut, (uintptr_t)pPixels, uWidth, uHeight, (uintptr_t)pText) != 0;
 }
@@ -31,7 +31,7 @@ bool RemoteScreen::SetSize(uint uWidth, uint uHeight)
 	return SysCall(SYS_REMOTE_SETSIZE, uWidth, uHeight) != 0;
 }
 
-bool RemoteScreen::Capture(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText)
+bool RemoteScreen::Capture(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText)
 {
 	return SysCall(SYS_REMOTE_CAPTURE, (uintptr_t)pOut, (uintptr_t)pPixels, uWidth, uHeight, (uintptr_t)pText) != 0;
 }

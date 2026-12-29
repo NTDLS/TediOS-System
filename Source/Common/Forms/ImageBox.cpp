@@ -350,7 +350,7 @@ bool ImageBox::OnKeyDown(const KEYPRESS *pKey)
 		case KEY_PAGEUP:		this->ScrollBy(0, -iPage);			return true;
 		case KEY_PAGEDOWN:		this->ScrollBy(0, iPage);			return true;
 	}
-	switch(pKey->cCharacter)
+	switch(pKey->uCharacter)
 	{
 		case '+':
 		case '=':	this->ZoomIn();						return true;

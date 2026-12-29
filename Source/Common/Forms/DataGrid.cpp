@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "../Utf8.H"
 #include "../STDLib.H"
 #include "../sprintf.H"
 #include "DataGrid.h"
@@ -65,9 +66,11 @@ DataGrid::~DataGrid(void)
 static int CellWidth(const char *sText)
 {
 	int iWidth = 2 * CELL_LEFT;
-	for(int iChar = 0; sText[iChar] && iChar < CELL_CHARACTERS; iChar++)
+	uint uByte = 0;
+	for(int iChar = 0; sText[uByte] && iChar < CELL_CHARACTERS; iChar++)
 	{
-		iWidth += Painter::CharWidth(((byte)sText[iChar] < ' ') ? ' ' : sText[iChar]);
+		const uint uCharacter = Utf8Next(sText, &uByte);
+		iWidth += Painter::CharWidth((uCharacter < ' ') ? ' ' : uCharacter);
 	}
 	return iWidth;
 }

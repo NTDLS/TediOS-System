@@ -7,6 +7,7 @@
 #include "../String.H"
 
 #include "TextScreen.h"
+#include "../Utf8.H"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -37,15 +38,23 @@ void TextScreen::DrawBackground(const char *sTitle)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//Writes a text in exactly uColumns characters: cut off, or with spaces behind it.
+static void PutField(const char *sText, uint uColumns)
+{
+	uint uByte = 0;
+	for(uint uColumn = 0; uColumn < uColumns; uColumn++)
+	{
+		const uint uCharacter = Utf8Next(sText, &uByte);
+		uByte -= uCharacter ? 0 : 1; //At its end.
+		Console::PutCh(uCharacter ? uCharacter : ' ', false);
+	}
+}
+
 void TextScreen::DrawText(ushort uY, uchar uColor, const char *sText)
 {
-	const uint uLength = strlen(sText);
 	Console::SetColor(uColor, BLUE);
 	Console::GotoXY(TEXTSCREEN_LEFT, uY);
-	for(uint uX = TEXTSCREEN_LEFT; uX < (uint)this->uWidth - 1; uX++)
-	{
-		Console::PutCh((uX - TEXTSCREEN_LEFT < uLength) ? sText[uX - TEXTSCREEN_LEFT] : ' ', false);
-	}
+	PutField(sText, this->uWidth - 1 - TEXTSCREEN_LEFT);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -74,7 +83,7 @@ void TextScreen::DrawFrame(uint uX, uint uY, uint uFrameWidth, uint uFrameHeight
 		Console::GotoXY(uX + uFrameWidth - 1, uY + uRow);
 		Console::PutCh(bTop ? CHAR_TOP_RIGHT : bEdge ? CHAR_BOT_RIGHT : CHAR_VERTICAL, false);
 	}
-	printf(uX + (uFrameWidth - strlen(sTitle) - 2) / 2, uY, " %s ", sTitle);
+	printf(uX + (uFrameWidth - Utf8Length(sTitle) - 2) / 2, uY, " %s ", sTitle);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -82,7 +91,7 @@ void TextScreen::DrawFrame(uint uX, uint uY, uint uFrameWidth, uint uFrameHeight
 uint TextScreen::ShowBox(const char *sTitle, const char *sText, const char *sMore, bool bButtonsInBox)
 {
 	const uint uTextWidth = TEXTSCREEN_BOX_WIDTH - 6;
-	char sLine[TEXTSCREEN_BOX_WIDTH];
+	char sLine[TEXTSCREEN_BOX_WIDTH * UTF8_MAX_BYTES + 1];
 	const char *sParts[] = { sText, sMore ? sMore : "" };
 
 	//How many lines the texts need.
@@ -129,7 +138,7 @@ uint TextScreen::ShowBox(const char *sTitle, const char *sText, const char *sMor
 uint TextScreen::ShowList(const char *sTitle, const char *sText, const char * const *sItems, uint uCount, uint uFirst)
 {
 	const uint uTextWidth = TEXTSCREEN_BOX_WIDTH - 6;
-	char sLine[TEXTSCREEN_BOX_WIDTH];
+	char sLine[TEXTSCREEN_BOX_WIDTH * UTF8_MAX_BYTES + 1];
 
 	//The lines of the text.
 	uint uTextLines = 0;
@@ -174,11 +183,7 @@ uint TextScreen::ShowList(const char *sTitle, const char *sText, const char * co
 			const bool bChosen = (uItem == uSelected);
 			Console::SetColor(bChosen ? WHITE : BLACK, bChosen ? BLUE : LIGHTGRAY);
 			Console::GotoXY(uLeft + 3, uListY + uRow);
-			const uint uLength = strlen(sItems[uItem]);
-			for(uint uX = 0; uX < uTextWidth; uX++)
-			{
-				Console::PutCh(uX < uLength ? sItems[uItem][uX] : ' ', false);
-			}
+			PutField(sItems[uItem], uTextWidth);
 		}
 
 		KEYPRESS Key;
@@ -212,16 +217,20 @@ uint TextScreen::ShowList(const char *sTitle, const char *sText, const char * co
 
 uint TextScreen::CutLine(const char **sText, uint uMax, char *sLine)
 {
-	uint uLength = strlen(*sText);
-	if(uLength > uMax)
+	uint uLength = 0; //In bytes, of at most uMax characters.
+	for(uint uColumn = 0; uColumn < uMax && (*sText)[uLength]; uColumn++)
+	{
+		(void)Utf8Next(*sText, &uLength);
+	}
+	if((*sText)[uLength])
 	{
 		//Break at the last space that fits, or in the middle of a very long name.
-		uLength = uMax;
-		while(uLength && (*sText)[uLength] != ' ')
+		uint uSpace = uLength;
+		while(uSpace && (*sText)[uSpace] != ' ')
 		{
-			uLength--;
+			uSpace--;
 		}
-		uLength = uLength ? uLength : uMax;
+		uLength = uSpace ? uSpace : uLength;
 	}
 	memcpy(sLine, *sText, uLength);
 	sLine[uLength] = '\0';
@@ -269,7 +278,7 @@ void TextScreen::DrawButtons(void)
 		Console::SetColor((bSelected != this->bButtonsInBox) ? RED : YELLOW, uBack);
 		Console::GotoXY(uX + 2, uY);
 		Console::PutCh(this->sButtons[uButton][0], false);
-		uX += strlen(this->sButtons[uButton]) + 4 + 2;
+		uX += Utf8Length(this->sButtons[uButton]) + 4 + 2;
 	}
 	Console::SetColor(WHITE, BLUE);
 }
@@ -299,9 +308,9 @@ uint TextScreen::HandleKey(const KEYPRESS *pKey)
 			return NO_BUTTON;
 	}
 
-	for(uint uButton = 0; pKey->cCharacter && uButton < this->uButtons; uButton++)
+	for(uint uButton = 0; pKey->uCharacter && pKey->uCharacter < 128 && uButton < this->uButtons; uButton++)
 	{
-		if(ToUpper((char)pKey->cCharacter) == this->sButtons[uButton][0])
+		if(ToUpper((char)pKey->uCharacter) == this->sButtons[uButton][0])
 		{
 			return uButton;
 		}

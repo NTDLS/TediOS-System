@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "../Utf8.H"
 #include "../STDLib.H"
 #include "../String.H"
 #include "FormDescription.h"
@@ -925,8 +926,8 @@ bool ListView::OnKeyDown(const KEYPRESS *pKey)
 		default:
 		{
 			//A letter: the next row that starts with it, after the selected one.
-			const char cLetter = ToUpper(pKey->cCharacter);
-			if(cLetter <= ' ' || !this->iRows)
+			const uint uLetter = (pKey->uCharacter < 128) ? ToUpper((char)pKey->uCharacter) : pKey->uCharacter;
+			if(uLetter <= ' ' || !this->iRows)
 			{
 				return false;
 			}
@@ -934,7 +935,9 @@ bool ListView::OnKeyDown(const KEYPRESS *pKey)
 			for(int iStep = 1; iStep <= this->iRows && iNew < 0; iStep++)
 			{
 				const int iRow = (this->iSelected + iStep + this->iRows) % this->iRows;
-				iNew = (ToUpper(this->Cell(iRow, 0)[0]) == cLetter) ? iRow : -1;
+				uint uByte = 0;
+				const uint uFirst = Utf8Next(this->Cell(iRow, 0), &uByte);
+				iNew = (((uFirst < 128) ? (uint)ToUpper((char)uFirst) : uFirst) == uLetter) ? iRow : -1;
 			}
 			if(iNew >= 0)
 			{

@@ -130,7 +130,7 @@ protected:
 		for(int iButton = 0; iButton < 3; iButton++)
 		{
 			const char cLetter = Painter::MnemonicOf(this->Buttons[iButton].Text());
-			if(cLetter && pKey->cCharacter && (pKey->cCharacter == cLetter || pKey->cCharacter == cLetter - 'A' + 'a'))
+			if(cLetter && pKey->uCharacter && (pKey->uCharacter == cLetter || pKey->uCharacter == cLetter - 'A' + 'a'))
 			{
 				this->Buttons[iButton].PerformClick();
 				return true;

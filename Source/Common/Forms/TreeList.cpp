@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "../Utf8.H"
 #include "../STDLib.H"
 #include "../String.H"
 #include "TreeList.h"
@@ -670,15 +671,16 @@ bool TreeList::OnKeyDown(const KEYPRESS *pKey)
 			this->RowActivated.Raise(this);
 			return true;
 		default:
-			if(pKey->cCharacter > ' ' && this->EditRow(this->iSelected))
+			if(pKey->uCharacter > ' ' && this->EditRow(this->iSelected))
 			{
 				if(this->iEditRow < 0)
 				{
 					return true; //Its button was clicked.
 				}
-				const char sText[2] = { (char)pKey->cCharacter, '\0' };
+				char sText[UTF8_MAX_BYTES + 1] = {};
+				const int iBytes = Utf8Encode(pKey->uCharacter, sText);
 				this->EditBox.SetText(sText);
-				this->EditBox.Select(1, 0);
+				this->EditBox.Select(iBytes, 0);
 				return true;
 			}
 			return false;

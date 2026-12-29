@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "../Utf8.H"
 #include "../STDLib.H"
 #include "../String.H"
 #include "FormDescription.h"
@@ -791,18 +792,19 @@ bool ListBox::OnKeyDown(const KEYPRESS *pKey)
 		default:
 		{
 			//A letter: the next item that starts with it, after the selected one.
-			const char cChar = pKey->cCharacter;
-			if(cChar <= ' ' || !this->iCount)
+			const uint uTyped = pKey->uCharacter;
+			if(uTyped <= ' ' || !this->iCount)
 			{
 				return false;
 			}
-			const char cLower = (cChar >= 'A' && cChar <= 'Z') ? (char)(cChar - 'A' + 'a') : cChar;
+			const uint uLower = (uTyped >= 'A' && uTyped <= 'Z') ? uTyped - 'A' + 'a' : uTyped;
 			for(int iStep = 1; iStep <= this->iCount; iStep++)
 			{
 				const int iIndex = (this->iSelected + iStep + this->iCount) % this->iCount;
-				char cFirst = this->pItems[iIndex].sText[0];
-				cFirst = (cFirst >= 'A' && cFirst <= 'Z') ? (char)(cFirst - 'A' + 'a') : cFirst;
-				if(cFirst == cLower)
+				uint uByte = 0;
+				uint uFirst = Utf8Next(this->pItems[iIndex].sText, &uByte);
+				uFirst = (uFirst >= 'A' && uFirst <= 'Z') ? uFirst - 'A' + 'a' : uFirst;
+				if(uFirst == uLower)
 				{
 					this->SetSelectedIndex(iIndex);
 					break;

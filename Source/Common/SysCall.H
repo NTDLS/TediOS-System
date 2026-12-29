@@ -71,7 +71,7 @@ enum SYSCALLNUMBER {
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//The text screen: 0x02xx.
-	SYS_SCREEN_PUTCH               = 0x0201,	//(uchar cCharacter, bool bScroll)
+	SYS_SCREEN_PUTCH               = 0x0201,	//(uint uCharacter, bool bScroll). A code point, text is UTF-8.
 	SYS_SCREEN_PUTS                = 0x0202,	//(const char *sText)
 	SYS_SCREEN_GOTOXY              = 0x0203,	//(ushort uX, ushort uY)
 	SYS_SCREEN_SETATTRIB           = 0x0204,	//(ushort uAttrib)
@@ -224,8 +224,8 @@ enum SYSCALLNUMBER {
 												//	on it that uses graphics gets the whole screen until it stops. pOptions can be NULL.
 	SYS_CONSOLE_GETINFO            = 0x0902,	//(uint uId, SYSCONSOLEINFO *pOut) -> bool. After this, the next change of the console posts
 												//	a FORMEVENT_CONSOLE. False once it was killed, its text is gone then.
-	SYS_CONSOLE_READ               = 0x0903,	//(uint uId, uint uLine, uint uCount, ushort *pOut) -> bool. Lines as SYSCONSOLEINFO counts
-												//	them, uWidth characters each: the low byte is the character, the high one its colors.
+	SYS_CONSOLE_READ               = 0x0903,	//(uint uId, uint uLine, uint uCount, SCREENCELL *pOut) -> bool. Lines as SYSCONSOLEINFO counts
+												//	them, uWidth cells each.
 	SYS_CONSOLE_SENDKEY            = 0x0904,	//(uint uId, const KEYPRESS *pKey) -> bool, false if it ended or does not read its keys.
 	SYS_CONSOLE_BREAK              = 0x0905,	//(uint uId) -> bool. CTRL+C, for the process that runs on the console now.
 	SYS_CONSOLE_WAIT               = 0x0906,	//(uint uId, uint uTimeout) -> bool. Waits for the next change after SYS_CONSOLE_GETINFO, for a
@@ -333,12 +333,12 @@ enum SYSCALLNUMBER {
 	//The screen for somebody at another system, see API/RemoteScreen.h:
 	SYS_REMOTE_START               = 0x0D01,	//() -> bool, false if another process does this.
 	SYS_REMOTE_STOP                = 0x0D02,	//()
-	SYS_REMOTE_READ                = 0x0D03,	//(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText) -> bool. pPixels has uWidth * uHeight of
+	SYS_REMOTE_READ                = 0x0D03,	//(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText) -> bool. pPixels has uWidth * uHeight of
 												//	them, and pText SCREEN_TEXT_BYTES.
 	SYS_REMOTE_INPUT               = 0x0D04,	//(const SCREENINPUT *pIn, bool bForce) -> bool, false if there is no room for more keys, but not with bForce.
 	SYS_REMOTE_SETSIZE             = 0x0D05,	//(uint uWidth, uint uHeight) -> bool. The desktop in front gets this size, from SCREEN_MIN_SIZE to SCREEN_MAX_SIZE,
 												//	also when SYS_GRAPHICS_GETMODE does not have it. 0 and 0, or the end of the process, gives it back its own.
-	SYS_REMOTE_CAPTURE             = 0x0D06,	//(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText) -> bool. All of the screen as it is now, with
+	SYS_REMOTE_CAPTURE             = 0x0D06,	//(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText) -> bool. All of the screen as it is now, with
 												//	the parameters of SYS_REMOTE_READ, but without SYS_REMOTE_START. The pixels only if the size is right. uTiles is not used.
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -758,6 +758,14 @@ typedef struct _tag_Sys_Memory_Info {
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Screen:
 
+//A character on a text screen, for SYS_SCREEN_READ, SYS_SCREEN_WRITE and SYS_CONSOLE_READ: the code point in the low bits, and its
+//	colors in the high byte.
+typedef uint SCREENCELL;
+
+#define SCREENCELL_MAKE(uCharacter, uAttributes)	((SCREENCELL)(uCharacter) | ((SCREENCELL)(byte)(uAttributes) << 24))
+#define SCREENCELL_CHARACTER(Cell)					((uint)((Cell) & 0x1FFFFF))
+#define SCREENCELL_ATTRIBUTES(Cell)					((uint)((Cell) >> 24))	//As for SYS_SCREEN_SETATTRIB.
+
 typedef struct _tag_Sys_Screen_Info {
 	ushort uWidth;		//Number of text columns.
 	ushort uHeight;		//Number of text lines.
@@ -800,7 +808,7 @@ typedef struct _tag_Sys_Console_Start {
 //Keyboard:
 
 typedef struct _tag_Key_Press {
-	uchar cCharacter;	//The text that the key types, or 0 if there is none. Always 0 while Ctrl or Alt is down.
+	uint uCharacter;	//The code point that the key types, or 0 if there is none. Always 0 while Ctrl or Alt is down.
 	ushort uKey;		//KEY_*
 	ushort uModifiers;	//KEYMOD_* that were down.
 } KEYPRESS, *LPKEYPRESS;
@@ -1089,7 +1097,7 @@ typedef struct _tag_Clip_Picture {
 #define SCREEN_TILE_WIDTH		64
 #define SCREEN_TILE_HEIGHT		60
 #define SCREEN_TILE_WORDS		138		//A bit for each tile of the largest screen: 64 * 69.
-#define SCREEN_TEXT_BYTES		(CONSOLE_MAX_CELLS * sizeof(ushort))
+#define SCREEN_TEXT_BYTES		(CONSOLE_MAX_CELLS * sizeof(SCREENCELL))
 #define SCREEN_NO_CURSOR		0xFFFFFFFFu
 
 typedef struct _tag_Sys_Screen_State {

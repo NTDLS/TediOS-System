@@ -94,9 +94,9 @@ private:
 	uint uTop;						//The line at the top.
 	bool bFollow;					//It moves along with new text.
 	bool bCursorOn;					//It blinks.
-	ushort *pCells;					//What is displayed: iCellRows lines of Info.uWidth characters.
+	SCREENCELL *pCells;					//What is displayed: iCellRows lines of Info.uWidth characters.
 	int iCellRows;
-	ushort *pNew;					//The same size, to compare.
+	SCREENCELL *pNew;					//The same size, to compare.
 
 protected:
 	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.

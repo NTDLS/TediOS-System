@@ -11,6 +11,7 @@
 #include "../Application/API/Clipboard.h"
 #include "FormDescription.h"
 #include "TextBox.h"
+#include "../Utf8.H"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -90,9 +91,20 @@ int TextBox::Length(void)
 	return strlen(this->Text());
 }
 
+//Positions are bytes of the UTF-8 text. They are always at the start of a character.
+static int NextCharacter(const char *sText, int iChar)
+{
+	uint uByte = iChar;
+	(void)Utf8Next(sText, &uByte);
+	return (int)uByte;
+}
+
+//The width of the character that starts at the byte iChar.
 int TextBox::WidthOf(int iChar)
 {
-	return Painter::CharWidth(this->cPassword ? this->cPassword : this->Text()[iChar]);
+	uint uByte = iChar;
+	const uint uCharacter = Utf8Next(this->Text(), &uByte);
+	return Painter::CharWidth(this->cPassword ? (byte)this->cPassword : uCharacter);
 }
 
 void TextBox::Select(int iStart, int iLength)
@@ -128,6 +140,10 @@ void TextBox::MoveCaret(int iTo, bool bSelect)
 {
 	const int iTextLength = this->Length();
 	this->iCaret = (iTo < 0) ? 0 : (iTo > iTextLength) ? iTextLength : iTo;
+	while(this->iCaret > 0 && this->iCaret < iTextLength && Utf8IsContinuation(this->Text()[this->iCaret]))
+	{
+		this->iCaret--;
+	}
 	if(!bSelect)
 	{
 		this->iAnchor = this->iCaret;
@@ -144,24 +160,26 @@ void TextBox::ScrollToCaret(void)
 		this->iScroll = this->iCaret;
 	}
 	int iBefore = 0;
-	for(int iChar = this->iScroll; iChar < this->iCaret; iChar++)
+	for(int iChar = this->iScroll; iChar < this->iCaret; iChar = NextCharacter(this->Text(), iChar))
 	{
 		iBefore += this->WidthOf(iChar);
 	}
 	while(iBefore > iRoom && this->iScroll < this->iCaret)
 	{
-		iBefore -= this->WidthOf(this->iScroll++);
+		iBefore -= this->WidthOf(this->iScroll);
+		this->iScroll = NextCharacter(this->Text(), this->iScroll);
 	}
 	//No empty room at the end while there is text before the start.
 	const int iTextLength = this->Length();
 	int iShown = 0;
-	for(int iChar = this->iScroll; iChar < iTextLength && iShown <= iRoom; iChar++)
+	for(int iChar = this->iScroll; iChar < iTextLength && iShown <= iRoom; iChar = NextCharacter(this->Text(), iChar))
 	{
 		iShown += this->WidthOf(iChar);
 	}
-	while(this->iScroll > 0 && iShown + this->WidthOf(this->iScroll - 1) <= iRoom)
+	while(this->iScroll > 0 && iShown + this->WidthOf(Utf8Before(this->Text(), this->iScroll)) <= iRoom)
 	{
-		iShown += this->WidthOf(--this->iScroll);
+		this->iScroll = Utf8Before(this->Text(), this->iScroll);
+		iShown += this->WidthOf(this->iScroll);
 	}
 }
 
@@ -171,12 +189,13 @@ int TextBox::CharAt(int iX)
 	int iChar = this->iScroll;
 	if(iX < 0)
 	{
-		return (iChar > 0) ? iChar - 1 : 0; //Scrolls while the mouse selects.
+		return (iChar > 0) ? Utf8Before(this->Text(), iChar) : 0; //Scrolls while the mouse selects.
 	}
 	int iLeft = TEXT_MARGIN;
 	while(iChar < iTextLength && iX >= iLeft + this->WidthOf(iChar) / 2)
 	{
-		iLeft += this->WidthOf(iChar++);
+		iLeft += this->WidthOf(iChar);
+		iChar = NextCharacter(this->Text(), iChar);
 	}
 	return iChar;
 }
@@ -189,6 +208,10 @@ void TextBox::Replace(const char *sText, int iLength)
 	const int iRoom = (int)this->uMaxLength - (iTextLength - iSelected);
 	iLength = (iLength > iRoom) ? iRoom : iLength;
 	iLength = (iLength < 0) ? 0 : iLength;
+	while(iLength > 0 && Utf8IsContinuation(sText[iLength]))
+	{
+		iLength--; //Not half of a character.
+	}
 	if(iLength == 0 && iSelected == 0)
 	{
 		return;
@@ -330,7 +353,7 @@ void TextBox::OnPaint(Painter *pPainter)
 	}
 	int iX = TEXT_MARGIN;
 	int iCaretX = TEXT_MARGIN;
-	for(int iChar = this->iScroll; iChar < iTextLength; iChar++)
+	for(int iChar = this->iScroll; iChar < iTextLength; iChar = NextCharacter(sText, iChar))
 	{
 		const int iCharWidth = this->WidthOf(iChar);
 		if(iX + iCharWidth > this->iWidth - 2)
@@ -342,7 +365,11 @@ void TextBox::OnPaint(Painter *pPainter)
 		{
 			pPainter->FillRect(iX, iY, iCharWidth, iLineHeight, bFocused ? COLOR_SELECT : COLOR_SELECT_DIM);
 		}
-		const char sChar[2] = { this->cPassword ? this->cPassword : sText[iChar], 0 };
+		char sChar[UTF8_MAX_BYTES + 1] = { this->cPassword };
+		if(!this->cPassword)
+		{
+			memcpy(sChar, sText + iChar, NextCharacter(sText, iChar) - iChar);
+		}
 		pPainter->DrawText(iX, iY, sChar, (bSelected && bFocused) ? COLOR_SELECT_TEXT : uFore);
 		iX += iCharWidth;
 		iCaretX = (iChar < this->iCaret) ? iX : iCaretX;
@@ -406,7 +433,7 @@ bool TextBox::OnKeyDown(const KEYPRESS *pKey)
 				this->MoveCaret(iTo, bShift);
 			}
 			else{
-				this->MoveCaret(this->iCaret - 1, bShift);
+				this->MoveCaret(Utf8Before(sText, this->iCaret), bShift);
 			}
 			return true;
 		case KEY_ARROWRIGHT:
@@ -428,7 +455,7 @@ bool TextBox::OnKeyDown(const KEYPRESS *pKey)
 				this->MoveCaret(iTo, bShift);
 			}
 			else{
-				this->MoveCaret(this->iCaret + 1, bShift);
+				this->MoveCaret(NextCharacter(sText, this->iCaret), bShift);
 			}
 			return true;
 		case KEY_HOME:
@@ -452,7 +479,7 @@ bool TextBox::OnKeyDown(const KEYPRESS *pKey)
 			{
 				if(!this->SelectionLength())
 				{
-					this->iAnchor = this->iCaret - 1;
+					this->iAnchor = Utf8Before(sText, this->iCaret);
 				}
 				this->Replace("", 0);
 			}
@@ -467,7 +494,7 @@ bool TextBox::OnKeyDown(const KEYPRESS *pKey)
 			{
 				if(!this->SelectionLength())
 				{
-					this->iAnchor = this->iCaret + 1;
+					this->iAnchor = NextCharacter(sText, this->iCaret);
 				}
 				this->Replace("", 0);
 			}
@@ -489,12 +516,12 @@ bool TextBox::OnKeyDown(const KEYPRESS *pKey)
 		}
 		return false;
 	}
-	const char cCharacter = pKey->cCharacter;
-	if((byte)cCharacter >= 32 && cCharacter != 127)
+	if(pKey->uCharacter >= 32 && pKey->uCharacter != 127)
 	{
 		if(!this->bReadOnly)
 		{
-			this->Replace(&cCharacter, 1);
+			char sCharacter[UTF8_MAX_BYTES + 1] = {};
+			this->Replace(sCharacter, Utf8Encode(pKey->uCharacter, sCharacter));
 		}
 		return true;
 	}

@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "../Utf8.H"
 #include "../STDLib.H"
 #include "../String.H"
 #include "../Application/API/Clipboard.h"
@@ -169,8 +170,8 @@ void ConsoleView::ReadText(void)
 	{
 		free(this->pCells);
 		free(this->pNew);
-		this->pCells = (ushort *)calloc(iRows * uWidth, sizeof(ushort));
-		this->pNew = (ushort *)calloc(iRows * uWidth, sizeof(ushort));
+		this->pCells = (SCREENCELL *)calloc(iRows * uWidth, sizeof(SCREENCELL));
+		this->pNew = (SCREENCELL *)calloc(iRows * uWidth, sizeof(SCREENCELL));
 		this->iCellRows = (this->pCells && this->pNew) ? iRows : 0;
 		this->Invalidate();
 		if(!this->iCellRows)
@@ -195,16 +196,16 @@ void ConsoleView::ReadText(void)
 
 	//Below the end of the text it stays black.
 	const uint uCount = (uEnd - this->uTop < (uint)iRows) ? uEnd - this->uTop : (uint)iRows;
-	memset(this->pNew, 0, iRows * uWidth * sizeof(ushort));
+	memset(this->pNew, 0, iRows * uWidth * sizeof(SCREENCELL));
 	HostedConsole::ReadLines(this->uProcessId, this->uTop, uCount, this->pNew);
 	for(int iRow = 0; iRow < iRows; iRow++)
 	{
-		if(memcmp(this->pCells + iRow * uWidth, this->pNew + iRow * uWidth, uWidth * sizeof(ushort)) != 0)
+		if(memcmp(this->pCells + iRow * uWidth, this->pNew + iRow * uWidth, uWidth * sizeof(SCREENCELL)) != 0)
 		{
 			this->Invalidate(Rect(0, iRow * LINE_HEIGHT, this->iWidth - SCROLLBAR_SIZE, LINE_HEIGHT));
 		}
 	}
-	ushort *pOld = this->pCells;
+	SCREENCELL *pOld = this->pCells;
 	this->pCells = this->pNew;
 	this->pNew = pOld;
 }
@@ -301,8 +302,8 @@ void ConsoleView::Copy(void)
 		iFrom = 0;
 	}
 	const int iWidth = this->Info.uWidth;
-	ushort *pLine = (ushort *)malloc(iWidth * sizeof(ushort));
-	char *pText = (uLast >= uFirst) ? (char *)malloc((uLast - uFirst + 1) * (iWidth + 1)) : NULL;
+	SCREENCELL *pLine = (SCREENCELL *)malloc(iWidth * sizeof(SCREENCELL));
+	char *pText = (uLast >= uFirst) ? (char *)malloc((uLast - uFirst + 1) * (iWidth * UTF8_MAX_BYTES + 1)) : NULL;
 	uint uLength = 0;
 	for(uint uLine = uFirst; pLine && pText && uLine <= uLast; uLine++)
 	{
@@ -311,15 +312,15 @@ void ConsoleView::Copy(void)
 			break;
 		}
 		int iTo = (uLine == uLast) ? (int)(uEnd % CONSOLEVIEW_COLUMNS) : iWidth;
-		const bool bFull = iTo == iWidth && (pLine[iWidth - 1] & 0xFF) != ' ' && (pLine[iWidth - 1] & 0xFF) != 0;
-		while(iTo > iFrom && ((pLine[iTo - 1] & 0xFF) == ' ' || (pLine[iTo - 1] & 0xFF) == 0))
+		const bool bFull = iTo == iWidth && SCREENCELL_CHARACTER(pLine[iWidth - 1]) != ' ' && SCREENCELL_CHARACTER(pLine[iWidth - 1]) != 0;
+		while(iTo > iFrom && (SCREENCELL_CHARACTER(pLine[iTo - 1]) == ' ' || SCREENCELL_CHARACTER(pLine[iTo - 1]) == 0))
 		{
 			iTo--;
 		}
 		for(int iColumn = iFrom; iColumn < iTo; iColumn++)
 		{
-			const char cChar = (char)(pLine[iColumn] & 0xFF);
-			pText[uLength++] = (cChar == '\0') ? ' ' : cChar;
+			const uint uCharacter = SCREENCELL_CHARACTER(pLine[iColumn]);
+			uLength += Utf8Encode(uCharacter ? uCharacter : ' ', pText + uLength);
 		}
 		if(uLine < uLast && !bFull)
 		{
@@ -403,13 +404,13 @@ void ConsoleView::OnDoubleClick(void)
 	int iStart = (int)(this->uSelectTo % CONSOLEVIEW_COLUMNS);
 	if(iRow >= 0 && iRow < this->iCellRows)
 	{
-		const ushort *pLine = this->pCells + iRow * iWidth;
+		const SCREENCELL *pLine = this->pCells + iRow * iWidth;
 		int iEnd = iStart;
-		while(iStart > 0 && (pLine[iStart - 1] & 0xFF) > ' ')
+		while(iStart > 0 && SCREENCELL_CHARACTER(pLine[iStart - 1]) > ' ')
 		{
 			iStart--;
 		}
-		while(iEnd < iWidth && (pLine[iEnd] & 0xFF) > ' ')
+		while(iEnd < iWidth && SCREENCELL_CHARACTER(pLine[iEnd]) > ' ')
 		{
 			iEnd++;
 		}
@@ -463,7 +464,7 @@ bool ConsoleView::OnKeyDown(const KEYPRESS *pKey)
 	{
 		this->ScrollTo(this->FollowTop()); //To where it is typed.
 	}
-	if(pKey->cCharacter || bCtrl)
+	if(pKey->uCharacter || bCtrl)
 	{
 		this->Select(0, 0);
 	}
@@ -529,21 +530,21 @@ void ConsoleView::OnPaint(Painter *pPainter)
 		{
 			continue;
 		}
-		const ushort *pLine = this->pCells + iRow * iWidth;
+		const SCREENCELL *pLine = this->pCells + iRow * iWidth;
 		for(int iColumn = 0; iColumn < iWidth; )
 		{
 			const int iStart = iColumn;
-			const uint uColors = pLine[iStart] >> 8;
-			int iLength = 0;
-			while(iColumn < iWidth && (uint)(pLine[iColumn] >> 8) == uColors && iLength < (int)sizeof(sRun) - 1)
+			const uint uColors = SCREENCELL_ATTRIBUTES(pLine[iStart]);
+			int iLength = 0;	//In bytes.
+			while(iColumn < iWidth && SCREENCELL_ATTRIBUTES(pLine[iColumn]) == uColors && iLength < (int)sizeof(sRun) - UTF8_MAX_BYTES)
 			{
-				const char c = (char)(pLine[iColumn++] & 0xFF);
-				sRun[iLength++] = (c == '\0' || c == '\n') ? ' ' : c; //DrawText() stops at these.
+				const uint c = SCREENCELL_CHARACTER(pLine[iColumn++]);
+				iLength += Utf8Encode((c == '\0' || c == '\n') ? ' ' : c, sRun + iLength); //DrawText() stops at these.
 			}
 			sRun[iLength] = '\0';
 			if(uColors >> 4)
 			{
-				pPainter->FillRect(iStart * CHAR_WIDTH, iY, iLength * CHAR_WIDTH, LINE_HEIGHT, gColors[uColors >> 4]);
+				pPainter->FillRect(iStart * CHAR_WIDTH, iY, (iColumn - iStart) * CHAR_WIDTH, LINE_HEIGHT, gColors[uColors >> 4]);
 			}
 			pPainter->DrawText(NULL, iStart * CHAR_WIDTH, iY, sRun, gColors[uColors & 0x0F]);
 		}
@@ -557,13 +558,14 @@ void ConsoleView::OnPaint(Painter *pPainter)
 		const int iEnd = (uSelectEnd > uLine + iWidth) ? iWidth : (int)(uSelectEnd - uLine);
 		for(int iStart = (uSelectStart < uLine) ? 0 : (int)(uSelectStart - uLine); iStart < iEnd; )
 		{
-			int iLength = 0;
-			for(; iStart + iLength < iEnd && iLength < (int)sizeof(sRun) - 1; iLength++)
+			int iLength = 0;	//In characters.
+			int iBytes = 0;
+			for(; iStart + iLength < iEnd && iBytes < (int)sizeof(sRun) - UTF8_MAX_BYTES; iLength++)
 			{
-				const char c = (char)(pLine[iStart + iLength] & 0xFF);
-				sRun[iLength] = (c == '\0' || c == '\n') ? ' ' : c;
+				const uint c = SCREENCELL_CHARACTER(pLine[iStart + iLength]);
+				iBytes += Utf8Encode((c == '\0' || c == '\n') ? ' ' : c, sRun + iBytes);
 			}
-			sRun[iLength] = '\0';
+			sRun[iBytes] = '\0';
 			pPainter->FillRect(iStart * CHAR_WIDTH, iY, iLength * CHAR_WIDTH, LINE_HEIGHT, COLOR_SELECT);
 			pPainter->DrawText(NULL, iStart * CHAR_WIDTH, iY, sRun, COLOR_SELECT_TEXT);
 			iStart += iLength;

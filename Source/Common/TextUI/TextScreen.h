@@ -21,15 +21,15 @@
 #define NO_BUTTON		0xFFFFFFFFu
 #define BUTTON_CANCEL	0xFFFFFFFEu	//Escape or CTRL+C.
 
-//Characters of code page 437, for lines and bars.
-#define CHAR_LINE		196
-#define CHAR_VERTICAL	179
-#define CHAR_TOP_LEFT	218
-#define CHAR_TOP_RIGHT	191
-#define CHAR_BOT_LEFT	192
-#define CHAR_BOT_RIGHT	217
-#define CHAR_BAR		219
-#define CHAR_BAR_EMPTY	176
+//Characters for lines and bars.
+#define CHAR_LINE		0x2500
+#define CHAR_VERTICAL	0x2502
+#define CHAR_TOP_LEFT	0x250C
+#define CHAR_TOP_RIGHT	0x2510
+#define CHAR_BOT_LEFT	0x2514
+#define CHAR_BOT_RIGHT	0x2518
+#define CHAR_BAR		0x2588
+#define CHAR_BAR_EMPTY	0x2591
 
 class TextScreen {
 protected:
@@ -56,7 +56,7 @@ protected:
 	uint WaitForButton(void);
 	bool WaitForKey(KEYPRESS *pOut);	//False if CTRL+C came.
 
-	//Takes the next line of at most uMax characters from a text. sLine must have room for one more.
+	//Takes the next line of at most uMax characters from a text. sLine must have room for uMax * UTF8_MAX_BYTES + 1 bytes.
 	static uint CutLine(const char **sText, uint uMax, char *sLine);
 
 	ushort uWidth;

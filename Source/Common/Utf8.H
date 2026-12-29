@@ -151,6 +151,35 @@ inline byte UnicodeToCp437(uint uCode)
 			return (byte)uByte;
 		}
 	}
+	//What looks like it, for what a text screen does not have.
+	static const struct {
+	ushort uFirst;
+	const char *sSame;
+} Similar[] = {
+	{ 0x2010, "------" }, { 0x2018, "''''\"\"\"\"" }, { 0x2026, "." }, { 0x2032, "'\"" }, { 0x2039, "<>" }, { 0x2212, "-" }, { 0x2044, "/" },
+	{ 0x2713, "\xFB\xFB" }, { 0x2717, "xx" }, { 0x276F, ">" }, { 0x25CF, "\x07" }, { 0x25AA, "\xFE\xFE" }, { 0x25B6, "\x10\x10\x10" },
+	{ 0x25C0, "\x11\x11\x11" }, { 0x25C6, "\x04\x04" }, { 0x2605, "**" }, { 0x2581, "____\xDC\xDC\xDC" }, { 0x2589, "\xDB\xDB\xDB" },
+	{ 0x00A9, "c" }, { 0x00AE, "r" }, { 0x00B4, "'" }, { 0x00D7, "x" }, { 0x00D8, "O" }, { 0x00F8, "o" }, { 0x00C0, "AAAA" }, { 0x00C8, "E" },
+	{ 0x00CA, "EEIIII" }, { 0x00D2, "OOOO" }, { 0x00D9, "UUU" }, { 0x00E3, "a" }, { 0x00F5, "o" }, { 0x20AC, "E" }, { 0x2122, "t" },
+	//Lines: heavy, dashed and round ones as the light ones.
+	{ 0x2501, "\xC4\xB3\xB3\xC4\xC4\xB3\xB3\xC4\xC4\xB3\xB3" }, { 0x250D, "\xDA\xDA\xDA" }, { 0x2511, "\xBF\xBF\xBF" }, { 0x2515, "\xC0\xC0\xC0" },
+	{ 0x2519, "\xD9\xD9\xD9" }, { 0x251D, "\xC3\xC3\xC3\xC3\xC3\xC3\xC3" }, { 0x2525, "\xB4\xB4\xB4\xB4\xB4\xB4\xB4" },
+	{ 0x252D, "\xC2\xC2\xC2\xC2\xC2\xC2\xC2" }, { 0x2535, "\xC1\xC1\xC1\xC1\xC1\xC1\xC1" },
+	{ 0x253D, "\xC5\xC5\xC5\xC5\xC5\xC5\xC5\xC5\xC5\xC5\xC5\xC5\xC5\xC5\xC5\xC4\xC4\xB3\xB3" }, { 0x256D, "\xDA\xBF\xD9\xC0" },
+	{ 0x2574, "\xC4\xB3\xC4\xB3\xC4\xB3\xC4\xB3\xC4\xB3\xC4\xB3" }
+};
+
+	for(uint uRange = 0; uRange < sizeof(Similar) / sizeof(Similar[0]); uRange++)
+	{
+		const uint uAt = uCode - Similar[uRange].uFirst;
+		for(uint uCharacter = 0; uCode >= Similar[uRange].uFirst && Similar[uRange].sSame[uCharacter]; uCharacter++)
+		{
+			if(uCharacter == uAt)
+			{
+				return (byte)Similar[uRange].sSame[uAt];
+			}
+		}
+	}
 	return '?';
 }
 

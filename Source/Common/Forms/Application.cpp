@@ -266,7 +266,7 @@ bool ApplicationLoop::HandleOne(void)
 					Event.uForm = pForm->Surface.Handle();
 					Event.Key.uKey = KEY_C;
 					Event.Key.uModifiers = KEYMOD_CTRL;
-					Event.Key.cCharacter = 0;
+					Event.Key.uCharacter = 0;
 					pForm->HandleEvent(&Event);
 					break;
 				}
