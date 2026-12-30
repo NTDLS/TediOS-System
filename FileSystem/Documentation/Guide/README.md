@@ -41,6 +41,7 @@ Everything about the kernel can be skipped when writing an application.
 | [Setting up the network](Network.md) | A fixed address, the gateway and the DNS servers |
 | [Desktop](Desktop.md) | The desktop, its shortcuts, its menu and the preferences |
 | [Themes](Themes.md) | The colors of all forms: light, dark, or your own |
+| [Items in the context menus](ContextMenus.md) | How an application adds items to the menus for files |
 | [Applications](Applications.md) | Every application that comes with TediOS, and what its source displays |
 | [Source map](SourceMap.md) | What is in each directory |
 

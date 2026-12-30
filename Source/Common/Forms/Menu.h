@@ -115,6 +115,7 @@ public:
 	void AddSeparator(void);
 	void InsertSeparator(MenuItem *pBefore);
 	void Clear(void);
+	void Remove(MenuItem *pItem);					//Takes it out of the menu and deletes it.
 	MenuItem *First(void) { return this->pFirst; }
 	MenuItem *Next(MenuItem *pItem) { return pItem->pNext; }
 

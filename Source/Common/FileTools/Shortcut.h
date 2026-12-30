@@ -66,6 +66,8 @@ namespace FileOpener {
 	bool OpenLocation(const char *sPath, Form *pOwner, uint *pId);
 	//The complete path of what the shortcut sPath opens. False with a message. Room for APPLICATION_MAX_PATH.
 	bool Target(const char *sPath, char *sTarget, Form *pOwner);
+	//Starts an application, a name or a path, with these arguments in that directory. Displays a message if it did not start.
+	bool StartWith(const char *sApplication, const char *sArguments, const char *sDirectory, Form *pOwner, uint *pId);
 	//Runs a batch file, which Open() displays in an editor.
 	bool RunBatchFile(const char *sPath, const char *sDirectory, Form *pOwner, uint *pId);
 

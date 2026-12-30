@@ -615,6 +615,28 @@ void ContextMenu::InsertSeparator(MenuItem *pBefore)
 	this->Insert(pBefore, "")->bSeparator = true;
 }
 
+void ContextMenu::Remove(MenuItem *pItem)
+{
+	//As in Clear(): a submenu closes only itself.
+	if(!this->pParentMenu)
+	{
+		this->Close();
+	}
+	else if(this->pParentMenu->pOpenSub == this)
+	{
+		this->pParentMenu->CloseSubMenu();
+	}
+	for(MenuItem **ppPlace = &this->pFirst; *ppPlace; ppPlace = &(*ppPlace)->pNext)
+	{
+		if(*ppPlace == pItem)
+		{
+			*ppPlace = pItem->pNext;
+			delete pItem;
+			return;
+		}
+	}
+}
+
 void ContextMenu::Clear(void)
 {
 	//Close() of a submenu closes the whole menu. That has to stay open, because the application fills a submenu when it opens.

@@ -1,0 +1,12 @@
+# The items of applications in the menus for files, in Explore and on the desktop. It is read each time a menu opens.
+# See Documentation/Guide/ContextMenus.md. AppMenus::Register() writes this file again, without comments that were added.
+
+items:
+  - text: 'Open Cmd &here'
+    application: 'Cmd'
+    for: [directory, empty]
+  - text: 'Edit with &Notepad'
+    application: 'Notepad'
+    for: [file]
+    single: true
+    arguments: '{file}'

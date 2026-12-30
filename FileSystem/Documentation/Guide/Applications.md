@@ -55,6 +55,8 @@ Drag files from Explore or the desktop onto a form of one of these, and it opens
 
 ### explore
 
+Other applications can have [items in its right-button menu](ContextMenus.md).
+
 The disks and directories in a tree, the selected directory in a list. Above them are two rows of tool bars, as in the Explorer of Windows 7. The title of the form is the name of the displayed directory or disk and *Explore*, like *Documents - Explore* or *C: - Explore*. The rows are:
 
 | Row | What it has |
