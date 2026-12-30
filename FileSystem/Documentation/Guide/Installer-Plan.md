@@ -3,6 +3,9 @@
 Like Inno Setup, but much simpler. A script says what to install, compiling it gives one file, `{Name}-Setup.bxe`, and running that
 installs into `Apps\{Name}\` of the system drive. Nowhere else: there is no choice of directory.
 
+What is built, and how to use it, is in [Setups](../Libraries/Setup.md): stages 1, 2 and 4 of [the order](#7-order), with a wizard, a license, a readme
+and icons, which this plan did not have yet.
+
 ## 1. The parts
 
 | Part | What it is |
@@ -63,7 +66,7 @@ Only `name`, `version` and `files` are required. `name` is also the directory, a
 
 1. The setup shows name, version, publisher and website, the check boxes of optional shortcuts, and *Install*.
 2. It stops when the application runs, when the disk has not enough room, or when the system is older than the application needs.
-3. It writes `Apps\{Name}\Uninstall.yaml`, a list of everything that it is about to do, then does it. When a step fails, what was done is
+3. It writes `Apps\{Name}\Uninstall.yaml`, a log that gets each thing that it did, when it is done. When a step fails, what was done is
    undone with that list.
 4. It adds the entry to `Apps\Explore\InstallLog.yaml`:
 

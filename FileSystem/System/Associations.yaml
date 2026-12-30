@@ -28,6 +28,10 @@ associations:
   - extensions: [db]
     applications: [SQLStudio]
 
+  # Setup scripts
+  - extensions: [setup]
+    applications: [SetupEditor, Notepad]
+
   # Markdown
   - extensions: [md]
     applications: [MarkDown, Notepad]

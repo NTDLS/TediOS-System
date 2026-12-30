@@ -119,6 +119,21 @@ find, Ctrl+H to replace all, Ctrl+G to go to a line, Ctrl+L for line numbers. Fi
 up to 8 MB (`NOTEPAD_MAX_FILE_SIZE`). *View*, *Font...* chooses the [font](../Libraries/Fonts.md), which Notepad remembers in `Apps\Notepad\Settings.yaml`.
 *Save as* adds `.txt` to a name without an extension. A file that is [dropped](#dropping-files) on Notepad is opened.
 
+### addremove
+
+*Add / Remove Programs*, in the Task menu under *System*: the applications that [setups](../Libraries/Setup.md) installed, with version and website.
+*Remove* takes one off, and keeps its data unless *Also delete its data* is checked. `addremove /remove <name>` does it without the form.
+
+### setupeditor
+
+*Setup Editor*, in the Task menu under *Development*, writes [setup scripts](../Libraries/Setup.md#the-script), with the colors of YAML. It opens `.setup`
+files. The toolbar has *New* (Ctrl+N), *Open* (Ctrl+O), *Save* (Ctrl+S), *Compile* (F7) and *Run* (F5), which compiles and starts the setup. The list
+below displays what the compiler says. An error that names a line marks it, and a double click on a message with a line goes there.
+
+### package
+
+`package <script> [output]` compiles a [setup script](../Libraries/Setup.md) into a setup file, `{Name}-Setup.bxe` next to the script.
+
 ### markdown
 
 Displays and edits Markdown files. It is in the menu *Accessories*, and opens `.md` files from Desktop and Explore.

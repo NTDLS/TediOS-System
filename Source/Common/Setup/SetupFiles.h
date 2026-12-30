@@ -53,6 +53,7 @@ namespace SetupFiles {
 	bool IsRunning(const char *sDirectory);		//A process of an application in it, other than this one.
 	bool Exists(const char *sPath);
 	bool IsDirectory(const char *sPath);
+	void DeleteEmpty(const SetupActions *pActions, const char *sApplicationDirectory);	//Directories of the actions that have nothing in them.
 
 	bool AddText(DataText *pOut, const char *sText);
 	bool AddQuoted(DataText *pOut, const char *sText);	//In single quotes, where a ' is written twice.

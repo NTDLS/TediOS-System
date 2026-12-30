@@ -1,5 +1,0 @@
-name: Bad
-version: 1
-files:
-  - from: Options.yaml
-associations: []

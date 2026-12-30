@@ -444,7 +444,7 @@ bool SetupPackage::Install(bool bOptional, SETUPPROGRESS Progress, void *pUser, 
 		pInstall->Log.Close();
 		if(bOk && bUpgrade)
 		{
-			//What the old version had and this one has not is deleted. Directories stay in the log.
+			//What the old version had and this one has not is deleted. Directories stay in the log as long as they are there.
 			for(uint uIndex = 0; uIndex < pInstall->Old.Count() && bOk; uIndex++)
 			{
 				const SETUPACTION *pAction = pInstall->Old.Get(uIndex);
@@ -456,8 +456,18 @@ bool SetupPackage::Install(bool bOptional, SETUPPROGRESS Progress, void *pUser, 
 				{
 					(void)FileSystem::DeleteFile(pAction->sPath);
 				}
-				else{
+				else if(pAction->uKind != SETUP_DIRECTORY)
+				{
 					bOk = pInstall->New.Add(pAction->uKind, pAction->sPath);
+				}
+			}
+			SetupFiles::DeleteEmpty(&pInstall->Old, pInstall->sDirectory);
+			for(uint uIndex = 0; uIndex < pInstall->Old.Count() && bOk; uIndex++)
+			{
+				const SETUPACTION *pAction = pInstall->Old.Get(uIndex);
+				if(pAction->uKind == SETUP_DIRECTORY && SetupFiles::IsDirectory(pAction->sPath))
+				{
+					bOk = pInstall->New.Add(SETUP_DIRECTORY, pAction->sPath);
 				}
 			}
 			bOk = bOk && SetupFiles::WriteActions(pInstall->sLog, &this->About, &pInstall->New);

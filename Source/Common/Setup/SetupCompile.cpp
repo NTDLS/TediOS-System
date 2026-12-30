@@ -423,6 +423,44 @@ static bool Join(const byte *pStub, uint uStubBytes, const char *sZip, const cha
 	return bOk;
 }
 
+static void Warn(COMPILER *pCompiler, const char *sWhat, const char *sAbout)
+{
+	char sText[APPLICATION_MAX_PATH + 96];
+	snprintf(sText, sizeof(sText), "Warning: %s: %s.", sAbout, sWhat);
+	if(pCompiler->Message)
+	{
+		pCompiler->Message(pCompiler->pUser, sText);
+	}
+}
+
+//What the script names and nothing installs.
+static void CheckNames(COMPILER *pCompiler, const DataNode *pRoot)
+{
+	const char *sRun = TextOf(pRoot, "run_after");
+	if(sRun && pCompiler->Targets.Find(sRun) < 0)
+	{
+		Warn(pCompiler, "\"run_after\" is not one of the files, so the setup will not offer to run it", sRun);
+	}
+	const DataNode *pShortcuts = pRoot->Child("shortcuts");
+	for(const DataNode *pPlace = pShortcuts ? pShortcuts->First() : NULL; pPlace; pPlace = pPlace->Next())
+	{
+		for(const DataNode *pItem = pPlace->First(); pItem; pItem = pItem->Next())
+		{
+			char sFound[APPLICATION_MAX_PATH];
+			const char *sApplication = TextOf(pItem, "application");
+			const char *sIcon = TextOf(pItem, "icon");
+			if(sApplication && pCompiler->Targets.Find(sApplication) < 0 && !FindInstalledApplication(sApplication, sFound))
+			{
+				Warn(pCompiler, "a shortcut starts it, but it is not one of the files and not installed here", sApplication);
+			}
+			if(sIcon && pCompiler->Targets.Find(sIcon) < 0 && !SetupFiles::Exists(sIcon))
+			{
+				Warn(pCompiler, "a shortcut has this icon, but it is not one of the files", sIcon);
+			}
+		}
+	}
+}
+
 static bool CompileScript(COMPILER *pCompiler, const DataDocument *pDocument, const char *sScript, const char *sStub, char *sOutput)
 {
 	static const char *const sKeys[] = { "name", "version", "publisher", "website", "files", "shortcuts", "run_after", "readme", "license", "icon", NULL };
@@ -475,6 +513,10 @@ static bool CompileScript(COMPILER *pCompiler, const DataDocument *pDocument, co
 
 	DataText Manifest;
 	Manifest.Init();
+	if(bOk)
+	{
+		CheckNames(pCompiler, pRoot);
+	}
 	bOk = bOk && SetupFiles::AddKey(&Manifest, "name: ", sName) && SetupFiles::AddKey(&Manifest, "version: ", sVersion)
 		&& SetupFiles::AddKey(&Manifest, "publisher: ", TextOf(pRoot, "publisher"))
 		&& SetupFiles::AddKey(&Manifest, "website: ", TextOf(pRoot, "website"))

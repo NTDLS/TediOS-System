@@ -207,6 +207,25 @@ bool SetupFiles::IsDirectory(const char *sPath)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//The log of an upgraded application has its directories in any order, so again as long as one goes away.
+void SetupFiles::DeleteEmpty(const SetupActions *pActions, const char *sApplicationDirectory)
+{
+	bool bDeleted = true;
+	while(bDeleted)
+	{
+		bDeleted = false;
+		for(uint uIndex = 0; uIndex < pActions->Count(); uIndex++)
+		{
+			const SETUPACTION *pAction = pActions->Get(uIndex);
+			if(pAction->uKind == SETUP_DIRECTORY && MayTouch(pAction->sPath, sApplicationDirectory) && IsDirectory(pAction->sPath)
+				&& FileSystem::DeleteDirectory(pAction->sPath))	//Only when it is empty.
+			{
+				bDeleted = true;
+			}
+		}
+	}
+}
+
 bool SetupFiles::AddText(DataText *pOut, const char *sText)
 {
 	return pOut->Add(sText, strlen(sText));
@@ -405,7 +424,7 @@ bool Setup::Remove(const char *sName, bool bData, SETUPPROGRESS Progress, void *
 		return false;
 	}
 
-	//The last thing first, so that a directory is empty when it is its turn.
+	//The files, then the directories.
 	uint uFailed = 0;
 	for(uint uDone = 0; uDone < Actions.Count(); uDone++)
 	{
@@ -418,15 +437,12 @@ bool Setup::Remove(const char *sName, bool bData, SETUPPROGRESS Progress, void *
 		{
 			continue;
 		}
-		if(pAction->uKind == SETUP_DIRECTORY)
-		{
-			(void)FileSystem::DeleteDirectory(pAction->sPath);	//Only when it is empty.
-		}
-		else if((pAction->uKind == SETUP_FILE || bData) && !FileSystem::DeleteFile(pAction->sPath))
+		if(pAction->uKind != SETUP_DIRECTORY && (pAction->uKind == SETUP_FILE || bData) && !FileSystem::DeleteFile(pAction->sPath))
 		{
 			uFailed++;
 		}
 	}
+	SetupFiles::DeleteEmpty(&Actions, sDirectory);
 	if(uFailed)
 	{
 		snprintf(sWhy, SETUP_WHY_SIZE, "%u files of %s could not be deleted. It is still in the list.", uFailed, sName);

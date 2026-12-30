@@ -1,8 +1,0 @@
-name: Snake
-version: 1.3.0
-files:
-  - from: C:\Apps\Clock\Clock.bxe
-  - from: Options.yaml
-    keep: true
-shortcuts:
-  task_menu: [{ name: Snake, application: Clock.bxe, menu: Games }]
