@@ -63,7 +63,7 @@ View menu of Explore. *Apply* and *OK* change everything at once, in all open fo
 |---|---|
 | Appearance | The [theme](Themes.md), a color of your own for title bars and what is selected, the color of the desktop, and the [font](../Libraries/Fonts.md) of all forms with its size |
 | Display | The sizes that the screen has |
-| Mouse | The time between the clicks of a double click, with a place to try it, and the lines that a step of the wheel scrolls |
+| Mouse | The time between the clicks of a double click, with a place to try it, and the lines that a step of the wheel scrolls. A directory with your own [pointer shapes](../API/Mouse.md#pointer-shapes) |
 | Clock | How the time and the date are displayed, with 9:05 on March 25 as the example, the time zone, and the summer time |
 | Task menu | *Pinned items*: what is [pinned](#pinned-items), add, remove, rename and move. *Options*: the [options of the Task menu](#options-of-the-task-menu). *Search*: [what the search looks in](#searching) |
 

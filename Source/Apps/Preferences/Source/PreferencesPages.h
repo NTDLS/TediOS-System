@@ -134,15 +134,24 @@ class MousePage : public PreferencesPage {
 public:
 	MousePage(void);
 	virtual void Load(Preferences *pPrefs);
+	virtual const char *Check(void);
 	virtual void Store(Preferences *pPrefs);
 
 private:
+	void OnBrowse(Component *pSender);
+	void OnStandard(Component *pSender);
+
 	Label ClickLabel;
 	ChoiceBox ClickBox;
 	Label WheelLabel;
 	ChoiceBox WheelBox;
 	Label TestLabel;
 	ClickTest Test;
+	Label PointerLabel;
+	TextBox PointerBox;
+	Label BrowseLabel;
+	Button BrowseButton;
+	Button StandardButton;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

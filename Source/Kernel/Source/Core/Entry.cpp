@@ -52,6 +52,7 @@
 #include "../FileSystems/DiskCache.h"
 #include "../FileSystems/FileManager.h"
 #include "../FileSystems/SimpleFileSystem.h"
+#include "../Drivers/PointerShapes.h"
 
 #include "../HyperV/SyntheticDisks.h"
 #include "../HyperV/VMBus.h"
@@ -327,6 +328,7 @@ int main(const BOOTINFO *pBootInfo, uint uMagic)
 		DriverLoader::Find(BootStatusMsgCallbak);
 		EndInitText(&ist, BSR_SUCCESS);
 		LoadTimeZone();		//For the times of the files that are written from here on.
+		PointerShapes::Load();
 
 		//----------------------------------------------------------------------------------------------
         BeginInitText(&ist, "Network and TCP/IP");

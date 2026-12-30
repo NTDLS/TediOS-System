@@ -214,6 +214,7 @@ protected:
 	virtual ContextMenu *ClickMenu(void);
 	virtual void OnPaint(Painter *pPainter);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
+	virtual uint PointerAt(int iX, int iY);
 	virtual void OnMouseMove(const MOUSEEVENT *pMouse);
 	virtual void OnMouseUp(const MOUSEEVENT *pMouse);
 	virtual void OnMouseLeave(void);

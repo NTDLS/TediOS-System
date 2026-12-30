@@ -83,36 +83,53 @@ static bool FindSetting(const char *sText, const char *sName, char *sOut, uint u
 	return false;
 }
 
-//The time zone of the preferences of the disk that the system started from.
-void LoadTimeZone(void)
+uint ReadSystemFile(const char *sPath, void *pOut, uint uSize)
 {
-	char sPath[] = "X:\\System\\Preferences.yaml";
-	static char sText[4096];
-	if(!SFS->BootDisk())
+	char sFull[APPLICATION_MAX_PATH];
+	if(sPath[0] && sPath[1] == ':')
 	{
-		return;
+		snprintf(sFull, sizeof(sFull), "%s", sPath);
 	}
-	sPath[0] = SFS->BootDisk();
+	else{
+		if(!SFS->BootDisk())
+		{
+			return 0;
+		}
+		snprintf(sFull, sizeof(sFull), "%c:\\%s", SFS->BootDisk(), sPath + (sPath[0] == '\\'));
+	}
 
 	MutexGuard Guard(&gStorageLock);
-	const uint uHandle = Files->OpenFile(sPath, FILE_READ);
+	const uint uHandle = Files->OpenFile(sFull, FILE_READ);
 	uint uBytes = 0;
 	if(uHandle != FILE_ERROR && uHandle)
 	{
-		uBytes = Files->ReadFile(uHandle, sText, sizeof(sText) - 1);
+		uBytes = Files->ReadFile(uHandle, pOut, uSize);
 		uBytes = (uBytes == FILE_ERROR) ? 0 : uBytes;
 		(void)Files->CloseFile(uHandle);
 	}
-	sText[uBytes] = '\0';
+	return uBytes;
+}
 
+bool ReadPreference(const char *sName, char *sOut, uint uSize)
+{
+	static char sText[4096];
+	static MUTEX Lock;
+	MutexGuard Guard(&Lock);
+	sText[ReadSystemFile("System\\Preferences.yaml", sText, sizeof(sText) - 1)] = '\0';
+	return FindSetting(sText, sName, sOut, uSize);
+}
+
+//The time zone of the preferences.
+void LoadTimeZone(void)
+{
 	char sValue[16];
 	TIMEZONE Zone;
-	Zone.iMinutes = FindSetting(sText, "timeZone", sValue, sizeof(sValue)) ? TimeZoneParseOffset(sValue) : 0;
-	Zone.uSummer = FindSetting(sText, "summerTime", sValue, sizeof(sValue)) ? TimeZoneParseSummer(sValue) : SUMMERTIME_NONE;
+	Zone.iMinutes = ReadPreference("timeZone", sValue, sizeof(sValue)) ? TimeZoneParseOffset(sValue) : 0;
+	Zone.uSummer = ReadPreference("summerTime", sValue, sizeof(sValue)) ? TimeZoneParseSummer(sValue) : SUMMERTIME_NONE;
 	gTimeZone = Zone;
 }
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 static void EntryToInfo(const INDEXENTRY *pEntry, SYSFILEINFO *pOut)
 {

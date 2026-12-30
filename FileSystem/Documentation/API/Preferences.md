@@ -16,6 +16,7 @@ timeZone: +00:00
 summerTime: none
 doubleClickTime: 500
 wheelLines: 3
+pointers:
 font: Roboto
 fontSize: 10
 trashDirectory: C:\Trash
@@ -33,6 +34,7 @@ trashDirectory: C:\Trash
 | `summerTime` | `none` | When it is an hour more: `us` for the rules of the USA and Canada, `eu` for those of Europe |
 | `doubleClickTime` | `500` | The longest time between the clicks of a double click, in milliseconds. From 100 to 5000 |
 | `wheelLines` | `3` | How many lines one step of the wheel scrolls. From 1 to 100 |
+| `pointers` | | A directory with `.cur` files that replace [pointer shapes](Mouse.md#pointer-shapes), a path of at most 63 bytes. The kernel reads it |
 | `font` | `System` | The [font](../Libraries/Fonts.md) of all forms, one of `System\Fonts` by its name: `Roboto`, `Cascadia Mono`. `System` is the one of the BIOS. TediOS comes with `Roboto` in the file |
 | `fontSize` | `10` | Its size in points, from 8 to 12. The font of the BIOS has only one size |
 | `trashDirectory` | `C:\Trash` | The directory of the [Trash Bin](Trash.md), a complete path. What was deleted before stays in the old directory |

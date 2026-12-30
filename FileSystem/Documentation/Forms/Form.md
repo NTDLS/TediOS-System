@@ -163,6 +163,14 @@ There is no event for the first `Show()`. Do it in the constructor, or in a publ
 
 `void SetMouseOwner(Control *pControl)` gives one control everything that the mouse does, wherever the pointer is: for `Mouse::Capture()`, which hides it. `NULL` ends that.
 
+`void SetBusy(bool bBusy)` shows the hourglass over the client area, for something that takes long. It shows at once, also while the form does not read events:
+
+```cpp
+this->SetBusy(true);
+this->Import();
+this->SetBusy(false);
+```
+
 `DoDragDrop()`, `DoDragFiles()`, `DragFiles()`, `SetDragText()`, `DragSource()`, `DragButton()`, `DragX()`, `DragY()`, `DragModifiers()`, `SetDragEffect()` and `DragEffect()` are in
 [Drag and drop](DragAndDrop.md).
 

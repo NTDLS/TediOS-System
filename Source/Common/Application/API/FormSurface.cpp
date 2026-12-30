@@ -111,6 +111,11 @@ bool FormSurface::SetIcon(const uint *pPixels)
 	return this->uHandle && SysCall(SYS_FORM_SETICON, this->uHandle, (uintptr_t)pPixels) != 0;
 }
 
+bool FormSurface::SetPointer(uint uShape)
+{
+	return this->uHandle && SysCall(SYS_FORM_SETPOINTER, this->uHandle, uShape) != 0;
+}
+
 bool FormSurface::Activate(void)
 {
 	return this->uHandle && SysCall(SYS_FORM_ACTIVATE, this->uHandle) != 0;

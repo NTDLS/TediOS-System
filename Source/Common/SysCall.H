@@ -137,6 +137,7 @@ enum SYSCALLNUMBER {
 	SYS_FORM_REQUESTCLOSE          = 0x0417,	//(uint uForm) -> bool. As if the user closes it: it can ask a question first. Any form.
 	SYS_FORM_SETICON               = 0x0418,	//(uint uForm, const uint *pIn) -> bool. FORM_ICON_SIZE * FORM_ICON_SIZE pixels of 0xAARRGGBB, for the taskbar. NULL for none.
 	SYS_FORM_GETICON               = 0x0419,	//(uint uForm, uint *pOut) -> bool, false if it has none. Any form of the desktop.
+	SYS_FORM_SETPOINTER            = 0x041A,	//(uint uForm, uint uShape) -> bool, POINTER_*. What the pointer looks like while this form gets the mouse.
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//Keyboard and mouse: 0x05xx.
@@ -986,6 +987,23 @@ typedef struct _tag_Graphics_Image {
 
 #define FORM_TITLE_SIZE			128
 #define FORM_ICON_SIZE			16		//Width and height, see SYS_FORM_SETICON.
+
+//The shapes of the mouse pointer, see SYS_FORM_SETPOINTER.
+#define POINTER_ARROW	0
+#define POINTER_IBEAM	1		//For text.
+#define POINTER_HAND	2		//For links.
+#define POINTER_BUSY	3		//An hourglass: wait.
+#define POINTER_WORKING	4		//Busy, but the arrow still works.
+#define POINTER_SIZEWE	5		//Left and right: an edge, or a line between columns.
+#define POINTER_SIZENS	6		//Up and down.
+#define POINTER_SIZENWSE	7		//From top left to bottom right.
+#define POINTER_SIZENESW	8		//From top right to bottom left.
+#define POINTER_MOVE	9		//Moves something.
+#define POINTER_NOTALLOWED	10		//It can not be dropped here.
+#define POINTER_CROSS	11		//To point at a pixel.
+#define POINTER_HELP	12		//What is this?
+#define POINTER_UP		13		//An arrow that points up.
+#define POINTER_COUNT			14
 
 //Flags of a form.
 #define FORM_BOTTOM				0x0001	//Always below the others, like the background of Desktop.

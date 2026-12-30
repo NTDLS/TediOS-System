@@ -10,6 +10,7 @@
 #include "Common/STDLib.H"
 #include "Common/sprintf.H"
 #include "PreferencesForm.h"
+#include "Common/Forms/FileDialog.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -235,6 +236,36 @@ MousePage::MousePage(void) : Test(&this->ClickBox)
 	this->AddRow(&this->TestLabel, "Try it:", &this->Test, 200);
 	this->iNextRow += 36;
 	this->AddRow(&this->WheelLabel, "The wheel scrolls:", &this->WheelBox, 200);
+	this->iNextRow += 16;
+	this->AddRow(&this->PointerLabel, "Pointer shapes:", &this->PointerBox, 240);
+	this->BrowseButton.SetText("Browse...");
+	this->BrowseButton.Click.Add(this, &MousePage::OnBrowse);
+	this->StandardButton.SetText("Standard");
+	this->StandardButton.Click.Add(this, &MousePage::OnStandard);
+	const int iButtons = this->iNextRow;
+	this->AddRow(&this->BrowseLabel, "", &this->BrowseButton, 90);
+	this->StandardButton.SetBounds(this->BrowseButton.Left() + 98, iButtons, 90, this->BrowseButton.Height());
+	this->Add(&this->StandardButton);
+}
+
+//A directory with .cur files, see PointerShapes.h of the kernel.
+void MousePage::OnBrowse(Component *pSender)
+{
+	DirectoryDialog Dialog;
+	if(Dialog.ShowDialog(this->FindForm()) == DIALOG_OK)
+	{
+		this->PointerBox.SetText(Dialog.FileName());
+	}
+}
+
+void MousePage::OnStandard(Component *pSender)
+{
+	this->PointerBox.SetText("");
+}
+
+const char *MousePage::Check(void)
+{
+	return (strlen(this->PointerBox.Text()) < PREFERENCES_VALUE_SIZE) ? NULL : "The path of the directory with the pointer shapes is too long.";
 }
 
 void MousePage::Load(Preferences *pPrefs)
@@ -244,12 +275,14 @@ void MousePage::Load(Preferences *pPrefs)
 	this->ClickBox.Choose(sNumber);
 	snprintf(sNumber, sizeof(sNumber), "%d", pPrefs->WheelLines());
 	this->WheelBox.Choose(sNumber);
+	this->PointerBox.SetText(pPrefs->Get("pointers", ""));
 }
 
 void MousePage::Store(Preferences *pPrefs)
 {
 	pPrefs->Set("doubleClickTime", this->ClickBox.Value());
 	pPrefs->Set("wheelLines", this->WheelBox.Value());
+	pPrefs->Set("pointers", this->PointerBox.Text());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

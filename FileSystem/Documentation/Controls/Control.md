@@ -59,6 +59,7 @@ All in pixels, relative to the client area of the parent. For a form they are on
 | `void SetVisible(bool bVisible)`<br>`bool Visible()` | Hides or displays it, with its children |
 | `bool IsShown()` | It and all of its parents are visible |
 | `void SetEnabled(bool bEnabled)` | A disabled control gets no keys and no mouse, and is drawn gray. So are its children |
+| `void SetPointer(uint uShape)` | What the mouse pointer looks like over it, a [`POINTER_*`](../API/Mouse.md#pointer-shapes). `POINTER_ARROW` unless set |
 | `bool Enabled()` | It and all of its parents are enabled |
 | `void SetBackColor(uint uColor)`<br>`uint BackColor()` | `0x00RRGGBB`, like `RGB(255, 255, 255)` or a name of [Theme.h](../Forms/Painter.md#colors) |
 | `void SetForeColor(uint uColor)`<br>`uint ForeColor()` | The color of the text |
@@ -133,6 +134,7 @@ relative to the control.
 | `void OnMouseDown(const MOUSEEVENT *pMouse)`<br>`void OnMouseUp(const MOUSEEVENT *pMouse)`<br>`void OnMouseMove(const MOUSEEVENT *pMouse)` | The control that a button was pressed on gets everything until all buttons are up |
 | `bool OnMouseWheel(const MOUSEEVENT *pMouse)` | Return `false` to give it to the parent |
 | `void OnMouseEnter()`<br>`void OnMouseLeave()` | The mouse came over it, or left |
+| `uint PointerAt(int iX, int iY)` | The [pointer shape](../API/Mouse.md#pointer-shapes) there, for a control with more than one. Returns what `SetPointer()` set |
 | `bool TakesKey(const KEYPRESS *)` | Return `true` for keys that are its own, also when a menu item has them as its shortcut. `OnKeyDown()` gets those before the menu |
 | `bool OnKeyDown(const KEYPRESS *pKey)` | Only with the focus. Return `false` to give the key to the form |
 | `bool OnMnemonic(char cLetter)` | Alt with a letter was pressed. Return `true` if it was for this one |

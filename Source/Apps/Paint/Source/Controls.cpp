@@ -43,6 +43,7 @@ static const uint gColors[] = {
 
 PaintView::PaintView(void)
 {
+	this->SetPointer(POINTER_CROSS);
 	this->pDrawing = NULL;
 	this->uTool = TOOL_PENCIL;
 	this->iLineWidth = 1;

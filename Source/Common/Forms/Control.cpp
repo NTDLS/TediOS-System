@@ -41,6 +41,12 @@ Control::Control(void)
 	this->uForeColor = COLOR_PARENT;
 	this->pContextMenu = NULL;
 	this->pTag = NULL;
+	this->uPointer = POINTER_ARROW;
+}
+
+uint Control::PointerAt(int, int)
+{
+	return this->uPointer;
 }
 
 Control::~Control(void)

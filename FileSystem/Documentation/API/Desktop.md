@@ -95,6 +95,7 @@ extern "C" int ApplicationMain(void)
 | `bool SetState(uint uState)`<br>`bool SetTitle(const char *sTitle)`<br>`bool Activate()` | |
 | `bool SetIcon(const uint *pPixels)` | The picture on the taskbar: `FORM_ICON_SIZE * FORM_ICON_SIZE` (16 x 16) pixels, `0xAARRGGBB`. They are copied. `NULL` for none |
 | `bool SetPreview(const FORMPREVIEW *pPreview)` | Displays a colored area below this form and over all others, a `FORMPREVIEW`: where the form will go. `NULL` removes it |
+| `bool SetPointer(uint uShape)` | What the mouse pointer looks like while this form gets the mouse, a [`POINTER_*`](Mouse.md#pointer-shapes). Forms do this for their controls |
 | `uint *Pixels()` | The pixels of the whole form, 0x00RRGGBB. The kernel uses the same memory. They move when the form gets a new size. `NULL` when closed |
 | `bool Draw(uint uX, uint uY, uint uWidth, uint uHeight)` | Displays a part of the form, after its pixels were changed |
 | `int X()`<br>`int Y()`<br>`uint Width()`<br>`uint Height()` | As they were set last |

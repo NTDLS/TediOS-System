@@ -64,6 +64,7 @@ typedef struct _tag_Kernel_Form {
 	uint uHeight;
 	uint uFlags;				//FORM_*
 	uint uState;				//FORMSTATE_*
+	uint uPointer;				//POINTER_*, see SYS_FORM_SETPOINTER.
 	char sTitle[FORM_TITLE_SIZE];
 	uint *pIcon;				//FORM_ICON_SIZE * FORM_ICON_SIZE, NULL for none.
 	uint uIcon;					//See SYSFORMINFO.
@@ -777,6 +778,17 @@ static void RouteDrag(DESKTOP *pDesktop, const MOUSEEVENT *pMouse)
 	}
 }
 
+//The pointer looks like the form that gets the mouse wants it.
+static void UpdatePointer(const DESKTOP *pDesktop)
+{
+	if(pDesktop->pConsole != Consoles::Front())
+	{
+		return;
+	}
+	const KFORM *pForm = pDesktop->pDragSource ? pDesktop->pDragTarget : (pDesktop->pCapture ? pDesktop->pCapture : pDesktop->pHover);
+	Graphics->SetPointerShape(pForm ? pForm->uPointer : POINTER_ARROW);
+}
+
 static void RouteMouse(DESKTOP *pDesktop, const MOUSEEVENT *pMouse)
 {
 	pDesktop->uButtons = pMouse->uButtons;
@@ -904,6 +916,7 @@ static void InputThread(void *pArgument)
 			if(pDesktop)
 			{
 				RouteMouse(pDesktop, &MouseEvent);
+				UpdatePointer(pDesktop);
 			}
 		}
 		KEYPRESS Key;
@@ -1533,6 +1546,7 @@ void Desktops::ConsoleShown(VCONSOLE *pConsole)
 	{
 		Compose(pDesktop, 0, 0, pDesktop->uWidth, pDesktop->uHeight);
 		(void)FollowRemote(pDesktop);
+		UpdatePointer(pDesktop);
 	}
 }
 
@@ -1699,6 +1713,19 @@ bool Desktops::SetTitle(uint uForm, const char *sTitle)
 		NotifyOwner(pForm->pDesktop, pForm->uId);
 	}
 	return pForm != NULL;
+}
+
+bool Desktops::SetPointer(uint uForm, uint uShape)
+{
+	MutexGuard Guard(&gDisplayLock);
+	KFORM *pForm = GetForm(uForm, true);
+	if(!pForm || uShape >= POINTER_COUNT)
+	{
+		return false;
+	}
+	pForm->uPointer = uShape;
+	UpdatePointer(pForm->pDesktop);
+	return true;
 }
 
 bool Desktops::SetIcon(uint uForm, const uint *pPixels)

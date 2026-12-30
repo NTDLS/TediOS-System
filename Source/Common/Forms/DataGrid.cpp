@@ -563,4 +563,12 @@ void GridSource::ReservedGridSource3(void) {}
 void GridSource::ReservedGridSource4(void) {}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+uint DataGrid::PointerAt(int iX, int iY)
+{
+	const bool bBorder = this->iResizing >= 0 || (iY <= HEAD_HEIGHT && this->BorderAt(iX) >= 0);
+	return bBorder ? POINTER_SIZEWE : Control::PointerAt(iX, iY);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

@@ -46,6 +46,7 @@ protected:
 	virtual void OnPaint(Painter *pPainter);
 	virtual bool OnKeyDown(const KEYPRESS *pKey);
 	virtual bool TakesKey(const KEYPRESS *pKey);
+	virtual uint PointerAt(int iX, int iY);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
 	virtual void OnMouseMove(const MOUSEEVENT *pMouse);
 	virtual void OnTextChanged(void);

@@ -39,6 +39,7 @@
 #include "../Drivers/Clock.h"
 #include "../Drivers/Consoles.h"
 #include "../Drivers/GraphicsScreen.h"
+#include "../Drivers/PointerShapes.h"
 #include "../Drivers/Keyboard.h"
 #include "../Drivers/Mouse.h"
 #include "../Drivers/PS2Controller.h"
@@ -1113,6 +1114,7 @@ static uintptr_t Dispatch(struct regs *r)
 			break;
 		case SYS_DESKTOP_PREFERENCES:
 			LoadTimeZone();	//It may have changed.
+			PointerShapes::Load();
 			uResult = Desktops::PreferencesChanged();
 			break;
 		case SYS_REMOTE_START:
@@ -1185,6 +1187,9 @@ static uintptr_t Dispatch(struct regs *r)
 				RequireInput(r, uP2, FORM_ICON_SIZE * FORM_ICON_SIZE * sizeof(uint));
 			}
 			uResult = Desktops::SetIcon(uP1, (const uint *)uP2);
+			break;
+		case SYS_FORM_SETPOINTER:
+			uResult = Desktops::SetPointer(uP1, uP2);
 			break;
 		case SYS_FORM_GETICON:
 			RequireOutput(r, uP2, FORM_ICON_SIZE * FORM_ICON_SIZE * sizeof(uint));
