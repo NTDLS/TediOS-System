@@ -11,6 +11,9 @@
 #include "../String.H"
 #include "../sprintf.H"
 #include "../Text/Text.h"
+#include "../Associations/FileAssociations.h"
+#include "../FileTools/AppMenus.h"
+#include "../StartupFile/StartupFile.h"
 
 #include "SetupFiles.h"
 
@@ -18,7 +21,7 @@
 
 #define INSTALL_LOG		"InstallLog.yaml"
 
-static const char *const gKinds[SETUP_KINDS] = { "file", "kept", "directory" };
+static const char *const gKinds[SETUP_KINDS] = { "file", "kept", "directory", "association", "icon", "menu", "path", "startup", "before" };
 
 SetupActions::SetupActions(void)
 {
@@ -36,11 +39,12 @@ SetupActions::~SetupActions(void)
 	free(this->pActions);
 }
 
-int SetupActions::Find(const char *sPath) const
+int SetupActions::Find(const char *sPath, uint uKind) const
 {
 	for(uint uIndex = 0; uIndex < this->uCount; uIndex++)
 	{
-		if(strcmpi(this->pActions[uIndex].sPath, sPath) == 0)
+		const uint uOther = this->pActions[uIndex].uKind;
+		if((uOther == uKind || (uOther <= SETUP_DIRECTORY && uKind <= SETUP_DIRECTORY)) && strcmpi(this->pActions[uIndex].sPath, sPath) == 0)
 		{
 			return (int)uIndex;
 		}
@@ -50,7 +54,7 @@ int SetupActions::Find(const char *sPath) const
 
 bool SetupActions::Add(uint uKind, const char *sPath)
 {
-	if(this->Find(sPath) >= 0)
+	if(this->Find(sPath, uKind) >= 0)
 	{
 		return true;
 	}
@@ -193,6 +197,32 @@ bool SetupFiles::IsRunning(const char *sDirectory)
 	return bRunning;
 }
 
+bool SetupFiles::ReadVersion(const char *sText, uint *puMajor, uint *puMinor)
+{
+	uint uPart[2] = { 0, 0 };
+	uint uAt = 0;
+	uint uDigits = 0;
+	for(const char *pChar = sText; *pChar; pChar++)
+	{
+		if(*pChar >= '0' && *pChar <= '9' && uDigits < 4)
+		{
+			uPart[uAt] = uPart[uAt] * 10 + (*pChar - '0');
+			uDigits++;
+		}
+		else if(*pChar == '.' && uAt == 0 && uDigits)
+		{
+			uAt = 1;
+			uDigits = 0;
+		}
+		else{
+			return false;
+		}
+	}
+	*puMajor = uPart[0];
+	*puMinor = uPart[1];
+	return uDigits > 0;
+}
+
 bool SetupFiles::Exists(const char *sPath)
 {
 	SYSFILEINFO Info;
@@ -206,6 +236,75 @@ bool SetupFiles::IsDirectory(const char *sPath)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void SetupFiles::Unregister(const SETUPACTION *pAction)
+{
+	const char *sValue = pAction->sPath;
+	char sWhy[ASSOCIATIONS_WHY_SIZE + STARTUPFILE_WHY_SIZE];
+	if(pAction->uKind == SETUP_ASSOCIATION || pAction->uKind == SETUP_ICON)
+	{
+		char sExtension[FILE_MAX_NAME];
+		const int iBar = IndexOf(sValue, '|');
+		if(iBar <= 0 || iBar >= (int)sizeof(sExtension))
+		{
+			return;
+		}
+		snprintf(sExtension, sizeof(sExtension), "%.*s", iBar, sValue);
+		if(pAction->uKind == SETUP_ICON)
+		{
+			(void)FileAssociations::RemoveIcon(sExtension, sValue + iBar + 1, sWhy);
+		}
+		else{
+			(void)FileAssociations::RemoveApplication(sExtension, sValue + iBar + 1, sWhy);
+		}
+	}
+	else if(pAction->uKind == SETUP_MENU)
+	{
+		(void)AppMenus::Unregister(sValue);
+	}
+	else if(pAction->uKind == SETUP_PATH || pAction->uKind == SETUP_STARTUP)
+	{
+		StartupFile *pStartup = new StartupFile();
+		if(pStartup->Load(sWhy))
+		{
+			if(pAction->uKind == SETUP_PATH)
+			{
+				pStartup->RemovePath(sValue);
+			}
+			for(uint uEntry = 0; pAction->uKind == SETUP_STARTUP && uEntry < pStartup->Count(); uEntry++)
+			{
+				if(strcmpi(pStartup->Entry(uEntry)->sName, sValue) == 0)
+				{
+					pStartup->Remove(uEntry);
+					break;
+				}
+			}
+			(void)pStartup->Save(sWhy);
+		}
+		delete pStartup;
+	}
+}
+
+bool SetupFiles::RunBatch(const char *sPath, const char *sDirectory)
+{
+	char sShell[APPLICATION_MAX_PATH];
+	char sArguments[APPLICATION_MAX_PATH + 8];
+	char sBefore[APPLICATION_MAX_PATH];
+	if(!FindSystemApplication("Shell", sShell))
+	{
+		return false;
+	}
+	snprintf(sBefore, sizeof(sBefore), "%s", GetCurrentDirectory());
+	(void)SetCurrentDirectory(sDirectory);	//The batch file starts in the directory of the application.
+	snprintf(sArguments, sizeof(sArguments), "/C \"%s\"", sPath);
+	int iExitCode = 0;
+	const bool bRan = RunApplication(sShell, sArguments, &iExitCode) == PROCESS_EXITED && iExitCode == 0;
+	if(sBefore[0])
+	{
+		(void)SetCurrentDirectory(sBefore);
+	}
+	return bRan;
+}
 
 //The log of an upgraded application has its directories in any order, so again as long as one goes away.
 void SetupFiles::DeleteEmpty(const SetupActions *pActions, const char *sApplicationDirectory)
@@ -424,7 +523,20 @@ bool Setup::Remove(const char *sName, bool bData, SETUPPROGRESS Progress, void *
 		return false;
 	}
 
-	//The files, then the directories.
+	//The batch file first, while everything is still there. Its result does not keep the application installed.
+	for(uint uIndex = 0; uIndex < Actions.Count(); uIndex++)
+	{
+		const SETUPACTION *pAction = Actions.Get(uIndex);
+		if(pAction->uKind == SETUP_BEFORE && SetupFiles::MayTouch(pAction->sPath, sDirectory) && SetupFiles::Exists(pAction->sPath))
+		{
+			(void)SetupFiles::RunBatch(pAction->sPath, sDirectory);
+		}
+	}
+	//What was registered, then the files, then the directories.
+	for(uint uIndex = 0; uIndex < Actions.Count(); uIndex++)
+	{
+		SetupFiles::Unregister(Actions.Get(uIndex));
+	}
 	uint uFailed = 0;
 	for(uint uDone = 0; uDone < Actions.Count(); uDone++)
 	{
@@ -433,7 +545,7 @@ bool Setup::Remove(const char *sName, bool bData, SETUPPROGRESS Progress, void *
 		{
 			(void)Progress(pUser, pAction->sPath, uDone, Actions.Count());
 		}
-		if(!SetupFiles::MayTouch(pAction->sPath, sDirectory) || !SetupFiles::Exists(pAction->sPath))
+		if(pAction->uKind > SETUP_DIRECTORY || !SetupFiles::MayTouch(pAction->sPath, sDirectory) || !SetupFiles::Exists(pAction->sPath))
 		{
 			continue;
 		}
@@ -461,7 +573,7 @@ bool Setup::Remove(const char *sName, bool bData, SETUPPROGRESS Progress, void *
 		for(uint uIndex = 0; uIndex < Actions.Count(); uIndex++)
 		{
 			const SETUPACTION *pAction = Actions.Get(uIndex);
-			if(pAction->uKind != SETUP_FILE && SetupFiles::Exists(pAction->sPath))
+			if((pAction->uKind == SETUP_KEPT || pAction->uKind == SETUP_DIRECTORY) && SetupFiles::Exists(pAction->sPath))
 			{
 				(void)Left.Add(pAction->uKind, pAction->sPath);
 			}

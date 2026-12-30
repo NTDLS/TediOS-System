@@ -44,7 +44,15 @@ static const char gNewScript[] =
 	"  desktop:\n"
 	"    - { name: MyApp, application: MyApp.bxe, optional: true }\n"
 	"\n"
-	"run_after: MyApp.bxe\n";
+	"run_after: MyApp.bxe\n"
+	"\n"
+	"# requires: 1.2\n"
+	"# associations: [{ extensions: [myx], application: MyApp.bxe, icon: [MyApp_16.png, MyApp_32.png] }]\n"
+	"# context_menu: [{ text: Open with &MyApp, application: MyApp.bxe, extensions: [myx], arguments: '{file}' }]\n"
+	"# path: true\n"
+	"# startup: [{ name: MyApp, application: MyApp.bxe }]\n"
+	"# after_install: Setup.bat\n"
+	"# before_uninstall: Cleanup.bat\n";
 
 typedef struct _tag_Compile_Work {
 	const char *sScript;

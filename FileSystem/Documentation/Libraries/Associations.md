@@ -167,6 +167,9 @@ Reads and changes the file, without asking anything. `FileAssociations.h` only n
 |---|---|
 | `bool Find(const char *sFile, char *sOut, char *sWhy)` | The application that a file opens with, as a complete path. `false` if there is none: `sWhy` has what is wrong, or is empty if there is just no application |
 | `bool SetDefault(const char *sFile, const char *sApplication, char *sWhy)` | From now on this application opens all files with this extension. `false` with the reason in `sWhy` |
+| `bool RemoveApplication(const char *sExtension, const char *sApplication, char *sWhy)` | Takes it out of those for the extension, like `txt`: the next one opens them again. `true` also when it was not there |
+| `bool AddIcon(const char *sExtension, const char *sSmall, const char *sLarge, char *sWhy)` | The [icon](#the-icons-of-files) of these files, PNG files with complete paths, `sLarge` can be `NULL`. It goes in front of those that there are |
+| `bool RemoveIcon(const char *sExtension, const char *sSmall, char *sWhy)` | Takes the icon with this small picture out again |
 | `bool Load(DataDocument *pDocument, char *sWhy)` | The whole file, as a [DataDocument](Text.md). Empty when there is no file |
 | `const DataNode *ApplicationsFor(const DataDocument *pDocument, const char *sFile)` | The applications for a file, `NULL` if there are none |
 | `const DataNode *FirstValue(const DataNode *pNode)`<br>`const DataNode *NextValue(const DataNode *pNode, const DataNode *pValue)` | Goes through them, whether it is one value or a list |

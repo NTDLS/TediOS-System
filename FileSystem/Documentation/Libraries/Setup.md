@@ -35,6 +35,23 @@ shortcuts:
     - { name: Snake, application: Snake.bxe, optional: true }
 
 run_after: Snake.bxe
+
+requires: 1.2
+associations:
+  - extensions: [snk]
+    application: Snake.bxe
+    icon: [Snake_16.png, Snake_32.png]
+context_menu:
+  - text: Open with &Snake
+    application: Snake.bxe
+    for: [file]
+    extensions: [snk]
+    arguments: '{file}'
+path: true
+startup:
+  - { name: SnakeScores, application: Scores.bxe }
+after_install: Setup.bat
+before_uninstall: Cleanup.bat
 ```
 
 | Key | |
@@ -48,6 +65,9 @@ run_after: Snake.bxe
 | `files` | What is installed, see below |
 | `shortcuts` | See below |
 | `run_after` | A file of the application that the last page offers to start |
+| `requires` | The oldest version of TediOS it installs on, like `1.2` |
+| `associations`, `context_menu`, `path`, `startup` | What is registered, see below |
+| `after_install`, `before_uninstall` | Batch files among `files`, see below |
 
 Paths of files that go into the setup (`license`, `readme`, `icon`, `from`) are complete, or relative to the directory of the script.
 
@@ -59,9 +79,24 @@ application is removed without its data.
 `arguments`, `icon`, `menu` (a submenu of the Task menu) and `optional: true`: the user can leave those out. A shortcut that is there already, and that
 this application did not make, is not replaced.
 
-The compiler stops at a mistake, and warns about a `run_after`, or an application or icon of a shortcut, that nothing installs.
-`associations`, `context_menu`, `path`, `startup`, `after_install`, `before_uninstall` and `requires` are [planned](../Guide/Installer-Plan.md),
-and not supported yet.
+**Associations.** Each has `extensions` (without dots), `application` and `icon` (one PNG file, or the small and the large one). The application becomes
+the [default](Associations.md) for them; after removing, the one before is again.
+
+**Context menu.** Items as in [ContextMenu.yaml](../Guide/ContextMenus.md): `text`, `application`, `for`, `extensions`, `single`, `arguments`, `menu`.
+
+The `application` of an association and of an item is a file of the setup (without it, `{name}.bxe`), since registering replaces what that
+application has.
+
+**PATH.** `path: true` puts `Apps\{Name}` in `path:` of `System\Startup.yaml`. It counts from the next start of TediOS.
+
+**Startup.** Entries of [System\Startup.yaml](StartupFile.md): `name` (without it, the name of the application), `application`, `arguments`,
+`directory`, `wait`, `enabled`. A new one goes before the first that the start waits for, like the desktop. An entry of the same name that this
+application did not add is left as it is; one that it did add keeps being turned on or off as the user had it.
+
+**Batch files** are run by the shell, in `Apps\{Name}`, and the setup waits. `after_install` runs last: when it fails (`exit /b 1`), the installation is
+undone. `before_uninstall` runs before anything is removed, and removing goes on whatever it returns. Neither runs for what an upgrade takes away.
+
+The compiler stops at a mistake, and warns about a `run_after`, an application of a shortcut or startup entry, or an icon, that nothing installs.
 
 ## The setup
 
@@ -70,22 +105,23 @@ Three pages: what it is, with the license (*Next* or *Agree*); the options (*Ins
 `{Name}-Setup.bxe /silent` installs right away, with all shortcuts and without asking about the license. It has forms, so on a desktop the shell does not
 wait for it, and what it prints is not seen. `\apps\addremove\addremove /remove {Name}` is the same for removing, and keeps the data.
 
-A setup refuses to install over a directory or application that no setup installed, and while the application runs. A new installation that fails is
-undone. Installing again over an installed application replaces it: files and shortcuts that the new version does not have are deleted.
+A setup refuses to install when TediOS is older than `requires`, when the disk has too little room, and to install over a directory or application that no setup installed, and while the application runs. A new installation that fails is
+undone. Installing again over an installed application replaces it: files, shortcuts and registrations that the new version does not have are
+deleted.
 
 ## What is written
 
 | File | |
 |---|---|
-| `Apps\{Name}\Uninstall.yaml` | Each thing that the setup did, written when it is done: `file`, `kept` or `directory`, with its path |
+| `Apps\{Name}\Uninstall.yaml` | Each thing that the setup did, written when it is done: `file`, `kept` or `directory` with its path, and `association`, `icon`, `menu`, `path`, `startup` and `before` |
 | `Apps\Explore\InstallLog.yaml` | The installed applications: `name`, `version`, `publisher`, `website` and `uninstall`, the path of the file above |
 
-Removing undoes what `Uninstall.yaml` has. It only deletes in `Apps\{Name}` and in the directories of the shortcuts. Without *Also delete its data*,
+Removing undoes what `Uninstall.yaml` has, registrations first. It only deletes in `Apps\{Name}` and in the directories of the shortcuts. Without *Also delete its data*,
 kept files and files that the application made stay, and `Uninstall.yaml` stays with them, so that a setup can install there again.
 
 ## From code
 
-`#include "Common/Setup/Setup.h"`, and name `Setup Zip Zlib Text` in the project.
+`#include "Common/Setup/Setup.h"`, and name `Setup StartupFile FileTools Associations Trash Zip Forms Imaging Fonts Zlib Text` in the project.
 
 | Function | |
 |---|---|

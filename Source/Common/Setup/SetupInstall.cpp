@@ -12,6 +12,9 @@
 #include "../sprintf.H"
 #include "../Text/Text.h"
 #include "../Zip/ZipReader.h"
+#include "../Associations/FileAssociations.h"
+#include "../FileTools/AppMenus.h"
+#include "../StartupFile/StartupFile.h"
 
 #include "SetupFiles.h"
 
@@ -181,7 +184,7 @@ static bool Record(INSTALLATION *pInstall, uint uKind, const char *sPath)
 		snprintf(pInstall->sWhy, SETUP_WHY_SIZE, "There is not enough memory.");
 		return false;
 	}
-	if(!pInstall->Log.IsOpen() || pInstall->Old.Find(sPath) >= 0)
+	if(!pInstall->Log.IsOpen() || pInstall->Old.Find(sPath, uKind) >= 0)
 	{
 		return true;
 	}
@@ -342,6 +345,287 @@ static bool Copy(INSTALLATION *pInstall, ZipReader *pZip, const DataDocument *pM
 	return bOk;
 }
 
+//A file of the application when there is one with this path in it, or else the text as it is.
+static void Resolve(INSTALLATION *pInstall, const char *sText, char *sOut)
+{
+	snprintf(sOut, APPLICATION_MAX_PATH, "%s\\%s", pInstall->sDirectory, sText);
+	if(!SetupFiles::ValidTarget(sText) || !SetupFiles::Exists(sOut))
+	{
+		snprintf(sOut, APPLICATION_MAX_PATH, "%s", sText);
+	}
+}
+
+//"application:" of an item, or else the application with the name of the setup.
+static void ApplicationOf(INSTALLATION *pInstall, const DataNode *pItem, const char *sName, char *sOut)
+{
+	const char *sApplication = TextOf(pItem, "application");
+	char sOwn[SETUP_TEXT_SIZE + 8];
+	snprintf(sOwn, sizeof(sOwn), "%s.bxe", sName);
+	Resolve(pInstall, sApplication ? sApplication : sOwn, sOut);
+}
+
+static bool AddAssociation(INSTALLATION *pInstall, const DataNode *pItem, const char *sName)
+{
+	char sApplication[APPLICATION_MAX_PATH];
+	char sSmall[APPLICATION_MAX_PATH] = "";
+	char sLarge[APPLICATION_MAX_PATH] = "";
+	char sWhy[ASSOCIATIONS_WHY_SIZE];
+	ApplicationOf(pInstall, pItem, sName, sApplication);
+	const DataNode *pIcon = pItem->Child("icon");
+	const DataNode *pFirst = FileAssociations::FirstValue(pIcon);
+	if(pFirst && pFirst->Text())
+	{
+		Resolve(pInstall, pFirst->Text(), sSmall);
+		const DataNode *pSecond = FileAssociations::NextValue(pIcon, pFirst);
+		if(pSecond && pSecond->Text())
+		{
+			Resolve(pInstall, pSecond->Text(), sLarge);
+		}
+	}
+	const DataNode *pExtensions = pItem->Child("extensions");
+	bool bOk = true;
+	for(const DataNode *pValue = FileAssociations::FirstValue(pExtensions); pValue && bOk; pValue = FileAssociations::NextValue(pExtensions, pValue))
+	{
+		if(!pValue->Text())
+		{
+			continue;
+		}
+		char sFile[FILE_MAX_NAME];
+		char sValue[FILE_MAX_NAME + APPLICATION_MAX_PATH];
+		snprintf(sFile, sizeof(sFile), "x.%s", pValue->Text());
+		snprintf(sValue, sizeof(sValue), "%s|%s", pValue->Text(), sApplication);
+		bOk = FileAssociations::SetDefault(sFile, sApplication, sWhy) && Record(pInstall, SETUP_ASSOCIATION, sValue);
+		if(bOk && sSmall[0])
+		{
+			snprintf(sValue, sizeof(sValue), "%s|%s", pValue->Text(), sSmall);
+			bOk = FileAssociations::AddIcon(pValue->Text(), sSmall, sLarge[0] ? sLarge : NULL, sWhy) && Record(pInstall, SETUP_ICON, sValue);
+		}
+		if(!bOk && !pInstall->sWhy[0])
+		{
+			snprintf(pInstall->sWhy, SETUP_WHY_SIZE, "%s", sWhy);
+		}
+	}
+	return bOk;
+}
+
+//The words of a value or a list, with sBetween.
+static void Join(const DataNode *pNode, char *sOut, uint uSize)
+{
+	uint uLength = 0;
+	sOut[0] = '\0';
+	for(const DataNode *pValue = FileAssociations::FirstValue(pNode); pValue && uLength < uSize; pValue = FileAssociations::NextValue(pNode, pValue))
+	{
+		uLength += snprintf(sOut + uLength, uSize - uLength, "%s%s", uLength ? ", " : "", pValue->Text() ? pValue->Text() : "");
+	}
+}
+
+static bool IsTrue(const char *sValue)
+{
+	return sValue && (strcmpi(sValue, "true") == 0 || strcmpi(sValue, "yes") == 0);
+}
+
+typedef struct _tag_Menu_Item {
+	char sApplication[APPLICATION_MAX_PATH];
+	char sExtensions[256];
+} MENUITEM;
+
+//The items of each application are registered together.
+static bool AddMenus(INSTALLATION *pInstall, const DataNode *pList, const char *sName)
+{
+	MENUITEM *pKept = (MENUITEM *)calloc(APPMENU_MAX_ITEMS, sizeof(MENUITEM));
+	AppMenuItem *pItems = (AppMenuItem *)calloc(APPMENU_MAX_ITEMS, sizeof(AppMenuItem));
+	const DataNode *pNodes[APPMENU_MAX_ITEMS];
+	uint uCount = 0;
+	bool bOk = pKept && pItems;
+	for(const DataNode *pNode = pList->First(); pNode && bOk && uCount < APPMENU_MAX_ITEMS; pNode = pNode->Next())
+	{
+		ApplicationOf(pInstall, pNode, sName, pKept[uCount].sApplication);
+		Join(pNode->Child("extensions"), pKept[uCount].sExtensions, sizeof(pKept[uCount].sExtensions));
+		pNodes[uCount++] = pNode;
+	}
+	for(uint uFirst = 0; uFirst < uCount && bOk; uFirst++)
+	{
+		const char *sApplication = pKept[uFirst].sApplication;
+		uint uSame = 0;
+		while(strcmpi(pKept[uSame].sApplication, sApplication) != 0)
+		{
+			uSame++;
+		}
+		if(uSame != uFirst)
+		{
+			continue;	//Registered with the first one.
+		}
+		uint uItems = 0;
+		for(uint uIndex = uFirst; uIndex < uCount; uIndex++)
+		{
+			if(strcmpi(pKept[uIndex].sApplication, sApplication) != 0)
+			{
+				continue;
+			}
+			const DataNode *pNode = pNodes[uIndex];
+			const DataNode *pFor = pNode->Child("for");
+			AppMenuItem *pItem = &pItems[uItems++];
+			pItem->sText = TextOf(pNode, "text");
+			pItem->uFor = 0;
+			for(const DataNode *pValue = FileAssociations::FirstValue(pFor); pValue; pValue = FileAssociations::NextValue(pFor, pValue))
+			{
+				const char *sFor = pValue->Text() ? pValue->Text() : "";
+				pItem->uFor |= (strcmpi(sFor, "directory") == 0) ? APPMENU_DIRECTORY : (strcmpi(sFor, "empty") == 0) ? APPMENU_EMPTY : APPMENU_FILE;
+			}
+			pItem->uFor = pItem->uFor ? pItem->uFor : APPMENU_FILE;
+			pItem->sExtensions = pKept[uIndex].sExtensions[0] ? pKept[uIndex].sExtensions : NULL;
+			pItem->bSingle = IsTrue(TextOf(pNode, "single"));
+			pItem->sArguments = TextOf(pNode, "arguments");
+			pItem->sMenu = TextOf(pNode, "menu");
+		}
+		bOk = AppMenus::Register(sApplication, pItems, uItems);
+		if(!bOk)
+		{
+			snprintf(pInstall->sWhy, SETUP_WHY_SIZE, "The items of the context menus could not be added.");
+		}
+		bOk = bOk && Record(pInstall, SETUP_MENU, sApplication);
+	}
+	free(pKept);
+	free(pItems);
+	return bOk;
+}
+
+//An entry goes before the first one that the start waits for, like the desktop: after that it would only start when that one exits.
+static bool AddStartup(INSTALLATION *pInstall, const DataNode *pItem, const char *sName)
+{
+	const char *sEntry = TextOf(pItem, "name");
+	sEntry = sEntry ? sEntry : sName;
+	StartupFile *pStartup = new StartupFile();
+	StartupEntry *pNew = new StartupEntry();
+	char sWhy[STARTUPFILE_WHY_SIZE];
+	bool bOk = pStartup->Load(sWhy);
+	uint uFound = 0;
+	while(bOk && uFound < pStartup->Count() && strcmpi(pStartup->Entry(uFound)->sName, sEntry) != 0)
+	{
+		uFound++;
+	}
+	const bool bThere = bOk && uFound < pStartup->Count();
+	//One of the same name that this setup did not make stays.
+	const bool bLeave = bThere && pInstall->Old.Find(sEntry, SETUP_STARTUP) < 0;
+	if(bOk && !bLeave)
+	{
+		const char *sDirectory = TextOf(pItem, "directory");
+		const char *sArguments = TextOf(pItem, "arguments");
+		const char *sEnabled = TextOf(pItem, "enabled");
+		snprintf(pNew->sName, sizeof(pNew->sName), "%s", sEntry);
+		ApplicationOf(pInstall, pItem, sName, pNew->sApplication);
+		snprintf(pNew->sDirectory, sizeof(pNew->sDirectory), "%s", sDirectory ? sDirectory : pInstall->sDirectory);
+		pNew->bWait = IsTrue(TextOf(pItem, "wait"));
+		//What the user turned on or off stays.
+		pNew->bEnabled = bThere ? pStartup->Entry(uFound)->bEnabled : !sEnabled || IsTrue(sEnabled);
+		bOk = !sArguments || pNew->SetArguments(sArguments);
+		if(bOk && bThere)
+		{
+			bOk = pStartup->Set(uFound, pNew);
+		}
+		else if(bOk)
+		{
+			bOk = pStartup->Add(pNew);
+			uint uBefore = 0;
+			while(bOk && uBefore < pStartup->Count() - 1 && !pStartup->Entry(uBefore)->bWait)
+			{
+				uBefore++;
+			}
+			for(uint uAt = bOk ? pStartup->Count() - 1 : 0; uAt > uBefore; uAt--)
+			{
+				pStartup->Swap(uAt, uAt - 1);
+			}
+		}
+		bOk = bOk && pStartup->Save(sWhy) && Record(pInstall, SETUP_STARTUP, sEntry);
+	}
+	if(!bOk && !pInstall->sWhy[0])
+	{
+		snprintf(pInstall->sWhy, SETUP_WHY_SIZE, "The startup entry could not be added. %s", sWhy);
+	}
+	delete pNew;
+	delete pStartup;
+	return bOk;
+}
+
+//Associations, context menu, PATH, startup entries and batch files.
+static bool Register(INSTALLATION *pInstall, const DataDocument *pManifest, const char *sName)
+{
+	const DataNode *pRoot = pManifest->Root();
+	bool bOk = true;
+	const DataNode *pList = pRoot->Child("associations");
+	for(const DataNode *pItem = pList ? pList->First() : NULL; pItem && bOk; pItem = pItem->Next())
+	{
+		bOk = AddAssociation(pInstall, pItem, sName);
+	}
+	pList = pRoot->Child("context_menu");
+	if(bOk && pList && pList->First())
+	{
+		bOk = AddMenus(pInstall, pList, sName);
+	}
+	if(bOk && IsTrue(TextOf(pRoot, "path")))
+	{
+		StartupFile *pStartup = new StartupFile();
+		char sWhy[STARTUPFILE_WHY_SIZE];
+		bOk = pStartup->Load(sWhy) && pStartup->AddPath(pInstall->sDirectory) && pStartup->Save(sWhy) && Record(pInstall, SETUP_PATH, pInstall->sDirectory);
+		if(!bOk && !pInstall->sWhy[0])
+		{
+			snprintf(pInstall->sWhy, SETUP_WHY_SIZE, "PATH could not be changed. %s", sWhy);
+		}
+		delete pStartup;
+	}
+	pList = pRoot->Child("startup");
+	for(const DataNode *pItem = pList ? pList->First() : NULL; pItem && bOk; pItem = pItem->Next())
+	{
+		bOk = AddStartup(pInstall, pItem, sName);
+	}
+	char sScript[APPLICATION_MAX_PATH];
+	const char *sBefore = TextOf(pRoot, "before_uninstall");
+	if(bOk && sBefore && SetupFiles::ValidTarget(sBefore))
+	{
+		snprintf(sScript, sizeof(sScript), "%s\\%s", pInstall->sDirectory, sBefore);
+		bOk = Record(pInstall, SETUP_BEFORE, sScript);
+	}
+	const char *sAfter = TextOf(pRoot, "after_install");
+	if(bOk && sAfter && SetupFiles::ValidTarget(sAfter))
+	{
+		snprintf(sScript, sizeof(sScript), "%s\\%s", pInstall->sDirectory, sAfter);
+		bOk = SetupFiles::RunBatch(sScript, pInstall->sDirectory);
+		if(!bOk)
+		{
+			snprintf(pInstall->sWhy, SETUP_WHY_SIZE, "%s failed.", sAfter);
+		}
+	}
+	return bOk;
+}
+
+//The system is new enough, and the disk has room. pRoot is the manifest.
+static bool CanInstall(const DataNode *pRoot, ZipReader *pZip, const char *sName, char *sWhy)
+{
+	const char *sRequires = TextOf(pRoot, "requires");
+	uint uMajor;
+	uint uMinor;
+	if(sRequires && (!SetupFiles::ReadVersion(sRequires, &uMajor, &uMinor) || GetSystemVersion() < TEDIOS_VERSION(uMajor, uMinor)))
+	{
+		snprintf(sWhy, SETUP_WHY_SIZE, "%s needs TediOS %s or later.", sName, sRequires);
+		return false;
+	}
+	ui64 uNeeded = 0;
+	ZIPENTRY *pEntry = (ZIPENTRY *)malloc(sizeof(ZIPENTRY));
+	for(uint uIndex = 0; pEntry && uIndex < pZip->Count(); uIndex++)
+	{
+		uNeeded += pZip->GetEntry(uIndex, pEntry) ? pEntry->uSize : 0;
+	}
+	free(pEntry);
+	const char sDisk[4] = { SetupFiles::BootDisk(), ':', '\\', '\0' };
+	ui64 uFree = 0;
+	if(FileSystem::GetFreeSpace(sDisk, &uFree) && uFree < uNeeded)
+	{
+		snprintf(sWhy, SETUP_WHY_SIZE, "There is not enough room on disk %c: for %s.", sDisk[0], sName);
+		return false;
+	}
+	return true;
+}
+
 //The entry of the application in the list, in place of one that was there.
 static bool AddToList(INSTALLATION *pInstall, const SETUPINFO *pInfo)
 {
@@ -381,11 +665,15 @@ static void Undo(INSTALLATION *pInstall, const SETUPINFO *pInfo)
 	for(uint uDone = 0; uDone < pInstall->New.Count(); uDone++)
 	{
 		const SETUPACTION *pAction = pInstall->New.Get(pInstall->New.Count() - 1 - uDone);
-		if(pInstall->Old.Find(pAction->sPath) >= 0)
+		if(pInstall->Old.Find(pAction->sPath, pAction->uKind) >= 0)
 		{
 			continue;
 		}
-		if(pAction->uKind == SETUP_DIRECTORY)
+		if(pAction->uKind > SETUP_DIRECTORY)
+		{
+			SetupFiles::Unregister(pAction);
+		}
+		else if(pAction->uKind == SETUP_DIRECTORY)
 		{
 			(void)FileSystem::DeleteDirectory(pAction->sPath);
 		}
@@ -416,7 +704,10 @@ bool SetupPackage::Install(bool bOptional, SETUPPROGRESS Progress, void *pUser, 
 	const bool bOwn = SetupFiles::Exists(pInstall->sLog);		//A setup made the directory.
 	const bool bUpgrade = bOwn && this->sInstalled[0];
 	bool bOk = false;
-	if(!bOwn && (SetupFiles::Exists(pInstall->sDirectory) || SetupFiles::Exists(sBeside)))
+	if(!CanInstall(this->pManifest->Root(), this->pZip, this->About.sName, sWhy))
+	{
+	}
+	else if(!bOwn && (SetupFiles::Exists(pInstall->sDirectory) || SetupFiles::Exists(sBeside)))
 	{
 		snprintf(sWhy, SETUP_WHY_SIZE, "There is an application or directory with the name %s that no setup installed.", this->About.sName);
 	}
@@ -440,7 +731,8 @@ bool SetupPackage::Install(bool bOptional, SETUPPROGRESS Progress, void *pUser, 
 		{
 			snprintf(sWhy, SETUP_WHY_SIZE, "%s can not be written.", pInstall->sLog);
 		}
-		bOk = bOk && Copy(pInstall, this->pZip, this->pManifest, bOptional, Progress, pUser) && AddToList(pInstall, &this->About);
+		bOk = bOk && Copy(pInstall, this->pZip, this->pManifest, bOptional, Progress, pUser)
+			&& Register(pInstall, this->pManifest, this->About.sName) && AddToList(pInstall, &this->About);
 		pInstall->Log.Close();
 		if(bOk && bUpgrade)
 		{
@@ -448,8 +740,14 @@ bool SetupPackage::Install(bool bOptional, SETUPPROGRESS Progress, void *pUser, 
 			for(uint uIndex = 0; uIndex < pInstall->Old.Count() && bOk; uIndex++)
 			{
 				const SETUPACTION *pAction = pInstall->Old.Get(uIndex);
-				if(pInstall->New.Find(pAction->sPath) >= 0)
+				if(pInstall->New.Find(pAction->sPath, pAction->uKind) >= 0)
 				{
+					continue;
+				}
+				if(pAction->uKind > SETUP_DIRECTORY)
+				{
+					//What the new version does not register goes. Its batch file is not run for that.
+					SetupFiles::Unregister(pAction);
 					continue;
 				}
 				if(pAction->uKind == SETUP_FILE && SetupFiles::MayTouch(pAction->sPath, pInstall->sDirectory))

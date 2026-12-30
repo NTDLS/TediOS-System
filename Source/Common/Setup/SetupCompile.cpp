@@ -433,6 +433,189 @@ static void Warn(COMPILER *pCompiler, const char *sWhat, const char *sAbout)
 	}
 }
 
+//A value of the script as it goes into the manifest: in braces and brackets, on one line.
+static bool AddFlow(DataText *pOut, const DataNode *pNode)
+{
+	if(pNode->Kind() == DATA_VALUE)
+	{
+		return SetupFiles::AddQuoted(pOut, pNode->Text() ? pNode->Text() : "");
+	}
+	const bool bList = pNode->Kind() == DATA_LIST;
+	bool bOk = pOut->Add(bList ? '[' : '{');
+	for(const DataNode *pChild = pNode->First(); pChild && bOk; pChild = pChild->Next())
+	{
+		bOk = (pChild == pNode->First() || SetupFiles::AddText(pOut, ", "))
+			&& (bList || (SetupFiles::AddText(pOut, pChild->Name()) && SetupFiles::AddText(pOut, ": ")))
+			&& AddFlow(pOut, pChild);
+	}
+	return bOk && pOut->Add(bList ? ']' : '}');
+}
+
+static bool LineError(COMPILER *pCompiler, const DataNode *pNode, const char *sText)
+{
+	snprintf(pCompiler->sWhy, SETUP_WHY_SIZE, "Line %u: %s.", pNode->Line(), sText);
+	return false;
+}
+
+//A value, or a list of values that are all one of sAllowed, or with NULL made of letters, digits, _ and -.
+static bool CheckWords(COMPILER *pCompiler, const DataNode *pNode, const char *const *sAllowed, const char *sMistake)
+{
+	const DataNode *pValue = (pNode->Kind() == DATA_VALUE) ? pNode : pNode->First();
+	for(; pValue; pValue = (pValue == pNode) ? NULL : pValue->Next())
+	{
+		const char *sText = pValue->Text();
+		bool bOk = sText && sText[0];
+		if(bOk && sAllowed)
+		{
+			uint uWord = 0;
+			while(sAllowed[uWord] && strcmpi(sAllowed[uWord], sText) != 0)
+			{
+				uWord++;
+			}
+			bOk = sAllowed[uWord] != NULL;
+		}
+		for(const char *pChar = sText; bOk && !sAllowed && *pChar; pChar++)
+		{
+			const char c = *pChar;
+			bOk = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
+		}
+		if(!bOk)
+		{
+			return LineError(pCompiler, pNode, sMistake);
+		}
+	}
+	return true;
+}
+
+static void CheckInstalled(COMPILER *pCompiler, const char *sApplication, const char *sWhat)
+{
+	char sFound[APPLICATION_MAX_PATH];
+	if(sApplication && pCompiler->Targets.Find(sApplication) < 0 && !FindInstalledApplication(sApplication, sFound))
+	{
+		Warn(pCompiler, sWhat, sApplication);
+	}
+}
+
+//The keys that register something, and the batch files. They go into pManifest.
+static bool AddRegistrations(COMPILER *pCompiler, const DataNode *pRoot, DataText *pManifest)
+{
+	static const char *const sAssociation[] = { "extensions", "application", "icon", NULL };
+	static const char *const sItem[] = { "text", "application", "for", "extensions", "single", "arguments", "menu", NULL };
+	static const char *const sEntry[] = { "name", "application", "arguments", "directory", "wait", "enabled", NULL };
+	static const char *const sFor[] = { "file", "directory", "empty", NULL };
+	static const char *const sFlags[] = { "true", "false", "yes", "no", NULL };
+	static const char *const sLists[] = { "associations", "context_menu", "startup" };
+	static const char *const *const sKeys[] = { sAssociation, sItem, sEntry };
+	static const char *const sCopied[] = { "associations", "context_menu", "startup", "path", "requires", "after_install", "before_uninstall" };
+	for(uint uList = 0; uList < 3; uList++)
+	{
+		const DataNode *pList = pRoot->Child(sLists[uList]);
+		if(pList && pList->Kind() == DATA_VALUE && pList->Text() && pList->Text()[0])
+		{
+			return LineError(pCompiler, pList, "this is a list");
+		}
+		for(const DataNode *pItem = pList ? pList->First() : NULL; pItem; pItem = pItem->Next())
+		{
+			if(!OnlyKeys(pCompiler, pItem, sKeys[uList], sLists[uList]))
+			{
+				return false;
+			}
+			const char *sApplication = TextOf(pItem, "application");
+			if(uList == 2)
+			{
+				CheckInstalled(pCompiler, sApplication, "it is not one of the files and not installed here");
+			}
+			else{
+				//Registering replaces what an application has, and removing takes it away: only for those that this setup installs.
+				char sOwn[SETUP_TEXT_SIZE + 8];
+				snprintf(sOwn, sizeof(sOwn), "%s.bxe", TextOf(pRoot, "name"));
+				if(pCompiler->Targets.Find(sApplication ? sApplication : sOwn) < 0)
+				{
+					return LineError(pCompiler, pItem, "the \"application\" here has to be one of the files of this setup");
+				}
+			}
+			if(uList == 0)
+			{
+				const DataNode *pExtensions = pItem->Child("extensions");
+				const DataNode *pIcon = pItem->Child("icon");
+				if(!pExtensions || !CheckWords(pCompiler, pExtensions, NULL, "\"extensions\" are words without dots, like [snk]"))
+				{
+					return pExtensions ? false : LineError(pCompiler, pItem, "an association needs \"extensions\"");
+				}
+				const DataNode *pPicture = (!pIcon || pIcon->Kind() == DATA_VALUE) ? pIcon : pIcon->First();
+				for(; pPicture; pPicture = (pPicture == pIcon) ? NULL : pPicture->Next())
+				{
+					if(pPicture->Text() && pCompiler->Targets.Find(pPicture->Text()) < 0 && !SetupFiles::Exists(pPicture->Text()))
+					{
+						Warn(pCompiler, "an association has this icon, but it is not one of the files", pPicture->Text());
+					}
+				}
+			}
+			if(uList == 1)
+			{
+				const DataNode *pFor = pItem->Child("for");
+				const DataNode *pExtensions = pItem->Child("extensions");
+				if(!TextOf(pItem, "text"))
+				{
+					return LineError(pCompiler, pItem, "an item of the context menu needs a \"text\"");
+				}
+				if((pFor && !CheckWords(pCompiler, pFor, sFor, "\"for\" has file, directory and empty"))
+					|| (pExtensions && !CheckWords(pCompiler, pExtensions, NULL, "\"extensions\" are words without dots")))
+				{
+					return false;
+				}
+			}
+			if(uList == 2)
+			{
+				const char *sName = TextOf(pItem, "name");
+				if(sName && !SetupFiles::ValidName(sName))
+				{
+					return LineError(pCompiler, pItem, "this is not a name for a startup entry");
+				}
+			}
+		}
+	}
+
+	const DataNode *pPath = pRoot->Child("path");
+	if(pPath && (pPath->Kind() != DATA_VALUE || !CheckWords(pCompiler, pPath, sFlags, "\"path\" is true or false")))
+	{
+		return LineError(pCompiler, pPath, "\"path\" is true or false");
+	}
+	const char *sRequires = TextOf(pRoot, "requires");
+	uint uMajor;
+	uint uMinor;
+	if(sRequires && !SetupFiles::ReadVersion(sRequires, &uMajor, &uMinor))
+	{
+		return Fail(pCompiler, "\"requires\" is a version of TediOS, like 1.2", sRequires);
+	}
+	for(uint uScript = 5; uScript < 7; uScript++)
+	{
+		const char *sScript = TextOf(pRoot, sCopied[uScript]);
+		if(sScript && sScript[0])
+		{
+			const int iDot = LastIndexOf(sScript, '.');
+			if(pCompiler->Targets.Find(sScript) < 0 || iDot < 0 || strcmpi(sScript + iDot, ".bat") != 0)
+			{
+				return Fail(pCompiler, "it is not a batch file among the files", sScript);
+			}
+		}
+	}
+	for(uint uKey = 0; uKey < sizeof(sCopied) / sizeof(sCopied[0]); uKey++)
+	{
+		const DataNode *pNode = pRoot->Child(sCopied[uKey]);
+		if(!pNode || (pNode->Kind() == DATA_VALUE && (!pNode->Text() || !pNode->Text()[0])))
+		{
+			continue;
+		}
+		if(!(SetupFiles::AddText(pManifest, sCopied[uKey]) && SetupFiles::AddText(pManifest, ": ") && AddFlow(pManifest, pNode)
+			&& SetupFiles::AddText(pManifest, "\r\n")))
+		{
+			return Fail(pCompiler, "there is not enough memory", sCopied[uKey]);
+		}
+	}
+	return true;
+}
+
 //What the script names and nothing installs.
 static void CheckNames(COMPILER *pCompiler, const DataNode *pRoot)
 {
@@ -463,16 +646,9 @@ static void CheckNames(COMPILER *pCompiler, const DataNode *pRoot)
 
 static bool CompileScript(COMPILER *pCompiler, const DataDocument *pDocument, const char *sScript, const char *sStub, char *sOutput)
 {
-	static const char *const sKeys[] = { "name", "version", "publisher", "website", "files", "shortcuts", "run_after", "readme", "license", "icon", NULL };
-	static const char *const sLater[] = { "associations", "context_menu", "path", "startup", "after_install", "before_uninstall", "requires", NULL };
+	static const char *const sKeys[] = { "name", "version", "publisher", "website", "files", "shortcuts", "run_after", "readme", "license", "icon",
+		"associations", "context_menu", "path", "startup", "after_install", "before_uninstall", "requires", NULL };
 	const DataNode *pRoot = pDocument->Root();
-	for(uint uKey = 0; sLater[uKey]; uKey++)
-	{
-		if(pRoot && pRoot->Child(sLater[uKey]))
-		{
-			return Fail(pCompiler, "it is not supported yet", sLater[uKey]);
-		}
-	}
 	if(!OnlyKeys(pCompiler, pRoot, sKeys, "a setup script"))
 	{
 		return false;
@@ -522,7 +698,8 @@ static bool CompileScript(COMPILER *pCompiler, const DataDocument *pDocument, co
 		&& SetupFiles::AddKey(&Manifest, "website: ", TextOf(pRoot, "website"))
 		&& SetupFiles::AddKey(&Manifest, "run_after: ", TextOf(pRoot, "run_after"))
 		&& AddShortcuts(pCompiler, pRoot->Child("shortcuts"), &Manifest)
-		&& AddTexts(pCompiler, TextOf(pRoot, "readme"), TextOf(pRoot, "license"), sDirectory, &Manifest);
+		&& AddTexts(pCompiler, TextOf(pRoot, "readme"), TextOf(pRoot, "license"), sDirectory, &Manifest)
+		&& AddRegistrations(pCompiler, pRoot, &Manifest);
 	if(bOk && pCompiler->Keep.uLength)
 	{
 		bOk = SetupFiles::AddText(&Manifest, "keep:\r\n") && Manifest.Add(pCompiler->Keep.sText, pCompiler->Keep.uLength);

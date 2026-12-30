@@ -542,6 +542,142 @@ bool StartupFile::Load(char *sWhy)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//The directories for PATH:
+
+//Puts "path:" with what SearchText has in place of the one in pIn, with its comment. False if pIn has none.
+static bool ReplacePath(const char *pIn, const char *sNew, TextBuffer *pOut)
+{
+	bool bFound = false;
+	bool bSkip = false;
+	FILELINE Line;
+	for(const char *pAt = pIn; *pAt; pAt = Line.pNext)
+	{
+		ReadLine(pAt, &Line);
+		const bool bTop = Line.pText == Line.pStart;
+		if(bSkip && !Line.bBlank && (!bTop || IsDash(&Line)))
+		{
+			continue;	//A list on lines of its own.
+		}
+		bSkip = false;
+		if(!bTop || !AfterName(Line.pText, "path"))
+		{
+			pOut->Add(Line.pStart, Line.pNext - Line.pStart);
+			continue;
+		}
+		bFound = bSkip = true;
+		const char *pComment = Line.pText;
+		while(pComment < Line.pEnd && !(*pComment == '#' && pComment[-1] == ' '))
+		{
+			pComment++;
+		}
+		if(sNew[0])
+		{
+			pOut->Add(sNew);
+			if(pComment < Line.pEnd)
+			{
+				pOut->Add("      ");
+				pOut->Add(pComment, Line.pEnd - pComment);
+			}
+			pOut->Add("\r\n");
+		}
+	}
+	return bFound;
+}
+
+void StartupFile::WritePath(void)
+{
+	//Each in quotes, in a list when there is more than one.
+	TextBuffer New;
+	const char *sAll = this->SearchText.Text();
+	if(sAll[0])
+	{
+		const bool bList = IndexOf(sAll, ';') >= 0;
+		New.Add(bList ? "path: ['" : "path: '");
+		for(const char *pChar = sAll; *pChar; pChar++)
+		{
+			if(*pChar == ';')
+			{
+				New.Add("', '");
+				continue;
+			}
+			New.Add(*pChar);
+			if(*pChar == '\'')
+			{
+				New.Add('\'');
+			}
+		}
+		New.Add(bList ? "']" : "'");
+	}
+	TextBuffer Head;
+	TextBuffer Tail;
+	const bool bHead = ReplacePath(this->Head.Text(), New.Text(), &Head);
+	const bool bTail = ReplacePath(this->Tail.Text(), New.Text(), &Tail);
+	if(!bHead && !bTail && New.Length())
+	{
+		//Before the last line of the head, which is "startup:".
+		const char *sHead = this->Head.Text();
+		uint uLast = this->Head.Length();
+		uLast -= (uLast && sHead[uLast - 1] == '\n') ? 1 : 0;
+		while(uLast && sHead[uLast - 1] != '\n')
+		{
+			uLast--;
+		}
+		Head.Clear();
+		Head.Add(sHead, uLast);
+		Head.Add(New.Text());
+		Head.Add("\r\n\r\n");
+		Head.Add(sHead + uLast);
+	}
+	this->Head.Clear();
+	this->Head.Add(Head.Text());
+	this->Tail.Clear();
+	this->Tail.Add(Tail.Text());
+}
+
+bool StartupFile::ChangePath(const char *sDirectory, bool bAdd)
+{
+	TextBuffer New;
+	const uint uLength = strlen(sDirectory);
+	bool bThere = false;
+	for(const char *pAt = this->SearchText.Text(); *pAt; )
+	{
+		const int iEnd = IndexOf(pAt, ';');
+		const uint uPart = (iEnd >= 0) ? (uint)iEnd : strlen(pAt);
+		const bool bSame = uPart == uLength && strnicmp(pAt, sDirectory, uLength) == 0;
+		bThere = bThere || bSame;
+		if(!bSame || bAdd)
+		{
+			New.Add(New.Length() ? ";" : "");
+			New.Add(pAt, uPart);
+		}
+		pAt += uPart + ((iEnd >= 0) ? 1 : 0);
+	}
+	if(bAdd == bThere)
+	{
+		return true;
+	}
+	if(bAdd)
+	{
+		New.Add(New.Length() ? ";" : "");
+		New.Add(sDirectory);
+	}
+	this->SearchText.Clear();
+	this->SearchText.Add(New.Text());
+	this->WritePath();
+	return true;
+}
+
+bool StartupFile::AddPath(const char *sDirectory)
+{
+	return this->ChangePath(sDirectory, true);
+}
+
+void StartupFile::RemovePath(const char *sDirectory)
+{
+	(void)this->ChangePath(sDirectory, false);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Writing it:
 
 //In quotes when it could be read as something else than this text.

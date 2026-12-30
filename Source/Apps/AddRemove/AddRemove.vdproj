@@ -6,7 +6,7 @@
     "warnings": false
   },
   "linker": {
-    "libraries": ["Forms", "Imaging", "Fonts", "Text", "Associations", "FileTools", "Trash", "Setup", "Zip", "Zlib"]
+    "libraries": ["Forms", "Imaging", "Fonts", "Text", "Associations", "FileTools", "Trash", "Setup", "Zip", "Zlib", "StartupFile"]
   },
   "configurations": [
     {
