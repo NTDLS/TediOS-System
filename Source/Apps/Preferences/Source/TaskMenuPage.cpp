@@ -13,6 +13,7 @@
 #include "Common/Forms/RecentItems.h"
 #include "Common/Forms/FileDialog.h"
 #include "Common/Forms/FileIcons.h"
+#include "Common/Imaging/ApplicationIcon.h"
 #include "Common/FileTools/Shortcut.h"
 #include "PreferencesForm.h"
 #include "Resources.h"

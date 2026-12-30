@@ -1,17 +1,18 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
-#ifndef _DESKTOP_TASKMENUSETTINGS_CPP_
-#define _DESKTOP_TASKMENUSETTINGS_CPP_
+#ifndef _FILETOOLS_TASKMENUSETTINGS_CPP_
+#define _FILETOOLS_TASKMENUSETTINGS_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     The settings of the Task menu, see TaskMenuSettings.h.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Common/STDLib.H"
-#include "Common/String.H"
-#include "Common/sprintf.H"
-#include "Common/Forms/RecentItems.h"
-#include "Desktop.h"
+#include "../STDLib.H"
+#include "../String.H"
+#include "../sprintf.H"
+#include "../Forms/RecentItems.h"
+#include "../Text/Text.h"
+#include "TaskMenuSettings.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -62,7 +63,7 @@ void TaskMenuSettings::Load(void)
 	*this = TaskMenuSettings();
 	this->uRecent = RecentItems::Limit();
 	char sFile[APPLICATION_MAX_PATH];
-	DesktopFiles::Directory(DESKTOP_SETTINGS, sFile);
+	AppSettings::GetPath("Desktop", "Settings.yaml", sFile);
 	char *sText = SettingsFile::Read(sFile);
 	if(!sText)
 	{
@@ -116,7 +117,7 @@ bool TaskMenuSettings::Save(void) const
 	Settings[SWITCHES + 1].sName = "taskMenuShutdown";
 	Settings[SWITCHES + 1].sValue = gShutdown[this->uShutdown - TASKMENU_SHUTDOWN];
 	char sFile[APPLICATION_MAX_PATH];
-	DesktopFiles::Directory(DESKTOP_SETTINGS, sFile);
+	AppSettings::GetPath("Desktop", "Settings.yaml", sFile);
 	return SettingsFile::Write(sFile, Settings, SWITCHES + 3);
 }
 

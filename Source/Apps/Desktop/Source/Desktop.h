@@ -20,7 +20,6 @@
     RunForm     Asks for the name of an application, and starts it.
     TaskMenuForm    The menu of the Task button, see TaskMenu.h.
     Session         Exits Desktop, or restarts or shuts down the system, after a question. See EndSession.cpp.
-    PreferencesForm  The settings of the user, see PreferencesForm.h.
     SwitcherForm  Alt+Tab, see SwitcherForm.h. HotKeys.cpp has the other keys of the desktop, which work in every form.
     Shortcut.cpp  The files that Desktop displays, and its settings. Shortcuts (*.lnk) are in the FileTools library.
 */
@@ -34,7 +33,7 @@
 #include "Common/Imaging/ApplicationIcon.h"
 #include "Common/FileTools/FileCommands.h"
 #include "Common/FileTools/Shortcut.h"
-#include "PreferencesForm.h"
+#include "Common/FileTools/DesktopSettings.h"
 #include "SwitcherForm.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -84,15 +83,6 @@ struct DesktopEntry {
 namespace DesktopFiles {
 	//A directory next to Desktop.bxe, like "C:\Apps\Desktop\Menu". sSub NULL for the one that they are all in.
 	void Directory(const char *sSub, char *sOut);
-
-	//The color of the desktop in Settings.yaml, COLOR_DESKTOP if there is none.
-	uint Color(void);
-	//Writes it there, like SaveResolution().
-	bool SaveColor(uint uColor);
-	//Its size in Settings.yaml. DESKTOP_WIDTH and DESKTOP_HEIGHT if there is none, or if it can not be read.
-	void Resolution(uint *pWidth, uint *pHeight);
-	//Writes it there. The rest of the file stays as it is. False with FileSystem::LastErrorText() when it failed.
-	bool SaveResolution(uint uWidth, uint uHeight);
 
 	//The volume in Settings.yaml. What it does not say stays as it is.
 	void Volume(uint *pVolume, bool *pMuted);
@@ -355,8 +345,7 @@ public:
 	Taskbar(void);
 	virtual ~Taskbar(void);
 
-	void OpenPreferences(int iPage = -1);	//PREFERENCES_PAGE_*, -1 for the tab that it had.
-	EventHandler SettingsSaved;		//By the form of the preferences: Settings.yaml may have changed.
+	void OpenPreferences(int iPage = -1);	//Starts Preferences on a PREFERENCES_PAGE_*, -1 for any.
 	void ReadAgain(void);			//The shortcuts and the menu, also when their directories are the same.
 	void OpenNetworkProperties(void);
 	void OpenWireless(void);		//The application that joins networks.
@@ -424,7 +413,6 @@ private:
 
 	void OpenMenu(bool bSelectFirst);
 	void OnTask(Component *pSender);
-	void OnSettingsSaved(Component *pSender);
 	void OnAbout(Component *pSender);
 	void OnFormButton(Component *pSender);
 	void OnTick(Component *pSender);
@@ -468,7 +456,6 @@ private:
 	int iClockWidth;
 	Timer Ticker;
 	RunForm Run;
-	PreferencesForm Prefs;
 	SwitcherForm Switcher;
 	uint uHidden[MAX_FORMS];				//What ShowDesktop() has minimized.
 	uint uHiddenCount;
@@ -550,7 +537,6 @@ private:
 	void OnIconOver(Component *pSender);
 	void OnIconDrop(Component *pSender);
 	void OnPreferences(Component *pSender);
-	void OnSettingsSaved(Component *pSender);
 
 	Taskbar *pTaskbar;
 	DesktopEntry *pEntries;

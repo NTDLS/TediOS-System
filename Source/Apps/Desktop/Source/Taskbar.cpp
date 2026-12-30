@@ -210,7 +210,6 @@ Taskbar::Taskbar(void)
 
 	this->Ticker.Tick.Add(this, &Taskbar::OnTick);
 	this->Ticker.Start();
-	this->Prefs.Saved.Add(this, &Taskbar::OnSettingsSaved);
 	this->MenuChecker.SetInterval(0); //The first time as soon as the desktop is on the screen.
 	this->MenuChecker.Tick.Add(this, &Taskbar::OnCheckMenu);
 	this->MenuChecker.Start();
@@ -707,12 +706,16 @@ void Taskbar::OnMenuChosen(Component *pSender)
 
 void Taskbar::OpenPreferences(int iPage)
 {
-	this->Prefs.Open(iPage);
-}
-
-void Taskbar::OnSettingsSaved(Component *pSender)
-{
-	this->SettingsSaved.Raise(this);
+	uint uId = 0;
+	const uint uResult = DesktopSettings::OpenPreferences(iPage, &uId);
+	if(uResult != PROCESS_EXITED)
+	{
+		char sError[128];
+		snprintf(sError, sizeof(sError), "Preferences could not be started: it %s.", StartErrorText(uResult));
+		MessageBox::Show(this, sError, "Desktop", MB_OK, ICON_ERROR);
+		return;
+	}
+	this->Started(uId);
 }
 
 void Taskbar::OnAbout(Component *pSender)

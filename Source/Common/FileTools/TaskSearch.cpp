@@ -1,19 +1,19 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
-#ifndef _DESKTOP_TASKSEARCH_CPP_
-#define _DESKTOP_TASKSEARCH_CPP_
+#ifndef _FILETOOLS_TASKSEARCH_CPP_
+#define _FILETOOLS_TASKSEARCH_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     See TaskSearch.h.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Common/STDLib.H"
-#include "Common/String.H"
-#include "Common/sprintf.H"
-#include "Common/Text/Text.h"
-#include "Common/Application/ShellCommands.h"
-#include "Common/FileTools/ViewSettings.h"
-#include "Common/FileTools/FilePaths.h"
+#include "../STDLib.H"
+#include "../String.H"
+#include "../sprintf.H"
+#include "../Text/Text.h"
+#include "../Application/ShellCommands.h"
+#include "ViewSettings.h"
+#include "FilePaths.h"
 #include "TaskSearch.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////

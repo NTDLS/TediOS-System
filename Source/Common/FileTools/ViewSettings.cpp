@@ -3,7 +3,7 @@
 #define _FILETOOLS_VIEWSETTINGS_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    What the user wants to see of files, see ViewSettings.h.
+    How files are displayed and handled, see ViewSettings.h.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -14,12 +14,12 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define EXTENSION_SETTING	"showShortcutExtensions"
-#define HIDDEN_SETTING		"showHiddenFiles"
+static const char * const gNames[VIEW_SETTINGS] = { "hideExtensions", "showHiddenFiles", "singleClick", "confirmTrash", "newFormPerDirectory",
+	"startInLastDirectory", "showDirectoryTree", "showStatusBar", "rememberTypedPaths" };
+static const bool gDefaults[VIEW_SETTINGS] = { true, false, false, false, false, false, true, true, true };
 
 //As they were read the last time.
-static bool gShowExtensions;
-static bool gShowHidden;
+static bool gValues[VIEW_SETTINGS];
 static bool gRead;
 static ui64 gSettingsSize;
 static SYSFILETIME gSettingsTime;
@@ -41,57 +41,44 @@ bool ViewSettings::Check(void)
 	}
 	DataDocument Settings;
 	const bool bLoaded = Info.uSize && Settings.Load(sPath);
-	const bool bExtensions = bLoaded && Settings.GetBool(EXTENSION_SETTING, false);
-	const bool bHidden = bLoaded && Settings.GetBool(HIDDEN_SETTING, false);
-	const bool bChanged = bExtensions != gShowExtensions || bHidden != gShowHidden;
-	gShowExtensions = bExtensions;
-	gShowHidden = bHidden;
+	bool bChanged = false;
+	for(uint uSetting = 0; uSetting < VIEW_SETTINGS; uSetting++)
+	{
+		const bool bValue = bLoaded ? Settings.GetBool(gNames[uSetting], gDefaults[uSetting]) : gDefaults[uSetting];
+		bChanged = bChanged || bValue != gValues[uSetting];
+		gValues[uSetting] = bValue;
+	}
 	gRead = true;
 	gSettingsSize = Info.uSize;
 	gSettingsTime = Info.Modified;
 	return bChanged;
 }
 
-bool ViewSettings::ShowExtensions(void)
+bool ViewSettings::Get(uint uSetting)
 {
 	if(!gRead)
 	{
 		(void)Check();
 	}
-	return gShowExtensions;
+	return uSetting < VIEW_SETTINGS && gValues[uSetting];
 }
 
-bool ViewSettings::ShowHidden(void)
+bool ViewSettings::Set(uint uSetting, bool bValue)
 {
-	if(!gRead)
+	if(uSetting >= VIEW_SETTINGS)
 	{
-		(void)Check();
+		return false;
 	}
-	return gShowHidden;
-}
-
-static bool Set(const char *sName, bool bShow)
-{
 	char sPath[APPLICATION_MAX_PATH];
 	AppSettings::GetPath("Desktop", "Settings.yaml", sPath);
-	const SETTING Setting = { sName, bShow ? "true" : "false" };
+	const SETTING Setting = { gNames[uSetting], bValue ? "true" : "false" };
 	if(!SettingsFile::Write(sPath, &Setting, 1))
 	{
 		return false;
 	}
 	gRead = false;
-	(void)ViewSettings::Check();
+	(void)Check();
 	return true;
-}
-
-bool ViewSettings::SetShowExtensions(bool bShow)
-{
-	return Set(EXTENSION_SETTING, bShow);
-}
-
-bool ViewSettings::SetShowHidden(bool bShow)
-{
-	return Set(HIDDEN_SETTING, bShow);
 }
 
 bool ViewSettings::IsHidden(const SYSFILEINFO *pInfo)
@@ -102,6 +89,14 @@ bool ViewSettings::IsHidden(const SYSFILEINFO *pInfo)
 bool ViewSettings::IsDisplayed(const SYSFILEINFO *pInfo)
 {
 	return !IsHidden(pInfo) || ShowHidden();
+}
+
+bool ViewSettings::ClearTypedPaths(void)
+{
+	char sPath[APPLICATION_MAX_PATH];
+	AppSettings::GetPath("Explore", TYPED_PATHS_FILE, sPath);
+	SYSFILEINFO Info;
+	return !FileSystem::GetFileInfo(sPath, &Info) || FileSystem::DeleteFile(sPath);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

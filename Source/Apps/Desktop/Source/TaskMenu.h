@@ -16,7 +16,7 @@
 #include "Common/Forms/Forms.h"
 #include "Common/FileTools/TaskPins.h"
 #include "Common/Forms/RecentItems.h"
-#include "TaskMenuSettings.h"
+#include "Common/FileTools/TaskMenuSettings.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

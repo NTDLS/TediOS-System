@@ -640,7 +640,8 @@ void TaskMenuForm::AddPages(const char *sWords)
 		{ "Display", "Resolution Screen size" },
 		{ "Mouse", "Double click Wheel" },
 		{ "Clock", "Time Date Time zone" },
-		{ "Task menu", "Pinned Recent Search options" }
+		{ "Task menu", "Pinned Recent Search options" },
+		{ "Files", "Hidden files Extensions Single click Trash Bin Explore Status bar Directory tree Typed paths" }
 	};
 	const char *sHeading = "Preferences";
 	int iAdded = 0;

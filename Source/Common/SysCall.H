@@ -118,7 +118,7 @@ enum SYSCALLNUMBER {
 												//	For all forms of this process.
 	SYS_DESKTOP_JOIN               = 0x040E,	//(bool bJoin) -> bool, false if no desktop runs. With bJoin, a process that is on no
 												//	desktop gets on the one that runs, else it only looks.
-	SYS_DESKTOP_SETSIZE            = 0x040F,	//(uint uWidth, uint uHeight) -> bool. For the owner of the desktop: another size of SYS_GRAPHICS_GETMODE. The forms
+	SYS_DESKTOP_SETSIZE            = 0x040F,	//(uint uWidth, uint uHeight) -> bool. For a process on the desktop: another size of SYS_GRAPHICS_GETMODE. The forms
 												//	stay, and get a FORMEVENT_SCREENSIZE. False if it could not be set: it keeps the size that it had.
 	SYS_DESKTOP_PREFERENCES        = 0x0410,	//() -> bool, false if this process is on no desktop. Each process with a form on it gets a FORMEVENT_PREFERENCES.
 	SYS_DRAG_START                 = 0x0411,	//(uint uForm, const void *pIn, uint uBytes, uint uButton) -> bool. While this button is down on a form of this process: files

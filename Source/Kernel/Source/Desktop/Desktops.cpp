@@ -1156,7 +1156,7 @@ bool Desktops::SetSize(uint uWidth, uint uHeight)
 {
 	MutexGuard Guard(&gDisplayLock);
 	DESKTOP *pDesktop = CurrentDesktop();
-	if(!pDesktop || pDesktop->uOwnerId != CurrentProcessId())
+	if(!pDesktop)
 	{
 		return false;
 	}
