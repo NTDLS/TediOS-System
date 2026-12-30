@@ -619,7 +619,7 @@ bool ExploreForm::Navigate(const char *sPath, bool bQuiet)
 	return true;
 }
 
-//The name of the directory or of the disk, and " Explore". A disk is named like in the tree.
+//The name of the directory or of the disk, and " - Explore". A disk is named like in the tree.
 void ExploreForm::UpdateTitle(void)
 {
 	char sName[FILE_MAX_NAME + 8];
@@ -637,7 +637,7 @@ void ExploreForm::UpdateTitle(void)
 		snprintf(sName, sizeof(sName), "%s", FilePaths::NameOf(this->sDirectory));
 	}
 	char sTitle[sizeof(sName) + 16];
-	snprintf(sTitle, sizeof(sTitle), "%s Explore", sName);
+	snprintf(sTitle, sizeof(sTitle), "%s - Explore", sName);
 	this->SetText(sTitle);
 }
 

@@ -55,7 +55,7 @@ Drag files from Explore or the desktop onto a form of one of these, and it opens
 
 ### explore
 
-The disks and directories in a tree, the selected directory in a list. Above them are two rows of tool bars, as in the Explorer of Windows 7. The title of the form is the name of the displayed directory or disk and *Explore*, like *Documents Explore* or *C: Explore*. The rows are:
+The disks and directories in a tree, the selected directory in a list. Above them are two rows of tool bars, as in the Explorer of Windows 7. The title of the form is the name of the displayed directory or disk and *Explore*, like *Documents - Explore* or *C: - Explore*. The rows are:
 
 | Row | What it has |
 |---|---|
@@ -256,7 +256,7 @@ The kernel, the shell and the desktop can not be ended. The settings are in `App
 
 #### Bringing a console to the front
 
-*All processes* in the *View* menu lists applications without a form too.
+*Also processes without a form* in the *View* menu lists them too.
 
 | The application | What happens |
 |---|---|
