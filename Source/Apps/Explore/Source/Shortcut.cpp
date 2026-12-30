@@ -38,7 +38,7 @@ static void CopyText(char *sOut, uint uSize, const char *sText)
 	sOut[uSize - 1] = '\0';
 }
 
-//The directory that a path is in, without the \ at the end: "C:\Apps\Desktop" of "C:\Apps\Desktop\Desktop.bxe", "C:" of "C:\File".
+//The directory that a path is in, without the \ at the end: "C:\Apps\Explore" of "C:\Apps\Explore\Explore.bxe", "C:" of "C:\File".
 static void ParentDirectory(const char *sPath, char *sOut, uint uSize)
 {
 	CopyText(sOut, uSize, sPath);
@@ -70,7 +70,7 @@ void DesktopFiles::Directory(const char *sSub, char *sOut)
 {
 	if(sSub)
 	{
-		AppSettings::GetPath("Desktop", sSub, sOut);
+		AppSettings::GetPath("Explore", sSub, sOut);
 	}
 	else{
 		ParentDirectory(GetApplicationPath(), sOut, APPLICATION_MAX_PATH);

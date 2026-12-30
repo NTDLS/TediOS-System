@@ -1,20 +1,20 @@
 # Desktop
 
-`\Apps\Desktop\Desktop.bxe` is the desktop: icons on the background, and a taskbar with the Task button, a button for each form,
-shortcuts and a clock. Its settings are files next to it, in `Apps\Desktop`. That directory of the source goes to the CD and the USB stick, and
-`install` copies it. Except for `Desktop.bxe` itself, only the files that are not there yet: once installed they are yours to change.
+`\Apps\Explore\Explore.bxe` with the argument `/desktop` is the desktop, in a process of its own next to the forms of [Explore](Applications.md#explore): icons on the background, and a taskbar with the Task button, a button for each form,
+shortcuts and a clock. Its settings are files next to it, in `Apps\Explore`. That directory of the source goes to the CD and the USB stick, and
+`install` copies it. Except for `Explore.bxe` itself, only the files that are not there yet: once installed they are yours to change.
 
 | | |
 |---|---|
-| `Apps\Desktop\Contents` | Everything in it is an icon on the desktop. |
-| `Apps\Desktop\Menu` | Everything in it is an item of the Task menu, a directory can be opened in *All applications*, also in directories (8 deep). |
-| `Apps\Desktop\Taskbar` | Everything in it is an icon on the taskbar, beside the clock. |
-| `Apps\Desktop\TaskMenu.yaml` | What is [pinned to the Task menu](#pinned-items). |
-| `Apps\Desktop\Recent.yaml` | The [recent applications and files](#recent-applications-and-files). |
-| `Apps\Desktop\Seen.yaml` | The items of `Menu` that are not [new](#new-applications). |
-| `Apps\Desktop\Habits.yaml` | How often each thing was [chosen from the menu](#what-is-chosen-most-and-short-forms). |
-| `Apps\Desktop\Layout.yaml` | Where each icon is. Desktop writes it. |
-| `Apps\Desktop\Settings.yaml` | The color and the size of the desktop, and the [volume](#volume). |
+| `Apps\Explore\Contents` | Everything in it is an icon on the desktop. |
+| `Apps\Explore\Menu` | Everything in it is an item of the Task menu, a directory can be opened in *All applications*, also in directories (8 deep). |
+| `Apps\Explore\Taskbar` | Everything in it is an icon on the taskbar, beside the clock. |
+| `Apps\Explore\TaskMenu.yaml` | What is [pinned to the Task menu](#pinned-items). |
+| `Apps\Explore\Recent.yaml` | The [recent applications and files](#recent-applications-and-files). |
+| `Apps\Explore\Seen.yaml` | The items of `Menu` that are not [new](#new-applications). |
+| `Apps\Explore\Habits.yaml` | How often each thing was [chosen from the menu](#what-is-chosen-most-and-short-forms). |
+| `Apps\Explore\Layout.yaml` | Where each icon is. Desktop writes it. |
+| `Apps\Explore\Settings.yaml` | The color and the size of the desktop, and the [volume](#volume). |
 
 The color is red, green and blue, each from `00` to `FF`, in quotes because `#` starts a comment. Desktop sees a change within two seconds:
 
@@ -73,12 +73,12 @@ After another size of the screen, a question asks whether to keep it: without a 
 The applications keep running. Forms that would be off the screen move back onto it, and so do icons. `Layout.yaml` keeps the old places of the icons, for when the
 larger size comes back.
 
-The color and the size of the desktop are in `Apps\Desktop\Settings.yaml`, and the rest is in `System\Preferences.yaml`, for [all applications](../API/Preferences.md). Only the lines
+The color and the size of the desktop are in `Apps\Explore\Settings.yaml`, and the rest is in `System\Preferences.yaml`, for [all applications](../API/Preferences.md). Only the lines
 that change are written, so your comments in them stay. On the CD nothing can be saved.
 
 ### Files
 
-How Explore and the desktop display and handle files. The settings are in `Apps\Desktop\Settings.yaml`, see [ViewSettings](../Libraries/FileTools.md#what-the-user-wants-to-see).
+How Explore and the desktop display and handle files. The settings are in `Apps\Explore\Settings.yaml`, see [ViewSettings](../Libraries/FileTools.md#what-the-user-wants-to-see).
 
 | Setting | At first | What it does |
 |---|---|---|
@@ -275,7 +275,7 @@ The right button on an item at the left has *Open*, *Pin to Task menu* or *Unpin
 *Pin to taskbar* and *Properties...*. A pinned item can also be dragged up or down. *Rename...* only changes what the Task menu displays: an empty name
 gives the name of the file again.
 
-The list is `Apps\Desktop\TaskMenu.yaml`. A path without a disk is in the directory of Desktop. A pinned file that is not there is not displayed, and
+The list is `Apps\Explore\TaskMenu.yaml`. A path without a disk is in the directory of Explore. A pinned file that is not there is not displayed, and
 stays in the list.
 
 ```yaml
@@ -307,7 +307,7 @@ result, else it is the last one. An application with forms starts, `notepad C:\F
 
 ### What is chosen most, and short forms
 
-Among results that fit as well, what was chosen more often from the menu is first. `Apps\Desktop\Habits.yaml` has the counts, up to 100 of them.
+Among results that fit as well, what was chosen more often from the menu is first. `Apps\Explore\Habits.yaml` has the counts, up to 100 of them.
 *Clear list* forgets them with the recent applications, and *None* for the recent applications counts nothing.
 
 The first letters of the words of a name find it: `vd` finds *Visual Dev*, and `tm` *Task Manager*.
@@ -321,14 +321,14 @@ An item whose application has recent files has an arrow at its right. A click on
 and choosing one opens it with that application. A file is recorded when it is opened or saved with the [Open and Save forms](../Forms/Dialogs.md),
 opened with the application by Explore or the desktop, or dropped on one of its forms. A file that is gone is not displayed.
 
-Both are in `Apps\Desktop\Recent.yaml`. *Clear list* on the tab *Task menu* of the preferences forgets them, and choosing *None* for the recent
+Both are in `Apps\Explore\Recent.yaml`. *Clear list* on the tab *Task menu* of the preferences forgets them, and choosing *None* for the recent
 applications records nothing. How an application records a file that it opens in another way: [recent files](../Forms/Dialogs.md#recent-files).
 
 ### New applications
 
 An item that is put in `Menu` has *New* at its right until it is opened, and so has each directory that it is in. It stops being new when it is
 chosen, when its application is started in any way, or with *Dismiss "New"* in the menu of the right button. On a directory that dismisses all that is
-in it. What is in `Menu` the first time is not new. `Apps\Desktop\Seen.yaml` has the items that are not new.
+in it. What is in `Menu` the first time is not new. `Apps\Explore\Seen.yaml` has the items that are not new.
 
 ### Options of the Task menu
 
@@ -352,7 +352,7 @@ in it. What is in `Menu` the first time is not new. `Apps\Desktop\Seen.yaml` has
 | The button of a form | *Restore*, *Minimize*, *Maximize*, *Close*, *Pin to taskbar* |
 | A shortcut beside the clock | *Open*, *Unpin from taskbar* |
 
-*Pin to taskbar* makes a shortcut in `Apps\Desktop\Taskbar` for the application of the form. *Unpin from taskbar* deletes the shortcut. *Preferences...*
+*Pin to taskbar* makes a shortcut in `Apps\Explore\Taskbar` for the application of the form. *Unpin from taskbar* deletes the shortcut. *Preferences...*
 from these menus opens on the tab *Task menu*.
 It works when it is released, and not after another key was pressed with it.
 
@@ -362,7 +362,7 @@ A button is as wide as its title, up to 180 pixels. Without room for all of them
 
 The clock displays the time like `shortTime` in [`System\Preferences.yaml`](../API/Preferences.md), and follows a change within a second.
 
-At the left of the clock is the [control center](#control-center), and then the shortcuts of `Apps\Desktop\Taskbar`, up to 16, in the order of their names. One click opens one. Desktop looks at the
+At the left of the clock is the [control center](#control-center), and then the shortcuts of `Apps\Explore\Taskbar`, up to 16, in the order of their names. One click opens one. Desktop looks at the
 directory every second, so a shortcut that is copied there or deleted displays at once. Task Manager comes with TediOS.
 
 ### Ending the session
@@ -407,7 +407,7 @@ The brightness can also be changed with the keys of a laptop, and shutting the l
 
 Ctrl+C does not end Desktop. Alt+F1 goes to the shell, and `switch` there comes back.
 
-What ships in `Apps\Desktop\Menu`, from the `FileSystem` of the source: Cmd, Explore and Notepad, Task Manager, `Accessories` with Calculator, Clock, ImageView, [MarkDown](Applications.md#markdown), ModelView, Paint and [Player](Applications.md#player), `Games` with
+What ships in `Apps\Explore\Menu`, from the `FileSystem` of the source: Cmd, Explore and Notepad, Task Manager, `Accessories` with Calculator, Clock, ImageView, [MarkDown](Applications.md#markdown), ModelView, Paint and [Player](Applications.md#player), `Games` with
 all the [games](Applications.md#games) and Cube, `Tools` with [SQL Studio](Applications.md#sqlstudio), [Startup](Applications.md#startup), [Wireless](Applications.md#wireless) and [Visual Dev](VisualDev.md), and `Tests` with the form test and the 3D demo.
 
 ### Network
@@ -421,7 +421,7 @@ stays after a restart. A third DNS server in the file is kept. *Renew* asks DHCP
 
 ## The code
 
-`Source/Apps/Desktop/Source`: `Shortcut.cpp` reads the directories and the settings,
+`Source/Apps/Explore/Source`: `Shortcut.cpp` reads the directories and the settings,
 `Background.cpp` has the icons (`IconView`), `Taskbar.cpp` the taskbar, `TaskMenu.cpp` the Task menu, `TaskbarMenus.cpp` the menus of the taskbar, `HotKeys.cpp` the keys, `SwitcherForm.cpp` the carousel of Alt+Tab, `ControlCenter.cpp` the control center and its button, `Volume.cpp` the volume, `Power.cpp` the battery, `Network.cpp` the network, `EndSession.cpp` exiting, restarting and shutting down, The preferences are in `Source/Apps/Preferences`. Shortcuts, the menu for files and dragging them
 are in the library [FileTools](../Libraries/FileTools.md). 
 

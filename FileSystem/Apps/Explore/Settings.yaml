@@ -1,4 +1,4 @@
-# The settings of Desktop.
+# The settings of the desktop, and of files in Explore.
 
 # The color of the desktop: red, green and blue, each from 00 to FF. In quotes, because # starts a comment.
 # The Preferences form writes it here, and the size below. Desktop sees a change of the file within two seconds.

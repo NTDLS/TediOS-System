@@ -9,7 +9,7 @@
 
         RecentItems::AddOwnFile("C:\\Files\\Notes.txt");
 
-    Nothing is recorded when the user has turned it off: taskMenuRecent in Settings.yaml of Desktop is 0 then.
+    Nothing is recorded when the user has turned it off: taskMenuRecent in Settings.yaml of the desktop is 0 then.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

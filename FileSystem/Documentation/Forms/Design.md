@@ -11,7 +11,7 @@ There are three layers:
 2. **[FormSurface and Desktop](../API/Desktop.md)** in the API: thin classes around the system calls.
 3. **The Forms library** (`Source/Common/Forms`). Forms and controls draw themselves, also the title bar and the frame of a form.
 
-`desktop` is an ordinary application made with the Forms library.
+The desktop is an ordinary application made with the Forms library: `explore /desktop`.
 
 ## Desktops
 

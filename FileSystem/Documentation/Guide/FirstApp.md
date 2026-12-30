@@ -284,7 +284,7 @@ To try the next version in the TediOS that still runs, see [A new application in
 
 ## 5. Put it in the menu
 
-Make the file `FileSystem\Apps\Desktop\Menu\Accessories\Todo.lnk`:
+Make the file `FileSystem\Apps\Explore\Menu\Accessories\Todo.lnk`:
 
 ```yaml
 name: Todo

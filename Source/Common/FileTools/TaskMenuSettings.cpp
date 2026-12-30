@@ -63,7 +63,7 @@ void TaskMenuSettings::Load(void)
 	*this = TaskMenuSettings();
 	this->uRecent = RecentItems::Limit();
 	char sFile[APPLICATION_MAX_PATH];
-	AppSettings::GetPath("Desktop", "Settings.yaml", sFile);
+	AppSettings::GetPath("Explore", "Settings.yaml", sFile);
 	char *sText = SettingsFile::Read(sFile);
 	if(!sText)
 	{
@@ -117,7 +117,7 @@ bool TaskMenuSettings::Save(void) const
 	Settings[SWITCHES + 1].sName = "taskMenuShutdown";
 	Settings[SWITCHES + 1].sValue = gShutdown[this->uShutdown - TASKMENU_SHUTDOWN];
 	char sFile[APPLICATION_MAX_PATH];
-	AppSettings::GetPath("Desktop", "Settings.yaml", sFile);
+	AppSettings::GetPath("Explore", "Settings.yaml", sFile);
 	return SettingsFile::Write(sFile, Settings, SWITCHES + 3);
 }
 

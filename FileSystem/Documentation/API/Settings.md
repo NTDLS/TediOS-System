@@ -22,7 +22,7 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `AppSettings(const char *sApplicationName)` | Reads the file. The name is that of the application, without `.bxe` |
+| `AppSettings(const char *sApplicationName, const char *sFile = "Settings.yaml")` | Reads the file. The name is that of the application, without `.bxe`. `sFile` is for an application with more than one file of settings |
 | `int Get(const char *sName, int iDefault = 0) const` | The value, or the default if it was never set |
 | `void Set(const char *sName, int iValue)` | Changes it in memory |
 | `const char *GetText(const char *sName, const char *sDefault = "") const` | The same for a text. It is valid until the next change |

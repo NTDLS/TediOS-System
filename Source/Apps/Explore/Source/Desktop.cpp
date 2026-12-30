@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#ifndef _DESKTOP_ENTRY_CPP_
-#define _DESKTOP_ENTRY_CPP_
+#ifndef _EXPLORE_DESKTOP_CPP_
+#define _EXPLORE_DESKTOP_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     Desktop: the desktop with icons and a taskbar, see Desktop.h. Start it from the shell: "\apps\desktop\desktop". Task, End Session, Exit ends it,
@@ -90,7 +90,7 @@ static bool HasSize(uint uWidth, uint uHeight)
 	return false;
 }
 
-extern "C" int ApplicationMain(void)
+int DesktopMain(void)
 {
 	SYSDESKTOPINFO Info;
 	if(Desktop::GetInfo(&Info))

@@ -73,7 +73,7 @@ private:
 static bool NoForm(ToolCall *pCall, uint uForm)
 {
 	return Desktop::IsRunning() ? pCall->Fail("There is no form %u. list_forms has them.", uForm)
-		: pCall->Fail("There is no desktop, so no forms. start_application with Desktop starts it.");
+		: pCall->Fail("There is no desktop, so no forms. start_application with explore and the argument /desktop starts it.");
 }
 
 static void PrintForm(ToolCall *pCall, const SYSFORMINFO &Form)
@@ -90,7 +90,7 @@ static bool ListForms(ToolCall *pCall)
 	const FormList Forms;
 	if(!Forms.Count())
 	{
-		return pCall->Fail(Desktop::IsRunning() ? "There are no forms." : "There is no desktop. start_application with Desktop starts it.");
+		return pCall->Fail(Desktop::IsRunning() ? "There are no forms." : "There is no desktop. start_application with explore and the argument /desktop starts it.");
 	}
 	for(uint uForm = 0; uForm < Forms.Count(); uForm++)
 	{

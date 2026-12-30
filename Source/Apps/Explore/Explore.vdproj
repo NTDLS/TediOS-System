@@ -6,7 +6,7 @@
     "warnings": false
   },
   "linker": {
-    "libraries": ["Forms", "Imaging", "Text", "Associations", "FileTools", "Trash"]
+    "libraries": ["Forms", "Imaging", "Fonts", "Text", "Associations", "FileTools", "Trash"]
   },
   "configurations": [
     {

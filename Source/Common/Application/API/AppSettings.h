@@ -29,7 +29,8 @@
 
 class AppSettings {
 public:
-	AppSettings(const char *sApplicationName);		//Reads it.
+	//Reads it. sFile: for an application that has more than one file of settings.
+	AppSettings(const char *sApplicationName, const char *sFile = "Settings.yaml");
 
 	int Get(const char *sName, int iDefault = 0) const;
 	void Set(const char *sName, int iValue);	//Letters, digits and _ in the name. Nothing when there are too many.

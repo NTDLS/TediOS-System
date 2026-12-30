@@ -84,7 +84,7 @@ bool FindSystemFile(const char *sName, char *sOut);
 bool FindSystemApplication(const char *sName, char *sOut);
 
 //Like FindApplication(), or else FindSystemApplication(): for what starts applications with forms, which are not in PATH. A path without a disk, like
-//	"Apps\Desktop\Desktop.bxe", can also be one of FindSystemFile().
+//	"Apps\Explore\Explore.bxe", can also be one of FindSystemFile().
 bool FindInstalledApplication(const char *sName, char *sOut);
 
 //Makes a complete path ("C:\Folder\File.txt") of a path that can be relative to the current directory, with "." and "..".

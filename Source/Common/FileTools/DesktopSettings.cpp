@@ -3,7 +3,7 @@
 #define _FILETOOLS_DESKTOPSETTINGS_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Settings.yaml of Desktop and opening Preferences, see DesktopSettings.h.
+    Settings.yaml of the desktop, in Apps\Explore, and opening Preferences, see DesktopSettings.h.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -26,7 +26,7 @@ static const char * const gPages[PREFERENCES_PAGES] = { "Appearance", "Display",
 
 static void SettingsPath(char *sOut)
 {
-	AppSettings::GetPath("Desktop", "Settings.yaml", sOut);
+	AppSettings::GetPath("Explore", "Settings.yaml", sOut);
 }
 
 //Reads a number of up to 4 digits, and moves behind it and the spaces after it.

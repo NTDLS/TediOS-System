@@ -10,7 +10,7 @@ These need the desktop: start them from its Task menu, or by their name with *Ru
 
 | Application | What it is | Its source displays |
 |---|---|---|
-| `desktop` | [The desktop](Desktop.md) itself, from the shell: `\apps\desktop\desktop` | A taskbar, icons on a grid, `YAML` settings |
+| `explore /desktop` | [The desktop](Desktop.md) itself, from the shell: `\apps\explore\explore /desktop` | A taskbar, icons on a grid, `YAML` settings |
 | `explore [directory]` | File manager | Tree and list, drag and drop, associations, zip files |
 | `browser [address or file]` | [Web browser](Browser.md), HTTP and HTTPS | Threads that load, a layout of its own, forms inside a page |
 | `notepad [file]` | Text editor | `TextEditor`, menus with shortcuts, saving safely |
@@ -105,7 +105,7 @@ file or directory with it selected, always in a new form.
 the other applications for a file. *Run* starts a batch file in [Cmd](#cmd), since opening one displays it in Notepad. What takes longer than a moment displays how far it is, with a button to cancel it.
 
 A shortcut (`.lnk`) opens what it is for, and its *Open file location* goes to the directory of that and selects it. Whether extensions and [hidden files](Desktop.md#hidden-files) are displayed is chosen on [the tab *Files*](Desktop.md#files).
-The widths and the order of the list are kept in `Apps\Explore\Settings.yaml`.
+The widths and the order of the list are kept in `Apps\Explore\Browse.yaml`.
 
 *Disk properties* displays how full a disk is, how many files and directories it has and the largest one, the blocks of its
 [file system](../Kernel/SFS-Format.md) with the fragmentation, and the drive itself. The files and the blocks are counted while the form is open.

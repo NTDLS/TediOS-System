@@ -229,7 +229,7 @@ void FileDialog::OnShown(Component *pSender)
 		this->LoadDisks();
 		this->LoadTypes();
 		char sDesktop[APPLICATION_MAX_PATH];
-		AppSettings::GetPath("Desktop", "Contents", sDesktop);
+		AppSettings::GetPath("Explore", "Contents", sDesktop);
 		this->DesktopButton.SetEnabled(IsDirectory(sDesktop));
 		this->Load(this->sDirectory);
 		this->Name.Focus();
@@ -520,7 +520,7 @@ void FileDialog::OnPathCancelled(Component *pSender)
 void FileDialog::OnDesktop(Component *pSender)
 {
 	char sDesktop[APPLICATION_MAX_PATH];
-	AppSettings::GetPath("Desktop", "Contents", sDesktop);
+	AppSettings::GetPath("Explore", "Contents", sDesktop);
 	this->Load(sDesktop);
 }
 

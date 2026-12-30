@@ -145,10 +145,7 @@ bool Keyboard::TakeKey(KEYPRESS *pKeyPress)
         this->iCurrentChars--;
         memcpy(&Key, &this->KeyPress[0], sizeof(KEYPRESS));
 
-        for(int iPos = 0; iPos < (SOFT_BUFFER_SIZE - 1); iPos++)
-        {
-            memcpy(&this->KeyPress[iPos], &this->KeyPress[iPos+1], sizeof(KEYPRESS));
-        }
+        memmove(&this->KeyPress[0], &this->KeyPress[1], this->iCurrentChars * sizeof(KEYPRESS));
         bResult = true;
     }
     KLock_Release(&gInputLock, uFlags);
@@ -432,11 +429,8 @@ void Keyboard::StoreKey(const KEYPRESS *pKeyPress)
     if(this->iCurrentChars == SOFT_BUFFER_SIZE)
     {
         //Forget the oldest one.
-        for(int iPos = 0; iPos < (SOFT_BUFFER_SIZE - 1); iPos++)
-        {
-            memcpy(&this->KeyPress[iPos], &this->KeyPress[iPos+1], sizeof(KEYPRESS));
-        }
         this->iCurrentChars--;
+        memmove(&this->KeyPress[0], &this->KeyPress[1], this->iCurrentChars * sizeof(KEYPRESS));
     }
     memcpy(&this->KeyPress[this->iCurrentChars++], pKeyPress, sizeof(KEYPRESS));
 }

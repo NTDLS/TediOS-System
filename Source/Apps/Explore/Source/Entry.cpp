@@ -5,6 +5,7 @@
 /*
     Explore, a Forms application laid out like the Explorer of Windows.
 
+        EXPLORE /desktop    The desktop and the taskbar, see Desktop.h. System\Startup.yaml starts it, in its own process.
         EXPLORE             Starts on the first hard disk.
         EXPLORE <directory>    Starts in that directory, like "EXPLORE C:\Games".
         EXPLORE /select <path>    Starts in the directory of that file or directory, with it selected.
@@ -17,6 +18,7 @@
 #include "Common/Application/API.h"
 
 #include "ExploreForm.h"
+#include "Desktop.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -45,8 +47,30 @@ static bool GetSelectArgument(char *sOut)
 	return true;
 }
 
+//Is "/desktop" all of the arguments?
+static bool IsDesktopArgument(void)
+{
+	const char *sFrom = GetArguments();
+	while(*sFrom == ' ')
+	{
+		sFrom++;
+	}
+	if(strnicmp(sFrom, DESKTOP_ARGUMENT, sizeof(DESKTOP_ARGUMENT) - 1) != 0)
+	{
+		return false;
+	}
+	for(sFrom += sizeof(DESKTOP_ARGUMENT) - 1; *sFrom == ' '; sFrom++)
+	{
+	}
+	return *sFrom == '\0';
+}
+
 extern "C" int ApplicationMain(void)
 {
+	if(IsDesktopArgument())
+	{
+		return DesktopMain();
+	}
 	if(!Application::Initialize())
 	{
 		return 1; //Not started from Desktop.

@@ -150,7 +150,8 @@ startup:
     enabled: true
 
   - name: Desktop
-    application: Apps\Desktop\Desktop.bxe
+    application: Apps\Explore\Explore.bxe
+    arguments: /desktop
     wait: true
     enabled: true
 ```

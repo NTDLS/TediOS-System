@@ -108,13 +108,13 @@ void TaskFolderPath(const char *sFolder, char *sOut)
 		return;
 	}
 	char sOwn[APPLICATION_MAX_PATH];
-	AppSettings::GetPath("Desktop", "Contents", sOwn);
+	AppSettings::GetPath("Explore", "Contents", sOwn);
 	if(sFolder[0] == '\\')
 	{
 		snprintf(sOut, APPLICATION_MAX_PATH, "%.2s%s", sOwn, sFolder);
 		return;
 	}
-	AppSettings::GetPath("Desktop", sFolder, sOut);
+	AppSettings::GetPath("Explore", sFolder, sOut);
 }
 
 bool IsTypedPath(const char *sText, char *sOut)
@@ -151,7 +151,7 @@ void TaskHabits::Load(void)
 {
 	this->uCount = 0;
 	char sFile[APPLICATION_MAX_PATH];
-	AppSettings::GetPath("Desktop", TASKHABITS_FILE, sFile);
+	AppSettings::GetPath("Explore", TASKHABITS_FILE, sFile);
 	DataDocument Document;
 	if(!Document.Load(sFile))
 	{
@@ -225,7 +225,7 @@ void TaskHabits::Save(void) const
 {
 	char sFile[APPLICATION_MAX_PATH];
 	char sLine[2 * APPLICATION_MAX_PATH + 64];
-	AppSettings::GetPath("Desktop", TASKHABITS_FILE, sFile);
+	AppSettings::GetPath("Explore", TASKHABITS_FILE, sFile);
 	File Output;
 	if(!Output.Open(sFile, FILE_WRITE | FILE_CREATE | FILE_TRUNCATE))
 	{
@@ -253,7 +253,7 @@ void TaskHabits::Save(void) const
 void TaskHabits::Clear(void)
 {
 	char sFile[APPLICATION_MAX_PATH];
-	AppSettings::GetPath("Desktop", TASKHABITS_FILE, sFile);
+	AppSettings::GetPath("Explore", TASKHABITS_FILE, sFile);
 	if(FilePaths::Exists(sFile))
 	{
 		(void)FileSystem::DeleteFile(sFile);

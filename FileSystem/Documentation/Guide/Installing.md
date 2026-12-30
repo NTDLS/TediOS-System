@@ -123,6 +123,6 @@ name. The others have forms, and a directory of their own: they start from the T
 | `C:\Services\McpServ.bxe.yaml` | [The server for a language model](McpServ.md#the-settings): its settings |
 | `C:\Apps\GuestBook.bxe.Messages.txt` | [The guest book](Applications.md#webserv) of the web server: its messages |
 | `C:\Apps\NTPTime.bxe.yaml` | The time server of [`ntptime`](Applications.md) |
-| `C:\Apps\Desktop` | [The icons of the desktop, its menu and its color](Desktop.md) |
+| `C:\Apps\Explore` | [The icons of the desktop, its menu and its color](Desktop.md) |
 
 `System` has what all applications share, and what belongs to one application is [next to it](../API/Settings.md#where-the-files-are).

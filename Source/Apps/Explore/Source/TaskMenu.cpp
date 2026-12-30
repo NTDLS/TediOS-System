@@ -229,7 +229,7 @@ void TaskMenuForm::ReadRecent(void)
 	{
 		char sProgram[FILE_MAX_NAME];
 		RecentItems::NameOf(pPaths[uPath].sPath, sProgram);
-		bool bPinned = strcmpi(sProgram, "desktop") == 0;
+		bool bPinned = false;
 		for(uint uPin = 0; uPin < this->pPins->Count() && !bPinned; uPin++)
 		{
 			bPinned = strcmpi(this->pPinEntries[uPin].sProgram, sProgram) == 0;
@@ -281,7 +281,7 @@ void TaskMenuForm::ReadSeen(void)
 {
 	char sFile[APPLICATION_MAX_PATH];
 	char sMenu[APPLICATION_MAX_PATH];
-	AppSettings::GetPath("Desktop", SEEN_FILE, sFile);
+	AppSettings::GetPath("Explore", SEEN_FILE, sFile);
 	DesktopFiles::Directory(DESKTOP_MENU, sMenu);
 	const uint uMenu = strlen(sMenu) + 1;
 	DataDocument Document;
@@ -313,7 +313,7 @@ void TaskMenuForm::SaveSeen(void)
 	char sFile[APPLICATION_MAX_PATH];
 	char sMenu[APPLICATION_MAX_PATH];
 	char sLine[2 * APPLICATION_MAX_PATH + 16];
-	AppSettings::GetPath("Desktop", SEEN_FILE, sFile);
+	AppSettings::GetPath("Explore", SEEN_FILE, sFile);
 	DesktopFiles::Directory(DESKTOP_MENU, sMenu);
 	const uint uMenu = strlen(sMenu) + 1;
 	File Output;
@@ -561,7 +561,7 @@ void TaskMenuForm::AddGroup(const char *sHeading, TaskIndex *pIndex, int iMost, 
 		{
 			char sProgram[FILE_MAX_NAME];
 			RecentItems::NameOf(sName, sProgram);
-			bool bThere = strcmpi(sProgram, "desktop") == 0;
+			bool bThere = false;
 			for(int iRow = 0; iRow < this->iRows && !bThere; iRow++)
 			{
 				const DesktopEntry *pShown = (this->Rows[iRow].uCommand == TASKMENU_ENTRY) ? this->EntryOf(&this->Rows[iRow]) : NULL;

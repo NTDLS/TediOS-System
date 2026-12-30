@@ -176,7 +176,7 @@ pPins->Save();
 delete pPins;
 ```
 
-The list is `Apps\Desktop\TaskMenu.yaml`, which the [Task menu](../Guide/Desktop.md#pinned-items) reads again when it changes. A `TaskPin` has `char sPath[APPLICATION_MAX_PATH]`,
+The list is `Apps\Explore\TaskMenu.yaml`, which the [Task menu](../Guide/Desktop.md#pinned-items) reads again when it changes. A `TaskPin` has `char sPath[APPLICATION_MAX_PATH]`,
 the complete path, and `char sName[FILE_MAX_NAME]`, what is displayed instead of the name of the file, or empty.
 
 | Member of `TaskPins` | What it does |

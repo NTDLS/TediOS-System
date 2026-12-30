@@ -38,6 +38,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#define DESKTOP_ARGUMENT	"/desktop"	//Explore is the desktop with this one, see Entry.cpp.
 #define TASKBAR_HEIGHT		34
 #define MAX_PROCESSES		32		//Started by Desktop and still running.
 #define MAX_TASK_BUTTONS	32
@@ -81,7 +82,7 @@ struct DesktopEntry {
 };
 
 namespace DesktopFiles {
-	//A directory next to Desktop.bxe, like "C:\Apps\Desktop\Menu". sSub NULL for the one that they are all in.
+	//A directory next to Explore.bxe, like "C:\Apps\Explore\Menu". sSub NULL for the one that they are all in.
 	void Directory(const char *sSub, char *sOut);
 
 	//The volume in Settings.yaml. What it does not say stays as it is.
@@ -586,5 +587,8 @@ protected:
 	virtual void OnScreenSize(void);
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////Runs the desktop until it is ended. Returns the exit code. See Desktop.cpp.
+int DesktopMain(void);
+
+////////////////////
 #endif
