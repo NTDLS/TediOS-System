@@ -239,6 +239,11 @@ extern "C" int ApplicationMain(void)
 	{
 		printf("From %u to %u\n", uStart, uEnd);	//From 8 to 12
 	}
+
+	TextBuffer Out;
+	Pattern.Compile("(\\d+)\\.(\\d+)");
+	Pattern.Replace(sLine, strlen(sLine), "$1 and $2", &Out);
+	printf("%s\n", Out.Text());	//Version 2 and 15 of TediOS
 	return 0;
 }
 ```
@@ -249,6 +254,12 @@ extern "C" int ApplicationMain(void)
 | `bool Compile(const char *sPattern, bool bIgnoreCase = false)` | `false` if there is a mistake in the pattern |
 | `const char *ErrorText() const` | What the mistake is |
 | `bool Find(const char *pText, uint uLength, uint *pStart = NULL, uint *pEnd = NULL, uint uFrom = 0)` | The first place at `uFrom` or after it. `*pEnd` is behind the last character. Not from two threads at the same time |
+| `uint Groups() const` | How many groups the pattern has |
+| `bool Group(uint uGroup, uint *pStart, uint *pEnd) const` | Where what a group took is, after `Find()` returned `true`. 0 is all that was found. `false` if the group took no part, like the `(b)` of `a(b)?` in `a` |
+| `uint Replace(const char *pText, uint uLength, const char *sWith, TextBuffer *pOut, uint uMost = 0)` | Adds the text to `pOut`, with `sWith` wherever the pattern is found, at most `uMost` times, 0 for all. Returns how often |
+| `bool GaveUp() const` | The last `Find()` or `Replace()` stopped before it knew whether there is something, see below. `Replace()` then leaves the rest of the text as it is |
+
+In `sWith` of `Replace()`, `$1` or `${1}` is what group 1 took, `$0` is all that was found, and `$$` is a `$`. Any other `$` stays as it is.
 
 | In a pattern | It is |
 |---|---|
@@ -257,11 +268,17 @@ extern "C" int ApplicationMain(void)
 | `\d` `\w` `\s` | A digit, a letter or digit or `_`, a space or tab or end of a line. `\D` `\W` `\S` are all others |
 | `\t` `\n` `\r` `\f` `\v` `\x41` | A character by its name or its number. `\` before any other character means the character |
 | `*` `+` `?` `{3}` `{2,}` `{2,5}` | How often: any number, at least once, at most once, and by number. As often as it can, or with a `?` after it as rarely as it can |
-| `a\|b` `(...)` `(?:...)` | One or the other, and what belongs together |
+| `a\|b` `(?:...)` | One or the other, and what belongs together |
+| `(...)` | A group: belongs together, and can be asked for. Numbered from 1 in the order of their `(`, up to 99 |
+| `\1` ... `\99` | What that group took, again: `(\w)\1` finds two equal letters. Empty if the group took no part |
+| `(?=...)` `(?!...)` | What follows is this, or is not. It is not part of what is found |
 | `^` `$` | The start and the end of a line |
 | `\b` `\B` | The start or the end of a word, or anywhere else |
 
-There are no groups to get out, and no `\1` or `(?=...)`. In return, the time only grows with the length of the text and the pattern: there is no pattern that hangs.
+There is no `(?<=...)` and no groups with names.
+
+The time only grows with the length of the text and the pattern, so no pattern hangs. Patterns with `\1`, `(?=...)` or `(?!...)` are the exception: all ways
+have to be tried, which can take very much longer, like with `(a+)+\1b`. `Find()` gives up after some million steps, and `GaveUp()` is `true` then.
 
 ## Testing
 

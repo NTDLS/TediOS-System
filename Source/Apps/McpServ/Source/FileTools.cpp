@@ -664,7 +664,7 @@ static const TOOLPARAMETER gListParameters[] = { DIRECTORY_PARAMETER,
 static const TOOLPARAMETER gSearchParameters[] = {
 	{ "path", PARAMETER_TEXT, true, "A directory or a file.", NULL, NULL },
 	{ "text", PARAMETER_TEXT, true, "What to find in a line, as it is.", NULL, NULL },
-	{ "regex", PARAMETER_BOOL, false, "text is a regular expression: . [] * + ? {2,5} | () ^ $ \\w \\d \\s \\b. Default false.", NULL, NULL },
+	{ "regex", PARAMETER_BOOL, false, "text is a regular expression: . [] * + ? {2,5} | () \\1 (?= (?! ^ $ \\w \\d \\s \\b. Default false.", NULL, NULL },
 	{ "whole_words", PARAMETER_BOOL, false, "Load does not find Reload. Default false.", NULL, NULL },
 	{ "pattern", PARAMETER_TEXT, false, "Only in files with names like *.h, or *.h;*.cpp.", NULL, NULL },
 	{ "match_case", PARAMETER_BOOL, false, "Default false.", NULL, NULL },
