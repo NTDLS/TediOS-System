@@ -604,6 +604,14 @@ const char *PathBar::Recent(int iIndex)
 	return (iIndex >= 0 && iIndex < this->iRecent) ? this->pRecent[iIndex] : "";
 }
 
+void PathBar::ClearRecent(void)
+{
+	while(this->iRecent)
+	{
+		free(this->pRecent[--this->iRecent]);
+	}
+}
+
 void PathBar::AddRecent(const char *sPath)
 {
 	if(!sPath[0])

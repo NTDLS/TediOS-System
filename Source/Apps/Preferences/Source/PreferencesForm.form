@@ -1,6 +1,6 @@
 Text: Preferences
 BorderStyle: Fixed
-ClientSize: [440, 426]
+ClientSize: [488, 426]
 CanMaximize: false
 AcceptButton: Ok
 CancelButton: Cancel
@@ -8,62 +8,62 @@ Controls:
   Tabs:
     Type: TabStrip
     Location: [12, 12]
-    Size: [416, 24]
+    Size: [464, 24]
     Items: [Appearance, Display, Mouse, Clock, Task menu, Files]
     SelectedIndexChanged: OnTab
   Appearance:
     Type: AppearancePage
     Include: PreferencesPages.h
-    Location: [12, 50]
+    Location: [36, 50]
     Size: [416, 310]
   Display:
     Type: DisplayPage
     Include: PreferencesPages.h
-    Location: [12, 50]
+    Location: [36, 50]
     Size: [416, 310]
     Visible: false
   Mouse:
     Type: MousePage
     Include: PreferencesPages.h
-    Location: [12, 50]
+    Location: [36, 50]
     Size: [416, 310]
     Visible: false
   Clock:
     Type: ClockPage
     Include: PreferencesPages.h
-    Location: [12, 50]
+    Location: [36, 50]
     Size: [416, 310]
     Visible: false
   TaskMenu:
     Type: TaskMenuPage
     Include: PreferencesPages.h
-    Location: [12, 50]
+    Location: [36, 50]
     Size: [416, 310]
     Visible: false
   Files:
     Type: FilesPage
     Include: PreferencesPages.h
-    Location: [12, 50]
+    Location: [36, 50]
     Size: [416, 310]
     Visible: false
   Message:
     Type: Label
     ForeColor: COLOR_ERROR
-    Location: [12, 364]
+    Location: [36, 364]
   Ok:
     Type: Button
     Text: OK
-    Location: [148, 388]
+    Location: [196, 388]
     Click: OnOk
   Cancel:
     Type: Button
     Text: Cancel
-    Location: [244, 388]
+    Location: [292, 388]
     Click: OnCancel
   Apply:
     Type: Button
     Text: Apply
-    Location: [340, 388]
+    Location: [388, 388]
     Click: OnApply
   # Another start of Preferences asks for a tab.
   RequestTimer:

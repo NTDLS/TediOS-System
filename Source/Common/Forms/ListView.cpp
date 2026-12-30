@@ -52,6 +52,8 @@ ListView::ListView(void)
 	this->iAnchor = -1;
 	this->bClickPending = false;
 	this->bClickDeselects = false;
+	this->bSingleClick = false;
+	this->uActivated = 0;
 	this->iBoxX = 0;
 	this->iBoxY = 0;
 	this->BoxTimer.SetInterval(BOX_SCROLL_TIME);
@@ -831,6 +833,14 @@ void ListView::OnMouseUp(const MOUSEEVENT *pMouse)
 		this->Invalidate();
 		this->ColumnResized.Raise(this);
 	}
+	//Last: it can change the rows. The second click of a double click is not another one.
+	if(this->bSingleClick && (pMouse->uChanged & MOUSEBUTTON_LEFT) && this->bOnRow && this->bItemPressed
+		&& !(pMouse->uModifiers & (KEYMOD_CTRL | KEYMOD_SHIFT)) && GetTickCount() - this->uActivated >= Application::Prefs()->DoubleClickTime())
+	{
+		this->bItemPressed = false;
+		this->uActivated = GetTickCount();
+		this->RowActivated.Raise(this);
+	}
 }
 
 void ListView::OnMouseLeave(void)
@@ -863,7 +873,7 @@ void ListView::OnDragLeave(void)
 
 void ListView::OnDoubleClick(void)
 {
-	if(this->bOnRow && this->iSelected >= 0)
+	if(!this->bSingleClick && this->bOnRow && this->iSelected >= 0)
 	{
 		this->RowActivated.Raise(this);
 	}

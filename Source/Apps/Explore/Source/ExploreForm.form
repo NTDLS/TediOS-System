@@ -39,11 +39,16 @@ Controls:
           Separator1:
             Type: Separator
           ExtensionsItem:
-            Text: "&Extensions of shortcuts"
+            Text: "File name &extensions"
             Click: OnShowExtensions
           HiddenItem:
             Text: "&Hidden files"
             Click: OnShowHidden
+          Separator8:
+            Type: Separator
+          PreferencesItem:
+            Text: "&Preferences..."
+            Click: OnPreferences
       HelpMenu:
         Text: "&Help"
         Items:
@@ -182,11 +187,16 @@ Controls:
     Opening: OnViewOpening
     Items:
       DropExtensionsItem:
-        Text: "&Extensions of shortcuts"
+        Text: "File name &extensions"
         Click: OnShowExtensions
       DropHiddenItem:
         Text: "&Hidden files"
         Click: OnShowHidden
+      Separator9:
+        Type: Separator
+      DropPreferencesItem:
+        Text: "&Preferences..."
+        Click: OnPreferences
   Tree:
     Type: TreeView
     MultiSelect: true

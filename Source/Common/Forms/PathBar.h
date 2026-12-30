@@ -63,6 +63,7 @@ public:
 	void SetShowHidden(bool bShow) { this->bShowHidden = bShow; }	//Hidden directories are listed while typing.
 	void AddRecent(const char *sPath);			//The first one now. The oldest one goes when there are PATHBAR_RECENT.
 	int RecentCount(void) { return this->iRecent; }
+	void ClearRecent(void);					//Forgets the paths of AddRecent().
 	const char *Recent(int iIndex);				//The newest is 0. "" if there is no such one.
 
 	EventHandler Chosen;

@@ -666,8 +666,10 @@ void ExploreForm::OnDiskTimer(Component *pSender)
 	if(GetTickCount() - this->uSettingChecked >= SETTING_TIME)
 	{
 		this->uSettingChecked = GetTickCount();
+		this->CheckTypedPaths();
 		if(ViewSettings::Check())
 		{
+			this->ApplyView();
 			this->Refresh();
 		}
 	}

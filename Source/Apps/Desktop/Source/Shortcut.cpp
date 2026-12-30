@@ -105,11 +105,6 @@ static void Describe(DesktopEntry *pEntry, const SYSFILEINFO *pInfo, int iIconSi
 	{
 		pEntry->uKind = ENTRY_SHORTCUT;
 		uDefaultIcon = ICON_APPLICATION;
-		if(!bExtensions)
-		{
-			pEntry->sLabel[strlen(pEntry->sLabel) - strlen(SHORTCUT_EXTENSION)] = '\0';
-		}
-
 		//A shortcut that can not be read still displays, and says why when it is opened.
 		Shortcut *pShortcut = new Shortcut;
 		char sError[8];
@@ -139,6 +134,11 @@ static void Describe(DesktopEntry *pEntry, const SYSFILEINFO *pInfo, int iIconSi
 	else
 	{
 		pEntry->uKind = ENTRY_FILE;
+	}
+	//A shortcut with a name of its own has it already.
+	if(!bExtensions && !(pInfo->uAttributes & FILEATTRIB_DIRECTORY) && strcmp(pEntry->sLabel, pInfo->sName) == 0)
+	{
+		pEntry->sLabel[strlen(pEntry->sLabel) - FilePaths::KnownExtension(pInfo->sName)] = '\0';
 	}
 	pEntry->pIcon = FileIcons::Get(pEntry->sPath, iIconSize);	//NULL for a directory.
 	if(!pEntry->pIcon)

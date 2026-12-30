@@ -47,6 +47,7 @@
 
 IconView::IconView(Taskbar *pTaskbar)
 {
+	this->uOpened = 0;
 	this->pTaskbar = pTaskbar;
 	this->pEntries = NULL;
 	this->uCount = 0;
@@ -729,6 +730,14 @@ void IconView::OnMouseUp(const MOUSEEVENT *pMouse)
 		}
 	}
 	this->bClickPending = false;
+	//One click opens, if the user wants that. The second click of a double click does not open it again.
+	if(ViewSettings::Get(VIEW_SINGLE_CLICK) && (pMouse->uChanged & MOUSEBUTTON_LEFT) && this->bItemPressed && this->iPressedEntry >= 0
+		&& this->iPressedEntry == this->iCurrent && GetTickCount() - this->uOpened >= Application::Prefs()->DoubleClickTime())
+	{
+		this->bItemPressed = false;
+		this->uOpened = GetTickCount();
+		this->OpenSelected();
+	}
 }
 
 ContextMenu *IconView::ClickMenu(void)
@@ -953,7 +962,7 @@ void IconView::OnDoubleClick(void)
 {
 	const int iEntry = this->iPressedEntry;
 	this->iPressedEntry = -1;
-	if(iEntry >= 0 && iEntry == this->iCurrent)
+	if(iEntry >= 0 && iEntry == this->iCurrent && !ViewSettings::Get(VIEW_SINGLE_CLICK))
 	{
 		this->OpenSelected();
 	}

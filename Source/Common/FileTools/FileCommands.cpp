@@ -402,24 +402,20 @@ void FileCommands::Rename(void)
 	}
 	//An extension that is not displayed stays.
 	const char *sOld = Selected.Get(0);
-	const bool bHidden = FilePaths::IsShortcut(sOld) && !ViewSettings::ShowExtensions() && !FilePaths::IsDirectory(sOld);
+	const uint uHidden = (!ViewSettings::ShowExtensions() && !FilePaths::IsDirectory(sOld)) ? FilePaths::KnownExtension(FilePaths::NameOf(sOld)) : 0;
 	char sName[FILE_MAX_NAME];
 	strncpy(sName, FilePaths::NameOf(sOld), sizeof(sName) - 1);
 	sName[sizeof(sName) - 1] = '\0';
-	if(bHidden)
-	{
-		sName[strlen(sName) - strlen(SHORTCUT_EXTENSION)] = '\0';
-	}
-	if(!this->InputName("Rename", "The new name:", sName, bHidden ? sizeof(sName) - strlen(SHORTCUT_EXTENSION) : sizeof(sName)))
+	char sExtension[FILE_MAX_NAME];
+	strcpy(sExtension, sName + strlen(sName) - uHidden);
+	sName[strlen(sName) - uHidden] = '\0';
+	if(!this->InputName("Rename", "The new name:", sName, sizeof(sName) - uHidden))
 	{
 		return;
 	}
 	char sLabel[FILE_MAX_NAME];
 	strcpy(sLabel, sName);
-	if(bHidden)
-	{
-		strcat(sName, SHORTCUT_EXTENSION);
-	}
+	strcat(sName, sExtension);
 	if(strcmp(sName, FilePaths::NameOf(sOld)) == 0)
 	{
 		return;
@@ -433,7 +429,7 @@ void FileCommands::Rename(void)
 		this->Fail("Could not rename", sOld);
 		return;
 	}
-	if(bHidden)
+	if(uHidden && FilePaths::IsShortcut(sNew))
 	{
 		//The desktop displays the name that is in the shortcut, if it has one.
 		Shortcut *pShortcut = new Shortcut();

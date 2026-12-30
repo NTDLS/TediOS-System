@@ -31,7 +31,11 @@ namespace FilePaths {
 	bool GetDisk(const char *sPath, SYSDISKINFO *pOut);
 	bool IsReadOnly(const char *sPath);					//Its disk can not be written, or is not there.
 
-	//The name as it is displayed: without ".lnk", unless the user wants to see it. See ViewSettings::ShowExtensions().
+	//The bytes at the end of a file name that are the extension of a known type, with the dot: ".lnk", ".bxe", and those of
+	//System\Associations.yaml. 0 for any other, and for a name that is only an extension. Not for directories.
+	uint KnownExtension(const char *sName);
+	//The name of a file as it is displayed: without the extension of a known type, unless the user wants to see those. See
+	//ViewSettings::ShowExtensions(). Not for directories.
 	void DisplayName(const char *sName, char *sOut);
 	void TypeText(const SYSFILEINFO *pInfo, char *sOut, uint uSize);	//"Directory", "Shortcut", "TXT file".
 }

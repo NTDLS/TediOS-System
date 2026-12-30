@@ -22,11 +22,12 @@ The color is red, green and blue, each from `00` to `FF`, in quotes because `#` 
 color: "#306080"
 ```
 
-Shortcuts are displayed without `.lnk`, on the desktop and in [Explore](Applications.md#explore), which can change it in its View menu. With this
-they have the whole name of their file, and not the one that they say:
+Files of known types are displayed without their extension, on the desktop and in [Explore](Applications.md#explore): `.lnk`, `.bxe`, and those of
+`System\Associations.yaml`. With this, which [*Files*](#files) and the View menu of Explore change, they have the whole name of their file, and a shortcut does not
+have the one that it says:
 
 ```yaml
-showShortcutExtensions: true
+hideExtensions: false
 ```
 
 ### Hidden files
@@ -55,7 +56,8 @@ An installed system keeps its own `Settings.yaml`, so add the line there.
 
 ## Preferences
 
-*Preferences* is in the Task menu, and in the menu of the right button where the desktop is empty. *Apply* and *OK* change everything at once, in all open forms.
+*Preferences* is an application of its own, `Apps\Preferences`. It is in the Task menu, in the menu of the right button where the desktop is empty, and in the
+View menu of Explore. *Apply* and *OK* change everything at once, in all open forms.
 
 | Tab | What is on it |
 |---|---|
@@ -73,6 +75,21 @@ larger size comes back.
 
 The color and the size of the desktop are in `Apps\Desktop\Settings.yaml`, and the rest is in `System\Preferences.yaml`, for [all applications](../API/Preferences.md). Only the lines
 that change are written, so your comments in them stay. On the CD nothing can be saved.
+
+### Files
+
+How Explore and the desktop display and handle files. The settings are in `Apps\Desktop\Settings.yaml`, see [ViewSettings](../Libraries/FileTools.md#what-the-user-wants-to-see).
+
+| Setting | At first | What it does |
+|---|---|---|
+| *Hide extensions of known file types* | On | `Notes.txt` is displayed as `Notes`. Renaming keeps the extension |
+| *Show hidden files and directories* | Off | Displays [those](#hidden-files) in gray |
+| *Open items with a single click* | Off | Ctrl+click or a box still selects |
+| *Ask before moving to the Trash Bin* | Off | Deleting for good always asks |
+| *Open each directory in a new form* | Off | In Explore. A directory that another one has comes to the front |
+| *Open in the directory that was displayed last* | Off | For Explore without a path |
+| *Show the directory tree*, *Show the status bar* | On | In Explore |
+| *Remember typed paths* | On | What is typed in the path bar of Explore. *Clear* forgets it at once |
 
 ## Shortcuts
 
@@ -405,7 +422,7 @@ stays after a restart. A third DNS server in the file is kept. *Renew* asks DHCP
 ## The code
 
 `Source/Apps/Desktop/Source`: `Shortcut.cpp` reads the directories and the settings,
-`Background.cpp` has the icons (`IconView`), `Taskbar.cpp` the taskbar, `TaskMenu.cpp` the Task menu, `TaskMenuSettings.cpp` its options, `TaskSearch.cpp` what the search knows, `TaskbarMenus.cpp` the menus of the taskbar, `TaskMenuPage.cpp` its tab of the preferences, `HotKeys.cpp` the keys, `SwitcherForm.cpp` the carousel of Alt+Tab, `ControlCenter.cpp` the control center and its button, `Volume.cpp` the volume, `Power.cpp` the battery, `Network.cpp` the network, `EndSession.cpp` exiting, restarting and shutting down, `Display.cpp` the form for the size of the screen. Shortcuts, the menu for files and dragging them
+`Background.cpp` has the icons (`IconView`), `Taskbar.cpp` the taskbar, `TaskMenu.cpp` the Task menu, `TaskbarMenus.cpp` the menus of the taskbar, `HotKeys.cpp` the keys, `SwitcherForm.cpp` the carousel of Alt+Tab, `ControlCenter.cpp` the control center and its button, `Volume.cpp` the volume, `Power.cpp` the battery, `Network.cpp` the network, `EndSession.cpp` exiting, restarting and shutting down, The preferences are in `Source/Apps/Preferences`. Shortcuts, the menu for files and dragging them
 are in the library [FileTools](../Libraries/FileTools.md). 
 
 | Constant | Where | Value | Meaning |

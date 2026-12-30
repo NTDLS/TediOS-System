@@ -71,6 +71,7 @@ The typing also ends when another control gets the focus.
 | `bool Editing()` | The text box is displayed |
 | `void SetShowHidden(bool bShow)` | Hidden directories are listed while typing |
 | `void AddRecent(const char *sPath)` | The first one of the recent paths now. It keeps `PATHBAR_RECENT` (20) of them |
+| `void ClearRecent(void)` | Forgets them |
 | `int RecentCount()` | How many there are |
 | `const char *Recent(int iIndex)` | The newest is 0, `""` if there is no such one. To keep them after the application ends, save and add them |
 

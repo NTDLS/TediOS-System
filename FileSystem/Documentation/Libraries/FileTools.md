@@ -11,7 +11,10 @@
 | `FilePropertiesForm.h` | The same for files and directories |
 | `FileJob.h` | Work on files in a thread, with a form that displays how far it is |
 | `FilePaths.h` | Parts of paths, and lists of them |
-| `ViewSettings.h` | Whether the user wants to see hidden files, and the extensions of shortcuts |
+| `ViewSettings.h` | How the user wants files to be displayed and handled |
+| `DesktopSettings.h` | The color and the size of the desktop, and opening *Preferences* |
+| `TaskMenuSettings.h` | What the user chose about the Task menu |
+| `TaskSearch.h` | What the search of the Task menu knows |
 | `TrashView.h` | The list with what is in the Trash Bin |
 | `TaskPins.h` | What is pinned to the Task menu |
 
@@ -206,7 +209,8 @@ the complete path, and `char sName[FILE_MAX_NAME]`, what is displayed instead of
 | `bool IsShortcut(const char *sName)`<br>`bool IsApplication(const char *sName)` | By the extension |
 | `bool Exists(const char *sPath)`<br>`bool IsDirectory(const char *sPath)` | It is there, and it is a directory |
 | `bool GetDisk(const char *sPath, SYSDISKINFO *pOut)`<br>`bool IsReadOnly(const char *sPath)` | The disk of a path. The second is `true` when it can not be written, or is not there |
-| `void DisplayName(const char *sName, char *sOut)` | The name as it is displayed: without `.lnk`, unless the user wants to see it |
+| `uint KnownExtension(const char *sName)` | The bytes at the end that are the extension of a known type, with the dot: `.lnk`, `.bxe`, and those of `System\Associations.yaml`. 0 for any other |
+| `void DisplayName(const char *sName, char *sOut)` | The name of a file as it is displayed: without that extension, unless the user wants to see it |
 | `void TypeText(const SYSFILEINFO *pInfo, char *sOut, uint uSize)` | `Directory`, `Shortcut` or `TXT file` |
 
 | Member of `PathList`: some paths | What it does |
@@ -219,15 +223,58 @@ the complete path, and `char sName[FILE_MAX_NAME]`, what is displayed instead of
 
 ## What the user wants to see
 
-`ViewSettings::ShowExtensions()` is the setting `showShortcutExtensions` of Desktop: `FilePaths::DisplayName()` gives the name of a file as it has to be displayed with it.
-`ViewSettings::IsDisplayed(&Info)` is `false` for a hidden file, unless `showHiddenFiles` is on: then display it in gray, like with `ListView::SetRowDim()`.
+The tab *Files* of [Preferences](../Guide/Desktop.md#files). `FilePaths::DisplayName()` already follows the setting for extensions, and `FileCommands` asks before moving to the
+Trash Bin when the user wants that. `ViewSettings::IsDisplayed(&Info)` is `false` for a hidden file, unless those are shown: then display it in gray, like with
+`ListView::SetRowDim()`.
 
 | Function | What it does |
 |---|---|
-| `bool ShowExtensions()`<br>`bool ShowHidden()` | Are `.lnk`, and files with `FILEATTRIB_HIDDEN`, displayed? |
-| `bool SetShowExtensions(bool bShow)`<br>`bool SetShowHidden(bool bShow)` | Writes it to the file. `false` with `FileSystem::LastErrorText()` |
+| `bool Get(uint uSetting)`<br>`bool Set(uint uSetting, bool bValue)` | One of the settings below. `Set()` writes it to the file: `false` with `FileSystem::LastErrorText()` |
+| `bool ShowExtensions(void)`<br>`bool ShowHidden(void)` | Are extensions of known types, and files with `FILEATTRIB_HIDDEN`, displayed? |
+| `bool SetShowExtensions(bool bShow)`<br>`bool SetShowHidden(bool bShow)` | Writes it to the file |
 | `bool IsHidden(const SYSFILEINFO *pInfo)`<br>`bool IsDisplayed(const SYSFILEINFO *pInfo)` | One file: is it hidden, and is it displayed all the same? |
-| `bool Check()` | For a timer: reads the settings again if the file has changed. `true` if one of them is another one now |
+| `bool Check(void)` | For a timer: reads the settings again if the file has changed. `true` if one of them is another one now |
+| `bool ClearTypedPaths(void)` | Forgets what was typed in the path bar of Explore |
+
+| Setting | In `Settings.yaml` of Desktop | Without the line |
+|---|---|---|
+| `VIEW_HIDE_EXTENSIONS` | `hideExtensions` | `true` |
+| `VIEW_SHOW_HIDDEN` | `showHiddenFiles` | `false` |
+| `VIEW_SINGLE_CLICK` | `singleClick` | `false` |
+| `VIEW_CONFIRM_TRASH` | `confirmTrash` | `false` |
+| `VIEW_NEW_FORM` | `newFormPerDirectory` | `false` |
+| `VIEW_START_IN_LAST` | `startInLastDirectory` | `false` |
+| `VIEW_SHOW_TREE` | `showDirectoryTree` | `true` |
+| `VIEW_SHOW_STATUS` | `showStatusBar` | `true` |
+| `VIEW_REMEMBER_PATHS` | `rememberTypedPaths` | `true` |
+
+`VIEW_SETTINGS` is how many there are. `TYPED_PATHS_FILE` is the file with the typed paths, in the directory of Explore.
+
+## Settings of the desktop and Preferences
+
+`DesktopSettings` is for Desktop and Preferences, and for any application with a *Preferences...* of its own:
+
+```cpp
+#include "Common/FileTools/DesktopSettings.h"
+
+uint uId;
+DesktopSettings::OpenPreferences(PREFERENCES_PAGE_FILES, &uId);
+```
+
+| Function | What it does |
+|---|---|
+| `uint Color(void)`<br>`bool SaveColor(uint uColor)` | The color of the desktop |
+| `void Resolution(uint *pWidth, uint *pHeight)`<br>`bool SaveResolution(uint uWidth, uint uHeight)` | Its size |
+| `bool Save(const char *sName, const char *sValue)` | One line of `Settings.yaml` of Desktop, the rest stays |
+| `const char *PageName(int iPage)`<br>`int PageOf(const char *sName)` | The name of a tab of *Preferences*, and the tab with a name. `""` and -1 for none |
+| `uint OpenPreferences(int iPage, uint *pId)` | Starts *Preferences* on a tab, -1 for any. One that runs comes to the front with that tab. `PROCESS_EXITED` if it started |
+
+The tabs are `PREFERENCES_PAGE_APPEARANCE`, `PREFERENCES_PAGE_DISPLAY`, `PREFERENCES_PAGE_MOUSE`, `PREFERENCES_PAGE_CLOCK`, `PREFERENCES_PAGE_TASKMENU` and
+`PREFERENCES_PAGE_FILES`, `PREFERENCES_PAGES` of them. `PREFERENCES_REQUEST_FILE` is how the second start of *Preferences* tells the first one which tab.
+
+`TaskMenuSettings` in `TaskMenuSettings.h` is what the tab *Task menu* chooses: `Load(void)`, `Save(void) const`, `static const char *Text(uint uCommand)` and its members, one
+for each setting in [the Task menu](../Guide/Desktop.md). `TaskSearch.h` has what its search uses: `TaskScore()`, `IsCommandLine()`, `IsTypedPath()`, `TaskFolderPath()`,
+`TaskHabits` and `TaskIndex`.
 
 ## Work that takes long
 

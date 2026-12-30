@@ -18,6 +18,7 @@
 #include "Common/FileTools/Shortcut.h"
 #include "Common/Trash/Trash.h"
 #include "ExploreForm.h"
+#include "Common/FileTools/DesktopSettings.h"
 #include "TOSVersion.H"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -36,7 +37,7 @@ enum{
 #define ADDRESS_HEIGHT	24
 #define NAV_WIDTH		92		//Of Back, Forward, the recent places and Up,
 #define RELOAD_WIDTH	30		//and of Refresh.
-#define TYPED_FILE		"TypedPaths.yaml"	//In the directory of Explore.
+#define LAST_FILE		"LastDirectory.yaml"	//In the directory of Explore.
 #define HISTORY_ROWS	10		//That the menu of the recent places has of Back and of Forward.
 #define MIN_SEARCH		90
 
@@ -61,6 +62,7 @@ ExploreForm::ExploreForm(void)
 	this->iBack = 0;
 	this->iForward = 0;
 	this->bTravelling = false;
+	this->bPathsSaved = false;
 	this->pLocal = NULL;
 	(void)ViewSettings::Check();	//Before the threads use them.
 
@@ -95,7 +97,7 @@ ExploreForm::ExploreForm(void)
 	this->Trash.SetContextMenu(&this->TrashItemMenu);
 	this->Trash.GotFocus.Add(this, &ExploreForm::OnFocusMoved);
 	this->LoadTypedPaths();
-	this->PlaceControls();
+	this->ApplyView();
 	this->StartWatching();
 }
 
@@ -131,12 +133,74 @@ void ExploreForm::PlaceControls(void)
 	this->Search.SetBounds(rContent.iX + iSearchLeft, rContent.iY + ADDRESS_TOP, iSearch, ADDRESS_HEIGHT);
 	this->CommandBar.SetBounds(rContent.iX, rContent.iY + NAV_HEIGHT, rContent.iWidth, TOOLBAR_DEFAULT_HEIGHT);
 
+	const bool bTree = ViewSettings::Get(VIEW_SHOW_TREE);
+	this->Tree.SetVisible(bTree);
+	this->Bar.SetVisible(bTree);
 	this->Tree.SetBounds(rContent.iX, iTop, iTree, iHeight);
 	this->Bar.SetLimits(rContent.iX + MIN_TREE_WIDTH, rContent.iX + iMost);
 	this->Bar.SetBounds(rContent.iX + iTree, iTop, SPLITTER_SIZE, iHeight);
-	const int iLeft = iTree + SPLITTER_SIZE;
+	const int iLeft = bTree ? iTree + SPLITTER_SIZE : 0;
 	this->List.SetBounds(rContent.iX + iLeft, iTop, rContent.iWidth - iLeft, iHeight);
 	this->Trash.SetBounds(rContent.iX + iLeft, iTop, rContent.iWidth - iLeft, iHeight);
+}
+
+//The files are displayed again by the caller, see Refresh().
+void ExploreForm::ApplyView(void)
+{
+	this->Status.SetVisible(ViewSettings::Get(VIEW_SHOW_STATUS));
+	this->List.SetSingleClick(ViewSettings::Get(VIEW_SINGLE_CLICK));
+	this->PlaceControls();
+	if(this->Tree.Focused() && !ViewSettings::Get(VIEW_SHOW_TREE))
+	{
+		this->FocusItems();
+	}
+	if(!ViewSettings::Get(VIEW_REMEMBER_PATHS))
+	{
+		this->Address.ClearRecent();
+		this->bPathsSaved = false;
+	}
+	else if(!this->Address.RecentCount())
+	{
+		this->LoadTypedPaths();
+	}
+	this->FillList();
+}
+
+void ExploreForm::RememberDirectory(void)
+{
+	if(!ViewSettings::Get(VIEW_START_IN_LAST))
+	{
+		return;
+	}
+	char sFile[APPLICATION_MAX_PATH];
+	AppSettings::GetPath("Explore", LAST_FILE, sFile);
+	const SETTING Setting = { "directory", this->sDirectory };
+	(void)SettingsFile::Write(sFile, &Setting, 1);	//On a CD it can not be kept.
+}
+
+//The directory that was displayed last, "" if it is not wanted or not there.
+static void LastDirectory(char *sOut)
+{
+	sOut[0] = '\0';
+	if(!ViewSettings::Get(VIEW_START_IN_LAST))
+	{
+		return;
+	}
+	char sFile[APPLICATION_MAX_PATH];
+	AppSettings::GetPath("Explore", LAST_FILE, sFile);
+	char *sText = SettingsFile::Read(sFile);
+	if(!sText)
+	{
+		return;
+	}
+	char *pNext = sText;
+	char *sName;
+	char *sValue;
+	if(SettingsFile::Next(&pNext, &sName, &sValue) && FilePaths::IsDirectory(sValue))
+	{
+		snprintf(sOut, MAX_PATH_SIZE, "%s", sValue);
+	}
+	delete [] sText;
 }
 
 void ExploreForm::ShowTrash(bool bShow)
@@ -252,6 +316,10 @@ bool ExploreForm::Start(const char *sStart, bool bSelect)
 		snprintf(sSelect, sizeof(sSelect), "%s", FilePaths::NameOf(sPath));
 		FilePaths::ParentOf(sPath, sParent);
 		strcpy(sPath, sParent);
+	}
+	if(!sPath[0])
+	{
+		LastDirectory(sPath);
 	}
 	if(!sPath[0])
 	{
@@ -524,6 +592,7 @@ bool ExploreForm::Navigate(const char *sPath, bool bQuiet)
 	strcpy(this->sDirectory, sNew);
 	(void)Instance::SetKey(this->sDirectory);
 	this->Address.SetPath(this->sDirectory);
+	this->RememberDirectory();
 	char sPlaceholder[FILE_MAX_NAME + 16];
 	snprintf(sPlaceholder, sizeof(sPlaceholder), "Search %s", FilePaths::IsRoot(this->sDirectory) ? this->sDirectory : FilePaths::NameOf(this->sDirectory));
 	this->Search.SetPlaceholder(sPlaceholder);
@@ -1066,8 +1135,12 @@ void ExploreForm::OnAddressCancelled(Component *pSender)
 //The oldest first.
 void ExploreForm::LoadTypedPaths(void)
 {
+	if(!ViewSettings::Get(VIEW_REMEMBER_PATHS))
+	{
+		return;
+	}
 	char sFile[APPLICATION_MAX_PATH];
-	AppSettings::GetPath("Explore", TYPED_FILE, sFile);
+	AppSettings::GetPath("Explore", TYPED_PATHS_FILE, sFile);
 	char *sText = SettingsFile::Read(sFile);
 	if(!sText)
 	{
@@ -1087,12 +1160,13 @@ void ExploreForm::LoadTypedPaths(void)
 		this->Address.AddRecent(pValues[--iCount]);
 	}
 	delete [] sText;
+	this->bPathsSaved = true;
 }
 
 void ExploreForm::SaveTypedPaths(void)
 {
 	char sFile[APPLICATION_MAX_PATH];
-	AppSettings::GetPath("Explore", TYPED_FILE, sFile);
+	AppSettings::GetPath("Explore", TYPED_PATHS_FILE, sFile);
 	char sNames[PATHBAR_RECENT][12];
 	SETTING Settings[PATHBAR_RECENT];
 	for(int i = 0; i < this->Address.RecentCount(); i++)
@@ -1101,7 +1175,28 @@ void ExploreForm::SaveTypedPaths(void)
 		Settings[i].sName = sNames[i];
 		Settings[i].sValue = this->Address.Recent(i);
 	}
-	(void)SettingsFile::Write(sFile, Settings, this->Address.RecentCount());	//On a CD it can not be kept.
+	this->bPathsSaved = SettingsFile::Write(sFile, Settings, this->Address.RecentCount());	//On a CD it can not be kept.
+}
+
+void ExploreForm::CheckTypedPaths(void)
+{
+	char sFile[APPLICATION_MAX_PATH];
+	SYSFILEINFO Info;
+	AppSettings::GetPath("Explore", TYPED_PATHS_FILE, sFile);
+	if(this->bPathsSaved && !FileSystem::GetFileInfo(sFile, &Info))
+	{
+		this->Address.ClearRecent();
+		this->bPathsSaved = false;
+	}
+}
+
+void ExploreForm::OnPreferences(Component *pSender)
+{
+	uint uId;
+	if(DesktopSettings::OpenPreferences(PREFERENCES_PAGE_FILES, &uId) != PROCESS_EXITED)
+	{
+		MessageBox::Show(this, "Preferences could not be started.", "Explore", MB_OK, ICON_ERROR);
+	}
 }
 
 //Forward at the top, the current directory with a check mark, Back below it, the nearest ones next to it.

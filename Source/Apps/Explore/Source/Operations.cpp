@@ -30,11 +30,22 @@ void ExploreForm::Open(int iItem)
 	FilePaths::Join(sPath, this->sDirectory, this->pItems[iItem].sName);
 	if(this->pItems[iItem].uAttributes & FILEATTRIB_DIRECTORY)
 	{
-		this->Navigate(sPath);
-		this->FocusItems();
+		this->OpenDirectory(sPath);
 		return;
 	}
 	this->OpenFile(sPath);
+}
+
+void ExploreForm::OpenDirectory(const char *sPath)
+{
+	if(ViewSettings::Get(VIEW_NEW_FORM))
+	{
+		uint uId;
+		(void)FileOpener::Open(sPath, this->sDirectory, this, &uId);	//It says why, if it can not.
+		return;
+	}
+	this->Navigate(sPath);
+	this->FocusItems();
 }
 
 //Like a double click on the desktop, but a shortcut to a directory opens it here.
@@ -48,8 +59,7 @@ void ExploreForm::OpenFile(const char *sPath)
 			&& FilePaths::IsDirectory(pShortcut->sFile);
 		if(bDirectory)
 		{
-			this->Navigate(pShortcut->sFile);
-			this->FocusItems();
+			this->OpenDirectory(pShortcut->sFile);
 		}
 		delete pShortcut;
 		if(bDirectory)
@@ -108,8 +118,9 @@ void ExploreForm::OpenAddress(void)
 	{
 		return; //What was typed stays, to correct it.
 	}
-	if(bTyped)
+	if(bTyped && ViewSettings::Get(VIEW_REMEMBER_PATHS))
 	{
+		this->CheckTypedPaths();	//Not those that Preferences has just cleared.
 		this->Address.AddRecent(this->sDirectory);
 		this->SaveTypedPaths();
 	}

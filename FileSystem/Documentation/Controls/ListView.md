@@ -60,6 +60,7 @@ extern "C" int ApplicationMain(void)
 | `void SetCheckBoxes(bool bCheckBoxes)` | Each row starts with a check box |
 | `void SetRowChecked(int iRow, bool bChecked)`<br>`bool RowChecked(int iRow)` | The check box of a row. Raises no event |
 | `void SetSelectedRow(int iRow)`<br>`int SelectedRow()` | -1 for none |
+| `void SetSingleClick(bool bSingle)` | One click on a row raises `RowActivated`, and the second one of a double click does not do so again. Ctrl+click and Shift+click still only select. Off at first |
 | `void SetMultiSelect(bool bMulti)` | More than one row can be selected, like in a [ListBox](ListBox.md), and with a [box](SelectionBox.md) that is dragged beside the text of the first column. `SelectedRow()` is then the current row |
 | `bool IsSelected(int iRow)`<br>`int SelectedCount()`<br>`void SelectAll()` | |
 | `void SetRowSelected(int iRow, bool bSelected)`<br>`void SetCurrentRow(int iRow)` | With more than one, for rows that were sorted again. Raise no event |
@@ -71,7 +72,7 @@ extern "C" int ApplicationMain(void)
 | Event | When |
 |---|---|
 | `SelectedRowChanged` | The selection or the current row changed |
-| `RowActivated` | A double click on a row, or Enter |
+| `RowActivated` | A double click on a row, or Enter. A single click after `SetSingleClick(true)` |
 | `RowCheckChanged` | The user clicked the check box of `SelectedRow()`, or pressed Space |
 | `SortClicked` | A click on the head of a column: sort by `SortColumn()` and `SortDown()` |
 | `ColumnResized` | The user dragged a line in the head, and released it |

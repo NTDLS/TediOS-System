@@ -76,6 +76,11 @@ private:
 	void ClearSearch(void);
 	void Travel(bool bBack);				//Back or Forward.
 	void TravelSteps(bool bBack, int iSteps);	//Over several directories at once.
+	void ApplyView(void);					//What the settings of the tab "Files" of Preferences say.
+	void CheckTypedPaths(void);				//Forgets them when Preferences has deleted the file.
+	void RememberDirectory(void);			//For the next start, see VIEW_START_IN_LAST.
+	void OpenDirectory(const char *sPath);	//Here, or in another Explore, see VIEW_NEW_FORM.
+	void OnPreferences(Component *pSender);
 	void LoadTypedPaths(void);				//The paths that the user typed, for the path at the top,
 	void SaveTypedPaths(void);				//from and to TypedPaths.yaml.
 
@@ -187,6 +192,7 @@ private:
 	int iBack;
 	char *pForward[HISTORY_SIZE];	//and those that Back left.
 	int iForward;
+	bool bPathsSaved;			//The typed paths are in their file.
 	bool bTravelling;			//Navigate() is called by Back or Forward.
 	DIRECTORYWATCH *pWatches[2];	//For the disks of this PC, and the drives of a Remote Desktop client. NULL without memory.
 	LOCALWATCH *pLocal;				//What the kernel tells about the directories of this PC. NULL without memory.

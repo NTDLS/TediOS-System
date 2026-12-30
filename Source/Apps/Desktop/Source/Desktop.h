@@ -89,7 +89,7 @@ namespace DesktopFiles {
 	bool SaveVolume(uint uVolume, bool bMuted);
 
 	//The files and directories in sDirectory, directories first, each in the order of its label. Icons of iIconSize pixels.
-	//With bExtensions, the label of a shortcut is the whole name of its file. NULL and 0 when there are none. FreeEntries() frees them.
+	//With bExtensions, a label is the whole name of its file, else one of a known type is without its extension. NULL and 0 when there are none. FreeEntries() frees them.
 	DesktopEntry *ReadEntries(const char *sDirectory, int iIconSize, uint *pCount, bool bExtensions = false);
 	void FreeEntries(DesktopEntry *pEntries);
 	//One file or directory, anywhere, like those of ReadEntries(). False if it is not there.
@@ -565,6 +565,7 @@ private:
 	bool bMovesGroup;		//Icons of the desktop were dropped on it, for Arrange().
 	SelectionBox Box;
 	bool bClickPending;		//A selected icon was pressed: when it is released only it is selected, if it was not dragged.
+	uint uOpened;				//GetTickCount() when one click opened something.
 	bool bClickDeselects;	//Ctrl was down with it.
 	int iPressedEntry;		//Of the last press, for the double click.
 	int iNewColumn;			//Where new icons go, -1 for the first free cell.

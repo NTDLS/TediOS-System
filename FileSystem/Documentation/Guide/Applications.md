@@ -63,7 +63,8 @@ The disks and directories in a tree, the selected directory in a list. Above the
 | Below that | *New directory*, *Cut*, *Copy*, *Paste*, *Rename*, *Delete*, *Properties* and *View*. In the Trash Bin: *Cut*, *Copy*, *Delete*, *Restore*, *Empty Trash*, *Properties* and *View* |
 
 The mouse on a button displays what it does, and its key. What can not be done now is pale. *Cut*, *Copy* and the others work on what is selected in the list, or in the tree when that was
-used last. In a narrow form the buttons of the second row have only their pictures. *View* has *Extensions of shortcuts* and *Hidden files*, like the View menu.
+used last. In a narrow form the buttons of the second row have only their pictures. *View* has *File name extensions*, *Hidden files* and *Preferences...*, like the View menu.
+*Preferences...* opens on the tab [*Files*](Desktop.md#files), which has the rest of what can be chosen about Explore.
 
 The search box displays only the items of the directory whose name has what is typed, in upper or lower case. It does not look in the directories below. Enter or the Down arrow goes to
 the list, and Esc, or another directory, displays everything again. The Trash Bin is not searched.
@@ -104,7 +105,7 @@ file or directory with it selected, always in a new form.
 *Extract here* unpacks the selected zip files into the directory they are in, and *Add to zip* makes one of what is selected. *Open with* has
 the other applications for a file. *Run* starts a batch file in [Cmd](#cmd), since opening one displays it in Notepad. What takes longer than a moment displays how far it is, with a button to cancel it.
 
-A shortcut (`.lnk`) opens what it is for, and its *Open file location* goes to the directory of that and selects it. Its extension is only displayed with *Extensions of shortcuts* in the View menu, a setting that
+A shortcut (`.lnk`) opens what it is for, and its *Open file location* goes to the directory of that and selects it. Extensions of known types are only displayed with *File name extensions* in the View menu, a setting that
 [Desktop](Desktop.md) has too. So is *Hidden files*, which displays [those](Desktop.md#hidden-files) in gray. The widths and the order of the list are kept in `Apps\Explore\Settings.yaml`.
 
 *Disk properties* displays how full a disk is, how many files and directories it has and the largest one, the blocks of its

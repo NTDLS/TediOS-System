@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "../Associations/FileAssociations.h"
 #include "../STDLib.H"
 #include "../String.H"
 #include "../sprintf.H"
@@ -14,6 +15,8 @@
 #include "FilePaths.h"
 #include "Shortcut.h"
 #include "ViewSettings.h"
+
+#define ASSOCIATIONS_AGE	2000	//Milliseconds.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -108,12 +111,38 @@ bool FilePaths::IsReadOnly(const char *sPath)
 	return !GetDisk(sPath, &Disk) || Disk.bReadOnly;
 }
 
+//Does System\Associations.yaml have the extension? The file is read again when it was read a while ago: names come by the hundred.
+static bool IsAssociated(const char *sName)
+{
+	static DataDocument *pDocument;
+	static uint uRead;
+	if(!pDocument || GetTickCount() - uRead >= ASSOCIATIONS_AGE)
+	{
+		delete pDocument;
+		pDocument = new DataDocument;
+		char sWhy[ASSOCIATIONS_WHY_SIZE];
+		(void)FileAssociations::Load(pDocument, sWhy);	//With a mistake in it there are none.
+		uRead = GetTickCount();
+	}
+	return FileAssociations::ApplicationsFor(pDocument, sName) != NULL;
+}
+
+uint FilePaths::KnownExtension(const char *sName)
+{
+	const int iDot = LastIndexOf(sName, '.');
+	if(iDot <= 0 || !(IsShortcut(sName) || IsApplication(sName) || IsAssociated(sName)))
+	{
+		return 0;
+	}
+	return (uint)(strlen(sName) - iDot);
+}
+
 void FilePaths::DisplayName(const char *sName, char *sOut)
 {
 	strcpy(sOut, sName);
-	if(IsShortcut(sName) && !ViewSettings::ShowExtensions())
+	if(!ViewSettings::ShowExtensions())
 	{
-		sOut[strlen(sOut) - strlen(SHORTCUT_EXTENSION)] = '\0';
+		sOut[strlen(sOut) - KnownExtension(sName)] = '\0';
 	}
 }
 
@@ -206,7 +235,13 @@ void PathList::Describe(char *sOut, uint uSize) const
 	if(this->uCount == 1)
 	{
 		char sName[FILE_MAX_NAME];
-		FilePaths::DisplayName(FilePaths::NameOf(this->sPaths[0]), sName);
+		if(FilePaths::IsDirectory(this->sPaths[0]))
+		{
+			snprintf(sName, sizeof(sName), "%s", FilePaths::NameOf(this->sPaths[0]));
+		}
+		else{
+			FilePaths::DisplayName(FilePaths::NameOf(this->sPaths[0]), sName);
+		}
 		snprintf(sOut, uSize, "%s", sName);
 	}
 	else{
