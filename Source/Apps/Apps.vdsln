@@ -35,6 +35,7 @@
     "Ping/Ping.vdproj",
     "Play/Play.vdproj",
     "Player/Player.vdproj",
+    "Preferences/Preferences.vdproj",
     "RdpServ/RdpServ.vdproj",
     "ScanDisk/ScanDisk.vdproj",
     "Scheduler/Scheduler.vdproj",

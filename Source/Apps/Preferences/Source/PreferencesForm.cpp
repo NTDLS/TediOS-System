@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#ifndef _DESKTOP_PREFERENCESFORM_CPP_
-#define _DESKTOP_PREFERENCESFORM_CPP_
+#ifndef _PREFERENCES_PREFERENCESFORM_CPP_
+#define _PREFERENCES_PREFERENCESFORM_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     The form of the preferences, and its pages but the one of the display, see PreferencesForm.h.
@@ -9,7 +9,7 @@
 
 #include "Common/STDLib.H"
 #include "Common/sprintf.H"
-#include "Desktop.h"
+#include "PreferencesForm.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -117,7 +117,7 @@ void AppearancePage::Load(Preferences *pPrefs)
 	this->OwnAccent.SetChecked(SettingsFile::ParseColor(pPrefs->Get("accent", ""), &uAccent));
 	this->Accent.SetColor(uAccent);
 	this->OnAccent(NULL);
-	this->uDesktopColor = DesktopFiles::Color();
+	this->uDesktopColor = DesktopSettings::Color();
 	this->Desktop.SetColor(this->uDesktopColor);
 
 	this->FontBox.Clear();
@@ -168,7 +168,7 @@ bool AppearancePage::StoreDesktop(void)
 	{
 		return true;
 	}
-	if(!DesktopFiles::SaveColor(this->Desktop.Color()))
+	if(!DesktopSettings::SaveColor(this->Desktop.Color()))
 	{
 		return false;
 	}
@@ -354,6 +354,7 @@ PreferencesForm::PreferencesForm(void)
 	this->pPages[2] = &this->Mouse;
 	this->pPages[3] = &this->Clock;
 	this->pPages[PREFERENCES_PAGE_TASKMENU] = &this->TaskMenu;
+	this->pPages[PREFERENCES_PAGE_FILES] = &this->Files;
 
 	this->Display.Activated.Add(this, &PreferencesForm::OnApply);
 }
@@ -374,6 +375,27 @@ void PreferencesForm::Open(int iPage)
 	this->Show();
 	this->Activate();
 	this->Tabs.Focus();
+}
+
+void PreferencesForm::OnRequest(Component *pSender)
+{
+	char sFile[APPLICATION_MAX_PATH];
+	AppSettings::GetPath("Preferences", PREFERENCES_REQUEST_FILE, sFile);
+	char *sText = SettingsFile::Read(sFile);
+	if(!sText)
+	{
+		return;
+	}
+	char *pNext = sText;
+	char *sName;
+	char *sValue;
+	const int iPage = SettingsFile::Next(&pNext, &sName, &sValue) ? DesktopSettings::PageOf(sValue) : -1;
+	delete[] sText;
+	(void)FileSystem::DeleteFile(sFile);
+	if(iPage >= 0)
+	{
+		this->Open(iPage);
+	}
 }
 
 void PreferencesForm::LoadPages(void)
@@ -416,12 +438,11 @@ bool PreferencesForm::Save(void)
 		this->pPages[iPage]->Store(&Prefs);
 	}
 
-	const bool bSaved = Prefs.Save() && this->Appearance.StoreDesktop() && this->TaskMenu.StoreDesktop();
+	const bool bSaved = Prefs.Save() && this->Appearance.StoreDesktop() && this->TaskMenu.StoreDesktop() && this->Files.StoreDesktop();
 	if(!bSaved)
 	{
 		snprintf(sError, sizeof(sError), "Not saved: %s", FileSystem::LastErrorText());
 	}
-	this->Saved.Raise(this);
 	Application::RefreshPrefs(true);	//This one first, so that the question below has the new colors.
 	Desktop::PreferencesChanged();
 	const bool bSize = this->Display.Apply(this, sError, sizeof(sError));

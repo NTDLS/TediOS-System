@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#ifndef _DESKTOP_DISPLAY_CPP_
-#define _DESKTOP_DISPLAY_CPP_
+#ifndef _PREFERENCES_DISPLAY_CPP_
+#define _PREFERENCES_DISPLAY_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     The page of the preferences with the sizes of the screen, see PreferencesForm.h. A new size is there at once, and the applications
@@ -11,7 +11,7 @@
 
 #include "Common/STDLib.H"
 #include "Common/sprintf.H"
-#include "Desktop.h"
+#include "PreferencesForm.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -143,7 +143,7 @@ bool DisplayPage::Apply(Form *pOwner, char *sError, uint uErrorSize)
 		}
 		return false;
 	}
-	if(!DesktopFiles::SaveResolution(uWidth, uHeight))
+	if(!DesktopSettings::SaveResolution(uWidth, uHeight))
 	{
 		snprintf(sError, uErrorSize, "Not saved: %s", FileSystem::LastErrorText());
 		return false;

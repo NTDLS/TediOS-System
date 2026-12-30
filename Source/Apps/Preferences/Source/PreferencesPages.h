@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#ifndef _DESKTOP_PREFERENCESPAGES_H_
-#define _DESKTOP_PREFERENCESPAGES_H_
+#ifndef _PREFERENCES_PREFERENCESPAGES_H_
+#define _PREFERENCES_PREFERENCESPAGES_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     PreferencesPage  What one tab displays. Load() fills it in, Check() says what is wrong, and Store() puts it in the Preferences.
@@ -8,18 +8,20 @@
     DisplayPage      The size of the screen. The old one comes back when nobody says to keep it.
     MousePage        The double click and the wheel.
     ClockPage        The formats of the time and the date, and the time zone.
+    TaskMenuPage     The Task menu.
+    FilesPage        How Explore and the desktop display and handle files, see ViewSettings.h.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/FileTools/DesktopSettings.h"
+#include "Common/FileTools/TaskMenuSettings.h"
 #include "Common/FileTools/TaskPins.h"
-#include "TaskMenuSettings.h"
+#include "Common/FileTools/ViewSettings.h"
 #include "Common/STDLib.H"
 #include "KeepFormDesign.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define PREFERENCES_PAGE_TASKMENU	4	//The tab "Task menu".
-#define PREFERENCES_PAGES		5
 #define PREFERENCES_MAX_FILES	32		//Themes, and fonts.
 
 //A ComboBox where each item has a value for the file.
@@ -226,6 +228,26 @@ private:
 	Button UpButton;
 	Button DownButton;
 	Label Hint;
+};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//The check boxes are those of VIEW_* in ViewSettings.h. See FilesPage.cpp.
+class FilesPage : public PreferencesPage {
+public:
+	FilesPage(void);
+	virtual void Load(Preferences *pPrefs);
+	virtual void Store(Preferences *pPrefs) { }	//It is not in Preferences.yaml.
+	bool StoreDesktop(void);					//Writes what was changed here. False with FileSystem::LastErrorText().
+
+private:
+	void OnClear(Component *pSender);
+
+	Label FilesLabel;
+	Label ExploreLabel;
+	CheckBox Boxes[VIEW_SETTINGS];				//By their VIEW_* number.
+	bool bLoaded[VIEW_SETTINGS];
+	Button ClearButton;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

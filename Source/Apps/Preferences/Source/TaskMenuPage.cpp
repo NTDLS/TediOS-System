@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#ifndef _DESKTOP_TASKMENUPAGE_CPP_
-#define _DESKTOP_TASKMENUPAGE_CPP_
+#ifndef _PREFERENCES_TASKMENUPAGE_CPP_
+#define _PREFERENCES_TASKMENUPAGE_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     The tab "Task menu" of the preferences, see PreferencesPages.h. It has three parts: the pinned items, the options, and what the search looks in.
@@ -12,7 +12,10 @@
 #include "Common/sprintf.H"
 #include "Common/Forms/RecentItems.h"
 #include "Common/Forms/FileDialog.h"
-#include "Desktop.h"
+#include "Common/Forms/FileIcons.h"
+#include "Common/FileTools/Shortcut.h"
+#include "PreferencesForm.h"
+#include "Resources.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -269,26 +272,54 @@ TaskMenuPage::~TaskMenuPage(void)
 	delete this->pPins;
 }
 
+//What the menu calls a pinned one that has no name of its own: that of the shortcut, or of the file without a known extension.
+static void LabelOf(const char *sPath, char *sOut)
+{
+	if(FilePaths::IsShortcut(sPath))
+	{
+		Shortcut *pShortcut = new Shortcut();
+		char sError[8];
+		const bool bNamed = pShortcut->Load(sPath, sError, sizeof(sError)) && pShortcut->sName[0];
+		if(bNamed)
+		{
+			snprintf(sOut, FILE_MAX_NAME, "%s", pShortcut->sName);
+		}
+		delete pShortcut;
+		if(bNamed)
+		{
+			return;
+		}
+	}
+	FilePaths::DisplayName(FilePaths::NameOf(sPath), sOut);
+}
+
 //The name that the menu displays, or the path of one that is not there.
 void TaskMenuPage::Fill(int iSelect)
 {
 	this->List.Clear();
-	DesktopEntry *pEntry = new DesktopEntry;
 	for(uint uPin = 0; uPin < this->pPins->Count(); uPin++)
 	{
 		const TaskPin *pPin = this->pPins->Get(uPin);
-		if(!DesktopFiles::ReadEntry(pPin->sPath, ICONS_SMALL, pEntry))
+		SYSFILEINFO Info;
+		if(!FileSystem::GetFileInfo(pPin->sPath, &Info))
 		{
 			this->List.Add(pPin->sPath);
 			continue;
 		}
-		const int iRow = this->List.Add(pPin->sName[0] ? pPin->sName : pEntry->sLabel);
-		if(pEntry->pIcon)
+		char sLabel[FILE_MAX_NAME];
+		LabelOf(pPin->sPath, sLabel);
+		const int iRow = this->List.Add(pPin->sName[0] ? pPin->sName : sLabel);
+		const Image *pIcon = FileIcons::Get(pPin->sPath, ICONS_SMALL);
+		if(!pIcon)
 		{
-			this->List.SetItemImage(iRow, pEntry->pIcon);
+			pIcon = ((Info.uAttributes & FILEATTRIB_DIRECTORY) ? Resources::Folder16
+				: (FilePaths::IsApplication(pPin->sPath) || FilePaths::IsShortcut(pPin->sPath)) ? Resources::Application16 : Resources::Document16).GetImage();
+		}
+		if(pIcon)
+		{
+			this->List.SetItemImage(iRow, pIcon);
 		}
 	}
-	delete pEntry;
 	this->List.SetSelectedIndex((iSelect < this->List.Count()) ? iSelect : this->List.Count() - 1);
 	this->Enable();
 }

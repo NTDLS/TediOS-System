@@ -1,7 +1,6 @@
 Text: Preferences
 BorderStyle: Fixed
 ClientSize: [440, 426]
-CanMinimize: false
 CanMaximize: false
 AcceptButton: Ok
 CancelButton: Cancel
@@ -10,7 +9,7 @@ Controls:
     Type: TabStrip
     Location: [12, 12]
     Size: [416, 24]
-    Items: [Appearance, Display, Mouse, Clock, Task menu]
+    Items: [Appearance, Display, Mouse, Clock, Task menu, Files]
     SelectedIndexChanged: OnTab
   Appearance:
     Type: AppearancePage
@@ -41,6 +40,12 @@ Controls:
     Location: [12, 50]
     Size: [416, 310]
     Visible: false
+  Files:
+    Type: FilesPage
+    Include: PreferencesPages.h
+    Location: [12, 50]
+    Size: [416, 310]
+    Visible: false
   Message:
     Type: Label
     ForeColor: COLOR_ERROR
@@ -60,3 +65,9 @@ Controls:
     Text: Apply
     Location: [340, 388]
     Click: OnApply
+  # Another start of Preferences asks for a tab.
+  RequestTimer:
+    Type: Timer
+    Interval: 200
+    Enabled: true
+    Tick: OnRequest
