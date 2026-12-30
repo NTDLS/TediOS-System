@@ -593,6 +593,7 @@ bool ExploreForm::Navigate(const char *sPath, bool bQuiet)
 	(void)Instance::SetKey(this->sDirectory);
 	this->Address.SetPath(this->sDirectory);
 	this->RememberDirectory();
+	this->UpdateTitle();
 	char sPlaceholder[FILE_MAX_NAME + 16];
 	snprintf(sPlaceholder, sizeof(sPlaceholder), "Search %s", FilePaths::IsRoot(this->sDirectory) ? this->sDirectory : FilePaths::NameOf(this->sDirectory));
 	this->Search.SetPlaceholder(sPlaceholder);
@@ -616,6 +617,28 @@ bool ExploreForm::Navigate(const char *sPath, bool bQuiet)
 	this->bSyncing = false;
 	this->UpdateStatus();
 	return true;
+}
+
+//The name of the directory or of the disk, and " Explore". A disk is named like in the tree.
+void ExploreForm::UpdateTitle(void)
+{
+	char sName[FILE_MAX_NAME + 8];
+	if(TrashBin::IsTrash(this->sDirectory))
+	{
+		strcpy(sName, "Trash Bin");
+	}
+	else if(FilePaths::IsRoot(this->sDirectory))
+	{
+		const SYSDISKINFO *pDisk = this->DiskOf(this->sDirectory);
+		const char *sDisk = pDisk ? pDisk->sName : "";
+		snprintf(sName, sizeof(sName), sDisk[0] ? "%c: %s" : "%c:", ToUpper(this->sDirectory[0]), sDisk);
+	}
+	else{
+		snprintf(sName, sizeof(sName), "%s", FilePaths::NameOf(this->sDirectory));
+	}
+	char sTitle[sizeof(sName) + 16];
+	snprintf(sTitle, sizeof(sTitle), "%s Explore", sName);
+	this->SetText(sTitle);
 }
 
 //What the list displays of the current directory, in its order. False if it could not be read. Free *pOut.

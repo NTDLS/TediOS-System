@@ -245,6 +245,7 @@ void ExploreForm::FileMoved(const char *sFrom, const char *sTo)
 	}
 	strcpy(this->sDirectory, sNow);
 	(void)Instance::SetKey(this->sDirectory);
+	this->UpdateTitle();
 }
 
 //A search is ended: the list then has the whole directory.

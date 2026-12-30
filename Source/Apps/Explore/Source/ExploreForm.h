@@ -60,6 +60,7 @@ private:
 	void SortItems(SYSFILEINFO *pItems, int iCount);
 	bool ReadItems(SYSFILEINFO **pOut, int *iOut);	//Those that the search box does not leave out.
 	bool MatchesSearch(const SYSFILEINFO *pInfo);
+	void UpdateTitle(void);					//After the current directory changed.
 	void FillList(void);					//The rows, from pItems.
 	void LoadList(void);
 	void PlaceControls(void);
