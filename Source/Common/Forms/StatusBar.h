@@ -9,6 +9,9 @@
             this->Status.SetText("Ready");
             this->iLinePanel = this->Status.AddPanel(120);
             this->Status.SetPanelText(this->iLinePanel, "Line 1");
+
+        In the bottom right corner of a form that can be resized, it has a size grip: dragging it resizes the form. Not while
+        the form is maximized.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

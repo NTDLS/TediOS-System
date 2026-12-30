@@ -32,6 +32,7 @@ char MenuKeyLetter(uint uKey); //In Menu.cpp.
 
 #define TITLE_BUTTON_WIDTH	34
 #define SIZABLE_BORDER		4
+#define GRIP_SIZE			16		//Of the square of the size grip of a status bar. Also in StatusBar.cpp.
 #define CORNER_SIZE			16	//A corner of the frame resizes both ways.
 #define DRAG_DISTANCE		5		//Pixels that an item moves before it is dragged.
 #define DOCK_DISTANCE		12		//From the pointer to the edge of the screen, for docking.
@@ -906,6 +907,13 @@ uint Form::HitTest(int iX, int iY)
 		if(uSides & (ANCHOR_TOP | ANCHOR_BOTTOM))
 		{
 			uSides |= (iX < CORNER_SIZE) ? ANCHOR_LEFT : (iX >= this->iWidth - CORNER_SIZE) ? ANCHOR_RIGHT : 0;
+		}
+		//The size grip of the status bar, see StatusBar.h.
+		if(!uSides && this->pStatusBar && this->pStatusBar->Visible()
+			&& Rect(this->pStatusBar->FormX() + this->pStatusBar->Width() - GRIP_SIZE,
+				this->pStatusBar->FormY() + this->pStatusBar->Height() - GRIP_SIZE, GRIP_SIZE, GRIP_SIZE).Contains(iX, iY))
+		{
+			uSides = ANCHOR_RIGHT | ANCHOR_BOTTOM;
 		}
 		if(uSides)
 		{

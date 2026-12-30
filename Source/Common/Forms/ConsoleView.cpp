@@ -44,6 +44,7 @@ ConsoleView::ConsoleView(void)
 	memset(&this->Info, 0, sizeof(this->Info));
 	this->Info.uResult = PROCESS_NOT_FOUND;
 	this->uProcessId = 0;
+	this->bAttached = false;
 	this->uTop = 0;
 	this->bFollow = true;
 	this->bCursorOn = true;
@@ -67,7 +68,11 @@ ConsoleView::ConsoleView(void)
 
 ConsoleView::~ConsoleView(void)
 {
-	if(this->uProcessId)
+	if(this->uProcessId && this->bAttached)
+	{
+		HostedConsole::Detach(this->uProcessId);
+	}
+	else if(this->uProcessId)
 	{
 		KillProcess(this->uProcessId);
 	}
@@ -96,6 +101,19 @@ uint ConsoleView::Start(const char *sPath, const char *sArguments)
 	this->Blink.Start();
 	this->Update();
 	return uResult;
+}
+
+bool ConsoleView::Attach(uint uProcessId)
+{
+	if(this->uProcessId || !HostedConsole::Attach(uProcessId, &this->uProcessId))
+	{
+		return false;
+	}
+	this->bAttached = true;
+	this->Info.uResult = PROCESS_RUNNING;
+	this->Blink.Start();
+	this->Update();
+	return true;
 }
 
 int ConsoleView::FullWidth(void)
