@@ -6,7 +6,7 @@
     "warnings": false
   },
   "linker": {
-    "libraries": ["Forms", "Imaging"]
+    "libraries": ["Forms", "Imaging", "FileTools"]
   },
   "configurations": [
     {

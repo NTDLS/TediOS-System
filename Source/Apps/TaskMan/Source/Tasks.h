@@ -26,6 +26,12 @@
 #define TASKFIELD_MEMORY	7
 #define TASKFIELD_COUNT		8
 
+//What BringToFront() did, or what is needed for it.
+#define TASKFRONT_DONE			0
+#define TASKFRONT_FAILED		1	//It has nothing to display.
+#define TASKFRONT_FULLSCREEN	2	//It gets the whole screen with ShowProcess(): the user has to know how to come back.
+#define TASKFRONT_ELSEWHERE		3	//Another system displays its console, or its text goes into a pipe.
+
 typedef struct _tag_Task {
 	PROCESSINFO Info;
 	uint uForm;						//The one to bring to the front, 0 if it has none.
@@ -52,7 +58,7 @@ public:
 	ui64 MemoryUsed(void) const { return this->Memory.Status.uBytesUsed; }
 	ui64 MemoryTotal(void) const { return this->Memory.Status.uBytesTotal; }
 
-	static bool BringToFront(const TASK *pTask);
+	int BringToFront(const TASK *pTask) const;	//TASKFRONT_*
 	static bool End(const TASK *pTask);
 
 private:

@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/FileTools/PropertyList.h"	//CountText()
 #include "Common/STDLib.H"
 #include "Common/sprintf.H"
 #include "TaskFormDesign.h"
@@ -201,7 +202,8 @@ private:
 			this->List.SetCell(iRow, TASKFIELD_TIME, sText);
 			snprintf(sText, sizeof(sText), "%u", pInfo->uThreads);
 			this->List.SetCell(iRow, TASKFIELD_THREADS, sText);
-			snprintf(sText, sizeof(sText), "%u KB", (uint)(pInfo->uMemory >> 10));
+			CountText(sText, sizeof(sText), pInfo->uMemory >> 10);
+			strcat(sText, " KB");
 			this->List.SetCell(iRow, TASKFIELD_MEMORY, sText);
 			iRow++;
 		}
@@ -230,9 +232,26 @@ private:
 	void OnFront(Component *pSender)
 	{
 		const TASK *pTask = this->Selected();
-		if(pTask && this->Front.Enabled() && !Tasks::BringToFront(pTask))
+		if(!pTask || !this->Front.Enabled())
 		{
-			MessageBox::Show(this, "This application has nothing to display.", "Bring to front", MB_OK, ICON_INFORMATION);
+			return;
+		}
+		//The list goes on while a question is open, so remember which one it was.
+		const uint uId = pTask->Info.uId;
+		char sText[200];
+		snprintf(sText, sizeof(sText), "%s uses the whole screen. Press Alt+F1 to return to the desktop.\n\nSwitch to it now?", Tasks::FileName(pTask));
+		const int iResult = this->Running.BringToFront(pTask);
+		if(iResult == TASKFRONT_FULLSCREEN)
+		{
+			if(MessageBox::Show(this, sText, "Bring to front", MB_YESNO, ICON_QUESTION) == DIALOG_YES && !ShowProcess(uId))
+			{
+				MessageBox::Show(this, "This application has ended.", "Bring to front", MB_OK, ICON_INFORMATION);
+			}
+		}
+		else if(iResult != TASKFRONT_DONE)
+		{
+			MessageBox::Show(this, (iResult == TASKFRONT_ELSEWHERE) ? "Its console is displayed elsewhere, or its output goes to another application."
+				: "This application has nothing to display.", "Bring to front", MB_OK, ICON_INFORMATION);
 		}
 	}
 
