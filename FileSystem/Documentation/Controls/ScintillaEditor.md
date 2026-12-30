@@ -69,8 +69,7 @@ A position is a byte from the start of the text. Lines and columns are from 0.
 | `int ReplaceAll(const char *sFind, const char *sReplace, uint uFlags = 0)` | Returns how many. One step to undo |
 | `void SetReadOnly(bool bReadOnly)`<br>`bool ReadOnly()` | The user can not change it. `LoadText()` still can |
 
-The text has code page 437, like everywhere in TediOS. For UTF-8, call `Send(SCI_SETCODEPAGE, SC_CP_UTF8)` before `LoadText()`. Characters that are not
-in the font are not displayed right, but they stay as they are.
+The text is UTF-8, like everywhere in TediOS.
 
 ## Languages and colors
 

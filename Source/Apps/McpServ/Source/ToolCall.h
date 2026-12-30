@@ -7,7 +7,7 @@
 
     The answer is text for a language model: short, and without anything that it does not need. A tool that could not do its work says so with Fail(), with
         what to do about it.
-    Text from the client is UTF-8. FontText() gives it as TediOS has it, in code page 437: for paths, names and forms.
+    CleanText() gives text from the client without what is not UTF-8 or not text: for paths, names and forms.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -65,17 +65,17 @@ public:
 
 	bool Has(const char *sName) const;
 	const char *Text(const char *sName, const char *sDefault = "") const;
-	const char *FontText(const char *sName, const char *sDefault = "");	//As long as the call.
+	const char *CleanText(const char *sName, const char *sDefault = "");	//As long as the call.
 	int Number(const char *sName, int iDefault) const;
 	bool Bool(const char *sName, bool bDefault = false) const;
 	const DataNode *List(const char *sName) const;	//Its First() is the first text. NULL if there is none.
 	bool Path(const char *sName, char *sOut);		//A complete path, with "/" or "\". Room for APPLICATION_MAX_PATH. Fail() was called if it is none.
 	bool ToPath(const char *sText, const char *sName, char *sOut);	//The same for the text of a list. sName is only for Fail().
 
-	void Print(const char *sFormat, ...) __attribute__((format(printf, 2, 3)));	//At most 2000 characters, in code page 437.
-	void AddFont(const char *sText);
+	void Print(const char *sFormat, ...) __attribute__((format(printf, 2, 3)));	//At most 2000 bytes.
+	void AddText(const char *sText);
 	void AddUTF8(const char *pText, uint uLength);
-	void AddOutput(const char *pText, uint uLength);	//Of an application: UTF-8 if it can be that, and code page 437 if not.
+	void AddOutput(const char *pText, uint uLength);	//Of an application: UTF-8, or else its bytes are taken as Windows-1252.
 	bool Fail(const char *sFormat, ...) __attribute__((format(printf, 2, 3)));	//Returns false.
 	void SetPicture(byte *pData, uint uBytes);			//A PNG, it is freed with the call.
 
@@ -89,7 +89,7 @@ private:
 
 	const DataNode *Find(const char *sName) const;
 	bool CheckValues(const DataNode *pValues, const TOOLPARAMETER *pParameters);
-	const char *ToFont(const char *sText);
+	const char *ToText(const char *sText);
 
 	const TOOL *pTool;
 	const DataNode *pArguments;

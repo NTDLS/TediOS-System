@@ -889,7 +889,7 @@ namespace FileTransfer
             {
                 MessageBox.Show(this,
                     $"Address: {system.Ip}\nProcessors: {system.Cpus}\nMemory: {FormatSize(system.MemoryUsedBytes)} used of {FormatSize(system.MemoryBytes)}\n" +
-                    $"Running for: {system.Uptime:d\\.hh\\:mm\\:ss}\nClients of FILESERV: {system.Clients}\nSystem call version: {system.SysCallVersion}",
+                    $"Running for: {system.Uptime:d\\.hh\\:mm\\:ss}\nClients of FILESERV: {system.Clients}\nTediOS version: {system.SystemVersion >> 16}.{system.SystemVersion & 0xFFFF}",
                     $"TediOS on {_host}", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }

@@ -61,18 +61,12 @@ int CSnprintf(char *sOut, size_t uMaxSize, const char *sFormat, ...)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//The clock of the system has the time of the user. The time zone of Preferences.yaml gives UTC, like for SFTP.
+//Seconds since 1970 in UTC.
 long long CTime(long long *pOut)
 {
-	SystemDate Date;
-	SystemTime Time;
-	GetDate(&Date);
-	GetTime(&Time);
-	const uint uLocal = (uint)DayNumber(Date.Year, Date.Month, Date.Date) * 86400 + Time.Hour * 3600 + Time.Minute * 60 + Time.Second;
-
-	const Preferences Prefs;
-	const uint uAbout = uLocal - Prefs.UtcOffset(uLocal) * 60;
-	const long long iUtc = uLocal - Prefs.UtcOffset(uAbout) * 60;
+	SYSFILETIME Now;
+	GetUtcTime(&Now);
+	const long long iUtc = (long long)DayNumber(Now.uYear, Now.uMonth, Now.uDay) * 86400 + Now.uHour * 3600 + Now.uMinute * 60 + Now.uSecond;
 	if(pOut)
 	{
 		*pOut = iUtc;

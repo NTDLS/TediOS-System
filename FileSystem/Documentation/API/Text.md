@@ -14,7 +14,12 @@ to be included.
 | [`setjmp.h`](#setjmph) | `setjmp()`, `longjmp()` |
 | [`Types.h`](#typesh) | `uint` and the others |
 
-Text is bytes that end with a 0. On the screen it is code page 437.
+Text is UTF-8: bytes that end with a 0, one to four of them for a character. That is so for everything that is text: names of files, what
+`printf()` writes, the text of controls, the clipboard. A position or a length in a text counts bytes. Do not take a byte for a character: use the
+functions of `Utf8.H`.
+
+On a text screen, and with the font of the BIOS, a character that code page 437 does not have looks like one that it has, or is `?`. The text
+itself stays as it is.
 
 ## printf() and snprintf()
 
@@ -55,6 +60,19 @@ extern "C" int ApplicationMain(void)
 | `%llu`, `%lld`, `%llx` | 64 bits, like `ui64`. One `l` is the same |
 
 **Others do not exist**, like `%i`, `%o`, `%e` and `%+d`. There is no `sprintf()`, `sscanf()` or `strtok()`.
+
+## Utf8.H
+
+`Common/Utf8.H`. A character is its Unicode code point.
+
+| Function | What it does |
+|---|---|
+| `uint Utf8Next(const char *sText, uint *puByte, uint uLength)` | The character that starts at the byte `*puByte`, and moves past it. Without `uLength` the text ends at its 0. A byte that is not UTF-8 gives `UTF8_REPLACEMENT` and one byte |
+| `uint Utf8Encode(uint uCharacter, char *sOut)` | Writes a character, at most `UTF8_MAX_BYTES` (4) bytes without a 0, and returns how many |
+| `uint Utf8Before(const char *sText, uint uByte)` | Where the character before this byte starts |
+| `uint Utf8Length(const char *sText, uint uLength)` | How many characters there are. Without `uLength` up to the 0 |
+| `bool Utf8IsContinuation(char cByte)` | True for a byte that is not the first one of a character |
+| `uint Cp437ToUnicode(byte uByte)`<br>`byte UnicodeToCp437(uint uCharacter)` | To and from code page 437, the characters of the font of the BIOS. What it does not have becomes something similar, or `?` |
 
 ## STDLib.H
 

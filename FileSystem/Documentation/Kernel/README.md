@@ -10,6 +10,7 @@ desktops and the drivers for disks, screens and keyboards are in it. The [driver
 | [Drivers](Drivers.md) | `System\Drivers`: how the kernel finds and loads them, and how to write one for a network card or a sound card |
 | [Boot](Boot.md) | From the BIOS or UEFI to the kernel: CD, hard disk and USB stick |
 | [Libraries](Libraries.md) | The files of applications and libraries, and how processes share libraries |
+| [Compatibility](Compatibility.md) | Applications on a newer TediOS: the version numbers, what may change, and how to add something |
 | [Scheduler](Scheduler-Design.md) | Threads, processes, waiting, and several CPUs |
 | [Kernel on every CPU](Multi-CPU-Kernel-Design.md) | Design: locks, the big kernel lock, and spreading the interrupts |
 | [A compiler in TediOS](Compiler-Design.md) | Design, not built yet: GCC inside of TediOS |

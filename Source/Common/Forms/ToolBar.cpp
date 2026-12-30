@@ -112,6 +112,10 @@ int ToolBarButton::Width(bool bTexts)
 	{
 		return SEPARATOR_WIDTH;
 	}
+	if(this->bDropDown && !this->pImage && !this->sText)
+	{
+		return ARROW_WIDTH + 4;	//Only the arrow, like that for the recent places of Explore.
+	}
 	int iWidth = BUTTON_SIZE + (this->bDropDown ? ARROW_WIDTH : 0);
 	if(bTexts && this->sText)
 	{
@@ -370,6 +374,13 @@ void ToolBar::OnMouseLeave(void)
 	this->SetHot(NULL);
 	Control::OnMouseLeave();
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void ToolBar::ReservedToolBar1(void) {}
+void ToolBar::ReservedToolBar2(void) {}
+void ToolBarButton::ReservedToolBarButton1(void) {}
+void ToolBarButton::ReservedToolBarButton2(void) {}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

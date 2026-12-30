@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/Utf8.H"
 #include "Common/STDLib.H"
 #include "Common/TweetNaCl/NaCl.h"
 #include "LoginScreen.h"
@@ -100,25 +101,25 @@ bool LoginScreen::Handle(const INPUTEVENT *pEvent, const Surface *pSurface)
 		const int iInY = pEvent->Input.iY - (iY + PANEL_HEIGHT - PANEL_MARGIN - BUTTON_HEIGHT);
 		return pEvent->bClick && this->uLength > 0 && iInX >= 0 && iInY >= 0 && iInX < BUTTON_WIDTH && iInY < BUTTON_HEIGHT;
 	}
-	if(!pEvent->cCharacter)
+	if(!pEvent->uCharacter)
 	{
 		return false;
 	}
-	if(pEvent->cCharacter == '\r')
+	if(pEvent->uCharacter == '\r')
 	{
 		return this->uLength > 0;
 	}
-	if(pEvent->cCharacter == '\b')
+	if(pEvent->uCharacter == '\b')
 	{
-		this->uLength -= this->uLength ? 1 : 0;
+		this->uLength = this->uLength ? Utf8Before(this->sPassword, this->uLength) : 0;
 	}
-	else if(pEvent->cCharacter == 27)
+	else if(pEvent->uCharacter == 27)
 	{
 		this->uLength = 0;
 	}
-	else if(pEvent->cCharacter >= ' ' && this->uLength < SERVICE_MAX_PASSWORD)
+	else if(pEvent->uCharacter >= ' ' && this->uLength + UTF8_MAX_BYTES <= SERVICE_MAX_PASSWORD)
 	{
-		this->sPassword[this->uLength++] = pEvent->cCharacter;
+		this->uLength += Utf8Encode(pEvent->uCharacter, this->sPassword + this->uLength);
 	}
 	this->sPassword[this->uLength] = '\0';
 	this->SetMessage("", false);

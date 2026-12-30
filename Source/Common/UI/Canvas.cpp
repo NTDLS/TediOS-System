@@ -11,6 +11,7 @@
 #include "../Application/API.h"
 
 #include "Canvas.h"
+#include "../Utf8.H"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -184,9 +185,9 @@ void Canvas::DrawCircle(int iCenterX, int iCenterY, int iRadius, uint uColor)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void Canvas::DrawChar(int iX, int iY, unsigned char cCharacter, uint uColor, int iScale)
+void Canvas::DrawChar(int iX, int iY, uint uCharacter, uint uColor, int iScale)
 {
-	const byte *pLines = &this->uFont[cCharacter * GRAPHICS_FONT_HEIGHT];
+	const byte *pLines = &this->uFont[UnicodeToCp437(uCharacter) * GRAPHICS_FONT_HEIGHT];
 
 	for(int iLine = 0; iLine < GRAPHICS_FONT_HEIGHT; iLine++)
 	{
@@ -204,27 +205,27 @@ void Canvas::DrawChar(int iX, int iY, unsigned char cCharacter, uint uColor, int
 
 void Canvas::DrawText(int iX, int iY, const char *sText, uint uColor, int iScale)
 {
-	for(; *sText; sText++)
+	for(uint uByte = 0; sText[uByte];)
 	{
-		this->DrawChar(iX, iY, (unsigned char)*sText, uColor, iScale);
+		this->DrawChar(iX, iY, Utf8Next(sText, &uByte), uColor, iScale);
 		iX += GRAPHICS_FONT_WIDTH * iScale;
 	}
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void Canvas::DrawCell(int iX, int iY, unsigned char cCharacter, uint uColor, uint uBackground)
+void Canvas::DrawCell(int iX, int iY, uint uCharacter, uint uColor, uint uBackground)
 {
 	if(iX < 0 || iY < 0 || iX + GRAPHICS_FONT_WIDTH > this->iWidth || iY + GRAPHICS_FONT_HEIGHT > this->iHeight)
 	{
 		this->FillRect(iX, iY, GRAPHICS_FONT_WIDTH, GRAPHICS_FONT_HEIGHT, uBackground);
-		this->DrawChar(iX, iY, cCharacter, uColor, 1);
+		this->DrawChar(iX, iY, uCharacter, uColor, 1);
 		return;
 	}
 
 	uColor = Theme::Color(uColor);
 	uBackground = Theme::Color(uBackground);
-	const byte *pLines = &this->uFont[cCharacter * GRAPHICS_FONT_HEIGHT];
+	const byte *pLines = &this->uFont[UnicodeToCp437(uCharacter) * GRAPHICS_FONT_HEIGHT];
 	for(int iLine = 0; iLine < GRAPHICS_FONT_HEIGHT; iLine++)
 	{
 		uint *pPixel = &this->pPixels[(iY + iLine) * this->iWidth + iX];
@@ -241,12 +242,14 @@ void Canvas::DrawCell(int iX, int iY, unsigned char cCharacter, uint uColor, uin
 void Canvas::DrawTextFit(int iX, int iY, const char *sText, uint uColor, int iMaxWidth)
 {
 	const int iMaxChars = iMaxWidth / GRAPHICS_FONT_WIDTH;
-	const int iLength = strlen(sText);
+	const int iLength = Utf8Length(sText);
+	uint uByte = 0;
 
 	for(int iChar = 0; iChar < iLength && iChar < iMaxChars; iChar++)
 	{
 		const bool bCut = iLength > iMaxChars && iChar >= iMaxChars - 3;
-		this->DrawChar(iX + iChar * GRAPHICS_FONT_WIDTH, iY, bCut ? '.' : (unsigned char)sText[iChar], uColor, 1);
+		const uint uCharacter = Utf8Next(sText, &uByte);
+		this->DrawChar(iX + iChar * GRAPHICS_FONT_WIDTH, iY, bCut ? '.' : uCharacter, uColor, 1);
 	}
 }
 

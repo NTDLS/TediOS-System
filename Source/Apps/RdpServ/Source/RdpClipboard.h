@@ -29,7 +29,7 @@ public:
 	RdpClipboard(RdpTransport *pTransport);
 	~RdpClipboard(void);
 
-	bool Start(uint uChannel, bool bShow, const RDPTIMEZONE *pNewZone);	//When somebody has logged in, not before. False without memory.
+	bool Start(uint uChannel, bool bShow);	//When somebody has logged in, not before. False without memory.
 	void Stop(void);								//The files of the client are gone from here. After the drives of the client.
 	void Receive(RdpReader *pIn);					//A piece of a message from the client.
 	bool Update(void);								//Sends what there is, but not too much. False if the client has gone.
@@ -57,7 +57,6 @@ private:
 	void DropFiles(uint uPlace);
 
 	RdpChannel Channel;
-	const RDPTIMEZONE *pZone;
 	bool bLongNames;			//Of formats. Both sides have to know them.
 	bool bCanFiles;				//The client can send and take what is in a file.
 	bool bCanLock;				//	And keep files that are not in its clipboard any more.
@@ -72,7 +71,6 @@ private:
 	char *pText;				//A copy of what is sent now.
 	const char *pTextAt;
 	const char *pTextEnd;
-	bool bTextUTF8;
 
 	//From the client:
 	RdpFilesIn *pFiles[FILEIN_LISTS];	//The newest one first.

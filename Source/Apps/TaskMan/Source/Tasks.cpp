@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/sprintf.H"
 #include "Common/STDLib.H"
 #include "Tasks.h"
 
@@ -65,8 +66,8 @@ void Tasks::UpdateCpus(void)
 	GetCpuInfo(Cpus, TASKS_MAX_CPUS);
 	for(int iCpu = 0; iCpu < this->iCpus; iCpu++)
 	{
-		const uint uTime = Cpus[iCpu].uTime - this->LastCpus[iCpu].uTime;
-		const uint uIdle = Cpus[iCpu].uIdleTime - this->LastCpus[iCpu].uIdleTime;
+		const uint uTime = (uint)Cpus[iCpu].uTime - (uint)this->LastCpus[iCpu].uTime;
+		const uint uIdle = (uint)Cpus[iCpu].uIdleTime - (uint)this->LastCpus[iCpu].uIdleTime;
 		this->iLoads[iCpu] = (uTime && uIdle < uTime) ? (int)((uTime - uIdle) * 1000 / uTime) : 0;
 		this->LastCpus[iCpu] = Cpus[iCpu];
 	}
@@ -123,7 +124,7 @@ void Tasks::Update(void)
 		pTask->Info = this->Processes[iTask];
 		for(int iLast = 0; iLast < this->iLastCount; iLast++)
 		{
-			const uint uUsed = pTask->Info.uCpuTime - this->uLastTimes[iLast][1];
+			const ui64 uUsed = pTask->Info.uCpuTime - this->uLastTimes[iLast][1];
 			if(this->uLastTimes[iLast][0] == pTask->Info.uId && uPassed)
 			{
 				pTask->iCpu = (uUsed >= uPassed) ? 1000 : (int)(uUsed * 1000 / uPassed);
@@ -195,10 +196,43 @@ void Tasks::Sort(int iField, bool bDown)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//An application without forms has a console of its own, or shares the one of the application that started it.
-bool Tasks::BringToFront(const TASK *pTask)
+//Displays the console of a process in a form of Cmd. Its argument is also in Cmd\Source\Entry.cpp.
+static bool ShowConsole(uint uId)
 {
-	return pTask->uForm ? Desktop::Activate(pTask->uForm) : ShowProcess(pTask->Info.uId);
+	char sPath[APPLICATION_MAX_PATH];
+	char sArguments[32];
+	uint uCmd = 0;
+	snprintf(sArguments, sizeof(sArguments), "/ATTACH %u", uId);
+	return FindInstalledApplication("Cmd", sPath) && StartApplication(sPath, sArguments, &uCmd) == PROCESS_EXITED;
+}
+
+//An application without forms has a console of its own, or shares the one of the application that started it. That can be
+//	in a form already, or be put into one.
+int Tasks::BringToFront(const TASK *pTask) const
+{
+	const PROCESSINFO *pInfo = &pTask->Info;
+	if(pTask->uForm)
+	{
+		return Desktop::Activate(pTask->uForm) ? TASKFRONT_DONE : TASKFRONT_FAILED;
+	}
+	if(pInfo->uConsoleFlags & PROCESSCONSOLE_ELSEWHERE)
+	{
+		return TASKFRONT_ELSEWHERE;
+	}
+	if(pInfo->uConsoleFlags & PROCESSCONSOLE_GRAPHICS)
+	{
+		return TASKFRONT_FULLSCREEN;
+	}
+	if(pInfo->uConsoleHost)
+	{
+		const TASK *pHost = this->Find(pInfo->uConsoleHost);
+		return (pHost && pHost->uForm && Desktop::Activate(pHost->uForm)) ? TASKFRONT_DONE : TASKFRONT_ELSEWHERE;
+	}
+	if(pInfo->uConsoleFlags & PROCESSCONSOLE_ATTACHABLE)
+	{
+		return ShowConsole(pInfo->uId) ? TASKFRONT_DONE : TASKFRONT_FAILED;
+	}
+	return TASKFRONT_FULLSCREEN; //The console of the first shell.
 }
 
 bool Tasks::End(const TASK *pTask)

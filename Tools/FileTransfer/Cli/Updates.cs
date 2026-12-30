@@ -72,13 +72,14 @@ namespace FileTransfer.Cli
                 libraries[file] = ReadLocal(local, file).Own;
             }
 
-            uint systemCalls = (await _connection.GetSystemAsync(_cancel)).SysCallVersion;
+            uint system = (await _connection.GetSystemAsync(_cancel)).SystemVersion;
             foreach (string file in files.Where(file => Path.GetExtension(file).ToLowerInvariant() is ".bxe" or ".bxl"))
             {
                 var versions = ReadLocal(local, file);
-                if (versions.SystemCalls != null && versions.SystemCalls != systemCalls)
+                //The same Major version, and at most the Minor version of the system.
+                if (versions.System is uint needed && (needed >> 16 != system >> 16 || needed > system))
                 {
-                    problems.Add($"{file} needs version {versions.SystemCalls} of the system calls, and TediOS has {systemCalls}.");
+                    problems.Add($"{file} needs TediOS {needed >> 16}.{needed & 0xFFFF}, and there is {system >> 16}.{system & 0xFFFF}.");
                 }
                 foreach (var (library, version) in versions.Needed)
                 {

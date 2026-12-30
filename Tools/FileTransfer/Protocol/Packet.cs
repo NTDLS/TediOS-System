@@ -79,7 +79,7 @@ namespace FileTransfer.Protocol
             var rest = Take(6);
             try
             {
-                return year == 0 ? null : new DateTime(year, rest[0], rest[1], rest[2], rest[3], rest[4]);
+                return year == 0 ? null : new DateTime(year, rest[0], rest[1], rest[2], rest[3], rest[4], DateTimeKind.Utc).ToLocalTime();
             }
             catch (ArgumentOutOfRangeException)
             {

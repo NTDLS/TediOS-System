@@ -595,7 +595,7 @@ static void ListCommand(void)
 			printf("   -");
 		}
 		printf("  %3u", pInfo->uThreads);
-		printf(" %5u.%02u s  ", pInfo->uCpuTime / 1000, (pInfo->uCpuTime % 1000) / 10);
+		printf(" %5u.%02u s  ", (uint)(pInfo->uCpuTime / 1000), (uint)(pInfo->uCpuTime % 1000) / 10);
 		PrintPadded(sMemory, 9, true);
 		printf("  %s\n", pInfo->sPath);
 	}

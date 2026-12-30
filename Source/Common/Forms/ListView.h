@@ -80,7 +80,10 @@ public:
 	bool SortDown(void) { return this->bSortDown; }
 
 	EventHandler SelectedRowChanged;		//The selection or the current row changed.
-	EventHandler RowActivated;				//A double click on a row, or Enter.
+	//One click on a row raises RowActivated, a double click does not do so again. Off at first.
+	void SetSingleClick(bool bSingle) { this->bSingleClick = bSingle; }
+
+	EventHandler RowActivated;				//A double click on a row, or Enter. A single click with SetSingleClick().
 	EventHandler RowCheckChanged;			//The user changed the check box of SelectedRow().
 	EventHandler SortClicked;				//SortColumn() and SortDown() are the new ones.
 	EventHandler ColumnResized;				//By the user, when the button is released.
@@ -89,6 +92,7 @@ protected:
 	virtual void OnDescribe(FormDescription *pOut);
 	virtual void MenuPosition(int *piX, int *piY);
 	virtual void OnPaint(Painter *pPainter);
+	virtual uint PointerAt(int iX, int iY);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
 	virtual void OnMouseMove(const MOUSEEVENT *pMouse);
 	virtual void OnMouseUp(const MOUSEEVENT *pMouse);
@@ -160,6 +164,8 @@ private:
 	int iAnchor;							//Where Shift selects from: the row clicked before.
 	bool bClickPending;						//A selected row was pressed: on release only it is selected, if not dragged.
 	bool bClickDeselects;					//When Ctrl was down with it.
+	bool bSingleClick;						//One click activates a row.
+	uint uActivated;						//GetTickCount() of the last one that did.
 	SelectionBox Box;						//In all of the rows, the first one is at 0.
 	Timer BoxTimer;							//Scrolls while the mouse is above or below the rows.
 	int iBoxX;								//The mouse.
@@ -171,6 +177,16 @@ private:
 	int iSizingLeft;						//The widths of the columns beside it when that started.
 	int iSizingRight;
 	ScrollBar Bar;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedListView1(void);
+	virtual void ReservedListView2(void);
+	virtual void ReservedListView3(void);
+	virtual void ReservedListView4(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -290,23 +290,8 @@ ui64 Files::TimeNumber(const SYSFILETIME *pTime)
 
 ui64 Files::CurrentTime(void)
 {
-	//The date can change between the two.
-	SystemDate Date, After;
-	SystemTime Time;
-	do
-	{
-		GetDate(&Date);
-		GetTime(&Time);
-		GetDate(&After);
-	} while(Date.Date != After.Date);
 	SYSFILETIME Now;
-	memset(&Now, 0, sizeof(Now));
-	Now.uYear = (ushort)Date.Year;
-	Now.uMonth = (byte)Date.Month;
-	Now.uDay = (byte)Date.Date;
-	Now.uHour = (byte)Time.Hour;
-	Now.uMinute = (byte)Time.Minute;
-	Now.uSecond = (byte)Time.Second;
+	GetUtcTime(&Now);
 	return TimeNumber(&Now);
 }
 

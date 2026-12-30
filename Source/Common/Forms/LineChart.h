@@ -36,6 +36,14 @@ private:
 	int iNext;
 	int iCount;
 	char sValue[32];
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedLineChart1(void);
+	virtual void ReservedLineChart2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -13,6 +13,7 @@
 #include "../sprintf.H"
 #include "FormDescription.h"
 #include "Painter.h"
+#include "../Utf8.H"
 #include "Application.h"
 #include "../Imaging/Image.h"
 #include "Resources.h"
@@ -163,13 +164,13 @@ int Painter::TextWidth(const char *sText, int iScale)
 	{
 		iLength++;
 	}
-	return iLength * CHAR_WIDTH * iScale;
+	return (sText ? Utf8Length(sText, iLength) : 0) * CHAR_WIDTH * iScale;
 }
 
-int Painter::CharWidth(char cChar)
+int Painter::CharWidth(uint uCharacter)
 {
 	const Font *pFont = TextFont();
-	return pFont ? pFont->CharWidth(cChar) : CHAR_WIDTH;
+	return pFont ? pFont->CharWidth(uCharacter) : CHAR_WIDTH;
 }
 
 int Painter::LineHeight(int iScale)
@@ -305,8 +306,9 @@ int Painter::DrawBiosText(int iX, int iY, const char *sText, uint uColor, int iL
 {
 	uColor = Theme::Color(uColor);
 	int iDrawn = 0;
-	for(; sText && sText[iDrawn] && sText[iDrawn] != '\n' && iDrawn != iLength; iDrawn++)
+	for(uint uByte = 0; sText && sText[uByte] && sText[uByte] != '\n' && (iLength < 0 || uByte < (uint)iLength); iDrawn++)
 	{
+		const byte uShown = UnicodeToCp437(Utf8Next(sText, &uByte));
 		const int iLeft = iX + iDrawn * CHAR_WIDTH + this->iOriginX;
 		const int iTop = iY + this->iOriginY;
 		const Rect rChar = Rect(iLeft, iTop, CHAR_WIDTH, LINE_HEIGHT).Intersect(this->rClip);
@@ -314,7 +316,7 @@ int Painter::DrawBiosText(int iX, int iY, const char *sText, uint uColor, int iL
 		{
 			continue;
 		}
-		const byte *pGlyph = &gFont[(byte)sText[iDrawn] * GRAPHICS_FONT_HEIGHT];
+		const byte *pGlyph = &gFont[uShown * GRAPHICS_FONT_HEIGHT];
 		for(int iLine = rChar.iY; iLine < rChar.Bottom(); iLine++)
 		{
 			const byte uBits = pGlyph[iLine - iTop];
@@ -344,9 +346,9 @@ void Painter::DrawTextFit(int iX, int iY, const char *sText, uint uColor, int iM
 	}
 	int iFits = 0;
 	int iLeft = iMaxWidth - TextWidth("...");
-	while((iLeft -= CharWidth(sText[iFits])) >= 0) //The end of the text is never reached: all of it does not fit.
+	for(uint uNext = 0; (iLeft -= CharWidth(Utf8Next(sText, &uNext))) >= 0; ) //The end of the text is never reached: all of it does not fit.
 	{
-		iFits++;
+		iFits = (int)uNext;
 	}
 	if(iFits > 0)
 	{
@@ -383,12 +385,15 @@ int Painter::DrawMnemonic(int iX, int iY, const char *sText, uint uColor)
 			pChar++;
 			bUnderline = (*pChar != '&');
 		}
-		const int iWidth = this->DrawText(iLeft, iY, pChar, uColor, 1);
+		uint uBytes = 0;
+		(void)Utf8Next(pChar, &uBytes);
+		const int iWidth = this->DrawText(iLeft, iY, pChar, uColor, uBytes);
 		if(bUnderline)
 		{
 			this->FillRect(iLeft, iY + LineHeight() - 2, iWidth, 1, uColor);
 		}
 		iLeft += iWidth;
+		pChar += uBytes - 1;
 	}
 	return iLeft - iX;
 }
@@ -402,7 +407,9 @@ int Painter::MnemonicWidth(const char *sText)
 		{
 			pChar++;
 		}
-		iWidth += CharWidth(*pChar);
+		uint uBytes = 0;
+		iWidth += CharWidth(Utf8Next(pChar, &uBytes));
+		pChar += uBytes - 1;
 	}
 	return iWidth;
 }
@@ -569,9 +576,9 @@ int Painter::DrawText(const Font *pFont, int iX, int iY, const char *sText, uint
 	uColor = Theme::Color(uColor);
 	int iLeft = iX + this->iOriginX;
 	const int iTop = iY + this->iOriginY;
-	for(int iChar = 0; sText && sText[iChar] && sText[iChar] != '\n' && iChar != iLength; iChar++)
+	for(uint uByte = 0; sText && sText[uByte] && sText[uByte] != '\n' && (iLength < 0 || uByte < (uint)iLength);)
 	{
-		const FONTGLYPH *pGlyph = pFont->Glyph(sText[iChar]);
+		const FONTGLYPH *pGlyph = pFont->Glyph(Utf8Next(sText, &uByte));
 		const Rect rGlyph(iLeft + pGlyph->iLeft, iTop + pGlyph->iTop, pGlyph->iWidth, pGlyph->iHeight);
 		const Rect rArea = rGlyph.Intersect(this->rClip);
 		for(int iLine = rArea.iY; iLine < rArea.Bottom(); iLine++)
@@ -818,9 +825,9 @@ int Painter::DrawTextScaled(int iX, int iY, const char *sText, uint uColor, int 
 int Painter::DrawBiosTextScaled(int iX, int iY, const char *sText, uint uColor, int iScale)
 {
 	int iDrawn = 0;
-	for(; sText && sText[iDrawn] && sText[iDrawn] != '\n'; iDrawn++)
+	for(uint uByte = 0; sText && sText[uByte] && sText[uByte] != '\n'; iDrawn++)
 	{
-		const byte *pGlyph = &gFont[(byte)sText[iDrawn] * GRAPHICS_FONT_HEIGHT];
+		const byte *pGlyph = &gFont[UnicodeToCp437(Utf8Next(sText, &uByte)) * GRAPHICS_FONT_HEIGHT];
 		for(int iLine = 0; iLine < LINE_HEIGHT; iLine++)
 		{
 			for(int iColumn = 0; iColumn < CHAR_WIDTH; iColumn++)
@@ -834,7 +841,7 @@ int Painter::DrawBiosTextScaled(int iX, int iY, const char *sText, uint uColor, 
 	}
 	if(this->pRecorder)
 	{
-		this->Record(iX, iY, sText, iDrawn, LINE_HEIGHT * iScale, iDrawn * CHAR_WIDTH * iScale);
+		this->Record(iX, iY, sText, -1, LINE_HEIGHT * iScale, iDrawn * CHAR_WIDTH * iScale);
 	}
 	return iDrawn * CHAR_WIDTH * iScale;
 }

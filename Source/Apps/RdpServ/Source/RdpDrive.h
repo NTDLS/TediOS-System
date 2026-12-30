@@ -21,7 +21,7 @@
 
 class RdpDrive {
 public:
-	RdpDrive(RdpChannel *pNewChannel, const RDPTIMEZONE *pNewZone, uint uNewDevice);
+	RdpDrive(RdpChannel *pNewChannel, uint uNewDevice);
 	~RdpDrive(void);
 
 	bool Create(const char *sName, char cWantedLetter);
@@ -98,7 +98,6 @@ private:
 	uint *FileOf(uint uFile);				//The number of the client, NULL if there is no such file.
 
 	RdpChannel *pChannel;
-	const RDPTIMEZONE *pZone;
 	uint uDevice;
 	DriveServer Server;
 	RdpNames Names;

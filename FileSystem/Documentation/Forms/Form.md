@@ -163,6 +163,14 @@ There is no event for the first `Show()`. Do it in the constructor, or in a publ
 
 `void SetMouseOwner(Control *pControl)` gives one control everything that the mouse does, wherever the pointer is: for `Mouse::Capture()`, which hides it. `NULL` ends that.
 
+`void SetBusy(bool bBusy)` shows the hourglass over the client area, for something that takes long. It shows at once, also while the form does not read events:
+
+```cpp
+this->SetBusy(true);
+this->Import();
+this->SetBusy(false);
+```
+
 `DoDragDrop()`, `DoDragFiles()`, `DragFiles()`, `SetDragText()`, `DragSource()`, `DragButton()`, `DragX()`, `DragY()`, `DragModifiers()`, `SetDragEffect()` and `DragEffect()` are in
 [Drag and drop](DragAndDrop.md).
 
@@ -192,7 +200,7 @@ control has it yet: call `Focus()` in the constructor, after `Add()`, for anothe
 
 ## Mouse
 
-- The title bar moves the form, the frame and corners resize it, and a double click on the title maximizes it.
+- The title bar moves the form, the frame and corners resize it, and a double click on the title maximizes it. A [status bar](../Controls/StatusBar.md) has a size grip in the corner of a form that can be resized.
 - The control that a button is pressed on gets the mouse until all buttons are released. The left and the right button also give it the focus, if it can have it.
 - A release of the left button over that control is a `Click`. A release of the right button displays its context menu, or the one of the
   nearest parent that has one.

@@ -6,7 +6,7 @@
     A terminal like xterm, on the text screen of the console: it carries out what the other system writes, with its escape sequences.
 
     The screen is kept here, and Flush() writes all of it to the console at once. The lines that go off its top are printed there, so that they are in
-        the history of the console. The colors become the nearest of the 16 that there are, and characters those of the code page of the screen.
+        the history of the console. The colors become the nearest of the 16 that there are, and characters are Unicode, as on the screen of TediOS.
 
     A server sends questions too, like where the cursor is. The answers go to TerminalAnswers.
 */
@@ -53,17 +53,17 @@ private:
 
 	void Reset(void);
 	ushort Attributes(void) const;
-	ushort *Line(uint uY) { return this->pCells + uY * this->uColumns; }
+	SCREENCELL *Line(uint uY) { return this->pCells + uY * this->uColumns; }
 	void ClearCells(uint uFirst, uint uEnd);
 	void ScrollUp(uint uTop, uint uCount, bool bHistory);
 	void ScrollDown(uint uTop, uint uCount);
-	void KeepLine(const ushort *pLine);
+	void KeepLine(const SCREENCELL *pLine);
 	void LineFeed(void);
 	void GoTo(uint uX, uint uY);
 
 	void Add(byte uByte);
 	void PutCode(uint uCode);
-	void PutCell(uchar cCharacter);
+	void PutCell(uint uCharacter);
 	void Control(byte uByte);
 	void Escape(byte uByte);
 	void Sequence(char cLast);
@@ -79,9 +79,9 @@ private:
 	uint uRows;
 	ushort uPlain;				//The colors that the console had.
 
-	ushort *pCells;				//The screen that is displayed.
-	ushort *pMain;				//The other one, while a full screen application has its own. NULL otherwise.
-	ushort *pLines;				//Lines that went off the top, and are not in the history of the console yet.
+	SCREENCELL *pCells;				//The screen that is displayed.
+	SCREENCELL *pMain;				//The other one, while a full screen application has its own. NULL otherwise.
+	SCREENCELL *pLines;				//Lines that went off the top, and are not in the history of the console yet.
 	uint uLines;
 
 	POSITION Now;
@@ -95,7 +95,7 @@ private:
 	bool bLines;
 	bool bCursor;
 	volatile bool bApplicationKeys;
-	uchar cLast;				//For repeating it.
+	uint cLast;				//For repeating it.
 
 	//Of what is not complete yet:
 	uint uState;				//STATE_*

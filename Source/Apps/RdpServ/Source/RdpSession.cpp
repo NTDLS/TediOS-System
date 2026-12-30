@@ -99,7 +99,7 @@ RdpSession::RdpSession(void) : Clip(&this->Transport), WindowSize(&this->Transpo
 	this->uFollowedAt = 0;
 	this->bTooLarge = false;
 	this->uTooLargeAt = 0;
-	this->pText = (ushort *)malloc(SCREEN_TEXT_BYTES);
+	this->pText = (SCREENCELL *)malloc(SCREEN_TEXT_BYTES);
 	this->bReady = false;
 	this->bPointer = true;
 	this->bMore = false;
@@ -467,7 +467,7 @@ bool RdpSession::TryPassword(const char *sPassword)
 	this->bLoggedIn = true;
 	if(this->Client.uClipboard && this->pServer->Settings()->bClipboard)
 	{
-		(void)this->Clip.Start(this->Client.uClipboard, this->Client.bShowClipboard, &this->Client.Zone);
+		(void)this->Clip.Start(this->Client.uClipboard, this->Client.bShowClipboard);
 	}
 	if(this->Client.uSound && this->pServer->Settings()->bSound)
 	{
@@ -475,7 +475,7 @@ bool RdpSession::TryPassword(const char *sPassword)
 	}
 	if(this->Client.uDevices && this->pServer->Settings()->bDrives)
 	{
-		(void)this->Devices.Start(this->Client.uDevices, this->Client.bShowDevices, this->Client.sName, &this->Client.Zone);
+		(void)this->Devices.Start(this->Client.uDevices, this->Client.bShowDevices, this->Client.sName);
 	}
 	if(this->Client.uDynamic && bFollow)
 	{

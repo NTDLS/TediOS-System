@@ -51,6 +51,7 @@ enum TREELISTBUTTON {
 //The box for a cell that is being changed.
 class TreeListBox : public TextBox {
 public:
+	TreeListBox(void);
 	virtual const char *TypeName(void) { return "TreeListBox"; }
 	EventHandler Done;					//Enter, or it has lost the focus.
 	EventHandler Stopped;				//Escape.
@@ -58,6 +59,14 @@ public:
 protected:
 	virtual bool OnKeyDown(const KEYPRESS *pKey);
 	virtual void OnLostFocus(void);
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedTreeListBox1(void);
+	virtual void ReservedTreeListBox2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 class TreeList : public Control {
@@ -184,6 +193,16 @@ private:
 	int iEditedColumn;
 	ScrollBar Bar;
 	TreeListBox EditBox;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedTreeList1(void);
+	virtual void ReservedTreeList2(void);
+	virtual void ReservedTreeList3(void);
+	virtual void ReservedTreeList4(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

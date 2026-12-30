@@ -29,8 +29,8 @@
 #define MOST_WIDTH			132			//More would not fit in TEXT_MAX_CELLS.
 #define MOST_HEIGHT			60
 #define MAX_SCALE			8
-#define NOT_DRAWN			0xFFFFFFFFu
-#define CELL_CURSOR			0x10000u	//In gDrawn: the character has the cursor. Its first and last line are in the bits above that.
+#define NOT_DRAWN			0xFFFFFFFFFFFFFFFFull
+#define CELL_CURSOR			0x100000000ull	//In gDrawn: the cell has the cursor. Its first and last line are in the bits above that.
 #define DRAW_TIME			10			//Milliseconds between two pictures.
 #define DRAW_STACK_SIZE		8192
 
@@ -48,7 +48,7 @@ static uint gLines;
 static uint gLeft;						//The first pixel: the text is in the middle.
 static uint gTop;
 static uint gPixels[16];				//gColors, as the screen wants them.
-static uint gDrawn[TEXT_MAX_CELLS];		//What is on the screen.
+static ui64 gDrawn[TEXT_MAX_CELLS];		//What is on the screen.
 
 static volatile bool gThread;
 static volatile uint gChanged;
@@ -135,12 +135,13 @@ void TextScreen::Clear(void)
 }
 
 //Each line of the character is made once, and written as often as the scale says: the screen must not be read, that is very slow.
-static void DrawCell(uint uCell, uint uText, const TEXTPICTURE *pPicture)
+static void DrawCell(uint uCell, ui64 uText, const TEXTPICTURE *pPicture)
 {
 	const uint uWidth = FONT_WIDTH * gScale;
-	const uint uFront = gPixels[(uText >> 8) & 15];
-	const uint uBack = gPixels[(uText >> 12) & 15];
-	const byte *pDots = gFont8x16 + (uText & 0xFF) * FONT_HEIGHT;
+	const SCREENCELL Cell = (SCREENCELL)uText;
+	const uint uFront = gPixels[SCREENCELL_ATTRIBUTES(Cell) & 15];
+	const uint uBack = gPixels[(SCREENCELL_ATTRIBUTES(Cell) >> 4) & 15];
+	const byte *pDots = gFont8x16 + UnicodeToCp437(SCREENCELL_CHARACTER(Cell)) * FONT_HEIGHT;
 	byte *pOut = gScreen + (gTop + (uCell / gColumns) * FONT_HEIGHT * gScale) * gLineBytes + (gLeft + (uCell % gColumns) * uWidth) * sizeof(uint);
 	uint uLine[FONT_WIDTH * MAX_SCALE];
 
@@ -167,12 +168,12 @@ static void DrawCell(uint uCell, uint uText, const TEXTPICTURE *pPicture)
 void TextScreen::Draw(const TEXTPICTURE *pPicture)
 {
 	const uint uCells = gColumns * gLines;
-	const uint uCursor = (pPicture->uCursorTop < FONT_HEIGHT) ? pPicture->uCursor : NOT_DRAWN;
-	const uint uCursorBits = CELL_CURSOR | (pPicture->uCursorTop << 17) | ((pPicture->uCursorBottom & 31) << 22);
+	const uint uCursor = (pPicture->uCursorTop < FONT_HEIGHT) ? pPicture->uCursor : 0xFFFFFFFFu;
+	const ui64 uCursorBits = CELL_CURSOR | ((ui64)pPicture->uCursorTop << 33) | ((ui64)(pPicture->uCursorBottom & 31) << 38);
 	uint uFirst = uCells, uLast = 0;
 	for(uint uCell = 0; uCell < uCells; uCell++)
 	{
-		const uint uText = pPicture->pText[uCell] | ((uCell == uCursor) ? uCursorBits : 0);
+		const ui64 uText = pPicture->pText[uCell] | ((uCell == uCursor) ? uCursorBits : 0);
 		if(uText != gDrawn[uCell])
 		{
 			gDrawn[uCell] = uText;

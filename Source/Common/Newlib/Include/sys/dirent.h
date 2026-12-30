@@ -10,7 +10,7 @@
 extern "C" {
 #endif
 
-#define MAXNAMLEN	95
+#define MAXNAMLEN	255
 #define _DIRENT_HAVE_D_TYPE
 
 /* TediOS only has the first three. Code for other systems also names the others. */

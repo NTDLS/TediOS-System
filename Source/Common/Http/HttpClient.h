@@ -134,6 +134,9 @@ private:
 	uint uFilled;
 	uint uPosition;
 	char sError[HTTP_ERROR_SIZE];
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

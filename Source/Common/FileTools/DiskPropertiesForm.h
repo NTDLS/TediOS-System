@@ -35,6 +35,14 @@ private:
 
 	SYSDISKINFO Disk;
 	DISKFACTS *pFacts;								//NULL when nothing is counted.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedDiskPropertiesForm1(void);
+	virtual void ReservedDiskPropertiesForm2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

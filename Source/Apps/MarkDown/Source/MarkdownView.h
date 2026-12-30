@@ -40,6 +40,7 @@ public:
 
 protected:
 	virtual void OnPaint(Painter *pPainter);
+	virtual uint PointerAt(int iX, int iY);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
 	virtual void OnMouseUp(const MOUSEEVENT *pMouse);
 	virtual void OnMouseMove(const MOUSEEVENT *pMouse);
@@ -108,6 +109,7 @@ private:
 	int FindImage(int iAddress);
 	const FACE *Face(uint uFace);
 	uint FaceOf(int iLevel, uint uStyle);
+	int BytesAt(uint uText, int iLeft) const;
 	int WidthOf(uint uFace, uint uText, int iLength);
 	int HeightOf(uint uFace);
 

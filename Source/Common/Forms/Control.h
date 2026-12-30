@@ -82,6 +82,7 @@ public:
 	void SetVisible(bool bVisible);
 	bool Visible(void) { return this->bVisible; }
 	bool IsShown(void);			//It and all of its parents are visible.
+	void SetPointer(uint uShape) { this->uPointer = uShape; }	//POINTER_*, while the mouse is over it. POINTER_ARROW unless set.
 	void SetEnabled(bool bEnabled);
 	bool Enabled(void);			//It and all of its parents are enabled.
 
@@ -142,6 +143,8 @@ protected:
 	//Mouse positions are relative to the control. The control that a button was pressed on gets everything until all
 	//buttons are released.
 	virtual void OnPaint(Painter *pPainter);			//Fills it with BackColor.
+	//What the mouse pointer looks like there, in the control: POINTER_*. Normally what SetPointer() has set.
+	virtual uint PointerAt(int iX, int iY);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
 	virtual void OnMouseUp(const MOUSEEVENT *pMouse);
 	virtual void OnMouseMove(const MOUSEEVENT *pMouse);
@@ -206,6 +209,21 @@ private:
 	uint uForeColor;
 	ContextMenu *pContextMenu;
 	void *pTag;
+	uint uPointer;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedControl1(void);
+	virtual void ReservedControl2(void);
+	virtual void ReservedControl3(void);
+	virtual void ReservedControl4(void);
+	virtual void ReservedControl5(void);
+	virtual void ReservedControl6(void);
+	virtual void ReservedControl7(void);
+	virtual void ReservedControl8(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

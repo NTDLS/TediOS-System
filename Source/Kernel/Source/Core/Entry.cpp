@@ -52,6 +52,7 @@
 #include "../FileSystems/DiskCache.h"
 #include "../FileSystems/FileManager.h"
 #include "../FileSystems/SimpleFileSystem.h"
+#include "../Drivers/PointerShapes.h"
 
 #include "../HyperV/SyntheticDisks.h"
 #include "../HyperV/VMBus.h"
@@ -326,6 +327,8 @@ int main(const BOOTINFO *pBootInfo, uint uMagic)
 		BeginInitText(&ist, "Device drivers");
 		DriverLoader::Find(BootStatusMsgCallbak);
 		EndInitText(&ist, BSR_SUCCESS);
+		LoadTimeZone();		//For the times of the files that are written from here on.
+		PointerShapes::Load();
 
 		//----------------------------------------------------------------------------------------------
         BeginInitText(&ist, "Network and TCP/IP");
@@ -387,9 +390,9 @@ int main(const BOOTINFO *pBootInfo, uint uMagic)
 			sShell[0] = SFS->BootDisk();
 		}
 		uint uResult = CheckApplication(sShell);
-		if(uResult == PROCESS_WRONG_VERSION)
+		if(uResult == PROCESS_TOO_OLD || uResult == PROCESS_TOO_NEW)
 		{
-			printf(" The shell was built for another version of the kernel. Rebuild both ");
+			printf(" The shell was built for another version of TediOS. Install the whole system ");
 		}
 		EndInitText(&ist, uResult == PROCESS_EXITED ? BSR_SUCCESS : BSR_FAIL);
 

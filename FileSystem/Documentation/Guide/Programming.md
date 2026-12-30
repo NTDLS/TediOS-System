@@ -49,7 +49,7 @@ C++98, without the standard library:
 | `dynamic_cast`, `typeid` | A normal cast, when you know what it is |
 | `auto`, lambdas, `nullptr`, `override`, range-based `for` | C++98: `NULL`, and so on |
 | `%s` with a width, `%i`, `%p` in `printf()` | [What printf() knows](../API/Text.md#printf-and-snprintf) |
-| Environment, locale, Unicode | Text is bytes, in code page 437 on the screen |
+| Environment, locale, Unicode | Text is [UTF-8](../API/Text.md) |
 
 The types are in `Source\Common\Types.h`:
 
@@ -111,7 +111,7 @@ The compiler checks the values of `printf()` against the format.
 
 - Text ends with a 0. Give functions the size of the buffer, like `snprintf(sText, sizeof(sText), ...)`.
 - A path is complete for the kernel: `C:\Folder\File.txt`. `FullPath()` makes one of what the user typed, like `..\notes.txt`.
-- The size of a path is `APPLICATION_MAX_PATH` (512), and that of a name `FILE_MAX_NAME` (96). Both include the 0.
+- The size of a path is `APPLICATION_MAX_PATH` (512), and that of a name `FILE_MAX_NAME` (256). Both include the 0.
 - Capitals in names are kept, but do not matter.
 - In C++, `\` is written twice: `"C:\\Folder"`.
 
@@ -166,8 +166,8 @@ network use no CPU while they wait. Times are in milliseconds, and `WAIT_FOREVER
 | UDP ports | 8 |
 | Applications and threads | Memory |
 
-## The version of the system calls
+## The version of TediOS
 
-Each application has the `SYSCALL_VERSION` that it was built with, and the kernel only starts applications with its own. After a new build of
-TediOS, use the applications of that build: `install` copies them all. "Was built for another version of TediOS" means that an application has to
-be built again.
+An application keeps running on newer versions of TediOS with the same Major version, without being built again: see
+[Compatibility](../Kernel/Compatibility.md). It does not run on an older version than the one that it was built on. "Was built for an older TediOS"
+means that it has to be built again.

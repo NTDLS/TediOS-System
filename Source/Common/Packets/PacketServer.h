@@ -61,6 +61,16 @@ private:
 	uint uNumber;
 	uint uThread;
 	volatile uint uFinished;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedPacketSession1(void);
+	virtual void ReservedPacketSession2(void);
+	virtual void ReservedPacketSession3(void);
+	virtual void ReservedPacketSession4(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 class PacketServer {
@@ -88,6 +98,16 @@ private:
 	uint uPort;
 	uint uNextNumber;
 	volatile bool bStopping;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedPacketServer1(void);
+	virtual void ReservedPacketServer2(void);
+	virtual void ReservedPacketServer3(void);
+	virtual void ReservedPacketServer4(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

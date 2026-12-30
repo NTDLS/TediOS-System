@@ -22,14 +22,14 @@ namespace RemoteScreen {
 	//		the size of the screen. If not, make a buffer for the size in the state, and call it again. It can be NULL with 0 for both.
 	//	pText: SCREEN_TEXT_BYTES, which text mode uses.
 	//False if the screen can not be read, without memory or without Start().
-	bool Read(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText);
+	bool Read(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText);
 
 	//The desktop in front gets this size, from SCREEN_MIN_SIZE to SCREEN_MAX_SIZE, whatever the video card can do. Read() has the size that it really is.
 	//	0 and 0, or Stop(), gives the desktop its own size again.
 	bool SetSize(uint uWidth, uint uHeight);
 
 	//All of the screen as it is now, without Start(). With the same parameters as Read(), and also only if the size is right. uTiles is not used.
-	bool Capture(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText);
+	bool Capture(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText);
 
 	//False if nobody has taken the last keys yet: try it again soon. With bForce, the oldest key is lost then.
 	bool Send(const SCREENINPUT *pIn, bool bForce = false);

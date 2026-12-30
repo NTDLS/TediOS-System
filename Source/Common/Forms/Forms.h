@@ -58,6 +58,7 @@
 #include "ToolBar.h"
 #include "LineChart.h"
 #include "ComboBox.h"
+#include "PathBar.h"
 #include "TreeView.h"
 #include "TreeList.h"
 #include "MainMenu.h"

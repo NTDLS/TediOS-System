@@ -237,7 +237,7 @@ bool Copier::GetOne(const char *sFrom, const SFTPINFO *pInfo, const char *sTo)
 			if(this->bTimes && pInfo->uModified)
 			{
 				SYSFILETIME Modified;
-				SftpTime::FromUnix(&this->Prefs, pInfo->uModified, &Modified);
+				SftpTime::FromUnix(pInfo->uModified, &Modified);
 				FileSystem::SetFileTime(sTo, &Modified);
 			}
 			return true;
@@ -308,7 +308,7 @@ bool Copier::GetTree(const char *sFrom, const SFTPINFO *pInfo, const char *sTo, 
 	if(this->bTimes && pInfo->uModified)
 	{
 		SYSFILETIME Modified;
-		SftpTime::FromUnix(&this->Prefs, pInfo->uModified, &Modified);
+		SftpTime::FromUnix(pInfo->uModified, &Modified);
 		FileSystem::SetFileTime(sTo, &Modified);
 	}
 	return bGood && sPath && !this->Stopped();
@@ -419,7 +419,7 @@ bool Copier::PutOne(const char *sFrom, const char *sTo)
 		return this->Failed(sTo, this->pFiles->Error());
 	}
 	this->ShowProgress(Info.uSize, true);
-	const uint uModified = SftpTime::ToUnix(&this->Prefs, &Info.Modified);
+	const uint uModified = SftpTime::ToUnix(&Info.Modified);
 	return !this->bTimes || !uModified || this->pFiles->SetTime(sTo, uModified) || this->Failed(sTo, this->pFiles->Error());
 }
 
@@ -471,7 +471,7 @@ bool Copier::PutTree(const char *sFrom, const char *sTo, uint uDepth)
 	free(pFiles);
 	if(this->bTimes && !bRoot && !this->Stopped())
 	{
-		const uint uModified = SftpTime::ToUnix(&this->Prefs, &Info.Modified);
+		const uint uModified = SftpTime::ToUnix(&Info.Modified);
 		(void)(uModified && this->pFiles->SetTime(sTo, uModified)); //Not every server does that for a directory.
 	}
 	return bGood && sPath && !this->Stopped();

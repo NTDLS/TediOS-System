@@ -65,6 +65,9 @@ private:
 	byte *pOut;							//What is not written yet. Writing the small headers of each file is slow.
 	uint uPending;						//Bytes in it.
 	struct z_stream_s *pStream;			//Used again for each file, it needs a lot of memory.
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

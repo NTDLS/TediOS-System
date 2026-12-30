@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "../Utf8.H"
 #include "../STDLib.H"
 #include "../sprintf.H"
 #include "DataGrid.h"
@@ -65,9 +66,11 @@ DataGrid::~DataGrid(void)
 static int CellWidth(const char *sText)
 {
 	int iWidth = 2 * CELL_LEFT;
-	for(int iChar = 0; sText[iChar] && iChar < CELL_CHARACTERS; iChar++)
+	uint uByte = 0;
+	for(int iChar = 0; sText[uByte] && iChar < CELL_CHARACTERS; iChar++)
 	{
-		iWidth += Painter::CharWidth(((byte)sText[iChar] < ' ') ? ' ' : sText[iChar]);
+		const uint uCharacter = Utf8Next(sText, &uByte);
+		iWidth += Painter::CharWidth((uCharacter < ' ') ? ' ' : uCharacter);
 	}
 	return iWidth;
 }
@@ -549,4 +552,23 @@ void DataGrid::OnLostFocus(void)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void DataGrid::ReservedDataGrid1(void) {}
+void DataGrid::ReservedDataGrid2(void) {}
+void DataGrid::ReservedDataGrid3(void) {}
+void DataGrid::ReservedDataGrid4(void) {}
+void GridSource::ReservedGridSource1(void) {}
+void GridSource::ReservedGridSource2(void) {}
+void GridSource::ReservedGridSource3(void) {}
+void GridSource::ReservedGridSource4(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+uint DataGrid::PointerAt(int iX, int iY)
+{
+	const bool bBorder = this->iResizing >= 0 || (iY <= HEAD_HEIGHT && this->BorderAt(iX) >= 0);
+	return bBorder ? POINTER_SIZEWE : Control::PointerAt(iX, iY);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

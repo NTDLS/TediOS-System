@@ -141,6 +141,8 @@ FileDialog::FileDialog(bool bSave, bool bDirectories)
 	this->pDelete->SetShortcut(KEY_DELETE, 0);
 	this->Menu.Opening.Add(this, &FileDialog::OnMenuOpening);
 	this->Files.SetContextMenu(&this->Menu);
+
+	this->Path.SetShowHidden(true);	//The list has them too.
 }
 
 FileDialog::~FileDialog(void)
@@ -408,7 +410,7 @@ void FileDialog::Load(const char *sDirectory)
 		}
 	}
 	strcpy(this->sDirectory, sNew);
-	this->Path.SetText(sNew);
+	this->Path.SetPath(sNew);
 	if(this->bDirectories)
 	{
 		this->Name.SetText("");
@@ -442,6 +444,77 @@ void FileDialog::OnUp(Component *pSender)
 	strcpy(sParent, this->sDirectory);
 	ParentOf(sParent);
 	this->Load(sParent);
+}
+
+//A directory is displayed. Of a file, its directory, with the name in "File name". The path can be in quotes, and it can start in
+//	the directory that is displayed.
+void FileDialog::OnPathChosen(Component *pSender)
+{
+	char sTyped[APPLICATION_MAX_PATH];
+	const char *sTarget = this->Path.Target();
+	sTarget += (*sTarget == '"') ? 1 : 0;
+	snprintf(sTyped, sizeof(sTyped), "%s", sTarget);
+	uint uLength = strlen(sTyped);
+	while(uLength && (sTyped[uLength - 1] == '"' || sTyped[uLength - 1] == ' '))
+	{
+		sTyped[--uLength] = '\0';
+	}
+	if(!uLength)
+	{
+		this->Path.EndEdit();
+		this->Files.Focus();
+		return;
+	}
+	for(uint uChar = 0; uChar < uLength; uChar++)
+	{
+		sTyped[uChar] = (sTyped[uChar] == '/') ? '\\' : sTyped[uChar];
+	}
+	char sJoined[APPLICATION_MAX_PATH];
+	if(sTyped[0] == '\\')
+	{
+		snprintf(sJoined, sizeof(sJoined), "%c:%s", this->sDirectory[0], sTyped);
+	}
+	else if(sTyped[1] == ':')
+	{
+		snprintf(sJoined, sizeof(sJoined), (uLength == 2) ? "%s\\" : "%s", sTyped);
+	}
+	else{
+		JoinPath(sJoined, this->sDirectory, sTyped);
+	}
+	char sPath[APPLICATION_MAX_PATH];
+	SYSFILEINFO Info;
+	const bool bFull = FullPath(sJoined, sPath);
+	if(bFull)
+	{
+		FileSystem::RealCase(sPath);
+	}
+	if(bFull && IsDirectory(sPath))
+	{
+		this->Path.EndEdit();
+		this->Load(sPath);
+		this->Files.Focus();
+		return;
+	}
+	if(bFull && !this->bDirectories && FileSystem::GetFileInfo(sPath, &Info))
+	{
+		char sParent[APPLICATION_MAX_PATH];
+		strcpy(sParent, sPath);
+		ParentOf(sParent);
+		this->Path.EndEdit();
+		this->Load(sParent);
+		this->SetFileName(sPath + LastIndexOf(sPath, '\\') + 1);
+		this->Name.Focus();
+		return;
+	}
+	//What was typed stays, to correct it.
+	char sMessage[APPLICATION_MAX_PATH + 48];
+	snprintf(sMessage, sizeof(sMessage), "There is no directory %s.", sTyped);
+	MessageBox::Show(this, sMessage, this->Text(), MB_OK, ICON_ERROR);
+}
+
+void FileDialog::OnPathCancelled(Component *pSender)
+{
+	this->Files.Focus();
 }
 
 void FileDialog::OnDesktop(Component *pSender)
@@ -681,11 +754,17 @@ void FileDialog::OnOk(Component *pSender)
 void FileDialog::OnClosed(void)
 {
 	this->bLoaded = false;
+	this->Path.EndEdit();
 	Form::OnClosed();
 }
 
 bool FileDialog::OnKeyDown(const KEYPRESS *pKey)
 {
+	if(pKey->uKey == KEY_L && (pKey->uModifiers & KEYMOD_CTRL))
+	{
+		this->Path.Edit();
+		return true;
+	}
 	if(pKey->uKey == KEY_DELETE && this->Files.Focused())
 	{
 		this->OnDelete(NULL);
@@ -783,6 +862,13 @@ void FileDialog::Accept(void)
 	RecentItems::AddOwnFile(sPath); //One to save is not there yet.
 	this->SetDialogResult(DIALOG_OK);
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void FileDialog::ReservedFileDialog1(void) {}
+void FileDialog::ReservedFileDialog2(void) {}
+void FileDialog::ReservedFileDialog3(void) {}
+void FileDialog::ReservedFileDialog4(void) {}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

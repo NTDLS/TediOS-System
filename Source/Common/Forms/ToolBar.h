@@ -60,6 +60,14 @@ private:
 	bool bDropDown;
 	Rect rArea;				//Of ToolBar::Arrange().
 	ToolBarButton *pNext;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedToolBarButton1(void);
+	virtual void ReservedToolBarButton2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -109,6 +117,14 @@ private:
 	Timer TipTimer;				//Until it is displayed, and then until it goes away.
 
 	void OnTipTimer(Component *pSender);
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedToolBar1(void);
+	virtual void ReservedToolBar2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

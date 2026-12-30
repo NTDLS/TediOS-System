@@ -7,6 +7,7 @@
 
 #include "../../../Common/STDLib.H"
 #include "../../../Common/String.H"
+#include "../../../Common/TimeZone.H"
 
 #include "DiskCache.h"
 #include "Drives.h"
@@ -34,23 +35,101 @@ SimpleFileSystem *SFS = NULL;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-static void GetFileTime(SYSFILETIME *pOut)
-{
-	SystemDate Date;
-	SystemTime Time;
-	GetDate(&Date);
-	GetTime(&Time);
+static TIMEZONE gTimeZone;	//All zeros, UTC, until LoadTimeZone() has read it.
 
-	pOut->uYear = Date.Year;
-	pOut->uMonth = Date.Month;
-	pOut->uDay = Date.Date;
-	pOut->uHour = Time.Hour;
-	pOut->uMinute = Time.Minute;
-	pOut->uSecond = Time.Second;
-	pOut->uReserved = 0;
+//The clock of the PC has the time of the user, the times of files are in UTC.
+void LocalToFileTime(long long iLocal, SYSFILETIME *pOut)
+{
+	SecondsToFileTime(TimeZoneToUtc(&gTimeZone, iLocal), pOut);
 }
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+void GetUtcFileTime(SYSFILETIME *pOut)
+{
+	SystemDate Date;
+	SystemDate After;
+	SystemTime Time;
+	do
+	{
+		GetDate(&Date);
+		GetTime(&Time);
+		GetDate(&After);
+	} while(Date.Date != After.Date); //Not around midnight.
+	LocalToFileTime((long long)CivilDayNumber(Date.Year, Date.Month, Date.Date) * TIMEZONE_DAY_SECONDS
+		+ Time.Hour * 3600 + Time.Minute * 60 + Time.Second, pOut);
+}
+
+//The value of a line "name: value" of a settings file, without quotes and comments.
+static bool FindSetting(const char *sText, const char *sName, char *sOut, uint uSize)
+{
+	const uint uName = strlen(sName);
+	for(const char *sLine = sText; *sLine; sLine++)
+	{
+		if((sLine == sText || sLine[-1] == '\n') && strnicmp(sLine, sName, uName) == 0 && sLine[uName] == ':')
+		{
+			const char *sValue = sLine + uName + 1;
+			while(*sValue == ' ' || *sValue == '\t' || *sValue == '"' || *sValue == '\'')
+			{
+				sValue++;
+			}
+			uint uLength = 0;
+			while(uLength + 1 < uSize && (unsigned char)*sValue > ' ' && *sValue != '"' && *sValue != '\'' && *sValue != '#')
+			{
+				sOut[uLength++] = *sValue++;
+			}
+			sOut[uLength] = '\0';
+			return true;
+		}
+	}
+	return false;
+}
+
+uint ReadSystemFile(const char *sPath, void *pOut, uint uSize)
+{
+	char sFull[APPLICATION_MAX_PATH];
+	if(sPath[0] && sPath[1] == ':')
+	{
+		snprintf(sFull, sizeof(sFull), "%s", sPath);
+	}
+	else{
+		if(!SFS->BootDisk())
+		{
+			return 0;
+		}
+		snprintf(sFull, sizeof(sFull), "%c:\\%s", SFS->BootDisk(), sPath + (sPath[0] == '\\'));
+	}
+
+	MutexGuard Guard(&gStorageLock);
+	const uint uHandle = Files->OpenFile(sFull, FILE_READ);
+	uint uBytes = 0;
+	if(uHandle != FILE_ERROR && uHandle)
+	{
+		uBytes = Files->ReadFile(uHandle, pOut, uSize);
+		uBytes = (uBytes == FILE_ERROR) ? 0 : uBytes;
+		(void)Files->CloseFile(uHandle);
+	}
+	return uBytes;
+}
+
+bool ReadPreference(const char *sName, char *sOut, uint uSize)
+{
+	static char sText[4096];
+	static MUTEX Lock;
+	MutexGuard Guard(&Lock);
+	sText[ReadSystemFile("System\\Preferences.yaml", sText, sizeof(sText) - 1)] = '\0';
+	return FindSetting(sText, sName, sOut, uSize);
+}
+
+//The time zone of the preferences.
+void LoadTimeZone(void)
+{
+	char sValue[16];
+	TIMEZONE Zone;
+	Zone.iMinutes = ReadPreference("timeZone", sValue, sizeof(sValue)) ? TimeZoneParseOffset(sValue) : 0;
+	Zone.uSummer = ReadPreference("summerTime", sValue, sizeof(sValue)) ? TimeZoneParseSummer(sValue) : SUMMERTIME_NONE;
+	gTimeZone = Zone;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 static void EntryToInfo(const INDEXENTRY *pEntry, SYSFILEINFO *pOut)
 {
@@ -230,7 +309,7 @@ bool SimpleFileSystem::CreateBootDisk(BootStatusMsg bootStatusMsg, const BOOTINF
 		return true;
 	}
 
-	uint uSectors = pBoot->uFileCount; //Directory entries, there are several in each sector.
+	uint uSectors = pBoot->uFileCount; //Directory entries, one in each sector.
 	for(uint uFile = 0; uFile < pBoot->uFileCount; uFile++)
 	{
 		const BOOTFILE *pFile = &pBoot->Files[uFile];
@@ -1417,7 +1496,7 @@ void SimpleFileSystem::BuildEntry(INDEXENTRY *pEntry, const char *sName, ushort 
 	strcpy(pEntry->sName, sName);
 	pEntry->uAttributes = FILEATTRIB_USED | uAttributes;
 	pEntry->uFirstBlock = uFirstBlock;
-	GetFileTime(&pEntry->Created);
+	GetUtcFileTime(&pEntry->Created);
 	pEntry->Modified = pEntry->Created;
 }
 
@@ -2159,7 +2238,7 @@ uint SimpleFileSystem::OpenFile(const char *sPath, uint uMode)
 			const uint uFirstBlock = Entry.uFirstBlock;
 			Entry.uFirstBlock = 0;
 			Entry.uSize = 0;
-			GetFileTime(&Entry.Modified);
+			GetUtcFileTime(&Entry.Modified);
 			if(!this->WriteEntry(pDisk, &Location, &Entry) || !this->FreeChain(pDisk, uFirstBlock))
 			{
 				return 0;
@@ -2612,7 +2691,7 @@ bool SimpleFileSystem::UpdateFileEntry(FILEHANDLE *pFile)
 
 	Entry.uFirstBlock = pFile->uFirstBlock;
 	Entry.uSize = pFile->uSize;
-	GetFileTime(&Entry.Modified);
+	GetUtcFileTime(&Entry.Modified);
 	return this->WriteEntry(pFile->pDisk, &pFile->Location, &Entry);
 }
 

@@ -8,6 +8,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/Utf8.H"
 #include "Common/STDLib.H"
 #include "Common/String.H"
 #include "Common/sprintf.H"
@@ -153,7 +154,7 @@ static bool ReadForm(ToolCall *pCall)
 		return false;
 	}
 	pCall->Print("form %u\n", uForm);
-	pCall->AddFont(pText);
+	pCall->AddText(pText);
 	free(pText);
 	return true;
 }
@@ -475,7 +476,7 @@ static bool Click(ToolCall *pCall)
 		{
 			return false;
 		}
-		const char *sText = pCall->FontText("text");
+		const char *sText = pCall->CleanText("text");
 		const List<FORMPLACE> Places = FindPlaces(pDescription, sText);
 		free(pDescription);
 		const uint uWhich = (uint)pCall->Number("which", 0);
@@ -581,7 +582,7 @@ static bool MoveMouse(ToolCall *pCall)
 
 static bool TypeText(ToolCall *pCall)
 {
-	const char *sText = pCall->FontText("text");
+	const char *sText = pCall->CleanText("text");
 	if(strlen(sText) > MAX_TYPED)
 	{
 		return pCall->Fail("That is too much to type: use the clipboard and Ctrl+V.");
@@ -704,21 +705,22 @@ static bool SetPicture(ToolCall *pCall, const uint *pPixels, int iFullWidth, int
 	return true;
 }
 
-static void PrintTextScreen(ToolCall *pCall, const SYSSCREENSTATE &State, const ushort *pText)
+static void PrintTextScreen(ToolCall *pCall, const SYSSCREENSTATE &State, const SCREENCELL *pText)
 {
-	char *sLine = new char[State.uWidth + 1];
+	char *sLine = new char[State.uWidth * UTF8_MAX_BYTES + 1];
 	for(uint uLine = 0; uLine < State.uHeight; uLine++)
 	{
-		uint uLength = 0;
+		uint uLength = 0;	//In bytes, without the spaces at the end.
+		uint uBytes = 0;
 		for(uint uColumn = 0; uColumn < State.uWidth; uColumn++)
 		{
-			const char c = (char)(pText[uLine * State.uWidth + uColumn] & 0xFF);
-			sLine[uColumn] = c ? c : ' ';
-			uLength = (sLine[uColumn] != ' ') ? uColumn + 1 : uLength;
+			const uint c = SCREENCELL_CHARACTER(pText[uLine * State.uWidth + uColumn]);
+			uBytes += Utf8Encode(c ? c : ' ', sLine + uBytes);
+			uLength = (c && c != ' ') ? uBytes : uLength;
 		}
 		sLine[uLength] = '\0';
-		pCall->AddFont(sLine);
-		pCall->AddFont("\n");
+		pCall->AddText(sLine);
+		pCall->AddText("\n");
 	}
 	delete[] sLine;
 }
@@ -746,7 +748,7 @@ static bool Screenshot(ToolCall *pCall)
 		pCall->Print("form %u \"%s\", %d x %d, positions count from its corner, which is at %d,%d of the screen\n", uForm, pForm->sTitle, iWidth, iHeight, pForm->iX, pForm->iY);
 	}
 	else{
-		ushort *pText = (ushort *)calloc(1, SCREEN_TEXT_BYTES);
+		SCREENCELL *pText = (SCREENCELL *)calloc(1, SCREEN_TEXT_BYTES);
 		//It can get another size between the two.
 		for(uint uTry = 0; uTry < 3 && pText && !bOK; uTry++)
 		{
@@ -820,9 +822,9 @@ static bool WaitFor(ToolCall *pCall)
 	const int iTimeout = pCall->Number("timeout_seconds", 10);
 	const uint uTimeout = (uint)((iTimeout < 0) ? 0 : (iTimeout > 600) ? 600 : iTimeout) * 1000;
 	const bool bGone = pCall->Bool("gone");
-	const char *sTitle = pCall->Has("form_title") ? pCall->FontText("form_title") : NULL;
-	const char *sText = pCall->Has("text") ? pCall->FontText("text") : NULL;
-	const char *sLog = pCall->Has("log_text") ? pCall->FontText("log_text") : NULL;
+	const char *sTitle = pCall->Has("form_title") ? pCall->CleanText("form_title") : NULL;
+	const char *sText = pCall->Has("text") ? pCall->CleanText("text") : NULL;
+	const char *sLog = pCall->Has("log_text") ? pCall->CleanText("log_text") : NULL;
 	const uint uProcess = (uint)pCall->Number("process_exit", 0);
 	if((sTitle ? 1 : 0) + (sText ? 1 : 0) + (sLog ? 1 : 0) + (uProcess ? 1 : 0) != 1)
 	{
@@ -894,7 +896,7 @@ static bool UseClipboard(ToolCall *pCall)
 	uint uLength;
 	if(pCall->Has("text"))
 	{
-		const char *sText = pCall->FontText("text");
+		const char *sText = pCall->CleanText("text");
 		if(!Clipboard::SetText(sText, strlen(sText)))
 		{
 			return pCall->Fail("The text is too long for the clipboard.");
@@ -907,7 +909,7 @@ static bool UseClipboard(ToolCall *pCall)
 	{
 		return pCall->Fail(Clipboard::HasPicture() ? "The clipboard has a picture." : Clipboard::HasFiles() ? "The clipboard has files." : "The clipboard is empty.");
 	}
-	pCall->AddFont(pText);
+	pCall->AddText(pText);
 	free(pText);
 	return true;
 }

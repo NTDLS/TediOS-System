@@ -77,6 +77,14 @@ private:
 	uint uStarted;		//When the function that now waits began, and how long it may take.
 	uint uTimeout;
 	char sError[TLS_ERROR_SIZE];
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedTlsConnection1(void);
+	virtual void ReservedTlsConnection2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

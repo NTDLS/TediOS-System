@@ -28,6 +28,7 @@ public:
 	bool SetBounds(int iX, int iY, uint uWidth, uint uHeight);
 	bool SetState(uint uState);	//FORMSTATE_*
 	bool SetTitle(const char *sTitle);
+	bool SetPointer(uint uShape);		//POINTER_*: what the mouse pointer looks like while this form gets the mouse.
 	bool SetIcon(const uint *pPixels);	//For the taskbar: FORM_ICON_SIZE * FORM_ICON_SIZE pixels of 0xAARRGGBB. NULL for none.
 	bool Activate(void);		//To the top, it gets the keys.
 	bool SetPreview(const FORMPREVIEW *pPreview);	//Where it would go if it was dropped now, NULL for nowhere. See SYS_FORM_SETPREVIEW.
@@ -54,6 +55,9 @@ private:
 	int iY;
 	uint uWidth;
 	uint uHeight;
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

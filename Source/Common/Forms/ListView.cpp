@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "../Utf8.H"
 #include "../STDLib.H"
 #include "../String.H"
 #include "FormDescription.h"
@@ -51,6 +52,8 @@ ListView::ListView(void)
 	this->iAnchor = -1;
 	this->bClickPending = false;
 	this->bClickDeselects = false;
+	this->bSingleClick = false;
+	this->uActivated = 0;
 	this->iBoxX = 0;
 	this->iBoxY = 0;
 	this->BoxTimer.SetInterval(BOX_SCROLL_TIME);
@@ -830,6 +833,14 @@ void ListView::OnMouseUp(const MOUSEEVENT *pMouse)
 		this->Invalidate();
 		this->ColumnResized.Raise(this);
 	}
+	//Last: it can change the rows. The second click of a double click is not another one.
+	if(this->bSingleClick && (pMouse->uChanged & MOUSEBUTTON_LEFT) && this->bOnRow && this->bItemPressed
+		&& !(pMouse->uModifiers & (KEYMOD_CTRL | KEYMOD_SHIFT)) && GetTickCount() - this->uActivated >= Application::Prefs()->DoubleClickTime())
+	{
+		this->bItemPressed = false;
+		this->uActivated = GetTickCount();
+		this->RowActivated.Raise(this);
+	}
 }
 
 void ListView::OnMouseLeave(void)
@@ -862,7 +873,7 @@ void ListView::OnDragLeave(void)
 
 void ListView::OnDoubleClick(void)
 {
-	if(this->bOnRow && this->iSelected >= 0)
+	if(!this->bSingleClick && this->bOnRow && this->iSelected >= 0)
 	{
 		this->RowActivated.Raise(this);
 	}
@@ -925,8 +936,8 @@ bool ListView::OnKeyDown(const KEYPRESS *pKey)
 		default:
 		{
 			//A letter: the next row that starts with it, after the selected one.
-			const char cLetter = ToUpper(pKey->cCharacter);
-			if(cLetter <= ' ' || !this->iRows)
+			const uint uLetter = (pKey->uCharacter < 128) ? ToUpper((char)pKey->uCharacter) : pKey->uCharacter;
+			if(uLetter <= ' ' || !this->iRows)
 			{
 				return false;
 			}
@@ -934,7 +945,9 @@ bool ListView::OnKeyDown(const KEYPRESS *pKey)
 			for(int iStep = 1; iStep <= this->iRows && iNew < 0; iStep++)
 			{
 				const int iRow = (this->iSelected + iStep + this->iRows) % this->iRows;
-				iNew = (ToUpper(this->Cell(iRow, 0)[0]) == cLetter) ? iRow : -1;
+				uint uByte = 0;
+				const uint uFirst = Utf8Next(this->Cell(iRow, 0), &uByte);
+				iNew = (((uFirst < 128) ? (uint)ToUpper((char)uFirst) : uFirst) == uLetter) ? iRow : -1;
 			}
 			if(iNew >= 0)
 			{
@@ -980,4 +993,18 @@ void ListView::OnLostFocus(void)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void ListView::ReservedListView1(void) {}
+void ListView::ReservedListView2(void) {}
+void ListView::ReservedListView3(void) {}
+void ListView::ReservedListView4(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+uint ListView::PointerAt(int iX, int iY)
+{
+	return (this->iSizing >= 0 || this->BorderAt(iX, iY) >= 0) ? POINTER_SIZEWE : Control::PointerAt(iX, iY);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

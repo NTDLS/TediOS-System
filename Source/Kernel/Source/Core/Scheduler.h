@@ -170,7 +170,7 @@ namespace Scheduler {
 	void SetFirstApicId(uint uApicId);
 	uint CpuCount(void);		//The CPUs that run.
 	bool IsFirstCpu(void);
-	uint IdleTime(uint uIndex);	//Milliseconds that this CPU had nothing to run.
+	ui64 IdleTime(uint uIndex);	//Milliseconds that this CPU had nothing to run.
 
 	//For Smp.cpp: gives the other CPU uIndex an idle thread and returns the top of its stack, 0 without memory. Then
 	//	that CPU calls RunCpu(), which does not return.

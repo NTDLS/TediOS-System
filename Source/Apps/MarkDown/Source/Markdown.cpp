@@ -1078,7 +1078,7 @@ void MarkdownParser::AddCharacter(uint uCode, int iLink)
 		}
 	}
 	const uint uBefore = this->pDoc->Letters.Length();
-	Charset::AddForFont(&this->pDoc->Letters, uCode);
+	Charset::AddText(&this->pDoc->Letters, uCode);
 	pSpan->iLength += (int)(this->pDoc->Letters.Length() - uBefore);
 }
 
@@ -1393,7 +1393,7 @@ int MarkdownParser::Link(const char *pText, int iLength, int iPos, int iLink)
 			const char *pAt = pText + iStart;
 			while(pAt < pText + iEnd)
 			{
-				Charset::AddForFont(&this->pDoc->Letters, Charset::NextUTF8(&pAt, pText + iEnd));
+				Charset::AddText(&this->pDoc->Letters, Charset::NextUTF8(&pAt, pText + iEnd));
 			}
 			pSpan->iLength = (int)(this->pDoc->Letters.Length() - pSpan->uText);
 		}
@@ -1512,7 +1512,7 @@ int MarkdownParser::Tag(const char *pText, int iLength, int iPos, int *pLink)
 				const char *pStop = Value.pText + Value.iLength;
 				while(Value.pText < pStop)
 				{
-					Charset::AddForFont(&this->pDoc->Letters, Charset::NextUTF8(&Value.pText, pStop));
+					Charset::AddText(&this->pDoc->Letters, Charset::NextUTF8(&Value.pText, pStop));
 				}
 				pSpan->iLength = (int)(this->pDoc->Letters.Length() - pSpan->uText);
 			}

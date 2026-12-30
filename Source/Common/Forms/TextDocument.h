@@ -119,6 +119,9 @@ private:
 	uint uNextId;
 	uint uSavedId;		//The top undo step when it was saved.
 	MERGEKIND LastMerge;
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

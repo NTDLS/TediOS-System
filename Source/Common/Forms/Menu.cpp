@@ -21,7 +21,7 @@
 #define TEXT_LEFT			26		//Room for the check mark.
 #define TEXT_RIGHT			20
 #define MIN_MENU_WIDTH		120
-#define CHECK_MARK			((char)251)
+#define CHECK_MARK			"\xE2\x88\x9A"	//The square root sign, in UTF-8.
 #define SHORTCUT_GAP		24
 #define REOPEN_TIME			250		//Milliseconds: the click that closed a menu does not open it again.
 #define SUBMENU_OVERLAP		3		//A submenu covers this much of the menu that opened it.
@@ -130,8 +130,7 @@ protected:
 			}
 			else if(pItem->bChecked)
 			{
-				const char sCheck[2] = { CHECK_MARK, 0 };
-				pPainter->DrawText(9, iTextY, sCheck, uColor);
+				pPainter->DrawText(9, iTextY, CHECK_MARK, uColor);
 			}
 			pPainter->DrawMnemonic(TEXT_LEFT, iTextY, pItem->Text(), uColor);
 			char sShortcut[24];
@@ -769,6 +768,13 @@ void ContextMenu::Choose(MenuItem *pItem)
 	this->Close();
 	pItem->Click.Raise(pItem);
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void ContextMenu::ReservedContextMenu1(void) {}
+void ContextMenu::ReservedContextMenu2(void) {}
+void MenuItem::ReservedMenuItem1(void) {}
+void MenuItem::ReservedMenuItem2(void) {}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

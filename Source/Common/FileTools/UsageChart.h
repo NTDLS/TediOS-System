@@ -25,6 +25,14 @@ private:
 
 	ui64 uUsed;
 	ui64 uCapacity;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedUsageChart1(void);
+	virtual void ReservedUsageChart2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -27,6 +27,10 @@ summerTime: none
 doubleClickTime: 500
 wheelLines: 3
 
+# A directory with .cur files that replace the shapes of the pointer: Arrow, IBeam, Hand, Busy, Working, SizeWE, SizeNS, SizeNWSE, SizeNESW,
+# Move, NotAllowed, Cross, Help and Up. A shape without a file there stays the standard one.
+pointers:
+
 # The font of all forms: one of System\Fonts by its name, like Roboto or Cascadia Mono, or System for the one of the BIOS.
 # The size is in points, from 8 to 12.
 font: Roboto

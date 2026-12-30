@@ -51,9 +51,9 @@ An image of the whole screen in the memory of the process. Colors are `0x00RRGGB
 | `void SetPixel(int iX, int iY, uint uColor)` | |
 | `void FillRect(int iX, int iY, int iRectWidth, int iRectHeight, uint uColor)`<br>`void DrawRect(int iX, int iY, int iRectWidth, int iRectHeight, uint uColor)` | A filled rectangle, or only its line |
 | `void DrawLine(int iX1, int iY1, int iX2, int iY2, uint uColor)`<br>`void DrawCircle(int iCenterX, int iCenterY, int iRadius, uint uColor)` | |
-| `void DrawText(int iX, int iY, const char *sText, uint uColor, int iScale)`<br>`void DrawChar(int iX, int iY, unsigned char cCharacter, uint uColor, int iScale)` | Text. Each pixel of the font becomes `iScale` pixels |
+| `void DrawText(int iX, int iY, const char *sText, uint uColor, int iScale)`<br>`void DrawChar(int iX, int iY, uint uCharacter, uint uColor, int iScale)` | Text. Each pixel of the font becomes `iScale` pixels |
 | `void DrawTextFit(int iX, int iY, const char *sText, uint uColor, int iMaxWidth)` | Ends with `...` when it is too wide |
-| `void DrawCell(int iX, int iY, unsigned char cCharacter, uint uColor, uint uBackground)` | A character with its background, the fast way to draw a grid of text |
+| `void DrawCell(int iX, int iY, uint uCharacter, uint uColor, uint uBackground)` | A character with its background, the fast way to draw a grid of text |
 | `void SaveRect(int iX, int iY, int iRectWidth, int iRectHeight, uint *pBuffer)`<br>`void RestoreRect(int iX, int iY, int iRectWidth, int iRectHeight, const uint *pBuffer)` | Copies a part to memory, and back |
 | `bool Show()`<br>`bool Show(int iX, int iY, int iRectWidth, int iRectHeight)` | Displays all of it, or a part |
 

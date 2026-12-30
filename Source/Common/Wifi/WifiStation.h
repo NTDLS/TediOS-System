@@ -227,6 +227,9 @@ private:
 	bool UseGroupKey(const byte *pData, uint uKeyData, bool bCheckSecurity);
 	bool SendKeyMessage(const byte *pReplay, uint uInfo, const byte *pNonce, const byte *pKeyData, uint uKeyData, bool bEncrypt);
 	bool CheckMic(const byte *pData, uint uBytes) const;
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

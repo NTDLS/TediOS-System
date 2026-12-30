@@ -11,7 +11,6 @@ Controls:
         Text: "&Edit"
       ViewMenu:
         Text: "&View"
-        Opening: OnViewOpening
         Items:
           BackItem:
             Text: "&Back"
@@ -38,12 +37,9 @@ Controls:
             Click: OnRefresh
           Separator1:
             Type: Separator
-          ExtensionsItem:
-            Text: "&Extensions of shortcuts"
-            Click: OnShowExtensions
-          HiddenItem:
-            Text: "&Hidden files"
-            Click: OnShowHidden
+          PreferencesItem:
+            Text: "&Preferences..."
+            Click: OnPreferences
       HelpMenu:
         Text: "&Help"
         Items:
@@ -80,13 +76,19 @@ Controls:
         Hint: Forward (Alt+Right)
         Enabled: false
         Click: OnForward
+      HistoryButton:
+        Hint: Recent places
+        DropDown: true
+        Enabled: false
+        Click: OnHistory
       UpButton:
         Icon: Icons/Up_16.png
         Hint: Up one directory (Backspace)
         Click: OnUp
   Address:
-    Type: TextBox
-    MaxLength: 511
+    Type: PathBar
+    Chosen: OnAddressChosen
+    Cancelled: OnAddressCancelled
   ReloadBar:
     Type: ToolBar
     Location: [0, 24]
@@ -164,23 +166,11 @@ Controls:
         Click: OnProperties
       Separator7:
         Type: Separator
-      ViewButton:
-        Icon: Icons/View_16.png
-        Text: View
-        Hint: What is displayed
-        DropDown: true
-        Click: OnViewButton
-  # What the View button opens.
-  ViewDrop:
-    Type: ContextMenu
-    Opening: OnViewOpening
-    Items:
-      DropExtensionsItem:
-        Text: "&Extensions of shortcuts"
-        Click: OnShowExtensions
-      DropHiddenItem:
-        Text: "&Hidden files"
-        Click: OnShowHidden
+      PreferencesButton:
+        Icon: Icons/Preferences_16.png
+        Text: Preferences
+        Hint: What is displayed, and how
+        Click: OnPreferences
   Tree:
     Type: TreeView
     MultiSelect: true
@@ -232,6 +222,6 @@ Controls:
   # Looks whether something has changed.
   DiskTimer:
     Type: Timer
-    Interval: 500
+    Interval: 200
     Enabled: true
     Tick: OnDiskTimer

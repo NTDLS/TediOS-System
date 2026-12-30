@@ -123,6 +123,16 @@ private:
 	bool bClickPending;					//A selected item was pressed: on release only it is selected, if not dragged.
 	bool bClickDeselects;				//When Ctrl was down with it.
 	ScrollBar Bar;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedListBox1(void);
+	virtual void ReservedListBox2(void);
+	virtual void ReservedListBox3(void);
+	virtual void ReservedListBox4(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -61,6 +61,7 @@ uint Launcher::Start(const char *sPath, const char *sArguments, const char *sDir
 uint Launcher::StartConsole(const char *sPath, const char *sArguments, const char *sDirectory, uint uColumns, uint uLines, uint *pId)
 {
 	SYSCONSOLESTART Options;
+	memset(&Options, 0, sizeof(Options));
 	Options.uWidth = (ushort)uColumns;
 	Options.uHeight = (ushort)uLines;
 	Options.bTextOnly = true;

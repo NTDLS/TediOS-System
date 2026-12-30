@@ -33,9 +33,9 @@
 #define SEARCH_WIDTH		190		//Less in a narrow form.
 #define SEARCH_SIZE			64
 #define HISTORY_SIZE		32		//How far Back goes.
-#define DISK_TIME			500		//Milliseconds between two looks at the disks.
 
 struct DIRECTORYWATCH;
+struct LOCALWATCH;
 
 //Of what the list displays of an item, see Refresh.cpp.
 uint ItemNumber(const SYSFILEINFO *pInfo);
@@ -60,6 +60,7 @@ private:
 	void SortItems(SYSFILEINFO *pItems, int iCount);
 	bool ReadItems(SYSFILEINFO **pOut, int *iOut);	//Those that the search box does not leave out.
 	bool MatchesSearch(const SYSFILEINFO *pInfo);
+	void UpdateTitle(void);					//After the current directory changed.
 	void FillList(void);					//The rows, from pItems.
 	void LoadList(void);
 	void PlaceControls(void);
@@ -75,6 +76,14 @@ private:
 	void RunCommand(uint uCommand);			//A button of the command bar.
 	void ClearSearch(void);
 	void Travel(bool bBack);				//Back or Forward.
+	void TravelSteps(bool bBack, int iSteps);	//Over several directories at once.
+	void ApplyView(void);					//What the settings of the tab "Files" of Preferences say.
+	void CheckTypedPaths(void);				//Forgets them when Preferences has deleted the file.
+	void RememberDirectory(void);			//For the next start, see VIEW_START_IN_LAST.
+	void OpenDirectory(const char *sPath);	//Here, or in another Explore, see VIEW_NEW_FORM.
+	void OnPreferences(Component *pSender);
+	void LoadTypedPaths(void);				//The paths that the user typed, for the path at the top,
+	void SaveTypedPaths(void);				//from and to TypedPaths.yaml.
 
 	//Refresh.cpp:
 	void Refresh(void);
@@ -85,6 +94,9 @@ private:
 	bool UpdateList(void);
 	void StartWatching(void);
 	void Watch(const char *sPath);
+	bool HasChanged(LOCALWATCH *pLocal);	//What a directory of this PC has to be read for again.
+	void EndWatch(LOCALWATCH *pLocal);
+	void EndUnwanted(void);					//The watches of directories that are closed now.
 	void WatchOpen(TreeNode *pNode);
 	bool CompareWatched(DIRECTORYWATCH *pWatch);
 	void CheckChanges(void);
@@ -97,8 +109,6 @@ private:
 	void OnListSort(Component *pSender);
 	void OnColumnResized(Component *pSender);
 	void OnBar(Component *pSender);
-	void OnViewOpening(Component *pSender);
-	void OnViewButton(Component *pSender);
 	void OnBack(Component *pSender);
 	void OnForward(Component *pSender);
 	void OnSearch(Component *pSender);
@@ -111,8 +121,6 @@ private:
 	void OnRename(Component *pSender);
 	void OnDelete(Component *pSender);
 	void OnProperties(Component *pSender);
-	void OnShowExtensions(Component *pSender);
-	void OnShowHidden(Component *pSender);
 	void OnTrashActivate(Component *pSender);
 	void OnRestore(Component *pSender);
 	void OnEmpty(Component *pSender);
@@ -121,6 +129,10 @@ private:
 	void OnUp(Component *pSender);
 	void OnRefresh(Component *pSender);
 	void OnAddress(Component *pSender);
+	void OnAddressChosen(Component *pSender);
+	void OnAddressCancelled(Component *pSender);
+	void OnHistory(Component *pSender);
+	void OnHistoryItem(Component *pSender);
 	void OnKeys(Component *pSender);
 	void OnAbout(Component *pSender);
 	void OnItemDrag(Component *pSender);
@@ -145,7 +157,7 @@ private:
 
 	void Open(int iItem);
 	void OpenFile(const char *sPath);
-	void OpenAddress(void);				//What the user typed as the path.
+	void OpenAddress(void);				//What the user typed as the path, or clicked in it.
 	void GoUp(void);
 	bool DropDirectory(Component *pTarget, char *sOut);	//The directory that a drop on the tree or the list goes into.
 	char **ReadNames(const char *sDirectory, int *iCount);	//The names in a directory, NULL if it failed.
@@ -157,6 +169,7 @@ private:
 	ContextMenu DiskMenu;		//On a disk in the tree.
 	ContextMenu TrashMenu;		//On the directory of the Trash Bin,
 	ContextMenu TrashItemMenu;	//and on what is in it.
+	ContextMenu HistoryMenu;	//The directories that Back and Forward go to.
 	bool bTrash;				//It is displayed.
 	int iTreeWidth;
 
@@ -176,8 +189,10 @@ private:
 	int iBack;
 	char *pForward[HISTORY_SIZE];	//and those that Back left.
 	int iForward;
+	bool bPathsSaved;			//The typed paths are in their file.
 	bool bTravelling;			//Navigate() is called by Back or Forward.
 	DIRECTORYWATCH *pWatches[2];	//For the disks of this PC, and the drives of a Remote Desktop client. NULL without memory.
+	LOCALWATCH *pLocal;				//What the kernel tells about the directories of this PC. NULL without memory.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

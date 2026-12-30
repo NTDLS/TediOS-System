@@ -81,7 +81,7 @@ typedef struct _tag_Elf_Note {
 } ELFNOTE;
 
 #define ELFNOTE_TEDIOS		"TediOS"
-#define ELFNOTE_VERSION		1		//Of ELFNOTE_TEDIOS: SYSCALL_VERSION as a uint, see Application/Note.cpp.
+#define ELFNOTE_VERSION		1		//Of ELFNOTE_TEDIOS: TEDIOS_ABI_MAJOR and TEDIOS_ABI_MINOR as two uints, see Application/Note.cpp.
 #define ELFNOTE_DRIVER		2		//Of ELFNOTE_TEDIOS, only in drivers: which devices it is for, see DRIVERNOTE in Core/Driver.h of the kernel.
 #define ELFNOTE_GNU			"GNU"
 #define ELFNOTE_BUILD_ID	3		//Of ELFNOTE_GNU: files with the same number are the same.

@@ -58,6 +58,9 @@ private:
 	const char *pHeaders;
 	const char *pBody;
 	uint uBody;
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

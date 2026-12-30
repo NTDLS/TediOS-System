@@ -65,7 +65,7 @@ static void HandleEvent(const KEYBOARDEVENT *pEvent)
 	{
 		if(!(pEvent->uFlags & EVENT_RELEASED) && pEvent->uCode < 128)
 		{
-			KBD->HandleCharacter((uchar)pEvent->uCode);
+			KBD->HandleCharacter(pEvent->uCode);
 		}
 	}
 	else if(!(pEvent->uFlags & EVENT_PAUSE)) //Nothing uses that one.

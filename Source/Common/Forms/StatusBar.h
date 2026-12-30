@@ -9,6 +9,9 @@
             this->Status.SetText("Ready");
             this->iLinePanel = this->Status.AddPanel(120);
             this->Status.SetPanelText(this->iLinePanel, "Line 1");
+
+        In the bottom right corner of a form that can be resized, it has a size grip: dragging it resizes the form. Not while
+        the form is maximized.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -38,6 +41,14 @@ private:
 	int iPanelCount;
 	int iPanelWidths[STATUSBAR_MAX_PANELS];
 	char *sPanelTexts[STATUSBAR_MAX_PANELS];
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedStatusBar1(void);
+	virtual void ReservedStatusBar2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

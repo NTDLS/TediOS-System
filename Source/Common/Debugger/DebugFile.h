@@ -95,6 +95,11 @@ public:
 	virtual ~DebugMemory(void) { }
 	virtual uint ReadMemory(ui64 /*uAddress*/, void * /*pOut*/, uint /*uBytes*/) { return 0; }	//Returns how many bytes are there.
 	bool ReadAddress(ui64 uAddress, ui64 *pOut) { return this->ReadMemory(uAddress, pOut, sizeof(*pOut)) == sizeof(*pOut); }
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedDebugMemory1(void);
+	virtual void ReservedDebugMemory2(void);
 };
 
 typedef struct _tag_Debug_Die {
@@ -307,6 +312,9 @@ private:
 	List<DEBUGSYMBOL> Symbols;		//Functions, by address.
 	List<DEBUGSYMBOL> Variables;
 	List<DEBUGFRAME> Frames;		//By address.
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 //"_ZN4Form7OnPaintEP7Painter" is "Form::OnPaint". The name itself if it is too difficult.

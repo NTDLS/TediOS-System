@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/Utf8.H"
 #include "Common/STDLib.H"
 #include "Common/sprintf.H"
 #include "Common/Ssh/TerminalKeys.h"
@@ -112,48 +113,13 @@ ushort Terminal::Attributes(void) const
 //Characters:
 
 //Characters that the screen does not have, but something like it. Each range has the text for its first ones, a space is one that there is nothing for.
-static const struct {
-	ushort uFirst;
-	const char *sSame;
-} gSimilar[] = {
-	{ 0x2010, "------" }, { 0x2018, "''''\"\"\"\"" }, { 0x2026, "." }, { 0x2032, "'\"" }, { 0x2039, "<>" }, { 0x2212, "-" }, { 0x2044, "/" },
-	{ 0x2713, "\xFB\xFB" }, { 0x2717, "xx" }, { 0x276F, ">" }, { 0x25CF, "\x07" }, { 0x25AA, "\xFE\xFE" }, { 0x25B6, "\x10\x10\x10" },
-	{ 0x25C0, "\x11\x11\x11" }, { 0x25C6, "\x04\x04" }, { 0x2605, "**" }, { 0x2581, "____\xDC\xDC\xDC" }, { 0x2589, "\xDB\xDB\xDB" },
-	{ 0x00A9, "c" }, { 0x00AE, "r" }, { 0x00B4, "'" }, { 0x00D7, "x" }, { 0x00D8, "O" }, { 0x00F8, "o" }, { 0x00C0, "AAAA" }, { 0x00C8, "E" },
-	{ 0x00CA, "EEIIII" }, { 0x00D2, "OOOO" }, { 0x00D9, "UUU" }, { 0x00E3, "a" }, { 0x00F5, "o" }, { 0x20AC, "E" }, { 0x2122, "t" },
-	//Lines: heavy, dashed and round ones as the light ones.
-	{ 0x2501, "\xC4\xB3\xB3\xC4\xC4\xB3\xB3\xC4\xC4\xB3\xB3" }, { 0x250D, "\xDA\xDA\xDA" }, { 0x2511, "\xBF\xBF\xBF" }, { 0x2515, "\xC0\xC0\xC0" },
-	{ 0x2519, "\xD9\xD9\xD9" }, { 0x251D, "\xC3\xC3\xC3\xC3\xC3\xC3\xC3" }, { 0x2525, "\xB4\xB4\xB4\xB4\xB4\xB4\xB4" },
-	{ 0x252D, "\xC2\xC2\xC2\xC2\xC2\xC2\xC2" }, { 0x2535, "\xC1\xC1\xC1\xC1\xC1\xC1\xC1" },
-	{ 0x253D, "\xC5\xC5\xC5\xC5\xC5\xC5\xC5\xC5\xC5\xC5\xC5\xC5\xC5\xC5\xC5\xC4\xC4\xB3\xB3" }, { 0x256D, "\xDA\xBF\xD9\xC0" },
-	{ 0x2574, "\xC4\xB3\xC4\xB3\xC4\xB3\xC4\xB3\xC4\xB3\xC4\xB3" }
-};
-
 //What the letters from ` to ~ are after ESC ( 0: lines.
 static const char gLineCharacters[] = "\x04\xB1\t\f\r\n\xF8\xF1\n\v\xD9\xBF\xDA\xC0\xC5\xC4\xC4\xC4\xC4_\xC3\xB4\xC1\xC2\xB3\xF3\xF2\xE3=\x9C\xFA";
 
-static uchar CharacterOf(uint uCode)
+//What a cell can display: not a control character.
+static uint CharacterOf(uint uCode)
 {
-	if(uCode >= ' ' && uCode < 127)
-	{
-		return (uchar)uCode;
-	}
-	for(uint uCharacter = 128; uCharacter < 256 + ' '; uCharacter++) //Those above first: the space is also in the first ones.
-	{
-		if(gCodePage[uCharacter % 256] == uCode)
-		{
-			return (uchar)uCharacter;
-		}
-	}
-	for(uint uRange = 0; uRange < sizeof(gSimilar) / sizeof(gSimilar[0]); uRange++)
-	{
-		const uint uAt = uCode - gSimilar[uRange].uFirst;
-		if(uCode >= gSimilar[uRange].uFirst && uAt < strlen(gSimilar[uRange].sSame))
-		{
-			return (uchar)gSimilar[uRange].sSame[uAt];
-		}
-	}
-	return '?';
+	return (uCode < ' ' || (uCode >= 0x7F && uCode < 0xA0)) ? '?' : uCode;
 }
 
 //Those that belong to the character before them.
@@ -228,9 +194,9 @@ bool Terminal::Start(TerminalAnswers *pAnswers, bool bLines)
 	SYSSCREENINFO Info;
 	SysCall(SYS_SCREEN_GETINFO, (uintptr_t)&Info);
 	const uint uCells = (uint)Info.uWidth * Info.uHeight;
-	this->pCells = (ushort *)malloc(uCells * sizeof(ushort));
-	this->pLines = (ushort *)malloc(MAX_LINES * Info.uWidth * sizeof(ushort));
-	if(!this->pCells || !this->pLines || !SysCall(SYS_SCREEN_READ, (uintptr_t)this->pCells, uCells * sizeof(ushort)))
+	this->pCells = (SCREENCELL *)malloc(uCells * sizeof(SCREENCELL));
+	this->pLines = (SCREENCELL *)malloc(MAX_LINES * Info.uWidth * sizeof(SCREENCELL));
+	if(!this->pCells || !this->pLines || !SysCall(SYS_SCREEN_READ, (uintptr_t)this->pCells, uCells * sizeof(SCREENCELL)))
 	{
 		return false;
 	}
@@ -247,15 +213,15 @@ void Terminal::Flush(void)
 	const uint uPage = this->uColumns * this->uRows;
 	if(this->uLines)
 	{
-		ushort *pPage = (ushort *)malloc(uPage * sizeof(ushort));
+		SCREENCELL *pPage = (SCREENCELL *)malloc(uPage * sizeof(SCREENCELL));
 		Console::SetAttributes(this->uPlain);
 		for(uint uDone = 0; pPage && uDone < this->uLines; uDone += this->uRows)
 		{
 			const uint uLeft = this->uLines - uDone;
 			const uint uPart = (uLeft < this->uRows) ? uLeft : this->uRows;
-			memcpy(pPage, this->pLines + uDone * this->uColumns, uPart * this->uColumns * sizeof(ushort));
-			memcpy(pPage + uPart * this->uColumns, this->pCells, (this->uRows - uPart) * this->uColumns * sizeof(ushort));
-			SysCall(SYS_SCREEN_WRITE, (uintptr_t)pPage, uPage * sizeof(ushort));
+			memcpy(pPage, this->pLines + uDone * this->uColumns, uPart * this->uColumns * sizeof(SCREENCELL));
+			memcpy(pPage + uPart * this->uColumns, this->pCells, (this->uRows - uPart) * this->uColumns * sizeof(SCREENCELL));
+			SysCall(SYS_SCREEN_WRITE, (uintptr_t)pPage, uPage * sizeof(SCREENCELL));
 			Console::GotoXY(0, this->uRows - 1);
 			for(uint uLine = 0; uLine < uPart; uLine++)
 			{
@@ -265,7 +231,7 @@ void Terminal::Flush(void)
 		free(pPage);
 		this->uLines = 0;
 	}
-	SysCall(SYS_SCREEN_WRITE, (uintptr_t)this->pCells, uPage * sizeof(ushort));
+	SysCall(SYS_SCREEN_WRITE, (uintptr_t)this->pCells, uPage * sizeof(SCREENCELL));
 	Console::GotoXY(this->Now.uX, this->Now.uY);
 	if(this->bCursor)
 	{
@@ -300,7 +266,7 @@ void Terminal::ClearCells(uint uFirst, uint uEnd)
 {
 	POSITION Keep = this->Now;
 	this->Now.uStyle = 0;
-	const ushort uBlank = ' ' | this->Attributes();
+	const SCREENCELL uBlank = SCREENCELL_MAKE(' ', this->Attributes());
 	this->Now = Keep;
 	for(uint uCell = uFirst; uCell < uEnd; uCell++)
 	{
@@ -308,13 +274,13 @@ void Terminal::ClearCells(uint uFirst, uint uEnd)
 	}
 }
 
-void Terminal::KeepLine(const ushort *pLine)
+void Terminal::KeepLine(const SCREENCELL *pLine)
 {
 	if(this->uLines == MAX_LINES)
 	{
 		this->Flush();
 	}
-	memcpy(this->pLines + this->uLines * this->uColumns, pLine, this->uColumns * sizeof(ushort));
+	memcpy(this->pLines + this->uLines * this->uColumns, pLine, this->uColumns * sizeof(SCREENCELL));
 	this->uLines++;
 }
 
@@ -330,7 +296,7 @@ void Terminal::ScrollUp(uint uFrom, uint uCount, bool bHistory)
 			this->KeepLine(this->Line(uLine));
 		}
 	}
-	memmove(this->Line(uFrom), this->Line(uFrom + uCount), (uHeight - uCount) * this->uColumns * sizeof(ushort));
+	memmove(this->Line(uFrom), this->Line(uFrom + uCount), (uHeight - uCount) * this->uColumns * sizeof(SCREENCELL));
 	this->ClearCells((this->uBottom - uCount) * this->uColumns, this->uBottom * this->uColumns);
 }
 
@@ -338,7 +304,7 @@ void Terminal::ScrollDown(uint uFrom, uint uCount)
 {
 	const uint uHeight = this->uBottom - uFrom;
 	uCount = (uCount < uHeight) ? uCount : uHeight;
-	memmove(this->Line(uFrom + uCount), this->Line(uFrom), (uHeight - uCount) * this->uColumns * sizeof(ushort));
+	memmove(this->Line(uFrom + uCount), this->Line(uFrom), (uHeight - uCount) * this->uColumns * sizeof(SCREENCELL));
 	this->ClearCells(uFrom * this->uColumns, (uFrom + uCount) * this->uColumns);
 }
 
@@ -364,19 +330,19 @@ void Terminal::GoTo(uint uX, uint uY)
 }
 
 //After the last column the cursor stays there, and only the next character goes to the next line.
-void Terminal::PutCell(uchar cCharacter)
+void Terminal::PutCell(uint uCharacter)
 {
 	if(this->Now.bWrap && this->bAutoWrap)
 	{
 		this->Now.uX = 0;
 		this->LineFeed();
 	}
-	ushort *pCell = this->Line(this->Now.uY) + this->Now.uX;
+	SCREENCELL *pCell = this->Line(this->Now.uY) + this->Now.uX;
 	if(this->bInsert)
 	{
-		memmove(pCell + 1, pCell, (this->uColumns - this->Now.uX - 1) * sizeof(ushort));
+		memmove(pCell + 1, pCell, (this->uColumns - this->Now.uX - 1) * sizeof(SCREENCELL));
 	}
-	*pCell = cCharacter | this->Attributes();
+	*pCell = SCREENCELL_MAKE(uCharacter, this->Attributes());
 	if(this->Now.uX + 1 < this->uColumns)
 	{
 		this->Now.uX++;
@@ -394,7 +360,7 @@ void Terminal::PutCode(uint uCode)
 	}
 	if(this->Now.bLineCharacters[this->Now.uCharacterSet] && uCode >= '`' && uCode <= '~')
 	{
-		this->cLast = (uchar)gLineCharacters[uCode - '`'];
+		this->cLast = Cp437ToUnicode((byte)gLineCharacters[uCode - '`']);
 	}
 	else{
 		this->cLast = CharacterOf(uCode);
@@ -421,7 +387,7 @@ void Terminal::UseOther(bool bOther)
 	const uint uCells = this->uColumns * this->uRows;
 	if(bOther)
 	{
-		ushort *pNew = (ushort *)malloc(uCells * sizeof(ushort));
+		SCREENCELL *pNew = (SCREENCELL *)malloc(uCells * sizeof(SCREENCELL));
 		if(!pNew)
 		{
 			return;
@@ -744,11 +710,11 @@ void Terminal::Sequence(char cLast)
 			this->ScrollDown(this->uTop, uCount);
 			break;
 		case '@':
-			memmove(this->pCells + uHere + uPart, this->pCells + uHere, (uLineLeft - uPart) * sizeof(ushort));
+			memmove(this->pCells + uHere + uPart, this->pCells + uHere, (uLineLeft - uPart) * sizeof(SCREENCELL));
 			this->ClearCells(uHere, uHere + uPart);
 			break;
 		case 'P':
-			memmove(this->pCells + uHere, this->pCells + uHere + uPart, (uLineLeft - uPart) * sizeof(ushort));
+			memmove(this->pCells + uHere, this->pCells + uHere + uPart, (uLineLeft - uPart) * sizeof(SCREENCELL));
 			this->ClearCells(uLine + this->uColumns - uPart, uLine + this->uColumns);
 			break;
 		case 'X':

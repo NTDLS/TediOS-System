@@ -350,7 +350,7 @@ bool ImageBox::OnKeyDown(const KEYPRESS *pKey)
 		case KEY_PAGEUP:		this->ScrollBy(0, -iPage);			return true;
 		case KEY_PAGEDOWN:		this->ScrollBy(0, iPage);			return true;
 	}
-	switch(pKey->cCharacter)
+	switch(pKey->uCharacter)
 	{
 		case '+':
 		case '=':	this->ZoomIn();						return true;
@@ -359,6 +359,11 @@ bool ImageBox::OnKeyDown(const KEYPRESS *pKey)
 	}
 	return false;
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void ImageBox::ReservedImageBox1(void) {}
+void ImageBox::ReservedImageBox2(void) {}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

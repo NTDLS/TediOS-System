@@ -21,7 +21,7 @@
             this->Editor.Send(SCI_SETWRAPMODE, SC_WRAP_WORD);
 
     A position is a byte from the start of the text. Lines and columns are from 0.
-    The text has code page 437, like everywhere in TediOS, unless the application changes that: Send(SCI_SETCODEPAGE, SC_CP_UTF8).
+    The text is UTF-8, like everywhere in TediOS.
     An application that uses it names the directory in its Build.bat: BuildApplication.bat "%~dp0" NAME Forms Imaging Scintilla
     Only the thread with the forms can use it.
 */
@@ -214,6 +214,7 @@ protected:
 	virtual ContextMenu *ClickMenu(void);
 	virtual void OnPaint(Painter *pPainter);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
+	virtual uint PointerAt(int iX, int iY);
 	virtual void OnMouseMove(const MOUSEEVENT *pMouse);
 	virtual void OnMouseUp(const MOUSEEVENT *pMouse);
 	virtual void OnMouseLeave(void);
@@ -294,6 +295,16 @@ private:
 	bool bTipOver;					//And not under it.
 	Timer TipTimer;
 	int iTipAway;					//How often this timer has found the mouse somewhere else.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedScintillaEditor1(void);
+	virtual void ReservedScintillaEditor2(void);
+	virtual void ReservedScintillaEditor3(void);
+	virtual void ReservedScintillaEditor4(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

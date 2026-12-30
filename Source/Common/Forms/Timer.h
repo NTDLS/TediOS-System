@@ -34,6 +34,14 @@ private:
 	uint uRound;		//The call of RunTimers() that raised the last Tick.
 	bool bEnabled;
 	Timer *pNext;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedTimer1(void);
+	virtual void ReservedTimer2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

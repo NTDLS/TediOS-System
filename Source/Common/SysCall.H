@@ -15,15 +15,19 @@
         - Processes cannot use privileged instructions or I/O ports, or touch memory that is not theirs.
             The kernel terminates a process that tries.
 
-    Increment SYSCALL_VERSION when changing any number, parameter or structure in this file.
+    This is what applications are built against, and it stays: see "Documentation/Kernel/Compatibility.md" before changing anything.
+        - A new call gets the next free number of its group, and raises TEDIOS_ABI_MINOR. A number is never used again.
+        - A structure does not get larger. A new field takes the place of reserved ones, which are 0 in what a process passes to the kernel.
+        - An unused flag or value is refused, so that it can get a meaning later.
+    The build checks what it can, against "Source/Abi".
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "Types.H"
+#include "Version.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define SYSCALL_VERSION			64
 #define SYSCALL_INVALID			0xFFFFFFFFu //Returned for an unknown SYS_* number.
 #define PIPE_TIMEOUT			0xFFFFFFFFu //SYS_PIPE_READ
 #define PIPE_ERROR				0xFFFFFFFEu
@@ -42,450 +46,484 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//The groups of system calls: the second byte of their number.
+#define SYS_GROUP_MASK			0xFF00u
+#define SYS_GROUP_ATA			0x2000u
+#define SYS_GROUP_SFS			0x2100u
+#define SYS_GROUP_FILE			0x2200u
+#define SYS_GROUP_NETWORK		0x3000u
+
 enum SYSCALLNUMBER {
-	//Memory:
-	SYS_MEM_GROWHEAP = 1,		//(uint uPages) -> address of the new zeroed pages or NULL
-								//	The first call returns PROCESS_HEAP_ADDRESS, every next call continues where the last one ended.
-	SYS_MEM_GETINFO,			//(SYSMEMORYINFO *pOut)
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//Memory: 0x01xx.
+	SYS_MEM_GROWHEAP               = 0x0101,	//(uint uPages) -> address of the new zeroed pages or NULL
+												//	The first call returns PROCESS_HEAP_ADDRESS, every next call continues where the last one ended.
+	SYS_MEM_GETINFO                = 0x0102,	//(SYSMEMORYINFO *pOut)
+	SYS_MEM_RESERVE                = 0x0103,	//(uintptr_t uAt, uintptr_t uBytes, uintptr_t uAlignment) -> the address, 0 if it failed. Keeps addresses from
+												//	PROCESS_MEMORY_ADDRESS free for this process, without memory. uAt 0: anywhere. uAlignment 0: a page.
+	SYS_MEM_COMMIT                 = 0x0104,	//(uintptr_t uAddress, uintptr_t uBytes, uint uAccess) -> bool. Zeroed memory for the reserved pages that have none,
+												//	with MEMORYACCESS_*. Those that have memory keep what is in it, and their access.
+	SYS_MEM_DECOMMIT               = 0x0105,	//(uintptr_t uAddress, uintptr_t uBytes) -> bool. Frees the memory, the addresses stay reserved.
+	SYS_MEM_PROTECT                = 0x0106,	//(uintptr_t uAddress, uintptr_t uBytes, uint uAccess) -> bool. All of it has to be committed, except with
+												//	MEMORYACCESS_NONE, which leaves what is not.
+	SYS_MEM_RELEASE                = 0x0107,	//(uintptr_t uAddress, uintptr_t uBytes) -> bool. Frees the memory and the addresses, of all or part of what was
+												//	reserved.
 
-	//Screen:
-	SYS_SCREEN_PUTCH,			//(uchar cCharacter, bool bScroll)
-	SYS_SCREEN_PUTS,			//(const char *sText)
-	SYS_SCREEN_GOTOXY,			//(ushort uX, ushort uY)
-	SYS_SCREEN_SETATTRIB,		//(ushort uAttrib)
-	SYS_SCREEN_CLS,				//()
-	SYS_SCREEN_SHOWCURSOR,		//(bool bShow)
-	SYS_SCREEN_GETINFO,			//(SYSSCREENINFO *pOut)
-	SYS_SCREEN_READ,			//(void *pOut, uint uBytes) -> bool
-	SYS_SCREEN_WRITE,			//(const void *pIn, uint uBytes) -> bool
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//The text screen: 0x02xx.
+	SYS_SCREEN_PUTCH               = 0x0201,	//(uint uCharacter, bool bScroll). A code point, text is UTF-8.
+	SYS_SCREEN_PUTS                = 0x0202,	//(const char *sText)
+	SYS_SCREEN_GOTOXY              = 0x0203,	//(ushort uX, ushort uY)
+	SYS_SCREEN_SETATTRIB           = 0x0204,	//(ushort uAttrib)
+	SYS_SCREEN_CLS                 = 0x0205,	//()
+	SYS_SCREEN_SHOWCURSOR          = 0x0206,	//(bool bShow)
+	SYS_SCREEN_GETINFO             = 0x0207,	//(SYSSCREENINFO *pOut)
+	SYS_SCREEN_READ                = 0x0208,	//(void *pOut, uint uBytes) -> bool
+	SYS_SCREEN_WRITE               = 0x0209,	//(const void *pIn, uint uBytes) -> bool
 
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//Graphics: 0x03xx.
 	//Graphics. Every process starts in text mode, and the kernel returns to it when the process exits or starts another one.
 	//	Text that is printed in graphics mode becomes visible after that.
-	SYS_GRAPHICS_GETMODE,		//(uint uIndex, GRAPHICSMODE *pOut) -> bool, false if there are no more modes
-	SYS_GRAPHICS_START,			//(uint uWidth, uint uHeight) -> bool, only the sizes of SYS_GRAPHICS_GETMODE
-	SYS_GRAPHICS_STOP,			//()
-	SYS_GRAPHICS_DRAW,			//(const GRAPHICSIMAGE *pImage) -> bool, false in text mode or if it does not fit on the screen
-	SYS_GRAPHICS_GETFONT,		//(void *pOut) -> bool, the font of the BIOS, GRAPHICS_FONT_BYTES in size
+	SYS_GRAPHICS_GETMODE           = 0x0301,	//(uint uIndex, GRAPHICSMODE *pOut) -> bool, false if there are no more modes
+	SYS_GRAPHICS_START             = 0x0302,	//(uint uWidth, uint uHeight) -> bool, only the sizes of SYS_GRAPHICS_GETMODE
+	SYS_GRAPHICS_STOP              = 0x0303,	//()
+	SYS_GRAPHICS_DRAW              = 0x0304,	//(const GRAPHICSIMAGE *pImage) -> bool, false in text mode or if it does not fit on the screen
+	SYS_GRAPHICS_GETFONT           = 0x0305,	//(void *pOut) -> bool, the font of the BIOS, GRAPHICS_FONT_BYTES in size
 
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//Desktops and forms: 0x04xx.
 	//Desktops and forms, see "Documentation/Forms/Design.md". A process belongs to the desktop of the process that
 	//	started it. Processes use the Forms library, not these.
-	SYS_DESKTOP_CREATE,			//(uint uWidth, uint uHeight, uint uColor) -> bool. Turns the console of this process into a
-								//	desktop, in a size of SYS_GRAPHICS_GETMODE. False if it is on a desktop already.
-	SYS_DESKTOP_GETINFO,		//(SYSDESKTOPINFO *pOut) -> bool, false if this process is on no desktop.
-	SYS_DESKTOP_LIST,			//(SYSFORMINFO *pOut, uint uMaxCount) -> number of forms on the desktop of this process,
-								//	from the top down, also those that did not fit.
-	SYS_DESKTOP_SETWORKAREA,	//(int iX, int iY, uint uWidth, uint uHeight) -> bool. For the owner of the desktop: the
-								//	part of the screen that maximized forms get, all but the taskbar.
-	SYS_FORM_CREATE,			//(const FORMCREATE *pIn) -> the handle of a new form, 0 if it failed. It is hidden.
-	SYS_FORM_DESTROY,			//(uint uForm) -> bool
-	SYS_FORM_SETBOUNDS,			//(uint uForm, int iX, int iY, uint uWidth, uint uHeight) -> bool. A new size keeps the
-								//	pixels at the top left, and it is displayed in that size when it is drawn.
-	SYS_FORM_SETSTATE,			//(uint uForm, uint uState) -> bool, FORMSTATE_*. Also for the owner of the desktop.
-	SYS_FORM_SETTITLE,			//(uint uForm, const char *sTitle) -> bool
-	SYS_FORM_ACTIVATE,			//(uint uForm) -> bool. To the top of its layer, it gets the keys. For any form of the
-								//	desktop that this process is on, a minimized one is displayed again.
-	SYS_FORM_GETPIXELS,			//(uint uForm) -> address of the pixels of the form, uWidth * uHeight of 0x00RRGGBB. The
-								//	kernel uses the same memory. It moves when the form gets a new size.
-	SYS_FORM_DRAW,				//(uint uForm, uint uX, uint uY, uint uWidth, uint uHeight) -> bool. Displays a part of the
-								//	form, after the process has changed its pixels.
-	SYS_FORM_WAITEVENT,			//(FORMEVENT *pOut, uint uTimeout) -> bool, false if the time was up or CTRL+C came.
-								//	For all forms of this process.
+	SYS_DESKTOP_CREATE             = 0x0401,	//(uint uWidth, uint uHeight, uint uColor) -> bool. Turns the console of this process into a
+												//	desktop, in a size of SYS_GRAPHICS_GETMODE. False if it is on a desktop already.
+	SYS_DESKTOP_GETINFO            = 0x0402,	//(SYSDESKTOPINFO *pOut) -> bool, false if this process is on no desktop.
+	SYS_DESKTOP_LIST               = 0x0403,	//(SYSFORMINFO *pOut, uint uMaxCount) -> number of forms on the desktop of this process,
+												//	from the top down, also those that did not fit.
+	SYS_DESKTOP_SETWORKAREA        = 0x0404,	//(int iX, int iY, uint uWidth, uint uHeight) -> bool. For the owner of the desktop: the
+												//	part of the screen that maximized forms get, all but the taskbar.
+	SYS_FORM_CREATE                = 0x0405,	//(const FORMCREATE *pIn) -> the handle of a new form, 0 if it failed. It is hidden.
+	SYS_FORM_DESTROY               = 0x0406,	//(uint uForm) -> bool
+	SYS_FORM_SETBOUNDS             = 0x0407,	//(uint uForm, int iX, int iY, uint uWidth, uint uHeight) -> bool. A new size keeps the
+												//	pixels at the top left, and it is displayed in that size when it is drawn.
+	SYS_FORM_SETSTATE              = 0x0408,	//(uint uForm, uint uState) -> bool, FORMSTATE_*. Also for the owner of the desktop.
+	SYS_FORM_SETTITLE              = 0x0409,	//(uint uForm, const char *sTitle) -> bool
+	SYS_FORM_ACTIVATE              = 0x040A,	//(uint uForm) -> bool. To the top of its layer, it gets the keys. For any form of the
+												//	desktop that this process is on, a minimized one is displayed again.
+	SYS_FORM_GETPIXELS             = 0x040B,	//(uint uForm) -> address of the pixels of the form, uWidth * uHeight of 0x00RRGGBB. The
+												//	kernel uses the same memory. It moves when the form gets a new size.
+	SYS_FORM_DRAW                  = 0x040C,	//(uint uForm, uint uX, uint uY, uint uWidth, uint uHeight) -> bool. Displays a part of the
+												//	form, after the process has changed its pixels.
+	SYS_FORM_WAITEVENT             = 0x040D,	//(FORMEVENT *pOut, uint uTimeout) -> bool, false if the time was up or CTRL+C came.
+												//	For all forms of this process.
+	SYS_DESKTOP_JOIN               = 0x040E,	//(bool bJoin) -> bool, false if no desktop runs. With bJoin, a process that is on no
+												//	desktop gets on the one that runs, else it only looks.
+	SYS_DESKTOP_SETSIZE            = 0x040F,	//(uint uWidth, uint uHeight) -> bool. For a process on the desktop: another size of SYS_GRAPHICS_GETMODE. The forms
+												//	stay, and get a FORMEVENT_SCREENSIZE. False if it could not be set: it keeps the size that it had.
+	SYS_DESKTOP_PREFERENCES        = 0x0410,	//() -> bool, false if this process is on no desktop. Each process with a form on it gets a FORMEVENT_PREFERENCES.
+	SYS_DRAG_START                 = 0x0411,	//(uint uForm, const void *pIn, uint uBytes, uint uButton) -> bool. While this button is down on a form of this process: files
+												//	are dragged, in the format of CLIPBOARD_FILES. Until it is released, or Esc, no form gets the mouse or keys: the one
+												//	under the pointer gets FORMEVENT_DRAG, FORMEVENT_DRAGLEAVE and FORMEVENT_DROP, and in the end this one gets
+												//	FORMEVENT_DRAGEND. False if the button is up already.
+	SYS_DRAG_GET                   = 0x0412,	//(uint uId, void *pOut, uint uBytes) -> how many bytes were dragged, also if they did not fit. uId is the uData of the
+												//	event. 0 if something else is dragged since then.
+	SYS_FORM_SETPREVIEW            = 0x0413,	//(uint uForm, const FORMPREVIEW *pIn) -> bool. While a form is dragged: displays where it would go, below it and over all
+												//	other forms. NULL, or the end of the form, removes it. A desktop has one.
+	SYS_DESKTOP_CAPTURE            = 0x0414,	//(uint uForm, uint *pOut, uint uWidth, uint uHeight) -> bool. The pixels of any form of the desktop, also when others cover it
+												//	or when it is minimized. 0 for the whole screen as it is, without the pointer. False if it has another size than that.
+	SYS_FORM_DESCRIBE              = 0x0415,	//(uint uForm, char *pOut, uint uBytes, uint uTimeout) -> the length of the text, also if it did not fit. 0 if the form does
+												//	not answer. Any form: its process gets a FORMEVENT_DESCRIBE. See FormDescription.h for the text.
+	SYS_FORM_ANSWER                = 0x0416,	//(uint uId, const char *pIn, uint uBytes) -> bool, the answer to that event. False if nobody waits for it any more.
+	SYS_FORM_REQUESTCLOSE          = 0x0417,	//(uint uForm) -> bool. As if the user closes it: it can ask a question first. Any form.
+	SYS_FORM_SETICON               = 0x0418,	//(uint uForm, const uint *pIn) -> bool. FORM_ICON_SIZE * FORM_ICON_SIZE pixels of 0xAARRGGBB, for the taskbar. NULL for none.
+	SYS_FORM_GETICON               = 0x0419,	//(uint uForm, uint *pOut) -> bool, false if it has none. Any form of the desktop.
+	SYS_FORM_SETPOINTER            = 0x041A,	//(uint uForm, uint uShape) -> bool, POINTER_*. What the pointer looks like while this form gets the mouse.
 
-	//Keyboard:
-	SYS_KBD_GETTEXT,			//(char *sText, int iMaxSize, LINEINPUT *pLine) -> bool, false if CTRL+C cancelled it, or Ctrl+Z on an empty line ended the
-								//	input. Starts with an empty line, *pLine is 0.
-	SYS_KBD_GETKEY,				//(KEYPRESS *pOut, bool bWait) -> bool, false if no key has been pressed and bWait is false
-	SYS_KBD_GETBREAK,			//() -> bool, CTRL+C has been pressed
-	SYS_KBD_SETBREAK,			//(bool bValue) -> previous value
-	SYS_KBD_GETSTATE,			//(KEYSTATE *pOut) -> bool, the keys that are down now. False, and no keys, if another process has the
-								//	keyboard: its console must be in front, or on a desktop, the active form must be its own.
-
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//Keyboard and mouse: 0x05xx.
+	SYS_KBD_GETTEXT                = 0x0501,	//(char *sText, int iMaxSize, LINEINPUT *pLine) -> bool, false if CTRL+C cancelled it, or Ctrl+Z on an empty line ended the
+												//	input. Starts with an empty line, *pLine is 0.
+	SYS_KBD_GETKEY                 = 0x0502,	//(KEYPRESS *pOut, bool bWait) -> bool, false if no key has been pressed and bWait is false
+	SYS_KBD_GETBREAK               = 0x0503,	//() -> bool, CTRL+C has been pressed
+	SYS_KBD_SETBREAK               = 0x0504,	//(bool bValue) -> previous value
+	SYS_KBD_GETSTATE               = 0x0505,	//(KEYSTATE *pOut) -> bool, the keys that are down now. False, and no keys, if another process has the
+												//	keyboard: its console must be in front, or on a desktop, the active form must be its own.
 	//Mouse, only in graphics mode:
-	SYS_MOUSE_SHOWPOINTER,		//(bool bShow) -> bool, false if there is no mouse. Every process starts without the pointer.
-	SYS_MOUSE_GETEVENT,			//(MOUSEEVENT *pOut) -> bool, false if nothing has happened. Does not wait.
-	SYS_MOUSE_CAPTURE,			//(bool bCapture) -> bool. Hides the pointer and keeps it where it is, for SYS_MOUSE_GETMOTION. Only for the
-								//	process that has the keyboard, see SYS_KBD_GETSTATE. Ends when another form or console gets it.
-	SYS_MOUSE_GETMOTION,		//(MOUSEMOTION *pOut) -> bool, how far the mouse moved since the last time. False when it is not captured
-								//	(anymore).
+	SYS_MOUSE_SHOWPOINTER          = 0x0506,	//(bool bShow) -> bool, false if there is no mouse. Every process starts without the pointer.
+	SYS_MOUSE_GETEVENT             = 0x0507,	//(MOUSEEVENT *pOut) -> bool, false if nothing has happened. Does not wait.
+	SYS_MOUSE_CAPTURE              = 0x0508,	//(bool bCapture) -> bool. Hides the pointer and keeps it where it is, for SYS_MOUSE_GETMOTION. Only for the
+												//	process that has the keyboard, see SYS_KBD_GETSTATE. Ends when another form or console gets it.
+	SYS_MOUSE_GETMOTION            = 0x0509,	//(MOUSEMOTION *pOut) -> bool, how far the mouse moved since the last time. False when it is not captured
+												//	(anymore).
+	SYS_INPUT_WAIT                 = 0x050A,	//() Waits for a key or a mouse event, which the process can then get without waiting.
+												//	Also returns when CTRL+C has been pressed, see SYS_KBD_GETBREAK.
+	SYS_KBD_BREAKASKEY             = 0x050B,	//(bool bKey) -> previous value. With true, CTRL+C is a KEYPRESS for this process like all others, and ends no wait: for an
+												//	application that passes the keys on to another system. Every process starts without it.
+	SYS_KBD_HASKEY                 = 0x050C,	//() -> bool, a key was pressed that SYS_KBD_GETKEY has not taken yet. It stays.
 
-	SYS_INPUT_WAIT,				//() Waits for a key or a mouse event, which the process can then get without waiting.
-								//	Also returns when CTRL+C has been pressed, see SYS_KBD_GETBREAK.
-
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//Serial ports: 0x06xx.
 	//Serial ports, 0 is COM1. The log of the kernel stops while a process uses COM1. The kernel closes the ports when the
 	//	process exits or starts another one.
-	SYS_SERIAL_OPEN,			//(uint uPort) -> bool, false if there is no such port
-	SYS_SERIAL_CLOSE,			//(uint uPort)
-	SYS_SERIAL_READ,			//(uint uPort, void *pOut, uint uBytes) -> bytes read. Does not wait.
-	SYS_SERIAL_WRITE,			//(uint uPort, const void *pIn, uint uBytes) -> bool
-	SYS_SERIAL_WAIT,			//(uint uMilliseconds) Waits until there is something to read, or CTRL+C has been pressed.
+	SYS_SERIAL_OPEN                = 0x0601,	//(uint uPort) -> bool, false if there is no such port
+	SYS_SERIAL_CLOSE               = 0x0602,	//(uint uPort)
+	SYS_SERIAL_READ                = 0x0603,	//(uint uPort, void *pOut, uint uBytes) -> bytes read. Does not wait.
+	SYS_SERIAL_WRITE               = 0x0604,	//(uint uPort, const void *pIn, uint uBytes) -> bool
+	SYS_SERIAL_WAIT                = 0x0605,	//(uint uMilliseconds) Waits until there is something to read, or CTRL+C has been pressed.
 
-	//Time:
-	SYS_TIME_GETTIME,			//(SystemTime *pOut)
-	SYS_TIME_GETDATE,			//(SystemDate *pOut)
-	SYS_TIME_GETTICKS,			//() -> milliseconds since boot
-	SYS_TIME_SLEEP,				//(milliseconds) -> 1, or 0 when CTRL+C ended it early. Uses no CPU meanwhile.
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//Time: 0x07xx.
+	SYS_TIME_GETTIME               = 0x0701,	//(SystemTime *pOut)
+	SYS_TIME_GETDATE               = 0x0702,	//(SystemDate *pOut)
+	SYS_TIME_GETTICKS              = 0x0703,	//() -> milliseconds since boot, 64 bits
+	SYS_TIME_SLEEP                 = 0x0704,	//(milliseconds) -> 1, or 0 when CTRL+C ended it early. Uses no CPU meanwhile.
+	SYS_TIME_GETUTC                = 0x0705,	//(SYSFILETIME *pOut). Now in UTC, like the times of files.
 
-	//Physical disks:
-	SYS_ATA_GETCHANNELCOUNT,	//() -> count
-	SYS_ATA_GETCHANNEL,			//(ushort uChannel, SYSCHANNELINFO *pOut) -> bool
-	SYS_ATA_GETDISK,			//(ushort uChannel, ushort uDisk, ATADISKINFO *pOut) -> bool
-	SYS_ATA_ZEROSECTORS,		//(ushort uChannel, ushort uDisk, uint uStartSector, uint uCount) -> bool, uCount <= 255. Disks have
-								//	at most 2^32 sectors of 512 bytes: 2 TB.
-	SYS_ATA_DEBUG,				//()
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//Processes: 0x08xx.
+	SYS_PROCESS_RUN                = 0x0801,	//(const char *sPath, const char *sArguments, int *pExitCode, uint uInputId) -> PROCESSRESULT, returns
+												//	when the process exits. The id is of SYS_INPUT_CREATE, INPUT_OWN or INPUT_NONE.
+	SYS_PROCESS_GETARGUMENTS       = 0x0802,	//(char *sOut, uint uMaxSize) -> the length of the text that SYS_PROCESS_RUN was called with, also if
+												//	it did not fit
+	SYS_PROCESS_GETPATH            = 0x0803,	//(char *sOut, uint uMaxSize), the file of the process, like "C:\Apps\FileMan.bxe".
+	SYS_PROCESS_GETDIRECTORY       = 0x0804,	//(char *sOut, uint uMaxSize), the current directory, like "C:\Folder". Empty if it has none.
+	SYS_PROCESS_SETDIRECTORY       = 0x0805,	//(const char *sPath) -> bool, a complete path of a directory that exists.
+												//	A process starts in the current directory of the process that started it.
+	SYS_PROCESS_START              = 0x0806,	//(const char *sPath, const char *sArguments, uint *pId) -> PROCESSRESULT, PROCESS_EXITED
+												//	if it started. It runs at the same time, on a console of its own: see SYS_PROCESS_SHOW.
+	SYS_PROCESS_WAIT               = 0x0807,	//(uint uId, uint uTimeout, int *pExitCode) -> PROCESSRESULT of the process when it exited,
+												//	PROCESS_RUNNING if the time was up or CTRL+C came first. PROCESS_NOT_FOUND once the
+												//	kernel has freed a started process: wait before it exits to get its result.
+	SYS_PROCESS_KILL               = 0x0808,	//(uint uId) -> bool. Terminates the process, and the processes that it runs and waits for. For a
+												//	process that exited and whose console this one hosts: throws that away.
+	SYS_PROCESS_SHOW               = 0x0809,	//(uint uId) -> bool. Brings the console of the process to the front, false if there is no
+												//	such process. Alt+F1 goes back to the console of the shell.
+	SYS_PROCESS_LIST               = 0x080A,	//(PROCESSINFO *pOut, uint uMaxCount) -> number of processes, also those that did not fit.
+												//	Nothing is kept of a process that has exited.
+	SYS_PROCESS_GETID              = 0x080B,	//() -> the id of this process.
+	//Environment variables, like PATH. Each process has its own, and starts with a copy of those of the process that
+	//	started it. Names are not case sensitive.
+	SYS_ENV_GET                    = 0x080C,	//(const char *sName, char *sOut, uint uMaxSize) -> the length of the value, also if it did not fit. 0 if there is no such variable
+	SYS_ENV_SET                    = 0x080D,	//(const char *sName, const char *sValue) -> bool, an empty value removes it
+												//	False if the name is not valid (letters, digits and _) or there is no room.
+	SYS_ENV_ENUM                   = 0x080E,	//(uint uIndex, char *sOut, uint uMaxSize) -> the length of "NAME=value" of each, also if it did not fit. 0 after the last
+	SYS_EXIT                       = 0x080F,	//(int iExitCode) Terminates the process, does not return.
+	SYS_ABORT                      = 0x0810,	//(const char *sReason) Terminates the process as crashed, does not return.
+	SYS_INSTANCE_CLAIM             = 0x0811,	//(const char *sKey) -> bool. False if another process of the same application, on the same desktop, has this key: its
+												//	form comes to the front. Otherwise the key is that of this process now. Upper and lower case are the same.
+	SYS_INSTANCE_SETKEY            = 0x0812,	//(const char *sKey) -> bool. Another key for this process.
+	SYS_PROCESS_GETFAILEDVERSION   = 0x0813,	//() -> the TEDIOS_VERSION() that the application needs for which SYS_PROCESS_RUN or START of this process last returned
+												//	PROCESS_TOO_OLD or PROCESS_TOO_NEW.
 
-	//File system:
-	SYS_SFS_GETDISK,			//(const char *sPath, SYSSFSDISKINFO *pOut) -> bool
-	SYS_SFS_FORMATSTEP,			//(ushort uChannel, ushort uDisk, uint uStep, uint *uTotalSteps) -> bool
-								//	Call with uStep from 0 to (uTotalSteps - 1) to format a disk.
-	SYS_SFS_GETFREE,			//(const char *sPath, ui64 *uBytes) -> bool, free space on the disk
-	SYS_SFS_GETERROR,			//() -> SFSERROR_*, the reason that the last of the calls below failed
-	SYS_SFS_LISTDISKS,			//(SYSDISKINFO *pOut, uint uMaxCount) -> count, all disks with a letter, by letter
-	SYS_SFS_WRITEBOOT,			//(const char *sPath, const void *pCode, uint uBytes, bool bUefi) -> bool, writes the boot loader
-								//	"boot\diskboot.bin" to the disk of the path, so that the BIOS can start TediOS from it. With bUefi, it is
-								//	"boot\efiboot.bin" for a PC with UEFI. SFSERROR_DISK_FULL if formatting has not left room for that,
-								//	which 0 bytes only ask.
-
-	SYS_SFS_READBLOCKS,			//(const char *sPath, uint uBlock, uint uCount, void *pOut) -> bool, blocks of the disk as they are,
-								//	see "Common/SFSFormat.H". At most SFS_MAX_READ_BLOCKS. Block 0 has the size of a block.
-	SYS_SFS_GETCHANGES,			//(const char *sPath) -> a number that changes when anything is written to the disk
-
-	SYS_SFS_REPAIR,				//(const char *sPath, SFSREPAIR *pInOut) -> bool, changes the map, a directory entry or a block of a disk
-								//	directly, see "Common/SFSFormat.H". Refused while a file on the disk is open.
-	SYS_SFS_RECOVER,			//(ushort uChannel, ushort uDisk, bool bWrite) -> bool. Makes the superblock of a disk again, from what
-								//	else is on it. Without bWrite, only says if a disk without a letter needs it and if it can be done.
-	SYS_SFS_MOVE,				//(const char *sPath, SFSMOVE *pInOut) -> bool, moves blocks of a file or directory to free ones,
-								//	see "SFSFormat.H"
-	SYS_SFS_SYNC,				//(const char *sPath) -> bool, writes what the write cache has of the disk of the path to it, or of
-								//	all disks with NULL or "". False if a disk could not be written.
-	SYS_SFS_GETCACHE,			//(SYSIOCACHEINFO *pOut), the settings of the write cache, and what it does
-	SYS_SFS_SETCACHE,			//(const SYSIOCACHESETTINGS *pIn) -> bool, writes what it has, and uses the new settings. False with
-								//	SFSERROR_NO_MEMORY if there is not enough, and then the cache is off.
-
-	//Files and directories. Paths look like "C:\Folder\File.txt", and always start at the root directory.
-	//New calls for disks and files go before SYS_DIR_READ: the kernel locks the disks for all from SYS_ATA_GETCHANNELCOUNT to there.
-	SYS_FILE_OPEN,				//(const char *sPath, uint uMode) -> handle, or 0 if it failed
-	SYS_FILE_CLOSE,				//(uint uHandle) -> bool
-	SYS_FILE_READ,				//(uint uHandle, void *pOut, uint uBytes) -> bytes read, 0 at the end of the file, or FILE_ERROR
-	SYS_FILE_WRITE,				//(uint uHandle, const void *pIn, uint uBytes) -> bytes written, less than uBytes if it failed
-	SYS_FILE_SEEK,				//(uint uHandle, ui64 uPosition) -> bool, not past the end of the file
-	SYS_FILE_SETSIZE,			//(uint uHandle, ui64 uSize) -> bool, makes an open file smaller. Needs FILE_WRITE.
-	SYS_FILE_GETINFO,			//(const char *sPath, SYSFILEINFO *pOut) -> bool, also for directories
-	SYS_FILE_DELETE,			//(const char *sPath) -> bool
-	SYS_DIR_CREATE,				//(const char *sPath) -> bool
-	SYS_DIR_DELETE,				//(const char *sPath) -> bool, only if it is empty
-	SYS_FILE_RENAME,			//(const char *sFrom, const char *sTo) -> bool, renames or moves a file or directory
-								//	Only on the same disk, and never into a file that exists.
-	SYS_FILE_SETTIME,			//(const char *sPath, const SYSFILETIME *pModified) -> bool, when a file or directory was changed
-	SYS_FILE_SETATTRIBUTES,		//(const char *sPath, uint uAttributes) -> bool, those of FILEATTRIB_CHANGEABLE. The others stay as they are.
-	SYS_FILE_GETSIZE,			//(uint uHandle) -> ui64, the size of the open file, also after another handle changed it, or
-								//	FILE_NO_SIZE
-	SYS_FILE_LOCK,				//(uint uHandle, ui64 uStart, ui64 uLength, uint uMode, uint uTimeout) -> bool. Locks bytes uStart to
-								//	uStart + uLength - 1, or unlocks them with FILE_LOCK_NONE. When another handle has a lock there that
-								//	does not allow it, waits until that one is gone, at most uTimeout milliseconds (0 never waits,
-								//	WAIT_FOREVER until then). False with SFSERROR_LOCKED when the time ran out, or when CTRL+C stopped the
-								//	wait. A lock can be past the end of the file.
-	SYS_FILE_SYNC,				//(uint uHandle) -> bool, what was written to the file, and everything else of its disk, is on the
-								//	disk when it returns. Without it, the write cache can keep it up to SYSIOCACHESETTINGS.uFlushAfter.
-	SYS_FILE_WAITUNLOCK,		//(uint uTimeout) -> bool, waits until any handle gives back a lock, or closes with one. False if the
-								//	time ran out first. For waiting on several locks at once, then trying them again.
-	SYS_DIR_READ,				//(const char *sPath, uint *uPosition, SYSFILEINFO *pOut, uint uMaxCount) -> count, 0 at the end
-								//	Start with *uPosition = 0, the kernel updates it. Returns FILE_ERROR if it failed.
-
-	//Processes:
-	SYS_PROCESS_RUN,			//(const char *sPath, const char *sArguments, int *pExitCode, uint uInputId) -> PROCESSRESULT, returns
-								//	when the process exits. The id is of SYS_INPUT_CREATE, INPUT_OWN or INPUT_NONE.
-	SYS_PROCESS_GETARGUMENTS,	//(char *sOut, uint uMaxSize) -> the length of the text that SYS_PROCESS_RUN was called with, also if
-								//	it did not fit
-	SYS_PROCESS_GETPATH,		//(char *sOut, uint uMaxSize), the file of the process, like "C:\Apps\FileMan.bxe".
-	SYS_PROCESS_GETDIRECTORY,	//(char *sOut, uint uMaxSize), the current directory, like "C:\Folder". Empty if it has none.
-	SYS_PROCESS_SETDIRECTORY,	//(const char *sPath) -> bool, a complete path of a directory that exists.
-								//	A process starts in the current directory of the process that started it.
-	SYS_PROCESS_START,			//(const char *sPath, const char *sArguments, uint *pId) -> PROCESSRESULT, PROCESS_EXITED
-								//	if it started. It runs at the same time, on a console of its own: see SYS_PROCESS_SHOW.
-	SYS_PROCESS_WAIT,			//(uint uId, uint uTimeout, int *pExitCode) -> PROCESSRESULT of the process when it exited,
-								//	PROCESS_RUNNING if the time was up or CTRL+C came first. PROCESS_NOT_FOUND once the
-								//	kernel has freed a started process: wait before it exits to get its result.
-	SYS_PROCESS_KILL,			//(uint uId) -> bool. Terminates the process, and the processes that it runs and waits for. For a
-								//	process that exited and whose console this one hosts: throws that away.
-	SYS_PROCESS_SHOW,			//(uint uId) -> bool. Brings the console of the process to the front, false if there is no
-								//	such process. Alt+F1 goes back to the console of the shell.
-	SYS_PROCESS_LIST,			//(PROCESSINFO *pOut, uint uMaxCount) -> number of processes, also those that did not fit.
-								//	Nothing is kept of a process that has exited.
-	SYS_PROCESS_GETID,			//() -> the id of this process.
-
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//Consoles, pipes and inputs: 0x09xx.
 	//Hosted consoles: a process that displays the console of another one in its form, like Cmd. Processes use the
 	//	ConsoleView of the Forms library, not these. uId is the process that SYS_CONSOLE_START started, only its host can
 	//	use these. When the host ends, so does that process.
-	SYS_CONSOLE_START,			//(const char *sPath, const char *sArguments, uint *pId, const SYSCONSOLESTART *pOptions) ->
-								//	PROCESSRESULT, like SYS_PROCESS_START, but this process is the host of its console. A process
-								//	on it that uses graphics gets the whole screen until it stops. pOptions can be NULL.
-	SYS_CONSOLE_GETINFO,		//(uint uId, SYSCONSOLEINFO *pOut) -> bool. After this, the next change of the console posts
-								//	a FORMEVENT_CONSOLE. False once it was killed, its text is gone then.
-	SYS_CONSOLE_READ,			//(uint uId, uint uLine, uint uCount, ushort *pOut) -> bool. Lines as SYSCONSOLEINFO counts
-								//	them, uWidth characters each: the low byte is the character, the high one its colors.
-	SYS_CONSOLE_SENDKEY,		//(uint uId, const KEYPRESS *pKey) -> bool, false if it ended or does not read its keys.
-	SYS_CONSOLE_BREAK,			//(uint uId) -> bool. CTRL+C, for the process that runs on the console now.
-	SYS_CONSOLE_WAIT,			//(uint uId, uint uTimeout) -> bool. Waits for the next change after SYS_CONSOLE_GETINFO, for a
-								//	host without forms. False if the time was up, CTRL+C came, or there is no such console.
+	SYS_CONSOLE_START              = 0x0901,	//(const char *sPath, const char *sArguments, uint *pId, const SYSCONSOLESTART *pOptions) ->
+												//	PROCESSRESULT, like SYS_PROCESS_START, but this process is the host of its console. A process
+												//	on it that uses graphics gets the whole screen until it stops. pOptions can be NULL.
+	SYS_CONSOLE_GETINFO            = 0x0902,	//(uint uId, SYSCONSOLEINFO *pOut) -> bool. After this, the next change of the console posts
+												//	a FORMEVENT_CONSOLE. False once it was killed, its text is gone then.
+	SYS_CONSOLE_READ               = 0x0903,	//(uint uId, uint uLine, uint uCount, SCREENCELL *pOut) -> bool. Lines as SYSCONSOLEINFO counts
+												//	them, uWidth cells each.
+	SYS_CONSOLE_SENDKEY            = 0x0904,	//(uint uId, const KEYPRESS *pKey) -> bool, false if it ended or does not read its keys.
+	SYS_CONSOLE_BREAK              = 0x0905,	//(uint uId) -> bool. CTRL+C, for the process that runs on the console now.
+	SYS_CONSOLE_WAIT               = 0x0906,	//(uint uId, uint uTimeout) -> bool. Waits for the next change after SYS_CONSOLE_GETINFO, for a
+												//	host without forms. False if the time was up, CTRL+C came, or there is no such console.
+	//Pipes: a process whose text goes to the process that started it. Use PipedProcess, not these.
+	SYS_PIPE_START                 = 0x0907,	//(const char *sPath, const char *sArguments, uint uInputId, uint *pId) -> PROCESSRESULT, like
+												//	SYS_PROCESS_START. The id is of SYS_INPUT_CREATE, INPUT_OWN or INPUT_NONE.
+	SYS_PIPE_READ                  = 0x0908,	//(uint uId, void *pOut, uint uBytes, uint uTimeout) -> bytes read, 0 when the process exited
+												//	and all was read, PIPE_TIMEOUT if the time was up or CTRL+C came, or PIPE_ERROR.
+	SYS_PIPE_CLOSE                 = 0x0909,	//(uint uId, int *pExitCode) -> PROCESSRESULT, PROCESS_RUNNING if it had not ended: this ends it.
+	SYS_PIPE_GETINPUT              = 0x090A,	//(void *pOut, uint uBytes) -> bytes, 0 at the end, without input, or when CTRL+C came. Waits until there are some.
+												//	For the process that was started.
+	SYS_PIPE_GETSTATE              = 0x090B,	//() -> PIPESTATE_*: does the text of this process go to a pipe, and does it have an input?
+	//Inputs: bytes that this process writes, and another one reads with SYS_PIPE_GETINPUT, both at the same time.
+	SYS_INPUT_CREATE               = 0x090C,	//(uint uSize) -> id, or 0 without memory. It holds uSize bytes that were not read yet, at most PIPE_MAX_INPUT.
+	SYS_INPUT_WRITE                = 0x090D,	//(uint uId, const void *pIn, uint uBytes) -> bool. Waits while it is full. False if CTRL+C came, or if every
+												//	process that had it has ended.
+	SYS_INPUT_END                  = 0x090E,	//(uint uId), that was all. It is freed once nobody reads it any more. When no process had it yet, it waits for one:
+												//	then a second call frees it.
+	//Consoles that run already, see HostedConsole.
+	SYS_CONSOLE_ATTACH             = 0x090F,	//(uint uProcessId, uint *pId) -> bool. This process becomes the host of the console that
+												//	the process is on. *pId is its id for the other SYS_CONSOLE_* calls. False for the
+												//	first console, one of a desktop, one with a host, in graphics mode, or with a pipe.
+	SYS_CONSOLE_DETACH             = 0x0910,	//(uint uId) -> bool. Lets go of an attached console, its processes go on. The same happens
+												//	when the host ends.
 
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//Threads: 0x0Axx.
 	//Threads of a process. They share its memory, files and console, and run on all CPUs at once. Use CreateThread()
 	//	and the MUTEX and EVENT of "Common/Application/API.h", which only make these calls when a thread has to wait.
-	SYS_THREAD_CREATE,			//(void *pEntry, void *pStack, void *pArgument, uint *pId) -> bool. The thread starts at
-								//	the entry address, with rsp at the stack address and the argument in rdi, like a function
-								//	that was called with it. The process provides the stack.
-	SYS_THREAD_EXIT,			//(int iExitCode), ends this thread. The process exits when its last thread did, or when
-								//	any thread calls SYS_PROCESS_EXIT or crashes.
-	SYS_THREAD_WAIT,			//(uint uId, uint uTimeout, int *pExitCode) -> PROCESSRESULT: PROCESS_EXITED once the
-								//	thread ended, then its id is gone. PROCESS_RUNNING if the time was up or CTRL+C came,
-								//	PROCESS_NOT_FOUND if this process has no such thread.
-	SYS_THREAD_GETID,			//() -> the id of this thread, unique in the whole system.
-	SYS_THREAD_WAITON,			//(const uint *pAddress, uint uExpected, uint uTimeout) -> WAITON_*. Waits until
-								//	SYS_THREAD_WAKE for the address, if it still holds uExpected. A wake can also come
-								//	for another address: check again.
-	SYS_THREAD_WAKE,			//(const uint *pAddress), wakes every thread of this process that waits on the address.
-	SYS_THREAD_YIELD,			//(), gives the rest of the time slice to another thread that is ready.
-	SYS_THREAD_SETBASE,			//(void *pBase) -> bool. The address in the register FS while this thread runs, 0 at its start. Instructions with
-								//	"fs:" use it: that is where the variables of a thread are, see Threads.cpp.
-	SYS_THREAD_CPUCOUNT,		//() -> the number of CPUs that run threads, 1 or more. That many threads can run at once.
-	SYS_CPU_GETINFO,			//(SYSCPUINFO *pOut, uint uMaxCount) -> number of CPUs, also those that did not fit. Two calls tell
-								//	how busy each one was in between: what it was not idle.
-	SYS_CPU_GETFEATURES,		//() -> CPUFEATURE_*, what a process may use.
-	SYS_INTERRUPT_GETINFO,		//(uint uIndex, SYSINTERRUPTINFO *pOut) -> bool, false after the last one.
-	SYS_INTERRUPT_SETCPU,		//(uint uIrq, uint uCpu) -> bool. That CPU handles the interrupts of the device from now on. False if
-								//	the system has no such CPU, or can not move the interrupt (bCanMove).
+	SYS_THREAD_CREATE              = 0x0A01,	//(void *pEntry, void *pStack, void *pArgument, uint *pId) -> bool. The thread starts at
+												//	the entry address, with rsp at the stack address and the argument in rdi, like a function
+												//	that was called with it. The process provides the stack.
+	SYS_THREAD_EXIT                = 0x0A02,	//(int iExitCode), ends this thread. The process exits when its last thread did, or when
+												//	any thread calls SYS_PROCESS_EXIT or crashes.
+	SYS_THREAD_WAIT                = 0x0A03,	//(uint uId, uint uTimeout, int *pExitCode) -> PROCESSRESULT: PROCESS_EXITED once the
+												//	thread ended, then its id is gone. PROCESS_RUNNING if the time was up or CTRL+C came,
+												//	PROCESS_NOT_FOUND if this process has no such thread.
+	SYS_THREAD_GETID               = 0x0A04,	//() -> the id of this thread, unique in the whole system.
+	SYS_THREAD_WAITON              = 0x0A05,	//(const uint *pAddress, uint uExpected, uint uTimeout) -> WAITON_*. Waits until
+												//	SYS_THREAD_WAKE for the address, if it still holds uExpected. A wake can also come
+												//	for another address: check again.
+	SYS_THREAD_WAKE                = 0x0A06,	//(const uint *pAddress), wakes every thread of this process that waits on the address.
+	SYS_THREAD_YIELD               = 0x0A07,	//(), gives the rest of the time slice to another thread that is ready.
+	SYS_THREAD_SETBASE             = 0x0A08,	//(void *pBase) -> bool. The address in the register FS while this thread runs, 0 at its start. Instructions with
+												//	"fs:" use it: that is where the variables of a thread are, see Threads.cpp.
+	SYS_THREAD_CPUCOUNT            = 0x0A09,	//() -> the number of CPUs that run threads, 1 or more. That many threads can run at once.
+	SYS_THREAD_SUSPEND             = 0x0A0A,	//(uint uId) -> bool. Another thread of this process does not run its own code until it is resumed; returns once it
+												//	stopped. False also if the caller is being suspended itself. Each call needs its own SYS_THREAD_RESUME.
+	SYS_THREAD_RESUME              = 0x0A0B,	//(uint uId) -> bool, false if it was not suspended.
+	SYS_THREAD_GETREGISTERS        = 0x0A0C,	//(uint uId, DEBUGREGISTERS *pOut) -> bool. Of a suspended thread of this process: what it has in its own code.
+	SYS_THREAD_GETCPUTIME          = 0x0A0D,	//(ui64 *pOut) -> bool. Microseconds that the calling thread has run.
 
-	//Environment variables, like PATH. Each process has its own, and starts with a copy of those of the process that
-	//	started it. Names are not case sensitive.
-	SYS_ENV_GET,				//(const char *sName, char *sOut, uint uMaxSize) -> the length of the value, also if it did not fit. 0 if there is no such variable
-	SYS_ENV_SET,				//(const char *sName, const char *sValue) -> bool, an empty value removes it
-								//	False if the name is not valid (letters, digits and _) or there is no room.
-	SYS_ENV_ENUM,				//(uint uIndex, char *sOut, uint uMaxSize) -> the length of "NAME=value" of each, also if it did not fit. 0 after the last
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//The system: 0x0Bxx.
+	SYS_CPU_GETINFO                = 0x0B01,	//(SYSCPUINFO *pOut, uint uMaxCount) -> number of CPUs, also those that did not fit. Two calls tell
+												//	how busy each one was in between: what it was not idle.
+	SYS_CPU_GETFEATURES            = 0x0B02,	//() -> CPUFEATURE_*, what a process may use.
+	SYS_INTERRUPT_GETINFO          = 0x0B03,	//(uint uIndex, SYSINTERRUPTINFO *pOut) -> bool, false after the last one.
+	SYS_INTERRUPT_SETCPU           = 0x0B04,	//(uint uIrq, uint uCpu) -> bool. That CPU handles the interrupts of the device from now on. False if
+												//	the system has no such CPU, or can not move the interrupt (bCanMove).
+	SYS_RANDOM_GET                 = 0x0B05,	//(void *pOut, uint uBytes), random numbers that nobody can guess, for keys.
+	SYS_REBOOT                     = 0x0B06,	//() At once, without asking the forms. Does not return. See SYS_SHUTDOWN.
+	SYS_LIBRARY_LIST               = 0x0B07,	//(LIBRARYINFO *pOut, uint uMaxCount) -> number of libraries in memory, also those that did not fit.
+	SYS_LIBRARY_GETFAILED          = 0x0B08,	//(char *sOut, uint uMaxSize), the library that made SYS_PROCESS_RUN or START return
+												//	PROCESS_NO_LIBRARY or PROCESS_WRONG_LIBRARY, like "FORMS".
+	SYS_SYSTEM_GETBOOTDISK         = 0x0B09,	//() -> the drive letter of the disk that TediOS started from, 0 if the kernel does not know. The disk is known when the
+												//	files that the boot loader loaded are on it, byte for byte, or when it started from the CD.
+	SYS_SYSTEM_ISUEFI              = 0x0B0A,	//() -> bool, has the PC started TediOS with UEFI? Otherwise with a BIOS.
+	//The clipboard: one text for all processes, or the paths of files, see CLIPBOARD_*.
+	SYS_CLIPBOARD_SET              = 0x0B0B,	//(const void *pIn, uint uBytes, uint uKind) -> what SYS_CLIPBOARD_GETCHANGES is with this, or 0 if it failed.
+												//	0 bytes make it empty. At most CLIPBOARD_MAX_SIZE.
+	SYS_CLIPBOARD_GET              = 0x0B0C,	//(void *pOut, uint uBytes, uint uKind) -> how many bytes it has, also if they did not fit. 0 if it has another
+												//	kind.
+	SYS_CLIPBOARD_GETCHANGES       = 0x0B0D,	//() -> a number that is another one after each SYS_CLIPBOARD_SET, never 0.
+	SYS_DRIVER_LIST                = 0x0B0E,	//(DRIVERLISTITEM *pOut, uint uMaxCount) -> count, also those that did not fit. By name.
+	SYS_SHUTDOWN                   = 0x0B0F,	//(bool bRestart) Returns at once. Every form is asked to close, so that changes can be saved, and after at most 15
+												//	seconds the processes are terminated. Then the system turns off, or restarts.
+	//Battery, lid and the brightness of the screen.
+	SYS_POWER_GETINFO              = 0x0B10,	//(SYSPOWERINFO *pOut) -> bool. What is not known, like on a PC without a battery, has no flag.
+	SYS_POWER_SETBRIGHTNESS        = 0x0B11,	//(uint uPercent) -> bool, false if the screen has no brightness that can be set. At least POWER_DIMMEST.
+	SYS_SYSTEM_GETVERSION          = 0x0B12,	//() -> TEDIOS_VERSION(major, minor) of the system that runs, see Version.h.
 
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//Channels and shared memory: 0x0Cxx.
+	//Channels and shared memory, between processes. Their handles belong to a process, and are closed when it ends.
+	SYS_CHANNEL_CREATE             = 0x0C01,	//(uint *pTwo) -> bool: the handles of the two ends of a new channel.
+	SYS_CHANNEL_START              = 0x0C02,	//(const char *sPath, const char *sArguments, uint *pChannel, uint *pId) -> PROCESSRESULT, like
+												//	SYS_PROCESS_START. *pChannel is connected to the one that the new process gets from SYS_CHANNEL_GETPARENT.
+	SYS_CHANNEL_GETPARENT          = 0x0C03,	//() -> the handle of the channel to the process that started this one with SYS_CHANNEL_START, 0 if none did.
+	SYS_CHANNEL_SEND               = 0x0C04,	//(uint uChannel, const CHANNELMESSAGE *pMessage, uint uTimeout) -> CHANNEL_*. Waits while the other end has
+												//	too much that it did not receive. A channel in pHandles is gone here once it was sent, shared memory is not.
+	SYS_CHANNEL_RECEIVE            = 0x0C05,	//(uint uChannel, CHANNELMESSAGE *pMessage, uint uTimeout) -> CHANNEL_*. Waits for the next message.
+	SYS_CHANNEL_WAIT               = 0x0C06,	//(const uint *pChannels, uint uCount, uint uTimeout) -> the index of the first one that has a message or is
+												//	closed, CHANNEL_WAIT_NONE when the time is up or one of them is not a channel.
+	SYS_SHARED_CREATE              = 0x0C07,	//(uintptr_t uBytes) -> the handle of new shared memory, zeroed, 0 if it failed.
+	SYS_SHARED_MAP                 = 0x0C08,	//(uint uShared, uint uAccess) -> where it is in this process, 0 if it failed. MEMORYACCESS_READ or WRITE.
+												//	SYS_MEM_RELEASE of that address and its size takes it away. It stays when the handle is closed.
+	SYS_SHARED_GETSIZE             = 0x0C09,	//(uint uShared) -> its bytes, whole pages, 0 if it is not shared memory.
+	SYS_HANDLE_CLOSE               = 0x0C0A,	//(uint uHandle) -> bool. A channel or shared memory.
+	SYS_SHARED_DUPLICATE           = 0x0C0B,	//(uint uShared) -> another handle of the same shared memory, 0 if it failed.
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//The screen for another system: 0x0Dxx.
+	//The screen for somebody at another system, see API/RemoteScreen.h:
+	SYS_REMOTE_START               = 0x0D01,	//() -> bool, false if another process does this.
+	SYS_REMOTE_STOP                = 0x0D02,	//()
+	SYS_REMOTE_READ                = 0x0D03,	//(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText) -> bool. pPixels has uWidth * uHeight of
+												//	them, and pText SCREEN_TEXT_BYTES.
+	SYS_REMOTE_INPUT               = 0x0D04,	//(const SCREENINPUT *pIn, bool bForce) -> bool, false if there is no room for more keys, but not with bForce.
+	SYS_REMOTE_SETSIZE             = 0x0D05,	//(uint uWidth, uint uHeight) -> bool. The desktop in front gets this size, from SCREEN_MIN_SIZE to SCREEN_MAX_SIZE,
+												//	also when SYS_GRAPHICS_GETMODE does not have it. 0 and 0, or the end of the process, gives it back its own.
+	SYS_REMOTE_CAPTURE             = 0x0D06,	//(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText) -> bool. All of the screen as it is now, with
+												//	the parameters of SYS_REMOTE_READ, but without SYS_REMOTE_START. The pixels only if the size is right. uTiles is not used.
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//Sound: 0x0Exx.
+	//Sound, see API/Sound.h. A frame is one sample for each of the SOUND_CHANNELS, a short.
+	SYS_SOUND_OPEN                 = 0x0E01,	//(uint uFrames) -> id of a stream with a buffer for that many, at most SOUND_MAX_BUFFER. 0 without memory, or when
+												//	there are SOUND_MAX_STREAMS.
+	SYS_SOUND_WRITE                = 0x0E02,	//(uint uId, const short *pIn, uint uFrames) -> how many there was room for, or SOUND_ERROR. Does not wait.
+	SYS_SOUND_PENDING              = 0x0E03,	//(uint uId) -> frames that were not played yet, or SOUND_ERROR.
+	SYS_SOUND_CONTROL              = 0x0E04,	//(uint uId, uint uWhat, uint uValue) -> bool. SOUNDCONTROL_*.
+	SYS_SOUND_CLOSE                = 0x0E05,	//(uint uId, bool bFinish) -> bool. With bFinish, what is left is still played, unless the process ends.
+	SYS_SOUND_SETVOLUME            = 0x0E06,	//(uint uVolume, bool bMuted) -> bool. Of everything, 0 to SOUND_MAX_VOLUME.
+	SYS_SOUND_GETSTATE             = 0x0E07,	//(SYSSOUNDSTATE *pOut)
+	SYS_SOUND_LISTEN               = 0x0E08,	//(uint uMode) -> bool, false if another process does this, or without memory. SOUNDLISTEN_*.
+	SYS_SOUND_READ                 = 0x0E09,	//(short *pOut, uint uFrames) -> frames of everything together that were played since the last time, or SOUND_ERROR. Half
+												//	a second is kept.
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//Disks that a process provides: 0x0Fxx.
+	//Disks that a process provides, see API/DriveServer.h. All other processes use them with SYS_FILE_* and SYS_DIR_*, like any disk. They go away
+	//	with the process.
+	SYS_DRIVE_CREATE               = 0x0F01,	//(SYSDISKINFO *pInOut, bool bHidden) -> id, 0 if it failed. cLetter is the one it should have, and becomes the one that
+												//	it got. With bHidden, SYS_SFS_LISTDISKS does not have it, and its letter is a digit.
+	SYS_DRIVE_REMOVE               = 0x0F02,	//(uint uId) -> bool. Everything that somebody waits for on it fails with SFSERROR_NO_DISK.
+	SYS_DRIVE_SETSPACE             = 0x0F03,	//(uint uId, ui64 uCapacity, ui64 uFree) -> bool, for SYS_SFS_LISTDISKS, which does not ask.
+	SYS_DRIVE_NEXT                 = 0x0F04,	//(uint uId, DRIVEREQUEST *pOut, void *pData, uint uTimeout) -> bool, the next thing that somebody wants to know. pData has
+												//	DRIVE_MAX_DATA bytes, for DRIVE_WRITE. False if the time ran out first, or the drive is gone.
+	SYS_DRIVE_ANSWER               = 0x0F05,	//(uint uId, const DRIVEANSWER *pIn, const void *pData) -> bool, in any order. False if nobody waits for it any more:
+												//	what DRIVE_OPEN has opened can be closed then.
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//Debugging and looking into the system: 0x10xx.
+	//Debugging another process, see API/ProcessDebugger.h. The memory and registers only while it is stopped.
+	SYS_DEBUG_EXPECT               = 0x1001,	//(const char *sPath) -> id, 0 if there are too many. The next process with this file, that this process or one that it
+												//	started starts, stops before its first instruction: DEBUGEVENT_STARTED.
+	SYS_DEBUG_WAIT                 = 0x1002,	//(uint uId, uint uTimeout, DEBUGEVENT *pOut) -> bool, the next thing that happens. Then all of its threads are stopped.
+	SYS_DEBUG_CONTINUE             = 0x1003,	//(uint uId, const DEBUGCONTINUE *pIn) -> bool
+	SYS_DEBUG_BREAK                = 0x1004,	//(uint uId) -> bool. Stops it: DEBUGEVENT_BREAK. False if it is stopped already, or did not start yet.
+	SYS_DEBUG_END                  = 0x1005,	//(uint uId, bool bKill) The process goes on by itself, or is terminated. That also happens when this process exits.
+	SYS_DEBUG_READ                 = 0x1006,	//(uint uId, uintptr_t uAddress, void *pOut, uint uBytes) -> bytes, less if not all of it is there. At most DEBUG_MAX_DATA.
+	SYS_DEBUG_WRITE                = 0x1007,	//(uint uId, uintptr_t uAddress, const void *pIn, uint uBytes) -> bool. Also to code: other processes do not get the change.
+	SYS_DEBUG_GETREGISTERS         = 0x1008,	//(uint uId, uint uThread, DEBUGREGISTERS *pOut) -> bool
+	SYS_DEBUG_SETREGISTERS         = 0x1009,	//(uint uId, uint uThread, const DEBUGREGISTERS *pIn) -> bool. Not those of the FPU.
+	SYS_DEBUG_LISTTHREADS          = 0x100A,	//(uint uId, DEBUGTHREAD *pOut, uint uMaxCount) -> count, also those that did not fit. The newest first.
+	SYS_DEBUG_LISTMODULES          = 0x100B,	//(uint uId, DEBUGMODULE *pOut, uint uMaxCount) -> count, the application first, and then its libraries.
+	//For looking into the system, see API/Diagnostics.h. Every process can do all of this: TediOS is a system to develop on.
+	SYS_LOG_READ                   = 0x100C,	//(uint uLog, ui64 uFrom, char *pOut, uint uBytes, KERNELLOGINFO *pInfo) -> bytes. The log of the kernel, KERNELLOG_*. The
+												//	bytes are counted from the start of the system: uFrom before the oldest one that is left reads from that.
+	SYS_CRASH_LIST                 = 0x100D,	//(CRASHINFO *pOut, uint uMaxCount) -> how many there are, at most MAX_CRASHES. The processes that crashed, the newest first.
+	SYS_CRASH_SETRESTART           = 0x100E,	//(uint uSeconds), restart this long after an error of the kernel itself. 0 stays at the blue screen, as at the start.
+	SYS_CRASH_KERNEL               = 0x100F,	//(const char *sReason) Stops the system with the blue screen, for a test. Does not return.
+	SYS_THREAD_LIST                = 0x1010,	//(THREADINFO *pOut, uint uMaxCount) -> count, also those that did not fit. All threads, those of the kernel too.
+	SYS_THREAD_TRACE               = 0x1011,	//(uint uThread, ui64 *pOut, uint uMaxCount) -> count. Where the thread is, then the return addresses of its callers: first in
+												//	the kernel, then in the process. It needs code that keeps rbp as the frame pointer, like all of TediOS.
+	SYS_MODULE_LIST                = 0x1012,	//(uint uProcess, DEBUGMODULE *pOut, uint uMaxCount) -> count, the application first. Like SYS_DEBUG_LISTMODULES for any process.
+	SYS_MEMORY_READ                = 0x1013,	//(uint uSpace, ui64 uAddress, void *pOut, uint uBytes) -> bytes, less if not all of it is there. The memory of a process,
+												//	also while it runs, or MEMORYSPACE_*. At most DEBUG_MAX_DATA.
+	SYS_MEMORY_WRITE               = 0x1014,	//(uint uSpace, ui64 uAddress, const void *pIn, uint uBytes) -> bool
+	SYS_PCI_LIST                   = 0x1015,	//(PCIINFO *pOut, uint uMaxCount) -> count, also those that did not fit.
+	SYS_HARDWARE_READ              = 0x1016,	//(uint uWhat, uint uAddress, ui64 *pOut) -> bool, HARDWARE_*. False if there is nothing like that.
+	SYS_HARDWARE_WRITE             = 0x1017,	//(uint uWhat, uint uAddress, ui64 uValue) -> bool
+	SYS_NET_LIST                   = 0x1018,	//(NETCONNECTIONINFO *pOut, uint uMaxCount) -> count, also those that did not fit: TCP and UDP of all processes.
+	SYS_DEBUG_ATTACH               = 0x1019,	//(uint uProcess) -> id like that of SYS_DEBUG_EXPECT, 0 if it is debugged already, ends, or is this one. It goes on until
+												//	SYS_DEBUG_BREAK, and is not terminated when this process exits.
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//Wi-Fi: 0x11xx.
+	//Wi-Fi. None of these waits, SYS_WIFI_GETSTATUS tells what becomes of it.
+	SYS_WIFI_GETSTATUS             = 0x1101,	//(WIFISTATUS *pOut) -> bool, false if there is no adapter for Wi-Fi.
+	SYS_WIFI_SEARCH                = 0x1102,	//() -> bool. Looks for all networks, which takes about 3 seconds. A connection stays.
+	SYS_WIFI_LIST                  = 0x1103,	//(WIFINETWORK *pOut, uint uMaxCount) -> count, also those that did not fit. What was found, the strongest first.
+	SYS_WIFI_CONNECT               = 0x1104,	//(const WIFICONNECT *pIn) -> bool, false if the password can not be one, or there is no adapter. It is tried until
+												//	SYS_WIFI_DISCONNECT, or until the password was wrong.
+	SYS_WIFI_DISCONNECT            = 0x1105,	//() -> bool. The system does not join another network by itself until its next start, or the adapter is plugged in again.
+	SYS_WIFI_FORGET                = 0x1106,	//(const char *sName) -> bool. Removes a saved network. False if there was none.
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//Physical disks: 0x20xx.
+	SYS_ATA_GETCHANNELCOUNT        = 0x2001,	//() -> count
+	SYS_ATA_GETCHANNEL             = 0x2002,	//(ushort uChannel, SYSCHANNELINFO *pOut) -> bool
+	SYS_ATA_GETDISK                = 0x2003,	//(ushort uChannel, ushort uDisk, ATADISKINFO *pOut) -> bool
+	SYS_ATA_ZEROSECTORS            = 0x2004,	//(ushort uChannel, ushort uDisk, uint uStartSector, uint uCount) -> bool, uCount <= 255. Disks have
+												//	at most 2^32 sectors of 512 bytes: 2 TB.
+	SYS_ATA_DEBUG                  = 0x2005,	//()
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//File systems: 0x21xx.
+	SYS_SFS_GETDISK                = 0x2101,	//(const char *sPath, SYSSFSDISKINFO *pOut) -> bool
+	SYS_SFS_FORMATSTEP             = 0x2102,	//(ushort uChannel, ushort uDisk, uint uStep, uint *uTotalSteps) -> bool
+												//	Call with uStep from 0 to (uTotalSteps - 1) to format a disk.
+	SYS_SFS_GETFREE                = 0x2103,	//(const char *sPath, ui64 *uBytes) -> bool, free space on the disk
+	SYS_SFS_GETERROR               = 0x2104,	//() -> SFSERROR_*, the reason that the last of the calls below failed
+	SYS_SFS_LISTDISKS              = 0x2105,	//(SYSDISKINFO *pOut, uint uMaxCount) -> count, all disks with a letter, by letter
+	SYS_SFS_WRITEBOOT              = 0x2106,	//(const char *sPath, const void *pCode, uint uBytes, bool bUefi) -> bool, writes the boot loader
+												//	"boot\diskboot.bin" to the disk of the path, so that the BIOS can start TediOS from it. With bUefi, it is
+												//	"boot\efiboot.bin" for a PC with UEFI. SFSERROR_DISK_FULL if formatting has not left room for that,
+												//	which 0 bytes only ask.
+	SYS_SFS_READBLOCKS             = 0x2107,	//(const char *sPath, uint uBlock, uint uCount, void *pOut) -> bool, blocks of the disk as they are,
+												//	see "Common/SFSFormat.H". At most SFS_MAX_READ_BLOCKS. Block 0 has the size of a block.
+	SYS_SFS_GETCHANGES             = 0x2108,	//(const char *sPath) -> a number that changes when anything is written to the disk
+	SYS_SFS_REPAIR                 = 0x2109,	//(const char *sPath, SFSREPAIR *pInOut) -> bool, changes the map, a directory entry or a block of a disk
+												//	directly, see "Common/SFSFormat.H". Refused while a file on the disk is open.
+	SYS_SFS_RECOVER                = 0x210A,	//(ushort uChannel, ushort uDisk, bool bWrite) -> bool. Makes the superblock of a disk again, from what
+												//	else is on it. Without bWrite, only says if a disk without a letter needs it and if it can be done.
+	SYS_SFS_MOVE                   = 0x210B,	//(const char *sPath, SFSMOVE *pInOut) -> bool, moves blocks of a file or directory to free ones,
+												//	see "SFSFormat.H"
+	SYS_SFS_SYNC                   = 0x210C,	//(const char *sPath) -> bool, writes what the write cache has of the disk of the path to it, or of
+												//	all disks with NULL or "". False if a disk could not be written.
+	SYS_SFS_GETCACHE               = 0x210D,	//(SYSIOCACHEINFO *pOut), the settings of the write cache, and what it does
+	SYS_SFS_SETCACHE               = 0x210E,	//(const SYSIOCACHESETTINGS *pIn) -> bool, writes what it has, and uses the new settings. False with
+												//	SFSERROR_NO_MEMORY if there is not enough, and then the cache is off.
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//Files and directories: 0x22xx.
+	//Files and directories. Paths look like "C:\Folder\File.txt", and always start at the root directory.
+	SYS_FILE_OPEN                  = 0x2201,	//(const char *sPath, uint uMode) -> handle, or 0 if it failed
+	SYS_FILE_CLOSE                 = 0x2202,	//(uint uHandle) -> bool
+	SYS_FILE_READ                  = 0x2203,	//(uint uHandle, void *pOut, uint uBytes) -> bytes read, 0 at the end of the file, or FILE_ERROR
+	SYS_FILE_WRITE                 = 0x2204,	//(uint uHandle, const void *pIn, uint uBytes) -> bytes written, less than uBytes if it failed
+	SYS_FILE_SEEK                  = 0x2205,	//(uint uHandle, ui64 uPosition) -> bool, not past the end of the file
+	SYS_FILE_SETSIZE               = 0x2206,	//(uint uHandle, ui64 uSize) -> bool, makes an open file smaller. Needs FILE_WRITE.
+	SYS_FILE_GETINFO               = 0x2207,	//(const char *sPath, SYSFILEINFO *pOut) -> bool, also for directories
+	SYS_FILE_DELETE                = 0x2208,	//(const char *sPath) -> bool
+	SYS_DIR_CREATE                 = 0x2209,	//(const char *sPath) -> bool
+	SYS_DIR_DELETE                 = 0x220A,	//(const char *sPath) -> bool, only if it is empty
+	SYS_FILE_RENAME                = 0x220B,	//(const char *sFrom, const char *sTo) -> bool, renames or moves a file or directory
+												//	Only on the same disk, and never into a file that exists.
+	SYS_FILE_SETTIME               = 0x220C,	//(const char *sPath, const SYSFILETIME *pModified) -> bool, when a file or directory was changed
+	SYS_FILE_SETATTRIBUTES         = 0x220D,	//(const char *sPath, uint uAttributes) -> bool, those of FILEATTRIB_CHANGEABLE. The others stay as they are.
+	SYS_FILE_GETSIZE               = 0x220E,	//(uint uHandle) -> ui64, the size of the open file, also after another handle changed it, or
+												//	FILE_NO_SIZE
+	SYS_FILE_LOCK                  = 0x220F,	//(uint uHandle, ui64 uStart, ui64 uLength, uint uMode, uint uTimeout) -> bool. Locks bytes uStart to
+												//	uStart + uLength - 1, or unlocks them with FILE_LOCK_NONE. When another handle has a lock there that
+												//	does not allow it, waits until that one is gone, at most uTimeout milliseconds (0 never waits,
+												//	WAIT_FOREVER until then). False with SFSERROR_LOCKED when the time ran out, or when CTRL+C stopped the
+												//	wait. A lock can be past the end of the file.
+	SYS_FILE_SYNC                  = 0x2210,	//(uint uHandle) -> bool, what was written to the file, and everything else of its disk, is on the
+												//	disk when it returns. Without it, the write cache can keep it up to SYSIOCACHESETTINGS.uFlushAfter.
+	SYS_FILE_WAITUNLOCK            = 0x2211,	//(uint uTimeout) -> bool, waits until any handle gives back a lock, or closes with one. False if the
+												//	time ran out first. For waiting on several locks at once, then trying them again.
+	SYS_DIR_READ                   = 0x2212,	//(const char *sPath, uint *uPosition, SYSFILEINFO *pOut, uint uMaxCount) -> count, 0 at the end
+												//	Start with *uPosition = 0, the kernel updates it. Returns FILE_ERROR if it failed.
+
+	SYS_FILE_WATCH                 = 0x2213,	//(const char *sPath, uint uFlags) -> handle, or 0 if it failed: of a channel on which the kernel
+												//	sends a SYSFILEEVENT for every change of the directory, only as long as its name. FILEWATCH_SUBTREE
+												//	for everything below it too. SYS_CHANNEL_RECEIVE and SYS_CHANNEL_WAIT, closed with SYS_HANDLE_CLOSE.
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//The network: 0x30xx.
 	//Network: TCP/IP over the first network card that is found. An IP address is a uint with its 4 numbers as the bytes
 	//	in memory order, so 10.0.0.1 is 0x0100000A. Ports are normal numbers. A timeout is in milliseconds, and every
 	//	wait also stops when CTRL+C is pressed. Connections are closed when the process that opened them exits.
-	SYS_NET_GETINFO,			//(SYSNETINFO *pOut) -> bool, false if there is no network card
-	SYS_NET_CONFIGURE,			//(const SYSNETINFO *pIn) -> bool, sets uIp, uMask, uGateway and uDns
-								//	With uIp 0, asks DHCP and waits up to 10 seconds for an address. False if none came.
-								//	uDns is then used instead of the DNS servers of DHCP, if it has any.
-	SYS_NET_PING,				//(uint uIp, uint uTimeout, uint uSequence) -> round trip in milliseconds, or NET_TIMEOUT
-	SYS_NET_RESOLVE,			//(const char *sName, uint *pIp) -> bool, a name like "example.com", or "10.0.0.1"
-	SYS_NET_CONNECT,			//(uint uIp, uint uPort, uint uTimeout, uint uFlags) -> handle of a TCP connection, 0 if it failed. With
-								//	NET_NOWAIT it does not wait for the answer: SYS_NET_POLL says when it can send, or that it failed.
-	SYS_NET_LISTEN,				//(uint uPort) -> handle that waits for TCP connections, 0 if it failed. Port 0 picks a free one, which
-								//	SYS_NET_GETPEER tells.
-	SYS_NET_ACCEPT,				//(uint uHandle, uint uTimeout) -> handle of the next connection, 0 if none came in time
-	SYS_NET_SEND,				//(uint uHandle, const void *pIn, uint uBytes, uint uFlags) -> uBytes, or NET_ERROR. With NET_NOWAIT:
-								//	what there was room for, which can be less, or NET_TIMEOUT if there was none.
-								//	Returns when the data is in the send buffer, which can mean waiting for the other side.
-	SYS_NET_RECEIVE,			//(uint uHandle, void *pOut, uint uMaxBytes, uint uTimeout) -> bytes, 0 when the other side
-								//	has closed the connection and everything was read, NET_TIMEOUT or NET_ERROR
-	SYS_NET_CLOSE,				//(uint uHandle) -> bool, sends what is left and closes the connection, does not wait
-	SYS_NET_GETPEER,			//(uint uHandle, SYSNETPEER *pOut) -> bool, both ends of a connection
-								//	For UDP: the local port, and where the last datagram came from.
-	SYS_NET_UDP_OPEN,			//(uint uPort) -> handle for UDP on this local port, 0 picks a free one. 0 if it failed.
-								//	SYS_NET_CLOSE closes it.
-	SYS_NET_UDP_SEND,			//(uint uHandle, uint uIp, uint uPort, const void *pIn, uint uBytes) -> uBytes, NET_TIMEOUT
-								//	if the receiver was not found, or NET_ERROR. At most NET_UDP_MAX_DATA bytes.
-	SYS_NET_UDP_RECEIVE,		//(uint uHandle, void *pOut, uint uMaxBytes, uint uTimeout, SYSNETPEER *pFrom) -> bytes of
-								//	one datagram, cut off at uMaxBytes, or NET_TIMEOUT / NET_ERROR. pFrom can be NULL.
+	SYS_NET_GETINFO                = 0x3001,	//(SYSNETINFO *pOut) -> bool, false if there is no network card
+	SYS_NET_CONFIGURE              = 0x3002,	//(const SYSNETINFO *pIn) -> bool, sets uIp, uMask, uGateway and uDns
+												//	With uIp 0, asks DHCP and waits up to 10 seconds for an address. False if none came.
+												//	uDns is then used instead of the DNS servers of DHCP, if it has any.
+	SYS_NET_PING                   = 0x3003,	//(uint uIp, uint uTimeout, uint uSequence) -> round trip in milliseconds, or NET_TIMEOUT
+	SYS_NET_RESOLVE                = 0x3004,	//(const char *sName, uint *pIp) -> bool, a name like "example.com", or "10.0.0.1"
+	SYS_NET_CONNECT                = 0x3005,	//(uint uIp, uint uPort, uint uTimeout, uint uFlags) -> handle of a TCP connection, 0 if it failed. With
+												//	NET_NOWAIT it does not wait for the answer: SYS_NET_POLL says when it can send, or that it failed.
+	SYS_NET_LISTEN                 = 0x3006,	//(uint uPort) -> handle that waits for TCP connections, 0 if it failed. Port 0 picks a free one, which
+												//	SYS_NET_GETPEER tells.
+	SYS_NET_ACCEPT                 = 0x3007,	//(uint uHandle, uint uTimeout) -> handle of the next connection, 0 if none came in time
+	SYS_NET_SEND                   = 0x3008,	//(uint uHandle, const void *pIn, uint uBytes, uint uFlags) -> uBytes, or NET_ERROR. With NET_NOWAIT:
+												//	what there was room for, which can be less, or NET_TIMEOUT if there was none.
+												//	Returns when the data is in the send buffer, which can mean waiting for the other side.
+	SYS_NET_RECEIVE                = 0x3009,	//(uint uHandle, void *pOut, uint uMaxBytes, uint uTimeout) -> bytes, 0 when the other side
+												//	has closed the connection and everything was read, NET_TIMEOUT or NET_ERROR
+	SYS_NET_CLOSE                  = 0x300A,	//(uint uHandle) -> bool, sends what is left and closes the connection, does not wait
+	SYS_NET_GETPEER                = 0x300B,	//(uint uHandle, SYSNETPEER *pOut) -> bool, both ends of a connection
+												//	For UDP: the local port, and where the last datagram came from.
+	SYS_NET_UDP_OPEN               = 0x300C,	//(uint uPort) -> handle for UDP on this local port, 0 picks a free one. 0 if it failed.
+												//	SYS_NET_CLOSE closes it.
+	SYS_NET_UDP_SEND               = 0x300D,	//(uint uHandle, uint uIp, uint uPort, const void *pIn, uint uBytes) -> uBytes, NET_TIMEOUT
+												//	if the receiver was not found, or NET_ERROR. At most NET_UDP_MAX_DATA bytes.
+	SYS_NET_UDP_RECEIVE            = 0x300E,	//(uint uHandle, void *pOut, uint uMaxBytes, uint uTimeout, SYSNETPEER *pFrom) -> bytes of
+												//	one datagram, cut off at uMaxBytes, or NET_TIMEOUT / NET_ERROR. pFrom can be NULL.
 
-	//System:
-	SYS_RANDOM_GET,				//(void *pOut, uint uBytes), random numbers that nobody can guess, for keys.
-	SYS_REBOOT,					//() At once, without asking the forms. Does not return. See SYS_SHUTDOWN.
-	SYS_EXIT,					//(int iExitCode) Terminates the process, does not return.
-	SYS_ABORT,					//(const char *sReason) Terminates the process as crashed, does not return.
-
-	//Desktop:
-	SYS_DESKTOP_JOIN,			//(bool bJoin) -> bool, false if no desktop runs. With bJoin, a process that is on no
-								//	desktop gets on the one that runs, else it only looks.
-
-	//Pipes: a process whose text goes to the process that started it. Use PipedProcess, not these.
-	SYS_PIPE_START,				//(const char *sPath, const char *sArguments, uint uInputId, uint *pId) -> PROCESSRESULT, like
-								//	SYS_PROCESS_START. The id is of SYS_INPUT_CREATE, INPUT_OWN or INPUT_NONE.
-	SYS_PIPE_READ,				//(uint uId, void *pOut, uint uBytes, uint uTimeout) -> bytes read, 0 when the process exited
-								//	and all was read, PIPE_TIMEOUT if the time was up or CTRL+C came, or PIPE_ERROR.
-	SYS_PIPE_CLOSE,				//(uint uId, int *pExitCode) -> PROCESSRESULT, PROCESS_RUNNING if it had not ended: this ends it.
-	SYS_PIPE_GETINPUT,			//(void *pOut, uint uBytes) -> bytes, 0 at the end, without input, or when CTRL+C came. Waits until there are some.
-								//	For the process that was started.
-	SYS_PIPE_GETSTATE,			//() -> PIPESTATE_*: does the text of this process go to a pipe, and does it have an input?
-
-	//Inputs: bytes that this process writes, and another one reads with SYS_PIPE_GETINPUT, both at the same time.
-	SYS_INPUT_CREATE,			//(uint uSize) -> id, or 0 without memory. It holds uSize bytes that were not read yet, at most PIPE_MAX_INPUT.
-	SYS_INPUT_WRITE,			//(uint uId, const void *pIn, uint uBytes) -> bool. Waits while it is full. False if CTRL+C came, or if every
-								//	process that had it has ended.
-	SYS_INPUT_END,				//(uint uId), that was all. It is freed once nobody reads it any more. When no process had it yet, it waits for one:
-								//	then a second call frees it.
-
-	//Libraries:
-	SYS_LIBRARY_LIST,			//(LIBRARYINFO *pOut, uint uMaxCount) -> number of libraries in memory, also those that did not fit.
-	SYS_LIBRARY_GETFAILED,		//(char *sOut, uint uMaxSize), the library that made SYS_PROCESS_RUN or START return
-								//	PROCESS_NO_LIBRARY or PROCESS_WRONG_LIBRARY, like "FORMS".
-
-	//The start:
-	SYS_SYSTEM_GETBOOTDISK,		//() -> the drive letter of the disk that TediOS started from, 0 if the kernel does not know. The disk is known when the
-								//	files that the boot loader loaded are on it, byte for byte, or when it started from the CD.
-	SYS_SYSTEM_ISUEFI,			//() -> bool, has the PC started TediOS with UEFI? Otherwise with a BIOS.
-
-	//Desktop:
-	SYS_DESKTOP_SETSIZE,		//(uint uWidth, uint uHeight) -> bool. For the owner of the desktop: another size of SYS_GRAPHICS_GETMODE. The forms
-								//	stay, and get a FORMEVENT_SCREENSIZE. False if it could not be set: it keeps the size that it had.
-
-	//The clipboard: one text for all processes, or the paths of files, see CLIPBOARD_*.
-	SYS_CLIPBOARD_SET,			//(const void *pIn, uint uBytes, uint uKind) -> what SYS_CLIPBOARD_GETCHANGES is with this, or 0 if it failed.
-								//	0 bytes make it empty. At most CLIPBOARD_MAX_SIZE.
-	SYS_CLIPBOARD_GET,			//(void *pOut, uint uBytes, uint uKind) -> how many bytes it has, also if they did not fit. 0 if it has another
-								//	kind.
-
-	//Desktop:
-	SYS_DESKTOP_PREFERENCES,	//() -> bool, false if this process is on no desktop. Each process with a form on it gets a FORMEVENT_PREFERENCES.
-
-	//The screen for somebody at another system, see API/RemoteScreen.h:
-	SYS_REMOTE_START,			//() -> bool, false if another process does this.
-	SYS_REMOTE_STOP,			//()
-	SYS_REMOTE_READ,			//(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText) -> bool. pPixels has uWidth * uHeight of
-								//	them, and pText SCREEN_TEXT_BYTES.
-	SYS_REMOTE_INPUT,			//(const SCREENINPUT *pIn, bool bForce) -> bool, false if there is no room for more keys, but not with bForce.
-
-	SYS_CLIPBOARD_GETCHANGES,	//() -> a number that is another one after each SYS_CLIPBOARD_SET, never 0.
-
-	SYS_REMOTE_SETSIZE,			//(uint uWidth, uint uHeight) -> bool. The desktop in front gets this size, from SCREEN_MIN_SIZE to SCREEN_MAX_SIZE,
-								//	also when SYS_GRAPHICS_GETMODE does not have it. 0 and 0, or the end of the process, gives it back its own.
-
-	//Sound, see API/Sound.h. A frame is one sample for each of the SOUND_CHANNELS, a short.
-	SYS_SOUND_OPEN,				//(uint uFrames) -> id of a stream with a buffer for that many, at most SOUND_MAX_BUFFER. 0 without memory, or when
-								//	there are SOUND_MAX_STREAMS.
-	SYS_SOUND_WRITE,			//(uint uId, const short *pIn, uint uFrames) -> how many there was room for, or SOUND_ERROR. Does not wait.
-	SYS_SOUND_PENDING,			//(uint uId) -> frames that were not played yet, or SOUND_ERROR.
-	SYS_SOUND_CONTROL,			//(uint uId, uint uWhat, uint uValue) -> bool. SOUNDCONTROL_*.
-	SYS_SOUND_CLOSE,			//(uint uId, bool bFinish) -> bool. With bFinish, what is left is still played, unless the process ends.
-	SYS_SOUND_SETVOLUME,		//(uint uVolume, bool bMuted) -> bool. Of everything, 0 to SOUND_MAX_VOLUME.
-	SYS_SOUND_GETSTATE,			//(SYSSOUNDSTATE *pOut)
-	SYS_SOUND_LISTEN,			//(uint uMode) -> bool, false if another process does this, or without memory. SOUNDLISTEN_*.
-	SYS_SOUND_READ,				//(short *pOut, uint uFrames) -> frames of everything together that were played since the last time, or SOUND_ERROR. Half
-								//	a second is kept.
-
-	//Disks that a process provides, see API/DriveServer.h. All other processes use them with SYS_FILE_* and SYS_DIR_*, like any disk. They go away
-	//	with the process.
-	SYS_DRIVE_CREATE,			//(SYSDISKINFO *pInOut, bool bHidden) -> id, 0 if it failed. cLetter is the one it should have, and becomes the one that
-								//	it got. With bHidden, SYS_SFS_LISTDISKS does not have it, and its letter is a digit.
-	SYS_DRIVE_REMOVE,			//(uint uId) -> bool. Everything that somebody waits for on it fails with SFSERROR_NO_DISK.
-	SYS_DRIVE_SETSPACE,			//(uint uId, ui64 uCapacity, ui64 uFree) -> bool, for SYS_SFS_LISTDISKS, which does not ask.
-	SYS_DRIVE_NEXT,				//(uint uId, DRIVEREQUEST *pOut, void *pData, uint uTimeout) -> bool, the next thing that somebody wants to know. pData has
-								//	DRIVE_MAX_DATA bytes, for DRIVE_WRITE. False if the time ran out first, or the drive is gone.
-	SYS_DRIVE_ANSWER,			//(uint uId, const DRIVEANSWER *pIn, const void *pData) -> bool, in any order. False if nobody waits for it any more:
-								//	what DRIVE_OPEN has opened can be closed then.
-
-	//Debugging another process, see API/ProcessDebugger.h. The memory and registers only while it is stopped.
-	SYS_DEBUG_EXPECT,			//(const char *sPath) -> id, 0 if there are too many. The next process with this file, that this process or one that it
-								//	started starts, stops before its first instruction: DEBUGEVENT_STARTED.
-	SYS_DEBUG_WAIT,				//(uint uId, uint uTimeout, DEBUGEVENT *pOut) -> bool, the next thing that happens. Then all of its threads are stopped.
-	SYS_DEBUG_CONTINUE,			//(uint uId, const DEBUGCONTINUE *pIn) -> bool
-	SYS_DEBUG_BREAK,			//(uint uId) -> bool. Stops it: DEBUGEVENT_BREAK. False if it is stopped already, or did not start yet.
-	SYS_DEBUG_END,				//(uint uId, bool bKill) The process goes on by itself, or is terminated. That also happens when this process exits.
-	SYS_DEBUG_READ,				//(uint uId, uintptr_t uAddress, void *pOut, uint uBytes) -> bytes, less if not all of it is there. At most DEBUG_MAX_DATA.
-	SYS_DEBUG_WRITE,			//(uint uId, uintptr_t uAddress, const void *pIn, uint uBytes) -> bool. Also to code: other processes do not get the change.
-	SYS_DEBUG_GETREGISTERS,		//(uint uId, uint uThread, DEBUGREGISTERS *pOut) -> bool
-	SYS_DEBUG_SETREGISTERS,		//(uint uId, uint uThread, const DEBUGREGISTERS *pIn) -> bool. Not those of the FPU.
-	SYS_DEBUG_LISTTHREADS,		//(uint uId, DEBUGTHREAD *pOut, uint uMaxCount) -> count, also those that did not fit. The newest first.
-	SYS_DEBUG_LISTMODULES,		//(uint uId, DEBUGMODULE *pOut, uint uMaxCount) -> count, the application first, and then its libraries.
-
-	//System:
-	SYS_DRIVER_LIST,			//(DRIVERLISTITEM *pOut, uint uMaxCount) -> count, also those that did not fit. By name.
-	SYS_KBD_BREAKASKEY,			//(bool bKey) -> previous value. With true, CTRL+C is a KEYPRESS for this process like all others, and ends no wait: for an
-								//	application that passes the keys on to another system. Every process starts without it.
-	SYS_DRAG_START,				//(uint uForm, const void *pIn, uint uBytes, uint uButton) -> bool. While this button is down on a form of this process: files
-								//	are dragged, in the format of CLIPBOARD_FILES. Until it is released, or Esc, no form gets the mouse or keys: the one
-								//	under the pointer gets FORMEVENT_DRAG, FORMEVENT_DRAGLEAVE and FORMEVENT_DROP, and in the end this one gets
-								//	FORMEVENT_DRAGEND. False if the button is up already.
-	SYS_DRAG_GET,				//(uint uId, void *pOut, uint uBytes) -> how many bytes were dragged, also if they did not fit. uId is the uData of the
-								//	event. 0 if something else is dragged since then.
-	SYS_FORM_SETPREVIEW,		//(uint uForm, const FORMPREVIEW *pIn) -> bool. While a form is dragged: displays where it would go, below it and over all
-								//	other forms. NULL, or the end of the form, removes it. A desktop has one.
-	SYS_DESKTOP_CAPTURE,		//(uint uForm, uint *pOut, uint uWidth, uint uHeight) -> bool. The pixels of any form of the desktop, also when others cover it
-								//	or when it is minimized. 0 for the whole screen as it is, without the pointer. False if it has another size than that.
-
-	//For looking into the system, see API/Diagnostics.h. Every process can do all of this: TediOS is a system to develop on.
-	SYS_LOG_READ,				//(uint uLog, ui64 uFrom, char *pOut, uint uBytes, KERNELLOGINFO *pInfo) -> bytes. The log of the kernel, KERNELLOG_*. The
-								//	bytes are counted from the start of the system: uFrom before the oldest one that is left reads from that.
-	SYS_CRASH_LIST,				//(CRASHINFO *pOut, uint uMaxCount) -> how many there are, at most MAX_CRASHES. The processes that crashed, the newest first.
-	SYS_CRASH_SETRESTART,		//(uint uSeconds), restart this long after an error of the kernel itself. 0 stays at the blue screen, as at the start.
-	SYS_CRASH_KERNEL,			//(const char *sReason) Stops the system with the blue screen, for a test. Does not return.
-	SYS_THREAD_LIST,			//(THREADINFO *pOut, uint uMaxCount) -> count, also those that did not fit. All threads, those of the kernel too.
-	SYS_THREAD_TRACE,			//(uint uThread, ui64 *pOut, uint uMaxCount) -> count. Where the thread is, then the return addresses of its callers: first in
-								//	the kernel, then in the process. It needs code that keeps rbp as the frame pointer, like all of TediOS.
-	SYS_MODULE_LIST,			//(uint uProcess, DEBUGMODULE *pOut, uint uMaxCount) -> count, the application first. Like SYS_DEBUG_LISTMODULES for any process.
-	SYS_MEMORY_READ,			//(uint uSpace, ui64 uAddress, void *pOut, uint uBytes) -> bytes, less if not all of it is there. The memory of a process,
-								//	also while it runs, or MEMORYSPACE_*. At most DEBUG_MAX_DATA.
-	SYS_MEMORY_WRITE,			//(uint uSpace, ui64 uAddress, const void *pIn, uint uBytes) -> bool
-	SYS_PCI_LIST,				//(PCIINFO *pOut, uint uMaxCount) -> count, also those that did not fit.
-	SYS_HARDWARE_READ,			//(uint uWhat, uint uAddress, ui64 *pOut) -> bool, HARDWARE_*. False if there is nothing like that.
-	SYS_HARDWARE_WRITE,			//(uint uWhat, uint uAddress, ui64 uValue) -> bool
-	SYS_NET_LIST,				//(NETCONNECTIONINFO *pOut, uint uMaxCount) -> count, also those that did not fit: TCP and UDP of all processes.
-	SYS_DEBUG_ATTACH,			//(uint uProcess) -> id like that of SYS_DEBUG_EXPECT, 0 if it is debugged already, ends, or is this one. It goes on until
-								//	SYS_DEBUG_BREAK, and is not terminated when this process exits.
-	SYS_REMOTE_CAPTURE,			//(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, ushort *pText) -> bool. All of the screen as it is now, with
-								//	the parameters of SYS_REMOTE_READ, but without SYS_REMOTE_START. The pixels only if the size is right. uTiles is not used.
-	SYS_FORM_DESCRIBE,			//(uint uForm, char *pOut, uint uBytes, uint uTimeout) -> the length of the text, also if it did not fit. 0 if the form does
-								//	not answer. Any form: its process gets a FORMEVENT_DESCRIBE. See FormDescription.h for the text.
-	SYS_FORM_ANSWER,			//(uint uId, const char *pIn, uint uBytes) -> bool, the answer to that event. False if nobody waits for it any more.
-	SYS_FORM_REQUESTCLOSE,		//(uint uForm) -> bool. As if the user closes it: it can ask a question first. Any form.
-	SYS_FORM_SETICON,			//(uint uForm, const uint *pIn) -> bool. FORM_ICON_SIZE * FORM_ICON_SIZE pixels of 0xAARRGGBB, for the taskbar. NULL for none.
-	SYS_FORM_GETICON,			//(uint uForm, uint *pOut) -> bool, false if it has none. Any form of the desktop.
-
-	//Wi-Fi. None of these waits, SYS_WIFI_GETSTATUS tells what becomes of it.
-	SYS_WIFI_GETSTATUS,			//(WIFISTATUS *pOut) -> bool, false if there is no adapter for Wi-Fi.
-	SYS_WIFI_SEARCH,			//() -> bool. Looks for all networks, which takes about 3 seconds. A connection stays.
-	SYS_WIFI_LIST,				//(WIFINETWORK *pOut, uint uMaxCount) -> count, also those that did not fit. What was found, the strongest first.
-	SYS_WIFI_CONNECT,			//(const WIFICONNECT *pIn) -> bool, false if the password can not be one, or there is no adapter. It is tried until
-								//	SYS_WIFI_DISCONNECT, or until the password was wrong.
-	SYS_WIFI_DISCONNECT,		//() -> bool. The system does not join another network by itself until its next start, or the adapter is plugged in again.
-	SYS_WIFI_FORGET,			//(const char *sName) -> bool. Removes a saved network. False if there was none.
-	SYS_SHUTDOWN,				//(bool bRestart) Returns at once. Every form is asked to close, so that changes can be saved, and after at most 15
-								//	seconds the processes are terminated. Then the system turns off, or restarts.
-	SYS_INSTANCE_CLAIM,			//(const char *sKey) -> bool. False if another process of the same application, on the same desktop, has this key: its
-								//	form comes to the front. Otherwise the key is that of this process now. Upper and lower case are the same.
-	SYS_INSTANCE_SETKEY,		//(const char *sKey) -> bool. Another key for this process.
-	SYS_MEM_RESERVE,			//(uintptr_t uAt, uintptr_t uBytes, uintptr_t uAlignment) -> the address, 0 if it failed. Keeps addresses from
-								//	PROCESS_MEMORY_ADDRESS free for this process, without memory. uAt 0: anywhere. uAlignment 0: a page.
-	SYS_MEM_COMMIT,				//(uintptr_t uAddress, uintptr_t uBytes, uint uAccess) -> bool. Zeroed memory for the reserved pages that have none,
-								//	with MEMORYACCESS_*. Those that have memory keep what is in it, and their access.
-	SYS_MEM_DECOMMIT,			//(uintptr_t uAddress, uintptr_t uBytes) -> bool. Frees the memory, the addresses stay reserved.
-	SYS_MEM_PROTECT,			//(uintptr_t uAddress, uintptr_t uBytes, uint uAccess) -> bool. All of it has to be committed, except with
-								//	MEMORYACCESS_NONE, which leaves what is not.
-	SYS_MEM_RELEASE,			//(uintptr_t uAddress, uintptr_t uBytes) -> bool. Frees the memory and the addresses, of all or part of what was
-								//	reserved.
-	SYS_THREAD_SUSPEND,			//(uint uId) -> bool. Another thread of this process does not run its own code until it is resumed; returns once it
-								//	stopped. False also if the caller is being suspended itself. Each call needs its own SYS_THREAD_RESUME.
-	SYS_THREAD_RESUME,			//(uint uId) -> bool, false if it was not suspended.
-	SYS_THREAD_GETREGISTERS,	//(uint uId, DEBUGREGISTERS *pOut) -> bool. Of a suspended thread of this process: what it has in its own code.
-	SYS_THREAD_GETCPUTIME,		//(ui64 *pOut) -> bool. Microseconds that the calling thread has run.
-
-	//Channels and shared memory, between processes. Their handles belong to a process, and are closed when it ends.
-	SYS_CHANNEL_CREATE,			//(uint *pTwo) -> bool: the handles of the two ends of a new channel.
-	SYS_CHANNEL_START,			//(const char *sPath, const char *sArguments, uint *pChannel, uint *pId) -> PROCESSRESULT, like
-								//	SYS_PROCESS_START. *pChannel is connected to the one that the new process gets from SYS_CHANNEL_GETPARENT.
-	SYS_CHANNEL_GETPARENT,		//() -> the handle of the channel to the process that started this one with SYS_CHANNEL_START, 0 if none did.
-	SYS_CHANNEL_SEND,			//(uint uChannel, const CHANNELMESSAGE *pMessage, uint uTimeout) -> CHANNEL_*. Waits while the other end has
-								//	too much that it did not receive. A channel in pHandles is gone here once it was sent, shared memory is not.
-	SYS_CHANNEL_RECEIVE,		//(uint uChannel, CHANNELMESSAGE *pMessage, uint uTimeout) -> CHANNEL_*. Waits for the next message.
-	SYS_CHANNEL_WAIT,			//(const uint *pChannels, uint uCount, uint uTimeout) -> the index of the first one that has a message or is
-								//	closed, CHANNEL_WAIT_NONE when the time is up or one of them is not a channel.
-	SYS_SHARED_CREATE,			//(uintptr_t uBytes) -> the handle of new shared memory, zeroed, 0 if it failed.
-	SYS_SHARED_MAP,				//(uint uShared, uint uAccess) -> where it is in this process, 0 if it failed. MEMORYACCESS_READ or WRITE.
-								//	SYS_MEM_RELEASE of that address and its size takes it away. It stays when the handle is closed.
-	SYS_SHARED_GETSIZE,			//(uint uShared) -> its bytes, whole pages, 0 if it is not shared memory.
-	SYS_HANDLE_CLOSE,			//(uint uHandle) -> bool. A channel or shared memory.
-	SYS_NET_POLL,				//(NETPOLL *pItems, uint uCount, uint uTimeout) -> how many have something in uReady, 0 when the time is up
-								//	or CTRL+C came. Waits for any of them. NET_ERROR for more than NETPOLL_MAX, or without memory.
-	SYS_NET_SHUTDOWN,			//(uint uHandle) -> bool. Nothing more is sent on this connection: the other side gets what is left and then
-								//	the end. It can still be read from.
-	SYS_KBD_HASKEY,				//() -> bool, a key was pressed that SYS_KBD_GETKEY has not taken yet. It stays.
-	SYS_SHARED_DUPLICATE,		//(uint uShared) -> another handle of the same shared memory, 0 if it failed.
-
-	//Battery, lid and the brightness of the screen.
-	SYS_POWER_GETINFO,			//(SYSPOWERINFO *pOut) -> bool. What is not known, like on a PC without a battery, has no flag.
-	SYS_POWER_SETBRIGHTNESS		//(uint uPercent) -> bool, false if the screen has no brightness that can be set. At least POWER_DIMMEST.
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//The network, without its lock: 0x31xx.
+	SYS_NET_POLL                   = 0x3101,	//(NETPOLL *pItems, uint uCount, uint uTimeout) -> how many have something in uReady, 0 when the time is up
+												//	or CTRL+C came. Waits for any of them. NET_ERROR for more than NETPOLL_MAX, or without memory.
+	SYS_NET_SHUTDOWN               = 0x3102,	//(uint uHandle) -> bool. Nothing more is sent on this connection: the other side gets what is left and then
+												//	the end. It can still be read from.
 };
 
 #define POWER_BATTERY			1u		//There is one: uPercent, uMinutes and POWER_CHARGING are about it.
@@ -501,6 +539,7 @@ typedef struct _tag_Power_Info {
 	unsigned int uPercent;		//Charge of the battery, 0 to 100.
 	unsigned int uMinutes;		//Until it is empty, or full when it charges. 0 if the firmware does not say.
 	unsigned int uBrightness;	//0 to 100.
+	uint uReserved[4];
 } SYSPOWERINFO;
 
 #define CHANNEL_MAX_BYTES		65536u		//Of one message.
@@ -525,6 +564,7 @@ typedef struct _tag_Channel_Message {
 	uint uBytes;		//To send. To receive: the room, and then what came.
 	uint *pHandles;		//Can be NULL without handles.
 	uint uHandles;		//Like uBytes.
+	uint uReserved[2];
 } CHANNELMESSAGE;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -571,7 +611,8 @@ enum PROCESSRESULT {
 	//The process was not started:
 	PROCESS_FILE_ERROR,			//See SYS_SFS_GETERROR.
 	PROCESS_INVALID,			//The file is not an application, or it is damaged.
-	PROCESS_WRONG_VERSION,		//It was built with another SYSCALL_VERSION.
+	PROCESS_TOO_OLD,			//It was built for an older Major version of TediOS: it has to be built again. See Version.h.
+	PROCESS_TOO_NEW,			//It was built for a newer TediOS, see SYS_PROCESS_GETFAILEDVERSION.
 	PROCESS_NO_MEMORY,
 
 	PROCESS_KILLED,				//SYS_PROCESS_KILL ended it.
@@ -588,7 +629,7 @@ enum WAITONRESULT {
 	WAITON_INTERRUPTED			//CTRL+C, or the process is exiting.
 };
 
-#define PROCESSINFO_PATH		128	//The path is cut off at this size, including the terminating null.
+#define PROCESSINFO_PATH		APPLICATION_MAX_PATH	//Of the path in the lists of processes and crashes.
 
 typedef struct _tag_Library_Info {
 	char sName[LIBRARY_NAME_SIZE];	//The name of its file, like "FORMS.BXL". There can be two with one name, after the file was replaced.
@@ -596,6 +637,7 @@ typedef struct _tag_Library_Info {
 	uint uSharedBytes;			//In memory once, for all processes.
 	uint uPrivateBytes;			//In memory for each process.
 	uint uProcesses;			//That use it.
+	uint uReserved[2];
 } LIBRARYINFO, *LPLIBRARYINFO;
 
 //Drivers are files like "C:\System\Drivers\E1000.bxd". The kernel loads those that the PC has a device for when it starts.
@@ -621,6 +663,7 @@ typedef struct _tag_Driver_List_Item {
 	uint uState;				//DRIVERSTATE_*
 	uintptr_t uAddress;			//In the memory of the kernel, 0 if it was not loaded.
 	uint uBytes;
+	uint uReserved[2];
 } DRIVERLISTITEM, *LPDRIVERLISTITEM;
 
 enum PROCESSSTATE {
@@ -629,21 +672,31 @@ enum PROCESSSTATE {
 	PROCESSSTATE_IDLE			//It does not want one: it waits for input, the network, a disk, time, or a process that it runs.
 };
 
+//PROCESSINFO::uConsoleFlags
+#define PROCESSCONSOLE_ATTACHABLE	0x1		//SYS_CONSOLE_ATTACH works for it.
+#define PROCESSCONSOLE_GRAPHICS		0x2		//It is in graphics mode.
+#define PROCESSCONSOLE_ELSEWHERE	0x4		//Another system displays it, or its text goes into a pipe.
+
 typedef struct _tag_Process_Info {
 	uint uId;
 	uint uParentId;				//The process that started it, 0 for the kernel.
 
 	uint uState;				//PROCESSSTATE_*
 	uint uCpu;					//The CPU that runs it, or ran it last. 0 is the first one.
-	uint uCpuTime;				//Milliseconds it has run, all of its threads together.
+	ui64 uCpuTime;				//Milliseconds it has run, all of its threads together.
 	uint uThreads;
+	uint uReserved1;
 	ui64 uMemory;				//Bytes of the process, its stack and its heap.
 	char sPath[PROCESSINFO_PATH];
+	uint uConsoleHost;			//The process that displays its console, see SYS_CONSOLE_START and SYS_CONSOLE_ATTACH. 0 for none.
+	uint uConsoleFlags;			//PROCESSCONSOLE_*
+	uint uReserved[2];
 } PROCESSINFO;
 
 typedef struct _tag_Cpu_Info {
-	uint uTime;					//Milliseconds since boot, when this was read.
-	uint uIdleTime;				//Milliseconds of them that the CPU had nothing to run.
+	ui64 uTime;					//Milliseconds since boot, when this was read.
+	ui64 uIdleTime;				//Milliseconds of them that the CPU had nothing to run.
+	uint uReserved[2];
 } SYSCPUINFO;
 
 #define SYSINTERRUPT_CPUS		32
@@ -656,6 +709,7 @@ typedef struct _tag_Interrupt_Info {
 	bool bCanMove;				//SYS_INTERRUPT_SETCPU works.
 	char sName[24];				//Of the device.
 	uint uCounts[SYSINTERRUPT_CPUS]; //How often each CPU got it since the start.
+	uint uReserved[4];
 } SYSINTERRUPTINFO;
 
 #define CPUFEATURE_SSE2		1		//SSE and SSE2. The kernel keeps the registers of each thread.
@@ -704,10 +758,19 @@ typedef struct _tag_Sys_Memory_Info {
 	uint uManagerPages;		//Pages used by the memory manager itself.
 	uint uUsedPages;
 	uint uPageSize;			//In bytes.
+	uint uReserved[8];
 } SYSMEMORYINFO, *LPSYSMEMORYINFO;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Screen:
+
+//A character on a text screen, for SYS_SCREEN_READ, SYS_SCREEN_WRITE and SYS_CONSOLE_READ: the code point in the low bits, and its
+//	colors in the high byte.
+typedef uint SCREENCELL;
+
+#define SCREENCELL_MAKE(uCharacter, uAttributes)	((SCREENCELL)(uCharacter) | ((SCREENCELL)(byte)(uAttributes) << 24))
+#define SCREENCELL_CHARACTER(Cell)					((uint)((Cell) & 0x1FFFFF))
+#define SCREENCELL_ATTRIBUTES(Cell)					((uint)((Cell) >> 24))	//As for SYS_SCREEN_SETATTRIB.
 
 typedef struct _tag_Sys_Screen_Info {
 	ushort uWidth;		//Number of text columns.
@@ -716,6 +779,7 @@ typedef struct _tag_Sys_Screen_Info {
 	ushort uY;
 	ushort uAttrib;		//Current text color.
 	uint uPageBytes;	//Buffer size for SYS_SCREEN_READ and SYS_SCREEN_WRITE.
+	uint uReserved[2];
 } SYSSCREENINFO, *LPSYSSCREENINFO;
 
 //A hosted console, see SYS_CONSOLE_START. Its lines are counted from the start, also those that scrolled off its screen,
@@ -731,6 +795,7 @@ typedef struct _tag_Sys_Console_Info {
 	bool bGraphics;		//A process on it uses graphics: it has the whole screen. SYS_PROCESS_SHOW goes back to it.
 	uint uResult;		//PROCESS_RUNNING, or how the process exited: PROCESSRESULT.
 	int iExitCode;		//Once it ended.
+	uint uReserved[4];
 } SYSCONSOLEINFO, *LPSYSCONSOLEINFO;
 
 #define CONSOLE_HISTORY_LINES	500
@@ -742,13 +807,14 @@ typedef struct _tag_Sys_Console_Start {
 	ushort uHeight;
 	bool bTextOnly;		//It is not on this system, like over the network: processes on it can not start graphics. The host
 						//	gets no FORMEVENT_CONSOLE, use SYS_CONSOLE_WAIT.
+	uint uReserved[4];
 } SYSCONSOLESTART;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Keyboard:
 
 typedef struct _tag_Key_Press {
-	uchar cCharacter;	//The text that the key types, or 0 if there is none. Always 0 while Ctrl or Alt is down.
+	uint uCharacter;	//The code point that the key types, or 0 if there is none. Always 0 while Ctrl or Alt is down.
 	ushort uKey;		//KEY_*
 	ushort uModifiers;	//KEYMOD_* that were down.
 } KEYPRESS, *LPKEYPRESS;
@@ -761,6 +827,7 @@ typedef struct _tag_Line_Input {
 	int iPosition;		//Of the cursor in it.
 	int iShown;			//How many characters are on the screen.
 	int iBack;			//How many lines back in those that the kernel remembers.
+	uint uReserved[2];
 } LINEINPUT;
 
 #define LINEINPUT_TAB		0x01
@@ -881,12 +948,14 @@ typedef struct _tag_Mouse_Event {
 	ushort uChanged;	//MOUSEBUTTON_* that have just been pressed or released. 0 if it only moved.
 	ushort uModifiers;	//KEYMOD_* that were down, for Ctrl+click and Shift+click.
 	ushort uReserved;
+	uint uReserved2[2];
 } MOUSEEVENT, *LPMOUSEEVENT;
 
 //How far the mouse moved, in its own steps, also when the pointer could not go any further. See SYS_MOUSE_CAPTURE.
 typedef struct _tag_Mouse_Motion {
 	int iX;				//Positive is to the right.
 	int iY;				//Positive is down.
+	uint uReserved[2];
 } MOUSEMOTION;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -896,6 +965,7 @@ typedef struct _tag_Graphics_Mode {
 	uint uWidth;		//In pixels.
 	uint uHeight;
 	uint uBitsPerPixel;	//Of the video card, the kernel converts the colors.
+	uint uReserved[2];
 } GRAPHICSMODE, *LPGRAPHICSMODE;
 
 typedef struct _tag_Graphics_Image {
@@ -904,6 +974,7 @@ typedef struct _tag_Graphics_Image {
 	uint uY;
 	uint uWidth;
 	uint uHeight;
+	uint uReserved[2];
 } GRAPHICSIMAGE, *LPGRAPHICSIMAGE;
 
 //The font has 256 characters. Each one has a byte for every line, the highest bit is the pixel on the left.
@@ -914,8 +985,25 @@ typedef struct _tag_Graphics_Image {
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Desktops and forms:
 
-#define FORM_TITLE_SIZE			64
+#define FORM_TITLE_SIZE			128
 #define FORM_ICON_SIZE			16		//Width and height, see SYS_FORM_SETICON.
+
+//The shapes of the mouse pointer, see SYS_FORM_SETPOINTER.
+#define POINTER_ARROW	0
+#define POINTER_IBEAM	1		//For text.
+#define POINTER_HAND	2		//For links.
+#define POINTER_BUSY	3		//An hourglass: wait.
+#define POINTER_WORKING	4		//Busy, but the arrow still works.
+#define POINTER_SIZEWE	5		//Left and right: an edge, or a line between columns.
+#define POINTER_SIZENS	6		//Up and down.
+#define POINTER_SIZENWSE	7		//From top left to bottom right.
+#define POINTER_SIZENESW	8		//From top right to bottom left.
+#define POINTER_MOVE	9		//Moves something.
+#define POINTER_NOTALLOWED	10		//It can not be dropped here.
+#define POINTER_CROSS	11		//To point at a pixel.
+#define POINTER_HELP	12		//What is this?
+#define POINTER_UP		13		//An arrow that points up.
+#define POINTER_COUNT			14
 
 //Flags of a form.
 #define FORM_BOTTOM				0x0001	//Always below the others, like the background of Desktop.
@@ -946,6 +1034,7 @@ typedef struct _tag_Desktop_Info {
 	int iWorkY;
 	uint uWorkWidth;
 	uint uWorkHeight;
+	uint uReserved[4];
 } SYSDESKTOPINFO, *LPSYSDESKTOPINFO;
 
 typedef struct _tag_Form_Create {
@@ -955,6 +1044,7 @@ typedef struct _tag_Form_Create {
 	uint uHeight;
 	uint uFlags;		//FORM_*
 	char sTitle[FORM_TITLE_SIZE];
+	uint uReserved[4];
 } FORMCREATE, *LPFORMCREATE;
 
 typedef struct _tag_Form_Info {
@@ -969,6 +1059,7 @@ typedef struct _tag_Form_Info {
 	uint uIcon;			//Another number after each SYS_FORM_SETICON, 0 if it has none.
 	bool bActive;		//It gets the keys.
 	char sTitle[FORM_TITLE_SIZE];
+	uint uReserved[4];
 } SYSFORMINFO, *LPSYSFORMINFO;
 
 #define FORMEVENT_MOUSE			1	//Mouse is valid. Its position is relative to the form.
@@ -1002,6 +1093,7 @@ typedef struct _tag_Form_Event {
 	int iScreenX;		//And on the screen, for moving a form: an event can be older than the last move.
 	int iScreenY;
 	KEYPRESS Key;
+	uint uReserved[4];
 } FORMEVENT, *LPFORMEVENT;
 
 //For SYS_FORM_SETPREVIEW, on the desktop.
@@ -1011,6 +1103,7 @@ typedef struct _tag_Form_Preview {
 	uint uWidth;
 	uint uHeight;
 	uint uColor;		//0x00RRGGBB. What is below it can still be seen.
+	uint uReserved[2];
 } FORMPREVIEW;
 
 //For CLIPBOARD_PICTURE. uWidth * uHeight pixels of 0xAARRGGBB follow, line by line.
@@ -1027,7 +1120,7 @@ typedef struct _tag_Clip_Picture {
 #define SCREEN_TILE_WIDTH		64
 #define SCREEN_TILE_HEIGHT		60
 #define SCREEN_TILE_WORDS		138		//A bit for each tile of the largest screen: 64 * 69.
-#define SCREEN_TEXT_BYTES		(CONSOLE_MAX_CELLS * sizeof(ushort))
+#define SCREEN_TEXT_BYTES		(CONSOLE_MAX_CELLS * sizeof(SCREENCELL))
 #define SCREEN_NO_CURSOR		0xFFFFFFFFu
 
 typedef struct _tag_Sys_Screen_State {
@@ -1038,6 +1131,7 @@ typedef struct _tag_Sys_Screen_State {
 	uint uCursor;		//In text mode: the character with the cursor, or SCREEN_NO_CURSOR.
 	uint uTiles[SCREEN_TILE_WORDS];	//In graphics mode: a bit for each tile that has changed, bit (n % 32) of uTiles[n / 32]. A row at a time, from the
 									//	top left. The last ones of a row and a column can be smaller.
+	uint uReserved[4];
 } SYSSCREENSTATE, *LPSYSSCREENSTATE;
 
 #define SCREENINPUT_KEY			1	//uKey is a KEY_*, also Shift and the others, and bDown. When it repeats, it is down again.
@@ -1056,6 +1150,7 @@ typedef struct _tag_Screen_Input {
 	int iY;
 	uint uButtons;		//MOUSEBUTTON_* that are down now.
 	int iWheel;			//Steps, down is positive.
+	uint uReserved[4];
 } SCREENINPUT, *LPSCREENINPUT;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1086,6 +1181,7 @@ typedef struct _tag_Sys_Sound_State {
 	uint uStreams;		//Of all processes.
 	uint uListener;		//The process that listens, 0 for none.
 	char sCard[SOUND_CARD_NAME_SIZE];	//The sound card, "" if there is none that TediOS has a driver for.
+	uint uReserved[4];
 } SYSSOUNDSTATE, *LPSYSSOUNDSTATE;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1127,12 +1223,14 @@ typedef struct _tag_Hard_Drive_Information {
 	ui64 uCapacity;		//In bytes.
 
 	bool bPresent;
+	uint uReserved[4];
 } ATADISKINFO, *LPATADISKINFO;
 
 typedef struct _tag_Sys_Channel_Info {
 	ushort uDisks;
 	ushort uMaxDisks;
 	bool bPresent;
+	uint uReserved[2];
 } SYSCHANNELINFO, *LPSYSCHANNELINFO;
 
 #define SFS_MAX_READ_BLOCKS	64	//For SYS_SFS_READBLOCKS.
@@ -1142,6 +1240,7 @@ typedef struct _tag_Sys_SFS_Disk_Info {
 	ushort uChannel;
 	ushort uDisk;
 	ui64 uCapacity;
+	uint uReserved[2];
 } SYSSFSDISKINFO, *LPSYSSFSDISKINFO;
 
 //The write cache of the disks, see SYS_SFS_SETCACHE and System\IOCache.yaml. What is written stays in memory, and goes to the disk
@@ -1154,6 +1253,7 @@ typedef struct _tag_IO_Cache_Settings {
 	uint uMegabytes;			//Memory for it, 1 to IOCACHE_MAX_MB. With 0 the kernel chooses it.
 	uint uFlushAfter;			//Milliseconds that something written may wait before it goes to the disk anyway.
 	char sExclude[IOCACHE_LETTERS];	//Like "DE": what is written there goes to the disk at once.
+	uint uReserved[4];
 } SYSIOCACHESETTINGS;
 
 typedef struct _tag_IO_Cache_Info {
@@ -1166,6 +1266,7 @@ typedef struct _tag_IO_Cache_Info {
 	ui64 uReadFromCache;		//Bytes that were read from the cache instead of the disk.
 	uint uFlushes;				//Times that it wrote to the disk.
 	uint uErrors;				//Writes to the disk that failed. What they had stays in the cache, and is tried again.
+	uint uReserved[4];
 } SYSIOCACHEINFO;
 
 #define IOCACHE_PIECE			4096
@@ -1187,6 +1288,26 @@ typedef struct _tag_IO_Cache_Info {
 #define FILE_APPEND				0x0010u //Start at the end of the file.
 #define FILE_SHARED				0x0020u //Others can open it at the same time with FILE_SHARED, also for writing. See SYS_FILE_LOCK.
 
+//SYS_FILE_WATCH.
+#define FILEWATCH_SUBTREE		0x0001u	//Also what is in the directories in it, and so on.
+
+//SYSFILEEVENT.uAction.
+#define FILEEVENT_ADDED			1	//A file or directory was created.
+#define FILEEVENT_REMOVED		2	//It was deleted.
+#define FILEEVENT_CHANGED		3	//What is in the file, its time or its attributes.
+#define FILEEVENT_RENAMED_FROM	4	//Renamed or moved away: the old name.
+#define FILEEVENT_RENAMED_TO	5	//The new name, or something that was moved here.
+#define FILEEVENT_OVERFLOW		6	//Too many were not received, some are lost. Read the directory again.
+#define FILEEVENT_GONE			7	//The watched directory was deleted or renamed. Nothing more comes.
+#define FILEWATCH_MAX_QUEUED	256	//Events that wait to be received, before some are lost.
+
+//What a watch sends. As large as its name needs: the fields before sName, the name and its null.
+typedef struct _tag_SYS_FileEvent {
+	uint uAction;						//FILEEVENT_*
+	uint uReserved;						//0.
+	char sName[APPLICATION_MAX_PATH];	//Within the watched directory, "" for FILEEVENT_OVERFLOW and GONE.
+} SYSFILEEVENT;
+
 //Locks of SYS_FILE_LOCK. They belong to the handle, and go when it is closed. Reading and writing do not look at them: they are for
 //	handles that agree to use them. Each handle has at most FILE_MAX_LOCKS ranges.
 #define FILE_LOCK_NONE			0	//Unlocks.
@@ -1194,7 +1315,7 @@ typedef struct _tag_IO_Cache_Info {
 #define FILE_LOCK_EXCLUSIVE		2	//Others can have no lock on these bytes.
 #define FILE_MAX_LOCKS			8
 
-#define FILE_MAX_NAME			96 //Including the terminating null.
+#define FILE_MAX_NAME			256 //Bytes of UTF-8, including the terminating null.
 
 #define FILEATTRIB_USED			0x0001
 #define FILEATTRIB_DIRECTORY	0x0002
@@ -1255,10 +1376,11 @@ typedef struct _tag_Disk_Info {
 	char cLetter;
 	byte uType;			//DISKTYPE_*
 	bool bReadOnly;
-	byte uReserved;
+	byte uPadding;
 	ui64 uCapacity;		//In bytes, 0 if it is not known, like for a CD.
 	ui64 uFree;			//In bytes.
 	char sName[DISK_NAME_SIZE];	//Of DISKTYPE_SERVED, "" for the others.
+	uint uReserved[4];
 } SYSDISKINFO, *LPSYSDISKINFO;
 
 #define NET_NOWAIT				1u		//SYS_NET_CONNECT and SYS_NET_SEND.
@@ -1296,6 +1418,7 @@ typedef struct _tag_Net_Info {
 	bool bOwnDns;		//They were set, and do not come from DHCP.
 	uint uFramesIn;
 	uint uFramesOut;
+	uint uReserved[8];
 } SYSNETINFO, *LPSYSNETINFO;
 
 #define WIFI_MAX_NAME			32
@@ -1337,12 +1460,14 @@ typedef struct _tag_Wifi_Network {
 	uint uSecurity;				//WIFISECURITY_*
 	bool bSaved;				//The system knows its password, see SYS_WIFI_CONNECT.
 	uint uAge;					//Milliseconds since it was heard last.
+	uint uReserved[4];
 } WIFINETWORK;
 
 typedef struct _tag_Wifi_Connect {
 	char sName[WIFI_MAX_NAME + 1];
 	char sPassword[WIFI_MAX_PASSWORD + 1];	//"" for an open network, or for one that is saved.
 	bool bSave;					//Once it has worked, the system joins it by itself from then on.
+	uint uReserved[4];
 } WIFICONNECT;
 
 typedef struct _tag_Wifi_Status {
@@ -1356,6 +1481,7 @@ typedef struct _tag_Wifi_Status {
 	int iSignal;
 	uint uSpeed;				//Of the frames that are sent, in kBit/s.
 	uint uSecurity;
+	uint uReserved[8];
 } WIFISTATUS;
 
 typedef struct _tag_Net_Peer {
@@ -1363,6 +1489,7 @@ typedef struct _tag_Net_Peer {
 	uint uLocalPort;
 	uint uRemoteIp;
 	uint uRemotePort;
+	uint uReserved[2];
 } SYSNETPEER, *LPSYSNETPEER;
 
 typedef struct _tag_File_Info {
@@ -1371,6 +1498,7 @@ typedef struct _tag_File_Info {
 	ui64 uSize;			//In bytes, 0 for directories.
 	SYSFILETIME Created;
 	SYSFILETIME Modified;
+	uint uReserved[4];
 } SYSFILEINFO, *LPSYSFILEINFO;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1402,6 +1530,7 @@ typedef struct _tag_Debug_Event {
 	char sReason[DEBUG_MAX_REASON];
 	uint uResult;				//PROCESSRESULT
 	int iExitCode;
+	uint uReserved[4];
 } DEBUGEVENT;
 
 #define DEBUGCONTINUE_STEP		0x01	//uThread stops after one instruction, or after the first one that is not from uFrom to before uTo.
@@ -1412,6 +1541,7 @@ typedef struct _tag_Debug_Continue {
 	uint uFlags;				//DEBUGCONTINUE_*
 	ui64 uFrom;					//The same as uTo for one instruction.
 	ui64 uTo;
+	uint uReserved[4];
 } DEBUGCONTINUE;
 
 typedef struct _tag_Debug_Registers {
@@ -1425,6 +1555,7 @@ typedef struct _tag_Debug_Thread {
 	uint uId;
 	ui64 uAddress;
 	bool bInSystemCall;			//It waits in the kernel, and stops when it comes back.
+	uint uReserved[2];
 } DEBUGTHREAD;
 
 typedef struct _tag_Debug_Module {
@@ -1432,6 +1563,7 @@ typedef struct _tag_Debug_Module {
 	ui64 uAddress;				//What must be added to an address in its file. 0 for the application, which is linked for its place.
 	ui64 uStart;				//Its memory.
 	ui64 uBytes;
+	uint uReserved[2];
 } DEBUGMODULE;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1444,6 +1576,7 @@ typedef struct _tag_Kernel_Log_Info {
 	ui64 uFirst;				//The oldest byte that is left.
 	ui64 uEnd;					//After the last one. 0 if there is no such log.
 	bool bCrashed;				//It ends with an error of the kernel.
+	uint uReserved[2];
 } KERNELLOGINFO;
 
 #define MAX_CRASHES				16
@@ -1458,7 +1591,7 @@ typedef struct _tag_Crash_Frame {
 typedef struct _tag_Crash_Info {
 	uint uProcess;
 	uint uThread;
-	uint uTime;					//GetTickCount()
+	ui64 uTime;					//GetTickCount64()
 	char sPath[PROCESSINFO_PATH];
 	char sReason[DEBUG_MAX_REASON];
 	bool bMemory;				//It tried to use uMemory,
@@ -1467,6 +1600,7 @@ typedef struct _tag_Crash_Info {
 	DEBUGREGISTERS Registers;	//Without Xmm.
 	uint uFrames;
 	CRASHFRAME Frames[MAX_CRASH_FRAMES];	//Where it was, then its callers.
+	uint uReserved[4];
 } CRASHINFO;
 
 enum THREADSTATE {
@@ -1481,7 +1615,7 @@ typedef struct _tag_Thread_Info {
 	uint uProcess;				//0 for the kernel.
 	uint uState;				//THREADSTATE_*
 	uint uCpu;					//The one that runs it, or ran it last.
-	uint uCpuTime;				//Milliseconds.
+	ui64 uCpuTime;				//Milliseconds.
 	uint uSysCall;				//The SYS_* that it is in, SYSCALL_INVALID for none.
 	uint uMutexes;				//Of the kernel, that it has now.
 	ui64 uQueue;				//The address of what it waits for, in the kernel. 0 if it does not wait.
@@ -1490,6 +1624,7 @@ typedef struct _tag_Thread_Info {
 	bool bTimed;				//The wait ends by itself,
 	int iTimeLeft;				//	in this many milliseconds.
 	char sName[24];
+	uint uReserved[4];
 } THREADINFO;
 
 //For SYS_MEMORY_READ and WRITE, instead of the id of a process:
@@ -1520,6 +1655,7 @@ typedef struct _tag_Pci_Info {
 	byte uInterface;
 	byte uRevision;
 	uint uBars[6];				//Where its registers are, as it has them.
+	uint uReserved[2];
 } PCIINFO;
 
 enum NETCONNECTIONSTATE {
@@ -1536,6 +1672,7 @@ typedef struct _tag_Net_Connection_Info {
 	uint uLocalPort;
 	uint uRemoteIp;				//0 for the first two states.
 	uint uRemotePort;
+	uint uReserved[2];
 } NETCONNECTIONINFO;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1574,6 +1711,7 @@ typedef struct _tag_Drive_Request {
 	SYSFILETIME Time;
 	char sPath[APPLICATION_MAX_PATH];
 	char sNewPath[APPLICATION_MAX_PATH];
+	uint uReserved[4];
 } DRIVEREQUEST;
 
 typedef struct _tag_Drive_Answer {
@@ -1582,6 +1720,7 @@ typedef struct _tag_Drive_Answer {
 	uint uFile;
 	uint uBytes;				//Of the data.
 	ui64 uSize;
+	uint uReserved[2];
 } DRIVEANSWER;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

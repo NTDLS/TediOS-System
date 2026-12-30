@@ -177,8 +177,6 @@ What a terminal sends for its keys, and back.
 | Function | What it does |
 |---|---|
 | `uint KeyToTerminal(const KEYPRESS *pKey, bool bApplication, char *sOut)` | What a terminal sends for a key. At most `KEYS_SEQUENCE` (32) bytes, 0 if it has none. `bApplication` is a mode that applications can set for the arrows |
-| `uint ToUtf8(uint uCode, char *sOut)` | Writes a character as UTF-8. Returns the bytes, at most 3 |
-| `const ushort gCodePage[256]` | The characters of the screen of TediOS, [code page 437](../API/Text.md), as the numbers of Unicode |
 
 ## What it can do
 

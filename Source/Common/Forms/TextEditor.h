@@ -81,6 +81,7 @@ public:
 protected:
 	virtual ContextMenu *ClickMenu(void);
 	virtual void OnPaint(Painter *pPainter);
+	virtual uint PointerAt(int iX, int iY);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
 	virtual void OnMouseMove(const MOUSEEVENT *pMouse);
 	virtual void OnMouseUp(const MOUSEEVENT *pMouse);
@@ -145,6 +146,16 @@ private:
 	bool bLineNumbers;
 	bool bDragging;
 	EditMenu *pEditMenu;	//Made when it is needed.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedTextEditor1(void);
+	virtual void ReservedTextEditor2(void);
+	virtual void ReservedTextEditor3(void);
+	virtual void ReservedTextEditor4(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

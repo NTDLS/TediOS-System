@@ -56,6 +56,14 @@ private:
 	int iValue;
 	int iSmallChange;
 	int iDragOffset;	//Where the thumb was grabbed, -1 if it is not being dragged.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedScrollBar1(void);
+	virtual void ReservedScrollBar2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

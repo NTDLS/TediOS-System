@@ -169,6 +169,16 @@ private:
 	String TargetPath;			//RunTo() before the process has started.
 	uint uTargetLine;
 	uint uOperationStart;		//GetTickCount()
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedDebugger1(void);
+	virtual void ReservedDebugger2(void);
+	virtual void ReservedDebugger3(void);
+	virtual void ReservedDebugger4(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

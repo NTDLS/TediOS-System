@@ -57,7 +57,7 @@ public:
 	void Init(SI::WindowID wid) override { }
 	void Init(SI::SurfaceID sid, SI::WindowID wid) override { }
 	std::unique_ptr<SI::Surface> AllocatePixMap(int width, int height) override;
-	void SetMode(SI::SurfaceMode mode) override { this->bUTF8 = mode.codePage == UTF8_CODE_PAGE; }
+	void SetMode(SI::SurfaceMode mode) override { }	//The text always is UTF-8.
 	void Release(void) noexcept override;
 	int SupportsFeature(Scintilla::Supports feature) noexcept override;
 	bool Initialised(void) override { return true; }
@@ -119,14 +119,13 @@ private:
 	};
 	void DrawShape(const Shape &Outer, SI::FillStroke fillStroke);
 	void Fill(const Rect &rArea, SI::ColourRGBA colour);
-	void DrawTextAt(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore, const SI::ColourRGBA *pBack, bool bClip, bool bUTF8);
-	double Measure(const ::Font *pFont, std::string_view text, SI::XYPOSITION *positions, bool bUTF8);
+	void DrawTextAt(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore, const SI::ColourRGBA *pBack, bool bClip);
+	double Measure(const ::Font *pFont, std::string_view text, SI::XYPOSITION *positions);
 
 	Painter *pPainter = nullptr;	//NULL when it only measures.
 	Rect rArea;						//In the form.
 	std::vector<Rect> Clips;		//Those before SetClip(), in the form.
 	uint *pPixels = nullptr;		//Of a surface that is not on a form.
-	bool bUTF8 = false;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

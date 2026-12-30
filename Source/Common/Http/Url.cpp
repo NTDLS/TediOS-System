@@ -452,12 +452,7 @@ void Url::Encode(TextBuffer *pOut, const char *sText)
 			pOut->Add("%0D%0A");
 		}
 		else{
-			TextBuffer Bytes;
-			Charset::AddUTF8(&Bytes, Charset::FromFont((byte)*sText));
-			for(uint uByte = 0; uByte < Bytes.Length(); uByte++)
-			{
-				AddPercent(pOut, Bytes.Text()[uByte]);
-			}
+			AddPercent(pOut, *sText);
 		}
 	}
 }

@@ -15,6 +15,8 @@
         The menu of a right click has both. The last lines that scrolled off can be seen with the scroll bar, the wheel, or
         Shift with Page Up and Page Down. An application that uses graphics gets the whole screen meanwhile.
     The process exits when the control is destroyed.
+    Attach() displays the console that a process is on already, instead of Start(). Its processes go on when the control
+        is destroyed.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -36,6 +38,7 @@ public:
 	//Characters and lines of the screen of the application, before Start(). Otherwise it is as large as the first console.
 	void SetScreenSize(int iColumns, int iLines);
 	uint Start(const char *sPath, const char *sArguments);	//Once. Returns PROCESS_EXITED if it started.
+	bool Attach(uint uProcessId);	//Once, instead of Start(). See HostedConsole::Attach(). The console keeps its size.
 	void ConsoleChanged(uint uProcessId);	//From Form::OnConsoleChanged().
 	int FullWidth(void);			//The size that displays the whole screen of the application, after Start().
 	int FullHeight(void);
@@ -94,9 +97,20 @@ private:
 	uint uTop;						//The line at the top.
 	bool bFollow;					//It moves along with new text.
 	bool bCursorOn;					//It blinks.
-	ushort *pCells;					//What is displayed: iCellRows lines of Info.uWidth characters.
+	SCREENCELL *pCells;					//What is displayed: iCellRows lines of Info.uWidth characters.
 	int iCellRows;
-	ushort *pNew;					//The same size, to compare.
+	SCREENCELL *pNew;					//The same size, to compare.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedConsoleView1(void);
+	virtual void ReservedConsoleView2(void);
+	virtual void ReservedConsoleView3(void);
+	virtual void ReservedConsoleView4(void);
+
+private:
+	bool bAttached;			//Attach() gave it the console: it is only let go of.
+	void *pReserved[7];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

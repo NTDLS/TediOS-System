@@ -15,6 +15,7 @@
 
 #include "FileCommands.h"
 #include "FileJob.h"
+#include "ViewSettings.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -80,8 +81,18 @@ static bool AskForever(Form *pOwner, const PathList *pPaths, uint uFirst, const 
 	return MessageBox::Show(pOwner, sQuestion, "Delete", MB_YESNO, ICON_WARNING) == DIALOG_YES;
 }
 
+//Only when the user wants to be asked, see VIEW_CONFIRM_TRASH.
+static bool AskTrash(Form *pOwner, const PathList *pPaths)
+{
+	char sWhat[FILE_MAX_NAME];
+	char sQuestion[FILE_MAX_NAME + 64];
+	pPaths->Describe(sWhat, sizeof(sWhat));
+	snprintf(sQuestion, sizeof(sQuestion), "Move %s to the Trash Bin?", sWhat);
+	return MessageBox::Show(pOwner, sQuestion, "Delete", MB_YESNO, ICON_QUESTION) == DIALOG_YES;
+}
+
 /*
-	Moves files to the Trash Bin. That can be undone, so there is no question. There is one before deleting for good: when the user wants that, for what is
+	Moves files to the Trash Bin. That can be undone, so there is a question only if the user wants one. There is one before deleting for good: when the user wants that, for what is
 		in the trash already, and for what the trash can not have.
 */
 void FileCommands::Discard(const char *const *sPaths, uint uCount, bool bForever)
@@ -105,7 +116,16 @@ void FileCommands::Discard(const char *const *sPaths, uint uCount, bool bForever
 			sWhy = TrashBin::IsInside(sPaths[uPath]) ? "" : "This can not go to the Trash Bin. ";
 		}
 	}
-	if(pDeletion->Paths.Count() && (!pDeletion->bForever || AskForever(pOwner, &pDeletion->Paths, 0, sWhy)))
+	bool bGo = pDeletion->Paths.Count() != 0;
+	if(bGo && pDeletion->bForever)
+	{
+		bGo = AskForever(pOwner, &pDeletion->Paths, 0, sWhy);
+	}
+	else if(bGo && ViewSettings::Get(VIEW_CONFIRM_TRASH))
+	{
+		bGo = AskTrash(pOwner, &pDeletion->Paths);
+	}
+	if(bGo)
 	{
 		const bool bTrash = !pDeletion->bForever;
 		bool bGood = FileJob::Run(pOwner, "Delete", DeleteWork, pDeletion);

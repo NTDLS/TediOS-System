@@ -10,6 +10,7 @@
 #include "Common/STDLib.H"
 #include "Common/String.H"
 #include "Common/sprintf.H"
+#include "Common/Application/API/Preferences.h"
 
 #include "Common/Text/Regex.h"
 #include "TextEdit.h"
@@ -498,8 +499,12 @@ static bool SearchDirectory(FILESEARCH *pSearch, const char *sPath)
 			{
 				char sSize[24];
 				snprintf(sSize, sizeof(sSize), "%llu", Info.uSize);
-				pSearch->pCall->Print("%04u-%02u-%02u %02u:%02u %10s %s\n", Info.Modified.uYear, Info.Modified.uMonth, Info.Modified.uDay, Info.Modified.uHour,
-					Info.Modified.uMinute, bDirectory ? "<dir>" : sSize, pSearch->bRecursive ? Path.Text() : Info.sName);
+				static const Preferences *pPrefs;		//Read at the first file.
+				pPrefs = pPrefs ? pPrefs : new Preferences();
+				SYSFILETIME Local;
+				pPrefs->ToLocalTime(&Info.Modified, &Local);
+				pSearch->pCall->Print("%04u-%02u-%02u %02u:%02u %10s %s\n", Local.uYear, Local.uMonth, Local.uDay, Local.uHour,
+					Local.uMinute, bDirectory ? "<dir>" : sSize, pSearch->bRecursive ? Path.Text() : Info.sName);
 			}
 		}
 	}
@@ -526,7 +531,7 @@ static bool Search(ToolCall *pCall, FILESEARCH *pSearch)
 	pSearch->bAll = pCall->Bool("all_directories");
 	::List<String> Patterns;
 	String Pattern;
-	for(const char *sPattern = pCall->FontText("pattern"); ; sPattern++)
+	for(const char *sPattern = pCall->CleanText("pattern"); ; sPattern++)
 	{
 		if(*sPattern && *sPattern != ';' && *sPattern != ',')
 		{
@@ -659,7 +664,7 @@ static const TOOLPARAMETER gListParameters[] = { DIRECTORY_PARAMETER,
 static const TOOLPARAMETER gSearchParameters[] = {
 	{ "path", PARAMETER_TEXT, true, "A directory or a file.", NULL, NULL },
 	{ "text", PARAMETER_TEXT, true, "What to find in a line, as it is.", NULL, NULL },
-	{ "regex", PARAMETER_BOOL, false, "text is a regular expression: . [] * + ? {2,5} | () ^ $ \\w \\d \\s \\b. Default false.", NULL, NULL },
+	{ "regex", PARAMETER_BOOL, false, "text is a regular expression: . [] * + ? {2,5} | () \\1 (?= (?! ^ $ \\w \\d \\s \\b. Default false.", NULL, NULL },
 	{ "whole_words", PARAMETER_BOOL, false, "Load does not find Reload. Default false.", NULL, NULL },
 	{ "pattern", PARAMETER_TEXT, false, "Only in files with names like *.h, or *.h;*.cpp.", NULL, NULL },
 	{ "match_case", PARAMETER_BOOL, false, "Default false.", NULL, NULL },

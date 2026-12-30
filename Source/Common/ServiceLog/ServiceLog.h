@@ -40,6 +40,9 @@ private:
 	uint uUsed;
 	uint uLost;					//Lines that did not fit.
 	uint uFlushed;				//When, see GetTickCount().
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

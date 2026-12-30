@@ -26,7 +26,7 @@ public:
 	RdpFilesOut(RdpChannel *pNewChannel);
 	~RdpFilesOut(void);
 
-	bool Start(const RDPTIMEZONE *pNewZone);
+	bool Start(void);
 	void Stop(void);
 
 	//For the session:
@@ -93,7 +93,6 @@ private:
 	bool AddDirectory(FILELIST *pList, uint uEntry);
 
 	RdpChannel *pChannel;
-	const RDPTIMEZONE *pZone;
 	uint uThread;
 	Mutex ListLock;				//For all that follows, but not while a file is read.
 	Event Wake;

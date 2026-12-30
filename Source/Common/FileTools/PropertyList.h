@@ -17,6 +17,14 @@ public:
 	void Set(const char *sName, const char *sValue);	//Changes the row with this name, or adds it.
 	void SetCount(const char *sName, ui64 uCount, const char *sEnd = "");
 	void SetBytes(const char *sName, ui64 uBytes);
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedPropertyList1(void);
+	virtual void ReservedPropertyList2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

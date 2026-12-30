@@ -46,6 +46,11 @@ public:
 	virtual uint FileCount(void) const { return 0; }
 	virtual const DebugFile *FileAtIndex(uint /*uIndex*/) const { return NULL; }
 	virtual const DebugFile *FileAt(ui64 /*uAddress*/) const { return NULL; }
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedDebugProcess1(void);
+	virtual void ReservedDebugProcess2(void);
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -176,6 +181,9 @@ private:
 	bool bChange;
 	String Error;
 	uint uNesting;
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

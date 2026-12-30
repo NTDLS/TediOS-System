@@ -3,6 +3,7 @@
 #define _SCANSCREEN_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/Utf8.H"
 #include "Common/STDLib.H"
 #include "Common/String.H"
 #include "Common/Application/API.h"
@@ -21,11 +22,11 @@
 #define SURFACE_ROWS	11
 #define SURFACE_LEGEND	(LEFT + SURFACE_COLUMNS + 3)
 
-//Characters of code page 437.
-#define CHAR_DONE		251	//A check mark.
-#define CHAR_BUSY		175	//>>
-#define CHAR_USED		178
-#define CHAR_UNUSED		176
+//Code points of the characters.
+#define CHAR_DONE		0x221A	//A check mark.
+#define CHAR_BUSY		0x00BB	//>>
+#define CHAR_USED		0x2593
+#define CHAR_UNUSED		0x2591
 
 static const char *sAreas[CHECKAREA_COUNT] = {
 	"Superblock",
@@ -308,8 +309,12 @@ bool ScanScreen::ScanSurface(void)
 		this->DrawSurfaceCell(&Scan, uCell, false);
 	}
 	Console::SetColor(WHITE, BLUE);
-	printf(SURFACE_LEGEND, SURFACE_TOP, "%c in use", CHAR_USED);
-	printf(SURFACE_LEGEND, SURFACE_TOP + 1, "%c free", CHAR_UNUSED);
+	char sUsed[UTF8_MAX_BYTES + 1] = {};
+	char sUnused[UTF8_MAX_BYTES + 1] = {};
+	(void)Utf8Encode(CHAR_USED, sUsed);
+	(void)Utf8Encode(CHAR_UNUSED, sUnused);
+	printf(SURFACE_LEGEND, SURFACE_TOP, "%s in use", sUsed);
+	printf(SURFACE_LEGEND, SURFACE_TOP + 1, "%s free", sUnused);
 	printf(SURFACE_LEGEND, SURFACE_TOP + 2, "B bad");
 	printf(SURFACE_LEGEND, SURFACE_TOP + 4, "%u block(s)", this->uBlocksPerCell);
 	printf(SURFACE_LEGEND, SURFACE_TOP + 5, "for each");
@@ -516,7 +521,7 @@ void ScanScreen::DrawAreas(void)
 	for(uint uArea = 0; uArea < CHECKAREA_COUNT; uArea++)
 	{
 		const uint uProblems = this->pChecker->ProblemCount(uArea);
-		uchar cMark = ' ';
+		uint cMark = ' ';
 		uchar uColor = LIGHTGRAY;
 		if(uProblems)
 		{

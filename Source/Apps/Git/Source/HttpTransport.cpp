@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/Utf8.H"
 #include "HttpTransport.h"
 #include "Common/Base64.h"
 
@@ -92,12 +93,12 @@ static bool ReadSecret(char *sOut, uint uSize)
 		{
 			return false;
 		}
-		if(!Keyboard::TryGetKey(&Key) || !Key.cCharacter)
+		if(!Keyboard::TryGetKey(&Key) || !Key.uCharacter)
 		{
 			Sleep(20);
 			continue;
 		}
-		const char c = (char)Key.cCharacter;
+		const uint c = Key.uCharacter;
 		if(c == '\r' || c == '\n')
 		{
 			sOut[uLength] = '\0';
@@ -105,11 +106,11 @@ static bool ReadSecret(char *sOut, uint uSize)
 		}
 		if(c == '\b')
 		{
-			uLength -= uLength ? 1 : 0;
+			uLength = uLength ? Utf8Before(sOut, uLength) : 0;
 		}
-		else if((byte)c >= ' ' && uLength + 1 < uSize)
+		else if(c >= ' ' && uLength + UTF8_MAX_BYTES < uSize)
 		{
-			sOut[uLength++] = c;
+			uLength += Utf8Encode(c, sOut + uLength);
 		}
 	}
 }

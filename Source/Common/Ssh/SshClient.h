@@ -29,6 +29,11 @@ class SshReceiver {
 public:
 	virtual ~SshReceiver(void) {}
 	virtual void OnData(const byte *pData, uint uBytes, bool bErrors) = 0;	//bErrors: what a command wrote as an error.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedSshReceiver1(void);
+	virtual void ReservedSshReceiver2(void);
 };
 
 //Who logs in.
@@ -37,6 +42,11 @@ public:
 	virtual ~SshUser(void) {}
 	virtual void OnText(const char *sText) = 0;		//The server says something, like who may use it. One or more lines.
 	virtual bool OnQuestion(const char *sQuestion, bool bShow, char *sAnswer, uint uMaxSize) = 0;	//False to give up. bShow: the answer is no secret.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedSshUser1(void);
+	virtual void ReservedSshUser2(void);
 };
 
 class SshClient {
@@ -111,6 +121,9 @@ private:
 	volatile bool bChannelClosed;
 	uint uAnswer;					//ANSWER_*, to the last request for the channel.
 	int iExitCode;
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

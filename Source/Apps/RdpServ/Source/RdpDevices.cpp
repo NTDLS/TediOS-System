@@ -45,7 +45,6 @@
 RdpDevices::RdpDevices(RdpTransport *pTransport) : Channel(pTransport, MAX_MESSAGE)
 {
 	this->sClient = "";
-	this->pZone = NULL;
 	this->uDrives = 0;
 	this->uNew = 0;
 	this->pData = NULL;
@@ -69,10 +68,9 @@ void RdpDevices::Stop(void)
 	this->uNew = 0;
 }
 
-bool RdpDevices::Start(uint uChannel, bool bShow, const char *sNewClient, const RDPTIMEZONE *pNewZone)
+bool RdpDevices::Start(uint uChannel, bool bShow, const char *sNewClient)
 {
 	this->sClient = sNewClient;
-	this->pZone = pNewZone;
 	this->pData = (byte *)malloc(DRIVE_MAX_DATA);
 	if(!this->pData || !this->Channel.Open(uChannel, bShow))
 	{
@@ -256,7 +254,7 @@ void RdpDevices::CreateDrive(const NEWDRIVE *pNew)
 		snprintf(sName, sizeof(sName), "%s on %s", pNew->sName, this->sClient);
 	}
 	const char cWanted = (bIsLetter && cLetter >= 'C') ? FIRST_DRIVE_LETTER + cLetter - 'C' : 0;
-	RdpDrive *pDrive = new RdpDrive(&this->Channel, this->pZone, pNew->uDevice);
+	RdpDrive *pDrive = new RdpDrive(&this->Channel, pNew->uDevice);
 	if(!pDrive || !pDrive->Create(sName, (cWanted <= 'Z') ? cWanted : 0))
 	{
 		snprintf(this->sNews, sizeof(this->sNews), "drive %s could not get a letter", sName);

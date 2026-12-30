@@ -39,6 +39,7 @@ void Graphics::Stop(void)
 bool Graphics::Draw(const uint *pPixels, uint uX, uint uY, uint uWidth, uint uHeight)
 {
 	GRAPHICSIMAGE Image;
+	memset(&Image, 0, sizeof(Image));
 	Image.pPixels = pPixels;
 	Image.uX = uX;
 	Image.uY = uY;

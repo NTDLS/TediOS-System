@@ -66,6 +66,14 @@ private:
 	ComboPopup *pPopup;					//Holds the items, also while it is closed.
 	int iSelected;
 	uint uClosedAt;						//A click that closed the list does not open it again.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedComboBox1(void);
+	virtual void ReservedComboBox2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

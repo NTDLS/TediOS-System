@@ -120,7 +120,7 @@ void Output::PrintText(const char *pText, uint uLength)
 			const uint uCode = (uChar < 128) ? *pText++ : Charset::NextUTF8(&pText, pEnd);
 			if(uCode >= ' ' && (uCode < 127 || uCode >= 160))
 			{
-				Charset::AddForFont(&Line, uCode);
+				Charset::AddText(&Line, uCode);
 			}
 			uColumn++;
 		}

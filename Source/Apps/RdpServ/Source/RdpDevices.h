@@ -24,7 +24,7 @@ public:
 	~RdpDevices(void);
 
 	//When somebody has logged in, not before. sNewClient is the name of the other system. False without memory.
-	bool Start(uint uChannel, bool bShow, const char *sNewClient, const RDPTIMEZONE *pNewZone);
+	bool Start(uint uChannel, bool bShow, const char *sNewClient);
 	void Stop(void);							//Removes the drives. Everybody who waits for one gets an error.
 	void Receive(RdpReader *pIn);
 	bool Update(bool bCanCreate);				//False if the client has gone. Without bCanCreate, no new drive gets a letter yet.
@@ -52,7 +52,6 @@ private:
 
 	RdpChannel Channel;
 	const char *sClient;
-	const RDPTIMEZONE *pZone;
 	RdpDrive *pDrives[MAX_CLIENT_DRIVES];
 	uint uDrives;
 	NEWDRIVE New[MAX_CLIENT_DRIVES];	//They have no letter yet.

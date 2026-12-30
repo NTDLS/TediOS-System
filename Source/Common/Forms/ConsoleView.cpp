@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "../Utf8.H"
 #include "../STDLib.H"
 #include "../String.H"
 #include "../Application/API/Clipboard.h"
@@ -16,6 +17,9 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define BLINK_INTERVAL	500
+//Its characters are as wide as CHAR_WIDTH at this size, which is what the screen is laid out for.
+#define CONSOLE_FONT		"Cascadia Mono"
+#define CONSOLE_FONT_SIZE	10
 
 //The colors of text mode, by number: see BLACK and so on in "../SysCall.H".
 static const uint gColors[16] = {
@@ -25,6 +29,14 @@ static const uint gColors[16] = {
 	RGB(255, 85, 85), RGB(255, 85, 255), RGB(255, 255, 85), RGB(255, 255, 255)
 };
 
+//The font of the console. NULL, the one of the BIOS, if it is not on the disk or would not fit the cells: that one only has the
+//	characters of code page 437.
+static const Font *ConsoleFont(void)
+{
+	const Font *pFont = Font::Get(CONSOLE_FONT, CONSOLE_FONT_SIZE);
+	return (pFont && pFont->IsFixedWidth() && pFont->CharWidth('W') == CHAR_WIDTH) ? pFont : NULL;
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 ConsoleView::ConsoleView(void)
@@ -32,6 +44,7 @@ ConsoleView::ConsoleView(void)
 	memset(&this->Info, 0, sizeof(this->Info));
 	this->Info.uResult = PROCESS_NOT_FOUND;
 	this->uProcessId = 0;
+	this->bAttached = false;
 	this->uTop = 0;
 	this->bFollow = true;
 	this->bCursorOn = true;
@@ -55,7 +68,11 @@ ConsoleView::ConsoleView(void)
 
 ConsoleView::~ConsoleView(void)
 {
-	if(this->uProcessId)
+	if(this->uProcessId && this->bAttached)
+	{
+		HostedConsole::Detach(this->uProcessId);
+	}
+	else if(this->uProcessId)
 	{
 		KillProcess(this->uProcessId);
 	}
@@ -84,6 +101,19 @@ uint ConsoleView::Start(const char *sPath, const char *sArguments)
 	this->Blink.Start();
 	this->Update();
 	return uResult;
+}
+
+bool ConsoleView::Attach(uint uProcessId)
+{
+	if(this->uProcessId || !HostedConsole::Attach(uProcessId, &this->uProcessId))
+	{
+		return false;
+	}
+	this->bAttached = true;
+	this->Info.uResult = PROCESS_RUNNING;
+	this->Blink.Start();
+	this->Update();
+	return true;
 }
 
 int ConsoleView::FullWidth(void)
@@ -169,8 +199,8 @@ void ConsoleView::ReadText(void)
 	{
 		free(this->pCells);
 		free(this->pNew);
-		this->pCells = (ushort *)calloc(iRows * uWidth, sizeof(ushort));
-		this->pNew = (ushort *)calloc(iRows * uWidth, sizeof(ushort));
+		this->pCells = (SCREENCELL *)calloc(iRows * uWidth, sizeof(SCREENCELL));
+		this->pNew = (SCREENCELL *)calloc(iRows * uWidth, sizeof(SCREENCELL));
 		this->iCellRows = (this->pCells && this->pNew) ? iRows : 0;
 		this->Invalidate();
 		if(!this->iCellRows)
@@ -195,16 +225,16 @@ void ConsoleView::ReadText(void)
 
 	//Below the end of the text it stays black.
 	const uint uCount = (uEnd - this->uTop < (uint)iRows) ? uEnd - this->uTop : (uint)iRows;
-	memset(this->pNew, 0, iRows * uWidth * sizeof(ushort));
+	memset(this->pNew, 0, iRows * uWidth * sizeof(SCREENCELL));
 	HostedConsole::ReadLines(this->uProcessId, this->uTop, uCount, this->pNew);
 	for(int iRow = 0; iRow < iRows; iRow++)
 	{
-		if(memcmp(this->pCells + iRow * uWidth, this->pNew + iRow * uWidth, uWidth * sizeof(ushort)) != 0)
+		if(memcmp(this->pCells + iRow * uWidth, this->pNew + iRow * uWidth, uWidth * sizeof(SCREENCELL)) != 0)
 		{
 			this->Invalidate(Rect(0, iRow * LINE_HEIGHT, this->iWidth - SCROLLBAR_SIZE, LINE_HEIGHT));
 		}
 	}
-	ushort *pOld = this->pCells;
+	SCREENCELL *pOld = this->pCells;
 	this->pCells = this->pNew;
 	this->pNew = pOld;
 }
@@ -301,8 +331,8 @@ void ConsoleView::Copy(void)
 		iFrom = 0;
 	}
 	const int iWidth = this->Info.uWidth;
-	ushort *pLine = (ushort *)malloc(iWidth * sizeof(ushort));
-	char *pText = (uLast >= uFirst) ? (char *)malloc((uLast - uFirst + 1) * (iWidth + 1)) : NULL;
+	SCREENCELL *pLine = (SCREENCELL *)malloc(iWidth * sizeof(SCREENCELL));
+	char *pText = (uLast >= uFirst) ? (char *)malloc((uLast - uFirst + 1) * (iWidth * UTF8_MAX_BYTES + 1)) : NULL;
 	uint uLength = 0;
 	for(uint uLine = uFirst; pLine && pText && uLine <= uLast; uLine++)
 	{
@@ -311,15 +341,15 @@ void ConsoleView::Copy(void)
 			break;
 		}
 		int iTo = (uLine == uLast) ? (int)(uEnd % CONSOLEVIEW_COLUMNS) : iWidth;
-		const bool bFull = iTo == iWidth && (pLine[iWidth - 1] & 0xFF) != ' ' && (pLine[iWidth - 1] & 0xFF) != 0;
-		while(iTo > iFrom && ((pLine[iTo - 1] & 0xFF) == ' ' || (pLine[iTo - 1] & 0xFF) == 0))
+		const bool bFull = iTo == iWidth && SCREENCELL_CHARACTER(pLine[iWidth - 1]) != ' ' && SCREENCELL_CHARACTER(pLine[iWidth - 1]) != 0;
+		while(iTo > iFrom && (SCREENCELL_CHARACTER(pLine[iTo - 1]) == ' ' || SCREENCELL_CHARACTER(pLine[iTo - 1]) == 0))
 		{
 			iTo--;
 		}
 		for(int iColumn = iFrom; iColumn < iTo; iColumn++)
 		{
-			const char cChar = (char)(pLine[iColumn] & 0xFF);
-			pText[uLength++] = (cChar == '\0') ? ' ' : cChar;
+			const uint uCharacter = SCREENCELL_CHARACTER(pLine[iColumn]);
+			uLength += Utf8Encode(uCharacter ? uCharacter : ' ', pText + uLength);
 		}
 		if(uLine < uLast && !bFull)
 		{
@@ -403,13 +433,13 @@ void ConsoleView::OnDoubleClick(void)
 	int iStart = (int)(this->uSelectTo % CONSOLEVIEW_COLUMNS);
 	if(iRow >= 0 && iRow < this->iCellRows)
 	{
-		const ushort *pLine = this->pCells + iRow * iWidth;
+		const SCREENCELL *pLine = this->pCells + iRow * iWidth;
 		int iEnd = iStart;
-		while(iStart > 0 && (pLine[iStart - 1] & 0xFF) > ' ')
+		while(iStart > 0 && SCREENCELL_CHARACTER(pLine[iStart - 1]) > ' ')
 		{
 			iStart--;
 		}
-		while(iEnd < iWidth && (pLine[iEnd] & 0xFF) > ' ')
+		while(iEnd < iWidth && SCREENCELL_CHARACTER(pLine[iEnd]) > ' ')
 		{
 			iEnd++;
 		}
@@ -463,7 +493,7 @@ bool ConsoleView::OnKeyDown(const KEYPRESS *pKey)
 	{
 		this->ScrollTo(this->FollowTop()); //To where it is typed.
 	}
-	if(pKey->cCharacter || bCtrl)
+	if(pKey->uCharacter || bCtrl)
 	{
 		this->Select(0, 0);
 	}
@@ -518,6 +548,7 @@ void ConsoleView::OnPaint(Painter *pPainter)
 
 	//Characters in a row with the same colors are drawn together.
 	const Rect rClip = pPainter->Clip();
+	const Font *pFont = ConsoleFont();
 	const int iWidth = this->Info.uWidth;
 	ui64 uSelectStart, uSelectEnd;
 	const bool bSelected = this->GetSelection(&uSelectStart, &uSelectEnd);
@@ -529,23 +560,23 @@ void ConsoleView::OnPaint(Painter *pPainter)
 		{
 			continue;
 		}
-		const ushort *pLine = this->pCells + iRow * iWidth;
+		const SCREENCELL *pLine = this->pCells + iRow * iWidth;
 		for(int iColumn = 0; iColumn < iWidth; )
 		{
 			const int iStart = iColumn;
-			const uint uColors = pLine[iStart] >> 8;
-			int iLength = 0;
-			while(iColumn < iWidth && (uint)(pLine[iColumn] >> 8) == uColors && iLength < (int)sizeof(sRun) - 1)
+			const uint uColors = SCREENCELL_ATTRIBUTES(pLine[iStart]);
+			int iLength = 0;	//In bytes.
+			while(iColumn < iWidth && SCREENCELL_ATTRIBUTES(pLine[iColumn]) == uColors && iLength < (int)sizeof(sRun) - UTF8_MAX_BYTES)
 			{
-				const char c = (char)(pLine[iColumn++] & 0xFF);
-				sRun[iLength++] = (c == '\0' || c == '\n') ? ' ' : c; //DrawText() stops at these.
+				const uint c = SCREENCELL_CHARACTER(pLine[iColumn++]);
+				iLength += Utf8Encode((c == '\0' || c == '\n') ? ' ' : c, sRun + iLength); //DrawText() stops at these.
 			}
 			sRun[iLength] = '\0';
 			if(uColors >> 4)
 			{
-				pPainter->FillRect(iStart * CHAR_WIDTH, iY, iLength * CHAR_WIDTH, LINE_HEIGHT, gColors[uColors >> 4]);
+				pPainter->FillRect(iStart * CHAR_WIDTH, iY, (iColumn - iStart) * CHAR_WIDTH, LINE_HEIGHT, gColors[uColors >> 4]);
 			}
-			pPainter->DrawText(NULL, iStart * CHAR_WIDTH, iY, sRun, gColors[uColors & 0x0F]);
+			pPainter->DrawText(pFont, iStart * CHAR_WIDTH, iY, sRun, gColors[uColors & 0x0F]);
 		}
 
 		//The part that is selected again, in other colors.
@@ -557,15 +588,16 @@ void ConsoleView::OnPaint(Painter *pPainter)
 		const int iEnd = (uSelectEnd > uLine + iWidth) ? iWidth : (int)(uSelectEnd - uLine);
 		for(int iStart = (uSelectStart < uLine) ? 0 : (int)(uSelectStart - uLine); iStart < iEnd; )
 		{
-			int iLength = 0;
-			for(; iStart + iLength < iEnd && iLength < (int)sizeof(sRun) - 1; iLength++)
+			int iLength = 0;	//In characters.
+			int iBytes = 0;
+			for(; iStart + iLength < iEnd && iBytes < (int)sizeof(sRun) - UTF8_MAX_BYTES; iLength++)
 			{
-				const char c = (char)(pLine[iStart + iLength] & 0xFF);
-				sRun[iLength] = (c == '\0' || c == '\n') ? ' ' : c;
+				const uint c = SCREENCELL_CHARACTER(pLine[iStart + iLength]);
+				iBytes += Utf8Encode((c == '\0' || c == '\n') ? ' ' : c, sRun + iBytes);
 			}
-			sRun[iLength] = '\0';
+			sRun[iBytes] = '\0';
 			pPainter->FillRect(iStart * CHAR_WIDTH, iY, iLength * CHAR_WIDTH, LINE_HEIGHT, COLOR_SELECT);
-			pPainter->DrawText(NULL, iStart * CHAR_WIDTH, iY, sRun, COLOR_SELECT_TEXT);
+			pPainter->DrawText(pFont, iStart * CHAR_WIDTH, iY, sRun, COLOR_SELECT_TEXT);
 			iStart += iLength;
 		}
 	}
@@ -576,6 +608,13 @@ void ConsoleView::OnPaint(Painter *pPainter)
 		pPainter->FillRect(this->Info.uX * CHAR_WIDTH, iRow * LINE_HEIGHT + LINE_HEIGHT - 3, CHAR_WIDTH, 2, gColors[7]);
 	}
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void ConsoleView::ReservedConsoleView1(void) {}
+void ConsoleView::ReservedConsoleView2(void) {}
+void ConsoleView::ReservedConsoleView3(void) {}
+void ConsoleView::ReservedConsoleView4(void) {}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

@@ -54,6 +54,6 @@ Derive a class from `TextScreen`. All members are `protected`:
 | `BUTTON_CANCEL` | 0xFFFFFFFE | Escape or Ctrl+C |
 | `TEXTSCREEN_LEFT` | 4 | Where lines start |
 | `TEXTSCREEN_BOX_WIDTH` | 64 | The width of a box |
-| `CHAR_LINE`, `CHAR_VERTICAL` | 196, 179 | Lines, in code page 437 |
-| `CHAR_TOP_LEFT`, `CHAR_TOP_RIGHT`, `CHAR_BOT_LEFT`, `CHAR_BOT_RIGHT` | 218, 191, 192, 217 | The corners of a frame |
-| `CHAR_BAR`, `CHAR_BAR_EMPTY` | 219, 176 | The progress bar |
+| `CHAR_LINE`, `CHAR_VERTICAL` | 0x2500, 0x2502 | Lines. These are code points, for `Console::PutCh()` |
+| `CHAR_TOP_LEFT`, `CHAR_TOP_RIGHT`, `CHAR_BOT_LEFT`, `CHAR_BOT_RIGHT` | 0x250C, 0x2510, 0x2514, 0x2518 | The corners of a frame |
+| `CHAR_BAR`, `CHAR_BAR_EMPTY` | 0x2588, 0x2591 | The progress bar |

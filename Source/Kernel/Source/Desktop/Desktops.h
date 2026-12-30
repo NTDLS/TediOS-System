@@ -31,7 +31,7 @@ namespace Desktops {
 	bool GetInfo(SYSDESKTOPINFO *pOut);
 	bool Join(bool bJoin);		//See SYS_DESKTOP_JOIN.
 	bool SetWorkArea(int iX, int iY, uint uWidth, uint uHeight);	//Only for the owner.
-	bool SetSize(uint uWidth, uint uHeight);	//Only for the owner, see SYS_DESKTOP_SETSIZE.
+	bool SetSize(uint uWidth, uint uHeight);	//For any process on the desktop, see SYS_DESKTOP_SETSIZE.
 	void SetRemoteSize(uint uWidth, uint uHeight);	//See SYS_REMOTE_SETSIZE.
 	bool PreferencesChanged(void);	//See SYS_DESKTOP_PREFERENCES.
 	void PowerChanged(void);		//FORMEVENT_POWER to the applications of every desktop. From any thread.
@@ -41,6 +41,7 @@ namespace Desktops {
 	bool SetBounds(uint uForm, int iX, int iY, uint uWidth, uint uHeight);
 	bool SetState(uint uForm, uint uState);
 	bool SetTitle(uint uForm, const char *sTitle);
+	bool SetPointer(uint uForm, uint uShape);		//See SYS_FORM_SETPOINTER.
 	bool SetIcon(uint uForm, const uint *pPixels);	//See SYS_FORM_SETICON. NULL for none.
 	bool GetIcon(uint uForm, uint *pOut);
 	bool Activate(uint uForm);

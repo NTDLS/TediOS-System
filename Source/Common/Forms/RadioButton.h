@@ -59,6 +59,14 @@ private:
 	RadioButton *pNextRadio;
 	bool bChecked;
 	bool bAutoSize;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedRadioButton1(void);
+	virtual void ReservedRadioButton2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

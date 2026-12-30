@@ -17,25 +17,21 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-uint SftpTime::ToUnix(Preferences *pPreferences, const SYSFILETIME *pTime)
+uint SftpTime::ToUnix(const SYSFILETIME *pTime)
 {
 	const int iDays = pTime->uYear ? DayNumber(pTime->uYear, pTime->uMonth, pTime->uDay) : 0;
 	if(iDays <= 0)
 	{
 		return 0;
 	}
-	const uint uLocal = (uint)iDays * DAY_SECONDS + (pTime->uHour * 60 + pTime->uMinute) * MINUTES + pTime->uSecond;
-	//The offset depends on the time in UTC, so the first one can be wrong in the hours around the start or end of summer time.
-	const uint uAbout = uLocal - pPreferences->UtcOffset(uLocal) * MINUTES;
-	return uLocal - pPreferences->UtcOffset(uAbout) * MINUTES;
+	return (uint)iDays * DAY_SECONDS + (pTime->uHour * 60 + pTime->uMinute) * MINUTES + pTime->uSecond;
 }
 
-void SftpTime::FromUnix(Preferences *pPreferences, uint uTime, SYSFILETIME *pOut)
+void SftpTime::FromUnix(uint uTime, SYSFILETIME *pOut)
 {
-	const uint uLocal = uTime + pPreferences->UtcOffset(uTime) * MINUTES;
-	const uint uSeconds = uLocal % DAY_SECONDS;
+	const uint uSeconds = uTime % DAY_SECONDS;
 	SystemDate Date;
-	DateOfDay(uLocal / DAY_SECONDS, &Date);
+	DateOfDay(uTime / DAY_SECONDS, &Date);
 	memset(pOut, 0, sizeof(SYSFILETIME));
 	pOut->uYear = (ushort)Date.Year;
 	pOut->uMonth = (byte)Date.Month;

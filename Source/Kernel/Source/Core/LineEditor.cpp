@@ -19,6 +19,7 @@
 #include "Clipboard.h"
 
 #include "../Drivers/Console.h"
+#include "../../../Common/Utf8.H"
 #include "../Drivers/Consoles.h"
 #include "../Drivers/Keyboard.h"
 #include "../Drivers/PS2Controller.h"
@@ -40,18 +41,26 @@ static void MoveBack(int iCount)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//Draws the text from iPos on, followed by spaces to erase what was there. Returns the cursor to where it was.
+//Draws the text from the byte iPos to iEnd, and returns how many characters that is.
+static int Draw(const char *sText, int iPos, int iEnd)
+{
+    int iCharacters = 0;
+    for(uint uByte = iPos; uByte < (uint)iEnd; iCharacters++)
+    {
+        Console->PutCh(Utf8Next(sText, &uByte, iEnd));
+    }
+    return iCharacters;
+}
+
+//Draws the text from iPos on, followed by iErase spaces to erase what was there. Returns the cursor to where it was.
 static void DrawRest(const char *sText, int iPos, int iLength, int iErase)
 {
-    for(int iChar = iPos; iChar < iLength; iChar++)
-    {
-        Console->PutCh(sText[iChar]);
-    }
+    const int iCharacters = Draw(sText, iPos, iLength);
     for(int iChar = 0; iChar < iErase; iChar++)
     {
         Console->PutCh(' ');
     }
-    MoveBack(iLength - iPos + iErase);
+    MoveBack(iCharacters + iErase);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -68,14 +77,24 @@ static void Remember(char *sOut, const char *sText)
 //The next key of the paste, if there is one. False at its end.
 static bool NextPastedKey(KEYPRESS *pKey)
 {
-    char cChar;
-    if(!Clipboard::NextPasted(Consoles::Current(), &cChar))
+    char sCharacter[UTF8_MAX_BYTES];
+    if(!Clipboard::NextPasted(Consoles::Current(), &sCharacter[0]))
     {
         return false;
     }
+    uint uBytes = 1;
+    const uchar uFirst = (uchar)sCharacter[0];
+    const uint uNeeded = (uFirst >= 0xF0) ? 4 : (uFirst >= 0xE0) ? 3 : (uFirst >= 0xC0) ? 2 : 1;
+    while(uBytes < uNeeded && Clipboard::NextPasted(Consoles::Current(), &sCharacter[uBytes]))
+    {
+        uBytes++;
+    }
+    uint uAt = 0;
+    const uint uCharacter = Utf8Next(sCharacter, &uAt, uBytes);
+
     memset(pKey, 0, sizeof(KEYPRESS));
-    pKey->uKey = (cChar == '\n') ? KEY_RETURN : 0;
-    pKey->cCharacter = (cChar == '\n') ? '\0' : cChar;
+    pKey->uKey = (uCharacter == '\n') ? KEY_RETURN : 0;
+    pKey->uCharacter = (uCharacter == '\n') ? 0 : uCharacter;
     return true;
 }
 
@@ -116,12 +135,15 @@ bool LineEditor::GetText(char *sOutBuf, int iMaxSize, LINEINPUT *pLine)
         iLength = Limit(Line.iLength, iMaxLength);
         sOutBuf[iLength] = '\0';
         iHistoryPos -= Limit(Line.iBack, iHistoryPos);
-        for(const int iPosition = Limit(Line.iPosition, iLength); iPos < iPosition; iPos++)
+        iPos = Limit(Line.iPosition, iLength);
+        while(iPos > 0 && iPos < iLength && Utf8IsContinuation(sOutBuf[iPos]))
         {
-            Console->PutCh(sOutBuf[iPos]);
+            iPos--;
         }
+        (void)Draw(sOutBuf, 0, iPos);
         const int iShown = Limit(Line.iShown, iMaxLength);
-        DrawRest(sOutBuf, iPos, iLength, (iShown > iLength) ? iShown - iLength : 0);
+        const int iNew = (int)Utf8Length(sOutBuf, iLength);
+        DrawRest(sOutBuf, iPos, iLength, (iShown > iNew) ? iShown - iNew : 0);
         if((bInsertMode = (Line.uFlags & LINEINPUT_INSERT) != 0))
         {
             Console->SetCursorSize(12, 14);
@@ -142,7 +164,10 @@ bool LineEditor::GetText(char *sOutBuf, int iMaxSize, LINEINPUT *pLine)
                 //Like the command prompt of Windows: display that it was cancelled, and leave the line.
                 for(; iPos < iLength; iPos++)
                 {
-                    Console->MoveCursorForward();
+                    if(!Utf8IsContinuation(sOutBuf[iPos]))
+                    {
+                        Console->MoveCursorForward();
+                    }
                 }
                 Console->PutS("^C\n");
 
@@ -170,11 +195,11 @@ bool LineEditor::GetText(char *sOutBuf, int iMaxSize, LINEINPUT *pLine)
 
         if(bTab && !bPasted && uKey == KEY_TAB && !(KeyPress.uModifiers & (KEYMOD_CTRL | KEYMOD_ALT)))
         {
-            MoveBack(iPos);
+            MoveBack(Utf8Length(sOutBuf, iPos));
             pLine->uFlags = LINEINPUT_TAB | LINEINPUT_TABBED | ((KeyPress.uModifiers & KEYMOD_SHIFT) ? LINEINPUT_BACK : 0) | (bInsertMode ? LINEINPUT_INSERT : 0);
             pLine->iLength = iLength;
             pLine->iPosition = iPos;
-            pLine->iShown = iLength;
+            pLine->iShown = Utf8Length(sOutBuf, iLength);
             pLine->iBack = this->iHistoryCount - iHistoryPos;
             return true;
         }
@@ -196,27 +221,32 @@ bool LineEditor::GetText(char *sOutBuf, int iMaxSize, LINEINPUT *pLine)
                     strcpy(sNew, this->sHistory[iHistoryPos]);
                 }
             }
-            const int iOldLength = iLength;
+            const int iOldLength = Utf8Length(sOutBuf, iLength);
 
-            MoveBack(iPos);
+            MoveBack(Utf8Length(sOutBuf, iPos));
 
             //The buffer of the caller can be smaller than the remembered text.
             for(iLength = 0; iLength < iMaxLength && sNew[iLength]; iLength++)
             {
                 sOutBuf[iLength] = sNew[iLength];
             }
+            while(iLength > 0 && Utf8IsContinuation(sNew[iLength]))
+            {
+                iLength--; //Not half of a character.
+            }
             sOutBuf[iLength] = '\0';
 
             Console->PutS(sOutBuf);
             iPos = iLength;
-            DrawRest(sOutBuf, iPos, iLength, (iOldLength > iLength) ? iOldLength - iLength : 0);
+            const int iNew = Utf8Length(sOutBuf, iLength);
+            DrawRest(sOutBuf, iPos, iLength, (iOldLength > iNew) ? iOldLength - iNew : 0);
         }
         else if(uKey == KEY_ARROWLEFT)
         {
             if(iPos > 0)
             {
                 MoveBack(1);
-                iPos--;
+                iPos = Utf8Before(sOutBuf, iPos);
             }
         }
         else if(uKey == KEY_ARROWRIGHT)
@@ -224,7 +254,9 @@ bool LineEditor::GetText(char *sOutBuf, int iMaxSize, LINEINPUT *pLine)
             if(iPos < iLength)
             {
                 Console->MoveCursorForward();
-                iPos++;
+                uint uAt = iPos;
+                (void)Utf8Next(sOutBuf, &uAt, iLength);
+                iPos = uAt;
             }
         }
         else if(uKey == KEY_INSERT)
@@ -246,15 +278,18 @@ bool LineEditor::GetText(char *sOutBuf, int iMaxSize, LINEINPUT *pLine)
                     continue;
                 }
                 MoveBack(1); //The rest is the same as Delete.
-                iPos--;
+                iPos = Utf8Before(sOutBuf, iPos);
             }
 
             if(iPos < iLength)
             {
-                iLength--;
+                uint uAt = iPos;
+                (void)Utf8Next(sOutBuf, &uAt, iLength);
+                const int iBytes = uAt - iPos;
+                iLength -= iBytes;
                 for(int iChar = iPos; iChar < iLength; iChar++)
                 {
-                    sOutBuf[iChar] = sOutBuf[iChar + 1];
+                    sOutBuf[iChar] = sOutBuf[iChar + iBytes];
                 }
                 sOutBuf[iLength] = '\0';
                 DrawRest(sOutBuf, iPos, iLength, 1);
@@ -265,7 +300,10 @@ bool LineEditor::GetText(char *sOutBuf, int iMaxSize, LINEINPUT *pLine)
             //Whatever is printed next must not end up in the middle of the line.
             for(; iPos < iLength; iPos++)
             {
-                Console->MoveCursorForward();
+                if(!Utf8IsContinuation(sOutBuf[iPos]))
+                {
+                    Console->MoveCursorForward();
+                }
             }
 
             sOutBuf[iLength] = '\0';
@@ -287,32 +325,34 @@ bool LineEditor::GetText(char *sOutBuf, int iMaxSize, LINEINPUT *pLine)
             }
             break;
         }
-        else if(KeyPress.cCharacter >= ' ') //Not Tab or Esc, they do not take up exactly one place on the screen.
+        else if(KeyPress.uCharacter >= ' ') //Not Tab or Esc, they do not take up exactly one place on the screen.
         {
-            const bool bInsert = (bInsertMode || bPasted) && iPos < iLength;
-
-            if((bInsert ? iLength : iPos) >= iMaxLength)
+            char sCharacter[UTF8_MAX_BYTES];
+            const int iBytes = Utf8Encode(KeyPress.uCharacter, sCharacter);
+            int iReplaced = 0; //Bytes of the character that this one is typed over.
+            if(!bInsertMode && !bPasted && iPos < iLength)
+            {
+                uint uAt = iPos;
+                (void)Utf8Next(sOutBuf, &uAt, iLength);
+                iReplaced = uAt - iPos;
+            }
+            if(iLength - iReplaced + iBytes > iMaxLength)
             {
                 continue; //The line is full.
             }
 
-            if(bInsert)
+            //Make room by moving the rest of the line.
+            if(iBytes != iReplaced && iPos + iReplaced < iLength)
             {
-                //Make room by moving the rest of the line.
-                for(int iChar = iLength; iChar > iPos; iChar--)
-                {
-                    sOutBuf[iChar] = sOutBuf[iChar - 1];
-                }
+                memmove(sOutBuf + iPos + iBytes, sOutBuf + iPos + iReplaced, iLength - iPos - iReplaced);
             }
-            if(bInsert || iPos == iLength)
-            {
-                iLength++;
-            }
+            iLength += iBytes - iReplaced;
+            memcpy(sOutBuf + iPos, sCharacter, iBytes);
+            sOutBuf[iLength] = '\0';
+            iPos += iBytes;
+            Console->PutCh(KeyPress.uCharacter);
 
-            sOutBuf[iPos++] = KeyPress.cCharacter;
-            Console->PutCh(KeyPress.cCharacter);
-
-            if(bInsert)
+            if(!iReplaced && iPos < iLength)
             {
                 DrawRest(sOutBuf, iPos, iLength, 0);
             }

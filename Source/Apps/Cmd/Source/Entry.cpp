@@ -12,12 +12,15 @@
         cmd /RUN <application> [arguments]
                             The same for one application, without the shell: no character in its path or its arguments has a meaning, like & and %
                                 in a command. FileOpener::StartOnDesktop() starts applications without forms like this.
+        cmd /ATTACH <id>    The console that the process with this id runs on already, as TaskMan does. Closing the form
+                                only lets go of it: the application goes on.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "Common/STDLib.H"
 #include "Common/String.H"
 #include "Common/sprintf.H"
+#include "Common/FileTools/FilePaths.h"
 #include "CmdFormDesign.h"
 #include "TOSVersion.H"
 
@@ -30,6 +33,8 @@
 #define SHELL_ARGUMENTS	"NOSTARTUP"		//See CommandShell.h of the shell.
 #define SHELL_COMMAND	"/C "
 #define RUN_OPTION		"/RUN "			//Also in Common\FileTools\Shortcut.cpp.
+#define ATTACH_OPTION	"/ATTACH "		//Also in TaskMan\Source\Tasks.cpp.
+#define MAX_PROCESSES	128
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -50,6 +55,10 @@ public:
 		this->View.SetScreenSize((iColumns < SCREEN_COLUMNS) ? iColumns : SCREEN_COLUMNS, (iLines < SCREEN_LINES) ? iLines : SCREEN_LINES);
 		const char *sCommand = GetArguments();
 		this->bCommand = sCommand[0] != '\0';
+		if(strncmp(sCommand, ATTACH_OPTION, sizeof(ATTACH_OPTION) - 1) == 0)
+		{
+			return this->AttachTo((uint)atoi(sCommand + sizeof(ATTACH_OPTION) - 1));
+		}
 		if(strncmp(sCommand, RUN_OPTION, sizeof(RUN_OPTION) - 1) == 0)
 		{
 			return this->StartOne(sCommand + sizeof(RUN_OPTION) - 1);
@@ -117,10 +126,36 @@ private:
 		return true;
 	}
 
+	//Displays the console that a process is on. False, with a message, if it can not be.
+	bool AttachTo(uint uId)
+	{
+		if(!this->View.Attach(uId))
+		{
+			MessageBox::Show(NULL, "The console of this application can not be displayed. It has ended, or another form has it.", "Cmd", MB_OK, ICON_ERROR);
+			return false;
+		}
+		static PROCESSINFO Processes[MAX_PROCESSES];
+		const uint uCount = ListProcesses(Processes, MAX_PROCESSES);
+		for(uint uProcess = 0; uProcess < uCount && uProcess < MAX_PROCESSES; uProcess++)
+		{
+			if(Processes[uProcess].uId == uId)
+			{
+				this->SetText(FilePaths::NameOf(Processes[uProcess].sPath));
+			}
+		}
+		this->Place();
+		return true;
+	}
+
 	//The form around the screen of what has started.
 	void Place(void)
 	{
-		this->SetClientSize(this->View.FullWidth(), MAINMENU_HEIGHT + this->View.FullHeight());
+		//A console that was attached keeps its size, which can be more than the desktop has room for.
+		const Rect rWork = Application::WorkArea();
+		const int iWidth = this->View.FullWidth();
+		const int iHeight = MAINMENU_HEIGHT + this->View.FullHeight();
+		this->SetClientSize((iWidth > rWork.iWidth - FORM_BORDERS) ? rWork.iWidth - FORM_BORDERS : iWidth,
+			(iHeight > rWork.iHeight - FORM_BORDERS) ? rWork.iHeight - FORM_BORDERS : iHeight);
 		this->SetMinimumSize(240, 120);
 		this->View.SetBounds(0, MAINMENU_HEIGHT, this->ClientWidth(), this->ClientHeight() - MAINMENU_HEIGHT);
 		this->View.Focus();

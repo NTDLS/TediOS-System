@@ -82,8 +82,8 @@ The kernel is the same for both. This is different when it was started with UEFI
 | Restarting and turning off | With ACPI as always. If that does not work, with the firmware (`Efi::Reset()`) |
 
 The partition is FAT16 and 4 MB (`SFS_EFI_SECTORS`), and `efiboot.bin` only has its beginning: the rest is empty. `Format` leaves the last 4 MB of a disk
-of at least 16 MB free for it, and the file system does not know about it. A disk that an older version of TediOS formatted does not have
-that space: it only starts with a BIOS, until it is formatted again.
+of at least 16 MB free for it, and the file system does not know about it. A smaller disk does not have
+that space: it only starts with a BIOS.
 
 Tested in VirtualBox (SATA disk, NVMe disk, CD, USB stick; 1 to 4 CPUs; up to 2560 x 1440) and in Hyper-V generation 2 (disk and CD, 1 to 4 CPUs), not yet on a real PC. VirtualBox on Windows with Hyper-V turned
 on needs this once for each machine, otherwise its own firmware crashes. `BuildAndRunVirtualBox.bat` does it for its machine:
@@ -105,7 +105,7 @@ VBoxManage setextradata "<machine>" VBoxInternal/CPUM/MtrrVarCountIsVirtual 0
 
 The loader does not read ISO 9660: the build knows where it put each file on the CD, and that each file is in one piece.
 
-Names on the CD are letters, digits, `_`, `-`, `+` and dots, up to 95 characters. That is more than ISO 9660 allows, but TediOS and Windows read it. Both the CD and the stick keep
+Names on the CD are letters, digits, `_`, `-`, `+` and dots, up to 219 characters. That is more than ISO 9660 allows, but TediOS and Windows read it. Both the CD and the stick keep
 the case that the names have in the directory `FileSystem` of the source, like `Apps\Explore\Explore.bxe`, `Apps\Desktop\Menu\Games` and
 `System\Icons\Warning_32.png`. The standard asks for upper case, but the CD driver ignores the case, so `dir d:\apps` finds `Apps`. The build only uses
 lower case to sort the names and to see that two are not the same.

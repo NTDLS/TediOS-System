@@ -343,7 +343,7 @@ bool Keyboard::HandleModifier(ushort uKey, bool bDown)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //Returns 0 if the key does not type anything.
-uchar Keyboard::GetCharacter(ushort uKey)
+uint Keyboard::GetCharacter(ushort uKey)
 {
     const ushort uModifiers = this->uModifiers | this->uRightModifiers;
 
@@ -408,7 +408,7 @@ void Keyboard::HandleKey(ushort uKey)
     this->bAltTab = this->bAltTab || (uKey == KEY_TAB && (uModifiers & KEYMOD_ALT));
 
     KEYPRESS NewKey;
-    NewKey.cCharacter = this->GetCharacter(uKey);
+    NewKey.uCharacter = this->GetCharacter(uKey);
     NewKey.uKey = uKey;
     NewKey.uModifiers = uModifiers;
 
@@ -417,7 +417,7 @@ void Keyboard::HandleKey(ushort uKey)
         && uKey != KEY_NUMPAD_MINUS && uKey != KEY_NUMPAD_PLUS;
     if(bNumPad && this->bNumLock == ((uModifiers & KEYMOD_SHIFT) != 0))
     {
-        NewKey.cCharacter = 0;
+        NewKey.uCharacter = 0;
         if(uKey != KEY_NUMPAD_5) //There is nothing else on it.
         {
             NewKey.uKey = uKey + KEY_EXTENDED;
@@ -452,9 +452,10 @@ void Keyboard::AddKey(const KEYPRESS *pKeyPress)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //Finds the key that types this character, and whether it needs Shift. What is really held down, and Caps Lock, do not matter for it.
-void Keyboard::HandleCharacter(uchar cCharacter)
+void Keyboard::HandleCharacter(uint uCharacter)
 {
-    const char cWanted = (cCharacter == '\n') ? '\r' : (char)cCharacter;
+    const uint uWanted = (uCharacter == '\n') ? '\r' : uCharacter;
+    const char cWanted = (uWanted < 128) ? (char)uWanted : '\0';
     for(ushort uKey = 1; uKey < KEY_CAPSLOCK && cWanted; uKey++)
     {
         const bool bShift = ucUSA_KB[uKey][0] != cWanted;
@@ -476,10 +477,10 @@ void Keyboard::HandleCharacter(uchar cCharacter)
     }
     //No key of this keyboard has it, like an accent: only the text then.
     KEYPRESS NewKey;
-    NewKey.cCharacter = (uchar)cWanted;
+    NewKey.uCharacter = uWanted;
     NewKey.uKey = 0;
     NewKey.uModifiers = 0;
-    if((uchar)cWanted >= ' ')
+    if(uWanted >= ' ')
     {
         this->StoreKey(&NewKey);
     }

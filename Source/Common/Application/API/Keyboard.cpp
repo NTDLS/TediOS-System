@@ -134,11 +134,11 @@ void Keyboard::Pause(const char *sText)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-char Keyboard::GetKey(void)
+uint Keyboard::GetKey(void)
 {
 	KEYPRESS KeyPress;
 	GetKey(&KeyPress);
-	return (char)KeyPress.cCharacter;
+	return KeyPress.uCharacter;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -168,7 +168,7 @@ char Keyboard::GetAnswer(const char *sKeys)
 	do { //Sleep() ends early when CTRL+C comes, GetKey() would go on waiting for a key.
 		while(!KillCommand() && TryGetKey(&KeyPress))
 		{
-			const char cKey = ToUpper((char)KeyPress.cCharacter);
+			const char cKey = (KeyPress.uCharacter < 128) ? ToUpper((char)KeyPress.uCharacter) : 0;
 			if(cKey && IndexOf(sKeys, cKey) >= 0)
 			{
 				printf("%c\n", cKey);

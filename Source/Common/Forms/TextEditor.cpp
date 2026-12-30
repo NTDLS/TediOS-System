@@ -12,6 +12,7 @@
 #include "../sprintf.H"
 #include "../Application/API/Clipboard.h"
 #include "TextEditor.h"
+#include "../Utf8.H"
 #include "Form.h"
 #include "MessageBox.h"
 #include "Application.h"
@@ -76,7 +77,28 @@ TextEditor::~TextEditor(void)
 	delete this->pEditMenu;
 }
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//Columns are bytes of the UTF-8 text, always at the start of a character. The text of a line has no null at its end.
+static int NextCharacter(const char *pText, int iByte, int iLength)
+{
+	uint uByte = iByte;
+	(void)Utf8Next(pText, &uByte, iLength);
+	return (int)uByte;
+}
+
+//Where the character uCharacters starts in a text that has a null at its end.
+static int CharacterByte(const char *sText, int iCharacters)
+{
+	uint uByte = 0;
+	for(int iCharacter = 0; iCharacter < iCharacters && sText[uByte]; iCharacter++)
+	{
+		(void)Utf8Next(sText, &uByte);
+	}
+	return (int)uByte;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 bool TextEditor::LoadText(const char *pText, int iLength)
 {
@@ -323,13 +345,14 @@ void TextEditor::PaintLine(Painter *pPainter, int iRow, int iLine, TEXTPOS SelSt
 	}
 
 	//The visible part of the line, with the tabs as spaces.
-	char sVisible[MAX_VISIBLE + 1];
+	char sVisible[MAX_VISIBLE * UTF8_MAX_BYTES + 1];
 	const int iVisible = (this->iColumns < MAX_VISIBLE) ? this->iColumns : MAX_VISIBLE;
 	const char *pText = this->Doc.LineText(iLine);
 	const int iLength = this->Doc.LineLength(iLine);
-	int iCount = 0;
+	int iCount = 0;	//Bytes.
+	int iShown = 0;	//Characters.
 	int iScreen = 0;
-	for(int iByte = 0; iByte < iLength && iScreen < this->iLeftColumn + iVisible; iByte++)
+	for(int iByte = 0; iByte < iLength && iScreen < this->iLeftColumn + iVisible; iByte = NextCharacter(pText, iByte, iLength))
 	{
 		const char cChar = pText[iByte];
 		const int iCells = (cChar == '\t') ? TEXTEDITOR_TAB_SIZE - iScreen % TEXTEDITOR_TAB_SIZE : 1;
@@ -337,7 +360,16 @@ void TextEditor::PaintLine(Painter *pPainter, int iRow, int iLine, TEXTPOS SelSt
 		{
 			if(iScreen >= this->iLeftColumn && iScreen < this->iLeftColumn + iVisible)
 			{
-				sVisible[iCount++] = (cChar == '\t' || (unsigned char)cChar < 32) ? ' ' : cChar;
+				if(cChar == '\t' || (unsigned char)cChar < 32)
+				{
+					sVisible[iCount++] = ' ';
+				}
+				else{
+					const int iBytes = NextCharacter(pText, iByte, iLength) - iByte;
+					memcpy(sVisible + iCount, pText + iByte, iBytes);
+					iCount += iBytes;
+				}
+				iShown++;
 			}
 		}
 	}
@@ -365,35 +397,34 @@ void TextEditor::PaintLine(Painter *pPainter, int iRow, int iLine, TEXTPOS SelSt
 	const bool bFocused = this->ShowsFocus();
 	pPainter->FillRect(this->rText.iX + iSelFrom * this->iCharWidth, iY, (iSelTo - iSelFrom) * this->iCharWidth, this->iLineHeight,
 		bFocused ? COLOR_SELECT : COLOR_SELECT_DIM);
-	const int iBefore = (iSelFrom < iCount) ? iSelFrom : iCount;
-	const int iSelected = ((iSelTo < iCount) ? iSelTo : iCount) - iBefore;
+	const int iBefore = (iSelFrom < iShown) ? iSelFrom : iShown;
+	const int iSelected = ((iSelTo < iShown) ? iSelTo : iShown) - iBefore;
+	const int iFrom = CharacterByte(sVisible, iBefore);						//Where the selection starts, in bytes.
+	const int iTo = iFrom + CharacterByte(sVisible + iFrom, iSelected);		//And where it ends.
 	if(iBefore > 0)
 	{
-		pPainter->DrawText(this->pDrawFont, this->rText.iX, iY, sVisible, uColor, iBefore);
+		pPainter->DrawText(this->pDrawFont, this->rText.iX, iY, sVisible, uColor, iFrom);
 	}
-	if(iSelected > 0 && bFocused)
+	if(iSelected > 0)
 	{
-		pPainter->DrawText(this->pDrawFont, this->rText.iX + iBefore * this->iCharWidth, iY, sVisible + iBefore, COLOR_SELECT_TEXT, iSelected);
+		pPainter->DrawText(this->pDrawFont, this->rText.iX + iBefore * this->iCharWidth, iY, sVisible + iFrom, bFocused ? COLOR_SELECT_TEXT : uColor,
+			iTo - iFrom);
 	}
-	else if(iSelected > 0)
+	if(iTo < iCount)
 	{
-		pPainter->DrawText(this->pDrawFont, this->rText.iX + iBefore * this->iCharWidth, iY, sVisible + iBefore, uColor, iSelected);
-	}
-	if(iBefore + iSelected < iCount)
-	{
-		const int iAfter = iBefore + iSelected;
-		pPainter->DrawText(this->pDrawFont, this->rText.iX + iAfter * this->iCharWidth, iY, sVisible + iAfter, uColor, iCount - iAfter);
+		pPainter->DrawText(this->pDrawFont, this->rText.iX + (iBefore + iSelected) * this->iCharWidth, iY, sVisible + iTo, uColor, iCount - iTo);
 	}
 }
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Positions:
 
 int TextEditor::ScreenColumn(int iLine, int iColumn)
 {
 	const char *pText = this->Doc.LineText(iLine);
 	int iScreen = 0;
-	for(int iByte = 0; iByte < iColumn && iByte < this->Doc.LineLength(iLine); iByte++)
+	const int iLength = this->Doc.LineLength(iLine);
+	for(int iByte = 0; iByte < iColumn && iByte < iLength; iByte = NextCharacter(pText, iByte, iLength))
 	{
 		iScreen += (pText[iByte] == '\t') ? TEXTEDITOR_TAB_SIZE - iScreen % TEXTEDITOR_TAB_SIZE : 1;
 	}
@@ -405,7 +436,7 @@ int TextEditor::ColumnAt(int iLine, int iScreenColumn)
 	const char *pText = this->Doc.LineText(iLine);
 	const int iLength = this->Doc.LineLength(iLine);
 	int iScreen = 0;
-	for(int iByte = 0; iByte < iLength; iByte++)
+	for(int iByte = 0; iByte < iLength; iByte = NextCharacter(pText, iByte, iLength))
 	{
 		const int iCells = (pText[iByte] == '\t') ? TEXTEDITOR_TAB_SIZE - iScreen % TEXTEDITOR_TAB_SIZE : 1;
 		if(iScreen + iCells > iScreenColumn)
@@ -638,7 +669,7 @@ void TextEditor::TypeText(const char *pText, int iLength, bool bTyping)
 	if(this->bOverwrite && bTyping && this->Cursor.iColumn < this->Doc.LineLength(this->Cursor.iLine))
 	{
 		TEXTPOS Next = this->Cursor;
-		Next.iColumn++;
+		Next.iColumn = NextCharacter(this->Doc.LineText(Next.iLine), Next.iColumn, this->Doc.LineLength(Next.iLine));
 		if(!this->Doc.Delete(this->Cursor, Next))
 		{
 			this->OutOfMemory();
@@ -672,7 +703,7 @@ void TextEditor::Backspace(void)
 	TEXTPOS Start = this->Cursor;
 	if(Start.iColumn > 0)
 	{
-		Start.iColumn--;
+		Start.iColumn = Utf8Before(this->Doc.LineText(Start.iLine), Start.iColumn);
 	}
 	else if(Start.iLine > 0)
 	{
@@ -712,7 +743,7 @@ void TextEditor::DeleteForward(void)
 	TEXTPOS End = this->Cursor;
 	if(End.iColumn < this->Doc.LineLength(End.iLine))
 	{
-		End.iColumn++;
+		End.iColumn = NextCharacter(this->Doc.LineText(End.iLine), End.iColumn, this->Doc.LineLength(End.iLine));
 	}
 	else if(End.iLine < this->Doc.LineCount() - 1)
 	{
@@ -1132,7 +1163,7 @@ bool TextEditor::OnKeyDown(const KEYPRESS *pKey)
 			}
 			else if(Pos.iColumn > 0)
 			{
-				Pos.iColumn--;
+				Pos.iColumn = Utf8Before(this->Doc.LineText(Pos.iLine), Pos.iColumn);
 			}
 			else if(Pos.iLine > 0)
 			{
@@ -1149,7 +1180,7 @@ bool TextEditor::OnKeyDown(const KEYPRESS *pKey)
 			}
 			else if(Pos.iColumn < this->Doc.LineLength(Pos.iLine))
 			{
-				Pos.iColumn++;
+				Pos.iColumn = NextCharacter(this->Doc.LineText(Pos.iLine), Pos.iColumn, this->Doc.LineLength(Pos.iLine));
 			}
 			else if(Pos.iLine < this->Doc.LineCount() - 1)
 			{
@@ -1237,14 +1268,29 @@ bool TextEditor::OnKeyDown(const KEYPRESS *pKey)
 		}
 	}
 
-	if(pKey->cCharacter >= 32 && pKey->cCharacter != 127)
+	if(pKey->uCharacter >= 32 && pKey->uCharacter != 127)
 	{
-		const char cChar = (char)pKey->cCharacter;
-		this->TypeText(&cChar, 1, true);
+		char sCharacter[UTF8_MAX_BYTES + 1] = {};
+		const int iBytes = Utf8Encode(pKey->uCharacter, sCharacter);
+		this->TypeText(sCharacter, iBytes, true);
 		return true;
 	}
 	return false;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void TextEditor::ReservedTextEditor1(void) {}
+void TextEditor::ReservedTextEditor2(void) {}
+void TextEditor::ReservedTextEditor3(void) {}
+void TextEditor::ReservedTextEditor4(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+uint TextEditor::PointerAt(int , int )
+{
+	return POINTER_IBEAM;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

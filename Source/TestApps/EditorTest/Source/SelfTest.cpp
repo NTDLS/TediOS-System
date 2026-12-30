@@ -232,7 +232,7 @@ public:
 		KEYPRESS Key;
 		memset(&Key, 0, sizeof(Key));
 		Key.uKey = uKey;
-		Key.cCharacter = cCharacter;
+		Key.uCharacter = (byte)cCharacter;
 		return this->OnKeyDown(&Key);
 	}
 
@@ -288,16 +288,12 @@ static void TestExpressions(ScintillaEditor *pEditor)
 static void TestCharacters(ScintillaEditor *pEditor)
 {
 	const char *sUTF8 = "\xC3\xA9t\xC3\xA9 \xE2\x82\xAC";
-	const char *sFont = "\x82t\x82";
-	CHECK(Load(pEditor, sFont) && pEditor->Send(SCI_POSITIONAFTER, 0) == 1);
-	pEditor->Send(SCI_SETCODEPAGE, SC_CP_UTF8);
 	CHECK(Load(pEditor, sUTF8) && pEditor->Send(SCI_POSITIONAFTER, 0) == 2 && pEditor->Send(SCI_COUNTCHARACTERS, 0, pEditor->Length()) == 5);
 	const uint uWidth = pEditor->Send(SCI_TEXTWIDTH, STYLE_DEFAULT, "x");
 	CHECK(pEditor->Send(SCI_TEXTWIDTH, STYLE_DEFAULT, "\xC3\xA9") == uWidth);
 	pEditor->SelectAll();
 	pEditor->Send(SCI_UPPERCASE);
 	CHECK(TextIs(pEditor, "\xC3\x89T\xC3\x89 \xE2\x82\xAC"));
-	pEditor->Send(SCI_SETCODEPAGE, 0);
 }
 
 static void TestFolding(ScintillaEditor *pEditor)

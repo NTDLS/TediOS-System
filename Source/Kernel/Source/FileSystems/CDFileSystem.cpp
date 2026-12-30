@@ -9,6 +9,7 @@
 
 #include "../../../Common/STDLib.H"
 #include "../../../Common/String.H"
+#include "../../../Common/TimeZone.H"
 
 #include "CDFileSystem.h"
 #include "FileManager.h"
@@ -153,12 +154,10 @@ bool CDFileSystem::ParseEntry(const byte *pRecord, uint uMaxBytes, CDENTRY *pOut
 	}
 
 	const byte *pDate = pRecord + RECORD_DATE;
-	pOut->Info.Modified.uYear = 1900 + pDate[0];
-	pOut->Info.Modified.uMonth = pDate[1];
-	pOut->Info.Modified.uDay = pDate[2];
-	pOut->Info.Modified.uHour = pDate[3];
-	pOut->Info.Modified.uMinute = pDate[4];
-	pOut->Info.Modified.uSecond = pDate[5];
+	//The seventh byte is how far the time is ahead of UTC, in quarters of an hour.
+	const long long iRecorded = (long long)CivilDayNumber(1900 + pDate[0], pDate[1], pDate[2]) * TIMEZONE_DAY_SECONDS
+		+ pDate[3] * 3600 + pDate[4] * 60 + pDate[5];
+	SecondsToFileTime(iRecorded - (signed char)pDate[6] * 15 * 60, &pOut->Info.Modified);
 	pOut->Info.Created = pOut->Info.Modified;
 
 	//The name ends with a version, like "README.TXT;1" or "README.;1".

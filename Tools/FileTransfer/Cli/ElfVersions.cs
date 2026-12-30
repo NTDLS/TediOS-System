@@ -4,15 +4,15 @@ using System.Text;
 namespace FileTransfer.Cli
 {
     /// <summary>
-    /// What an application or library of TediOS says about versions: its own, those of the libraries that it was linked with, and the one of the
-    /// system calls. The kernel only starts an application when all of them are right, see Kernel\Libraries.md in the documentation.
+    /// What an application or library of TediOS says about versions: its own, those of the libraries that it was linked with, and the one of TediOS
+    /// that it was built for. The kernel only starts an application when all of them are right, see Kernel\Libraries.md in the documentation.
     /// </summary>
     internal sealed class ElfVersions
     {
         private const uint NoteSection = 7;                 //SHT_NOTE
         private const uint DefinitionSection = 0x6FFFFFFD;  //SHT_GNU_verdef
         private const uint NeedSection = 0x6FFFFFFE;        //SHT_GNU_verneed
-        private const uint SystemCallsNote = 1;             //ELFNOTE_VERSION, of the name "TediOS"
+        private const uint VersionNote = 1;                 //ELFNOTE_VERSION, of the name "TediOS"
 
         private readonly byte[] _data;
 
@@ -27,7 +27,8 @@ namespace FileTransfer.Cli
         /// <summary>The files of the libraries that it uses, like FORMS.BXL, with the version it was linked with.</summary>
         public Dictionary<string, string> Needed { get; } = new(StringComparer.OrdinalIgnoreCase);
 
-        public uint? SystemCalls { get; private set; }
+        /// <summary>The version of TediOS that it was built for, as TEDIOS_VERSION() has it: Major in the upper 16 bits.</summary>
+        public uint? System { get; private set; }
 
         /// <param name="name">For the message when the file is not a right one.</param>
         public static ElfVersions Read(byte[] data, string name)
@@ -104,9 +105,9 @@ namespace FileTransfer.Cli
                 int nameSize = (int)Number32(start);
                 int size = (int)Number32(start + 4);
                 int value = start + 12 + (nameSize + 3) / 4 * 4;
-                if (Number32(start + 8) == SystemCallsNote && Text(start + 12) == "TediOS")
+                if (Number32(start + 8) == VersionNote && size == 8 && Text(start + 12) == "TediOS")
                 {
-                    SystemCalls = Number32(value);
+                    System = Number32(value) << 16 | Number32(value + 4);
                 }
                 start = value + (size + 3) / 4 * 4;
             }

@@ -998,7 +998,36 @@ static const struct {
 	{ "\303\251+", "x\303\251\303\251", false, 1, 5 }
 };
 
-static const char * const gMistakes[] = { "(a", "a)", "*a", "a{3,2}", "[a", "a\\", "\\q", "(?=a)", "[z-a]", "\\xZ1", "((a{1000}){1000}){1000}", "^*" };
+static const char * const gMistakes[] = { "(a", "a)", "*a", "a{3,2}", "[a", "a\\", "\\q", "(?<=a)", "(?=a", "(?=a)*", "\\1", "(a)\\2", "[z-a]", "\\xZ1", "((a{1000}){1000}){1000}", "^*" };
+
+//What Replace() makes of them, which also tests the groups and lookaheads.
+static const struct {
+	const char *sPattern;
+	const char *sText;
+	const char *sWith;
+	const char *sResult;
+	bool bIgnoreCase;
+} gReplaces[] = {
+	{ "(\\w+)=(\\w+)", "a=b c=d", "$2=$1", "b=a d=c", false },
+	{ "b+", "abbbc", "<$0>", "a<bbb>c", false },
+	{ "(a)(b)?", "a ab", "[$2$1]", "[a] [ba]", false },
+	{ "(a(b)c)", "abc", "${2}1$1$3$$$", "b1abc$3$$", false },
+	{ "x*", "abc", "-", "-a-b-c-", false },
+	{ "a*", "baaac", "-", "-b--c-", false },
+	{ "\303\251?", "\303\251x", "-", "--x-", false },
+	{ "^a", "aaa", "b", "baa", false },
+	{ "(a|b)+", "abab.", "$1", "b.", false },
+	{ "(\\w)\\1", "aa bb cd", "<$1>", "<a> <b> cd", false },
+	{ "([\"'])(.*?)\\1", "say \"it's\" now", "$2", "say it's now", false },
+	{ "(ab)\\1", "abAB", "-", "-", true },
+	{ "(a*)*b\\1", "aab", "-", "aa-", false },
+	{ "(a)|\\1b", "b", "-", "-", false },
+	{ "foo(?=bar)", "foobar foobaz", "X", "Xbar foobaz", false },
+	{ "foo(?!bar)", "foobar foobaz", "X", "foobar Xbaz", false },
+	{ "(?=(\\d+))\\w+\\1", "456x56", "-", "4-", false },
+	{ "(?!(a))(\\w)", "ab", "$1$2$2", "abb", false },
+	{ "(?=.*\\d)\\w+", "abc a1", "-", "- -", false }
+};
 
 static void TestRegex(TESTS *pTests)
 {
@@ -1016,6 +1045,20 @@ static void TestRegex(TESTS *pTests)
 	{
 		Check(pTests, gMistakes[uTest], Pattern.Compile(gMistakes[uTest]) || !Pattern.ErrorText()[0], false);
 	}
+	for(uint uTest = 0; uTest < sizeof(gReplaces) / sizeof(gReplaces[0]); uTest++)
+	{
+		TextBuffer Out;
+		if(Pattern.Compile(gReplaces[uTest].sPattern, gReplaces[uTest].bIgnoreCase))
+		{
+			Pattern.Replace(gReplaces[uTest].sText, strlen(gReplaces[uTest].sText), gReplaces[uTest].sWith, &Out);
+		}
+		Check(pTests, gReplaces[uTest].sPattern, strcmp(Out.Text(), gReplaces[uTest].sResult) == 0, true);
+	}
+	//Far too many ways to try: it has to end.
+	uint uStart, uEnd;
+	const char *sMany = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+	const bool bFound = Pattern.Compile("(a+)+\\1b") && Pattern.Find(sMany, strlen(sMany), &uStart, &uEnd);
+	Check(pTests, "gives up", !bFound && Pattern.GaveUp(), true);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

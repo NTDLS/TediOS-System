@@ -31,6 +31,7 @@
 #include "Paging.H"
 #include "Pipes.h"
 #include "Ipc.h"
+#include "FileWatch.h"
 #include "Processor.h"
 #include "Scheduler.h"
 #include "System.h"
@@ -302,14 +303,14 @@ void EndIfKilled(void)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Makes the address space of a new process, with its application and the libraries of that. sFailed is as in Images::Attach(). After an error, FreeMemory()
 //	frees what there is.
-static uint PrepareMemory(PROCESS *pProcess, char *sFailed)
+static uint PrepareMemory(PROCESS *pProcess, char *sFailed, uint *puNeededVersion)
 {
 	uint uResult;
 	LOADSET *pSet = LoadFiles::Begin(pProcess->sPath);
 	do {
 		MutexGuard Guard(&gStorageLock);
 		LoadFiles::Use(pSet);
-		uResult = Images::Attach(pProcess->sPath, &pProcess->pImage, sFailed);
+		uResult = Images::Attach(pProcess->sPath, &pProcess->pImage, sFailed, puNeededVersion);
 		if(uResult == PROCESS_EXITED && LoadFiles::IsMissing(pSet)) //There can be another library next to the application.
 		{
 			Images::Release(pProcess->pImage);
@@ -370,6 +371,7 @@ static uint CreateProcess(const char *sPath, const char *sArguments, PROCESS *pP
 	PROCESS *pCreator = CurrentProcess();
 	Scheduler::Lock(&pCreator->Lock);
 	pCreator->sFailedLibrary[0] = '\0';
+	pCreator->uFailedVersion = 0;
 	Scheduler::Unlock(&pCreator->Lock);
 	const uint uArguments = strlen(sArguments) + 1;
 	if(uArguments > PROCESS_MAX_ARGUMENTS)
@@ -416,11 +418,13 @@ static uint CreateProcess(const char *sPath, const char *sArguments, PROCESS *pP
 	pProcess->uStackStart = PROCESS_LIMIT_ADDRESS - PROCESS_STACK_SIZE;
 
 	char sFailed[LIBRARY_NAME_SIZE];
-	const uint uResult = PrepareMemory(pProcess, sFailed);
+	uint uNeededVersion = 0;
+	const uint uResult = PrepareMemory(pProcess, sFailed, &uNeededVersion);
 	if(uResult != PROCESS_EXITED)
 	{
 		Scheduler::Lock(&pCreator->Lock);
 		strcpy(pCreator->sFailedLibrary, sFailed);
+		pCreator->uFailedVersion = uNeededVersion;
 		Scheduler::Unlock(&pCreator->Lock);
 		FreeMemory(pProcess);
 		FreeRecord(pProcess);
@@ -505,6 +509,7 @@ static void FreeProcess(PROCESS *pProcess)
 		Files->CloseAllFiles(pProcess->uId);
 	}
 	Drives::CloseProcess(pProcess->uId);
+	FileWatch::CloseProcess(pProcess->uId);
 	Network::CloseProcess(pProcess->uId);
 	while(pProcess->pThreads)
 	{
@@ -852,6 +857,7 @@ void KillDesktopProcesses(uint uDesktop)
 uint ListProcesses(PROCESSINFO *pOut, uint uMaxCount)
 {
 	uint uCount = 0;
+	MutexGuard Guard(&gDisplayLock); //For the consoles.
 	const uint uFlags = KLock_Acquire(&gProcessLock);
 	for(PROCESS *pProcess = gProcesses; pProcess; pProcess = pProcess->pNext)
 	{
@@ -866,6 +872,7 @@ uint ListProcesses(PROCESSINFO *pOut, uint uMaxCount)
 		PROCESSINFO *pInfo = &pOut[uCount - 1];
 		pInfo->uId = pProcess->uId;
 		pInfo->uParentId = pProcess->uParentId;
+		Consoles::Describe(pProcess->pConsole, pInfo);
 
 		pInfo->uState = PROCESSSTATE_IDLE;
 		pInfo->uCpu = 0;
@@ -895,7 +902,7 @@ uint ListProcesses(PROCESSINFO *pOut, uint uMaxCount)
 				pInfo->uCpu = pThread->uCpu;
 			}
 		}
-		pInfo->uCpuTime = (uint)(uMicroseconds / 1000);
+		pInfo->uCpuTime = uMicroseconds / 1000;
 		pInfo->uMemory = Images::PrivateBytes(pProcess->pImage)
 			+ (PROCESS_LIMIT_ADDRESS - pProcess->uStackStart)
 			+ (pProcess->uHeapEnd - PROCESS_HEAP_ADDRESS) + pProcess->uFormBytes + (ui64)pProcess->uCommittedPages * MEMORY_PAGE_SIZE;
@@ -1124,6 +1131,14 @@ void GetFailedLibrary(char *sOut, uint uMaxSize)
 		MutexGuard Guard(&CurrentProcess()->Lock);
 		CopyText(sOut, CurrentProcess()->sFailedLibrary, uMaxSize);
 	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+uint GetFailedVersion(void)
+{
+	MutexGuard Guard(&CurrentProcess()->Lock);
+	return CurrentProcess()->uFailedVersion;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

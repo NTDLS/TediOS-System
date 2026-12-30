@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "../Utf8.H"
 #include "../STDLib.H"
 #include "../String.H"
 #include "../sprintf.H"
@@ -48,26 +49,27 @@ static bool AskLine(const char *sQuestion, bool bShow, char *sOut, uint uMaxSize
 			printf("\n");
 			return false;
 		}
-		if(Key.uKey == KEY_RETURN || Key.cCharacter == '\r')
+		if(Key.uKey == KEY_RETURN || Key.uCharacter == '\r')
 		{
 			printf("\n");
 			return true;
 		}
-		if(Key.cCharacter == '\b')
+		if(Key.uCharacter == '\b')
 		{
 			if(uLength > 0)
 			{
-				sOut[--uLength] = '\0';
+				uLength = Utf8Before(sOut, uLength);
+				sOut[uLength] = '\0';
 				printf("%s", bShow ? "\b \b" : "");
 			}
 		}
-		else if((uchar)Key.cCharacter >= ' ' && uLength < uMaxSize - 1)
+		else if(Key.uCharacter >= ' ' && uLength + UTF8_MAX_BYTES < uMaxSize)
 		{
-			sOut[uLength++] = Key.cCharacter;
+			uLength += Utf8Encode(Key.uCharacter, sOut + uLength);
 			sOut[uLength] = '\0';
 			if(bShow)
 			{
-				Console::PutCh(Key.cCharacter);
+				Console::PutCh(Key.uCharacter);
 			}
 		}
 	}
@@ -76,11 +78,12 @@ static bool AskLine(const char *sQuestion, bool bShow, char *sOut, uint uMaxSize
 //Text of the server, without what could change the screen in another way than text does.
 static void ShowText(const char *sText)
 {
-	for(; *sText; sText++)
+	for(uint uByte = 0; sText[uByte];)
 	{
-		if(*sText == '\n' || *sText == '\t' || (uchar)*sText >= ' ')
+		const uint uCharacter = Utf8Next(sText, &uByte);
+		if(uCharacter == '\n' || uCharacter == '\t' || (uCharacter >= ' ' && (uCharacter < 0x7F || uCharacter >= 0xA0)))
 		{
-			Console::PutCh(*sText);
+			Console::PutCh(uCharacter);
 		}
 	}
 }

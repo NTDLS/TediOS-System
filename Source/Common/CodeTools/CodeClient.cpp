@@ -35,7 +35,7 @@ static bool StartsWith(const char *sText, const char *sStart)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Writing JSON.
 
-//The text between quotes. Code page 437 becomes Unicode.
+//The text between quotes. It is UTF-8.
 static void AddText(TextBuffer *pOut, const char *pText, uint uLength)
 {
 	pOut->Reserve(uLength + 2);
@@ -52,12 +52,12 @@ static void AddText(TextBuffer *pOut, const char *pText, uint uLength)
 			case '\r':	pOut->Add("\\r"); break;
 			case '\t':	pOut->Add("\\t"); break;
 			default:
-				if(uChar >= ' ' && uChar < 127)
+				if(uChar >= ' ' && uChar != 127) //Also the bytes of UTF-8.
 				{
 					pOut->Add((char)uChar);
 					break;
 				}
-				snprintf(sCode, sizeof(sCode), "\\u%04x", (uChar < 128) ? uChar : Charset::FromFont(uChar));
+				snprintf(sCode, sizeof(sCode), "\\u%04x", uChar);
 				pOut->Add(sCode);
 				break;
 		}
@@ -74,7 +74,7 @@ static void AddText(TextBuffer *pOut, const String &Text)
 static void AddAddress(TextBuffer *pOut, const String &Path)
 {
 	TextBuffer Name;
-	Charset::FontToUTF8(&Name, Path.Text());
+	Name.Add(Path.Text());
 	pOut->Add("\"file:///");
 	for(uint uAt = 0; uAt < Name.Length(); uAt++)
 	{
@@ -360,7 +360,7 @@ bool CodeClient::Start(void)
 	AddSDK(&Default, this->Development, true);
 	Default.Add("-fno-rtti");
 	StartMessage(&Message, "initialize", FIRST_QUESTION);
-	Message.Add("\"processId\":null,\"rootUri\":null,\"capabilities\":{\"textDocument\":{\"completion\":{\"editsNearCursor\":true,"
+	Message.Add("\"processId\":null,\"rootUri\":null,\"capabilities\":{\"general\":{\"positionEncodings\":[\"utf-8\"]},\"textDocument\":{\"completion\":{\"editsNearCursor\":true,"
 		"\"completionItem\":{\"labelDetailsSupport\":true}},"
 		"\"hover\":{\"contentFormat\":[\"markdown\"]},"
 		"\"signatureHelp\":{\"signatureInformation\":{\"parameterInformation\":{\"labelOffsetSupport\":true}}}}},\"initializationOptions\":{\"fallbackFlags\":");
@@ -623,7 +623,7 @@ String CodeClient::FromUTF8(const char *sText)
 	{
 		const int iBreak = IndexOf(sText, '\n');
 		TextBuffer Line;
-		Charset::UTF8ToFont(&Line, ((iBreak < 0) ? String(sText) : String(sText, iBreak)).Text());
+		Charset::ToText(&Line, ((iBreak < 0) ? String(sText) : String(sText, iBreak)).Text());
 		Out += Line.Text();
 		sText += (iBreak < 0) ? strlen(sText) : iBreak + 1;
 		Out += (iBreak < 0) ? "" : "\n";
@@ -753,6 +753,13 @@ void CodeClient::ReadProblems(const DataNode *pProblems, List<CodeProblem> *pOut
 		}
 	}
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void CodeClient::ReservedCodeClient1(void) {}
+void CodeClient::ReservedCodeClient2(void) {}
+void CodeClient::ReservedCodeClient3(void) {}
+void CodeClient::ReservedCodeClient4(void) {}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

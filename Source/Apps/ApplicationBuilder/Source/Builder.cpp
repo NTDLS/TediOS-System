@@ -13,6 +13,7 @@
 #include "Common/Crypto/Sha256.h"
 
 #include "Builder.h"
+#include "AbiGuard.h"
 #include "ElfFile.h"
 #include "Common/BuildTools/Files.h"
 #include "Common/BuildTools/ObjectState.h"
@@ -133,6 +134,10 @@ void Builder::Build(List<BuildTarget *> &AllTargets, bool bAll, bool bClean)
 
 	printf("Linking...\n");
 	this->LinkLibraries();
+	if(bApplications && !this->bDebug)
+	{
+		this->CheckInterfaces();
+	}
 	List<Job *> LinkJobs;
 	for(uint uTarget = 0; uTarget < Targets.Count(); uTarget++)
 	{
@@ -589,6 +594,8 @@ void Builder::AddLibrarySources(Library *pLibrary)
 	const String &Common = pLibrary->CommonDirectory;
 	Options.All += Common.Is(this->CommonDirectory.Text()) ? String() : this->GetNeighborOption();
 	Options.All += How;
+	//Headers that are made include others from Source, and zlib.h is used without the headers of a system, like its .c files are.
+	pLibrary->ProbeOptions = Options.All + Options.Cpp + this->GetMadeOptions() + " -DZ_SOLO";
 	for(uint uDirectory = 0; uDirectory < pLibrary->Directories.Count(); uDirectory++)
 	{
 		const SOURCEPATH &Directory = pLibrary->Directories[uDirectory];
@@ -1084,6 +1091,30 @@ void Builder::LinkReady(const List<Library *> &Ready)
 	}
 }
 
+//The libraries of TediOS keep what applications are built against, see AbiGuard.h. Debug has the same interface. TEDIOS_ABI_CHECK of Version.h
+//	turns the check off.
+void Builder::CheckInterfaces(void)
+{
+	if(!this->GetAbiNumber("TEDIOS_ABI_CHECK"))
+	{
+		return;
+	}
+	List<ABILIBRARY> Checked;
+	for(uint uLibrary = 0; uLibrary < this->Libraries.Count(); uLibrary++)
+	{
+		const Library *pLibrary = this->Libraries[uLibrary];
+		if(!pLibrary->bArchive && pLibrary->CommonDirectory.Is(this->CommonDirectory.Text()))
+		{
+			ABILIBRARY Item;
+			Item.pLibrary = pLibrary;
+			Item.Output = this->GetOutput(pLibrary);
+			Checked.Add(Item);
+		}
+	}
+	CheckAbi(this->CommonDirectory, this->ObjectsDirectory, this->ApplicationTools, Checked, this->GetAbiNumber("TEDIOS_ABI_MAJOR"),
+		this->GetAbiNumber("TEDIOS_ABI_MINOR"));
+}
+
 //The names that each library has, and that it needs. NULL when nothing looks at them.
 typedef struct _tag_Library_Symbols {
 	const Library *pLibrary;
@@ -1217,9 +1248,40 @@ static String HashHeaders(const List<String> &Directories, const List<Library *>
 	return Text;
 }
 
-//See Library.Interface.
+//A number of Version.h, from the file: this program can be older than the sources that it builds.
+uint Builder::GetAbiNumber(const char *sName)
+{
+	const String Path = this->CommonDirectory + "\\Version.h";
+	const String Text = Files::ReadText(Path);
+	const String Define = String("#define ") + sName;
+	const int iFound = InStr(Define.Text(), Text.Text());
+	if(iFound < 0)
+	{
+		FailBuild("%s has no %s.", Path.Text(), sName);
+	}
+	const char *sFound = Text.Text() + iFound + Define.Length();
+	while(*sFound == ' ' || *sFound == '\t')
+	{
+		sFound++;
+	}
+	uint uNumber = 0;
+	while(*sFound >= '0' && *sFound <= '9')
+	{
+		uNumber = uNumber * 10 + (*sFound++ - '0');
+	}
+	return uNumber;
+}
+
+//See Library.Interface. The libraries of TediOS are the same for all applications of one Major version, so they are named after that. Those of another
+//	repository belong to its applications, and come with them: their name changes with every change in a header.
 String Builder::GetInterface(const Library *pLibrary)
 {
+	if(pLibrary->CommonDirectory.Is(this->CommonDirectory.Text()))
+	{
+		char sMajor[16];
+		snprintf(sMajor, sizeof(sMajor), "_%u", this->GetAbiNumber("TEDIOS_ABI_MAJOR"));
+		return pLibrary->Name + sMajor;
+	}
 	List<String> Directories;
 	for(uint uDirectory = 0; uDirectory < pLibrary->HeaderDirectories.Count(); uDirectory++)
 	{

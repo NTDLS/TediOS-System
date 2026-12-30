@@ -55,15 +55,15 @@ Drag files from Explore or the desktop onto a form of one of these, and it opens
 
 ### explore
 
-The disks and directories in a tree, the selected directory in a list. Above them are two rows of tool bars, as in the Explorer of Windows 7:
+The disks and directories in a tree, the selected directory in a list. Above them are two rows of tool bars, as in the Explorer of Windows 7. The title of the form is the name of the displayed directory or disk and *Explore*, like *Documents - Explore* or *C: - Explore*. The rows are:
 
 | Row | What it has |
 |---|---|
-| At the top | *Back*, *Forward* and *Up*, the path, *Refresh*, and the search box |
-| Below that | *New directory*, *Cut*, *Copy*, *Paste*, *Rename*, *Delete*, *Properties* and *View*. In the Trash Bin: *Cut*, *Copy*, *Delete*, *Restore*, *Empty Trash*, *Properties* and *View* |
+| At the top | *Back*, *Forward*, the recent places and *Up*, the path, *Refresh*, and the search box |
+| Below that | *New directory*, *Cut*, *Copy*, *Paste*, *Rename*, *Delete*, *Properties* and *Preferences*. In the Trash Bin: *Cut*, *Copy*, *Delete*, *Restore*, *Empty Trash*, *Properties* and *Preferences* |
 
 The mouse on a button displays what it does, and its key. What can not be done now is pale. *Cut*, *Copy* and the others work on what is selected in the list, or in the tree when that was
-used last. In a narrow form the buttons of the second row have only their pictures. *View* has *Extensions of shortcuts* and *Hidden files*, like the View menu.
+used last. In a narrow form the buttons of the second row have only their pictures. *Preferences*, like *Preferences...* in the View menu, opens [the tab *Files*](Desktop.md#files), which has what can be chosen about Explore.
 
 The search box displays only the items of the directory whose name has what is typed, in upper or lower case. It does not look in the directories below. Enter or the Down arrow goes to
 the list, and Esc, or another directory, displays everything again. The Trash Bin is not searched.
@@ -74,8 +74,10 @@ the list, and Esc, or another directory, displays everything again. The Trash Bi
 | A click on a directory in the tree | Displays it in the list. The `+`, or a double click, opens it in the tree |
 | Backspace | Goes up |
 | Alt+Left, Alt+Right | *Back* and *Forward*, through the directories that were displayed |
+| The arrow beside *Forward* | A menu of those directories, to go several back or forward at once |
+| A click on a directory in the path | Goes there. `<<` has those that do not fit |
 | Ctrl+F | The search box |
-| Ctrl+L, a click on the path at the top | Another path can be typed or pasted there, also one that starts in the current directory. Enter goes to a directory, or opens a file. Esc puts the old path back |
+| Ctrl+L, a click at the right of the path | Another path can be typed or pasted there, also one that starts in the current directory. A list displays the directories that match, Tab completes one. Enter goes to a directory, or opens a file. Esc closes the list, then puts the old path back |
 | The right button | The menu for files, which the [desktop](Desktop.md) has too. On a disk in the tree it has *Disk properties* |
 | Ctrl+X, Ctrl+C, Ctrl+V | Cut, copy and paste |
 | Ctrl+Shift+C | Copies the complete path as text. *Copy name* in the menu copies only the name |
@@ -90,6 +92,8 @@ the list, and Esc, or another directory, displays everything again. The Trash Bi
 | Dragging beside the names in the list, or below them | A box, which selects the rows that it touches. With Ctrl or Shift, the ones that were selected before stay. At the edge the list scrolls |
 | Dragging | Moves, also to the desktop or another Explore. Ctrl copies. The right button asks: move, copy, or make a [shortcut](Desktop.md#shortcuts). A text at the pointer says what a drop does. Files of a CD are always copied |
 
+The last 20 paths that were typed are offered again, also after a restart. They are kept in `TypedPaths.yaml` of Explore.
+
 What other applications add, change or delete appears by itself, within about a second. On a drive of a Remote Desktop client it takes a few seconds.
 The selection, the open directories and the scroll bars stay as they are. If the directory that is displayed is deleted, Explore goes to the one that held it.
 Nothing changes by itself while a dialog or a menu is open, or while you drag. A CD is only read again with F5.
@@ -100,8 +104,8 @@ file or directory with it selected, always in a new form.
 *Extract here* unpacks the selected zip files into the directory they are in, and *Add to zip* makes one of what is selected. *Open with* has
 the other applications for a file. *Run* starts a batch file in [Cmd](#cmd), since opening one displays it in Notepad. What takes longer than a moment displays how far it is, with a button to cancel it.
 
-A shortcut (`.lnk`) opens what it is for, and its *Open file location* goes to the directory of that and selects it. Its extension is only displayed with *Extensions of shortcuts* in the View menu, a setting that
-[Desktop](Desktop.md) has too. So is *Hidden files*, which displays [those](Desktop.md#hidden-files) in gray. The widths and the order of the list are kept in `Apps\Explore\Settings.yaml`.
+A shortcut (`.lnk`) opens what it is for, and its *Open file location* goes to the directory of that and selects it. Whether extensions and [hidden files](Desktop.md#hidden-files) are displayed is chosen on [the tab *Files*](Desktop.md#files).
+The widths and the order of the list are kept in `Apps\Explore\Settings.yaml`.
 
 *Disk properties* displays how full a disk is, how many files and directories it has and the largest one, the blocks of its
 [file system](../Kernel/SFS-Format.md) with the fragmentation, and the drive itself. The files and the blocks are counted while the form is open.
@@ -243,12 +247,23 @@ The running processes, with their CPU time and memory, and charts of the CPU and
 
 | Input | What it does |
 |---|---|
-| *Bring to front*, a double click, Enter | Displays the form of the application, also when it is minimized |
+| *Bring to front*, a double click, Enter | Displays the form of the application, also when it is minimized. For one without a form, [see below](#bringing-a-console-to-the-front) |
 | *End task*, Del | Terminates the process, after a question. What it did not save is lost |
 | *View* | One chart for each CPU instead of one for all, applications without a form, and how often it looks |
 
 Only one Task Manager runs: starting it again brings it to the front.
 The kernel, the shell and the desktop can not be ended. The settings are in `Apps\TaskMan\Settings.yaml`.
+
+#### Bringing a console to the front
+
+*Also processes without a form* in the *View* menu lists them too.
+
+| The application | What happens |
+|---|---|
+| Has a console of its own, with text | It opens in a form of [Cmd](#cmd). Closing that form only hides it again: the application goes on |
+| Is on a console that a form displays already, like in Cmd | That form comes to the front |
+| Uses the whole screen | After a question, the screen switches to it. Alt+F1 returns to the desktop |
+| Is displayed by another system, or prints into another application | A message says so |
 
 ### racer
 
@@ -299,6 +314,9 @@ All commands of [the shell](Shell.md) work, and so do the applications that it s
 prompt comes back at once. An application that uses graphics, like `edit`, gets the whole screen, and the desktop comes back when it exits.
 Alt+F1 comes back before that, and Enter in Cmd displays the application again. The scroll bar, the wheel and Shift+Page Up display the last 500
 lines that scrolled off. `exit` closes the form.
+
+`cmd /ATTACH <id>` displays the console that the process with this id runs on already, which is what [Task Manager](#taskman) does. The console keeps its size, and
+what scrolled off before is not there. Closing the form lets go of the console, and the application goes on.
 
 Select text with the mouse, and copy it with Ctrl+C, the menu *Edit* or a right click. Without a selection, Ctrl+C stops the application. Ctrl+V pastes, also
 several commands at once. `cmd <command>` only runs that command, and the form stays until a key is pressed. `cmd /run <application> [arguments]` does that for one application without
@@ -515,7 +533,7 @@ git push -u origin my-change
 - The settings of `--global` are in `Apps\Git.bxe.config`. `core.editor` is the editor for messages.
 - `log`, `diff` and `show` wait after each screen. `git --no-pager log` does not.
 - `.gitignore` works, also in subdirectories.
-- Names that a disk of TediOS can not have are left out when files are written: those with a `:` or a `\`, those with more than 95 characters, and the
+- Names that a disk of TediOS can not have are left out when files are written: those with a `:` or a `\`, those with more than 255 bytes, and the
   second of two names that only differ in capitals. They stay in the commits.
 - Ctrl+C stops it. A clone that was stopped is deleted.
 
@@ -751,11 +769,11 @@ type the address that `rdpserv` prints or that `ipconfig` displays.
   also delete files: share only what you need. `drives: false` turns this off.
 - **Files on the clipboard.** Copy files or directories in the Explorer of Windows and paste them in `explore` or `fileman`, or the other way around. What is in them is only
   sent when you paste, so stay connected until that is done. Drives do not have to be shared for it.
-- A name with characters that TediOS does not have, or longer than 95 characters, gets another one here, like `___~D6A3.txt`. On your PC it stays as it is.
+- A name with characters that TediOS does not have, or longer than 255 bytes, gets another one here, like `___~D6A3.txt`. On your PC it stays as it is.
 - The clipboard is shared, for files, and for text up to 80 MB. Pictures stay in TediOS. TediOS gets what you copy on the PC at once, not only when you paste it, also passwords. To
   keep it apart, clear *Clipboard* in *Local Resources* of the client, or set `clipboard` to `false`.
 - You hear what TediOS plays, about a tenth of a second later. *Local Resources*, *Remote audio* of the client turns that off, and so does `sound`.
-- TediOS has the 256 characters of code page 437. Others become something similar: a euro sign is `EUR`, and what has nothing similar is `?`.
+- Text and names can have any character of Unicode. A text screen shows those of code page 437, and others as something similar or as `?`. *Cmd* on the desktop shows all that its [font](../Controls/ConsoleView.md) has.
 - By default, Windows keeps Alt+Tab and the Windows key for itself, unless the window fills your screen. That is a setting of the client, *Local Resources*, *Keyboard*.
 
 The settings are in `Services\RdpServ.bxe.yaml`, and are read at the start:

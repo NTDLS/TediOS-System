@@ -9,11 +9,29 @@
 
 #include "../STDLib.H"
 #include "../String.H"
+#include "Form.h"
 #include "StatusBar.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define RIGHT_MARGIN	4
+#define GRIP_SIZE		16		//Of the square of the size grip. Also in Form.cpp.
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//Is the bar in the bottom right corner of a form that can be resized now? Form::HitTest() does the resizing.
+static bool HasGrip(StatusBar *pBar)
+{
+	Form *pForm = pBar->FindForm();
+	return pForm && pForm->BorderStyle() == FORMBORDER_SIZABLE && pForm->FormState() != FORMSTATE_MAXIMIZED
+		&& pBar->Left() + pBar->Width() == pForm->ClientWidth() && pBar->Top() + pBar->Height() == pForm->ClientHeight();
+}
+
+//Where the last panel ends, from the right.
+static int RightMargin(StatusBar *pBar)
+{
+	return HasGrip(pBar) ? GRIP_SIZE : RIGHT_MARGIN;
+}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -67,7 +85,7 @@ void StatusBar::SetPanelText(int iPanel, const char *sText)
 
 Rect StatusBar::PanelArea(int iPanel)
 {
-	int iLeft = this->iWidth - RIGHT_MARGIN;
+	int iLeft = this->iWidth - RightMargin(this);
 	for(int iOther = iPanel; iOther >= 0 && iOther < this->iPanelCount; iOther++)
 	{
 		iLeft -= this->iPanelWidths[iOther];
@@ -87,7 +105,7 @@ void StatusBar::OnPaint(Painter *pPainter)
 	Control::OnPaint(pPainter);
 	pPainter->FillRect(0, 0, this->iWidth, 1, COLOR_BORDER);
 	const int iTextY = (this->iHeight - Painter::LineHeight()) / 2 + 1;
-	int iRight = this->iWidth - RIGHT_MARGIN;
+	int iRight = this->iWidth - RightMargin(this);
 	for(int iPanel = this->iPanelCount - 1; iPanel >= 0; iPanel--)
 	{
 		const int iLeft = iRight - this->iPanelWidths[iPanel];
@@ -96,6 +114,17 @@ void StatusBar::OnPaint(Painter *pPainter)
 		iRight = iLeft;
 	}
 	pPainter->DrawTextFit(6, iTextY, this->Text(), this->ForeColor(), iRight - 10);
+	if(HasGrip(this))
+	{
+		//Three rows of dots, a triangle in the corner.
+		for(int iRow = 0; iRow < 3; iRow++)
+		{
+			for(int iColumn = 2 - iRow; iColumn < 3; iColumn++)
+			{
+				pPainter->FillRect(this->iWidth - 12 + iColumn * 4, this->iHeight - 12 + iRow * 4, 2, 2, COLOR_BORDER);
+			}
+		}
+	}
 }
 
 void StatusBar::OnTextChanged(void)
@@ -103,6 +132,11 @@ void StatusBar::OnTextChanged(void)
 	this->Invalidate();
 	Control::OnTextChanged();
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void StatusBar::ReservedStatusBar1(void) {}
+void StatusBar::ReservedStatusBar2(void) {}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

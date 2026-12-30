@@ -21,7 +21,7 @@ namespace Desktop {
 	uint List(SYSFORMINFO *pOut, uint uMaxCount);		//All forms, from the top down, also those that did not fit.
 	bool SetWorkArea(int iX, int iY, uint uWidth, uint uHeight); //For the owner: what maximized forms get.
 
-	bool SetSize(uint uWidth, uint uHeight);			//For the owner: another size of Graphics::GetMode(). The forms stay.
+	bool SetSize(uint uWidth, uint uHeight);			//Another size of Graphics::GetMode(). The forms stay.
 
 	//Every application on the desktop reads the preferences and the theme again, and draws its forms with them. Call it after a change of the files.
 	bool PreferencesChanged(void);

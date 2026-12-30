@@ -94,6 +94,11 @@ ui64 GetMicroseconds(void)
 	return uCounts / guTscPerMs * 1000 + uCounts % guTscPerMs * 1000 / guTscPerMs;
 }
 
+ui64 GetTickCount64(void)
+{
+	return guTscPerMs ? GetMicroseconds() / 1000 : guInterrupts;
+}
+
 uint MicrosecondsUntil(uint uTick)
 {
 	uint uCounts = 0;

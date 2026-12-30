@@ -13,7 +13,7 @@
 #include "Common/BuildTools/Files.h"
 #include "ImageFiles.h"
 
-#define CD_MAX_NAME		95	//FILE_MAX_NAME without the 0.
+#define CD_MAX_NAME		219	//What fits in a record of ISO 9660, with the ";1" behind it.
 
 const char *const BootFiles[BOOT_FILES] = { "apps\\shell.bxe", "system\\libraries\\tedios.bxl" };
 

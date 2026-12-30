@@ -29,7 +29,7 @@ public:
 protected:
 	virtual bool OnKeyDown(const KEYPRESS *pKey)
 	{
-		char cKey = pKey->cCharacter;
+		char cKey = (pKey->uCharacter < 128) ? (char)pKey->uCharacter : '\0';
 		if(pKey->uKey == KEY_RETURN)
 		{
 			cKey = '=';

@@ -58,6 +58,14 @@ private:
 	int iLargeStep;
 	int iValue;
 	bool bDragging;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedSlider1(void);
+	virtual void ReservedSlider2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

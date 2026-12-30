@@ -96,14 +96,14 @@ static void PrintValue(ToolCall *pCall, ValueReader *pReader, const DEBUGVALUE &
 {
 	const String Text = Value.Error.IsEmpty() ? pReader->Format(Value) : String("[") + Value.Error + "]";
 	pCall->Print("%s%s %s = ", sBefore, Value.TypeName.Text(), Value.Name.Text());
-	pCall->AddFont(Text.Text());
-	pCall->AddFont("\n");
+	pCall->AddText(Text.Text());
+	pCall->AddText("\n");
 }
 
 static void PrintState(ToolCall *pCall, Debugger *pDebugger, uint uFrames)
 {
 	const String Messages = pDebugger->TakeMessages();
-	pCall->AddFont(Messages.Text());
+	pCall->AddText(Messages.Text());
 	switch(pDebugger->State())
 	{
 		case DEBUG_NONE:
@@ -223,7 +223,7 @@ static bool DebugStart(ToolCall *pCall)
 	{
 		return false;
 	}
-	if(!bAttach && !Launcher::Find(pCall, pCall->FontText("application"), sDirectory, sPath))
+	if(!bAttach && !Launcher::Find(pCall, pCall->CleanText("application"), sDirectory, sPath))
 	{
 		return false;
 	}
@@ -253,7 +253,7 @@ static bool DebugStart(ToolCall *pCall)
 	{
 		uint uId;
 		const bool bForms = IsFormApplication(sPath);
-		const char *sArguments = pCall->FontText("arguments");
+		const char *sArguments = pCall->CleanText("arguments");
 		const uint uResult = bForms ? Launcher::Start(sPath, sArguments, sDirectory, &uId) : Launcher::StartConsole(sPath, sArguments, sDirectory, 120, 40, &uId);
 		if(uResult != PROCESS_EXITED)
 		{
@@ -390,7 +390,7 @@ static bool DebugEvaluate(ToolCall *pCall)
 	}
 	ValueReader Reader(Now.Get(), &Frames[uFrame]);
 	DEBUGVALUE Value;
-	if(!Reader.Evaluate(pCall->FontText("expression"), true, &Value))
+	if(!Reader.Evaluate(pCall->CleanText("expression"), true, &Value))
 	{
 		return pCall->Fail("%s", Value.Error.Text());
 	}

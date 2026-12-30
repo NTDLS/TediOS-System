@@ -4,8 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     TextBuffer: text or bytes that grow, always with a null at the end.
-    Charset: the font of TediOS has the 256 characters of code page 437. The web and most text files use UTF-8 or Windows-1252,
-        so their text is converted before it is drawn, with the closest character for what the font does not have.
+    Charset: the text of TediOS is UTF-8. What comes from elsewhere can also be Windows-1252, which ToText() takes care of.
 
     An application that uses it names the directory in its Build.bat: BuildApplication.bat "%~dp0" NAME Text
 */
@@ -14,8 +13,6 @@
 #include "../Application/API.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-#define CHAR_NBSP	((char)0xFF)	//Blank in the font, but not a place to start a new line.
 
 class TextBuffer {
 
@@ -27,7 +24,7 @@ public:
 	void Add(const char *sText);
 	void Add(const char *pText, uint uLength);
 	void AddNumber(uint uValue);
-	//For HTML: & < > " and everything that is not ASCII become entities. sText is in code page 437.
+	//For HTML: & < > " and everything that is not ASCII become entities.
 	void AddHtml(const char *sText);
 	void Clear(void);					//Keeps the memory.
 	bool Reserve(uint uMore);			//Room for this many more bytes. False if there is no memory.
@@ -46,6 +43,9 @@ private:
 	char *pText;
 	uint uLength;
 	uint uSize;
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -54,13 +54,12 @@ namespace Charset {
 	//The next character of UTF-8 text, moves *ppText past it. A byte that is not UTF-8 is taken as Windows-1252.
 	uint NextUTF8(const char **ppText, const char *pEnd);
 	uint FromWindows(byte uByte);					//Windows-1252, which is also what pages mean with Latin-1.
-	uint FromFont(byte uByte);						//Code page 437 to Unicode.
 	//The character of "&...;" in HTML, and moves *ppText past it. 0 if it is not one: then the "&" is only a "&".
 	uint Entity(const char **ppText, const char *pTextEnd);
-	void AddForFont(TextBuffer *pOut, uint uCode);	//Unicode to code page 437, can be more than one character: "...".
-	void AddUTF8(TextBuffer *pOut, uint uCode);
-	void UTF8ToFont(TextBuffer *pOut, const char *sText);
-	void FontToUTF8(TextBuffer *pOut, const char *sText);
+	void AddText(TextBuffer *pOut, uint uCode);		//Adds a character as text: a control character becomes a space.
+	void AddUTF8(TextBuffer *pOut, uint uCode);		//Also a null or a control character.
+	//Adds text that should be UTF-8. A byte that is not is taken as Windows-1252, control characters but tabs and line ends become spaces.
+	void ToText(TextBuffer *pOut, const char *sText);
 }
 
 //Only the 52 letters of ASCII, unlike isalpha().

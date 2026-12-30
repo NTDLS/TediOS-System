@@ -30,11 +30,22 @@ void ExploreForm::Open(int iItem)
 	FilePaths::Join(sPath, this->sDirectory, this->pItems[iItem].sName);
 	if(this->pItems[iItem].uAttributes & FILEATTRIB_DIRECTORY)
 	{
-		this->Navigate(sPath);
-		this->FocusItems();
+		this->OpenDirectory(sPath);
 		return;
 	}
 	this->OpenFile(sPath);
+}
+
+void ExploreForm::OpenDirectory(const char *sPath)
+{
+	if(ViewSettings::Get(VIEW_NEW_FORM))
+	{
+		uint uId;
+		(void)FileOpener::Open(sPath, this->sDirectory, this, &uId);	//It says why, if it can not.
+		return;
+	}
+	this->Navigate(sPath);
+	this->FocusItems();
 }
 
 //Like a double click on the desktop, but a shortcut to a directory opens it here.
@@ -48,8 +59,7 @@ void ExploreForm::OpenFile(const char *sPath)
 			&& FilePaths::IsDirectory(pShortcut->sFile);
 		if(bDirectory)
 		{
-			this->Navigate(pShortcut->sFile);
-			this->FocusItems();
+			this->OpenDirectory(pShortcut->sFile);
 		}
 		delete pShortcut;
 		if(bDirectory)
@@ -65,12 +75,13 @@ void ExploreForm::OpenFile(const char *sPath)
 	}
 }
 
-//A directory is displayed, and a file opens. The path can be in quotes, and it can start in the current directory.
+//A directory is displayed, and a file opens. The path can be in quotes, and it can start in the current directory. One that the
+//	user typed is offered again the next time.
 void ExploreForm::OpenAddress(void)
 {
 	char sTyped[MAX_PATH_SIZE];
 	char sPath[MAX_PATH_SIZE];
-	strncpy(sTyped, this->Address.Text(), sizeof(sTyped) - 1);
+	strncpy(sTyped, this->Address.Target(), sizeof(sTyped) - 1);
 	sTyped[sizeof(sTyped) - 1] = '\0';
 	Trim(sTyped);
 	const int iLength = strlen(sTyped);
@@ -81,9 +92,11 @@ void ExploreForm::OpenAddress(void)
 	}
 	if(!sTyped[0])
 	{
-		this->Address.SetText(this->sDirectory);
+		this->Address.EndEdit();
+		this->FocusItems();
 		return;
 	}
+	const bool bTyped = this->Address.Editing();
 	(void)SetCurrentDirectory(this->sDirectory);
 	if(!FullPath(sTyped, sPath))
 	{
@@ -94,15 +107,38 @@ void ExploreForm::OpenAddress(void)
 	SYSFILEINFO Info;
 	if(!FilePaths::IsRoot(sPath) && FileSystem::GetFileInfo(sPath, &Info) && !(Info.uAttributes & FILEATTRIB_DIRECTORY))
 	{
-		this->Address.SetText(this->sDirectory);
+		this->Address.EndEdit();
 		this->FocusItems();
 		this->OpenFile(sPath);
 		return;
 	}
-	if(this->Navigate(sPath)) //Else what was typed stays, to correct it.
+	char sLeft[MAX_PATH_SIZE];
+	strcpy(sLeft, this->sDirectory);
+	if(!this->Navigate(sPath))
 	{
-		this->FocusItems();
+		return; //What was typed stays, to correct it.
 	}
+	if(bTyped && ViewSettings::Get(VIEW_REMEMBER_PATHS))
+	{
+		this->CheckTypedPaths();	//Not those that Preferences has just cleared.
+		this->Address.AddRecent(this->sDirectory);
+		this->SaveTypedPaths();
+	}
+	//A directory above the one that was displayed: the one in it that leads there is selected, as with Up.
+	const int iHere = strlen(this->sDirectory);
+	const int iStart = (iHere > 3) ? iHere + 1 : iHere;
+	if((int)strlen(sLeft) > iStart && strnicmp(sLeft, this->sDirectory, iHere) == 0 && (iHere <= 3 || sLeft[iHere] == '\\'))
+	{
+		char *pEnd = sLeft + iStart;
+		while(*pEnd && *pEnd != '\\')
+		{
+			pEnd++;
+		}
+		*pEnd = '\0';
+		this->SelectName(sLeft + iStart);
+	}
+	this->Address.EndEdit();
+	this->FocusItems();
 }
 
 void ExploreForm::GoUp(void)
@@ -209,6 +245,7 @@ void ExploreForm::FileMoved(const char *sFrom, const char *sTo)
 	}
 	strcpy(this->sDirectory, sNow);
 	(void)Instance::SetKey(this->sDirectory);
+	this->UpdateTitle();
 }
 
 //A search is ended: the list then has the whole directory.

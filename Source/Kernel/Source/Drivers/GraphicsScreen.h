@@ -12,13 +12,11 @@
 #include "../../../Common/Types.H"
 #include "../../../Common/SysCall.H"
 #include "../Core/BootInfo.h"
+#include "PointerShapes.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define MAX_GRAPHICS_MODES		48
-
-#define POINTER_WIDTH			12
-#define POINTER_HEIGHT			19
 
 typedef BOOTCOLOR VBECOLOR; //The BIOS has it like that too.
 
@@ -74,6 +72,8 @@ public:
 	//The pointer of the mouse. Every process starts without it.
 	void ShowPointer(bool bShow);
 	void MovePointer(int iX, int iY);				//With gInputLock.
+	void SetPointerShape(uint uShape);				//POINTER_*
+	void ReplacePointerShape(POINTERSHAPE *pShape, const POINTERSHAPE *pNew); //For PointerShapes: it can be the one on the screen.
 
 	bool GetFont(void *pOut);						//Gets the font of the text mode, GRAPHICS_FONT_BYTES in size.
 
@@ -105,14 +105,18 @@ private:
 	volatile bool bDrawing;
 	int iPointerX;
 	int iPointerY;
+	uint uPointerShape;
+	bool bPointerStale;		//The shape on the screen is not the current one any more.
 
 	//The pointer that is on the screen now, and the pixels that were there before.
 	volatile bool bPointerDrawn;
+	uint uDrawnPointerX;	//Where the hot spot was.
+	uint uDrawnPointerY;
 	uint uDrawnX;
 	uint uDrawnY;
 	uint uDrawnWidth;		//Less than the whole pointer at the edges of the screen.
 	uint uDrawnHeight;
-	byte uSavedPixels[POINTER_WIDTH * POINTER_HEIGHT * sizeof(uint)];
+	byte uSavedPixels[POINTER_MAX_SIZE * POINTER_MAX_SIZE * sizeof(uint)];
 
 	VIDEOMODE *pCurrent;	//NULL in text mode.
 	byte *pVideoMemory;

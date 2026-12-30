@@ -30,9 +30,9 @@
 #define CELL_BAD		'B'
 #define CELL_UNMOVABLE	'X'
 
-//Characters of code page 437.
-#define CHAR_USED		254		//A small square.
-#define CHAR_UNUSED		176
+//Code points of the characters.
+#define CHAR_USED		0x25A0		//A small square.
+#define CHAR_UNUSED		0x2591
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -396,7 +396,7 @@ void DefragScreen::CountMove(uint uBlock, uint uCount, int iChange)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void DefragScreen::MarkCells(uint uBlock, uint uCount, uchar cMark)
+void DefragScreen::MarkCells(uint uBlock, uint uCount, uint cMark)
 {
 	for(uint uCell = uBlock / this->uBlocksPerCell; uCell <= (uBlock + uCount - 1) / this->uBlocksPerCell; uCell++)
 	{
@@ -404,7 +404,7 @@ void DefragScreen::MarkCells(uint uBlock, uint uCount, uchar cMark)
 	}
 }
 
-void DefragScreen::DrawCell(uint uCell, uchar cMark)
+void DefragScreen::DrawCell(uint uCell, uint cMark)
 {
 	if(this->pCells[uCell] == cMark)
 	{
@@ -412,7 +412,7 @@ void DefragScreen::DrawCell(uint uCell, uchar cMark)
 	}
 	this->pCells[uCell] = cMark;
 
-	uchar cChar = cMark;
+	uint cChar = cMark;
 	uchar uColor = WHITE;
 	switch(cMark)
 	{

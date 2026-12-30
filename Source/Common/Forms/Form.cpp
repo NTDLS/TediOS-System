@@ -32,6 +32,7 @@ char MenuKeyLetter(uint uKey); //In Menu.cpp.
 
 #define TITLE_BUTTON_WIDTH	34
 #define SIZABLE_BORDER		4
+#define GRIP_SIZE			16		//Of the square of the size grip of a status bar. Also in StatusBar.cpp.
 #define CORNER_SIZE			16	//A corner of the frame resizes both ways.
 #define DRAG_DISTANCE		5		//Pixels that an item moves before it is dragged.
 #define DOCK_DISTANCE		12		//From the pointer to the edge of the screen, for docking.
@@ -75,6 +76,9 @@ Form::Form(void)
 
 	this->pFocus = NULL;
 	this->pHover = NULL;
+	this->bBusy = false;
+	this->uPointerUnder = POINTER_ARROW;
+	this->uPointerShown = POINTER_ARROW;
 	this->pMouseOwner = NULL;
 	this->pCapture = NULL;
 	this->bCaptureLeft = false;
@@ -306,6 +310,7 @@ bool Form::Show(void)
 
 	const uint uFlags = this->uLayer | (this->bShowInTaskbar ? 0 : FORM_NOTASKBAR) | (this->bCanActivate ? 0 : FORM_NOACTIVATE)
 		| (this->CanDock() ? 0 : FORM_NOMAXIMIZE);
+	this->uPointerShown = POINTER_ARROW; //Of the new one.
 	if(!this->Surface.Create(this->iX, this->iY, this->iWidth, this->iHeight, this->Text(), uFlags))
 	{
 		return false;
@@ -907,6 +912,13 @@ uint Form::HitTest(int iX, int iY)
 		{
 			uSides |= (iX < CORNER_SIZE) ? ANCHOR_LEFT : (iX >= this->iWidth - CORNER_SIZE) ? ANCHOR_RIGHT : 0;
 		}
+		//The size grip of the status bar, see StatusBar.h.
+		if(!uSides && this->pStatusBar && this->pStatusBar->Visible()
+			&& Rect(this->pStatusBar->FormX() + this->pStatusBar->Width() - GRIP_SIZE,
+				this->pStatusBar->FormY() + this->pStatusBar->Height() - GRIP_SIZE, GRIP_SIZE, GRIP_SIZE).Contains(iX, iY))
+		{
+			uSides = ANCHOR_RIGHT | ANCHOR_BOTTOM;
+		}
 		if(uSides)
 		{
 			return HIT_RESIZE | uSides;
@@ -949,6 +961,7 @@ void Form::HandleEvent(const FORMEVENT *pEvent)
 	{
 		case FORMEVENT_MOUSE:
 			this->HandleMouse(pEvent);
+			this->UpdatePointer(&pEvent->Mouse);
 			break;
 		case FORMEVENT_MOUSELEAVE:
 			if(!this->pCapture && this->pHover)
@@ -982,6 +995,13 @@ void Form::HandleEvent(const FORMEVENT *pEvent)
 		case FORMEVENT_DRAGLEAVE:
 		case FORMEVENT_DRAGEND:
 			this->HandleDrag(pEvent);
+			if(pEvent->uType == FORMEVENT_DRAG)
+			{
+				this->ShowPointer((this->uDragEffect == DRAG_NONE) ? POINTER_NOTALLOWED : POINTER_ARROW);
+			}
+			else{
+				this->ShowPointer(POINTER_ARROW);
+			}
 			break;
 		case FORMEVENT_CLOSE:
 			if(!(this->pModal && this->pModal->IsOpen())) //Its dialog got one too.
@@ -1095,6 +1115,59 @@ const char *const *Form::DragFiles(void)
 }
 
 //While files are dragged, this comes instead of the mouse. The form can be the one that they are dragged from, or any other.
+//What the pointer looks like, after the mouse did something.
+void Form::UpdatePointer(const MOUSEEVENT *pMouse)
+{
+	uint uShape = POINTER_ARROW;
+	if(this->bDragging)
+	{
+		uShape = (this->uDragEffect == DRAG_NONE) ? POINTER_NOTALLOWED : POINTER_ARROW;
+	}
+	else{
+		const uint uHit = (this->uFrameAction != HIT_NONE) ? this->uFrameAction
+			: (this->pCapture || this->pMouseOwner) ? HIT_CLIENT : this->HitTest(pMouse->iX, pMouse->iY);
+		if(uHit & HIT_RESIZE)
+		{
+			const bool bSide = (uHit & (ANCHOR_LEFT | ANCHOR_RIGHT)) != 0;
+			const bool bEnd = (uHit & (ANCHOR_TOP | ANCHOR_BOTTOM)) != 0;
+			if(bSide && bEnd)
+			{
+				uShape = (((uHit & ANCHOR_LEFT) != 0) == ((uHit & ANCHOR_TOP) != 0)) ? POINTER_SIZENWSE : POINTER_SIZENESW;
+			}
+			else{
+				uShape = bSide ? POINTER_SIZEWE : POINTER_SIZENS;
+			}
+		}
+		else if(uHit == HIT_CLIENT)
+		{
+			Control *pUnder = this->pCapture ? this->pCapture : this->pMouseOwner ? this->pMouseOwner : this->ChildAt(pMouse->iX, pMouse->iY);
+			if(pUnder && pUnder->Enabled())
+			{
+				uShape = pUnder->PointerAt(pMouse->iX - pUnder->FormX(), pMouse->iY - pUnder->FormY());
+			}
+		}
+	}
+	this->uPointerUnder = uShape;
+	const bool bFrame = !this->bDragging && (uShape >= POINTER_SIZEWE && uShape <= POINTER_SIZENESW);
+	this->ShowPointer((this->bBusy && !bFrame) ? POINTER_BUSY : uShape);
+}
+
+void Form::ShowPointer(uint uShape)
+{
+	if(uShape != this->uPointerShown && this->Surface.SetPointer(uShape))
+	{
+		this->uPointerShown = uShape;
+	}
+}
+
+void Form::SetBusy(bool bBusy)
+{
+	this->bBusy = bBusy;
+	this->ShowPointer(bBusy ? POINTER_BUSY : this->uPointerUnder);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 void Form::HandleDrag(const FORMEVENT *pEvent)
 {
 	if(pEvent->uType == FORMEVENT_DRAGEND)
@@ -1836,6 +1909,17 @@ void Form::Forget(Control *pControl)
 		this->pLastClick = NULL;
 	}
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void Form::ReservedForm1(void) {}
+void Form::ReservedForm2(void) {}
+void Form::ReservedForm3(void) {}
+void Form::ReservedForm4(void) {}
+void Form::ReservedForm5(void) {}
+void Form::ReservedForm6(void) {}
+void Form::ReservedForm7(void) {}
+void Form::ReservedForm8(void) {}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

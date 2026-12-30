@@ -135,7 +135,7 @@ private:
 	void MoveCursor(int iItem, bool bExtend);
 	void SelectOnly(int iItem);
 	void SelectRange(int iFrom, int iTo);
-	void JumpToLetter(char cLetter);
+	void JumpToLetter(uint uLetter);
 	void ScrollList(int iRows);
 	void ScrollTree(int iRows);
 	void KeepCursorVisible(void);

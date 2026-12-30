@@ -61,6 +61,9 @@ private:
 	char *sArguments;							//Allocated, NULL for none.
 	TextBuffer Comments;						//The lines before it in the file.
 	TextBuffer Lines;							//Its own lines, empty when they have to be written again.
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -111,6 +114,9 @@ private:
 	TextBuffer Tail;							//Those after the last one.
 	ui64 uFileSize;
 	SYSFILETIME FileTime;
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

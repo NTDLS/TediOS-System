@@ -47,6 +47,7 @@
 
 IconView::IconView(Taskbar *pTaskbar)
 {
+	this->uOpened = 0;
 	this->pTaskbar = pTaskbar;
 	this->pEntries = NULL;
 	this->uCount = 0;
@@ -82,7 +83,6 @@ IconView::IconView(Taskbar *pTaskbar)
 	this->ItemDrag.Add(this, &IconView::OnIconDrag);
 	this->DragOver.Add(this, &IconView::OnIconOver);
 	this->DragDrop.Add(this, &IconView::OnIconDrop);
-	pTaskbar->SettingsSaved.Add(this, &IconView::OnSettingsSaved);
 
 	this->Checker.SetInterval(CHECK_INTERVAL);
 	this->Checker.Tick.Add(this, &IconView::OnCheck);
@@ -409,11 +409,6 @@ void IconView::OnPreferences(Component *pSender)
 	this->pTaskbar->OpenPreferences();
 }
 
-void IconView::OnSettingsSaved(Component *pSender)
-{
-	this->CheckSettings();
-}
-
 //F5: also what is only read again when its file has changed, and the taskbar with its menu.
 void IconView::OnRefresh(Component *pSender)
 {
@@ -570,7 +565,7 @@ void IconView::CheckSettings(void)
 	{
 		this->uSettingsSize = Info.uSize;
 		this->SettingsTime = Info.Modified;
-		this->SetBackColor(DesktopFiles::Color());
+		this->SetBackColor(DesktopSettings::Color());
 		this->Invalidate();
 	}
 }
@@ -735,6 +730,14 @@ void IconView::OnMouseUp(const MOUSEEVENT *pMouse)
 		}
 	}
 	this->bClickPending = false;
+	//One click opens, if the user wants that. The second click of a double click does not open it again.
+	if(ViewSettings::Get(VIEW_SINGLE_CLICK) && (pMouse->uChanged & MOUSEBUTTON_LEFT) && this->bItemPressed && this->iPressedEntry >= 0
+		&& this->iPressedEntry == this->iCurrent && GetTickCount() - this->uOpened >= Application::Prefs()->DoubleClickTime())
+	{
+		this->bItemPressed = false;
+		this->uOpened = GetTickCount();
+		this->OpenSelected();
+	}
 }
 
 ContextMenu *IconView::ClickMenu(void)
@@ -959,7 +962,7 @@ void IconView::OnDoubleClick(void)
 {
 	const int iEntry = this->iPressedEntry;
 	this->iPressedEntry = -1;
-	if(iEntry >= 0 && iEntry == this->iCurrent)
+	if(iEntry >= 0 && iEntry == this->iCurrent && !ViewSettings::Get(VIEW_SINGLE_CLICK))
 	{
 		this->OpenSelected();
 	}

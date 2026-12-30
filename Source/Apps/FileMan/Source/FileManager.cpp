@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/Utf8.H"
 #include "Common/STDLib.H"
 #include "Common/String.H"
 #include "Common/Application/API.h"
@@ -693,9 +694,9 @@ void FileManager::HandleListKey(const KEYPRESS *pKey)
 			return;
 	}
 
-	if(pKey->cCharacter > ' ')
+	if(pKey->uCharacter > ' ')
 	{
-		this->JumpToLetter(pKey->cCharacter);
+		this->JumpToLetter(pKey->uCharacter);
 	}
 }
 
@@ -749,12 +750,15 @@ void FileManager::SelectRange(int iFrom, int iTo)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Typing a letter goes to the next name that starts with it.
-void FileManager::JumpToLetter(char cLetter)
+void FileManager::JumpToLetter(uint uLetter)
 {
 	for(int iStep = 1; iStep <= this->iItemCount; iStep++)
 	{
 		const int iItem = (this->iCursor + iStep) % this->iItemCount; //From the first item when none has the focus.
-		if(ToUpper(this->pItems[iItem].Info.sName[0]) == ToUpper(cLetter))
+		uint uByte = 0;
+		uint uFirst = Utf8Next(this->pItems[iItem].Info.sName, &uByte);
+		uFirst = (uFirst < 128) ? (uint)ToUpper((char)uFirst) : uFirst;
+		if(uFirst == ((uLetter < 128) ? (uint)ToUpper((char)uLetter) : uLetter))
 		{
 			this->MoveCursor(iItem, false);
 			return;

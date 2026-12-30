@@ -11,6 +11,7 @@
 #include "../../String.H"
 #include "../../sprintf.H"
 #include "Preferences.h"
+#include "../../TimeZone.H"
 #include "Time.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -23,6 +24,11 @@ void GetTime(SystemTime *pOut)
 void GetDate(SystemDate *pOut)
 {
 	SysCall(SYS_TIME_GETDATE, (uintptr_t)pOut);
+}
+
+void GetUtcTime(SYSFILETIME *pOut)
+{
+	SysCall(SYS_TIME_GETUTC, (uintptr_t)pOut);
 }
 
 //The way that the user wants to see it, see Preferences.h.
@@ -53,27 +59,27 @@ void PrintDate(void)
 //The year is counted from March, so that the leap day is its last.
 int DayNumber(int iYear, int iMonth, int iDay)
 {
-	iYear -= (iMonth <= 2) ? 1 : 0;
-	const int iMonths = (iMonth + 9) % 12;
-	return iYear * 365 + iYear / 4 - iYear / 100 + iYear / 400 + (iMonths * 153 + 2) / 5 + iDay - 1 - 719468;
+	return CivilDayNumber(iYear, iMonth, iDay);
 }
 
 void DateOfDay(uint uDays, SystemDate *pOut)
 {
-	const uint uEra = (uDays + 719468) / 146097;				//400-year periods since 0000-03-01.
-	const uint uDayOfEra = uDays + 719468 - uEra * 146097;
-	const uint uYearOfEra = (uDayOfEra - uDayOfEra / 1460 + uDayOfEra / 36524 - uDayOfEra / 146096) / 365;
-	const uint uDayOfYear = uDayOfEra - (365 * uYearOfEra + uYearOfEra / 4 - uYearOfEra / 100);
-	const uint uMonthIndex = (5 * uDayOfYear + 2) / 153;		//March is 0.
-	pOut->Date = uDayOfYear - (153 * uMonthIndex + 2) / 5 + 1;
-	pOut->Month = (uMonthIndex < 10) ? uMonthIndex + 3 : uMonthIndex - 9;
-	pOut->Year = uYearOfEra + uEra * 400 + (pOut->Month <= 2 ? 1 : 0);
+	uint uYear, uMonth, uDay;
+	CivilDate(uDays, &uYear, &uMonth, &uDay);
+	pOut->Year = uYear;
+	pOut->Month = uMonth;
+	pOut->Date = uDay;
 	pOut->Day = (uDays + 4) % 7; //1970-01-01 was a Thursday.
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 uint GetTickCount(void)
+{
+	return (uint)SysCall(SYS_TIME_GETTICKS);
+}
+
+ui64 GetTickCount64(void)
 {
 	return SysCall(SYS_TIME_GETTICKS);
 }

@@ -65,7 +65,7 @@ for it. `Installing TediOS.md` on the desktop says the same as this.
 3. The disk is formatted and TediOS copied to it, with a progress bar.
 4. Choose *Restart* to start from the hard disk: take out the CD, or unplug the USB stick first, the installer tells you when. *Exit* goes on with this session.
 
-To replace an older TediOS, start from the new CD and run `install`. With the older one running, and the new CD in the drive, `D:\Apps\Install` does the
+To replace the TediOS on a disk, start from the CD and run `install`. With the installed one running, and the CD in the drive, `D:\Apps\Install` does the
 same if both are made for the same version of the kernel. It can also install on the disk that TediOS runs from: choose *Restart* at the end then, because
 the running applications have lost their files.
 
@@ -104,7 +104,7 @@ IDE disks come first, then SATA disks in AHCI mode, then NVMe disks, then USB di
 letter. It is gone when the disk is unplugged.
 
 Applications are in the directory `Apps` of each disk, and those that run in the background in `Services`. The `PATH` has `Apps` and `Services` of the disk that TediOS started from, `C:`, `D:` and `X:`, so those start by their
-name. The others have forms, and a directory of their own: they start from the Task menu, or by their name in *Run...*. Started from the CD, TediOS uses the applications and libraries of the CD, also when an older TediOS is installed on `C:`.
+name. The others have forms, and a directory of their own: they start from the Task menu, or by their name in *Run...*. Started from the CD, TediOS uses the applications and libraries of the CD, also when TediOS is installed on `C:`.
 
 ## After installing
 

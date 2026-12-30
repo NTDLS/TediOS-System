@@ -41,6 +41,12 @@ Control::Control(void)
 	this->uForeColor = COLOR_PARENT;
 	this->pContextMenu = NULL;
 	this->pTag = NULL;
+	this->uPointer = POINTER_ARROW;
+}
+
+uint Control::PointerAt(int, int)
+{
+	return this->uPointer;
 }
 
 Control::~Control(void)
@@ -565,6 +571,17 @@ bool Control::DropShown(void)
 	Form *pForm = this->FindForm();
 	return pForm && pForm->pDragTarget == this && pForm->bDragging && pForm->uDragEffect != DRAG_NONE;
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void Control::ReservedControl1(void) {}
+void Control::ReservedControl2(void) {}
+void Control::ReservedControl3(void) {}
+void Control::ReservedControl4(void) {}
+void Control::ReservedControl5(void) {}
+void Control::ReservedControl6(void) {}
+void Control::ReservedControl7(void) {}
+void Control::ReservedControl8(void) {}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

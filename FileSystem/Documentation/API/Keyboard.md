@@ -40,7 +40,7 @@ extern "C" int ApplicationMain(void)
 | `char *GetText(char *sOutBuf, int iMaxSize, int *iOutSize)` | Lets the user type a line, until Enter. Returns `sOut`, or `NULL` after Ctrl+C, or Ctrl+Z on an empty line, which is the end of the input. Ctrl+V pastes, see [Clipboard](Clipboard.md). If the application has [an input](Applications.md#giving-an-application-its-input), the next line of that, and `NULL` at its end |
 | `char *GetLine(uint *pOutLength = NULL, COMPLETEPROC pComplete = NULL, void *pUserData = NULL)` | The same for a line of any length. Release it with `free()`. One that is typed has at most `KEYBOARD_LINE_SIZE` characters, 1536 with the 0: it has to fit on the screen. The length can be left out |
 | `char *GetLine(uint *pOutLength = NULL, COMPLETEPROC pComplete = NULL, void *pUserData = NULL)` | The same, and calls `pComplete(pUserData, sLine, uMaxSize, &iPosition, bBack)` when Tab is pressed. It can change the line and the position of the cursor, and returns `true` if it did. `bBack` is Shift+Tab |
-| `char GetKey()` | Waits for a key and returns its character, 0 for keys like the arrows |
+| `uint GetKey()` | Waits for a key and returns the code point of its character, 0 for keys like the arrows |
 | `void GetKey(KEYPRESS *pOut)` | Waits for a key, with all about it |
 | `bool TryGetKey(KEYPRESS *pOut)` | `false` at once if no key was pressed |
 | `bool HasKey(void)` | Whether there is a key for `GetKey()`. It stays there |
@@ -56,11 +56,11 @@ extern "C" int ApplicationMain(void)
 
 | Member | Meaning |
 |---|---|
-| `uchar cCharacter` | What the key types, with Shift and Caps Lock in it. 0 if it types nothing, and always 0 while Ctrl or Alt is down |
+| `uint uCharacter` | The Unicode code point that the key types, with Shift and Caps Lock in it. 0 if it types nothing, and always 0 while Ctrl or Alt is down. `Utf8Encode()` of [Utf8.H](Text.md#utf8h) makes text of it |
 | `ushort uKey` | Which key it is, see below |
 | `ushort uModifiers` | `KEYMOD_SHIFT` (1), `KEYMOD_CTRL` (2), `KEYMOD_ALT` (4) and `KEYMOD_WIN` (8) that were down |
 
-Use `cCharacter` for text, and `uKey` for everything else. A shortcut like Ctrl+S is
+Use `uCharacter` for text, and `uKey` for everything else. A shortcut like Ctrl+S is
 `Key.uKey == KEY_S && (Key.uModifiers & KEYMOD_CTRL)`.
 
 | Keys | Names |
@@ -74,7 +74,7 @@ Use `cCharacter` for text, and `uKey` for everything else. A shortcut like Ctrl+
 | Windows keys | `KEY_LWIN` for both. Only `GetState()` has `KEY_RWIN` |
 | Print Screen | `KEY_PRINTSCREEN` |
 
-Digits and other signs have no name: use `cCharacter`. The values are the scan codes of the keyboard, so `KEY_A` is 30 and not `'A'`.
+Digits and other signs have no name: use `uCharacter`. The values are the scan codes of the keyboard, so `KEY_A` is 30 and not `'A'`.
 Home, the arrows and the other keys of that block have 128 added to theirs.
 
 The numeric keypad types numbers. Without Num Lock, or with Shift, it has the arrows and the keys around them. Its Enter is

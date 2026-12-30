@@ -683,4 +683,11 @@ void SshClient::Disconnect(void)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void SshUser::ReservedSshUser1(void) {}
+void SshUser::ReservedSshUser2(void) {}
+void SshReceiver::ReservedSshReceiver1(void) {}
+void SshReceiver::ReservedSshReceiver2(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

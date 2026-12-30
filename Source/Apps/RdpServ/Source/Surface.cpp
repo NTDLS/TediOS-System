@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/Utf8.H"
 #include "Common/STDLib.H"
 #include "Surface.h"
 
@@ -135,9 +136,9 @@ void Surface::DrawText(const Font *pFont, int iX, int iY, const char *sText, uin
 {
 	uColor = Theme::Color(uColor);
 	this->Changed(iX, iY, pFont->TextWidth(sText), pFont->Height());
-	for(; *sText; sText++)
+	for(uint uByte = 0; sText[uByte];)
 	{
-		const FONTGLYPH *pGlyph = pFont->Glyph(*sText);
+		const FONTGLYPH *pGlyph = pFont->Glyph(Utf8Next(sText, &uByte));
 		for(int iRow = 0; iRow < pGlyph->iHeight; iRow++)
 		{
 			const int iPixelY = iY + pGlyph->iTop + iRow;

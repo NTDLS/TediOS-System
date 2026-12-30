@@ -171,4 +171,11 @@ void ColorPicker::OnTyped(Component *pSender)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Spare virtual functions, so that applications that derive from these classes keep running when one is added.
+void ColorPicker::ReservedColorPicker1(void) {}
+void ColorPicker::ReservedColorPicker2(void) {}
+void ColorSquares::ReservedColorSquares1(void) {}
+void ColorSquares::ReservedColorSquares2(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif

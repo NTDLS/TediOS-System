@@ -22,17 +22,18 @@ The color is red, green and blue, each from `00` to `FF`, in quotes because `#` 
 color: "#306080"
 ```
 
-Shortcuts are displayed without `.lnk`, on the desktop and in [Explore](Applications.md#explore), which can change it in its View menu. With this
-they have the whole name of their file, and not the one that they say:
+Files of known types are displayed without their extension, on the desktop and in [Explore](Applications.md#explore): `.lnk`, `.bxe`, and those of
+`System\Associations.yaml`. With this, which [*Files*](#files) changes, they have the whole name of their file, and a shortcut does not
+have the one that it says:
 
 ```yaml
-showShortcutExtensions: true
+hideExtensions: false
 ```
 
 ### Hidden files
 
-A file or directory with *Hidden* in its *Properties* is not displayed on the desktop, in its menus and in Explore. *Hidden files* in the View menu of Explore displays them
-in gray, and is this setting:
+A file or directory with *Hidden* in its *Properties* is not displayed on the desktop, in its menus and in Explore. *Show hidden files and directories* on
+[the tab *Files*](#files) displays them in gray, and is this setting:
 
 ```yaml
 showHiddenFiles: true
@@ -55,13 +56,14 @@ An installed system keeps its own `Settings.yaml`, so add the line there.
 
 ## Preferences
 
-*Preferences* is in the Task menu, and in the menu of the right button where the desktop is empty. *Apply* and *OK* change everything at once, in all open forms.
+*Preferences* is an application of its own, `Apps\Preferences`. It is in the Task menu, in the menu of the right button where the desktop is empty, and in the
+View menu of Explore. *Apply* and *OK* change everything at once, in all open forms.
 
 | Tab | What is on it |
 |---|---|
 | Appearance | The [theme](Themes.md), a color of your own for title bars and what is selected, the color of the desktop, and the [font](../Libraries/Fonts.md) of all forms with its size |
 | Display | The sizes that the screen has |
-| Mouse | The time between the clicks of a double click, with a place to try it, and the lines that a step of the wheel scrolls |
+| Mouse | The time between the clicks of a double click, with a place to try it, and the lines that a step of the wheel scrolls. A directory with your own [pointer shapes](../API/Mouse.md#pointer-shapes) |
 | Clock | How the time and the date are displayed, with 9:05 on March 25 as the example, the time zone, and the summer time |
 | Task menu | *Pinned items*: what is [pinned](#pinned-items), add, remove, rename and move. *Options*: the [options of the Task menu](#options-of-the-task-menu). *Search*: [what the search looks in](#searching) |
 
@@ -73,6 +75,21 @@ larger size comes back.
 
 The color and the size of the desktop are in `Apps\Desktop\Settings.yaml`, and the rest is in `System\Preferences.yaml`, for [all applications](../API/Preferences.md). Only the lines
 that change are written, so your comments in them stay. On the CD nothing can be saved.
+
+### Files
+
+How Explore and the desktop display and handle files. The settings are in `Apps\Desktop\Settings.yaml`, see [ViewSettings](../Libraries/FileTools.md#what-the-user-wants-to-see).
+
+| Setting | At first | What it does |
+|---|---|---|
+| *Hide extensions of known file types* | On | `Notes.txt` is displayed as `Notes`. Renaming keeps the extension |
+| *Show hidden files and directories* | Off | Displays [those](#hidden-files) in gray |
+| *Open items with a single click* | Off | Ctrl+click or a box still selects |
+| *Ask before moving to the Trash Bin* | Off | Deleting for good always asks |
+| *Open each directory in a new form* | Off | In Explore. A directory that another one has comes to the front |
+| *Open in the directory that was displayed last* | Off | For Explore without a path |
+| *Show the directory tree*, *Show the status bar* | On | In Explore |
+| *Remember typed paths* | On | What is typed in the path bar of Explore. Turning it off deletes what was kept, and so does *Clear*, at once |
 
 ## Shortcuts
 
@@ -405,7 +422,7 @@ stays after a restart. A third DNS server in the file is kept. *Renew* asks DHCP
 ## The code
 
 `Source/Apps/Desktop/Source`: `Shortcut.cpp` reads the directories and the settings,
-`Background.cpp` has the icons (`IconView`), `Taskbar.cpp` the taskbar, `TaskMenu.cpp` the Task menu, `TaskMenuSettings.cpp` its options, `TaskSearch.cpp` what the search knows, `TaskbarMenus.cpp` the menus of the taskbar, `TaskMenuPage.cpp` its tab of the preferences, `HotKeys.cpp` the keys, `SwitcherForm.cpp` the carousel of Alt+Tab, `ControlCenter.cpp` the control center and its button, `Volume.cpp` the volume, `Power.cpp` the battery, `Network.cpp` the network, `EndSession.cpp` exiting, restarting and shutting down, `Display.cpp` the form for the size of the screen. Shortcuts, the menu for files and dragging them
+`Background.cpp` has the icons (`IconView`), `Taskbar.cpp` the taskbar, `TaskMenu.cpp` the Task menu, `TaskbarMenus.cpp` the menus of the taskbar, `HotKeys.cpp` the keys, `SwitcherForm.cpp` the carousel of Alt+Tab, `ControlCenter.cpp` the control center and its button, `Volume.cpp` the volume, `Power.cpp` the battery, `Network.cpp` the network, `EndSession.cpp` exiting, restarting and shutting down, The preferences are in `Source/Apps/Preferences`. Shortcuts, the menu for files and dragging them
 are in the library [FileTools](../Libraries/FileTools.md). 
 
 | Constant | Where | Value | Meaning |

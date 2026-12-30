@@ -83,6 +83,13 @@ namespace FileSystem {
 	//	size is known: it is in the superblock, at the start of block 0.
 	bool ReadBlocks(const char *sPath, uint uBlock, uint uCount, void *pOut);
 	uint GetChanges(const char *sPath);		//Another number than before: something was written to the disk.
+
+	//Events for what changes in a directory, see SYSFILEEVENT. Returns a channel, or 0 if it is no directory. uFlags: FILEWATCH_*.
+	//	Channel::Wait() can wait for several, and for other channels at the same time. Close it with StopWatching().
+	uint Watch(const char *sPath, uint uFlags = 0);
+	bool NextChange(uint uWatch, SYSFILEEVENT *pOut, uint uTimeout = WAIT_FOREVER);	//False when the time is up.
+	bool HasChanged(uint uWatch);			//Takes all events that wait, true if there was one. Does not wait.
+	void StopWatching(uint uWatch);
 	bool Repair(const char *sPath, struct _tag_SFS_Repair *pRepair);	//An SFSREPAIR. See SYS_SFS_REPAIR.
 	bool MoveBlocks(const char *sPath, struct _tag_SFS_Move *pMove);	//An SFSMOVE. See SYS_SFS_MOVE.
 	bool Recover(ushort uChannel, ushort uDisk, bool bWrite);			//Makes a damaged superblock again. See SYS_SFS_RECOVER.

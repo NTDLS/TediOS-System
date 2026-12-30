@@ -42,6 +42,13 @@ public:
 	virtual const char *CellText(int iRow, int iColumn) = 0;	//Only has to stay until the next call.
 	virtual bool IsRight(int iColumn) { return false; }			//Numbers are at the right.
 	virtual bool IsGray(int iRow, int iColumn) { return false; }	//For something that is not a value, like NULL.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedGridSource1(void);
+	virtual void ReservedGridSource2(void);
+	virtual void ReservedGridSource3(void);
+	virtual void ReservedGridSource4(void);
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -73,6 +80,7 @@ public:
 
 protected:
 	virtual void OnPaint(Painter *pPainter);
+	virtual uint PointerAt(int iX, int iY);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
 	virtual void OnMouseMove(const MOUSEEVENT *pMouse);
 	virtual void OnMouseUp(const MOUSEEVENT *pMouse);
@@ -117,6 +125,16 @@ private:
 	int iGrab;								//Its width minus the place of the mouse.
 	ScrollBar VBar;
 	ScrollBar HBar;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedDataGrid1(void);
+	virtual void ReservedDataGrid2(void);
+	virtual void ReservedDataGrid3(void);
+	virtual void ReservedDataGrid4(void);
+
+private:
+	void *pReserved[8];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

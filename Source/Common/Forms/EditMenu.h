@@ -23,6 +23,13 @@ public:
 	virtual void Copy(void) = 0;
 	virtual void Paste(void) = 0;
 	virtual void SelectAll(void) = 0;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedEditTarget1(void);
+	virtual void ReservedEditTarget2(void);
+	virtual void ReservedEditTarget3(void);
+	virtual void ReservedEditTarget4(void);
 };
 
 class EditMenu : public ContextMenu {
@@ -40,6 +47,14 @@ private:
 	MenuItem *pCut;
 	MenuItem *pCopy;
 	MenuItem *pPaste;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedEditMenu1(void);
+	virtual void ReservedEditMenu2(void);
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

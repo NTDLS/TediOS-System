@@ -16,6 +16,7 @@
 #include "Time.h"
 #include "SettingsFile.h"
 #include "Preferences.h"
+#include "../../TimeZone.H"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -278,6 +279,13 @@ void Preferences::FormatDate(const SystemDate *pDate, bool bLong, char *sOut, ui
 
 void Preferences::FormatFileTime(const SYSFILETIME *pTime, char *sOut, uint uSize) const
 {
+	SYSFILETIME Local;
+	this->ToLocalTime(pTime, &Local);
+	this->FormatLocalTime(&Local, sOut, uSize);
+}
+
+void Preferences::FormatLocalTime(const SYSFILETIME *pTime, char *sOut, uint uSize) const
+{
 	sOut[0] = '\0';
 	if(!pTime->uYear)
 	{
@@ -299,68 +307,49 @@ uint Preferences::FileTimeWidth(void) const
 {
 	const SYSFILETIME Longest = { 2026, 9, 30, 22, 59, 59, 0 }; //A Wednesday in September: the longest names, and only two digits.
 	char sText[PREFERENCES_TEXT_SIZE];
-	this->FormatFileTime(&Longest, sText, sizeof(sText));
+	this->FormatLocalTime(&Longest, sText, sizeof(sText));
 	return strlen(sText);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //The time zone.
 
-//The first Sunday from this day on, as a day number.
-static int SundayFrom(int iYear, int iMonth, int iDay)
+static TIMEZONE ZoneOf(const Preferences *pPreferences)
 {
-	const int iFirst = DayNumber(iYear, iMonth, iDay);
-	return iFirst + (7 - (iFirst + 4) % 7) % 7;
-}
-
-//"-05:00", "+5:30" or "-5" in minutes, 0 if it is something else.
-static int ParseOffset(const char *sText)
-{
-	const bool bMinus = (*sText == '-');
-	sText += (*sText == '-' || *sText == '+') ? 1 : 0;
-	int iParts[2] = { 0, 0 };
-	uint uPart = 0;
-	uint uDigits = 0;
-	for(; *sText; sText++)
-	{
-		if(*sText == ':' && uPart == 0 && uDigits > 0)
-		{
-			uPart = 1;
-			uDigits = 0;
-		}
-		else if(*sText >= '0' && *sText <= '9' && uDigits++ < 2)
-		{
-			iParts[uPart] = iParts[uPart] * 10 + (*sText - '0');
-		}
-		else{
-			return 0;
-		}
-	}
-	if(uDigits == 0 || iParts[0] > 14 || iParts[1] > 59)
-	{
-		return 0;
-	}
-	const int iMinutes = iParts[0] * 60 + iParts[1];
-	return bMinus ? -iMinutes : iMinutes;
+	TIMEZONE Zone;
+	Zone.iMinutes = TimeZoneParseOffset(pPreferences->Get("timeZone", ""));
+	Zone.uSummer = TimeZoneParseSummer(pPreferences->Get("summerTime", "none"));
+	return Zone;
 }
 
 int Preferences::UtcOffset(uint uTime) const
 {
-	const int iOffset = ParseOffset(this->Get("timeZone", ""));
-	const char *sSummer = this->Get("summerTime", "none");
-	const bool bAmerica = (strcmpi(sSummer, "us") == 0);
-	if(!bAmerica && strcmpi(sSummer, "eu") != 0)
-	{
-		return iOffset;
-	}
+	const TIMEZONE Zone = ZoneOf(this);
+	return TimeZoneOffset(&Zone, uTime);
+}
 
-	//America changes at 2:00 of each zone, which is 1:00 in winter time when the summer ends. Europe changes everywhere at 1:00 UTC.
-	const int iMinute = (int)(uTime / 60) + (bAmerica ? iOffset : 0);
-	SystemDate Date;
-	DateOfDay(iMinute / 1440, &Date);
-	const int iStart = bAmerica ? SundayFrom(Date.Year, 3, 8) * 1440 + 120 : SundayFrom(Date.Year, 3, 25) * 1440 + 60;
-	const int iEnd = (bAmerica ? SundayFrom(Date.Year, 11, 1) : SundayFrom(Date.Year, 10, 25)) * 1440 + 60;
-	return iOffset + ((iMinute >= iStart && iMinute < iEnd) ? 60 : 0);
+void Preferences::ToLocalTime(const SYSFILETIME *pUtc, SYSFILETIME *pLocal) const
+{
+	const long long iUtc = FileTimeToSeconds(pUtc);
+	if(!iUtc)
+	{
+		*pLocal = *pUtc;
+		return;
+	}
+	const TIMEZONE Zone = ZoneOf(this);
+	SecondsToFileTime(iUtc + TimeZoneOffset(&Zone, iUtc) * 60, pLocal);
+}
+
+void Preferences::ToUtcTime(const SYSFILETIME *pLocal, SYSFILETIME *pUtc) const
+{
+	const long long iLocal = FileTimeToSeconds(pLocal);
+	if(!iLocal)
+	{
+		*pUtc = *pLocal;
+		return;
+	}
+	const TIMEZONE Zone = ZoneOf(this);
+	SecondsToFileTime(TimeZoneToUtc(&Zone, iLocal), pUtc);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

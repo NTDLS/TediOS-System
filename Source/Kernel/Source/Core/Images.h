@@ -20,7 +20,7 @@ typedef struct _tag_Application_Image APPLICATIONIMAGE;
 namespace Images {
 	//Finds or loads an application with its libraries, for a new process. Returns a PROCESSRESULT, PROCESS_EXITED if it worked: call Release() when
 	//	the address space of the process is gone. sFailed gets the library that could not be used, and must have room for LIBRARY_NAME_SIZE characters.
-	uint Attach(const char *sPath, APPLICATIONIMAGE **ppOut, char *sFailed);
+	uint Attach(const char *sPath, APPLICATIONIMAGE **ppOut, char *sFailed, uint *puNeededVersion);
 	void Release(APPLICATIONIMAGE *pImage);
 
 	PAGEENTRY *Map(const APPLICATIONIMAGE *pImage);	//A new address space with it and its libraries. NULL if there is not enough memory.

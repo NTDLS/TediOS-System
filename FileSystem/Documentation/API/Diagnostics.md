@@ -86,7 +86,7 @@ An address is a number. Its name is in the symbols of the file that it belongs t
 | Member of `CRASHINFO` | Meaning |
 |---|---|
 | `uint uProcess`<br>`uint uThread` | Their ids |
-| `uint uTime` | `GetTickCount()` |
+| `ui64 uTime` | `GetTickCount64()` |
 | `char sPath[PROCESSINFO_PATH]`<br>`char sReason[DEBUG_MAX_REASON]` | The application, and why |
 | `bool bMemory`<br>`bool bWrite`<br>`ui64 uMemory` | It tried to use memory at `uMemory`, and that was to write |
 | `DEBUGREGISTERS Registers` | Without those of the FPU |
@@ -102,7 +102,7 @@ An address is a number. Its name is in the symbols of the file that it belongs t
 |---|---|
 | `uint uId`<br>`uint uProcess`<br>`char sName[24]` | `uProcess` is 0 for the kernel |
 | `uint uState` | `THREADSTATE_READY` (1) waits for a CPU, `THREADSTATE_RUNNING` (2), `THREADSTATE_WAITING` (3), `THREADSTATE_ENDED` (4). `THREADSTATE` is the `enum` |
-| `uint uCpu`<br>`uint uCpuTime` | The CPU that runs it or ran it last, and how long it ran, in milliseconds |
+| `uint uCpu`<br>`ui64 uCpuTime` | The CPU that runs it or ran it last, and how long it ran, in milliseconds |
 | `uint uSysCall` | The `SYS_*` that it is in, `SYSCALL_INVALID` for none |
 | `uint uMutexes` | How many mutexes of the kernel it has now |
 | `ui64 uQueue`<br>`uint uGeneration` | The address of what it waits for in the kernel, and how often that was woken. `uQueue` is 0 if it does not wait |

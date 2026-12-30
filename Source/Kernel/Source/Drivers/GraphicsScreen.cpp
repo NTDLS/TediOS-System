@@ -79,29 +79,6 @@ typedef struct _tag_VBE_Mode_Info {
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//The top left is the pixel that it points at. X is the border, and the dots are the inside.
-static const char sPointer[POINTER_HEIGHT][POINTER_WIDTH + 1] = {
-	"X           ",
-	"XX          ",
-	"X.X         ",
-	"X..X        ",
-	"X...X       ",
-	"X....X      ",
-	"X.....X     ",
-	"X......X    ",
-	"X.......X   ",
-	"X........X  ",
-	"X.........X ",
-	"X......XXXXX",
-	"X...X..X    ",
-	"X..X X..X   ",
-	"X.X  X..X   ",
-	"XX    X..X  ",
-	"X     X..X  ",
-	"       X..X ",
-	"       XXX  "
-};
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 static GraphicsScreen gGraphics;
@@ -306,6 +283,7 @@ void GraphicsScreen::SetTextMode(void)
 	this->bPointerVisible = false;
 	this->bPointerDrawn = false; //It disappears together with everything else.
 	this->bDrawing = false; //A process can have crashed in Draw().
+	this->uPointerShape = POINTER_ARROW;
 	KLock_Release(&gInputLock, uFlags);
 
 	const BOOTEFI *pEfi = Efi::Info();
@@ -615,7 +593,7 @@ void GraphicsScreen::ErasePointer(void)
 	for(uint uLine = 0; uLine < this->uDrawnHeight; uLine++)
 	{
 		byte *pOut = this->pVideoMemory + ((this->uDrawnY + uLine) * this->pCurrent->uBytesPerLine) + (this->uDrawnX * uPixelBytes);
-		memcpy(pOut, this->uSavedPixels + (uLine * POINTER_WIDTH * uPixelBytes), this->uDrawnWidth * uPixelBytes);
+		memcpy(pOut, this->uSavedPixels + (uLine * POINTER_MAX_SIZE * uPixelBytes), this->uDrawnWidth * uPixelBytes);
 	}
 	this->Changed(this->uDrawnX, this->uDrawnY, this->uDrawnWidth, this->uDrawnHeight);
 }
@@ -625,34 +603,57 @@ void GraphicsScreen::ErasePointer(void)
 void GraphicsScreen::DrawPointer(void)
 {
 	const uint uPixelBytes = (this->pCurrent->Size.uBitsPerPixel + 7) / 8;
-	const uint uBorder = this->GetPixelValue(0x00000000);
-	const uint uInside = this->GetPixelValue(0x00FFFFFF);
+	const POINTERSHAPE *pShape = PointerShapes::Get(this->uPointerShape);
 
-	this->uDrawnX = this->PointerX();
-	this->uDrawnY = this->PointerY();
+	this->uDrawnPointerX = this->PointerX();
+	this->uDrawnPointerY = this->PointerY();
+	this->bPointerStale = false;
+
+	//At the left and the top, a part of the shape can be off the screen.
+	const uint uSkipX = (this->uDrawnPointerX < pShape->uHotX) ? pShape->uHotX - this->uDrawnPointerX : 0;
+	const uint uSkipY = (this->uDrawnPointerY < pShape->uHotY) ? pShape->uHotY - this->uDrawnPointerY : 0;
+	this->uDrawnX = this->uDrawnPointerX + uSkipX - pShape->uHotX;
+	this->uDrawnY = this->uDrawnPointerY + uSkipY - pShape->uHotY;
 	this->uDrawnWidth = this->pCurrent->uShownWidth - this->uDrawnX;
 	this->uDrawnHeight = this->pCurrent->uShownHeight - this->uDrawnY;
-	if(this->uDrawnWidth > POINTER_WIDTH)
+	if(this->uDrawnWidth > pShape->uWidth - uSkipX)
 	{
-		this->uDrawnWidth = POINTER_WIDTH;
+		this->uDrawnWidth = pShape->uWidth - uSkipX;
 	}
-	if(this->uDrawnHeight > POINTER_HEIGHT)
+	if(this->uDrawnHeight > pShape->uHeight - uSkipY)
 	{
-		this->uDrawnHeight = POINTER_HEIGHT;
+		this->uDrawnHeight = pShape->uHeight - uSkipY;
 	}
 
 	for(uint uLine = 0; uLine < this->uDrawnHeight; uLine++)
 	{
 		byte *pOut = this->pVideoMemory + ((this->uDrawnY + uLine) * this->pCurrent->uBytesPerLine) + (this->uDrawnX * uPixelBytes);
-		memcpy(this->uSavedPixels + (uLine * POINTER_WIDTH * uPixelBytes), pOut, this->uDrawnWidth * uPixelBytes);
+		byte *pSaved = this->uSavedPixels + (uLine * POINTER_MAX_SIZE * uPixelBytes);
+		memcpy(pSaved, pOut, this->uDrawnWidth * uPixelBytes);
 
+		const uint *pIn = pShape->uPixels + ((uLine + uSkipY) * pShape->uWidth) + uSkipX;
 		for(uint uPixel = 0; uPixel < this->uDrawnWidth; uPixel++)
 		{
-			const char cPixel = sPointer[uLine][uPixel];
-			if(cPixel != ' ')
+			uint uColor = pIn[uPixel];
+			const uint uAlpha = uColor >> 24;
+			if(uAlpha == 0)
 			{
-				memcpy(pOut + (uPixel * uPixelBytes), (cPixel == 'X') ? &uBorder : &uInside, uPixelBytes);
+				continue;
 			}
+			if(uAlpha < 255)
+			{
+				uint uBelow = 0;
+				memcpy(&uBelow, pSaved + (uPixel * uPixelBytes), uPixelBytes);
+				uBelow = this->GetColor(uBelow);
+				uint uMixed = 0;
+				for(uint uShift = 0; uShift < 24; uShift += 8)
+				{
+					uMixed |= ((((uColor >> uShift) & 0xFF) * uAlpha + ((uBelow >> uShift) & 0xFF) * (255 - uAlpha)) / 255) << uShift;
+				}
+				uColor = uMixed;
+			}
+			const uint uValue = this->GetPixelValue(uColor & 0x00FFFFFF);
+			memcpy(pOut + (uPixel * uPixelBytes), &uValue, uPixelBytes);
 		}
 	}
 	this->bPointerDrawn = true;
@@ -671,6 +672,36 @@ void GraphicsScreen::MovePointer(int iX, int iY)
 		this->ErasePointer();
 		this->DrawPointer();
 	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void GraphicsScreen::SetPointerShape(uint uShape)
+{
+	if(uShape >= POINTER_COUNT || uShape == this->uPointerShape)
+	{
+		return;
+	}
+	const uint uFlags = KLock_Acquire(&gInputLock);
+	this->uPointerShape = uShape;
+	this->bPointerStale = true;
+	if(this->bPointerVisible)
+	{
+		this->MovePointer(this->iPointerX, this->iPointerY);
+	}
+	KLock_Release(&gInputLock, uFlags);
+}
+
+void GraphicsScreen::ReplacePointerShape(POINTERSHAPE *pShape, const POINTERSHAPE *pNew)
+{
+	const uint uFlags = KLock_Acquire(&gInputLock);
+	memcpy(pShape, pNew, sizeof(POINTERSHAPE));
+	this->bPointerStale = true;
+	if(this->bPointerVisible)
+	{
+		this->MovePointer(this->iPointerX, this->iPointerY);
+	}
+	KLock_Release(&gInputLock, uFlags);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -772,7 +803,7 @@ void GraphicsScreen::Draw(const GRAPHICSIMAGE *pImage)
 	uFlags = KLock_Acquire(&gInputLock);
 	this->bDrawing = false;
 	if(this->bPointerVisible && (!this->bPointerDrawn
-		|| this->uDrawnX != this->PointerX() || this->uDrawnY != this->PointerY()))
+		|| this->bPointerStale || this->uDrawnPointerX != this->PointerX() || this->uDrawnPointerY != this->PointerY()))
 	{
 		this->MovePointer(this->iPointerX, this->iPointerY);
 	}

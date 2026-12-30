@@ -10,6 +10,7 @@
 #include "../../STDLib.H"
 #include "../../String.H"
 #include "Pager.h"
+#include "../../Utf8.H"
 #include "Console.h"
 #include "Keyboard.h"
 #include "Time.h"
@@ -32,14 +33,14 @@ void Pager::WaitForKey(void)
 	KEYPRESS Key;
 	memset(&Key, 0, sizeof(Key));
 	Console::PutS(sPrompt);
-	while(!Keyboard::TryGetKey(&Key) || !Key.cCharacter)
+	while(!Keyboard::TryGetKey(&Key) || !Key.uCharacter)
 	{
 		if(!Sleep(KEY_TIME))
 		{
 			break;		//Ctrl+C
 		}
 	}
-	const char cKey = ToUpper((char)Key.cCharacter);
+	const char cKey = (Key.uCharacter < 128) ? ToUpper((char)Key.uCharacter) : ' ';
 	this->bStopped = (cKey == 'Q' || Keyboard::KillCommand());
 	this->uLines = (cKey == '\r' || cKey == '\n') ? this->uLines - 1 : 0;
 	Console::PutCh('\r');
@@ -59,7 +60,7 @@ void Pager::Write(const char *sText)
 	for(; *sText && !this->bStopped; sText++)
 	{
 		sPiece[uPiece++] = *sText;
-		this->uColumn++;
+		this->uColumn += Utf8IsContinuation(*sText) ? 0 : 1;
 		const bool bEnd = (*sText == '\n' || this->uColumn >= uWidth);
 		if(bEnd || uPiece == sizeof(sPiece) - 1)
 		{

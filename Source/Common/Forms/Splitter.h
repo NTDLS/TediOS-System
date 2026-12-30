@@ -29,6 +29,7 @@ public:
 
 protected:
 	virtual void OnPaint(Painter *pPainter);
+	virtual uint PointerAt(int iX, int iY);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
 	virtual void OnMouseMove(const MOUSEEVENT *pMouse);
 	virtual void OnMouseUp(const MOUSEEVENT *pMouse);
@@ -42,6 +43,14 @@ private:
 	int iPosition;
 	int iMinimum;
 	int iMaximum;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedSplitter1(void);
+	virtual void ReservedSplitter2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

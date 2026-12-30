@@ -9,6 +9,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "../Utf8.H"
 #include "ScintillaPlatform.h"
 
 #include "CharacterCategoryMap.h"
@@ -97,7 +98,7 @@ private:
 	void FineTickerStart(TickReason reason, int millis, int tolerance) override;
 	void FineTickerCancel(TickReason reason) override { this->Tickers[(int)reason].Stop(); }
 	bool SetIdle(bool on) override;
-	bool ValidCodePage(int codePage) const override { return codePage == 0 || codePage == SurfaceTediOS::UTF8_CODE_PAGE; }
+	bool ValidCodePage(int codePage) const override { return codePage == SurfaceTediOS::UTF8_CODE_PAGE; }
 	std::string CaseMapString(const std::string &s, CaseMapping caseMapping) override;
 	std::unique_ptr<SI::CaseFolder> CaseFolderForEncoding(void) override;
 	std::string UTF8FromEncoded(std::string_view encoded) const override;
@@ -141,7 +142,7 @@ ScintillaEngine::ScintillaEngine(EditorHost *pHost)
 	}
 	this->Idle.SetInterval(0);
 	this->Idle.Tick.Add(this, &ScintillaEngine::OnIdle);
-	this->WndProc(Message::SetCodePage, 0, 0);
+	this->WndProc(Message::SetCodePage, SurfaceTediOS::UTF8_CODE_PAGE, 0);
 }
 
 ScintillaEngine::~ScintillaEngine(void)
@@ -387,7 +388,7 @@ bool ScintillaEngine::Key(const KEYPRESS *pKey)
 	{
 		const KeyMod Modifiers = ModifiersOf(pKey->uModifiers);
 		const Keys Which = KeyOf(pKey->uKey);
-		const bool bText = pKey->cCharacter >= ' ' && pKey->cCharacter != 127;
+		const bool bText = pKey->uCharacter >= ' ' && pKey->uCharacter != 127;
 		if(Which == Keys::Escape && this->inDragDrop == DragDrop::dragging)
 		{
 			this->ChangeMouseCapture(false);
@@ -420,9 +421,9 @@ bool ScintillaEngine::Key(const KEYPRESS *pKey)
 		}
 		if(!bUsed && bText)
 		{
-			const char cChar = (char)pKey->cCharacter;
-			const std::string_view Typed(&cChar, 1);
-			this->InsertCharacter(this->IsUnicodeMode() ? std::string_view(this->UTF8FromEncoded(Typed)) : Typed, Scintilla::CharacterSource::DirectInput);
+			char sTyped[UTF8_MAX_BYTES];
+			const std::string_view Typed(sTyped, Utf8Encode(pKey->uCharacter, sTyped));
+			this->InsertCharacter(Typed, Scintilla::CharacterSource::DirectInput);
 			bUsed = true;
 		}
 	});
@@ -502,7 +503,7 @@ void ScintillaEngine::ListChanged(bool bActivated)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//The clipboard, which has code page 437 and "\n" between the lines:
+//The clipboard, which has "\n" between the lines:
 
 void ScintillaEngine::Copy(void)
 {
@@ -517,10 +518,6 @@ void ScintillaEngine::Copy(void)
 void ScintillaEngine::CopyToClipboard(const SI::SelectionText &selectedText)
 {
 	std::string Text = SI::Document::TransformLineEnds(selectedText.AsView(), Scintilla::EndOfLine::Lf);
-	if(selectedText.codePage == SurfaceTediOS::UTF8_CODE_PAGE)
-	{
-		Text = this->EncodedFromUTF8(Text);
-	}
 	if(!Clipboard::SetText(Text.data(), Text.size(), &guOwnChange))
 	{
 		throw std::bad_alloc();
@@ -538,10 +535,6 @@ void ScintillaEngine::Paste(void)
 		return;
 	}
 	std::string Text(pText.get(), uLength);
-	if(this->IsUnicodeMode())
-	{
-		Text = this->UTF8FromEncoded(Text);
-	}
 	if(this->convertPastes)
 	{
 		Text = SI::Document::TransformLineEnds(Text, this->pdoc->eolMode);
@@ -557,38 +550,15 @@ void ScintillaEngine::Paste(void)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Characters:
 
+//The text always is UTF-8.
 std::string ScintillaEngine::UTF8FromEncoded(std::string_view encoded) const
 {
-	TextBuffer Out;
-	for(char cChar : encoded)
-	{
-		if((byte)cChar < 128)
-		{
-			Out.Add(cChar);
-		}
-		else{
-			Charset::AddUTF8(&Out, Charset::FromFont((byte)cChar));
-		}
-	}
-	return std::string(Out.Text(), Out.Length());
+	return std::string(encoded);
 }
 
 std::string ScintillaEngine::EncodedFromUTF8(std::string_view utf8) const
 {
-	TextBuffer Out;
-	const char *pText = utf8.data();
-	const char *const pEnd = pText + utf8.size();
-	while(pText < pEnd)
-	{
-		if((byte)*pText < 128)
-		{
-			Out.Add(*pText++);
-		}
-		else{
-			Charset::AddForFont(&Out, Charset::NextUTF8(&pText, pEnd));
-		}
-	}
-	return std::string(Out.Text(), Out.Length());
+	return std::string(utf8);
 }
 
 std::string ScintillaEngine::CaseMapString(const std::string &s, CaseMapping caseMapping)

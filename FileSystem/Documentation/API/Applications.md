@@ -191,14 +191,15 @@ if(Input.Create() && Process.StartWithInput(sPath, "", Input.Id()) == PROCESS_EX
 | `PROCESS_CRASHED` | 1 | It did something wrong, and the kernel terminated it. Its console and the log display why |
 | `PROCESS_FILE_ERROR` | 2 | The file could not be read, see `FileSystem::LastErrorText()` |
 | `PROCESS_INVALID` | 3 | The file is not an application, or it is damaged |
-| `PROCESS_WRONG_VERSION` | 4 | It was built for another version of TediOS |
-| `PROCESS_NO_MEMORY` | 5 | There is not enough memory |
-| `PROCESS_KILLED` | 6 | `KillProcess()` ended it |
-| `PROCESS_RUNNING` | 7 | It has not ended yet |
-| `PROCESS_NOT_FOUND` | 8 | There is no application with that id |
-| `PROCESS_NO_LIBRARY` | 9 | A [library](../Kernel/Libraries.md) that it uses is missing |
-| `PROCESS_WRONG_LIBRARY` | 10 | It was built with another version of a library |
-| `PROCESS_LONG_ARGUMENTS` | 11 | The arguments are longer than `PROCESS_MAX_ARGUMENTS` |
+| `PROCESS_TOO_OLD` | 4 | It was built for an older Major version of TediOS, and has to be built again, see [Compatibility](../Kernel/Compatibility.md) |
+| `PROCESS_TOO_NEW` | 5 | It needs a newer TediOS |
+| `PROCESS_NO_MEMORY` | 6 | There is not enough memory |
+| `PROCESS_KILLED` | 7 | `KillProcess()` ended it |
+| `PROCESS_RUNNING` | 8 | It has not ended yet |
+| `PROCESS_NOT_FOUND` | 9 | There is no application with that id |
+| `PROCESS_NO_LIBRARY` | 10 | A [library](../Kernel/Libraries.md) that it uses is missing |
+| `PROCESS_WRONG_LIBRARY` | 11 | It was built with another version of a library |
+| `PROCESS_LONG_ARGUMENTS` | 12 | The arguments are longer than `PROCESS_MAX_ARGUMENTS` |
 
 `StartErrorText(uResult)` makes a text of it, to put after the name of the application: "needs the library CARDS.BXL, which is missing".
 
@@ -209,9 +210,11 @@ if(Input.Create() && Process.StartWithInput(sPath, "", Input.Id()) == PROCESS_EX
 | `uint uId`<br>`uint uParentId` | Its id, and the one of the application that started it. 0 is the kernel |
 | `uint uState` | `PROCESSSTATE_RUNNING` (0): on a CPU. `PROCESSSTATE_READY` (1): wants a CPU and has not got one. `PROCESSSTATE_IDLE` (2): does not want one, it waits for input, the network, a disk, time or a process that it runs |
 | `uint uCpu` | The CPU that it is on, or was on last, from 0 |
-| `uint uCpuTime` | Milliseconds that it has used, all threads together |
+| `ui64 uCpuTime` | Milliseconds that it has used, all threads together |
 | `uint uThreads`<br>`ui64 uMemory` | How many threads, and how many bytes |
 | `char sPath[PROCESSINFO_PATH]` | Its file, cut off at `PROCESSINFO_PATH` (128) |
+| `uint uConsoleHost` | The process that displays its console, see [HostedConsole](Desktop.md#hostedconsole). 0 for none |
+| `uint uConsoleFlags` | `PROCESSCONSOLE_ATTACHABLE` (1): `HostedConsole::Attach()` works. `PROCESSCONSOLE_GRAPHICS` (2): in graphics mode. `PROCESSCONSOLE_ELSEWHERE` (4): another system displays it, or its text goes into a pipe |
 
 ## Paths
 

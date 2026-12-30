@@ -15,7 +15,8 @@
 
     Open only takes a file that exists. Save asks before it replaces one. A double click on a directory, or its name and
         Enter, opens it. The directory is the current directory of the application at first, and the button Desktop goes to that of
-        the desktop. A right click has a menu to make a directory, and to move a file or directory to the Trash Bin (also Del).
+        the desktop. The path at the top is a PathBar: a directory in it can be clicked, and a click at its right, or Ctrl+L, types
+        another one. A right click has a menu to make a directory, and to move a file or directory to the Trash Bin (also Del).
 
     Open can also take several files, chosen with Ctrl and Shift like in a ListBox, or Ctrl+A for all of them:
 
@@ -44,6 +45,7 @@
 #include "ListBox.h"
 #include "ComboBox.h"
 #include "Menu.h"
+#include "PathBar.h"
 #include "FileDialogDesign.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -95,6 +97,8 @@ private:
 	void OnMenuOpening(Component *pSender);
 	void OnNewDirectory(Component *pSender);
 	void OnDelete(Component *pSender);
+	void OnPathChosen(Component *pSender);
+	void OnPathCancelled(Component *pSender);
 
 	bool bSave;
 	bool bDirectories;		//A directory is chosen, not a file.
@@ -112,6 +116,16 @@ private:
 	int iMany;
 	char sMarked[32];		//What "File name" says while several are selected, "" else.
 	char cDisks[FILEDIALOG_MAX_DISKS];
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedFileDialog1(void);
+	virtual void ReservedFileDialog2(void);
+	virtual void ReservedFileDialog3(void);
+	virtual void ReservedFileDialog4(void);
+
+private:
+	void *pReserved[16];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 class OpenFileDialog : public FileDialog {

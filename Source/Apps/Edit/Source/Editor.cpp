@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/Utf8.H"
 #include "Common/STDLib.H"
 #include "Common/String.H"
 #include "Common/Application/API.h"
@@ -18,6 +19,21 @@
 #define MIN_THUMB		20
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//Columns are bytes of the UTF-8 text, always at the start of a character. The text of a line has no null at its end.
+static int NextCharacter(const char *pText, int iByte, int iLength)
+{
+	uint uByte = iByte;
+	(void)Utf8Next(pText, &uByte, iLength);
+	return (int)uByte;
+}
+
+//The code point that starts at the byte iByte.
+static uint CharacterAt(const char *pText, int iByte, int iLength)
+{
+	uint uByte = iByte;
+	return Utf8Next(pText, &uByte, iLength);
+}
 
 static bool IsWordChar(char cChar)
 {
@@ -281,7 +297,7 @@ void Editor::DrawText(void)
 			const char *pText = this->Doc.LineText(this->Cursor.iLine);
 			const bool bOnChar = this->Cursor.iColumn < this->Doc.LineLength(this->Cursor.iLine)
 				&& pText[this->Cursor.iColumn] != '\t';
-			this->Screen.DrawCell(iX, iY, bOnChar ? pText[this->Cursor.iColumn] : ' ', COLOR_EDIT_BACK, COLOR_EDIT_CURSOR);
+			this->Screen.DrawCell(iX, iY, bOnChar ? CharacterAt(pText, this->Cursor.iColumn, this->Doc.LineLength(this->Cursor.iLine)) : ' ', COLOR_EDIT_BACK, COLOR_EDIT_CURSOR);
 		}
 		else{
 			this->Screen.FillRect(iX, iY, 2, GRAPHICS_FONT_HEIGHT, COLOR_EDIT_CURSOR);
@@ -314,7 +330,7 @@ void Editor::DrawLine(int iRow, int iLine, TEXTPOS SelStart, TEXTPOS SelEnd, boo
 	const int iLastColumn = this->iLeftColumn + this->iColumns;
 
 	int iScreenColumn = 0;
-	for(int iByte = 0; iByte < iLength && iScreenColumn < iLastColumn; iByte++)
+	for(int iByte = 0; iByte < iLength && iScreenColumn < iLastColumn; iByte = NextCharacter(pText, iByte, iLength))
 	{
 		const char cChar = pText[iByte];
 		const int iCells = (cChar == '\t') ? TAB_SIZE - iScreenColumn % TAB_SIZE : 1;
@@ -333,7 +349,7 @@ void Editor::DrawLine(int iRow, int iLine, TEXTPOS SelStart, TEXTPOS SelEnd, boo
 			const int iColumn = iScreenColumn + iCell - this->iLeftColumn;
 			if(iColumn >= 0 && iColumn < this->iColumns)
 			{
-				this->Screen.DrawCell(this->iTextX + iColumn * GRAPHICS_FONT_WIDTH, iY, (cChar == '\t') ? ' ' : cChar,
+				this->Screen.DrawCell(this->iTextX + iColumn * GRAPHICS_FONT_WIDTH, iY, (cChar == '\t') ? ' ' : CharacterAt(pText, iByte, iLength),
 					bSelected ? COLOR_EDIT_SELTEXT : COLOR_EDIT_TEXT, bSelected ? COLOR_EDIT_SELECT : uBack);
 			}
 		}
@@ -422,7 +438,8 @@ int Editor::ScreenColumn(int iLine, int iColumn)
 {
 	const char *pText = this->Doc.LineText(iLine);
 	int iScreen = 0;
-	for(int iByte = 0; iByte < iColumn && iByte < this->Doc.LineLength(iLine); iByte++)
+	const int iLength = this->Doc.LineLength(iLine);
+	for(int iByte = 0; iByte < iColumn && iByte < iLength; iByte = NextCharacter(pText, iByte, iLength))
 	{
 		iScreen += (pText[iByte] == '\t') ? TAB_SIZE - iScreen % TAB_SIZE : 1;
 	}
@@ -436,7 +453,7 @@ int Editor::ColumnAt(int iLine, int iScreenColumn)
 	const char *pText = this->Doc.LineText(iLine);
 	const int iLength = this->Doc.LineLength(iLine);
 	int iScreen = 0;
-	for(int iByte = 0; iByte < iLength; iByte++)
+	for(int iByte = 0; iByte < iLength; iByte = NextCharacter(pText, iByte, iLength))
 	{
 		const int iCells = (pText[iByte] == '\t') ? TAB_SIZE - iScreen % TAB_SIZE : 1;
 		if(iScreen + iCells > iScreenColumn)
@@ -718,7 +735,7 @@ void Editor::HandleKey(KEYPRESS *pKey)
 			}
 			else if(Pos.iColumn > 0)
 			{
-				Pos.iColumn--;
+				Pos.iColumn = Utf8Before(this->Doc.LineText(Pos.iLine), Pos.iColumn);
 			}
 			else if(Pos.iLine > 0)
 			{
@@ -735,7 +752,7 @@ void Editor::HandleKey(KEYPRESS *pKey)
 			}
 			else if(Pos.iColumn < this->Doc.LineLength(Pos.iLine))
 			{
-				Pos.iColumn++;
+				Pos.iColumn = NextCharacter(this->Doc.LineText(Pos.iLine), Pos.iColumn, this->Doc.LineLength(Pos.iLine));
 			}
 			else if(Pos.iLine < this->Doc.LineCount() - 1)
 			{
@@ -820,10 +837,10 @@ void Editor::HandleKey(KEYPRESS *pKey)
 		}
 	}
 
-	if(pKey->cCharacter >= 32 && pKey->cCharacter != 127)
+	if(pKey->uCharacter >= 32 && pKey->uCharacter != 127)
 	{
-		const char cChar = (char)pKey->cCharacter;
-		this->TypeText(&cChar, 1, EDIT_TYPE);
+		char sCharacter[UTF8_MAX_BYTES + 1] = {};
+		this->TypeText(sCharacter, Utf8Encode(pKey->uCharacter, sCharacter), EDIT_TYPE);
 	}
 }
 
@@ -875,7 +892,7 @@ void Editor::TypeText(const char *pText, int iLength, EDITKIND Kind)
 	if(this->bOverwrite && Kind == EDIT_TYPE && this->Cursor.iColumn < this->Doc.LineLength(this->Cursor.iLine))
 	{
 		TEXTPOS Next = this->Cursor;
-		Next.iColumn++;
+		Next.iColumn = NextCharacter(this->Doc.LineText(Next.iLine), Next.iColumn, this->Doc.LineLength(Next.iLine));
 		if(!this->Doc.Delete(this->Cursor, Next))
 		{
 			this->OutOfMemory();
@@ -907,7 +924,7 @@ void Editor::Backspace(void)
 	TEXTPOS Start = this->Cursor;
 	if(Start.iColumn > 0)
 	{
-		Start.iColumn--;
+		Start.iColumn = Utf8Before(this->Doc.LineText(Start.iLine), Start.iColumn);
 	}
 	else if(Start.iLine > 0)
 	{
@@ -945,7 +962,7 @@ void Editor::DeleteForward(void)
 	TEXTPOS End = this->Cursor;
 	if(End.iColumn < this->Doc.LineLength(End.iLine))
 	{
-		End.iColumn++;
+		End.iColumn = NextCharacter(this->Doc.LineText(End.iLine), End.iColumn, this->Doc.LineLength(End.iLine));
 	}
 	else if(End.iLine < this->Doc.LineCount() - 1)
 	{

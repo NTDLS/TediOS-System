@@ -15,7 +15,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define SFS_MAGICNUMBER			128
-#define SFS_CURRENTVERSION		3			//3: 64-bit sizes of files, disks up to 2 TB.
+#define SFS_CURRENTVERSION		4			//4: names of 255 bytes of UTF-8, times in UTC, room for owners. 3: 64-bit sizes.
 #define SFS_SIGNATURE			"TediSFS"		//8 bytes, including the terminating null.
 #define SFS_BOOT_SIGNATURE		0xAA55			//At the end of the first sector, the BIOS only starts a disk with it.
 
@@ -52,20 +52,24 @@ typedef struct _tag_SuperBlock { //Must be exactly 512 bytes (1 sector).
 	ushort uBootSignature;	//SFS_BOOT_SIGNATURE if the BIOS can start TediOS from the disk, see WriteBootCode().
 } SUPERBLOCK, *LPSUPERBLOCK;
 
-typedef struct _tag_IndexEntry { //One file or directory, must be exactly 128 bytes (4 per sector).
-	char sName[FILE_MAX_NAME];
+typedef struct _tag_IndexEntry { //One file or directory, must be exactly 512 bytes (1 sector).
+	char sName[FILE_MAX_NAME];	//UTF-8.
 	ushort uAttributes;		//FILEATTRIB_*, 0 if the entry is free.
 	ushort uReserved1;
 	uint uFirstBlock;		//0 if the file is empty.
 	ui64 uSize;				//In bytes, not used for directories. Its first half is where version 2 had all of it.
-	SYSFILETIME Created;
+	SYSFILETIME Created;		//In UTC, like Modified.
 	SYSFILETIME Modified;
+	uint uOwner;				//For users and permissions, which TediOS does not have yet: 0, and ignored.
+	uint uGroup;
+	uint uPermissions;
+	byte uReserved2[212];		//0.
 } INDEXENTRY, *LPINDEXENTRY;
 #pragma pack(pop)
 
 //Fails to compile if the size is wrong.
 typedef char SUPERBLOCK_SIZE_CHECK[sizeof(SUPERBLOCK) == 512 ? 1 : -1];
-typedef char INDEXENTRY_SIZE_CHECK[sizeof(INDEXENTRY) == 128 ? 1 : -1];
+typedef char INDEXENTRY_SIZE_CHECK[sizeof(INDEXENTRY) == 512 ? 1 : -1];
 
 //One repair of a disk, for SYS_SFS_REPAIR.
 enum {
@@ -84,6 +88,7 @@ typedef struct _tag_SFS_Repair {
 	uint uIndex;
 	uint uLostSectors;	//Returned by SFSREPAIR_COPY: how many sectors could not be read.
 	INDEXENTRY Entry;
+	uint uReserved[4];
 } SFSREPAIR;
 
 #define SFS_MAX_MOVE_BYTES	65536u
@@ -97,6 +102,7 @@ typedef struct _tag_SFS_Move {
 	uint uPrevious;		//The block of the file before uFrom. 0 if uFrom is the first one, then the directory entry has the link to it:
 	uint uEntryBlock;
 	uint uEntryIndex;
+	uint uReserved[4];
 } SFSMOVE;
 
 //How much of a disk the file system gets when it is formatted, in sectors. After that is the room for UEFI, if there is any.

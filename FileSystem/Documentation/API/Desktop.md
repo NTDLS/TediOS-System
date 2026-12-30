@@ -65,7 +65,7 @@ extern "C" int ApplicationMain(void)
 | `uint List(SYSFORMINFO *pOut, uint uMaxCount)` | All forms, from the top down, as `SYSFORMINFO`. Returns how many, also those that did not fit |
 | `bool WaitEvent(FORMEVENT *pOut, uint uTimeout = WAIT_FOREVER)` | The next event for any form of this application. `false` if the time was up, or after Ctrl+C |
 | `bool SetWorkArea(int iX, int iY, uint uWidth, uint uHeight)` | What maximized forms get. Only for the owner of the desktop, the application that created it |
-| `bool SetSize(uint uWidth, uint uHeight)` | Another size of `Graphics::GetMode()`, only for the owner of the desktop. The forms stay, and get `FORMEVENT_SCREENSIZE`. The work area leaves out as much as before. `false` if it could not be set, then the desktop keeps the size that it had |
+| `bool SetSize(uint uWidth, uint uHeight)` | Another size of `Graphics::GetMode()`, for any application on the desktop, like *Preferences*. The forms stay, and get `FORMEVENT_SCREENSIZE`. The work area leaves out as much as before. `false` if it could not be set, then the desktop keeps the size that it had |
 | `bool PreferencesChanged()` | After a change of the [preferences](Preferences.md) or the theme: each application with a form gets `FORMEVENT_PREFERENCES` |
 | `bool StartDrag(uint uForm, const char *const *sPaths, uint uCount, uint uButton)` | Drags files, while this button is down on the form. Until it is released, or Esc, the forms get the drag events below instead of the mouse. [Forms](../Forms/DragAndDrop.md) do this with `DoDragFiles()` |
 | `char **GetDrag(uint uId, uint *pCount)` | The paths that are dragged, `uId` is the `uData` of the event. Release them with one `free()`. `NULL` when something else is dragged since then |
@@ -95,6 +95,7 @@ extern "C" int ApplicationMain(void)
 | `bool SetState(uint uState)`<br>`bool SetTitle(const char *sTitle)`<br>`bool Activate()` | |
 | `bool SetIcon(const uint *pPixels)` | The picture on the taskbar: `FORM_ICON_SIZE * FORM_ICON_SIZE` (16 x 16) pixels, `0xAARRGGBB`. They are copied. `NULL` for none |
 | `bool SetPreview(const FORMPREVIEW *pPreview)` | Displays a colored area below this form and over all others, a `FORMPREVIEW`: where the form will go. `NULL` removes it |
+| `bool SetPointer(uint uShape)` | What the mouse pointer looks like while this form gets the mouse, a [`POINTER_*`](Mouse.md#pointer-shapes). Forms do this for their controls |
 | `uint *Pixels()` | The pixels of the whole form, 0x00RRGGBB. The kernel uses the same memory. They move when the form gets a new size. `NULL` when closed |
 | `bool Draw(uint uX, uint uY, uint uWidth, uint uHeight)` | Displays a part of the form, after its pixels were changed |
 | `int X()`<br>`int Y()`<br>`uint Width()`<br>`uint Height()` | As they were set last |
@@ -118,7 +119,7 @@ extern "C" int ApplicationMain(void)
 | `FORMSTATE_TOPLEFT`, `FORMSTATE_TOPRIGHT`, `FORMSTATE_BOTTOMLEFT`, `FORMSTATE_BOTTOMRIGHT` | 6 to 9 | A quarter |
 
 `FORMCREATE` is what `Create()` gives the kernel. `SYSFORMINFO` has `uForm`, `uProcessId`, `iX`, `iY`, `uWidth`, `uHeight`, `uFlags`,
-`uState`, `uIcon` (0 without an icon, see `GetIcon()`), `bActive` and `sTitle`, which is `FORM_TITLE_SIZE` (64) with the 0.
+`uState`, `uIcon` (0 without an icon, see `GetIcon()`), `bActive` and `sTitle`, which is `FORM_TITLE_SIZE` (128) with the 0.
 
 ## FORMEVENT
 
@@ -154,11 +155,23 @@ Displays the console of another process in this one, like *Cmd*. [ConsoleView](.
 | Member | What it does |
 |---|---|
 | `uint Start(const char *sPath, const char *sArguments, uint *pId, const SYSCONSOLESTART *pOptions = NULL)` | Like `StartApplication()`, but this application displays its console. Options can be left out |
+| `bool Attach(uint uProcessId, uint *pId)` | Displays the console that a running process is on. `*pId` is for the other members. See [below](#attaching) |
+| `bool Detach(uint uId)` | Lets go of an attached console, its processes go on |
 | `bool GetInfo(uint uId, SYSCONSOLEINFO *pOut)` | A `SYSCONSOLEINFO`. `false` once it was killed. The next change after it sends a `FORMEVENT_CONSOLE` |
-| `bool ReadLines(uint uId, uint uLine, uint uCount, ushort *pOut)` | Lines of the console, `uWidth` values for each: the low byte is the character, the high one its colors |
+| `bool ReadLines(uint uId, uint uLine, uint uCount, SCREENCELL *pOut)` | Lines of the console, `uWidth` cells for each. `SCREENCELL_CHARACTER()` of a cell is its code point, `SCREENCELL_ATTRIBUTES()` its colors |
 | `bool SendKey(uint uId, const KEYPRESS *pKey)` | Gives it a key |
 | `bool Break(uint uId)` | Ctrl+C |
 | `bool WaitForChange(uint uId, uint uTimeout)` | For an application without forms: waits for the next change after `GetInfo()`. `false` if the time was up, or the console is gone |
+
+### Attaching
+
+`Attach()` works for a console that `SYS_PROCESS_START` made and that nothing else displays. It does not work for the console of the first shell or of a desktop, nor
+for one in graphics mode or with a pipe, nor for the own one. `PROCESSINFO::uConsoleFlags` says beforehand whether it does.
+
+- `uId` is the process that the console was started for, which can be another one than `uProcessId`.
+- The console keeps its size. Lines that scrolled off before are gone: the history starts when a host comes.
+- When the host ends or calls `Detach()`, the processes go on, and their keys come from the keyboard again. A started one is ended instead.
+- When its process exits, the host keeps the last text, as with a started one.
 
 The options are a `SYSCONSOLESTART`. A member that is 0 keeps the normal value:
 

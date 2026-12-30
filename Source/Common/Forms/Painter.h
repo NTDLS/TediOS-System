@@ -70,7 +70,7 @@ public:
 
 	//In pixels, with that font. iScale is the one of DrawTextScaled().
 	static int TextWidth(const char *sText, int iScale = 1);	//Of the first line.
-	static int CharWidth(char cChar);
+	static int CharWidth(uint uCharacter);		//A code point. Text is UTF-8, its lengths are in bytes.
 	static int LineHeight(int iScale = 1);
 	static int RowHeight(void);			//Of a line in a list.
 
@@ -136,6 +136,9 @@ private:
 	int iOriginY;
 	Rect rClip;			//In the form.
 	FormDescription *pRecorder;	//NULL for none.
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 #define TEXTALIGN_LEFT		0

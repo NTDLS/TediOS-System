@@ -21,7 +21,7 @@ void DrawWindow(const char *sTitle, ushort uLeft, ushort uTop, ushort uWidth, us
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void DrawWindow(const char *sTitle, ushort uLeft, ushort uTop, ushort uWidth, ushort uBodyHeight, unsigned char cFill)
+void DrawWindow(const char *sTitle, ushort uLeft, ushort uTop, ushort uWidth, ushort uBodyHeight, uint uFill)
 {
 	ushort uVideoAttribs = Console::GetAttributes();
 
@@ -32,14 +32,14 @@ void DrawWindow(const char *sTitle, ushort uLeft, ushort uTop, ushort uWidth, us
 	//Draw body:
 	DrawSingleBox(uLeft, uTop + 2, uWidth, uBodyHeight);
 
-	if(!cFill)
+	if(!uFill)
 	{
-		cFill = ' ';
+		uFill = ' ';
 	}
 
 	for(ushort uY = 0; uY < uBodyHeight - 2; uY++)
 	{
-		Console::FillLine(uLeft + 1, uTop + 3 + uY, cFill, uWidth - 2);
+		Console::FillLine(uLeft + 1, uTop + 3 + uY, uFill, uWidth - 2);
 	}
 
 	//Draw top line (title bar):

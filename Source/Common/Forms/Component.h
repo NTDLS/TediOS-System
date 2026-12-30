@@ -19,13 +19,21 @@
 
 class Component {
 public:
-	Component(void) {}
-	virtual ~Component(void) {}
+	Component(void);
+	virtual ~Component(void);
 
 private:
 	//Not copied: events and forms belong to one object.
 	Component(const Component &);
 	Component &operator=(const Component &);
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedComponent1(void);
+	virtual void ReservedComponent2(void);
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

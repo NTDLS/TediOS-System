@@ -32,6 +32,14 @@ private:
 
 	bool bAutoSize;
 	uint uAlign;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedLabel1(void);
+	virtual void ReservedLabel2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

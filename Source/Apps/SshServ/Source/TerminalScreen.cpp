@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "Common/Utf8.H"
 #include "Common/STDLib.H"
 #include "Common/sprintf.H"
 #include "Common/Ssh/TerminalKeys.h"
@@ -16,7 +17,7 @@
 
 #define TERMINAL_UNKNOWN	0xFFFFFFFFu
 #define PLAIN_COLORS		0x0F					//White on black, what a console starts with.
-#define BLANK_CELL			((PLAIN_COLORS << 8) | ' ')
+#define BLANK_CELL			SCREENCELL_MAKE(' ', PLAIN_COLORS)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -50,7 +51,7 @@ bool TerminalScreen::SetSize(uint uColumns, uint uRows)
 {
 	uColumns = Limit(uColumns, TERMINAL_MIN_COLUMNS, TERMINAL_MAX_COLUMNS);
 	uRows = Limit(uRows, TERMINAL_MIN_ROWS, TERMINAL_MAX_ROWS);
-	ushort *pNew = (ushort *)malloc(uColumns * uRows * sizeof(ushort));
+	SCREENCELL *pNew = (SCREENCELL *)malloc(uColumns * uRows * sizeof(SCREENCELL));
 	if(!pNew)
 	{
 		return false;
@@ -118,24 +119,25 @@ void TerminalScreen::SetColors(uint uColors)
 //Some terminals display the pictures of the characters below the space two columns wide: the cursor is placed again after those.
 void TerminalScreen::Put(uint uCharacter)
 {
-	char sText[4];
-	this->Write(sText, ToUtf8(gCodePage[uCharacter], sText));
-	const bool bKnown = uCharacter >= ' ' && this->uCursorX + 1 < this->uColumns;
+	char sText[UTF8_MAX_BYTES];
+	this->Write(sText, Utf8Encode(uCharacter ? uCharacter : ' ', sText));
+	//From U+1100 on a terminal can display a character two columns wide.
+	const bool bKnown = uCharacter >= ' ' && (uCharacter < 0x1100 || (uCharacter >= 0x2500 && uCharacter < 0x25A0)) && this->uCursorX + 1 < this->uColumns;
 	this->uCursorX = bKnown ? this->uCursorX + 1 : TERMINAL_UNKNOWN;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //A cell that displays nothing has only its background, so that it does not matter how it became empty.
-static ushort Simplify(ushort uCell)
+static SCREENCELL Simplify(SCREENCELL Cell)
 {
-	const uint uCharacter = uCell & 0xFF;
-	return (uCharacter == 0 || uCharacter == ' ' || uCharacter == 0xFF) ? (uCell & 0xF000) | BLANK_CELL : uCell;
+	const uint uCharacter = SCREENCELL_CHARACTER(Cell);
+	return (uCharacter == 0 || uCharacter == ' ' || uCharacter == 0xA0) ? SCREENCELL_MAKE(' ', (SCREENCELL_ATTRIBUTES(Cell) & 0xF0) | PLAIN_COLORS) : Cell;
 }
 
 //Changes a line of the terminal into this one. pCells NULL is an empty line.
-void TerminalScreen::DrawRow(uint uRow, const ushort *pCells, uint uWidth)
+void TerminalScreen::DrawRow(uint uRow, const SCREENCELL *pCells, uint uWidth)
 {
-	ushort Line[TERMINAL_MAX_COLUMNS];
+	SCREENCELL Line[TERMINAL_MAX_COLUMNS];
 	uint uTextEnd = 0;		//After the last character that is not blank.
 	for(uint uColumn = 0; uColumn < this->uColumns; uColumn++)
 	{
@@ -143,7 +145,7 @@ void TerminalScreen::DrawRow(uint uRow, const ushort *pCells, uint uWidth)
 		uTextEnd = (Line[uColumn] != BLANK_CELL) ? uColumn + 1 : uTextEnd;
 	}
 
-	ushort *pOld = this->pShown + uRow * this->uColumns;
+	SCREENCELL *pOld = this->pShown + uRow * this->uColumns;
 	uint uEnd = this->uColumns;
 	while(uEnd && pOld[uEnd - 1] == Line[uEnd - 1])
 	{
@@ -160,7 +162,7 @@ void TerminalScreen::DrawRow(uint uRow, const ushort *pCells, uint uWidth)
 			{
 				uSame++;
 			}
-			if(this->uCursorX != uAt || this->uCursorY != uRow || uSame - uAt > 6 || (uint)(Line[uAt] >> 8) != this->uColors)
+			if(this->uCursorX != uAt || this->uCursorY != uRow || uSame - uAt > 6 || SCREENCELL_ATTRIBUTES(Line[uAt]) != this->uColors)
 			{
 				uAt = uSame;
 				continue;
@@ -173,11 +175,11 @@ void TerminalScreen::DrawRow(uint uRow, const ushort *pCells, uint uWidth)
 			this->Write("\x1B[K");
 			break;
 		}
-		this->SetColors(Line[uAt] >> 8);
-		this->Put(Line[uAt] & 0xFF);
+		this->SetColors(SCREENCELL_ATTRIBUTES(Line[uAt]));
+		this->Put(SCREENCELL_CHARACTER(Line[uAt]));
 		uAt++;
 	}
-	memcpy(pOld, Line, this->uColumns * sizeof(ushort));
+	memcpy(pOld, Line, this->uColumns * sizeof(SCREENCELL));
 }
 
 //All lines move up by one, and the last one becomes empty. The terminal keeps the first one to scroll back to.
@@ -187,7 +189,7 @@ void TerminalScreen::ScrollUp(void)
 	this->MoveTo(0, this->uRows - 1);
 	this->Write("\n");
 	const uint uKept = (this->uRows - 1) * this->uColumns;
-	memmove(this->pShown, this->pShown + this->uColumns, uKept * sizeof(ushort));
+	memmove(this->pShown, this->pShown + this->uColumns, uKept * sizeof(SCREENCELL));
 	for(uint uColumn = 0; uColumn < this->uColumns; uColumn++)
 	{
 		this->pShown[uKept + uColumn] = BLANK_CELL;
@@ -236,7 +238,7 @@ bool TerminalScreen::Update(uint uProcessId, const SYSCONSOLEINFO *pInfo, bool *
 	const uint uEnd = (uNewTop + this->uRows < uScreenEnd) ? uNewTop + this->uRows : uScreenEnd;
 	const uint uLines = uEnd - uFrom;
 	const uint uWidth = pInfo->uWidth;
-	ushort *pLines = (ushort *)malloc(uLines * uWidth * sizeof(ushort));
+	SCREENCELL *pLines = (SCREENCELL *)malloc(uLines * uWidth * sizeof(SCREENCELL));
 	if(!pLines || !HostedConsole::ReadLines(uProcessId, uFrom, uLines, pLines))
 	{
 		//The first of them can be gone meanwhile, when an application prints a lot.

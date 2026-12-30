@@ -218,8 +218,8 @@ static int Child(const char *sArguments)
 		KEYPRESS Key;
 		do {
 			Keyboard::GetKey(&Key);
-			printf("%c", Key.cCharacter);
-		} while(Key.cCharacter != 'Z');
+			printf("%c", (char)Key.uCharacter);
+		} while(Key.uCharacter != 'Z');
 		return 5;
 	}
 	if(!strcmp(sWhat, "tree")) //Runs itself, deeper each time.
@@ -588,14 +588,14 @@ static bool IsReady(uint uId)
 {
 	SYSCONSOLEINFO Info;
 	const uint uStart = GetTickCount();
-	ushort Cells[132];
+	SCREENCELL Cells[132];
 	while(GetTickCount() - uStart < MAX_TIME)
 	{
 		if(!HostedConsole::GetInfo(uId, &Info))
 		{
 			return false;
 		}
-		if(HostedConsole::ReadLines(uId, 0, 1, Cells) && (Cells[0] & 0xFF) == 'r')
+		if(HostedConsole::ReadLines(uId, 0, 1, Cells) && SCREENCELL_CHARACTER(Cells[0]) == 'r')
 		{
 			return true;
 		}
@@ -653,7 +653,7 @@ static bool TestKeys(uint uRandom)
 	memset(&Key, 0, sizeof(Key));
 	for(uint uKey = 0; uKey < 26; uKey++)
 	{
-		Key.cCharacter = (char)('A' + uKey);
+		Key.uCharacter = 'A' + uKey;
 		for(uint uTry = 0; !HostedConsole::SendKey(uId, &Key); uTry++) //Full.
 		{
 			if(uTry == MAX_TIME)
@@ -669,16 +669,16 @@ static bool TestKeys(uint uRandom)
 	{
 		return false;
 	}
-	ushort Cells[132];
+	SCREENCELL Cells[132];
 	if(!HostedConsole::ReadLines(uId, 1, 1, Cells))
 	{
 		return Fail("keys, read", 1, 0);
 	}
 	for(uint uKey = 0; uKey < 26; uKey++)
 	{
-		if((Cells[uKey] & 0xFF) != 'A' + uKey)
+		if(SCREENCELL_CHARACTER(Cells[uKey]) != 'A' + uKey)
 		{
-			return Fail("keys, text", 'A' + uKey, Cells[uKey] & 0xFF);
+			return Fail("keys, text", 'A' + uKey, SCREENCELL_CHARACTER(Cells[uKey]));
 		}
 	}
 	return KillProcess(uId) || Fail("keys, dismiss", 1, 0);

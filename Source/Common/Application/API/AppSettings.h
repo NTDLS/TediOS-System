@@ -53,6 +53,9 @@ private:
 	char sPath[APPLICATION_MAX_PATH];
 	VALUE Values[APPSETTINGS_MAX_VALUES];
 	int iCount;
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

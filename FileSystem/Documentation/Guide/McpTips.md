@@ -18,7 +18,7 @@ COPY FileSystem\System\Startup.yaml "%TEMP%\TediOSTest\System\"
 In that copy, set `enabled: true` for `McpServ.bxe`. Then:
 
 ```bat
-Tools\Bin\ImageBuilder.exe usb "%TEMP%\TediOSTest\test.img" 900 FileSystem ..\TediOS-Compilers\FileSystem ..\TediOS-VisualDev\FileSystem ..\TediOS-Games\FileSystem --over "%TEMP%\TediOSTest"
+Tools\Bin\ImageBuilder.exe usb "%TEMP%\TediOSTest\test.img" 900 FileSystem ..\TediOS-Compilers\FileSystem ..\TediOS-Clangd\FileSystem ..\TediOS-VisualDev\FileSystem ..\TediOS-Games\FileSystem --over "%TEMP%\TediOSTest"
 ```
 
 The directories are combined into the disk, and the files after `--over` replace those with the same name. No repository is changed.

@@ -37,8 +37,8 @@ private:
 	void DrawAll(void);
 	void DrawStatus(const char *sStatus);
 	void DrawMap(void);
-	void DrawCell(uint uCell, uchar cMark);
-	void MarkCells(uint uBlock, uint uCount, uchar cMark);
+	void DrawCell(uint uCell, uint cMark);
+	void MarkCells(uint uBlock, uint uCount, uint cMark);
 	bool CountCells(void);
 	void CountMove(uint uBlock, uint uCount, int iChange);
 

@@ -13,6 +13,7 @@
 #include "Applications.h"
 #include "Time.h"
 #include "FileSystem.h"
+#include "Channel.h"
 #include "Heap.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -107,6 +108,38 @@ bool FileSystem::ReadBlocks(const char *sPath, uint uBlock, uint uCount, void *p
 uint FileSystem::GetChanges(const char *sPath)
 {
 	return SysCall(SYS_SFS_GETCHANGES, (uintptr_t)sPath);
+}
+
+uint FileSystem::Watch(const char *sPath, uint uFlags)
+{
+	char sFull[APPLICATION_MAX_PATH];
+	return FullPath(sPath, sFull) ? (uint)SysCall(SYS_FILE_WATCH, (uintptr_t)sFull, uFlags) : 0;
+}
+
+bool FileSystem::NextChange(uint uWatch, SYSFILEEVENT *pOut, uint uTimeout)
+{
+	uint uBytes = sizeof(SYSFILEEVENT);
+	return Channel::Receive(uWatch, pOut, &uBytes, NULL, NULL, uTimeout) == CHANNEL_OK;
+}
+
+bool FileSystem::HasChanged(uint uWatch)
+{
+	SYSFILEEVENT Event;
+	bool bChanged = false;
+	//Not for ever: a file that is written all the time keeps events coming.
+	for(uint uEvent = 0; uEvent < FILEWATCH_MAX_QUEUED && NextChange(uWatch, &Event, 0); uEvent++)
+	{
+		bChanged = true;
+	}
+	return bChanged;
+}
+
+void FileSystem::StopWatching(uint uWatch)
+{
+	if(uWatch)
+	{
+		(void)Channel::Close(uWatch);
+	}
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

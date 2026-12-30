@@ -123,6 +123,9 @@ public:
 	//pointer. NULL ends it.
 	void SetMouseOwner(Control *pControl) { this->pMouseOwner = pControl; }
 
+	//The hourglass over the client area, for something that takes long. It is shown at once, also without reading events.
+	void SetBusy(bool bBusy);
+
 protected:
 	virtual bool OnClosing(void);	//False keeps it open.
 	virtual void OnClosed(void);
@@ -210,6 +213,11 @@ private:
 
 	Control *pFocus;
 	Control *pHover;		//The control under the mouse.
+	bool bBusy;				//See SetBusy().
+	uint uPointerUnder;		//The shape for where the mouse is, without bBusy.
+	uint uPointerShown;		//What the kernel has, POINTER_*.
+	void UpdatePointer(const MOUSEEVENT *pMouse);
+	void ShowPointer(uint uShape);
 	Control *pMouseOwner;	//SetMouseOwner()
 	Control *pCapture;		//A button was pressed on it, and is still down.
 	bool bCaptureLeft;		//With the left button.
@@ -247,6 +255,20 @@ private:
 	uint uLastTitleClick;	//For a double click.
 
 	Form *pNextForm;		//All forms of the application, see Application.cpp.
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedForm1(void);
+	virtual void ReservedForm2(void);
+	virtual void ReservedForm3(void);
+	virtual void ReservedForm4(void);
+	virtual void ReservedForm5(void);
+	virtual void ReservedForm6(void);
+	virtual void ReservedForm7(void);
+	virtual void ReservedForm8(void);
+
+private:
+	void *pReserved[16];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

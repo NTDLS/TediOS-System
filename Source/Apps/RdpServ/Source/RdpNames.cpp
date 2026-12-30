@@ -11,6 +11,7 @@
 #include "Common/String.H"
 #include "Common/sprintf.H"
 #include "Common/Text/TextBuffer.h"
+#include "Common/Utf8.H"
 #include "RdpNames.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -48,45 +49,7 @@ static void DateOf(int iDays, int *pYear, int *pMonth, int *pDay)
 	*pYear = iYearOfEra + iEra * 400 + ((*pMonth <= 2) ? 1 : 0);
 }
 
-//When a part of the year starts, in seconds since 1970 of the local time.
-static si64 StartOf(const ushort *pDate, int iYear)
-{
-	int iDay = pDate[3];
-	if(!pDate[0]) //Not a date of one year, but like "the last Sunday".
-	{
-		const int iFirst = DaysOf(iYear, pDate[1], 1);
-		const int iWeekDay = (iFirst + 4) % 7; //1970 started with a Thursday.
-		iDay = 1 + (pDate[2] + 7 - iWeekDay) % 7 + (pDate[3] - 1) * 7;
-		const int iNext = (pDate[1] == 12) ? DaysOf(iYear + 1, 1, 1) : DaysOf(iYear, pDate[1] + 1, 1);
-		while(iDay > iNext - iFirst)
-		{
-			iDay -= 7;
-		}
-	}
-	return (si64)DaysOf(iYear, pDate[1], iDay) * SECONDS_PER_DAY + pDate[4] * 3600 + pDate[5] * 60 + pDate[6];
-}
-
-static bool IsDate(const ushort *pDate)
-{
-	return pDate[1] >= 1 && pDate[1] <= 12 && pDate[2] < 7 && pDate[3] >= 1 && pDate[3] <= 31 && pDate[4] < 24 && pDate[5] < 60 && pDate[6] < 60;
-}
-
-//Minutes that UTC is later than this local time.
-static int BiasAt(si64 iLocal, const RDPTIMEZONE *pZone)
-{
-	if(!IsDate(pZone->Standard) || !IsDate(pZone->Daylight))
-	{
-		return pZone->iBias + pZone->iStandardBias;
-	}
-	int iYear, iMonth, iDay;
-	DateOf((int)(iLocal / SECONDS_PER_DAY), &iYear, &iMonth, &iDay);
-	const si64 iDaylight = StartOf(pZone->Daylight, iYear);
-	const si64 iStandard = StartOf(pZone->Standard, iYear);
-	const bool bIsDaylight = (iDaylight < iStandard) ? (iLocal >= iDaylight && iLocal < iStandard) : (iLocal >= iDaylight || iLocal < iStandard);
-	return pZone->iBias + (bIsDaylight ? pZone->iDaylightBias : pZone->iStandardBias);
-}
-
-void RdpTimes::FromWindows(ui64 uTime, const RDPTIMEZONE *pZone, SYSFILETIME *pOut)
+void RdpTimes::FromWindows(ui64 uTime, SYSFILETIME *pOut)
 {
 	memset(pOut, 0, sizeof(*pOut));
 	const si64 iUtc = (si64)(uTime / TICKS_PER_SECOND) - (si64)DAYS_BEFORE_1970 * SECONDS_PER_DAY;
@@ -97,12 +60,9 @@ void RdpTimes::FromWindows(ui64 uTime, const RDPTIMEZONE *pZone, SYSFILETIME *pO
 		pOut->uDay = 1;
 		return;
 	}
-	si64 iLocal = iUtc - pZone->iBias * 60; //Close enough to know the part of the year, but for one hour.
-	iLocal = iUtc - BiasAt(iLocal, pZone) * 60;
-	iLocal = (iLocal < 0) ? 0 : iLocal;
 	int iYear, iMonth, iDay;
-	DateOf((int)(iLocal / SECONDS_PER_DAY), &iYear, &iMonth, &iDay);
-	const uint uSeconds = (uint)(iLocal % SECONDS_PER_DAY);
+	DateOf((int)(iUtc / SECONDS_PER_DAY), &iYear, &iMonth, &iDay);
+	const uint uSeconds = (uint)(iUtc % SECONDS_PER_DAY);
 	pOut->uYear = (ushort)iYear;
 	pOut->uMonth = (byte)iMonth;
 	pOut->uDay = (byte)iDay;
@@ -111,14 +71,14 @@ void RdpTimes::FromWindows(ui64 uTime, const RDPTIMEZONE *pZone, SYSFILETIME *pO
 	pOut->uSecond = (byte)(uSeconds % 60);
 }
 
-ui64 RdpTimes::ToWindows(const SYSFILETIME *pTime, const RDPTIMEZONE *pZone)
+ui64 RdpTimes::ToWindows(const SYSFILETIME *pTime)
 {
 	if(pTime->uYear < 1970 || pTime->uYear > 9999 || pTime->uMonth < 1 || pTime->uMonth > 12 || pTime->uDay < 1 || pTime->uDay > 31)
 	{
 		return 0;
 	}
-	const si64 iLocal = (si64)DaysOf(pTime->uYear, pTime->uMonth, pTime->uDay) * SECONDS_PER_DAY + pTime->uHour * 3600 + pTime->uMinute * 60 + pTime->uSecond;
-	return (ui64)(iLocal + BiasAt(iLocal, pZone) * 60 + (si64)DAYS_BEFORE_1970 * SECONDS_PER_DAY) * TICKS_PER_SECOND;
+	const si64 iUtc = (si64)DaysOf(pTime->uYear, pTime->uMonth, pTime->uDay) * SECONDS_PER_DAY + pTime->uHour * 3600 + pTime->uMinute * 60 + pTime->uSecond;
+	return (ui64)(iUtc + (si64)DAYS_BEFORE_1970 * SECONDS_PER_DAY) * TICKS_PER_SECOND;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -183,21 +143,16 @@ bool RdpNames::Remember(const char *sPath, const byte *pUnits, uint uUnits)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//The character of the font, 0 if there is none.
-static char ForFont(uint uCode)
+uint RdpNames::Units(uint uCode, ushort *pOut)
 {
-	if(uCode < 0x80)
+	if(uCode >= 0x10000)
 	{
-		return (uCode >= ' ' && uCode != 0x7F) ? (char)uCode : 0;
+		pOut[0] = (ushort)(0xD800 + ((uCode - 0x10000) >> 10));
+		pOut[1] = (ushort)(0xDC00 + (uCode & 0x3FF));
+		return 2;
 	}
-	for(uint uChar = 0x80; uChar < 0x100; uChar++)
-	{
-		if(Charset::FromFont((byte)uChar) == uCode)
-		{
-			return (char)uChar;
-		}
-	}
-	return 0;
+	pOut[0] = (ushort)uCode;
+	return 1;
 }
 
 static uint UnitAt(const byte *pUnits, uint uUnit)
@@ -205,26 +160,47 @@ static uint UnitAt(const byte *pUnits, uint uUnit)
 	return pUnits[uUnit * 2] | (pUnits[uUnit * 2 + 1] << 8);
 }
 
+//The character that starts at *puUnit, and moves past it. Not zero and no control character: what a name can not have becomes '_', and
+//	*pbSame false.
+static uint NameCharacter(const byte *pUnits, uint uUnits, uint *puUnit, bool *pbSame)
+{
+	uint uCode = UnitAt(pUnits, (*puUnit)++);
+	if(uCode >= 0xD800 && uCode < 0xDC00 && *puUnit < uUnits && (UnitAt(pUnits, *puUnit) & 0xFC00) == 0xDC00)
+	{
+		uCode = 0x10000 + ((uCode - 0xD800) << 10) + (UnitAt(pUnits, (*puUnit)++) - 0xDC00);
+	}
+	if(uCode < ' ' || uCode == 0x7F || (uCode >= 0xD800 && uCode < 0xE000))
+	{
+		*pbSame = false;
+		return '_';
+	}
+	return uCode;
+}
+
 bool RdpNames::FromWindows(const char *sDirectory, const byte *pUnits, uint uUnits, char *sOut)
 {
-	bool bSame = uUnits < FILE_MAX_NAME;
+	bool bSame = true;
 	uint uLength = 0;
-	uint uEnding = 0;			//Where the last "." is.
+	uint uEnding = 0;			//Where the last "." is, in units.
 	uint uMark = 5381;
-	for(uint uUnit = 0; uUnit < uUnits; uUnit++)
+	for(uint uUnit = 0; uUnit < uUnits;)
 	{
 		const uint uCode = UnitAt(pUnits, uUnit);
-		const char cChar = ForFont(uCode);
 		if(uCode == '\\' || uCode == '/' || uCode == ':' || uCode == 0)
 		{
 			return false;
 		}
 		uEnding = (uCode == '.') ? uUnit : uEnding;
 		uMark = uMark * 33 + uCode;
-		bSame = bSame && cChar;
-		if(uLength < FILE_MAX_NAME - 1)
+		char sCharacter[UTF8_MAX_BYTES];
+		const uint uBytes = Utf8Encode(NameCharacter(pUnits, uUnits, &uUnit, &bSame), sCharacter);
+		if(uLength + uBytes < FILE_MAX_NAME)
 		{
-			sOut[uLength++] = cChar ? cChar : '_';
+			memcpy(sOut + uLength, sCharacter, uBytes);
+			uLength += uBytes;
+		}
+		else{
+			bSame = false;
 		}
 	}
 	sOut[uLength] = '\0';
@@ -238,17 +214,22 @@ bool RdpNames::FromWindows(const char *sDirectory, const byte *pUnits, uint uUni
 	}
 
 	//The start, a number made from the whole name, and the ending.
-	char sEnding[MAX_ENDING + 1];
-	uint uEndingLength = (uEnding && uUnits - uEnding <= MAX_ENDING) ? uUnits - uEnding : 0;
-	for(uint uChar = 0; uChar < uEndingLength; uChar++)
+	char sEnding[MAX_ENDING * UTF8_MAX_BYTES + 1];
+	uint uEndingLength = 0;
+	const bool bEnding = uEnding && uUnits - uEnding <= MAX_ENDING;
+	for(uint uUnit = uEnding; bEnding && uUnit < uUnits;)
 	{
-		const char cChar = ForFont(UnitAt(pUnits, uEnding + uChar));
-		sEnding[uChar] = cChar ? cChar : '_';
+		uEndingLength += Utf8Encode(NameCharacter(pUnits, uUnits, &uUnit, &bSame), sEnding + uEndingLength);
 	}
 	sEnding[uEndingLength] = '\0';
-	const uint uStart = uEndingLength ? uEnding : uUnits;
+	const uint uStart = (uEndingLength && uLength > uEndingLength && strcmp(sOut + uLength - uEndingLength, sEnding) == 0)
+		? uLength - uEndingLength : uLength;
 	const uint uMost = FILE_MAX_NAME - 1 - MARK_SIZE - uEndingLength;
-	const uint uKeep = (uStart < uMost) ? uStart : uMost;
+	uint uKeep = (uStart < uMost) ? uStart : uMost;
+	while(uKeep > 0 && Utf8IsContinuation(sOut[uKeep]))
+	{
+		uKeep--; //Not half of a character.
+	}
 	for(uint uTry = 0; uTry < 100; uTry++)
 	{
 		char sPath[APPLICATION_MAX_PATH + FILE_MAX_NAME];
@@ -285,9 +266,14 @@ void RdpNames::ToWindows(const char *sPath, RdpWriter *pOut) const
 			pOut->Bytes(pOther->pUnits, pOther->uUnits * 2);
 			continue;
 		}
-		for(uint uChar = uName; uChar < uAt; uChar++)
+		for(uint uChar = uName; uChar < uAt;)
 		{
-			pOut->Word(Charset::FromFont((byte)sPath[uChar]));
+			ushort uUnits[2];
+			const uint uCount = Units(Utf8Next(sPath, &uChar, uAt), uUnits);
+			for(uint uUnit = 0; uUnit < uCount; uUnit++)
+			{
+				pOut->Word(uUnits[uUnit]);
+			}
 		}
 	}
 }

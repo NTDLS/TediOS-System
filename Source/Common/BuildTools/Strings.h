@@ -197,6 +197,9 @@ private:
 	uint uCount;
 	uint uSize;
 	uint *pPlaces;		//As many as uSize, which is a power of 2.
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -1,6 +1,6 @@
 # Source map
 
-This is the directory `TediOS-System`. `TediOS-Compilers`, `TediOS-VisualDev` and `TediOS-Games` are [next to it](Building.md#the-repositories), with a `FileSystem` and a `Source` like it.
+This is the directory `TediOS-System`. `TediOS-Compilers`, `TediOS-Clangd`, `TediOS-VisualDev` and `TediOS-Games` are [next to it](Building.md#the-repositories), with a `FileSystem` and a `Source` like it.
 
 ```
 Build.bat, BuildTools.bat, ...   See Building
@@ -116,7 +116,7 @@ Those of the other repositories, in their `Source\Common`:
 |---|---|---|
 | `TediOS-Compilers`: `Binutils` | What the GNU assembler and linker share. `Original` is from others | [Binutils](../Libraries/Binutils.md) |
 | `TediOS-Compilers`: `Gcc`, `Gmp` | The compiler, and what it calculates with. `Original` is from others, `Generated` was made by GCC. Not files of their own in TediOS | [GCC](../Libraries/GCC.md) |
-| `TediOS-Compilers`: `Llvm` | What `clangd` consists of. `Original` is from others, `Generated` was made by LLVM. Only built with `Source\Apps\Clangd` there | [clangd](../Libraries/Clangd.md) |
+| `TediOS-Clangd`: `Llvm` | What `clangd` consists of. `Original` is from others, `Generated` was made by LLVM. Only built with `Source\Apps\Clangd` there | [clangd](../Libraries/Clangd.md) |
 | `TediOS-Compilers`: `TccRuntime` | The functions that code of `tcc` calls. `Original` is from others, unchanged | [TinyCC](../Libraries/TinyCC.md) |
 | `TediOS-Games`: `Game` | What games need | [Game](../Libraries/Game.md) |
 | `TediOS-Games`: `Game3D` | 3D objects | [Game3D](../Libraries/Game3D.md) |

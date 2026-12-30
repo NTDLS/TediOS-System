@@ -32,8 +32,8 @@ static void ShowCpus(uint uCpus)
 	printf("\n");
 	for(uint uCpu = 0; uCpu < uCpus; uCpu++)
 	{
-		const uint uTime = After[uCpu].uTime - Before[uCpu].uTime;
-		const uint uIdle = After[uCpu].uIdleTime - Before[uCpu].uIdleTime;
+		const uint uTime = (uint)(After[uCpu].uTime - Before[uCpu].uTime);
+		const uint uIdle = (uint)(After[uCpu].uIdleTime - Before[uCpu].uIdleTime);
 		const uint uBusy = (uTime && uIdle < uTime) ? (uTime - uIdle) * 100 / uTime : 0;
 		printf("CPU %-2u  %3u%% busy\n", uCpu, uBusy);
 	}

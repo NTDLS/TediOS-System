@@ -7,7 +7,8 @@
 
     A pattern becomes steps, like those of a small processor: STEP_CHAR takes a character, STEP_SPLIT tries two ways. A part of them can be copied to another
         place, because a split and a jump only say how far. Run() goes through them with a list of what is still to try, and never tries a step at the same place
-        of the text twice.
+        of the text twice. What STEP_OPEN and STEP_CLOSE write into the slots of the groups is in that list too, to take it back.
+    With "\1" or a lookahead, whether a step works also depends on the groups or on a run of its own: then every way is tried, up to a number of steps.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -30,12 +31,22 @@
 #define STEP_END			7		//$
 #define STEP_WORD			8		//\b
 #define STEP_NO_WORD		9		//\B
+#define STEP_LOOP			10		//A STEP_SPLIT that is passed again after each time that a part was repeated.
+#define STEP_OPEN			11		//(
+#define STEP_CLOSE			12		//)
+#define STEP_AGAIN			13		//\1
+#define STEP_LOOK			14		//(?= and (?! : iFirst is past them.
+#define STEP_PUT_BACK		15		//Only in the list: a slot gets its value back.
 
 #define MAX_STEPS			8000	//"(a{1000}){1000}" would be a million.
 #define MAX_REPEAT			1000
 #define MAX_DEPTH			100
 #define MAX_TRIED			(64u * 1024 * 1024 / 4)	//Numbers of 32 bits. A longer text is cut off.
 #define NO_LIMIT			-1
+#define MAX_GROUPS			99
+#define MAX_STATES			(2u * 1024 * 1024)
+#define BUDGET				(4u * 1024 * 1024)	//Steps of one Find() with "\1" or a lookahead, and 16 more for each byte of the text.
+#define NOT_SET				0xFFFFFFFFu
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -85,6 +96,10 @@ Regex::Regex(void)
 	this->pStates = NULL;
 	this->uStates = 0;
 	this->uStatesSize = 0;
+	this->uTriedDirty = 0;
+	this->pSlots = NULL;
+	this->uSlotsSize = 0;
+	this->uBudget = 0;
 	this->pPattern = NULL;
 	this->bIgnoreCase = false;
 	this->Clear();
@@ -96,6 +111,7 @@ Regex::~Regex(void)
 	free(this->pSets);
 	free(this->pTried);
 	free(this->pStates);
+	free(this->pSlots);
 }
 
 void Regex::Clear(void)
@@ -103,6 +119,11 @@ void Regex::Clear(void)
 	this->uSteps = 0;
 	this->uSets = 0;
 	this->bAnyStart = false;
+	this->uGroups = 0;
+	this->bBacktrack = false;
+	this->bGaveUp = false;
+	this->uFound[0] = NOT_SET;
+	this->uFound[1] = NOT_SET;
 	this->sError[0] = '\0';
 	memset(&this->Starts, 0, sizeof(this->Starts));
 }
@@ -273,29 +294,16 @@ bool Regex::ParseOne(uint uDepth, bool *pRepeats)
 		case '?':
 			return this->Fail("There is nothing that a *, + or ? could repeat. Write \\*, \\+ or \\? for the character.");
 		case '(':
-			if(*this->pPattern == '?')
-			{
-				if(this->pPattern[1] != ':')
-				{
-					return this->Fail("Of what starts with \"(?\", there is only \"(?:\".");
-				}
-				this->pPattern += 2;
-			}
-			if(!this->ParseAll(uDepth + 1))
-			{
-				return false;
-			}
-			if(*this->pPattern != ')')
-			{
-				return this->Fail("A ) is missing. Write \\( for the character.");
-			}
-			this->pPattern++;
-			return true;
+			return this->ParseGroup(uDepth, pRepeats);
 		case '\\':
 			if(*this->pPattern == 'b' || *this->pPattern == 'B')
 			{
 				*pRepeats = false;
 				return this->AddStep((*this->pPattern++ == 'b') ? STEP_WORD : STEP_NO_WORD);
+			}
+			if(*this->pPattern >= '1' && *this->pPattern <= '9')
+			{
+				return this->ParseAgain();
 			}
 			memset(&Set, 0, sizeof(Set));
 			if(this->ReadClass(*this->pPattern, &Set))
@@ -322,6 +330,93 @@ bool Regex::ParseOne(uint uDepth, bool *pRepeats)
 			}
 			return true;
 	}
+}
+
+//After the "(".
+bool Regex::ParseGroup(uint uDepth, bool *pRepeats)
+{
+	uint uGroup = 0, uLook = 0;
+	if(*this->pPattern == '?')
+	{
+		const char cKind = this->pPattern[1];
+		if(cKind != ':' && cKind != '=' && cKind != '!')
+		{
+			return this->Fail("Of what starts with \"(?\", there is only \"(?:\", \"(?=\" and \"(?!\".");
+		}
+		this->pPattern += 2;
+		if(cKind != ':')
+		{
+			*pRepeats = false;
+			this->bBacktrack = true;
+			uLook = this->uSteps + 1;
+			if(!this->AddStep(STEP_LOOK))
+			{
+				return false;
+			}
+			this->pSteps[uLook - 1].uSet = (cKind == '!') ? 1 : 0;
+		}
+	}
+	else{
+		if(this->uGroups >= MAX_GROUPS)
+		{
+			return this->Fail("The pattern has more than 99 groups. (?: ) is not one.");
+		}
+		uGroup = ++this->uGroups;
+		if(!this->AddStep(STEP_OPEN))
+		{
+			return false;
+		}
+		this->pSteps[this->uSteps - 1].uSet = (ushort)uGroup;
+	}
+	if(!this->ParseAll(uDepth + 1))
+	{
+		return false;
+	}
+	if(*this->pPattern != ')')
+	{
+		return this->Fail("A ) is missing. Write \\( for the character.");
+	}
+	this->pPattern++;
+	if(uGroup)
+	{
+		if(!this->AddStep(STEP_CLOSE))
+		{
+			return false;
+		}
+		this->pSteps[this->uSteps - 1].uSet = (ushort)uGroup;
+	}
+	if(uLook)
+	{
+		//What is looked for ends with a STEP_FOUND of its own.
+		if(!this->AddStep(STEP_FOUND))
+		{
+			return false;
+		}
+		this->pSteps[uLook - 1].iFirst = this->uSteps - (uLook - 1);
+	}
+	return true;
+}
+
+//"\1", after the "\".
+bool Regex::ParseAgain(void)
+{
+	uint uGroup = *this->pPattern++ - '0';
+	//Two digits only if there are that many groups.
+	if(*this->pPattern >= '0' && *this->pPattern <= '9' && uGroup * 10 + *this->pPattern - '0' <= this->uGroups)
+	{
+		uGroup = uGroup * 10 + *this->pPattern++ - '0';
+	}
+	if(uGroup > this->uGroups)
+	{
+		return this->Fail("A \\ and a number is what a group before it took, and there is no group of that number.");
+	}
+	this->bBacktrack = true;
+	if(!this->AddStep(STEP_AGAIN))
+	{
+		return false;
+	}
+	this->pSteps[this->uSteps - 1].uSet = (ushort)uGroup;
+	return true;
 }
 
 //The numbers of "{2}", "{2,}" and "{2,5}". False if it is something else: then the "{" is a character, as in "main() {".
@@ -389,7 +484,7 @@ bool Regex::ParseRepeat(uint uStart)
 	}
 	if(iMost == NO_LIMIT)
 	{
-		if(!this->AddStep(STEP_SPLIT, bShort ? uCount + 2 : 1, bShort ? 1 : uCount + 2) || !this->CopySteps(uStart, uCount)
+		if(!this->AddStep(STEP_LOOP, bShort ? uCount + 2 : 1, bShort ? 1 : uCount + 2) || !this->CopySteps(uStart, uCount)
 			|| !this->AddStep(STEP_JUMP, -(int)(uCount + 1)))
 		{
 			return false;
@@ -580,10 +675,15 @@ void Regex::FindStarts(void)
 				}
 				break;
 			case STEP_SPLIT:
+			case STEP_LOOP:
 				this->bAnyStart = !this->Push(uStep + Step.iSecond, 0) || !this->Push(uStep + Step.iFirst, 0);
 				break;
 			case STEP_JUMP:
+			case STEP_LOOK:		//What follows it says what it can start with.
 				this->bAnyStart = !this->Push(uStep + Step.iFirst, 0);
+				break;
+			case STEP_AGAIN:
+				this->bAnyStart = true;
 				break;
 			default:
 				this->bAnyStart = !this->Push(uStep + 1, 0);
@@ -598,10 +698,11 @@ void Regex::FindStarts(void)
 
 bool Regex::Push(uint uStep, uint uAt)
 {
-	if(!Grow(&this->pStates, this->uStates, &this->uStatesSize))
+	if(this->uStates >= MAX_STATES || !Grow(&this->pStates, this->uStates, &this->uStatesSize))
 	{
 		return false;
 	}
+	this->pStates[this->uStates].uSlot = 0;
 	this->pStates[this->uStates].uStep = uStep;
 	this->pStates[this->uStates].uAt = uAt;
 	this->uStates++;
@@ -625,32 +726,109 @@ bool Regex::Matches(uint uStep, const char *pText, uint uLength, uint uAt) const
 	return (bBefore != bAfter) == (Step.uCode == STEP_WORD);
 }
 
-//Whether it is there from uFrom on.
-bool Regex::Run(const char *pText, uint uLength, uint uFrom, uint *pEnd)
+bool Regex::Keep(uint uSlot, uint uValue)
 {
-	this->uStates = 0;
-	bool bOK = this->Push(0, uFrom);
-	while(bOK && this->uStates)
+	if(!this->Push(STEP_PUT_BACK, this->pSlots[uSlot]))
+	{
+		return false;
+	}
+	this->pStates[this->uStates - 1].uSlot = uSlot + 1;
+	this->pSlots[uSlot] = uValue;
+	return true;
+}
+
+//Drops what is in the list above uBase, and takes back what it wrote into the slots.
+void Regex::Unwind(uint uBase)
+{
+	while(this->uStates > uBase)
+	{
+		const STATE &State = this->pStates[--this->uStates];
+		if(State.uSlot)
+		{
+			this->pSlots[State.uSlot - 1] = State.uAt;
+		}
+	}
+}
+
+//"\1": the text that the group took, again. A group that took nothing is empty.
+bool Regex::SameAgain(uint uGroup, const char *pText, uint uLength, uint *puAt) const
+{
+	const uint uStart = this->pSlots[2 * uGroup], uEnd = this->pSlots[2 * uGroup + 1];
+	if(uStart == NOT_SET)
+	{
+		return true;
+	}
+	const uint uCount = uEnd - uStart;
+	if(uCount > uLength - *puAt)
+	{
+		return false;
+	}
+	for(uint uChar = 0; uChar < uCount; uChar++)
+	{
+		const char cFirst = pText[uStart + uChar], cAgain = pText[*puAt + uChar];
+		if(cFirst != cAgain && !(this->bIgnoreCase && ToLower(cFirst) == ToLower(cAgain)))
+		{
+			return false;
+		}
+	}
+	*puAt += uCount;
+	return true;
+}
+
+//Whether the steps from uStep on work from uFrom on. The list is used above what it has, and is left so after false.
+bool Regex::Run(const char *pText, uint uLength, uint uStep, uint uFrom, uint *pEnd, uint uDepth)
+{
+	const uint uBase = this->uStates;
+	const uint uLoops = 3 * (this->uGroups + 1);	//The first slot of the loops.
+	bool bOK = this->Push(uStep, uFrom);
+	while(bOK && this->uStates > uBase)
 	{
 		STATE State = this->pStates[--this->uStates];
+		if(State.uSlot)
+		{
+			this->pSlots[State.uSlot - 1] = State.uAt;
+			continue;
+		}
 		//Goes on with one way as long as it can, without the list.
 		for(;;)
 		{
-			const ui64 uBit = (ui64)State.uAt * this->uSteps + State.uStep;
-			if((this->pTried[uBit >> 5] >> (uBit & 31)) & 1)
+			if(this->bBacktrack)
 			{
-				break;
+				if(!this->uBudget)
+				{
+					bOK = false;
+					break;
+				}
+				this->uBudget--;
 			}
-			this->pTried[uBit >> 5] |= 1u << (uBit & 31);
+			else{
+				const ui64 uBit = (ui64)State.uAt * this->uSteps + State.uStep;
+				const uint uPart = (uint)(uBit >> 5);
+				if((this->pTried[uPart] >> (uBit & 31)) & 1)
+				{
+					break;
+				}
+				this->pTried[uPart] |= 1u << (uBit & 31);
+				this->uTriedDirty = (uPart >= this->uTriedDirty) ? uPart + 1 : this->uTriedDirty;
+			}
 			const STEP &Step = this->pSteps[State.uStep];
 			if(Step.uCode == STEP_FOUND)
 			{
 				*pEnd = State.uAt;
 				return true;
 			}
-			if(Step.uCode == STEP_SPLIT)
+			if(Step.uCode == STEP_SPLIT || Step.uCode == STEP_LOOP)
 			{
-				bOK = this->Push(State.uStep + Step.iSecond, State.uAt);
+				//Without pTried, a part that takes nothing would be repeated forever.
+				if(Step.uCode == STEP_LOOP && this->bBacktrack)
+				{
+					if(this->pSlots[uLoops + State.uStep] == State.uAt)
+					{
+						break;
+					}
+					bOK = this->Keep(uLoops + State.uStep, State.uAt);
+				}
+				bOK = bOK && this->Push(State.uStep + Step.iSecond, State.uAt);
 				State.uStep += Step.iFirst;
 				if(!bOK)
 				{
@@ -663,6 +841,60 @@ bool Regex::Run(const char *pText, uint uLength, uint uFrom, uint *pEnd)
 				State.uStep += Step.iFirst;
 				continue;
 			}
+			if(Step.uCode == STEP_OPEN || Step.uCode == STEP_CLOSE)
+			{
+				const uint uOpen = 2 * (this->uGroups + 1) + Step.uSet;
+				bOK = (Step.uCode == STEP_OPEN) ? this->Keep(uOpen, State.uAt)
+					: this->Keep(2 * Step.uSet, this->pSlots[uOpen]) && this->Keep(2 * Step.uSet + 1, State.uAt);
+				if(!bOK)
+				{
+					break;
+				}
+				State.uStep++;
+				continue;
+			}
+			if(Step.uCode == STEP_AGAIN)
+			{
+				if(!this->SameAgain(Step.uSet, pText, uLength, &State.uAt))
+				{
+					break;
+				}
+				State.uStep++;
+				continue;
+			}
+			if(Step.uCode == STEP_LOOK)
+			{
+				const uint uMark = this->uStates;
+				uint uEnd;
+				const bool bThere = this->Run(pText, uLength, State.uStep + 1, State.uAt, &uEnd, uDepth + 1);
+				if(!this->uBudget || this->bGaveUp)
+				{
+					bOK = false;
+					break;
+				}
+				if(bThere && !Step.uSet)
+				{
+					//No other way through it is tried. What its groups took stays, until this way does not work out.
+					uint uKept = uMark;
+					for(uint uState = uMark; uState < this->uStates; uState++)
+					{
+						if(this->pStates[uState].uSlot)
+						{
+							this->pStates[uKept++] = this->pStates[uState];
+						}
+					}
+					this->uStates = uKept;
+				}
+				else{
+					this->Unwind(uMark);
+				}
+				if(bThere == (Step.uSet != 0))
+				{
+					break;
+				}
+				State.uStep += Step.iFirst;
+				continue;
+			}
 			if(!this->Matches(State.uStep, pText, uLength, State.uAt))
 			{
 				break;
@@ -671,43 +903,78 @@ bool Regex::Run(const char *pText, uint uLength, uint uFrom, uint *pEnd)
 			State.uStep++;
 		}
 	}
+	if(!bOK)
+	{
+		this->bGaveUp = true;
+	}
 	return false;
+}
+
+bool Regex::PrepareSlots(void)
+{
+	const uint uNeeded = 3 * (this->uGroups + 1) + (this->bBacktrack ? this->uSteps : 0);
+	if(uNeeded > this->uSlotsSize)
+	{
+		free(this->pSlots);
+		this->pSlots = (uint *)malloc(uNeeded * sizeof(uint));
+		this->uSlotsSize = this->pSlots ? uNeeded : 0;
+	}
+	if(!this->pSlots)
+	{
+		return false;
+	}
+	memset(this->pSlots, 0xFF, uNeeded * sizeof(uint));	//NOT_SET
+	return true;
 }
 
 bool Regex::Find(const char *pText, uint uLength, uint *pStart, uint *pEnd, uint uFrom)
 {
-	if(!this->uSteps)
+	this->bGaveUp = false;
+	this->uFound[0] = NOT_SET;
+	this->uFound[1] = NOT_SET;
+	if(!this->uSteps || !this->PrepareSlots())
 	{
 		return false;
 	}
-	const uint uMost = (uint)((ui64)MAX_TRIED * 32 / this->uSteps) - 1;
-	uLength = (uLength < uMost) ? uLength : uMost;
-	bool bCleared = false;
+	if(!this->bBacktrack)
+	{
+		const uint uMost = (uint)((ui64)MAX_TRIED * 32 / this->uSteps) - 1;
+		uLength = (uLength < uMost) ? uLength : uMost;
+	}
+	const ui64 uAllowed = BUDGET + (ui64)uLength * 16;
+	this->uBudget = (uAllowed < NOT_SET) ? (uint)uAllowed : NOT_SET;
+	bool bReady = false;
 	for(uint uAt = uFrom; uAt <= uLength; uAt++)
 	{
 		if(!this->bAnyStart && (uAt == uLength || !HasBit(this->Starts.uBits, (byte)pText[uAt])))
 		{
 			continue;
 		}
-		if(!bCleared)
+		if(!bReady && !this->bBacktrack)
 		{
 			const uint uNeeded = (uint)(((ui64)(uLength + 1) * this->uSteps + 31) >> 5);
 			if(uNeeded > this->uTriedSize)
 			{
 				free(this->pTried);
-				this->pTried = (uint *)malloc(uNeeded * sizeof(uint));
+				this->pTried = (uint *)calloc(uNeeded, sizeof(uint));
 				this->uTriedSize = this->pTried ? uNeeded : 0;
+				this->uTriedDirty = 0;
 			}
 			if(!this->pTried)
 			{
 				return false;
 			}
-			memset(this->pTried, 0, uNeeded * sizeof(uint));
-			bCleared = true;
+			//Only what the last time has written: many calls for one long text would take very long otherwise.
+			memset(this->pTried, 0, this->uTriedDirty * sizeof(uint));
+			this->uTriedDirty = 0;
+			bReady = true;
 		}
+		this->uStates = 0;
 		uint uEnd;
-		if(this->Run(pText, uLength, uAt, &uEnd))
+		if(this->Run(pText, uLength, 0, uAt, &uEnd, 0))
 		{
+			this->uFound[0] = uAt;
+			this->uFound[1] = uEnd;
 			if(pStart)
 			{
 				*pStart = uAt;
@@ -718,9 +985,96 @@ bool Regex::Find(const char *pText, uint uLength, uint *pStart, uint *pEnd, uint
 			}
 			return true;
 		}
+		if(this->bGaveUp)
+		{
+			return false;
+		}
 	}
 	return false;
 }
 
+bool Regex::Group(uint uGroup, uint *pStart, uint *pEnd) const
+{
+	if(this->uFound[0] == NOT_SET || uGroup > this->uGroups)
+	{
+		return false;
+	}
+	const uint *pPlace = uGroup ? this->pSlots + 2 * uGroup : this->uFound;
+	if(pPlace[0] == NOT_SET)
+	{
+		return false;
+	}
+	*pStart = pPlace[0];
+	*pEnd = pPlace[1];
+	return true;
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Replacing.
+
+void Regex::AddWith(const char *pText, const char *sWith, TextBuffer *pOut) const
+{
+	while(*sWith)
+	{
+		if(*sWith != '$')
+		{
+			pOut->Add(*sWith++);
+			continue;
+		}
+		const char *pAfter = sWith + 1;
+		if(*pAfter == '$')
+		{
+			pOut->Add('$');
+			sWith += 2;
+			continue;
+		}
+		const bool bBraces = *pAfter == '{';
+		pAfter += bBraces ? 1 : 0;
+		uint uGroup = 0, uDigits = 0;
+		//As many digits as make the number of a group.
+		while(*pAfter >= '0' && *pAfter <= '9' && uGroup * 10 + *pAfter - '0' <= this->uGroups)
+		{
+			uGroup = uGroup * 10 + *pAfter++ - '0';
+			uDigits++;
+		}
+		if(!uDigits || (bBraces && *pAfter != '}'))
+		{
+			pOut->Add(*sWith++);	//Not one: it stays as it is written.
+			continue;
+		}
+		sWith = pAfter + (bBraces ? 1 : 0);
+		uint uStart, uEnd;
+		if(this->Group(uGroup, &uStart, &uEnd))
+		{
+			pOut->Add(pText + uStart, uEnd - uStart);
+		}
+	}
+}
+
+uint Regex::Replace(const char *pText, uint uLength, const char *sWith, TextBuffer *pOut, uint uMost)
+{
+	uint uCount = 0, uCopied = 0, uFrom = 0, uStart, uEnd;
+	this->bGaveUp = false;
+	while(uFrom <= uLength && (!uMost || uCount < uMost) && this->Find(pText, uLength, &uStart, &uEnd, uFrom))
+	{
+		pOut->Add(pText + uCopied, uStart - uCopied);
+		this->AddWith(pText, sWith, pOut);
+		uCopied = uEnd;
+		uFrom = uEnd;
+		uCount++;
+		//After an empty place, the next one is behind the next character.
+		if(uStart == uEnd)
+		{
+			uFrom++;
+			while(uFrom < uLength && ((byte)pText[uFrom] & 0xC0) == 0x80)
+			{
+				uFrom++;
+			}
+		}
+	}
+	pOut->Add(pText + uCopied, uLength - uCopied);
+	return uCount;
+}
+
+////////
 #endif

@@ -47,6 +47,7 @@ bool DriveServer::Next(DRIVEREQUEST *pOut, void *pData, uint uTimeout)
 bool DriveServer::Answer(uint uRequest, uint uFile, ui64 uSize, const void *pData, uint uBytes)
 {
 	DRIVEANSWER Answer;
+	memset(&Answer, 0, sizeof(Answer));
 	Answer.uId = uRequest;
 	Answer.uError = SFSERROR_NONE;
 	Answer.uFile = uFile;
@@ -62,6 +63,12 @@ bool DriveServer::Fail(uint uRequest, uint uError)
 	Answer.uId = uRequest;
 	Answer.uError = uError;
 	return SysCall(SYS_DRIVE_ANSWER, this->uId, (uintptr_t)&Answer, 0) != 0;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Not in the class, so that applications do not have a copy of it: a later version can have more members to set.
+DriveServer::DriveServer(void) : uId(0), cLetter(0)
+{
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

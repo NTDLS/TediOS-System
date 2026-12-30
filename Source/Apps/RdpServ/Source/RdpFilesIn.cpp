@@ -65,7 +65,7 @@ RdpFilesIn::~RdpFilesIn(void)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-bool RdpFilesIn::Create(const byte *pList, uint uBytes, const RDPTIMEZONE *pZone, const char **sError)
+bool RdpFilesIn::Create(const byte *pList, uint uBytes, const char **sError)
 {
 	RdpReader Reader(pList, uBytes);
 	const uint uCount = Reader.Dword();
@@ -83,7 +83,7 @@ bool RdpFilesIn::Create(const byte *pList, uint uBytes, const RDPTIMEZONE *pZone
 			*sError = "copied files, but the list is damaged";
 			return false;
 		}
-		if(!this->AddEntry(&Entry, uIndex, pZone))
+		if(!this->AddEntry(&Entry, uIndex))
 		{
 			return false;
 		}
@@ -99,7 +99,7 @@ bool RdpFilesIn::Create(const byte *pList, uint uBytes, const RDPTIMEZONE *pZone
 }
 
 //False without memory. A name that is not one inside the list is left out.
-bool RdpFilesIn::AddEntry(RdpReader *pIn, uint uIndex, const RDPTIMEZONE *pZone)
+bool RdpFilesIn::AddEntry(RdpReader *pIn, uint uIndex)
 {
 	SYSFILEINFO Info;
 	char sPath[APPLICATION_MAX_PATH];
@@ -109,7 +109,7 @@ bool RdpFilesIn::AddEntry(RdpReader *pIn, uint uIndex, const RDPTIMEZONE *pZone)
 	pIn->Skip(32);
 	const uint uAttributes = pIn->Dword();
 	pIn->Skip(16);
-	RdpTimes::FromWindows((uHas & ENTRY_HAS_TIME) ? pIn->Long() : (pIn->Skip(8), 0), pZone, &Info.Modified);
+	RdpTimes::FromWindows((uHas & ENTRY_HAS_TIME) ? pIn->Long() : (pIn->Skip(8), 0), &Info.Modified);
 	Info.Created = Info.Modified;
 	const bool bDirectory = (uHas & ENTRY_HAS_ATTRIBUTES) && (uAttributes & WINDOWS_DIRECTORY);
 	Info.uAttributes = FILEATTRIB_USED | (bDirectory ? FILEATTRIB_DIRECTORY : 0);

@@ -140,7 +140,7 @@ Data.Lock(0, 1, FILE_LOCK_NONE);
 | `bool DeleteDirectory(const char *sPath)` | Deletes an empty directory |
 | `CopyFile()`, `CopyTree()`, `CountTree()`, `DeleteTree()`, `Move()` | [Files and whole directories](#copying-moving-and-deleting) |
 | `bool Rename(const char *sFrom, const char *sTo)` | Renames or moves a file or directory, on the same disk. Never replaces one that exists. `Move()` also goes to another disk |
-| `bool SetFileTime(const char *sPath, const SYSFILETIME *pModified)` | When it was changed last. The file must be closed |
+| `bool SetFileTime(const char *sPath, const SYSFILETIME *pModified)` | When it was changed last, in UTC. The file must be closed |
 | `bool SetAttributes(const char *sPath, uint uAttributes)` | Which of `FILEATTRIB_HIDDEN` and `FILEATTRIB_READONLY` it has now. Take those of `GetFileInfo()` and change one |
 | `bool MakeTemporary(const char *sPath, char *sOut)`<br>`bool Replace(const char *sTemporary, const char *sPath)` | [Saving safely](#saving-without-losing-the-old-file) |
 | `uint LastError()`<br>`const char *LastErrorText()`<br>`const char *ErrorText(uint uError)` | Why the last call failed, see [Errors](#errors) |
@@ -157,10 +157,10 @@ While a directory is read, do not make or delete files in it: collect the names 
 
 | Member | Meaning |
 |---|---|
-| `char sName[FILE_MAX_NAME]` | The name, without the path. Up to `FILE_MAX_NAME` (96) with the 0 |
+| `char sName[FILE_MAX_NAME]` | The name, without the path. UTF-8, up to `FILE_MAX_NAME` (256) bytes with the 0 |
 | `uint uAttributes` | `FILEATTRIB_DIRECTORY` (2), `FILEATTRIB_READONLY` (4), `FILEATTRIB_HIDDEN` (8). `FILEATTRIB_USED` (1) is always there |
 | `ui64 uSize` | In bytes, 0 for a directory |
-| `SYSFILETIME Created`<br>`SYSFILETIME Modified` | A `SYSFILETIME`: `uYear`, `uMonth`, `uDay`, `uHour`, `uMinute`, `uSecond` |
+| `SYSFILETIME Created`<br>`SYSFILETIME Modified` | A `SYSFILETIME`: `uYear`, `uMonth`, `uDay`, `uHour`, `uMinute`, `uSecond`. In UTC, see [Preferences](Preferences.md) for the clock of the user |
 
 Explore and Desktop only display a hidden file when the [user wants to see those](../Guide/Desktop.md#hidden-files). Nothing else treats it differently: it can be opened, and `dir` lists it.
 A copy of a hidden file is hidden too, and so is the new file after `Replace()`.
@@ -177,6 +177,42 @@ A copy of a hidden file is hidden too, and so is the new file after `Replace()`.
 | `char sName[DISK_NAME_SIZE]` | Of `DISKTYPE_SERVED`, like `C on LAPTOP`. Empty for the others |
 
 `CD_DISK_LETTER` is `'D'`, and `BOOT_DISK_LETTER` is `'X'`.
+
+## Watching a directory
+
+A program that shows what is in a directory asks the kernel to tell it about changes, and does not read the directory again and again:
+
+```cpp
+const uint uWatch = FileSystem::Watch("C:\\Temp");
+SYSFILEEVENT Event;
+while(FileSystem::NextChange(uWatch, &Event))	//Waits for the next one. Ctrl+C ends it.
+{
+	printf("\n%u %s", Event.uAction, Event.sName);
+}
+FileSystem::StopWatching(uWatch);
+```
+
+| Function | What it does |
+|---|---|
+| `uint FileSystem::Watch(const char *sPath, uint uFlags = 0)` | Starts watching a directory. With `FILEWATCH_SUBTREE` also everything below it. 0 if it is no directory |
+| `bool FileSystem::NextChange(uint uWatch, SYSFILEEVENT *pOut, uint uTimeout = WAIT_FOREVER)` | The next event, `false` when the time is up. A timeout of 0 does not wait |
+| `bool FileSystem::HasChanged(uint uWatch)` | Takes all events that wait, `true` if there was one. For a timer that reads the directory again |
+| `void FileSystem::StopWatching(uint uWatch)` | Ends it. It also ends with the process |
+
+A watch is a [channel](Channels.md), so `Channel::Wait()` waits for several watches and other channels at once.
+
+| `uAction` | `sName`, within the watched directory |
+|---|---|
+| `FILEEVENT_ADDED` | A new file or directory |
+| `FILEEVENT_REMOVED` | One that was deleted |
+| `FILEEVENT_CHANGED` | A file that was written or made shorter, or whose time or attributes were set. It comes while the file is still open |
+| `FILEEVENT_RENAMED_FROM`, `FILEEVENT_RENAMED_TO` | The old and the new name. Something moved in from elsewhere is only the second one |
+| `FILEEVENT_OVERFLOW` | Empty. More than `FILEWATCH_MAX_QUEUED` (256) events waited and some are lost: read the directory again |
+| `FILEEVENT_GONE` | Empty. The watched directory was deleted or renamed, nothing more comes |
+
+The same event twice in a row, like many writes to one file, is kept once. Events are about what programs do: not about what the kernel
+writes itself, like its log, nor about a disk that is formatted, repaired or taken out. `FileSystem::GetChanges()` of a
+[disk](Disks.md) notices those too.
 
 ## Copying, moving and deleting
 
@@ -324,6 +360,6 @@ or deleting anything: each call changes it. Each thread has its own.
 
 ## Names
 
-Up to 95 characters. `\` and `/` separate directories, so a name can not have them, and neither a `:` or control characters. `.` and `..` are not
+Up to 255 bytes of UTF-8. `\` and `/` separate directories, so a name can not have them, and neither a `:` or control characters. `.` and `..` are not
 names for the kernel: `FullPath()` takes them out. Capitals are kept, but `Notes.txt` and `NOTES.TXT` are the same file. The
 [format of the disk](../Kernel/SFS-Format.md) has the details.

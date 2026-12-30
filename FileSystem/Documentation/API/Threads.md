@@ -58,7 +58,7 @@ extern "C" int ApplicationMain(void)
 | `void GetThreadStack(void **ppLowest, uintptr_t *pBytes)` | The addresses that the stack of this thread can use: the lowest one, and how many bytes. That of the first thread grows down to there as it is used |
 | `void YieldThread()` | Lets another thread run, if one is ready |
 | `uint GetCpuCount()` | How many threads can run at once |
-| `uint GetCpuInfo(SYSCPUINFO *pOut, uint uMaxCount)` | Fills a `SYSCPUINFO` for each CPU, and returns how many there are: `uTime` and `uIdleTime`, in milliseconds since the start. The difference between two calls tells how busy it was |
+| `uint GetCpuInfo(SYSCPUINFO *pOut, uint uMaxCount)` | Fills a `SYSCPUINFO` for each CPU, and returns how many there are: `uTime` and `uIdleTime` (`ui64`), in milliseconds since the start. The difference between two calls tells how busy it was |
 | `bool GetInterruptInfo(uint uIndex, SYSINTERRUPTINFO *pOut)` | Fills a `SYSINTERRUPTINFO`: a kind of interrupt, the CPU that gets it, and how often each CPU got it. False after the last |
 | `bool SetInterruptCpu(uint uIrq, uint uCpu)` | That CPU handles the interrupts of a device from now on. False if that is not possible |
 | `uint GetCpuFeatures()` | What applications can use: `CPUFEATURE_SSE2`, which every 64-bit processor has. The kernel keeps the SSE registers of every thread |

@@ -45,7 +45,7 @@ public:
 
 private:
 	uint FindTop(const SYSCONSOLEINFO *pInfo);
-	void DrawRow(uint uRow, const ushort *pCells, uint uWidth);
+	void DrawRow(uint uRow, const SCREENCELL *pCells, uint uWidth);
 	void ScrollUp(void);
 	void PlaceCursor(const SYSCONSOLEINFO *pInfo);
 
@@ -63,7 +63,7 @@ private:
 
 	uint uColumns;
 	uint uRows;
-	ushort *pShown;				//What the terminal displays, uRows lines of uColumns characters with their colors.
+	SCREENCELL *pShown;				//What the terminal displays, uRows lines of uColumns characters with their colors.
 	bool bDrawAll;
 	uint uTop;					//The line at its top, as the console counts them.
 

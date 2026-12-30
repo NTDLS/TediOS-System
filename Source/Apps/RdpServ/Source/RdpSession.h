@@ -80,7 +80,7 @@ private:
 	uint uFollowedAt;
 	bool bTooLarge;					//The screen is larger than the window, since:
 	uint uTooLargeAt;
-	ushort *pText;					//Of the screen in text mode, SCREEN_TEXT_BYTES.
+	SCREENCELL *pText;					//Of the screen in text mode, SCREEN_TEXT_BYTES.
 	const Font *pFont;
 	const Font *pLargeFont;
 	byte *pPacket;					//For the picture, PICTURE_BUFFER bytes.

@@ -70,6 +70,9 @@ private:
 	uint uDataEnd;		//Where the directory starts, all files are before it.
 	byte *pIn;
 	byte *pOut;
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -24,6 +24,9 @@ private:
 	uint uColumn;
 	uint uLines;						//Since the last key.
 	bool bStopped;
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

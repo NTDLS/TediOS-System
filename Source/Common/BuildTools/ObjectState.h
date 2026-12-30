@@ -33,6 +33,9 @@ private:
 	//Many files include the same headers, so each is only looked up once.
 	StringSet Paths;
 	List<String> Stamps;
+
+private:
+	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

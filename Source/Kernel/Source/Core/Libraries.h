@@ -29,6 +29,7 @@ typedef struct _tag_Library_Set {
 	LIBRARY *pLibraries[BINARY_MAX_LIBRARIES];
 	uint uCount;
 	char sFailed[LIBRARY_NAME_SIZE];	//The one that could not be used.
+	uint uNeededVersion;				//TEDIOS_VERSION() that it was built for, after PROCESS_TOO_NEW.
 } LIBRARYSET;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

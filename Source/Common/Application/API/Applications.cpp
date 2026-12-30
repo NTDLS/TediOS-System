@@ -81,8 +81,15 @@ const char *StartErrorText(uint uResult)
 			return sText;
 		case PROCESS_INVALID:
 			return "is not an application, or it is damaged";
-		case PROCESS_WRONG_VERSION:
-			return "was built for another version of TediOS";
+		case PROCESS_TOO_OLD:
+			snprintf(sText, sizeof(sText), "was built for an older TediOS than %u, build it again", TEDIOS_ABI_MAJOR);
+			return sText;
+		case PROCESS_TOO_NEW:
+		{
+			const uint uVersion = (uint)SysCall(SYS_PROCESS_GETFAILEDVERSION);
+			snprintf(sText, sizeof(sText), "needs TediOS %u.%u or newer", TEDIOS_VERSION_MAJOR(uVersion), TEDIOS_VERSION_MINOR(uVersion));
+			return sText;
+		}
 		case PROCESS_NO_MEMORY:
 			return "needs more memory than there is";
 		case PROCESS_NO_LIBRARY:

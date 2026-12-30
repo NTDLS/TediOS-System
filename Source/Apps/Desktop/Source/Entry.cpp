@@ -99,8 +99,8 @@ extern "C" int ApplicationMain(void)
 		return 1;
 	}
 	uint uWidth, uHeight;
-	DesktopFiles::Resolution(&uWidth, &uHeight);
-	if(!Application::CreateDesktop(DesktopFiles::Color(), uWidth, uHeight))
+	DesktopSettings::Resolution(&uWidth, &uHeight);
+	if(!Application::CreateDesktop(DesktopSettings::Color(), uWidth, uHeight))
 	{
 		return 1;
 	}

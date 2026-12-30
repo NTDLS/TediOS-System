@@ -78,8 +78,8 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Files of TediOS have local times, and SFTP has the seconds since 1970 in UTC.
 namespace SftpTime {
-	uint ToUnix(Preferences *pPreferences, const SYSFILETIME *pTime);	//0 if there is none.
-	void FromUnix(Preferences *pPreferences, uint uTime, SYSFILETIME *pOut);
+	uint ToUnix(const SYSFILETIME *pTime);	//0 if there is none.
+	void FromUnix(uint uTime, SYSFILETIME *pOut);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

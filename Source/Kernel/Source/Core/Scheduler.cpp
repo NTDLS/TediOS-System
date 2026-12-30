@@ -127,17 +127,17 @@ bool Scheduler::IsFirstCpu(void)
 	return GDT_CpuIndex() == 0;
 }
 
-uint Scheduler::IdleTime(uint uIndex)
+ui64 Scheduler::IdleTime(uint uIndex)
 {
 	//With the lock, so that the idle thread does not start or stop between the two parts of the sum.
 	const uint uFlags = Irq_Save();
 	Spin_Acquire(&gSchedulerLock);
 	const PERCPU *pCpu = &gCpus[uIndex];
-	uint uTime = 0;
+	ui64 uTime = 0;
 	if(pCpu->pIdle)
 	{
 		ui64 uMicroseconds = pCpu->pIdle->uCpuMicroseconds + ((pCpu->pCurrent == pCpu->pIdle) ? GetMicroseconds() - pCpu->pIdle->uRunStartMicroseconds : 0);
-		uTime = (uint)(uMicroseconds / 1000);
+		uTime = uMicroseconds / 1000;
 	}
 	Spin_Release(&gSchedulerLock);
 	Irq_Restore(uFlags);
@@ -854,7 +854,7 @@ uint Scheduler::ListThreads(THREADINFO *pOut, uint uMaxCount)
 		pInfo->uProcess = pThread->pProcess ? pThread->pProcess->uId : 0;
 		pInfo->uState = pThread->uState; //THREADSTATE_* are the same numbers.
 		pInfo->uCpu = pThread->uCpu;
-		pInfo->uCpuTime = (uint)(pThread->uCpuMicroseconds / 1000);
+		pInfo->uCpuTime = pThread->uCpuMicroseconds / 1000;
 		pInfo->uSysCall = pThread->uSysCall;
 		pInfo->uMutexes = pThread->uMutexCount;
 		pInfo->uQueue = (uintptr_t)pQueue;
@@ -976,7 +976,7 @@ void Scheduler::DumpThreads(void)
 				strcat(sWait, sTime);
 			}
 		}
-		Serial->Log("  %u %s, process %u, %s on CPU %u, %u ms CPU, system call %s, %u mutexes%s", pText->uId, pText->sName, pText->uProcess,
+		Serial->Log("  %u %s, process %u, %s on CPU %u, %llu ms CPU, system call %s, %u mutexes%s", pText->uId, pText->sName, pText->uProcess,
 			sStates[pText->uState <= THREAD_DEAD ? pText->uState : 0], pText->uCpu, pText->uCpuTime, sSysCall, pText->uMutexes, sWait);
 	}
 	AtomicStore(&uBusy, 0);

@@ -5,7 +5,7 @@
 /*
     The names and times of files of Windows, as TediOS has them.
 
-    Names are Unicode there, and code page 437 here. A name with other characters, or a longer one than TediOS can have, gets another one: "R_sum_~3F2A.txt".
+    Names are UTF-16 there, and UTF-8 here. A name with characters that a file can not have, or a longer one than TediOS can have, gets another one: "R_sum_~3F2A.txt".
         The table remembers which one it is, so that the file can still be used.
     Times are those of the time zone of the client, which it tells at the start.
 */
@@ -27,8 +27,8 @@ typedef struct _tag_Rdp_Time_Zone {
 } RDPTIMEZONE;
 
 namespace RdpTimes {
-	void FromWindows(ui64 uTime, const RDPTIMEZONE *pZone, SYSFILETIME *pOut);
-	ui64 ToWindows(const SYSFILETIME *pTime, const RDPTIMEZONE *pZone);
+	void FromWindows(ui64 uTime, SYSFILETIME *pOut);
+	ui64 ToWindows(const SYSFILETIME *pTime);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -39,6 +39,9 @@ public:
 	~RdpNames(void);
 
 	//The name of a file in a directory of TediOS, which has no "\" at the end but for the root. sOut has FILE_MAX_NAME characters. False if it is none.
+	//A code point as the one or two units of UTF-16, and returns how many.
+	static uint Units(uint uCode, ushort *pOut);
+
 	bool FromWindows(const char *sDirectory, const byte *pUnits, uint uUnits, char *sOut);
 
 	//A path of TediOS that starts with "\". Without a null.

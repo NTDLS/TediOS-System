@@ -123,6 +123,10 @@ no [recent file](#recent-files).
 
 ## OpenFileDialog and SaveFileDialog
 
+The path at the top is a [PathBar](../Controls/PathBar.md): click a directory in it to go there, or click at its right, or press Ctrl+L, to type
+one, with completion. It can be relative to the directory that is displayed. The path of a file goes to its directory and puts its name in
+*File name*. Typed paths are not kept. *DirectoryDialog* has the same.
+
 ```cpp
 OpenFileDialog Dialog;
 Dialog.SetDirectory("C:\\Docs");

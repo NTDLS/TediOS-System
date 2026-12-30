@@ -14,7 +14,7 @@
 class FontSample : public Control {
 public:
 	virtual const char *TypeName(void) { return "FontSample"; }
-	FontSample(void) { this->pFont = NULL; }
+	FontSample(void);
 	void SetFont(const Font *pFont) { this->pFont = pFont; this->Invalidate(); }
 
 protected:
@@ -22,6 +22,14 @@ protected:
 
 private:
 	const Font *pFont;
+
+protected:
+	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
+	virtual void ReservedFontSample1(void);
+	virtual void ReservedFontSample2(void);
+
+private:
+	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
