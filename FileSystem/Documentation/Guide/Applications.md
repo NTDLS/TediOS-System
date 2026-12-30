@@ -132,7 +132,7 @@ below displays what the compiler says. An error that names a line marks it, and 
 
 ### package
 
-`package <script> [output]` compiles a [setup script](../Libraries/Setup.md) into a setup file, `{Name}-Setup.bxe` next to the script.
+`package <script> [output]` compiles a [setup script](../Libraries/Setup.md) into a setup file, `{Name}-Setup.bxe` next to the script. There is one [for Windows](../Libraries/Setup.md) too.
 
 ### markdown
 

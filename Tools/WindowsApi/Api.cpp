@@ -532,9 +532,15 @@ const char *GetCurrentDirectory(void)
 	return NULL;
 }
 
+//A name of its own on each call, as in TediOS.
 bool FileSystem::MakeTemporary(const char *sPath, char *sOut)
 {
-	return snprintf(sOut, APPLICATION_MAX_PATH, "%s.new", sPath) < APPLICATION_MAX_PATH;
+	static uint uCount;
+	static Mutex CountMutex;
+	CountMutex.Lock();
+	const uint uNumber = ++uCount;
+	CountMutex.Unlock();
+	return snprintf(sOut, APPLICATION_MAX_PATH, "%s.%u.new", sPath, uNumber) < APPLICATION_MAX_PATH;
 }
 
 bool FileSystem::Replace(const char *sTemporary, const char *sPath)

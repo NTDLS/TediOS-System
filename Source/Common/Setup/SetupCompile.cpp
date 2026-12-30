@@ -141,6 +141,10 @@ static void SourcePath(const char *sScriptDirectory, const char *sPath, char *sO
 	else{
 		snprintf(sOut, APPLICATION_MAX_PATH, "%s\\%s", sScriptDirectory, sPath);
 	}
+	for(char *pChar = sOut; *pChar; pChar++)
+	{
+		*pChar = (*pChar == '/') ? '\\' : *pChar;	//As scripts written on Windows may have it.
+	}
 }
 
 //One item of "files:".
