@@ -231,7 +231,6 @@ Trash Bin when the user wants that. `ViewSettings::IsDisplayed(&Info)` is `false
 |---|---|
 | `bool Get(uint uSetting)`<br>`bool Set(uint uSetting, bool bValue)` | One of the settings below. `Set()` writes it to the file: `false` with `FileSystem::LastErrorText()` |
 | `bool ShowExtensions(void)`<br>`bool ShowHidden(void)` | Are extensions of known types, and files with `FILEATTRIB_HIDDEN`, displayed? |
-| `bool SetShowExtensions(bool bShow)`<br>`bool SetShowHidden(bool bShow)` | Writes it to the file |
 | `bool IsHidden(const SYSFILEINFO *pInfo)`<br>`bool IsDisplayed(const SYSFILEINFO *pInfo)` | One file: is it hidden, and is it displayed all the same? |
 | `bool Check(void)` | For a timer: reads the settings again if the file has changed. `true` if one of them is another one now |
 | `bool ClearTypedPaths(void)` | Forgets what was typed in the path bar of Explore |
@@ -247,6 +246,8 @@ Trash Bin when the user wants that. `ViewSettings::IsDisplayed(&Info)` is `false
 | `VIEW_SHOW_TREE` | `showDirectoryTree` | `true` |
 | `VIEW_SHOW_STATUS` | `showStatusBar` | `true` |
 | `VIEW_REMEMBER_PATHS` | `rememberTypedPaths` | `true` |
+
+Setting `VIEW_REMEMBER_PATHS` to `false` also deletes the typed paths.
 
 `VIEW_SETTINGS` is how many there are. `TYPED_PATHS_FILE` is the file with the typed paths, in the directory of Explore.
 

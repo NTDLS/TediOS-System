@@ -78,7 +78,8 @@ bool ViewSettings::Set(uint uSetting, bool bValue)
 	}
 	gRead = false;
 	(void)Check();
-	return true;
+	//Nobody wants them kept then.
+	return uSetting != VIEW_REMEMBER_PATHS || bValue || ClearTypedPaths();
 }
 
 bool ViewSettings::IsHidden(const SYSFILEINFO *pInfo)

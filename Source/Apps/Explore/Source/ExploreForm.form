@@ -11,7 +11,6 @@ Controls:
         Text: "&Edit"
       ViewMenu:
         Text: "&View"
-        Opening: OnViewOpening
         Items:
           BackItem:
             Text: "&Back"
@@ -37,14 +36,6 @@ Controls:
             Shortcut: F5
             Click: OnRefresh
           Separator1:
-            Type: Separator
-          ExtensionsItem:
-            Text: "File name &extensions"
-            Click: OnShowExtensions
-          HiddenItem:
-            Text: "&Hidden files"
-            Click: OnShowHidden
-          Separator8:
             Type: Separator
           PreferencesItem:
             Text: "&Preferences..."
@@ -175,27 +166,10 @@ Controls:
         Click: OnProperties
       Separator7:
         Type: Separator
-      ViewButton:
-        Icon: Icons/View_16.png
-        Text: View
-        Hint: What is displayed
-        DropDown: true
-        Click: OnViewButton
-  # What the View button opens.
-  ViewDrop:
-    Type: ContextMenu
-    Opening: OnViewOpening
-    Items:
-      DropExtensionsItem:
-        Text: "File name &extensions"
-        Click: OnShowExtensions
-      DropHiddenItem:
-        Text: "&Hidden files"
-        Click: OnShowHidden
-      Separator9:
-        Type: Separator
-      DropPreferencesItem:
-        Text: "&Preferences..."
+      PreferencesButton:
+        Icon: Icons/Preferences_16.png
+        Text: Preferences
+        Hint: What is displayed, and how
         Click: OnPreferences
   Tree:
     Type: TreeView

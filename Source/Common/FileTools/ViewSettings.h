@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     How the user wants files to be displayed and handled, in Explore and on the desktop: the tab "Files" of Preferences. The settings are in
-        Settings.yaml of Desktop, and the View menu of Explore changes two of them:
+        Settings.yaml of Desktop:
 
         if(ViewSettings::IsDisplayed(&Info)) ...                    //Not a hidden file, or the user wants to see those too.
         if(ViewSettings::Get(VIEW_SINGLE_CLICK)) ...
@@ -24,7 +24,7 @@
 #define VIEW_START_IN_LAST		5	//startInLastDirectory: Explore without a path opens where it was.
 #define VIEW_SHOW_TREE			6	//showDirectoryTree. On by default.
 #define VIEW_SHOW_STATUS		7	//showStatusBar. On by default.
-#define VIEW_REMEMBER_PATHS		8	//rememberTypedPaths. On by default.
+#define VIEW_REMEMBER_PATHS		8	//rememberTypedPaths. On by default. Turning it off deletes the paths.
 #define VIEW_SETTINGS			9
 
 #define TYPED_PATHS_FILE		"TypedPaths.yaml"	//In the directory of Explore: what was typed in its path bar.
@@ -36,8 +36,6 @@ namespace ViewSettings {
 
 	inline bool ShowExtensions(void) { return !Get(VIEW_HIDE_EXTENSIONS); }
 	inline bool ShowHidden(void) { return Get(VIEW_SHOW_HIDDEN); }
-	inline bool SetShowExtensions(bool bShow) { return Set(VIEW_HIDE_EXTENSIONS, !bShow); }
-	inline bool SetShowHidden(bool bShow) { return Set(VIEW_SHOW_HIDDEN, bShow); }
 
 	bool IsHidden(const SYSFILEINFO *pInfo);
 	bool IsDisplayed(const SYSFILEINFO *pInfo);

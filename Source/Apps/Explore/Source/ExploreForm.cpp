@@ -899,7 +899,9 @@ void ExploreForm::UpdateStatus(void)
 		else{
 			char sSize[24];
 			FileSizeText(sSize, sizeof(sSize), pInfo->uSize);
-			snprintf(sText, sizeof(sText), "%s, %s", pInfo->sName, sSize);
+			char sName[FILE_MAX_NAME];
+			FilePaths::DisplayName(pInfo->sName, sName);	//As the list has it.
+			snprintf(sText, sizeof(sText), "%s, %s", sName, sSize);
 		}
 		this->Status.SetText(sText);
 	}
@@ -1038,25 +1040,6 @@ bool ExploreForm::TreeIsSource(void)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //The commands:
 
-void ExploreForm::OnViewOpening(Component *pSender)
-{
-	this->ExtensionsItem->SetChecked(ViewSettings::ShowExtensions());
-	this->HiddenItem->SetChecked(ViewSettings::ShowHidden());
-	this->DropExtensionsItem->SetChecked(ViewSettings::ShowExtensions());
-	this->DropHiddenItem->SetChecked(ViewSettings::ShowHidden());
-}
-
-//Its menu drops down below the button. A second click closes it, as with the menu bar.
-void ExploreForm::OnViewButton(Component *pSender)
-{
-	if(this->ViewDrop.WasJustClosed())
-	{
-		return;
-	}
-	const Rect rButton = this->ViewButton->Area();
-	this->ViewDrop.Show(&this->CommandBar, rButton.iX, rButton.Bottom());
-}
-
 void ExploreForm::OnBack(Component *pSender)
 {
 	this->Travel(true);
@@ -1093,27 +1076,6 @@ void ExploreForm::OnSearch(Component *pSender)
 	this->sSearch[sizeof(this->sSearch) - 1] = '\0';
 	(void)this->UpdateList();
 	this->UpdateStatus();
-}
-
-//These two are for Desktop too: the settings are its own.
-void ExploreForm::OnShowExtensions(Component *pSender)
-{
-	if(!ViewSettings::SetShowExtensions(!ViewSettings::ShowExtensions()))
-	{
-		this->Fail("Could not write", "the settings of Desktop");
-		return;
-	}
-	this->FillList();
-}
-
-void ExploreForm::OnShowHidden(Component *pSender)
-{
-	if(!ViewSettings::SetShowHidden(!ViewSettings::ShowHidden()))
-	{
-		this->Fail("Could not write", "the settings of Desktop");
-		return;
-	}
-	this->Refresh();
 }
 
 void ExploreForm::OnAddress(Component *pSender)

@@ -23,7 +23,7 @@ color: "#306080"
 ```
 
 Files of known types are displayed without their extension, on the desktop and in [Explore](Applications.md#explore): `.lnk`, `.bxe`, and those of
-`System\Associations.yaml`. With this, which [*Files*](#files) and the View menu of Explore change, they have the whole name of their file, and a shortcut does not
+`System\Associations.yaml`. With this, which [*Files*](#files) changes, they have the whole name of their file, and a shortcut does not
 have the one that it says:
 
 ```yaml
@@ -32,8 +32,8 @@ hideExtensions: false
 
 ### Hidden files
 
-A file or directory with *Hidden* in its *Properties* is not displayed on the desktop, in its menus and in Explore. *Hidden files* in the View menu of Explore displays them
-in gray, and is this setting:
+A file or directory with *Hidden* in its *Properties* is not displayed on the desktop, in its menus and in Explore. *Show hidden files and directories* on
+[the tab *Files*](#files) displays them in gray, and is this setting:
 
 ```yaml
 showHiddenFiles: true
@@ -89,7 +89,7 @@ How Explore and the desktop display and handle files. The settings are in `Apps\
 | *Open each directory in a new form* | Off | In Explore. A directory that another one has comes to the front |
 | *Open in the directory that was displayed last* | Off | For Explore without a path |
 | *Show the directory tree*, *Show the status bar* | On | In Explore |
-| *Remember typed paths* | On | What is typed in the path bar of Explore. *Clear* forgets it at once |
+| *Remember typed paths* | On | What is typed in the path bar of Explore. Turning it off deletes what was kept, and so does *Clear*, at once |
 
 ## Shortcuts
 

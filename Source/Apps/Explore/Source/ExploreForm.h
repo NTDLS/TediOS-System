@@ -108,8 +108,6 @@ private:
 	void OnListSort(Component *pSender);
 	void OnColumnResized(Component *pSender);
 	void OnBar(Component *pSender);
-	void OnViewOpening(Component *pSender);
-	void OnViewButton(Component *pSender);
 	void OnBack(Component *pSender);
 	void OnForward(Component *pSender);
 	void OnSearch(Component *pSender);
@@ -122,8 +120,6 @@ private:
 	void OnRename(Component *pSender);
 	void OnDelete(Component *pSender);
 	void OnProperties(Component *pSender);
-	void OnShowExtensions(Component *pSender);
-	void OnShowHidden(Component *pSender);
 	void OnTrashActivate(Component *pSender);
 	void OnRestore(Component *pSender);
 	void OnEmpty(Component *pSender);
