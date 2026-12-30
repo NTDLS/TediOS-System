@@ -1,0 +1,47 @@
+Text: Setup Editor
+ClientSize: [760, 520]
+MinimumSize: [420, 320]
+Controls:
+  Bar:
+    Type: ToolBar
+    Location: [0, 0]
+    Size: [760, 28]
+    Anchor: [Left, Top, Right]
+    Buttons:
+      NewButton:
+        Icon: Icons/New_16.png
+        Text: New
+        Hint: New script (Ctrl+N)
+        Click: OnNew
+      OpenButton:
+        Icon: Icons/Open_16.png
+        Text: Open
+        Hint: Open (Ctrl+O)
+        Click: OnOpen
+      SaveButton:
+        Icon: Icons/Save_16.png
+        Text: Save
+        Hint: Save (Ctrl+S)
+        Click: OnSave
+      CompileButton:
+        Icon: Icons/Compile_16.png
+        Text: Compile
+        Hint: Compile into a setup file (F7)
+        Click: OnCompile
+      RunButton:
+        Icon: Icons/Run_16.png
+        Text: Run
+        Hint: Compile, and start the setup (F5)
+        Click: OnRun
+  Editor:
+    Type: ScintillaEditor
+    Include: Common/Scintilla/ScintillaEditor.h
+    Location: [0, 28]
+    Size: [760, 372]
+    Anchor: [Left, Top, Right, Bottom]
+  Output:
+    Type: ListBox
+    Location: [0, 402]
+    Size: [760, 118]
+    Anchor: [Left, Right, Bottom]
+    ItemActivated: OnMessage

@@ -50,6 +50,7 @@ static const COMMANDTEXT gCommands[] = {
 	{ FILECOMMAND_EMPTY_TRASH, 3, "E&mpty the Trash Bin...", 0, 0 },
 	{ FILECOMMAND_EXTRACT, 4, "&Extract here", 0, 0 },
 	{ FILECOMMAND_ADD_TO_ZIP, 4, "Add to &zip...", 0, 0 },
+	{ FILECOMMAND_APPLICATIONS, 4, NULL, 0, 0 },
 	{ FILECOMMAND_NEW_DIRECTORY, 5, "&New directory...", KEY_N, KEYMOD_CTRL | KEYMOD_SHIFT },
 	{ FILECOMMAND_DISK_PROPERTIES, 6, "D&isk properties...", 0, 0 },
 	{ FILECOMMAND_PROPERTIES, 6, "Propert&ies...", KEY_RETURN, KEYMOD_ALT }
@@ -62,6 +63,7 @@ FileCommands::FileCommands(void)
 	this->pView = NULL;
 	this->uItems = 0;
 	this->uOpenWith = 0;
+	this->uApplications = 0;
 	this->sDropDirectory[0] = '\0';
 	this->pDropMove = this->DropMenu.Add("&Move here", this, &FileCommands::OnDropMove);
 	this->pDropCopy = this->DropMenu.Add("&Copy here", this, &FileCommands::OnDropCopy);
@@ -76,6 +78,10 @@ FileCommands::~FileCommands(void)
 	{
 		delete this->pOpenWith[uMenu];
 	}
+	for(uint uMenu = 0; uMenu < this->uApplications; uMenu++)
+	{
+		delete this->pApplications[uMenu];
+	}
 }
 
 void FileCommands::AddTo(ContextMenu *pMenu, uint uCommands, bool bShortcuts)
@@ -87,6 +93,19 @@ void FileCommands::AddTo(ContextMenu *pMenu, uint uCommands, bool bShortcuts)
 		const COMMANDTEXT *pCommand = &gCommands[uIndex];
 		if(!(uCommands & pCommand->uCommand) || this->uItems >= FILECOMMANDS_MAX_ITEMS)
 		{
+			continue;
+		}
+		//Their items come with their own line, when there are any: the groups around this place stay as they are.
+		if(pCommand->uCommand == FILECOMMAND_APPLICATIONS)
+		{
+			if(this->uApplications < FILECOMMANDS_MAX_MENUS)
+			{
+				ApplicationMenu *pNew = new ApplicationMenu();
+				pNew->AddTo(pMenu);
+				pNew->Chosen.Add(this, &FileCommands::OnApplication);
+				this->bEmptyPlace[this->uApplications] = !(uCommands & FILECOMMAND_OPEN);
+				this->pApplications[this->uApplications++] = pNew;
+			}
 			continue;
 		}
 		if(bAny && pCommand->uGroup != uGroup)
@@ -197,6 +216,29 @@ void FileCommands::OnOpening(Component *pSender)
 	{
 		this->pOpenWith[uMenu]->SetFile(this->pView->OwnerForm(), (uUsable & FILECOMMAND_OPEN_WITH) ? Selected.Get(0) : NULL);
 	}
+	//Only the menu that opens reads the file of the applications. Nothing of theirs is for the Trash Bin.
+	for(uint uMenu = 0; uMenu < this->uApplications; uMenu++)
+	{
+		if(this->pApplications[uMenu]->Menu() != pSender)
+		{
+			continue;
+		}
+		char sDirectory[APPLICATION_MAX_PATH];
+		this->pView->CurrentDirectory(sDirectory);
+		bool bTrash = TrashBin::IsTrash(sDirectory) || TrashBin::IsInside(sDirectory);
+		for(uint uPath = 0; uPath < Selected.Count() && !bTrash; uPath++)
+		{
+			bTrash = TrashBin::IsTrash(Selected.Get(uPath));
+		}
+		PathList None;
+		if(bTrash)
+		{
+			this->pApplications[uMenu]->Empty();
+		}
+		else{
+			this->pApplications[uMenu]->Fill(this->bEmptyPlace[uMenu] ? &None : &Selected, sDirectory);
+		}
+	}
 }
 
 void FileCommands::OnItem(Component *pSender)
@@ -211,6 +253,26 @@ void FileCommands::OnOpenWith(Component *pSender)
 	uint uId;
 	this->pView->CurrentDirectory(sDirectory);
 	if(FileOpener::OpenWith(pChosen->ApplicationPath(), pChosen->File(), sDirectory, this->pView->OwnerForm(), &uId))
+	{
+		this->pView->ProcessStarted(uId);
+	}
+}
+
+void FileCommands::OnApplication(Component *pSender)
+{
+	ApplicationMenu *pChosen = static_cast<ApplicationMenu *>(pSender);
+	PathList Selected;
+	PathList None;
+	char sDirectory[APPLICATION_MAX_PATH];
+	uint uId;
+	this->pView->SelectedFiles(&Selected);
+	this->pView->CurrentDirectory(sDirectory);
+	bool bEmpty = false;
+	for(uint uMenu = 0; uMenu < this->uApplications; uMenu++)
+	{
+		bEmpty = bEmpty || (this->pApplications[uMenu] == pChosen && this->bEmptyPlace[uMenu]);
+	}
+	if(pChosen->Start(bEmpty ? &None : &Selected, sDirectory, this->pView->OwnerForm(), &uId))
 	{
 		this->pView->ProcessStarted(uId);
 	}

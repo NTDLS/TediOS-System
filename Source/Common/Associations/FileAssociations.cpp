@@ -184,22 +184,38 @@ static bool AddEntry(DataText *pOut, const DataText *pExtensions, const char *sK
 		&& AddText(pOut, "]\r\n");
 }
 
-//"icons:", which stays as it is.
-static bool AddIcons(DataText *pOut, const DataDocument *pDocument)
+//A change of "icons:".
+typedef struct _tag_Icon_Change {
+	const char *sExtension;
+	const char *sRemove;			//The small picture of the entry that loses the extension.
+	const DataText *pExtensions;	//Of a new entry at the front, NULL for none.
+	const DataText *pIcons;
+} ICONCHANGE;
+
+//"icons:", which stays as it is, but for pChange.
+static bool AddIcons(DataText *pOut, const DataDocument *pDocument, const ICONCHANGE *pChange)
 {
 	const DataNode *pList = pDocument->Find("icons");
-	if(!pList || !pList->First())
+	const bool bNew = pChange && pChange->pIcons;
+	if(!bNew && (!pList || !pList->First()))
 	{
 		return true;
 	}
 	bool bOk = AddText(pOut, "\r\nicons:\r\n");
-	for(const DataNode *pItem = pList->First(); pItem && bOk; pItem = pItem->Next())
+	if(bNew && bOk)
+	{
+		bOk = AddEntry(pOut, pChange->pExtensions, "icon", pChange->pIcons);
+	}
+	for(const DataNode *pItem = pList ? pList->First() : NULL; pItem && bOk; pItem = pItem->Next())
 	{
 		DataText Extensions;
 		DataText Icons;
 		Extensions.Init();
 		Icons.Init();
-		bOk = AddValues(&Extensions, pItem->Child("extensions"), NULL, NULL) && AddValues(&Icons, pItem->Child("icon"), NULL, NULL);
+		const DataNode *pFirst = FileAssociations::FirstValue(pItem->Child("icon"));
+		const bool bLoses = pChange && pChange->sRemove && pFirst && pFirst->Text() && strcmpi(pFirst->Text(), pChange->sRemove) == 0;
+		bOk = AddValues(&Extensions, pItem->Child("extensions"), bLoses ? pChange->sExtension : NULL, NULL)
+			&& AddValues(&Icons, pItem->Child("icon"), NULL, NULL);
 		if(bOk && Extensions.uLength && Icons.uLength)
 		{
 			bOk = AddEntry(pOut, &Extensions, "icon", &Icons);
@@ -212,9 +228,9 @@ static bool AddIcons(DataText *pOut, const DataDocument *pDocument)
 
 //The whole file, with pNew as the applications for the extension. It goes to the first association with the same applications, or else to
 //	one of its own at the end.
-static bool MakeFile(DataText *pOut, const DataDocument *pDocument, const char *sExtension, const DataText *pNew)
+static bool MakeFile(DataText *pOut, const DataDocument *pDocument, const char *sExtension, const DataText *pNew, const ICONCHANGE *pChange)
 {
-	bool bAdded = false;
+	bool bAdded = !pNew || !pNew->uLength;	//There is nothing to add then.
 	bool bOk = AddText(pOut, sHeader);
 	const DataNode *pList = pDocument->Find("associations");
 	for(const DataNode *pItem = pList ? pList->First() : NULL; pItem && bOk; pItem = pItem->Next())
@@ -243,7 +259,7 @@ static bool MakeFile(DataText *pOut, const DataDocument *pDocument, const char *
 		bOk = AddValue(&Extensions, sExtension) && AddEntry(pOut, &Extensions, "applications", pNew);
 		Extensions.Free();
 	}
-	return bOk && AddIcons(pOut, pDocument);
+	return bOk && AddIcons(pOut, pDocument, pChange);
 }
 
 //To a temporary file first, so the old one stays when the disk is full. NULL, or what went wrong.
@@ -270,6 +286,27 @@ static const char *WriteText(const char *sPath, const DataText *pText)
 	return NULL;
 }
 
+//Next to the other files of System when there is no file yet. bMade: the text is complete.
+static bool WriteFile(const DataText *pText, bool bMade, char *sWhy)
+{
+	char sPath[APPLICATION_MAX_PATH];
+	if(!FindSystemFile(ASSOCIATIONS_FILE, sPath))
+	{
+		if(!FindSystemFile(ASSOCIATIONS_DIRECTORY, sPath) || strlen(sPath) + sizeof(ASSOCIATIONS_FILE) > sizeof(sPath))
+		{
+			snprintf(sWhy, ASSOCIATIONS_WHY_SIZE, "There is no directory " ASSOCIATIONS_DIRECTORY ".");
+			return false;
+		}
+		strcat(sPath, ASSOCIATIONS_FILE + sizeof(ASSOCIATIONS_DIRECTORY) - 1);
+	}
+	const char *sError = bMade ? WriteText(sPath, pText) : "There is not enough memory";
+	if(sError)
+	{
+		snprintf(sWhy, ASSOCIATIONS_WHY_SIZE, "%s: %s.", sPath, sError);
+	}
+	return !sError;
+}
+
 bool FileAssociations::SetDefault(const char *sFile, const char *sApplication, char *sWhy)
 {
 	DataDocument Document;
@@ -294,32 +331,93 @@ bool FileAssociations::SetDefault(const char *sFile, const char *sApplication, c
 		return true;	//It is the first one already.
 	}
 
-	//Next to the other files of System, when there is no file yet.
-	char sPath[APPLICATION_MAX_PATH];
-	if(!FindSystemFile(ASSOCIATIONS_FILE, sPath))
-	{
-		if(!FindSystemFile(ASSOCIATIONS_DIRECTORY, sPath) || strlen(sPath) + sizeof(ASSOCIATIONS_FILE) > sizeof(sPath))
-		{
-			snprintf(sWhy, ASSOCIATIONS_WHY_SIZE, "There is no directory " ASSOCIATIONS_DIRECTORY ".");
-			return false;
-		}
-		strcat(sPath, ASSOCIATIONS_FILE + sizeof(ASSOCIATIONS_DIRECTORY) - 1);
-	}
-
 	DataText Applications;
 	DataText Text;
 	Applications.Init();
 	Text.Init();
 	const bool bMade = AddValue(&Applications, sApplication) && AddValues(&Applications, pOld, NULL, sApplication)
-		&& MakeFile(&Text, &Document, sExtension, &Applications);
-	const char *sError = bMade ? WriteText(sPath, &Text) : "There is not enough memory";
-	if(sError)
-	{
-		snprintf(sWhy, ASSOCIATIONS_WHY_SIZE, "%s: %s.", sPath, sError);
-	}
+		&& MakeFile(&Text, &Document, sExtension, &Applications, NULL);
+	const bool bWritten = WriteFile(&Text, bMade, sWhy);
 	Applications.Free();
 	Text.Free();
-	return !sError;
+	return bWritten;
+}
+
+bool FileAssociations::RemoveApplication(const char *sExtension, const char *sApplication, char *sWhy)
+{
+	DataDocument Document;
+	if(!Load(&Document, sWhy))
+	{
+		return false;
+	}
+	char sFile[FILE_MAX_NAME];
+	snprintf(sFile, sizeof(sFile), "x.%s", sExtension);
+	const DataNode *pOld = ApplicationsFor(&Document, sFile);
+	bool bThere = false;
+	for(const DataNode *pValue = FirstValue(pOld); pValue; pValue = NextValue(pOld, pValue))
+	{
+		bThere = bThere || (pValue->Text() && SameApplication(pValue->Text(), sApplication));
+	}
+	if(!bThere)
+	{
+		return true;
+	}
+	DataText Applications;
+	DataText Text;
+	Applications.Init();
+	Text.Init();
+	const bool bMade = AddValues(&Applications, pOld, NULL, sApplication) && MakeFile(&Text, &Document, sExtension, &Applications, NULL);
+	const bool bWritten = WriteFile(&Text, bMade, sWhy);
+	Applications.Free();
+	Text.Free();
+	return bWritten;
+}
+
+//Writes the file with another "icons:".
+static bool ChangeIcons(const ICONCHANGE *pChange, char *sWhy)
+{
+	DataDocument Document;
+	if(!FileAssociations::Load(&Document, sWhy))
+	{
+		return false;
+	}
+	DataText Text;
+	Text.Init();
+	const bool bMade = MakeFile(&Text, &Document, NULL, NULL, pChange);
+	const bool bWritten = WriteFile(&Text, bMade, sWhy);
+	Text.Free();
+	return bWritten;
+}
+
+bool FileAssociations::AddIcon(const char *sExtension, const char *sSmall, const char *sLarge, char *sWhy)
+{
+	//Not twice: one with this picture goes first.
+	if(!RemoveIcon(sExtension, sSmall, sWhy))
+	{
+		return false;
+	}
+	DataText Extensions;
+	DataText Icons;
+	Extensions.Init();
+	Icons.Init();
+	bool bOk = AddValue(&Extensions, sExtension) && AddValue(&Icons, sSmall) && (!sLarge || AddValue(&Icons, sLarge));
+	if(bOk)
+	{
+		const ICONCHANGE Change = { sExtension, NULL, &Extensions, &Icons };
+		bOk = ChangeIcons(&Change, sWhy);
+	}
+	else{
+		snprintf(sWhy, ASSOCIATIONS_WHY_SIZE, "There is not enough memory.");
+	}
+	Extensions.Free();
+	Icons.Free();
+	return bOk;
+}
+
+bool FileAssociations::RemoveIcon(const char *sExtension, const char *sSmall, char *sWhy)
+{
+	const ICONCHANGE Change = { sExtension, sSmall, NULL, NULL };
+	return ChangeIcons(&Change, sWhy);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

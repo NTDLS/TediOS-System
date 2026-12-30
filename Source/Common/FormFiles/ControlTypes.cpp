@@ -99,6 +99,13 @@ static const PROPERTYTYPE gLabel[] = {
 	LAST_PROPERTY
 };
 
+static const PROPERTYTYPE gLinkLabel[] = {
+	{ "Address", PROPERTY_TEXT, NULL, NULL },
+	{ "AutoSize", PROPERTY_BOOL, NULL, "true" },
+	{ "TextAlign", PROPERTY_OPTION, "Left TEXTALIGN_LEFT Center TEXTALIGN_CENTER Right TEXTALIGN_RIGHT", "Left" },
+	LAST_PROPERTY
+};
+
 static const PROPERTYTYPE gLineChart[] = {
 	{ "ValueText", PROPERTY_TEXT, NULL, NULL },
 	LAST_PROPERTY
@@ -274,6 +281,7 @@ static const CONTROLTYPE gTypes[] = {
 	{ "ImageBox", gImageBox, "ZoomChanged", false, true, NO_PARTS },
 	{ "Label", gLabel, "", false, true, NO_PARTS },
 	{ "LineChart", gLineChart, "", false, true, NO_PARTS },
+	{ "LinkLabel", gLinkLabel, "", false, true, NO_PARTS },
 	{ "ListBox", gListBox, "SelectedIndexChanged ItemActivated", false, true, NO_PARTS },
 	{ "ListView", gListView, "SelectedRowChanged RowActivated RowCheckChanged SortClicked ColumnResized", false, true, NULL, "Columns", "ListViewColumn", false, 10 },
 	{ "MainMenu", gNone, "", false, true, "Text Location Size Anchor TabStop", "Items", "Menu", false, 12 },

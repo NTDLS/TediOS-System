@@ -141,7 +141,7 @@ files with `#pragma GCC optimize`, which draw, encrypt or calculate hashes. The 
 | `Build.bat [debug] [clean]` | Builds `TediOS-System`, but not the tools, and makes the images with it alone |
 | `BuildEverything.bat [debug] [clean]` | The same with all repositories next to it |
 | `ImageEverything.bat [debug]` | Makes the images with all of them from what is built already, and compiles nothing: build what you changed first. After changing what a shared library offers, use `BuildEverything.bat`, so that no application is left with the old one |
-| `BuildTools.bat [builders]` | Builds the [tools for Windows](#the-tools) into `Tools\Bin`. With `builders`, only `ApplicationBuilder` and `ImageBuilder`. The others only do this when a tool is missing: run it again after changing one, or one of the libraries `BuildTools`, `CodeTools`, `FormFiles` and `Text` |
+| `BuildTools.bat [builders]` | Builds the [tools for Windows](#the-tools) into `Tools\Bin`. With `builders`, only `ApplicationBuilder` and `ImageBuilder`. The others only do this when a tool is missing: run it again after changing one, or one of the libraries `BuildTools`, `CodeTools`, `FormFiles` and `Text`, or for `package` `Setup` and `Zip` |
 | `BuildProject.bat <file> [options]` | Builds a [project or a solution](#the-project-of-an-application), in the configuration that you want, like `vdbuild` in TediOS |
 | `BuildAndRunHyperV.bat [debug]` | Builds everything and starts it in Hyper-V |
 | `BuildAndChangeCD.bat [debug]` | Builds everything and puts the new CD in the running Hyper-V machine |
@@ -343,7 +343,7 @@ What is built goes to the `FileSystem` of the other directory, and nothing chang
 | `Apps\Chess\Chess.bxe` | The application. Built |
 | `System\Libraries\CARDS.BXL` | A library of its own. Built |
 | `Apps\ModelView\Duck.obj` | What an application starts with, and the user can change. Pictures and sounds are [in the application](Resources.md) instead |
-| `Apps\Desktop\Menu\Games\Chess.lnk` | Its shortcut in the menu |
+| `Apps\Explore\Menu\Games\Chess.lnk` | Its shortcut in the menu |
 
 The same goes for what `copy` in a `Library.txt` or `Application.txt` copies. The objects are in `Obj` of TediOS.
 
@@ -413,6 +413,9 @@ These two build TediOS. They are applications of TediOS, in `Source\Apps`, and `
 
 `Tools\WindowsApi` has the functions of the [API](../API/README.md) that they use, for Windows: `Api.cpp` has those functions, and `Host.cpp` what they need of Windows. If one of the tools uses another
 function of the API, the linker says that it is missing, and it belongs there too.
+
+`package` is made the same way, from the application and the parts of the libraries `Setup`, `Zip`, `Zlib` and `Text` that compiling needs, with
+`Package.cpp` of `Tools\WindowsApi` for what only it needs. TediOS is not built with it: it [makes setups](../Libraries/Setup.md).
 
 The others are only for Windows, in C#, in `Tools\TOSTools.slnx`:
 

@@ -106,6 +106,11 @@ uint WifiStation::LowRate(void) const
 //The highest rate that works with this signal, with some distance: the adapter goes down by itself when it has to repeat a frame.
 uint WifiStation::ChooseRate(void) const
 {
+	const uint uFast = this->ChooseFastRate();
+	if(uFast)
+	{
+		return uFast;
+	}
 	static const struct { byte uRate; signed char iSignal; } Steps[] = {
 		{ 108, -65 }, { 96, -67 }, { 72, -71 }, { 48, -75 }, { 36, -79 }, { 24, -82 }, { 12, -88 }, { 11, -91 }, { 2, -128 }
 	};
@@ -211,6 +216,7 @@ void WifiStation::SendAssociation(void)
 		memcpy(pOut, gWifiSecurity, WIFI_SECURITY_BYTES);
 		pOut += WIFI_SECURITY_BYTES;
 	}
+	pOut = this->AddFast(pOut, pAccess);
 	(void)this->SendManagement(pOut);
 	this->uStepTime = this->uNow;
 }
@@ -282,6 +288,7 @@ void WifiStation::Disconnect(uint uNow)
 void WifiStation::Drop(void)
 {
 	this->ForgetKeys();
+	this->ForgetSessions();
 	this->bAuthenticated = false;
 	this->bLeaving = false;
 	this->bAway = false;
@@ -374,6 +381,7 @@ void WifiStation::Join(const WIFIFOUND *pAccess)
 		pAccess->uChannel, pAccess->iSignal);
 
 	this->ForgetKeys();
+	this->ForgetSessions();
 	this->uState = WIFI_JOINING;
 	this->bAuthenticated = false;
 	this->uTries = 0;
@@ -483,6 +491,16 @@ void WifiStation::ReadAssociation(const byte *pFrame, uint uBytes)
 	}
 	this->Link.bJoined = true;
 	this->Link.uNumber = (pBody[4] | ((uint)pBody[5] << 8)) & 0x3FFF;
+	//802.11n only if both have said that they can.
+	for(const byte *pAt = pBody + 6, *pEnd = pFrame + uBytes; this->Radio.Ht.uStreams && this->Access.uStreams && this->Access.bKinds
+		&& pEnd - pAt >= 2 && pEnd - pAt - 2 >= pAt[1]; pAt += 2 + pAt[1])
+	{
+		if(pAt[0] == ELEMENT_HT_ABILITIES)
+		{
+			this->Link.uStreams = (this->Radio.Ht.uStreams < this->Access.uStreams) ? this->Radio.Ht.uStreams : this->Access.uStreams;
+			this->Link.bShortGi = this->Radio.Ht.bShortGi && this->Access.bShortGi;
+		}
+	}
 	this->Log("Associated, number %u.", this->Link.uNumber);
 	if(!this->ChangeLink())
 	{
@@ -518,7 +536,7 @@ void WifiStation::Complete(void)
 	this->uKeyFailures = 0;
 	this->uBeacon = this->uNow;
 	this->uAsked = this->uNow;
-	this->Log("Connected with %u MBit/s.", this->uRate / 2);
+	this->Log("Connected with %u MBit/s%s.", RateSpeed(this->uRate, this->Link.bShortGi) / 1000, this->Link.uStreams ? " (802.11n)" : "");
 }
 
 //The access point does not want us anymore.
@@ -567,6 +585,11 @@ uint WifiStation::WorkConnected(void)
 void WifiStation::Input(byte *pFrame, uint uBytes, const WIFIRECEIVED *pReceived, uint uNow)
 {
 	this->uNow = uNow;
+	if(uBytes >= 2 && pFrame[0] == FRAME_BLOCK_REQUEST)
+	{
+		this->ReadBlockRequest(pFrame, uBytes);	//It is shorter than the others.
+		return;
+	}
 	if(uBytes < FRAME_HEADER || uBytes > WIFI_MAX_FRAME || (pFrame[0] & 3) != 0)
 	{
 		return;
@@ -580,7 +603,15 @@ void WifiStation::Input(byte *pFrame, uint uBytes, const WIFIRECEIVED *pReceived
 	{
 		if(bOurs && this->Link.bJoined)
 		{
-			(void)this->ReceiveData(pFrame, uBytes);
+			//With 802.11n, those for this system alone can come in the wrong order.
+			if(this->Link.uStreams && (pFrame[0] & DATA_QOS) && !(pFrame[0] & DATA_EMPTY) && uBytes >= FRAME_HEADER + QOS_BYTES
+				&& memcmp(pFrame + 4, this->uAddress, 6) == 0)
+			{
+				this->Order(pFrame, uBytes, pFrame[FRAME_HEADER] & 0x0F);
+			}
+			else{
+				(void)this->ReceiveData(pFrame, uBytes);
+			}
 		}
 		return;
 	}
@@ -599,6 +630,7 @@ void WifiStation::Input(byte *pFrame, uint uBytes, const WIFIRECEIVED *pReceived
 		case FRAME_PROBE_ANSWER: this->ReadBeacon(pFrame, uBytes, pReceived); break;
 		case FRAME_AUTHENTICATION: this->ReadAuthentication(pFrame, uBytes); break;
 		case FRAME_ASSOCIATED: this->ReadAssociation(pFrame, uBytes); break;
+		case FRAME_ACTION: this->ReadAction(pFrame, uBytes); break;
 		case FRAME_GOODBYE:
 		case FRAME_LEAVE: this->ReadGoodbye(pFrame, uBytes); break;
 	}
@@ -615,7 +647,11 @@ uint WifiStation::Work(uint uNow)
 	{
 		case WIFI_JOINING:
 		case WIFI_SECURING:
-			return this->WorkJoin();
+		{
+			const uint uJoin = this->WorkJoin();
+			const uint uSessions = this->WorkSessions();
+			return (uSessions < uJoin) ? uSessions : uJoin;
+		}
 		case WIFI_SEARCHING:
 			if((int)(this->uNow - this->uNextSearch) < 0 && !this->bSearchAgain)
 			{
@@ -629,7 +665,13 @@ uint WifiStation::Work(uint uNow)
 		this->StartSearch();
 		return 0;
 	}
-	return (this->uState == WIFI_CONNECTED) ? this->WorkConnected() : WIFI_NO_WORK;
+	if(this->uState != WIFI_CONNECTED)
+	{
+		return WIFI_NO_WORK;
+	}
+	const uint uConnected = this->WorkConnected();
+	const uint uSessions = this->WorkSessions();
+	return (uSessions < uConnected) ? uSessions : uConnected;
 }
 
 void WifiStation::GetStatus(WIFISTATUS *pOut) const
@@ -644,7 +686,7 @@ void WifiStation::GetStatus(WIFISTATUS *pOut) const
 		memcpy(pOut->uAddress, this->Access.uAddress, 6);
 		pOut->uChannel = this->Access.uChannel;
 		pOut->iSignal = this->iSignal;
-		pOut->uSpeed = (this->uState == WIFI_CONNECTED) ? this->uRate * 500 : 0;
+		pOut->uSpeed = (this->uState == WIFI_CONNECTED) ? RateSpeed(this->uRate, this->Link.bShortGi) : 0;
 		pOut->uSecurity = this->Access.uSecurity;
 	}
 }

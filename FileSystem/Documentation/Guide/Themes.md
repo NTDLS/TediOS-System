@@ -30,7 +30,7 @@ accent: "#107C10"
 `accent` is a color of the user for title bars and for what is selected. It replaces `select`, `selectText`, `selectDim`, `menuHot`, `buttonHot`,
 `buttonPressed`, and the four of the active title bar, all made from this one color. Text on it is black or white, whichever can be read better. Without a value, the theme decides.
 
-When there is no such theme, the forms are light. The color of the desktop does not belong to the theme, it is in `Apps\Desktop\Settings.yaml`.
+When there is no such theme, the forms are light. The color of the desktop does not belong to the theme, it is in `Apps\Explore\Settings.yaml`.
 
 `install` keeps the themes that are on the disk already. To get the ones of a newer TediOS, delete them before.
 

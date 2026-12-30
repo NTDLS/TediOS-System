@@ -107,6 +107,7 @@ A shortcut can be `Ctrl+`, `Alt+` and `Shift+` with a letter, a digit, `F1` to `
 | `ContextMenu *AddSubMenu(const char *sText)` | Adds an item that opens another menu, and returns that menu, empty. The item owns it |
 | `void AddSeparator()` | Adds a line between groups of items |
 | `void InsertSeparator(MenuItem *pBefore)` | The same, but in front of another item |
+| `void Remove(MenuItem *pItem)` | Takes one item out of the menu and deletes it. Deleting an item does not take it out |
 | `void Clear()` | Deletes every item, to build the menu again |
 | `MenuItem *First()`<br>`MenuItem *Next(MenuItem *pItem)` | Walks over the items. `NULL` after the last one |
 | `void Show(Control *pControl, int iX, int iY, bool bSelectFirst = false)` | Opens it at this place in the control. `bSelectFirst` selects the first item, for a menu opened with the keyboard |

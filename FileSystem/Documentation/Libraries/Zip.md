@@ -97,6 +97,7 @@ both a little more for each file. All paths must be complete.
 |---|---|
 | `uint Create(const char *sPath)` | Starts a zip file. Until `Finish()`, it is a temporary file next to it |
 | `uint Add(const char *sPath, ZIPPROGRESS Progress = NULL, void *pUser = NULL)` | Adds a file, or a directory with everything in it: `C:\Docs` becomes the directory `Docs`. After an error, nothing more can be added |
+| `uint AddAs(const char *sPath, const char *sName)` | Adds one file under another name, like `Sounds\Click.wav`. The path is complete |
 | `uint Finish()` | Completes it, and replaces a file that has its name. Without it, nothing is left |
 | `uint Count()`<br>`uint Size()` | The files in it, and its size until now |
 | `const char *ErrorText()` | Why the last call failed |

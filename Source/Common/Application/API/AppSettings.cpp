@@ -23,9 +23,9 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //Reads what the application saved the last time. The first time there is no file, and it starts empty.
-AppSettings::AppSettings(const char *sApplicationName)
+AppSettings::AppSettings(const char *sApplicationName, const char *sFile)
 {
-	GetPath(sApplicationName, SETTINGS_FILE, this->sPath);
+	GetPath(sApplicationName, sFile, this->sPath);
 	this->iCount = 0;
 	this->Load();
 }

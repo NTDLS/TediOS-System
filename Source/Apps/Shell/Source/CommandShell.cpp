@@ -24,7 +24,8 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define DESKTOP_APPLICATION	"Desktop.bxe"
+#define DESKTOP_APPLICATION	"Explore.bxe"
+#define DESKTOP_ARGUMENT	"/desktop"	//With this one, Explore is the desktop.
 #define DESKTOP_WAIT		200		//Milliseconds between two looks if there is a desktop.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -198,7 +199,7 @@ static bool FindStartupApplication(const StartupEntry *pEntry, char *sOut, bool 
 	//FindInstalledApplication() takes a path with any extension.
 	const int iDot = LastIndexOf(pEntry->sApplication, '.');
 	*pBatch = iDot >= 0 && strcmpi(pEntry->sApplication + iDot, BATCH_EXTENSION) == 0;
-	//A path without a disk, like "Apps\Desktop\Desktop.bxe", is on the disk that TediOS started from. The current directory is on C: whenever there is a
+	//A path without a disk, like "Apps\Explore\Explore.bxe", is on the disk that TediOS started from. The current directory is on C: whenever there is a
 	//	hard disk, so a CD would otherwise start the applications of the TediOS that is installed there.
 	const char *sName = pEntry->sApplication;
 	if(!pEntry->sDirectory[0] && IndexOf(sName, '\\') > 0 && IndexOf(sName, ':') < 0
@@ -224,9 +225,10 @@ static bool FindStartupApplication(const StartupEntry *pEntry, char *sOut, bool 
 }
 
 //Applications with forms wait for the desktop, except the desktop itself.
-static bool NeedsDesktop(const char *sPath)
+static bool NeedsDesktop(const char *sPath, const char *sArguments)
 {
-	return strcmpi(sPath + LastIndexOf(sPath, '\\') + 1, DESKTOP_APPLICATION) != 0 && IsFormApplication(sPath);
+	const bool bDesktop = strcmpi(sPath + LastIndexOf(sPath, '\\') + 1, DESKTOP_APPLICATION) == 0 && strcmpi(sArguments, DESKTOP_ARGUMENT) == 0;
+	return !bDesktop && IsFormApplication(sPath);
 }
 
 //Starts what is enabled, in the order of the file. This shell waits for the desktop, so another one starts what needs it: with bForms, this is that one.
@@ -290,7 +292,7 @@ void CommandShell::RunStartupFile(bool bForms)
 				printf("%s: there is no application %s.", pEntry->sName, pEntry->sApplication);
 			}
 		}
-		else if((!bBatch && NeedsDesktop(sPath)) == bForms)
+		else if((!bBatch && NeedsDesktop(sPath, pEntry->Arguments())) == bForms)
 		{
 			this->RunStartupEntry(pEntry, sPath, bBatch);
 		}

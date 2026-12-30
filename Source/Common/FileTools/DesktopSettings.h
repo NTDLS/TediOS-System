@@ -3,7 +3,7 @@
 #define _FILETOOLS_DESKTOPSETTINGS_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Settings.yaml of Desktop, and the application Preferences that changes the settings of the user. Desktop and Preferences both use these:
+    Settings.yaml of the desktop (in Apps\Explore), and the application Preferences that changes the settings of the user. Desktop and Preferences both use these:
 
         uint uWidth, uHeight;
         DesktopSettings::Resolution(&uWidth, &uHeight);

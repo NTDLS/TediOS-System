@@ -15,7 +15,8 @@
 
 #define ACCEPT_WAIT			500		//Milliseconds: how soon sessions that ended are freed.
 #define GOODBYE_TIME		500
-#define DESKTOP_APPLICATION	"Desktop"
+#define DESKTOP_APPLICATION	"Explore"
+#define DESKTOP_ARGUMENT	"/desktop"	//With this one, Explore is the desktop.
 #define FALLBACK_FONT		"DejaVu Sans Mono"
 #define LARGE_FONT_SIZE		18
 
@@ -87,7 +88,7 @@ void RdpServer::StartDesktop(void)
 	{
 		return;
 	}
-	const uint uResult = FindSystemApplication(DESKTOP_APPLICATION, sPath) ? StartApplication(sPath, "", &this->uDesktopId) : PROCESS_FILE_ERROR;
+	const uint uResult = FindSystemApplication(DESKTOP_APPLICATION, sPath) ? StartApplication(sPath, DESKTOP_ARGUMENT, &this->uDesktopId) : PROCESS_FILE_ERROR;
 	if(uResult != PROCESS_EXITED)
 	{
 		this->uDesktopId = 0;

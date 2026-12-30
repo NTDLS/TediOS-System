@@ -153,6 +153,7 @@
 #define AR_RX_BCAST											0x4
 #define AR_RX_BEACON										0x10
 #define AR_RX_MY_BEACON										0x200
+#define AR_RX_BLOCK_REQUEST									0x400	//Of 802.11n.
 #define AR_MCAST_FIL0										0x8040
 #define AR_MCAST_FIL1										0x8044
 #define AR_DIAG_SW											0x8048

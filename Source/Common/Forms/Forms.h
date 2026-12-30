@@ -39,6 +39,7 @@
 #include "Menu.h"
 #include "EditMenu.h"
 #include "Label.h"
+#include "LinkLabel.h"
 #include "Button.h"
 #include "TextBox.h"
 #include "TextEditor.h"

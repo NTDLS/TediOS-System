@@ -103,6 +103,35 @@ One `FileCommands` can have `FILECOMMANDS_MAX_MENUS` (8) menus, with `FILECOMMAN
 
 Questions like *Replace it?* all come before the work starts.
 
+## Items of applications
+
+`Common\FileTools\AppMenus.h` has the items that [applications put into the menus](../Guide/ContextMenus.md). `FileCommands` displays them in
+a menu that it was asked to with `FILECOMMAND_APPLICATIONS`, which is part of `FILECOMMANDS_ITEM` and `FILECOMMANDS_EMPTY`.
+
+| Function | What it does |
+|---|---|
+| `bool AppMenus::Register(const char *sApplication, const AppMenuItem *pItems, uint uCount)` | Puts these items in `ContextMenu.yaml`, in place of the ones that the application had. False if the file has a mistake or can not be written |
+| `bool AppMenus::Unregister(const char *sApplication)` | Takes all items of the application out |
+
+Both write the file again, without comments that were added. An `AppMenuItem` has `sText`, `uFor` (`APPMENU_FILE`, `APPMENU_DIRECTORY`,
+`APPMENU_EMPTY`), `sExtensions` (like `"zip, 7z"`, or `NULL`), `bSingle`, `sArguments` and `sMenu`, which can both be `NULL`.
+
+```cpp
+const AppMenuItem Items[] = { { "Edit with &Paint", APPMENU_FILE, "png, bmp", true, "{file}", NULL } };
+AppMenus::Register("Paint", Items, 1);
+```
+
+`ApplicationMenu` is the part of one menu, for a menu without `FileCommands`:
+
+| Member | What it does |
+|---|---|
+| `void AddTo(ContextMenu *pMenu)` | The items go after what is in the menu now |
+| `ContextMenu *Menu(void)` | That menu |
+| `void Fill(const PathList *pSelected, const char *sDirectory)` | In the `Opening` event of the menu: puts in the items that fit. With no paths it is an empty place in `sDirectory` |
+| `void Empty(void)` | Takes them out |
+| `EventHandler Chosen` | One was chosen |
+| `bool Start(const PathList *pSelected, const char *sDirectory, Form *pOwner, uint *pId)` | In the handler of `Chosen`: starts what it says |
+
 ## The Trash Bin
 
 `FILECOMMAND_DELETE` moves files to the [Trash Bin](../API/Trash.md), and only asks when they can not go there. `FILECOMMAND_DELETE_FOREVER` always asks. Dropping files on the
@@ -143,6 +172,7 @@ An application starts, a shortcut does what it says, a directory opens in Explor
 |---|---|
 | `bool Open(const char *sPath, const char *sDirectory, Form *pOwner, uint *pId)` | Like a double click. `pId` gets the id of the process. `false` after displaying why not |
 | `bool OpenWith(const char *sApplication, const char *sFile, const char *sDirectory, Form *pOwner, uint *pId)` | Opens a file with this application, a name or a path. A shortcut is a file too: this opens the shortcut itself. The file is recorded as a [recent file](../Forms/Dialogs.md#recent-files) |
+| `bool StartWith(const char *sApplication, const char *sArguments, const char *sDirectory, Form *pOwner, uint *pId)` | Starts an application, a name or a path, with these arguments in that directory. A message if it did not start |
 | `bool OpenLocation(const char *sPath, Form *pOwner, uint *pId)` | Starts Explore in the directory of what the shortcut `sPath` opens, with that selected |
 | `bool Target(const char *sPath, char *sTarget, Form *pOwner)` | The complete path of what the shortcut opens, room for `APPLICATION_MAX_PATH`. `false` after displaying why not |
 | `bool RunBatchFile(const char *sPath, const char *sDirectory, Form *pOwner, uint *pId)` | Runs a batch file, which `Open()` displays in an editor |
@@ -176,7 +206,7 @@ pPins->Save();
 delete pPins;
 ```
 
-The list is `Apps\Desktop\TaskMenu.yaml`, which the [Task menu](../Guide/Desktop.md#pinned-items) reads again when it changes. A `TaskPin` has `char sPath[APPLICATION_MAX_PATH]`,
+The list is `Apps\Explore\TaskMenu.yaml`, which the [Task menu](../Guide/Desktop.md#pinned-items) reads again when it changes. A `TaskPin` has `char sPath[APPLICATION_MAX_PATH]`,
 the complete path, and `char sName[FILE_MAX_NAME]`, what is displayed instead of the name of the file, or empty.
 
 | Member of `TaskPins` | What it does |

@@ -29,11 +29,11 @@ bool IsCommandLine(const char *sText);
 //The complete path of what was typed, if it is a path ("C:\Files", "\Files") and something is there. sOut has room for APPLICATION_MAX_PATH.
 bool IsTypedPath(const char *sText, char *sOut);
 
-//A directory of the list of searched directories as a complete path: one without a disk is in the directory of Desktop, one that starts
-//	with "\" is on the disk of Desktop.
+//A directory of the list of searched directories as a complete path: one without a disk is in the directory of Explore, one that starts
+//	with "\" is on the disk of Explore.
 void TaskFolderPath(const char *sFolder, char *sOut);
 
-//How often each thing was chosen from the menu. Kept in Habits.yaml of Desktop.
+//How often each thing was chosen from the menu. Kept in Habits.yaml of Explore.
 class TaskHabits {
 public:
 	TaskHabits(void) { this->uCount = 0; }

@@ -10,7 +10,7 @@ These need the desktop: start them from its Task menu, or by their name with *Ru
 
 | Application | What it is | Its source displays |
 |---|---|---|
-| `desktop` | [The desktop](Desktop.md) itself, from the shell: `\apps\desktop\desktop` | A taskbar, icons on a grid, `YAML` settings |
+| `explore /desktop` | [The desktop](Desktop.md) itself, from the shell: `\apps\explore\explore /desktop` | A taskbar, icons on a grid, `YAML` settings |
 | `explore [directory]` | File manager | Tree and list, drag and drop, associations, zip files |
 | `browser [address or file]` | [Web browser](Browser.md), HTTP and HTTPS | Threads that load, a layout of its own, forms inside a page |
 | `notepad [file]` | Text editor | `TextEditor`, menus with shortcuts, saving safely |
@@ -54,6 +54,8 @@ Drag files from Explore or the desktop onto a form of one of these, and it opens
 | Visual Dev | All of them: a solution or project is opened, any other file gets a tab |
 
 ### explore
+
+Other applications can have [items in its right-button menu](ContextMenus.md).
 
 The disks and directories in a tree, the selected directory in a list. Above them are two rows of tool bars, as in the Explorer of Windows 7. The title of the form is the name of the displayed directory or disk and *Explore*, like *Documents - Explore* or *C: - Explore*. The rows are:
 
@@ -105,7 +107,7 @@ file or directory with it selected, always in a new form.
 the other applications for a file. *Run* starts a batch file in [Cmd](#cmd), since opening one displays it in Notepad. What takes longer than a moment displays how far it is, with a button to cancel it.
 
 A shortcut (`.lnk`) opens what it is for, and its *Open file location* goes to the directory of that and selects it. Whether extensions and [hidden files](Desktop.md#hidden-files) are displayed is chosen on [the tab *Files*](Desktop.md#files).
-The widths and the order of the list are kept in `Apps\Explore\Settings.yaml`.
+The widths and the order of the list are kept in `Apps\Explore\Browse.yaml`.
 
 *Disk properties* displays how full a disk is, how many files and directories it has and the largest one, the blocks of its
 [file system](../Kernel/SFS-Format.md) with the fragmentation, and the drive itself. The files and the blocks are counted while the form is open.
@@ -116,6 +118,21 @@ The keys are those of [TextEditor](../Controls/TextEditor.md), and F1 lists them
 find, Ctrl+H to replace all, Ctrl+G to go to a line, Ctrl+L for line numbers. Files keep their line breaks, CR LF or LF. A file can be
 up to 8 MB (`NOTEPAD_MAX_FILE_SIZE`). *View*, *Font...* chooses the [font](../Libraries/Fonts.md), which Notepad remembers in `Apps\Notepad\Settings.yaml`.
 *Save as* adds `.txt` to a name without an extension. A file that is [dropped](#dropping-files) on Notepad is opened.
+
+### addremove
+
+*Add / Remove Programs*, in the Task menu under *System*: the applications that [setups](../Libraries/Setup.md) installed, with version and website.
+*Remove* takes one off, and keeps its data unless *Also delete its data* is checked. `addremove /remove <name>` does it without the form.
+
+### setupeditor
+
+*Setup Editor*, in the Task menu under *Development*, writes [setup scripts](../Libraries/Setup.md#the-script), with the colors of YAML. It opens `.setup`
+files. The toolbar has *New* (Ctrl+N), *Open* (Ctrl+O), *Save* (Ctrl+S), *Compile* (F7) and *Run* (F5), which compiles and starts the setup. The list
+below displays what the compiler says. An error that names a line marks it, and a double click on a message with a line goes there.
+
+### package
+
+`package <script> [output]` compiles a [setup script](../Libraries/Setup.md) into a setup file, `{Name}-Setup.bxe` next to the script. There is one [for Windows](../Libraries/Setup.md) too.
 
 ### markdown
 

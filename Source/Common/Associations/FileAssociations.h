@@ -44,6 +44,14 @@ namespace FileAssociations {
 	//From now on all files with the extension of sFile open with sApplication, a name or a complete path. The applications that they had stay in
 	//	the menu. Writes the file again, without its comments. False if that did not work, with the reason in sWhy.
 	bool SetDefault(const char *sFile, const char *sApplication, char *sWhy);
+
+	//Takes sApplication out of those for sExtension, like "txt". The next one opens those files again. True also when it was not there.
+	bool RemoveApplication(const char *sExtension, const char *sApplication, char *sWhy);
+
+	//The files with sExtension get this icon, PNG files with complete paths, sLarge can be NULL. It goes in front of the icons that there are.
+	bool AddIcon(const char *sExtension, const char *sSmall, const char *sLarge, char *sWhy);
+	//Takes the icon with this small picture out again, so the one that was there before is displayed.
+	bool RemoveIcon(const char *sExtension, const char *sSmall, char *sWhy);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -1,0 +1,25 @@
+{
+  "name": "SetupStub",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Forms", "Imaging", "Fonts", "Text", "Associations", "FileTools", "Trash", "Setup", "Zip", "Zlib", "StartupFile"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "../../../Obj/Debug/FileSystem/Apps/SetupStub/SetupStub.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/SetupStub/SetupStub.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

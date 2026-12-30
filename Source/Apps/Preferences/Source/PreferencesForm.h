@@ -3,7 +3,7 @@
 #define _PREFERENCES_PREFERENCESFORM_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    PreferencesForm: the form of Preferences. It writes System\Preferences.yaml and Settings.yaml of Desktop. The applications on the desktop
+    PreferencesForm: the form of Preferences. It writes System\Preferences.yaml and Settings.yaml of the desktop. The applications on the desktop
         have the new ones at once: Desktop::PreferencesChanged() for the preferences, and Desktop and Explore see that the file changed.
 
     What its tabs display is in PreferencesPages.h.

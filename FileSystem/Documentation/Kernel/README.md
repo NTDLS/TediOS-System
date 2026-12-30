@@ -17,6 +17,7 @@ desktops and the drivers for disks, screens and keyboards are in it. The [driver
 | [Simple File System](SFS-Format.md) | The format of the disks |
 | [Disk cache](DiskCache.md) | What is read from the disks stays in memory, what is written waits there, `System\IOCache.yaml`, and syncing |
 | [Networking](Networking.md) | The network cards and TCP/IP |
+| [Display](Display.md) | The display driver: what sets the size of the screen |
 | [USB](USB.md) | Keyboards, mice, hubs, disks and network adapters on USB |
 | [Hyper-V and shutting down](HyperV.md) | The disks, keyboard, mouse, network adapter, heartbeat and shutdown of Hyper-V, and the power button |
 | [VirtualBox](VirtualBox.md) | Mouse integration |
@@ -48,7 +49,8 @@ desktops and the drivers for disks, screens and keyboards are in it. The [driver
 | | `LineEditor` | Typing a line, with the last 10 lines |
 | | `Processor`, `System`, `Startup`, `BootInfo.h`, `Ports.h` | Smaller things |
 | `Drivers` | `Console`, `Consoles` | A text screen, and one for each process |
-| | `GraphicsScreen` | Graphics modes, through VESA or on the screen of UEFI |
+| | `Display`, `FirmwareDisplay` | The [display driver](Display.md), and the one for any screen: VESA, or the screen of UEFI |
+| | `GraphicsScreen` | Graphics modes: the pictures and the pointer |
 | | `TextScreen`, `Font8x16.h` | Text on the screen of UEFI, which has no text mode |
 | | `PS2Controller`, `Keyboard`, `Mouse` | Input |
 | | `Timer`, `Clock` | Milliseconds, and the date |
@@ -183,7 +185,7 @@ after 2 seconds.
 | `MAX_EVENTS` | `Desktop/Desktops.cpp` | 64 | Events that wait for one process. Then the oldest ones are dropped |
 | `MAX_FORM_SIZE` | `Desktop/Desktops.cpp` | 4096 | Pixels on a side of a form |
 | `HOSTED_KEYS` | `Drivers/Consoles.h` | 32 | Keys that wait for a process in a hosted console |
-| `MAX_GRAPHICS_MODES` | `Drivers/GraphicsScreen.h` | 48 | Screen sizes that are listed |
+| `MAX_GRAPHICS_MODES` | `Drivers/Display.h` | 48 | Screen sizes that are listed |
 | `ATA_TIMEOUT`, `CD_TIMEOUT` | `Drivers` | 2000, 10000 | Milliseconds to wait for a disk or a CD |
 | `COMMAND_TIMEOUT`, `COMMAND_TRIES` | `Drivers/AHCI.cpp` | 10000, 3 | The same for one command of a SATA drive in milliseconds, and how often a disk command is tried |
 | `AHCI_CONTROLLERS`, `AHCI_PORTS` | `Drivers/AHCI.cpp` | 4, 32 | SATA controllers, and the drives on all of them |

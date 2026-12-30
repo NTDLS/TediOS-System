@@ -28,7 +28,6 @@
 //In front of every data of Ethernet, then the type follows. The second one is for some old protocols.
 static const byte gLlc[6] = { 0xAA, 0xAA, 0x03, 0x00, 0x00, 0x00 };
 static const byte gLlcTunnel[6] = { 0xAA, 0xAA, 0x03, 0x00, 0x00, 0xF8 };
-#define LLC_BYTES			8
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -79,8 +78,16 @@ void WifiStation::ForgetKeys(void)
 
 bool WifiStation::SendData(const byte *pTo, const byte *pFrom, ushort uType, const byte *pData, uint uBytes, bool bEncrypt, uint uRate)
 {
-	byte *pOut = this->StartFrame(FRAME_DATA, this->Access.uAddress, pFrom, pTo);
+	//802.11n only has frames that say which kind of traffic they are: here it is always the normal one.
+	const uint uHeader = FRAME_HEADER + (this->Link.uStreams ? QOS_BYTES : 0);
+	byte *pOut = this->StartFrame(this->Link.uStreams ? (FRAME_DATA | DATA_QOS) : FRAME_DATA, this->Access.uAddress, pFrom, pTo);
 	this->uOut[1] = FRAME_TO_ACCESS | (bEncrypt ? FRAME_ENCRYPTED : 0);
+	if(this->Link.uStreams)
+	{
+		pOut[0] = 0;
+		pOut[1] = 0;
+		pOut += QOS_BYTES;
+	}
 	if(bEncrypt)
 	{
 		const ui64 uNumber = ++this->uPairSent;
@@ -100,7 +107,7 @@ bool WifiStation::SendData(const byte *pTo, const byte *pFrom, ushort uType, con
 	uint uTotal = (uint)(pOut - this->uOut) + LLC_BYTES + uBytes;
 	if(bEncrypt)
 	{
-		WifiCrypto::Seal(&this->PairKey, this->uOut, FRAME_HEADER, LLC_BYTES + uBytes);
+		WifiCrypto::Seal(&this->PairKey, this->uOut, uHeader, LLC_BYTES + uBytes);
 		uTotal += CCMP_MIC;
 	}
 	this->uSent = this->uNow;
@@ -154,8 +161,9 @@ bool WifiStation::ReceiveData(byte *pFrame, uint uBytes)
 	const uint uHeader = FRAME_HEADER + (bQos ? 2 : 0) + ((bQos && (pFrame[1] & FRAME_ORDER)) ? 4 : 0);
 	const bool bGroup = (pFrame[4] & 1) != 0;
 	const bool bPart = (pFrame[1] & FRAME_MORE_PARTS) || (pFrame[22] & 0x0F);
-	const bool bBundle = bQos && (pFrame[FRAME_HEADER] & 0x80);
-	if((pFrame[0] & DATA_EMPTY) || (pFrame[1] & (FRAME_TO_ACCESS | FRAME_FROM_ACCESS)) != FRAME_FROM_ACCESS || uBytes < uHeader || bPart || bBundle)
+	const bool bBundle = bQos && uBytes >= uHeader && (pFrame[FRAME_HEADER] & QOS_BUNDLE);
+	if((pFrame[0] & DATA_EMPTY) || (pFrame[1] & (FRAME_TO_ACCESS | FRAME_FROM_ACCESS)) != FRAME_FROM_ACCESS || uBytes < uHeader || bPart
+		|| (bBundle && !this->Link.uStreams))
 	{
 		return false;
 	}
@@ -183,6 +191,10 @@ bool WifiStation::ReceiveData(byte *pFrame, uint uBytes)
 		}
 		this->uLastSequence = uNumber;
 	}
+	if(bBundle)
+	{
+		return this->ReceiveBundle(pData, uLeft, bEncrypted);
+	}
 	if(uLeft < LLC_BYTES || (memcmp(pData, gLlc, sizeof(gLlc)) != 0 && memcmp(pData, gLlcTunnel, sizeof(gLlcTunnel)) != 0))
 	{
 		return false;
@@ -196,15 +208,20 @@ bool WifiStation::ReceiveData(byte *pFrame, uint uBytes)
 		}
 		return true;
 	}
-	const uint uTotal = ETHERNET_HEADER + uLeft - LLC_BYTES;
+	return this->DeliverData(pFrame + 4, pFrame + 16, pData, uLeft, bEncrypted);
+}
+
+//pData starts with the LLC header. The header of Ethernet ends where that one ends, so the data stays where it is.
+bool WifiStation::DeliverData(const byte *pTo, const byte *pFrom, byte *pData, uint uBytes, bool bEncrypted)
+{
+	const uint uTotal = ETHERNET_HEADER + uBytes - LLC_BYTES;
 	if(this->uState != WIFI_CONNECTED || bEncrypted != this->bKey || uTotal > ETHERNET_MAX)
 	{
 		return false;
 	}
-	//The header of Ethernet ends where the LLC header ends, so the data stays where it is.
 	byte uAddresses[12];
-	memcpy(uAddresses, pFrame + 4, 6);
-	memcpy(uAddresses + 6, pFrame + 16, 6);
+	memcpy(uAddresses, pTo, 6);
+	memcpy(uAddresses + 6, pFrom, 6);
 	byte *pEthernet = pData + LLC_BYTES - ETHERNET_HEADER;
 	memcpy(pEthernet, uAddresses, sizeof(uAddresses));
 	this->Radio.Deliver(this->Radio.pContext, pEthernet, uTotal);

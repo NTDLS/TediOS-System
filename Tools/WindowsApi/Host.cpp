@@ -115,6 +115,18 @@ bool HostIsInUse(unsigned int uError)
 }
 
 //The name can be in quotes, and nothing else of it matters.
+const char *HostModulePath(void)
+{
+	static char *sPath = NULL;
+	if(!sPath)
+	{
+		wchar_t sWide[MAX_PATH];
+		const DWORD uLength = GetModuleFileNameW(NULL, sWide, MAX_PATH);
+		sPath = Narrow((uLength && uLength < MAX_PATH) ? sWide : L"");
+	}
+	return sPath;
+}
+
 const char *HostArguments(void)
 {
 	static char *sArguments = NULL;

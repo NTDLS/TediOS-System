@@ -417,7 +417,7 @@ static bool StartOne(ToolCall *pCall)
 		}
 		(void)Sleep(50);
 	}
-	pCall->Print(Desktop::IsRunning() ? "It has no form yet.\n" : "It has forms, but there is no desktop: start_application with Desktop starts it.\n");
+	pCall->Print(Desktop::IsRunning() ? "It has no form yet.\n" : "It has forms, but there is no desktop: start_application with explore and the argument /desktop starts it.\n");
 	return true;
 }
 

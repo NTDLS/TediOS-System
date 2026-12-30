@@ -87,6 +87,10 @@ public:
 	uint Count(void) const { return this->uCount; }
 	const StartupEntry *Entry(uint uIndex) const { return this->pEntries[uIndex]; }
 
+	//The directories of "path:". RemovePath() does nothing for one that is not there.
+	bool AddPath(const char *sDirectory);
+	void RemovePath(const char *sDirectory);
+
 	//They change it in memory. False if there is not enough of that, or there are too many entries.
 	bool Add(const StartupEntry *pEntry);		//At the end.
 	bool Set(uint uIndex, const StartupEntry *pEntry);
@@ -103,6 +107,8 @@ private:
 	bool ReadText(TextBuffer *pOut, char *sWhy);
 	bool Parse(const char *sText, char *sWhy);
 	void Split(const char *sText);
+	bool ChangePath(const char *sDirectory, bool bAdd);
+	void WritePath(void);
 	void MakeText(TextBuffer *pOut, bool bAll) const;
 	bool IsRight(const TextBuffer *pText) const;
 

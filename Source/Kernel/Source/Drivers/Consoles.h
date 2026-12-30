@@ -41,7 +41,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define HOSTED_KEYS		32	//That were not read yet, more are dropped.
+#define HOSTED_KEYS		1024	//That were not read yet, more are dropped.
 
 extern MUTEX gDisplayLock;
 

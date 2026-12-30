@@ -21,6 +21,7 @@ unsigned int HostError(void);						//Of this thread, a number of Windows.
 void HostErrorText(unsigned int uError, char *sOut, unsigned int uSize);	//Without the dot at the end.
 bool HostIsInUse(unsigned int uError);				//Somebody else has the file.
 
+const char *HostModulePath(void);					//The complete path of this application.
 const char *HostArguments(void);					//After the name of the application, as they were typed.
 char *HostVariable(const char *sName);				//Of the environment, for HostFree(). NULL if there is none.
 bool HostFindInPath(const char *sName, char *sOut, unsigned int uSize);	//The complete path of a file, which can also be a complete one.

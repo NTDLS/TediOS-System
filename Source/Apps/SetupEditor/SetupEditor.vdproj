@@ -1,0 +1,25 @@
+{
+  "name": "SetupEditor",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Forms", "Imaging", "Fonts", "Text", "Associations", "FileTools", "Trash", "Setup", "Zip", "Zlib", "Scintilla", "StartupFile"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "../../../Obj/Debug/FileSystem/Apps/SetupEditor/SetupEditor.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/SetupEditor/SetupEditor.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

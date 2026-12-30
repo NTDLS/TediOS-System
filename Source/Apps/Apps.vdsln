@@ -1,5 +1,6 @@
 {
   "projects": [
+    "AddRemove/AddRemove.vdproj",
     "ApplicationBuilder/ApplicationBuilder.vdproj",
     "Calc/Calc.vdproj",
     "Clip/Clip.vdproj",
@@ -8,7 +9,6 @@
     "ComRecv/ComRecv.vdproj",
     "CpuInfo/CpuInfo.vdproj",
     "Defrag/Defrag.vdproj",
-    "Desktop/Desktop.vdproj",
     "DiskMan/DiskMan.vdproj",
     "Edit/Edit.vdproj",
     "Explore/Explore.vdproj",
@@ -29,6 +29,9 @@
     "McpServ/McpServ.vdproj",
     "More/More.vdproj",
     "Notepad/Notepad.vdproj",
+    "Package/Package.vdproj",
+    "SetupEditor/SetupEditor.vdproj",
+    "SetupStub/SetupStub.vdproj",
     "Notes/Notes.vdproj",
     "NTPTime/NTPTime.vdproj",
     "Paint/Paint.vdproj",

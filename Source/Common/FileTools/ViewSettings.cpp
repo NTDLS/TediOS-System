@@ -30,7 +30,7 @@ bool ViewSettings::Check(void)
 {
 	char sPath[APPLICATION_MAX_PATH];
 	SYSFILEINFO Info;
-	AppSettings::GetPath("Desktop", "Settings.yaml", sPath);
+	AppSettings::GetPath("Explore", "Settings.yaml", sPath);
 	if(!FileSystem::GetFileInfo(sPath, &Info))
 	{
 		memset(&Info, 0, sizeof(Info));
@@ -70,7 +70,7 @@ bool ViewSettings::Set(uint uSetting, bool bValue)
 		return false;
 	}
 	char sPath[APPLICATION_MAX_PATH];
-	AppSettings::GetPath("Desktop", "Settings.yaml", sPath);
+	AppSettings::GetPath("Explore", "Settings.yaml", sPath);
 	const SETTING Setting = { gNames[uSetting], bValue ? "true" : "false" };
 	if(!SettingsFile::Write(sPath, &Setting, 1))
 	{

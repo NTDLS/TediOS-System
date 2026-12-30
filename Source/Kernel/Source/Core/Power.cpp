@@ -27,7 +27,7 @@
 #include "../FileSystems/DiskCache.h"
 #include "../FileSystems/FileManager.h"
 #include "../USB/USB.h"
-#include "../HyperV/SyntheticVideo.h"
+#include "../Drivers/Display.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -101,7 +101,7 @@ static void ShutDownNow(void)
 	TextScreen::StopDrawing(); //Its thread does not run anymore after this.
 	Console->Clear();
 	printf("It is now safe to turn off your system.\n");
-	SyntheticVideo::ShowAll();
+	Display::ShowAll();
 	StopInterrupts();
 	Hang();
 }

@@ -3,7 +3,7 @@
 #define _FILETOOLS_TASKMENUSETTINGS_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    What the user can choose about the Task menu, on its tab of the preferences. Kept in Settings.yaml of Desktop, in the lines "taskMenu...".
+    What the user can choose about the Task menu, on its tab of the preferences. Kept in Settings.yaml of the desktop, in the lines "taskMenu...".
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 

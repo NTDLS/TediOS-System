@@ -1,0 +1,33 @@
+Text: Add / Remove Programs
+ClientSize: [560, 340]
+CancelButton: Done
+Controls:
+  List:
+    Type: ListView
+    Location: [12, 12]
+    Size: [536, 276]
+    Anchor: [Left, Top, Right, Bottom]
+    SelectedRowChanged: OnSelected
+  DeleteData:
+    Type: CheckBox
+    Text: "Also delete its data"
+    Location: [12, 307]
+    Anchor: [Left, Bottom]
+  Website:
+    Type: LinkLabel
+    AutoSize: false
+    Location: [180, 307]
+    Size: [176, 18]
+    Anchor: [Left, Bottom]
+  Uninstall:
+    Type: Button
+    Text: Remove
+    Location: [364, 303]
+    Anchor: [Right, Bottom]
+    Click: OnRemove
+  Done:
+    Type: Button
+    Text: Close
+    Location: [460, 303]
+    Anchor: [Right, Bottom]
+    Click: OnClose

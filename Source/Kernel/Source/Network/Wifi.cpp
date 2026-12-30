@@ -192,6 +192,7 @@ static void StartStation(void)
 	Radio.Deliver = RadioDeliver;
 	Radio.Random = RadioRandom;
 	Radio.Log = RadioLog;
+	Radio.Ht = gDevice.Ht;
 	gStation.Initialize(&Radio, gDevice.pNetwork->uMac);
 }
 

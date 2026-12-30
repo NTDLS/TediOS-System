@@ -213,6 +213,11 @@ static bool Start(const char *sApplication, const char *sArguments, const char *
 	return StartPath(sPath, sArguments, sDirectory, pOwner, pId);
 }
 
+bool FileOpener::StartWith(const char *sApplication, const char *sArguments, const char *sDirectory, Form *pOwner, uint *pId)
+{
+	return Start(sApplication, sArguments, sDirectory, pOwner, pId);
+}
+
 //uLinks is how many shortcuts led to it.
 static bool OpenPath(const char *sPath, const char *sDirectory, Form *pOwner, uint *pId, uint uLinks)
 {

@@ -27,6 +27,7 @@
 #include "../Forms/Forms.h"
 #include "../Associations/OpenWith.h"
 #include "FilePaths.h"
+#include "AppMenus.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -50,12 +51,14 @@
 #define FILECOMMAND_RUN				0x20000	//A batch file: opening it displays it in an editor.
 #define FILECOMMAND_PIN				0x40000	//To the Task menu, or off it when the first one is on it.
 #define FILECOMMAND_OPEN_LOCATION	0x80000	//The directory of what a shortcut opens.
+#define FILECOMMAND_APPLICATIONS	0x100000	//The items of applications, see AppMenus.h.
 
 //For files and directories, and for an empty place between them.
 #define FILECOMMANDS_ITEM	(FILECOMMAND_OPEN | FILECOMMAND_RUN | FILECOMMAND_OPEN_WITH | FILECOMMAND_CUT | FILECOMMAND_COPY | FILECOMMAND_PASTE | \
 	FILECOMMAND_COPY_NAME | FILECOMMAND_COPY_PATH | FILECOMMAND_RENAME | FILECOMMAND_DELETE | FILECOMMAND_DELETE_FOREVER | FILECOMMAND_EXTRACT | FILECOMMAND_ADD_TO_ZIP | \
-	FILECOMMAND_NEW_DIRECTORY | FILECOMMAND_PROPERTIES | FILECOMMAND_PIN | FILECOMMAND_OPEN_LOCATION)
-#define FILECOMMANDS_EMPTY	(FILECOMMAND_PASTE | FILECOMMAND_COPY_PATH | FILECOMMAND_NEW_DIRECTORY | FILECOMMAND_PROPERTIES)
+	FILECOMMAND_NEW_DIRECTORY | FILECOMMAND_PROPERTIES | FILECOMMAND_PIN | FILECOMMAND_OPEN_LOCATION | FILECOMMAND_APPLICATIONS)
+#define FILECOMMANDS_EMPTY	(FILECOMMAND_PASTE | FILECOMMAND_COPY_PATH | FILECOMMAND_NEW_DIRECTORY | FILECOMMAND_PROPERTIES | \
+	FILECOMMAND_APPLICATIONS)
 
 //For what is in the Trash Bin, and for the Trash Bin itself: its icon, or its directory.
 #define FILECOMMANDS_IN_TRASH	(FILECOMMAND_RESTORE | FILECOMMAND_CUT | FILECOMMAND_COPY | FILECOMMAND_DELETE_FOREVER | FILECOMMAND_EMPTY_TRASH | \
@@ -146,6 +149,7 @@ private:
 	void OnOpening(Component *pSender);
 	void OnItem(Component *pSender);
 	void OnOpenWith(Component *pSender);
+	void OnApplication(Component *pSender);
 	void OnDropMove(Component *pSender);
 	void OnDropCopy(Component *pSender);
 	void OnDropShortcut(Component *pSender);
@@ -155,6 +159,9 @@ private:
 	uint uItems;
 	OpenWithMenu *pOpenWith[FILECOMMANDS_MAX_MENUS];
 	uint uOpenWith;
+	ApplicationMenu *pApplications[FILECOMMANDS_MAX_MENUS];
+	bool bEmptyPlace[FILECOMMANDS_MAX_MENUS];	//That menu is for an empty place, whatever is selected.
+	uint uApplications;
 
 	ContextMenu DropMenu;					//After dragging with the right button.
 	MenuItem *pDropMove;

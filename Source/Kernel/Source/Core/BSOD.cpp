@@ -13,7 +13,7 @@
 #include "Diagnostics.h"
 #include "DriverLoader.h"
 #include "KernelLog.h"
-#include "../HyperV/SyntheticVideo.h"
+#include "../Drivers/Display.h"
 #include "Smp.h"
 #include "System.h"
 
@@ -83,7 +83,7 @@ void BSODEx(const char *sFile, const char *sProc, uint ulLine, const char *sText
 	{
 		printf("\n\tIt restarts in %u seconds. The log is kept.\n", uRestart);
 	}
-	SyntheticVideo::ShowAll();
+	Display::ShowAll();
 	KernelLog::Crashed();
 	if(uRestart)
 	{

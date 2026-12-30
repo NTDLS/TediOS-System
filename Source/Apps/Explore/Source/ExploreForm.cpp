@@ -37,11 +37,12 @@ enum{
 #define ADDRESS_HEIGHT	24
 #define NAV_WIDTH		92		//Of Back, Forward, the recent places and Up,
 #define RELOAD_WIDTH	30		//and of Refresh.
+#define BROWSE_FILE		"Browse.yaml"			//The size of the form and the columns. Settings.yaml is that of the desktop.
 #define LAST_FILE		"LastDirectory.yaml"	//In the directory of Explore.
 #define HISTORY_ROWS	10		//That the menu of the recent places has of Back and of Forward.
 #define MIN_SEARCH		90
 
-//The names in Settings.yaml. The first column gets the rest of the width.
+//The names in BROWSE_FILE. The first column gets the rest of the width.
 static const char *gWidthSettings[COLUMNS] = { "", "sizeWidth", "typeWidth", "modifiedWidth" };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -80,7 +81,7 @@ ExploreForm::ExploreForm(void)
 	this->Files.AddTo(&this->TrashMenu, FILECOMMANDS_TRASH, false);
 	this->Files.AddTo(&this->TrashItemMenu, FILECOMMANDS_IN_TRASH, false);
 
-	AppSettings Settings("Explore");
+	AppSettings Settings("Explore", BROWSE_FILE);
 	this->iTreeWidth = Settings.Get("treeWidth", TREE_WIDTH);
 	this->Tree.SetContextMenu(&this->ItemMenu);
 	const int iTimeWidth = Painter::TextWidth("0") * (Application::Prefs()->FileTimeWidth() + 2) + 8;
@@ -272,7 +273,7 @@ void ExploreForm::OnColumnResized(Component *pSender)
 
 void ExploreForm::SaveView(void)
 {
-	AppSettings Settings("Explore");
+	AppSettings Settings("Explore", BROWSE_FILE);
 	Settings.Set("treeWidth", this->iTreeWidth);
 	for(int iColumn = COLUMN_SIZE; iColumn < COLUMNS; iColumn++)
 	{

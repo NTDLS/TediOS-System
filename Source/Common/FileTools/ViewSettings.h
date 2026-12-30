@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     How the user wants files to be displayed and handled, in Explore and on the desktop: the tab "Files" of Preferences. The settings are in
-        Settings.yaml of Desktop:
+        Settings.yaml of the desktop:
 
         if(ViewSettings::IsDisplayed(&Info)) ...                    //Not a hidden file, or the user wants to see those too.
         if(ViewSettings::Get(VIEW_SINGLE_CLICK)) ...

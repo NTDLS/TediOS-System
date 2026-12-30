@@ -74,7 +74,7 @@ The kernel is the same for both. This is different when it was started with UEFI
 | | |
 |---|---|
 | Text | `TextScreen` draws the characters in the picture, with the font in `Font8x16.h`. It draws them larger on a screen with many pixels. During the start it draws at once, later in a thread |
-| Graphics modes | The screen keeps the size that it has. `GraphicsScreen` gives that size and the usual smaller ones, which it puts in the middle |
+| Graphics modes | The screen keeps the size that it has. The [firmware display driver](Display.md) gives that size and the usual smaller ones, which it puts in the middle |
 | BIOS calls | Fail. So only disks with a driver can be used, there is no `BiosDisks` |
 | ACPI tables | Their address comes from the firmware, there is nothing to search for in low memory |
 | Timer | `Timer_Start()` looks whether the timer chip really interrupts, as many newer PCs do not have it anymore. Otherwise the local APIC of the first CPU gives the milliseconds |
@@ -106,7 +106,7 @@ VBoxManage setextradata "<machine>" VBoxInternal/CPUM/MtrrVarCountIsVirtual 0
 The loader does not read ISO 9660: the build knows where it put each file on the CD, and that each file is in one piece.
 
 Names on the CD are letters, digits, `_`, `-`, `+` and dots, up to 219 characters. That is more than ISO 9660 allows, but TediOS and Windows read it. Both the CD and the stick keep
-the case that the names have in the directory `FileSystem` of the source, like `Apps\Explore\Explore.bxe`, `Apps\Desktop\Menu\Games` and
+the case that the names have in the directory `FileSystem` of the source, like `Apps\Explore\Explore.bxe`, `Apps\Explore\Menu\Games` and
 `System\Icons\Warning_32.png`. The standard asks for upper case, but the CD driver ignores the case, so `dir d:\apps` finds `Apps`. The build only uses
 lower case to sort the names and to see that two are not the same.
 

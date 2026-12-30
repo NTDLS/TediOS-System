@@ -17,10 +17,10 @@
 
 #define LINE_SIZE		(2 * APPLICATION_MAX_PATH + 16)
 
-//The directory of Desktop, with "\" at its end.
+//The directory of Explore, with "\" at its end.
 static void DesktopDirectory(char *sOut)
 {
-	AppSettings::GetPath("Desktop", TASKPINS_FILE, sOut);
+	AppSettings::GetPath("Explore", TASKPINS_FILE, sOut);
 	sOut[strlen(sOut) - strlen(TASKPINS_FILE)] = '\0';
 }
 
@@ -52,7 +52,7 @@ void TaskPins::Load(void)
 	char sDesktop[APPLICATION_MAX_PATH];
 	char sFile[APPLICATION_MAX_PATH];
 	DesktopDirectory(sDesktop);
-	AppSettings::GetPath("Desktop", TASKPINS_FILE, sFile);
+	AppSettings::GetPath("Explore", TASKPINS_FILE, sFile);
 	DataDocument Document;
 	if(!Document.Load(sFile))
 	{
@@ -80,7 +80,7 @@ bool TaskPins::Save(void) const
 	char sFile[APPLICATION_MAX_PATH];
 	char sLine[LINE_SIZE];
 	DesktopDirectory(sDesktop);
-	AppSettings::GetPath("Desktop", TASKPINS_FILE, sFile);
+	AppSettings::GetPath("Explore", TASKPINS_FILE, sFile);
 	File Output;
 	if(!Output.Open(sFile, FILE_WRITE | FILE_CREATE | FILE_TRUNCATE))
 	{
@@ -91,7 +91,7 @@ bool TaskPins::Save(void) const
 	bool bWritten = Output.Write(sLine, uLength) == uLength;
 	for(uint uPin = 0; uPin < this->uCount && bWritten; uPin++)
 	{
-		//Without the directory of Desktop: it then also fits when the system is on another disk.
+		//Without the directory of Explore: it then also fits when the system is on another disk.
 		const char *sPath = this->Pins[uPin].sPath;
 		if(FilePaths::IsInside(sPath, sDesktop) && strlen(sPath) > strlen(sDesktop))
 		{

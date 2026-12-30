@@ -14,6 +14,7 @@
 
 #define FRAME_KIND				0x0C	//In the first byte.
 #define KIND_MANAGEMENT			0x00
+#define KIND_CONTROL			0x04
 #define KIND_DATA				0x08
 
 #define FRAME_ASSOCIATION		0x00
@@ -24,6 +25,8 @@
 #define FRAME_LEAVE				0xA0	//The end of the association.
 #define FRAME_AUTHENTICATION	0xB0
 #define FRAME_GOODBYE			0xC0	//The end of the authentication, and with it of everything.
+#define FRAME_BLOCK_REQUEST		0x84	//Asks which frames of a group have arrived, and says which are not sent again.
+#define FRAME_ACTION			0xD0
 #define FRAME_DATA				0x08
 #define FRAME_NULL				0x48	//Without data: only says that the station is there, and if it sleeps.
 #define DATA_EMPTY				0x40
@@ -38,15 +41,30 @@
 #define FRAME_ORDER				0x80	//With DATA_QOS: there are 4 more bytes in the header.
 
 #define FRAME_HEADER			24
+#define LLC_BYTES				8		//In front of the data: says of which protocol it is.
 
 #define ELEMENT_NAME			0
 #define ELEMENT_RATES			1
 #define ELEMENT_CHANNEL			3
 #define ELEMENT_OLD_DEVICES		42		//ERP.
+#define ELEMENT_HT_ABILITIES	45		//802.11n: what a station can do.
 #define ELEMENT_SECURITY		48		//RSN: WPA2 and later.
 #define ELEMENT_MORE_RATES		50
 #define ELEMENT_HT				61		//802.11n. It starts with the channel.
 #define ELEMENT_VENDOR			221		//Also for WPA, and for the key of the group.
+
+#define HT_SHORT_GI				0x0020	//In the first two bytes of ELEMENT_HT_ABILITIES.
+#define HT_NO_POWER_SAVING		0x000C	//All antennas stay on.
+#define HT_ABILITIES_BYTES		26
+
+#define QOS_BUNDLE				0x80	//In the first byte of the two for the kind of traffic: several frames in one (A-MSDU).
+#define QOS_BYTES				2
+
+#define ACTION_BLOCKS			3		//The category of an action frame.
+#define BLOCKS_ADD				0
+#define BLOCKS_ADD_ANSWER		1
+#define BLOCKS_END				2
+#define BLOCKS_AT_ONCE			0x0002	//In the parameters: the answer comes right after the group.
 
 #define ABILITY_NETWORK			0x0001	//It is an access point.
 #define ABILITY_PRIVATE			0x0010	//It wants encryption.
