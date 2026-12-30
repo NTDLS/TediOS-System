@@ -28,11 +28,12 @@ Controls:
     Size: [76, 26]
     Click: OnDesktop
   Path:
-    Type: Label
-    AutoSize: false
-    Location: [290, 16]
-    Size: [238, 20]
+    Type: PathBar
+    Location: [290, 11]
+    Size: [238, 24]
     Anchor: [Left, Top, Right]
+    Chosen: OnPathChosen
+    Cancelled: OnPathCancelled
   Files:
     Type: ListBox
     AlignUnits: true

@@ -278,6 +278,7 @@ static const CONTROLTYPE gTypes[] = {
 	{ "ListView", gListView, "SelectedRowChanged RowActivated RowCheckChanged SortClicked ColumnResized", false, true, NULL, "Columns", "ListViewColumn", false, 10 },
 	{ "MainMenu", gNone, "", false, true, "Text Location Size Anchor TabStop", "Items", "Menu", false, 12 },
 	{ "Panel", gPanel, "", true, true, NO_PARTS },
+	{ "PathBar", gNone, "Chosen Cancelled", false, true, NO_PARTS },
 	{ "Picture", gPicture, "", false, true, NO_PARTS },
 	{ "ProgressBar", gProgressBar, "", false, true, NO_PARTS },
 	{ "RadioButton", gRadioButton, "CheckedChanged", false, true, NO_PARTS },

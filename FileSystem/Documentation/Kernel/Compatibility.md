@@ -135,3 +135,4 @@ pass it. It is the only test of the promise itself. After a new Major version, t
 | Version | Added |
 |---|---|
 | 1.0 | The start |
+| 1.2 | The control [PathBar](../Controls/PathBar.md), also at the top of the file dialogs |

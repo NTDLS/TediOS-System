@@ -49,7 +49,7 @@ The pictures are [resources](../Guide/Resources.md) of the application. A [form]
 | `void SetVisible(bool bVisible)`<br>`bool Visible()` | An invisible one takes no room. A separator is only displayed between two buttons that are |
 | `void SetText(const char *sText)` | A text at the right of the picture, `""` for none. When they do not all fit, the bar displays only the pictures |
 | `void SetHint(const char *sHint)` | Another hint than the one that `Add()` got |
-| `void SetDropDown(bool bDropDown)` | A small arrow at the right, for a button that opens a menu |
+| `void SetDropDown(bool bDropDown)` | A small arrow at the right, for a button that opens a menu. Without a picture and a text, only the arrow is displayed |
 | `Rect Area()` | Where it is, in the bar. Empty when it is not visible |
 
 | Event | When |

@@ -34,8 +34,10 @@ enum{
 #define MIN_LIST_WIDTH	160
 #define ADDRESS_TOP		4
 #define ADDRESS_HEIGHT	24
-#define NAV_WIDTH		78		//Of Back, Forward and Up,
+#define NAV_WIDTH		92		//Of Back, Forward, the recent places and Up,
 #define RELOAD_WIDTH	30		//and of Refresh.
+#define TYPED_FILE		"TypedPaths.yaml"	//In the directory of Explore.
+#define HISTORY_ROWS	10		//That the menu of the recent places has of Back and of Forward.
 #define MIN_SEARCH		90
 
 //The names in Settings.yaml. The first column gets the rest of the width.
@@ -59,6 +61,7 @@ ExploreForm::ExploreForm(void)
 	this->iBack = 0;
 	this->iForward = 0;
 	this->bTravelling = false;
+	this->pLocal = NULL;
 	(void)ViewSettings::Check();	//Before the threads use them.
 
 	//The menus. The commands for files are the same ones on the menu bar and on the menus of the right button.
@@ -91,6 +94,7 @@ ExploreForm::ExploreForm(void)
 	this->Trash.RowActivated.Add(this, &ExploreForm::OnTrashActivate);
 	this->Trash.SetContextMenu(&this->TrashItemMenu);
 	this->Trash.GotFocus.Add(this, &ExploreForm::OnFocusMoved);
+	this->LoadTypedPaths();
 	this->PlaceControls();
 	this->StartWatching();
 }
@@ -452,6 +456,38 @@ void ExploreForm::Travel(bool bBack)
 	this->UpdateButtons();
 }
 
+//The directories that are passed go to the other list, in the order that Back and Forward would have put them there. The
+//	history stays as it is when the directory is not there any more.
+void ExploreForm::TravelSteps(bool bBack, int iSteps)
+{
+	char **pFrom = bBack ? this->pBack : this->pForward;
+	int *iFrom = bBack ? &this->iBack : &this->iForward;
+	char **pTo = bBack ? this->pForward : this->pBack;
+	int *iTo = bBack ? &this->iForward : &this->iBack;
+	if(iSteps < 1 || iSteps > *iFrom)
+	{
+		return;
+	}
+	char sLeft[MAX_PATH_SIZE];
+	strcpy(sLeft, this->sDirectory);
+	this->bTravelling = true;
+	const bool bThere = this->Navigate(pFrom[*iFrom - iSteps]);
+	this->bTravelling = false;
+	if(bThere)
+	{
+		Remember(pTo, iTo, sLeft);
+		for(int i = 1; i < iSteps; i++)
+		{
+			char *sPassed = pFrom[--(*iFrom)];
+			Remember(pTo, iTo, sPassed);
+			free(sPassed);
+		}
+		free(pFrom[--(*iFrom)]);
+		this->FocusItems();
+	}
+	this->UpdateButtons();
+}
+
 //With bQuiet, it does not say why it failed.
 bool ExploreForm::Navigate(const char *sPath, bool bQuiet)
 {
@@ -487,7 +523,7 @@ bool ExploreForm::Navigate(const char *sPath, bool bQuiet)
 	}
 	strcpy(this->sDirectory, sNew);
 	(void)Instance::SetKey(this->sDirectory);
-	this->Address.SetText(this->sDirectory);
+	this->Address.SetPath(this->sDirectory);
 	char sPlaceholder[FILE_MAX_NAME + 16];
 	snprintf(sPlaceholder, sizeof(sPlaceholder), "Search %s", FilePaths::IsRoot(this->sDirectory) ? this->sDirectory : FilePaths::NameOf(this->sDirectory));
 	this->Search.SetPlaceholder(sPlaceholder);
@@ -854,6 +890,7 @@ void ExploreForm::UpdateButtons(void)
 	this->bPasteable = Clipboard::HasFiles();
 	this->BackButton->SetEnabled(this->iBack > 0);
 	this->ForwardButton->SetEnabled(this->iForward > 0);
+	this->HistoryButton->SetEnabled(this->iBack > 0 || this->iForward > 0);
 	this->UpButton->SetEnabled(strlen(this->sDirectory) > 3);
 	this->NewDirectoryButton->SetEnabled((uUsable & FILECOMMAND_NEW_DIRECTORY) != 0);
 	this->CutButton->SetEnabled((uUsable & FILECOMMAND_CUT) != 0);
@@ -1012,8 +1049,102 @@ void ExploreForm::OnShowHidden(Component *pSender)
 
 void ExploreForm::OnAddress(Component *pSender)
 {
-	this->Address.Focus();
-	this->Address.SelectAll();
+	this->Address.SetShowHidden(ViewSettings::ShowHidden());
+	this->Address.Edit();
+}
+
+void ExploreForm::OnAddressChosen(Component *pSender)
+{
+	this->OpenAddress();
+}
+
+void ExploreForm::OnAddressCancelled(Component *pSender)
+{
+	this->FocusItems();
+}
+
+//The oldest first.
+void ExploreForm::LoadTypedPaths(void)
+{
+	char sFile[APPLICATION_MAX_PATH];
+	AppSettings::GetPath("Explore", TYPED_FILE, sFile);
+	char *sText = SettingsFile::Read(sFile);
+	if(!sText)
+	{
+		return;
+	}
+	char *pValues[PATHBAR_RECENT];
+	int iCount = 0;
+	char *pNext = sText;
+	char *sName;
+	char *sValue;
+	while(iCount < PATHBAR_RECENT && SettingsFile::Next(&pNext, &sName, &sValue))
+	{
+		pValues[iCount++] = sValue;
+	}
+	while(iCount)
+	{
+		this->Address.AddRecent(pValues[--iCount]);
+	}
+	delete [] sText;
+}
+
+void ExploreForm::SaveTypedPaths(void)
+{
+	char sFile[APPLICATION_MAX_PATH];
+	AppSettings::GetPath("Explore", TYPED_FILE, sFile);
+	char sNames[PATHBAR_RECENT][12];
+	SETTING Settings[PATHBAR_RECENT];
+	for(int i = 0; i < this->Address.RecentCount(); i++)
+	{
+		snprintf(sNames[i], sizeof(sNames[i]), "path%d", i);
+		Settings[i].sName = sNames[i];
+		Settings[i].sValue = this->Address.Recent(i);
+	}
+	(void)SettingsFile::Write(sFile, Settings, this->Address.RecentCount());	//On a CD it can not be kept.
+}
+
+//Forward at the top, the current directory with a check mark, Back below it, the nearest ones next to it.
+void ExploreForm::OnHistory(Component *pSender)
+{
+	if(this->HistoryMenu.WasJustClosed())
+	{
+		return;
+	}
+	this->HistoryMenu.Clear();
+	const int iFirst = (this->iForward > HISTORY_ROWS) ? this->iForward - HISTORY_ROWS : 0;
+	const int iAll = (this->iForward - iFirst) + 1 + ((this->iBack > HISTORY_ROWS) ? HISTORY_ROWS : this->iBack);
+	for(int iRow = 0; iRow < iAll; iRow++)
+	{
+		//Below zero: so far Forward. Above zero: so far Back.
+		const int iSteps = iRow - (this->iForward - iFirst);
+		const char *sPath = (iSteps < 0) ? this->pForward[this->iForward + iSteps] : (iSteps > 0) ? this->pBack[this->iBack - iSteps] : this->sDirectory;
+		char sItem[2 * MAX_PATH_SIZE];
+		int iTo = 0;
+		for(int iFrom = 0; sPath[iFrom]; iFrom++)
+		{
+			sItem[iTo++] = sPath[iFrom];
+			if(sPath[iFrom] == '&')
+			{
+				sItem[iTo++] = '&';	//Not the letter of the item.
+			}
+		}
+		sItem[iTo] = '\0';
+		MenuItem *pItem = this->HistoryMenu.Add(sItem, this, &ExploreForm::OnHistoryItem);
+		pItem->SetTag((void *)(size_t)(iSteps + HISTORY_SIZE));
+		pItem->SetChecked(iSteps == 0);
+	}
+	const Rect rButton = this->HistoryButton->Area();
+	this->HistoryMenu.Show(&this->NavBar, rButton.iX, rButton.Bottom());
+}
+
+void ExploreForm::OnHistoryItem(Component *pSender)
+{
+	const int iSteps = (int)(size_t)((MenuItem *)pSender)->Tag() - HISTORY_SIZE;
+	if(iSteps)
+	{
+		this->TravelSteps(iSteps > 0, (iSteps > 0) ? iSteps : -iSteps);
+	}
 }
 
 void ExploreForm::OnExit(Component *pSender)
@@ -1035,7 +1166,7 @@ void ExploreForm::OnRefresh(Component *pSender)
 void ExploreForm::OnKeys(Component *pSender)
 {
 	MessageBox::Show(this, "Enter opens, Backspace goes up, Alt+Left goes back and Alt+Right forward, Ctrl+F searches the directory, F2 renames, Del moves to the Trash Bin, Shift+Del deletes for good, F5 refreshes. Alt+Enter displays the properties, Ctrl+Shift+N makes a directory. Ctrl+X, Ctrl+C and "
-		"Ctrl+V cut, copy and paste files, Ctrl+Shift+C copies their paths. Ctrl+L goes to the path at the top, where you can type another one.", "Keys", MB_OK, ICON_INFORMATION);
+		"Ctrl+V cut, copy and paste files, Ctrl+Shift+C copies their paths. Ctrl+L goes to the path at the top, where you can type another one, with Tab to complete it. Click a directory in the path to go there.", "Keys", MB_OK, ICON_INFORMATION);
 }
 
 void ExploreForm::OnAbout(Component *pSender)
@@ -1051,17 +1182,6 @@ void ExploreForm::OnAbout(Component *pSender)
 
 bool ExploreForm::OnKeyDown(const KEYPRESS *pKey)
 {
-	if(this->Address.Focused() && pKey->uKey == KEY_RETURN)
-	{
-		this->OpenAddress();
-		return true;
-	}
-	if(this->Address.Focused() && pKey->uKey == KEY_ESCAPE)
-	{
-		this->Address.SetText(this->sDirectory);
-		this->FocusItems();
-		return true;
-	}
 	if(this->Search.Focused() && pKey->uKey == KEY_ESCAPE)
 	{
 		this->ClearSearch();
@@ -1079,7 +1199,7 @@ bool ExploreForm::OnKeyDown(const KEYPRESS *pKey)
 		this->FocusItems();
 		return true;
 	}
-	if(pKey->uKey == KEY_BACKSPACE && !this->Address.Focused() && !this->Search.Focused() && !(pKey->uModifiers & (KEYMOD_CTRL | KEYMOD_ALT)))
+	if(pKey->uKey == KEY_BACKSPACE && !this->Address.Editing() && !this->Search.Focused() && !(pKey->uModifiers & (KEYMOD_CTRL | KEYMOD_ALT)))
 	{
 		this->GoUp();
 		return true;

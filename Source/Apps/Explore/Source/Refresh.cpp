@@ -6,8 +6,11 @@
     Keeps what Explore displays the same as what is on the disks, also when other applications change them. See ExploreForm.h.
 
     Threads read the directories that are open, because a drive of a Remote Desktop client can take long to answer, or never does. Those have their own
-        thread, so that the disks of this PC do not wait for them. A disk that has not changed (FileSystem::GetChanges()) is not read. For each directory it gives a number, made of everything in it. The timer of the
+        thread, so that the disks of this PC do not wait for them. For each directory it gives a number, made of everything in it. The timer of the
         form compares that with the same number of what is displayed, and reads the directory again when they differ.
+    Of the disks of this PC, only a directory that the kernel says has changed (FileSystem::Watch()) is read. It does not say so for a disk that was
+        formatted or repaired: there a directory is also read now and then, when the disk has changed (FileSystem::GetChanges()). The drives of a
+        Remote Desktop client are read again and again, as what is changed on that PC comes without a word.
     Then only the nodes and items that are different are changed, so that the selection, the open directories and the scroll bars stay.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -29,6 +32,7 @@
 #define WATCH_SILENT		2000	//A drive that has not answered for so long is left out of Refresh().
 #define WATCH_BATCH			8
 #define SETTING_TIME		2000	//Milliseconds between two looks at the settings of Desktop that Explore has too.
+#define UNTOLD_TIME			10000	//Milliseconds after which a watched directory is read again when its disk has changed, but it says nothing.
 
 enum{
 	WATCH_LOCAL,			//The disks of this PC.
@@ -58,6 +62,16 @@ struct DIRECTORYWATCH {
 	uint uEnded;
 	uint uTook;
 	WATCHED Directories[WATCH_DIRECTORIES];
+};
+
+//A directory of this PC that is open.
+struct LOCALWATCH {
+	char sPath[MAX_PATH_SIZE];	//"" when it is free.
+	uint uChannel;				//Of FileSystem::Watch(), 0 if it can not be watched.
+	uint uChanges;				//Of its disk when it was read,
+	uint uRead;					//and when that was.
+	bool bChanged;				//It has to be read.
+	bool bWanted;				//Still open.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -158,6 +172,43 @@ void ExploreForm::StartWatching(void)
 		}
 		this->pWatches[iThread] = pWatch;
 	}
+	this->pLocal = (LOCALWATCH *)calloc(WATCH_DIRECTORIES, sizeof(LOCALWATCH));
+}
+
+void ExploreForm::EndWatch(LOCALWATCH *pLocal)
+{
+	if(pLocal->uChannel)
+	{
+		FileSystem::StopWatching(pLocal->uChannel);
+	}
+	memset(pLocal, 0, sizeof(LOCALWATCH));
+}
+
+void ExploreForm::EndUnwanted(void)
+{
+	for(int i = 0; this->pLocal && i < WATCH_DIRECTORIES; i++)
+	{
+		if(this->pLocal[i].sPath[0] && !this->pLocal[i].bWanted)
+		{
+			this->EndWatch(&this->pLocal[i]);
+		}
+		this->pLocal[i].bWanted = false;
+	}
+}
+
+bool ExploreForm::HasChanged(LOCALWATCH *pLocal)
+{
+	if(pLocal->uChannel && FileSystem::HasChanged(pLocal->uChannel))
+	{
+		pLocal->bChanged = true;
+	}
+	const uint uAge = GetTickCount() - pLocal->uRead;
+	if(!pLocal->bChanged && uAge >= (pLocal->uChannel ? UNTOLD_TIME : WATCH_TIME))
+	{
+		const uint uChanges = FileSystem::GetChanges(pLocal->sPath);
+		pLocal->bChanged = !uChanges || uChanges != pLocal->uChanges;
+	}
+	return pLocal->bChanged;
 }
 
 //Adds a directory to those that its thread reads next. A CD does not change, and reading it would keep it turning.
@@ -169,6 +220,35 @@ void ExploreForm::Watch(const char *sPath)
 		return;
 	}
 	DIRECTORYWATCH *pWatch = this->pWatches[(pDisk->uType == DISKTYPE_SERVED) ? WATCH_SERVED : WATCH_LOCAL];
+	LOCALWATCH *pLocal = NULL;
+	if(pDisk->uType == DISKTYPE_HARD)
+	{
+		//Its own watch, or a free one.
+		for(int i = 0; this->pLocal && i < WATCH_DIRECTORIES; i++)
+		{
+			if(strcmpi(this->pLocal[i].sPath, sPath) == 0)
+			{
+				pLocal = &this->pLocal[i];
+				break;
+			}
+			pLocal = (!pLocal && !this->pLocal[i].sPath[0]) ? &this->pLocal[i] : pLocal;
+		}
+		if(!pLocal)
+		{
+			return;
+		}
+		if(!pLocal->sPath[0])
+		{
+			strcpy(pLocal->sPath, sPath);
+			pLocal->uChannel = FileSystem::Watch(sPath);
+			pLocal->bChanged = true;	//It can have changed since it was listed.
+		}
+		pLocal->bWanted = true;
+		if(!this->HasChanged(pLocal))
+		{
+			return;
+		}
+	}
 	if(!pWatch || !pWatch->bCollect || pWatch->uCount >= WATCH_DIRECTORIES)
 	{
 		return;
@@ -181,6 +261,16 @@ void ExploreForm::Watch(const char *sPath)
 		}
 	}
 	WATCHED *pWatched = &pWatch->Directories[pWatch->uCount++];
+	if(pLocal)
+	{
+		//Before it is read: a change meanwhile is seen the next time.
+		pLocal->bChanged = false;
+		pLocal->uRead = GetTickCount();
+		pLocal->uChanges = FileSystem::GetChanges(sPath);
+		strcpy(pWatched->sPath, sPath);
+		pWatched->uChanges = 0;
+		return;
+	}
 	if(strcmpi(pWatched->sPath, sPath) != 0) //Else it is the one that was here before, and only has to be read when its disk has changed.
 	{
 		strcpy(pWatched->sPath, sPath);
@@ -218,6 +308,14 @@ bool ExploreForm::CompareWatched(DIRECTORYWATCH *pWatch)
 		const bool bCurrent = strcmpi(pWatched->sPath, this->sDirectory) == 0;
 		if(pWatched->uError)
 		{
+			//Its watch has ended with it: another directory of that name gets a new one.
+			for(int iLocal = 0; this->pLocal && iLocal < WATCH_DIRECTORIES; iLocal++)
+			{
+				if(strcmpi(this->pLocal[iLocal].sPath, pWatched->sPath) == 0)
+				{
+					this->EndWatch(&this->pLocal[iLocal]);
+				}
+			}
 			bGone = bGone || (bCurrent && (pWatched->uError == SFSERROR_NOT_FOUND || pWatched->uError == SFSERROR_PATH_NOT_FOUND));
 			continue;
 		}
@@ -277,6 +375,7 @@ void ExploreForm::CheckChanges(void)
 		this->Watch(this->sDirectory);
 	}
 	this->WatchOpen(this->Tree.FirstNode());
+	this->EndUnwanted();
 	for(int iThread = 0; iThread < WATCH_THREADS; iThread++)
 	{
 		DIRECTORYWATCH *pWatch = this->pWatches[iThread];

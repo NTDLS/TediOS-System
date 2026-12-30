@@ -59,7 +59,7 @@ The disks and directories in a tree, the selected directory in a list. Above the
 
 | Row | What it has |
 |---|---|
-| At the top | *Back*, *Forward* and *Up*, the path, *Refresh*, and the search box |
+| At the top | *Back*, *Forward*, the recent places and *Up*, the path, *Refresh*, and the search box |
 | Below that | *New directory*, *Cut*, *Copy*, *Paste*, *Rename*, *Delete*, *Properties* and *View*. In the Trash Bin: *Cut*, *Copy*, *Delete*, *Restore*, *Empty Trash*, *Properties* and *View* |
 
 The mouse on a button displays what it does, and its key. What can not be done now is pale. *Cut*, *Copy* and the others work on what is selected in the list, or in the tree when that was
@@ -74,8 +74,10 @@ the list, and Esc, or another directory, displays everything again. The Trash Bi
 | A click on a directory in the tree | Displays it in the list. The `+`, or a double click, opens it in the tree |
 | Backspace | Goes up |
 | Alt+Left, Alt+Right | *Back* and *Forward*, through the directories that were displayed |
+| The arrow beside *Forward* | A menu of those directories, to go several back or forward at once |
+| A click on a directory in the path | Goes there. `<<` has those that do not fit |
 | Ctrl+F | The search box |
-| Ctrl+L, a click on the path at the top | Another path can be typed or pasted there, also one that starts in the current directory. Enter goes to a directory, or opens a file. Esc puts the old path back |
+| Ctrl+L, a click at the right of the path | Another path can be typed or pasted there, also one that starts in the current directory. A list displays the directories that match, Tab completes one. Enter goes to a directory, or opens a file. Esc closes the list, then puts the old path back |
 | The right button | The menu for files, which the [desktop](Desktop.md) has too. On a disk in the tree it has *Disk properties* |
 | Ctrl+X, Ctrl+C, Ctrl+V | Cut, copy and paste |
 | Ctrl+Shift+C | Copies the complete path as text. *Copy name* in the menu copies only the name |
@@ -89,6 +91,8 @@ the list, and Esc, or another directory, displays everything again. The Trash Bi
 | Ctrl+click, Shift+click, Ctrl+A | Select more than one, in the list and in the tree |
 | Dragging beside the names in the list, or below them | A box, which selects the rows that it touches. With Ctrl or Shift, the ones that were selected before stay. At the edge the list scrolls |
 | Dragging | Moves, also to the desktop or another Explore. Ctrl copies. The right button asks: move, copy, or make a [shortcut](Desktop.md#shortcuts). A text at the pointer says what a drop does. Files of a CD are always copied |
+
+The last 20 paths that were typed are offered again, also after a restart. They are kept in `TypedPaths.yaml` of Explore.
 
 What other applications add, change or delete appears by itself, within about a second. On a drive of a Remote Desktop client it takes a few seconds.
 The selection, the open directories and the scroll bars stay as they are. If the directory that is displayed is deleted, Explore goes to the one that held it.

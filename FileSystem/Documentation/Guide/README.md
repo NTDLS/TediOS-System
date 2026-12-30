@@ -63,7 +63,7 @@ Everything about the kernel can be skipped when writing an application.
 
 [Control](../Controls/Control.md), [Button](../Controls/Button.md), [CheckBox](../Controls/CheckBox.md),
 [ColorPicker](../Controls/ColorPicker.md), [ComboBox](../Controls/ComboBox.md), [ConsoleView](../Controls/ConsoleView.md), [DataGrid](../Controls/DataGrid.md),
-[ImageBox](../Controls/ImageBox.md), [Label](../Controls/Label.md), [LineChart](../Controls/LineChart.md), [ListBox](../Controls/ListBox.md), [ListView](../Controls/ListView.md), [Menus](../Controls/Menu.md), [Panel](../Controls/Panel.md),
+[ImageBox](../Controls/ImageBox.md), [Label](../Controls/Label.md), [LineChart](../Controls/LineChart.md), [ListBox](../Controls/ListBox.md), [ListView](../Controls/ListView.md), [Menus](../Controls/Menu.md), [Panel](../Controls/Panel.md), [PathBar](../Controls/PathBar.md),
 [Picture](../Controls/Picture.md), [ProgressBar](../Controls/ProgressBar.md), [RadioButton](../Controls/RadioButton.md), [ScintillaEditor](../Controls/ScintillaEditor.md), [ScrollBar](../Controls/ScrollBar.md),
 [SelectionBox](../Controls/SelectionBox.md),
 [Slider](../Controls/Slider.md), [Splitter](../Controls/Splitter.md), [StatusBar](../Controls/StatusBar.md), [TabStrip](../Controls/TabStrip.md), [TextBox](../Controls/TextBox.md), [TextEditor](../Controls/TextEditor.md),

@@ -80,13 +80,19 @@ Controls:
         Hint: Forward (Alt+Right)
         Enabled: false
         Click: OnForward
+      HistoryButton:
+        Hint: Recent places
+        DropDown: true
+        Enabled: false
+        Click: OnHistory
       UpButton:
         Icon: Icons/Up_16.png
         Hint: Up one directory (Backspace)
         Click: OnUp
   Address:
-    Type: TextBox
-    MaxLength: 511
+    Type: PathBar
+    Chosen: OnAddressChosen
+    Cancelled: OnAddressCancelled
   ReloadBar:
     Type: ToolBar
     Location: [0, 24]
@@ -232,6 +238,6 @@ Controls:
   # Looks whether something has changed.
   DiskTimer:
     Type: Timer
-    Interval: 500
+    Interval: 200
     Enabled: true
     Tick: OnDiskTimer

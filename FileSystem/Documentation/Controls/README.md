@@ -31,6 +31,7 @@ Start with [Control](Control.md): what is there works on every other control.
 | [ColorPicker](ColorPicker.md) | Squares to choose a color, and a text box to type one |
 | [TabStrip](TabStrip.md) | A row of tabs, one of them selected |
 | [Splitter](Splitter.md) | A bar between two controls, to give one of them more room |
+| [PathBar](PathBar.md) | A path whose directories can be clicked, or typed with completion |
 | [Panel](Panel.md) | Holds other controls, with or without a border |
 | [ProgressBar](ProgressBar.md) | How far something is |
 | [LineChart](LineChart.md) | A value that changes with the time |

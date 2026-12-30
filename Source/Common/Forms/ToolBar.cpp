@@ -112,6 +112,10 @@ int ToolBarButton::Width(bool bTexts)
 	{
 		return SEPARATOR_WIDTH;
 	}
+	if(this->bDropDown && !this->pImage && !this->sText)
+	{
+		return ARROW_WIDTH + 4;	//Only the arrow, like that for the recent places of Explore.
+	}
 	int iWidth = BUTTON_SIZE + (this->bDropDown ? ARROW_WIDTH : 0);
 	if(bTexts && this->sText)
 	{

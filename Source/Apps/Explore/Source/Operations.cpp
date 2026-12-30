@@ -65,12 +65,13 @@ void ExploreForm::OpenFile(const char *sPath)
 	}
 }
 
-//A directory is displayed, and a file opens. The path can be in quotes, and it can start in the current directory.
+//A directory is displayed, and a file opens. The path can be in quotes, and it can start in the current directory. One that the
+//	user typed is offered again the next time.
 void ExploreForm::OpenAddress(void)
 {
 	char sTyped[MAX_PATH_SIZE];
 	char sPath[MAX_PATH_SIZE];
-	strncpy(sTyped, this->Address.Text(), sizeof(sTyped) - 1);
+	strncpy(sTyped, this->Address.Target(), sizeof(sTyped) - 1);
 	sTyped[sizeof(sTyped) - 1] = '\0';
 	Trim(sTyped);
 	const int iLength = strlen(sTyped);
@@ -81,9 +82,11 @@ void ExploreForm::OpenAddress(void)
 	}
 	if(!sTyped[0])
 	{
-		this->Address.SetText(this->sDirectory);
+		this->Address.EndEdit();
+		this->FocusItems();
 		return;
 	}
+	const bool bTyped = this->Address.Editing();
 	(void)SetCurrentDirectory(this->sDirectory);
 	if(!FullPath(sTyped, sPath))
 	{
@@ -94,15 +97,37 @@ void ExploreForm::OpenAddress(void)
 	SYSFILEINFO Info;
 	if(!FilePaths::IsRoot(sPath) && FileSystem::GetFileInfo(sPath, &Info) && !(Info.uAttributes & FILEATTRIB_DIRECTORY))
 	{
-		this->Address.SetText(this->sDirectory);
+		this->Address.EndEdit();
 		this->FocusItems();
 		this->OpenFile(sPath);
 		return;
 	}
-	if(this->Navigate(sPath)) //Else what was typed stays, to correct it.
+	char sLeft[MAX_PATH_SIZE];
+	strcpy(sLeft, this->sDirectory);
+	if(!this->Navigate(sPath))
 	{
-		this->FocusItems();
+		return; //What was typed stays, to correct it.
 	}
+	if(bTyped)
+	{
+		this->Address.AddRecent(this->sDirectory);
+		this->SaveTypedPaths();
+	}
+	//A directory above the one that was displayed: the one in it that leads there is selected, as with Up.
+	const int iHere = strlen(this->sDirectory);
+	const int iStart = (iHere > 3) ? iHere + 1 : iHere;
+	if((int)strlen(sLeft) > iStart && strnicmp(sLeft, this->sDirectory, iHere) == 0 && (iHere <= 3 || sLeft[iHere] == '\\'))
+	{
+		char *pEnd = sLeft + iStart;
+		while(*pEnd && *pEnd != '\\')
+		{
+			pEnd++;
+		}
+		*pEnd = '\0';
+		this->SelectName(sLeft + iStart);
+	}
+	this->Address.EndEdit();
+	this->FocusItems();
 }
 
 void ExploreForm::GoUp(void)
