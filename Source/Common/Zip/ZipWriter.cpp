@@ -390,6 +390,28 @@ uint ZipWriter::AddFile(const char *sPath, const char *sName, const SYSFILEINFO 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+uint ZipWriter::AddAs(const char *sPath, const char *sName)
+{
+	if(!this->Output.IsOpen())
+	{
+		return ZIP_FILE_ERROR; //After an error, which ErrorText() still has.
+	}
+	SYSFILEINFO Info;
+	uint uError;
+	if(strlen(sName) >= ZIP_MAX_NAME)
+	{
+		uError = this->Fail(ZIP_BAD_NAME);
+	}
+	else if(!FileSystem::GetFileInfo(sPath, &Info) || (Info.uAttributes & FILEATTRIB_DIRECTORY))
+	{
+		uError = this->Fail(ZIP_FILE_ERROR);
+	}
+	else{
+		uError = this->AddFile(sPath, sName, &Info, NULL, NULL);
+	}
+	return (uError == ZIP_OK) ? ZIP_OK : this->Stop(uError);
+}
+
 uint ZipWriter::Add(const char *sPath, ZIPPROGRESS Progress, void *pUser)
 {
 	if(!this->Output.IsOpen())

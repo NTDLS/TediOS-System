@@ -1,0 +1,25 @@
+{
+  "name": "AddRemove",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Forms", "Imaging", "Fonts", "Text", "Associations", "FileTools", "Trash", "Setup", "Zip", "Zlib"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "../../../Obj/Debug/FileSystem/Apps/AddRemove/AddRemove.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/AddRemove/AddRemove.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

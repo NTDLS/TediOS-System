@@ -1,5 +1,6 @@
 {
   "projects": [
+    "AddRemove/AddRemove.vdproj",
     "ApplicationBuilder/ApplicationBuilder.vdproj",
     "Calc/Calc.vdproj",
     "Clip/Clip.vdproj",
@@ -28,6 +29,8 @@
     "McpServ/McpServ.vdproj",
     "More/More.vdproj",
     "Notepad/Notepad.vdproj",
+    "Package/Package.vdproj",
+    "SetupStub/SetupStub.vdproj",
     "Notes/Notes.vdproj",
     "NTPTime/NTPTime.vdproj",
     "Paint/Paint.vdproj",

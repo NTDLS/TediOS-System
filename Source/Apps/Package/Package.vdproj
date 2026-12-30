@@ -1,0 +1,25 @@
+{
+  "name": "Package",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Setup", "Zip", "Zlib", "Text"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "../../../Obj/Debug/FileSystem/Apps/Package.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/Package.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}

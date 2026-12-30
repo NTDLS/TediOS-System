@@ -1,0 +1,44 @@
+Text: Setup
+BorderStyle: Fixed
+ClientSize: [500, 360]
+CanMaximize: false
+AcceptButton: Next
+CancelButton: Cancel
+Controls:
+  Next:
+    Type: Button
+    Text: Next
+    Location: [304, 324]
+    Click: OnNext
+  Cancel:
+    Type: Button
+    Text: Cancel
+    Location: [400, 324]
+    Click: OnCancel
+  Title:
+    Type: Label
+    Location: [16, 16]
+  First:
+    Type: Label
+    Location: [16, 44]
+  Second:
+    Type: Label
+    Location: [16, 66]
+  Third:
+    Type: Label
+    Location: [16, 88]
+  License:
+    Type: TextEditor
+    Location: [16, 114]
+    Size: [468, 196]
+  Desktop:
+    Type: CheckBox
+    Text: "Create a shortcut on the desktop"
+    Location: [16, 114]
+  RunNow:
+    Type: CheckBox
+    Location: [16, 82]
+  ShowReadme:
+    Type: CheckBox
+    Text: "Open the readme"
+    Location: [16, 112]

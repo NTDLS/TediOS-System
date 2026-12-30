@@ -32,6 +32,8 @@ public:
 	//Adds a file, or a directory with everything in it: "C:\Docs" becomes the directory "Docs". Of a whole disk, "C:\", what is in it.
 	//	The path must be complete. The zip file itself is left out. After an error nothing more can be added.
 	uint Add(const char *sPath, ZIPPROGRESS Progress = NULL, void *pUser = NULL);
+	//Adds one file under this name, like "Sounds\\Click.wav". The path must be complete.
+	uint AddAs(const char *sPath, const char *sName);
 	uint Finish(void);
 
 	uint Count(void);		//Files, without the directories.
