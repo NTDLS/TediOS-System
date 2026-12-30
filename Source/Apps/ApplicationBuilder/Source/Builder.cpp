@@ -1091,9 +1091,14 @@ void Builder::LinkReady(const List<Library *> &Ready)
 	}
 }
 
-//The libraries of TediOS keep what applications are built against, see AbiGuard.h. Debug has the same interface.
+//The libraries of TediOS keep what applications are built against, see AbiGuard.h. Debug has the same interface. TEDIOS_ABI_CHECK of Version.h
+//	turns the check off.
 void Builder::CheckInterfaces(void)
 {
+	if(!this->GetAbiNumber("TEDIOS_ABI_CHECK"))
+	{
+		return;
+	}
 	List<ABILIBRARY> Checked;
 	for(uint uLibrary = 0; uLibrary < this->Libraries.Count(); uLibrary++)
 	{

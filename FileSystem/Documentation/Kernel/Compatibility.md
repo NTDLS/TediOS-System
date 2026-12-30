@@ -5,6 +5,9 @@ the Major version, everything is built again, and older applications are refused
 
 This covers the [system calls](../API/SystemCalls.md) and the [libraries](Libraries.md) of TediOS.
 
+**The promise has not started yet.** Until the first release, [the check of the build is off](#turning-the-check-on-and-off): classes and functions
+change as needed, and everything is built together. The reserved members and spare virtual functions of existing classes are kept for after it.
+
 ## The version
 
 `Source/Common/Version.h` has the only two numbers:
@@ -105,6 +108,28 @@ Two things to know:
   and were built before. Their table still has the inherited one.
 
 ## The check of the build
+
+**It is off now.** ABI is short for *application binary interface*: all that an application that is already built depends on, like the numbers of
+the system calls, the names in the libraries, the size of each class and where its members are. Source code survives many changes that a built
+application does not. This check finds those.
+
+### Turning the check on and off
+
+`TEDIOS_ABI_CHECK` in `Source/Common/Version.h` is the switch: `0` is off, `1` is on. The next *Release* build obeys it. It only turns off the
+check: applications still carry the version, and TediOS still refuses one that needs a newer system.
+
+While it is off, nothing compares and nothing writes `Source/Abi`, so the records there get out of date.
+
+To turn it on, like for a release:
+
+1. Delete the directory `Source/Abi`.
+2. Set `TEDIOS_ABI_MAJOR` and `TEDIOS_ABI_MINOR` to the version of the release.
+3. Set `TEDIOS_ABI_CHECK` to `1`.
+4. Build. The records are written again, and are what later builds compare with. Commit them.
+
+To turn it off, set `TEDIOS_ABI_CHECK` to `0`.
+
+### What it does when it is on
 
 A rule that only depends on memory gets broken. `Source/Abi` has a record for each library of TediOS: the names that it exports, the sizes of its
 public classes and structures, where their members and virtual functions are, and the values of its constants. The headers that count are those of

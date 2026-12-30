@@ -68,7 +68,7 @@ private:
 	bool IsArchiveCurrent(const Library *pLibrary);
 	String GetArchiveList(const Library *pLibrary);
 	Job *GetArchiveJob(const Library *pLibrary);
-	uint GetAbiNumber(const char *sName);			//TEDIOS_ABI_MAJOR or MINOR.
+	uint GetAbiNumber(const char *sName);			//TEDIOS_ABI_MAJOR, MINOR or CHECK.
 	String GetInterface(const Library *pLibrary);
 	String GetInterface(const BuildTarget *pKernel);
 	void AddSymbols(BuildTarget *pKernel);
