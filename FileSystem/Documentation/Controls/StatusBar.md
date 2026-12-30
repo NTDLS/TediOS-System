@@ -3,6 +3,9 @@
 `Forms/StatusBar.h`. A line at the bottom of a form, see [Form::SetStatusBar()](../Forms/Form.md#menu-bar-and-status-bar). Its text is at
 the left, and panels of a fixed width are at the right. Everything of [Control](Control.md) works on it.
 
+In a `FORMBORDER_SIZABLE` form, a status bar in the bottom right corner has a size grip: dragging it resizes the form. It is not there while the form is maximized.
+Only the grip of the one of `Form::SetStatusBar()` resizes.
+
 ## Example
 
 ```cpp
@@ -87,5 +90,6 @@ extern "C" int ApplicationMain(void)
 | Constant | Value | Meaning |
 |---|---|---|
 | `STATUSBAR_HEIGHT` | 22 | Its height |
+| `GRIP_SIZE` | 16 | Private, in `StatusBar.cpp` and `Form.cpp`: pixels of the square of the size grip, in each direction |
 | `STATUSBAR_MAX_PANELS` | 6 | The most panels in one status bar |
 | `const char *TypeName()` | `"StatusBar"`, for the form [as text](../Forms/FormDescription.md) |

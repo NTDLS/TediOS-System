@@ -57,12 +57,13 @@ virtual machine or copy files to it. Building TediOS does not need it. It needs 
 
 ## The repositories
 
-TediOS is in five directories next to each other, and each can be built without the others, except that all of them need `TediOS-System`:
+TediOS is in six directories next to each other, and each can be built without the others, except that all of them need `TediOS-System`:
 
 | Directory | What is in it |
 |---|---|
 | `TediOS-System` | The kernel, the drivers, the libraries with the C and C++ runtime, the desktop, the shell, the everyday applications and the tests |
-| `TediOS-Compilers` | [GCC](../Libraries/GCC.md), [clangd](../Libraries/Clangd.md), [binutils](../Libraries/Binutils.md), [NASM](../Libraries/Nasm.md) and [TinyCC](../Libraries/TinyCC.md) |
+| `TediOS-Compilers` | [GCC](../Libraries/GCC.md), [binutils](../Libraries/Binutils.md), [NASM](../Libraries/Nasm.md) and [TinyCC](../Libraries/TinyCC.md) |
+| `TediOS-Clangd` | [clangd](../Libraries/Clangd.md), with the parts of LLVM that it is made of |
 | `TediOS-VisualDev` | [Visual Dev](VisualDev.md) and its project builder |
 | `TediOS-Browser` | [The web browser](Browser.md) |
 | `TediOS-Games` | The games, `demo3d` and `modelview`, with the libraries [Game](../Libraries/Game.md), [Game3D](../Libraries/Game3D.md) and [Cards](../Libraries/Cards.md) |
@@ -72,6 +73,7 @@ Get all of them into one directory:
 ```bat
 git clone https://github.com/NTDLS/TediOS-System.git
 git clone https://github.com/NTDLS/TediOS-Compilers.git
+git clone https://github.com/NTDLS/TediOS-Clangd.git
 git clone https://github.com/NTDLS/TediOS-VisualDev.git
 git clone https://github.com/NTDLS/TediOS-Browser.git
 git clone https://github.com/NTDLS/TediOS-Games.git
@@ -103,7 +105,7 @@ It compiles several files at the same time, each shared file only once, and only
 is a header. With `clean`, both compile everything again. `Build.bat` of another repository builds only that one, with the libraries, and does not make
 images.
 
-[clangd](../Libraries/Clangd.md) is not built with the rest, because it is larger than all of it. `Source\Apps\Clangd\Build.bat` in `TediOS-Compilers` builds it. If it is there and a library
+[clangd](../Libraries/Clangd.md) is not built with the rest, because it is larger than all of it. `Source\Apps\Clangd\Build.bat` in `TediOS-Clangd` builds it. If it is there and a library
 has changed so that it could not start anymore, it is built again after the rest.
 
 The first time, it also builds the [two tools](#the-tools) that do all this.

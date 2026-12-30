@@ -84,7 +84,7 @@ In `Source/Apps/FileServ/Source/Protocol.h`:
 | `FILESERV_MAX_READ` | 65536 | The most bytes in one read or write |
 | `FILESERV_IDLE_TIME` | 900000 | Milliseconds that a client can be silent: 15 minutes |
 | `FILESERV_PATH_SIZE`, `FILESERV_PASSWORD_SIZE` | 512, 64 | The longest path and password, with the 0 |
-| `FILESERV_VERSION` | 2 | The version in `MSG_HELLO`. Version 1 had 4 bytes for sizes. The server answers another version with `FSERROR_BAD_REQUEST` |
+| `FILESERV_VERSION` | 2 | The version in `MSG_HELLO`. The server answers another version with `FSERROR_BAD_REQUEST` |
 
 ## FileTransfer and tft
 

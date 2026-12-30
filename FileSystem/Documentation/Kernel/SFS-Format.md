@@ -2,9 +2,6 @@
 
 The disk format of TediOS. The driver is `Source/Kernel/Source/FileSystems/SimpleFileSystem.cpp`.
 
-This is version 4. Version 3 had names of 95 bytes in code page 437 and local times. Version 2 had 32-bit file sizes and version 1 only had names. Disks of an older version get no drive letter, and have to
-be formatted again with `diskman`.
-
 ## Layout
 
 A disk is divided into blocks, numbered from 0. The block size is chosen by the size of the disk, from 512 to
@@ -31,13 +28,11 @@ For the two Bochs disks:
 
 ## Superblock (sector 0, 512 bytes)
 
-The magic number, version and block sizes stay where they are, so both versions can be recognized.
-
 | Offset | Size | Field | Notes |
 |---|---|---|---|
 | 0 | 404 | Reserved | Boot code, written by `install` |
-| 404 | 4 | `uMapBlocks` | Was `uDataBlocks` |
-| 408 | 4 | `uRootBlock` | First block of the root directory. Was `uIndexBlocks` |
+| 404 | 4 | `uMapBlocks` | Blocks of the block map |
+| 408 | 4 | `uRootBlock` | First block of the root directory |
 | 412 | 2 | `uMagicNumber` | 128 |
 | 414 | 2 | `uVersion` | 4 |
 | 416 | 4 | `uTotalBlocks` | All blocks of the file system, including block 0 |
@@ -46,7 +41,7 @@ The magic number, version and block sizes stay where they are, so both versions 
 | 426 | 2 | `uSectorsPerBlock` | |
 | 428 | 2 | `uChecksum` | Sum of all 256 words in the sector, calculated with this field as 0 |
 | 430 | 4 | `uUID` | |
-| 434 | 4 | Reserved | 0. Was `uUsableCapacity` |
+| 434 | 4 | Reserved | 0 |
 | 438 | 8 | `sSignature` | `"TediSFS"` and a null |
 | 446 | 64 | Reserved | Partition table, see [Boot.md](Boot.md#a-usb-stick) |
 | 510 | 2 | `uBootSignature` | `0xAA55` if the disk starts TediOS, the BIOS and UEFI need it |

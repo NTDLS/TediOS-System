@@ -55,7 +55,7 @@ Drag files from Explore or the desktop onto a form of one of these, and it opens
 
 ### explore
 
-The disks and directories in a tree, the selected directory in a list. Above them are two rows of tool bars, as in the Explorer of Windows 7:
+The disks and directories in a tree, the selected directory in a list. Above them are two rows of tool bars, as in the Explorer of Windows 7. The title of the form is the name of the displayed directory or disk and *Explore*, like *Documents Explore* or *C: Explore*. The rows are:
 
 | Row | What it has |
 |---|---|
@@ -247,12 +247,23 @@ The running processes, with their CPU time and memory, and charts of the CPU and
 
 | Input | What it does |
 |---|---|
-| *Bring to front*, a double click, Enter | Displays the form of the application, also when it is minimized |
+| *Bring to front*, a double click, Enter | Displays the form of the application, also when it is minimized. For one without a form, [see below](#bringing-a-console-to-the-front) |
 | *End task*, Del | Terminates the process, after a question. What it did not save is lost |
 | *View* | One chart for each CPU instead of one for all, applications without a form, and how often it looks |
 
 Only one Task Manager runs: starting it again brings it to the front.
 The kernel, the shell and the desktop can not be ended. The settings are in `Apps\TaskMan\Settings.yaml`.
+
+#### Bringing a console to the front
+
+*All processes* in the *View* menu lists applications without a form too.
+
+| The application | What happens |
+|---|---|
+| Has a console of its own, with text | It opens in a form of [Cmd](#cmd). Closing that form only hides it again: the application goes on |
+| Is on a console that a form displays already, like in Cmd | That form comes to the front |
+| Uses the whole screen | After a question, the screen switches to it. Alt+F1 returns to the desktop |
+| Is displayed by another system, or prints into another application | A message says so |
 
 ### racer
 
@@ -303,6 +314,9 @@ All commands of [the shell](Shell.md) work, and so do the applications that it s
 prompt comes back at once. An application that uses graphics, like `edit`, gets the whole screen, and the desktop comes back when it exits.
 Alt+F1 comes back before that, and Enter in Cmd displays the application again. The scroll bar, the wheel and Shift+Page Up display the last 500
 lines that scrolled off. `exit` closes the form.
+
+`cmd /ATTACH <id>` displays the console that the process with this id runs on already, which is what [Task Manager](#taskman) does. The console keeps its size, and
+what scrolled off before is not there. Closing the form lets go of the console, and the application goes on.
 
 Select text with the mouse, and copy it with Ctrl+C, the menu *Edit* or a right click. Without a selection, Ctrl+C stops the application. Ctrl+V pastes, also
 several commands at once. `cmd <command>` only runs that command, and the form stays until a key is pressed. `cmd /run <application> [arguments]` does that for one application without

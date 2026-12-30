@@ -88,7 +88,7 @@ it has the one of `Control` there. See [Compatibility](../Kernel/Compatibility.m
 
 [ConsoleView](../Controls/ConsoleView.md) starts an application with `SYS_CONSOLE_START`, which makes this application the host of its console. The kernel gives the
 host the text, also the last 500 lines that scrolled off, and takes keys from it. After a change it sends one `FORMEVENT_CONSOLE`, and the next one only
-after the host has looked. The applications on that console do not notice. One that starts graphics gets the whole screen until it stops.
+after the host has looked. A console that runs already can be [attached](../API/Desktop.md#attaching), as Task Manager does. The applications on that console do not notice. One that starts graphics gets the whole screen until it stops.
 
 ## Applications with forms
 

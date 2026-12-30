@@ -61,6 +61,7 @@ extern "C" int ApplicationMain(void)
 | Member | What it does |
 |---|---|
 | `uint Start(const char *sPath, const char *sArguments)` | Starts an application on a console that this control displays. Only once. Returns `PROCESS_EXITED` if it started, otherwise another [PROCESSRESULT](../API/Applications.md#processresult) |
+| `bool Attach(uint uProcessId)` | Instead of `Start()`: displays the console that a process is on already, see [HostedConsole](../API/Desktop.md#attaching). It keeps its size. `false` if it can not be attached |
 | `void SetScreenSize(int iColumns, int iLines)` | The size of the screen of the application, before `Start()`. Otherwise it is that of the first console, which can be larger than a form should be |
 | `void ConsoleChanged(uint uProcessId)` | Call it from `OnConsoleChanged()` of the form. Without it, nothing is drawn |
 | `int FullWidth()`<br>`int FullHeight()` | The size that displays the whole screen of the application, after `Start()` |
@@ -71,7 +72,7 @@ extern "C" int ApplicationMain(void)
 | `int ExitCode()` | Its exit code, if the result is `PROCESS_EXITED` |
 | `Ended` | Event: the process has exited. Its last text is still displayed |
 
-The process is terminated when the control is destroyed.
+The process is terminated when the control is destroyed. One of an attached console goes on.
 
 ## Keys and mouse
 
