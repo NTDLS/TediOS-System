@@ -13,6 +13,12 @@ Controls:
     Text: "Also delete its data"
     Location: [12, 307]
     Anchor: [Left, Bottom]
+  Website:
+    Type: LinkLabel
+    AutoSize: false
+    Location: [180, 307]
+    Size: [176, 18]
+    Anchor: [Left, Bottom]
   Uninstall:
     Type: Button
     Text: Remove

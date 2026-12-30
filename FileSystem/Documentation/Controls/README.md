@@ -13,6 +13,7 @@ Start with [Control](Control.md): what is there works on every other control.
 |---|---|
 | [Control](Control.md) | The base class: position, size, text, colors, focus, events |
 | [Label](Label.md) | Text that the user can not change |
+| [LinkLabel](LinkLabel.md) | A hyperlink |
 | [Button](Button.md) | Does something when it is clicked |
 | [CheckBox](CheckBox.md) | Something that is on or off |
 | [RadioButton](RadioButton.md) | One of a few things, all of which are displayed |

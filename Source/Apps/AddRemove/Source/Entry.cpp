@@ -63,7 +63,7 @@ public:
 protected:
 	virtual void OnSelected(Component *pSender)
 	{
-		this->Uninstall.SetEnabled(this->Selected() != NULL);
+		this->ShowSelected();
 	}
 
 	virtual void OnRemove(Component *pSender)
@@ -97,6 +97,15 @@ private:
 		return (iRow >= 0 && (uint)iRow < this->uCount) ? &this->pInstalled[iRow] : NULL;
 	}
 
+	//The button, and the website of the selected one as a link.
+	void ShowSelected(void)
+	{
+		const SETUPINSTALLED *pEntry = this->Selected();
+		this->Uninstall.SetEnabled(pEntry != NULL);
+		this->Website.SetText(pEntry ? pEntry->Info.sWebsite : "");
+		this->Website.SetVisible(pEntry && pEntry->Info.sWebsite[0]);
+	}
+
 	void Fill(void)
 	{
 		char sWhy[SETUP_WHY_SIZE];
@@ -114,7 +123,7 @@ private:
 			this->List.SetCell((int)uRow, 2, this->pInstalled[uRow].Info.sWebsite);
 		}
 		this->List.SetSelectedRow(this->uCount ? 0 : -1);
-		this->Uninstall.SetEnabled(this->uCount > 0);
+		this->ShowSelected();
 	}
 
 	SETUPINSTALLED *pInstalled;

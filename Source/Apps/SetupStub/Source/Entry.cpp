@@ -101,7 +101,6 @@ private:
 		{
 			snprintf(sTitle, sizeof(sTitle), "%s %s", pInfo->sName, pInfo->sVersion);
 			sFirst = pInfo->sPublisher;
-			sSecond = pInfo->sWebsite;
 			sThird = this->pPackage->License() ? "Read the license. Agree to go on." : "Click Next to go on.";
 			sButton = this->pPackage->License() ? "Agree" : "Next";
 		}
@@ -130,6 +129,8 @@ private:
 		this->Second.SetText(sSecond);
 		this->Third.SetText(sThird);
 		this->Next.SetText(sButton);
+		this->Website.SetText(pInfo->sWebsite);
+		this->Website.SetVisible(uPage == PAGE_INTRO && pInfo->sWebsite[0]);
 
 		SYSFILEINFO Info;
 		const bool bFinish = uPage == PAGE_FINISH;

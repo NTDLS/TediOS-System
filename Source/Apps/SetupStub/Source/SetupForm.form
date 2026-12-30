@@ -27,6 +27,9 @@ Controls:
   Third:
     Type: Label
     Location: [16, 88]
+  Website:
+    Type: LinkLabel
+    Location: [16, 66]
   License:
     Type: TextEditor
     Location: [16, 114]
