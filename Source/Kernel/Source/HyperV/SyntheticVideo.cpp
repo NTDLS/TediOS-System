@@ -23,6 +23,7 @@
 #include "../Core/Efi.h"
 #include "../Core/Paging.H"
 #include "../Core/Scheduler.h"
+#include "../Drivers/FirmwareDisplay.h"
 #include "../Drivers/SerialPort.h"
 #include "../Drivers/Timer.H"
 
@@ -170,7 +171,7 @@ static void Include(CHANGEDPART *pPart, const CHANGEDPART *pNew)
 	pPart->iBottom = (pNew->iBottom > pPart->iBottom) ? pNew->iBottom : pPart->iBottom;
 }
 
-void SyntheticVideo::Changed(uint uX, uint uY, uint uWidth, uint uHeight)
+static void Changed(uint uX, uint uY, uint uWidth, uint uHeight)
 {
 	if(!gChangedChannel || !gWantChanged || Locks_InPanic())
 	{
@@ -234,7 +235,7 @@ static void ChangedThread(void *pArgument)
 			if(!SendChanged(gChangedChannel, pPart, uWidth, uHeight))
 			{
 				//There was no room for the message: again after the pause.
-				SyntheticVideo::Changed(pPart->iLeft, pPart->iTop, pPart->iRight - pPart->iLeft, pPart->iBottom - pPart->iTop);
+				Changed(pPart->iLeft, pPart->iTop, pPart->iRight - pPart->iLeft, pPart->iBottom - pPart->iTop);
 			}
 		}
 		(void)Scheduler::Sleep(CHANGED_TIME, false);
@@ -264,10 +265,10 @@ static void WantChanged(struct _tag_Vmbus_Channel *pChannel, bool bWant)
 	}
 	gChangedChannel = pChannel;
 	gWantChanged = bWant;
-	SyntheticVideo::Changed(0, 0, gWidth, gHeight);
+	Changed(0, 0, gWidth, gHeight);
 }
 
-void SyntheticVideo::ShowAll(void)
+static void ShowAll(void)
 {
 	const CHANGEDPART All = { 0, 0, (int)gWidth, (int)gHeight };
 	if(gChangedChannel && gWantChanged)
@@ -322,6 +323,95 @@ static bool SendSize(struct _tag_Vmbus_Channel *pChannel, uint uWidth, uint uHei
 	return VMBus::Send(pChannel, &Situation, sizeof(Situation), 1, false);
 }
 
+static bool HasSize(uint uWidth, uint uHeight)
+{
+	return gChannel && uWidth <= gMaxWidth && uHeight <= gMaxHeight && (ui64)uWidth * uHeight * sizeof(uint) <= gMaxBytes;
+}
+
+//The screen is this part of the memory at BOOTEFI.uScreen from now on. Does not wait.
+static bool SetSize(uint uWidth, uint uHeight, uint uBytesPerLine)
+{
+	if(!gChannel || !SendSize(gChannel, uWidth, uHeight, uBytesPerLine))
+	{
+		return false;
+	}
+	gWidth = uWidth;
+	gHeight = uHeight;
+	Changed(0, 0, uWidth, uHeight);
+	return true;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//The display driver, see Display.h. Until Hyper-V has answered, the screen only has the size of UEFI, and smaller ones are a part of it.
+
+static bool gOtherSize; //The screen does not have the size of UEFI.
+
+static bool SetStartSize(void)
+{
+	const BOOTEFI *pEfi = Efi::Info();
+	if(gOtherSize && SetSize(pEfi->uScreenWidth, pEfi->uScreenHeight, pEfi->uScreenLine))
+	{
+		gOtherSize = false;
+	}
+	return !gOtherSize;
+}
+
+static void ListModes(DISPLAYMODES *pList)
+{
+	FirmwareDisplay::ListSizes(pList, HasSize);
+}
+
+//Any size up to the largest one.
+static bool MakeMode(uint uWidth, uint uHeight, const VIDEOMODE *pColors, VIDEOMODE *pOut)
+{
+	if(!HasSize(uWidth, uHeight))
+	{
+		return false;
+	}
+	memcpy(pOut, pColors, sizeof(VIDEOMODE));
+	pOut->Size.uWidth = uWidth;
+	pOut->Size.uHeight = uHeight;
+	pOut->uMemoryAddress = Efi::Info()->uScreen;
+	pOut->uBytesPerLine = uWidth * sizeof(uint);
+	pOut->uScreenWidth = uWidth;
+	pOut->uScreenHeight = uHeight;
+	pOut->uShownWidth = uWidth;
+	pOut->uShownHeight = uHeight;
+	pOut->uLeft = 0;
+	pOut->uTop = 0;
+	pOut->bSetSize = true;
+	return true;
+}
+
+static byte *SetMode(const VIDEOMODE *pMode)
+{
+	byte *pStart = Efi::ScreenMemory() + (pMode->uMemoryAddress - Efi::Info()->uScreen);
+	if(!pMode->bSetSize)
+	{
+		return SetStartSize() ? pStart : NULL;
+	}
+	const uint uBytes = pMode->uBytesPerLine * pMode->uScreenHeight;
+	byte *pMemory = (byte *)Paging_MapDevice(pMode->uMemoryAddress, uBytes);
+	if(!pMemory || !SetSize(pMode->uScreenWidth, pMode->uScreenHeight, pMode->uBytesPerLine))
+	{
+		return NULL;
+	}
+	gOtherSize = true;
+	memset(pMemory, 0, uBytes);
+	Changed(0, 0, pMode->uScreenWidth, pMode->uScreenHeight);
+	return pStart;
+}
+
+static void SetTextMode(void)
+{
+	(void)SetStartSize();
+}
+
+static const DISPLAYDEVICE gDisplay = { "Hyper-V", ListModes, MakeMode, SetMode, SetTextMode, Changed, ShowAll };
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 static void VideoReceived(struct _tag_Vmbus_Channel *pChannel, byte *pData, uint uBytes, ui64 uId)
 {
 	const VIDEOMESSAGE *pMessage = (const VIDEOMESSAGE *)pData;
@@ -335,6 +425,11 @@ static void VideoReceived(struct _tag_Vmbus_Channel *pChannel, byte *pData, uint
 		{
 			Serial->Log("VMBus: the video device has another version");
 			return;
+		}
+		const BOOTEFI *pEfi = Efi::Info();
+		if(pEfi && pEfi->uScreen)
+		{
+			Display::Register(&gDisplay);
 		}
 		HidePointer(pChannel);
 		const VIDEOSIZESREQUEST Request = { VIDEO_HEADER(VIDEOSIZESREQUEST, VIDEO_SIZES_REQUEST), MAX_SIZES };
@@ -375,23 +470,6 @@ void SyntheticVideo::WaitUntilReady(void)
 		}
 	}
 	bWaited = true;
-}
-
-bool SyntheticVideo::HasSize(uint uWidth, uint uHeight)
-{
-	return gChannel && uWidth <= gMaxWidth && uHeight <= gMaxHeight && (ui64)uWidth * uHeight * sizeof(uint) <= gMaxBytes;
-}
-
-bool SyntheticVideo::SetSize(uint uWidth, uint uHeight, uint uBytesPerLine)
-{
-	if(!gChannel || !SendSize(gChannel, uWidth, uHeight, uBytesPerLine))
-	{
-		return false;
-	}
-	gWidth = uWidth;
-	gHeight = uHeight;
-	SyntheticVideo::Changed(0, 0, uWidth, uHeight);
-	return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

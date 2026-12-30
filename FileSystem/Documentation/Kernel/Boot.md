@@ -74,7 +74,7 @@ The kernel is the same for both. This is different when it was started with UEFI
 | | |
 |---|---|
 | Text | `TextScreen` draws the characters in the picture, with the font in `Font8x16.h`. It draws them larger on a screen with many pixels. During the start it draws at once, later in a thread |
-| Graphics modes | The screen keeps the size that it has. `GraphicsScreen` gives that size and the usual smaller ones, which it puts in the middle |
+| Graphics modes | The screen keeps the size that it has. The [firmware display driver](Display.md) gives that size and the usual smaller ones, which it puts in the middle |
 | BIOS calls | Fail. So only disks with a driver can be used, there is no `BiosDisks` |
 | ACPI tables | Their address comes from the firmware, there is nothing to search for in low memory |
 | Timer | `Timer_Start()` looks whether the timer chip really interrupts, as many newer PCs do not have it anymore. Otherwise the local APIC of the first CPU gives the milliseconds |

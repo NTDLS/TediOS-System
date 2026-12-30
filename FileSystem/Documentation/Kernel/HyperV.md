@@ -9,7 +9,7 @@ In a virtual machine of Hyper-V, the kernel talks to Hyper-V itself. Anywhere el
 | `Integration.cpp` | The heartbeat, and the request to shut down or restart |
 | `Source\Drivers\HyperVNetwork` | The network adapter, the one that is not "legacy": a [driver](Drivers.md) that is loaded |
 | `SyntheticMouse.cpp` | The mouse, which enters and leaves the window by itself |
-| `SyntheticVideo.cpp` | The size of the screen, and hides the pointer that Hyper-V draws |
+| `SyntheticVideo.cpp` | The [display driver](Display.md): the size of the screen. It also hides the pointer that Hyper-V draws |
 | `SyntheticKeyboard.cpp` | The keyboard |
 | `SyntheticDisks` | The disks and CD drives on SCSI controllers |
 
@@ -152,7 +152,7 @@ to the machine is opened.
 
 ## The size of the screen
 
-UEFI only has a screen of 1024 x 768 in a generation 2 machine. `SyntheticVideo.cpp` asks Hyper-V how large it can be, and `SetSize()` changes it. `GraphicsScreen`
+UEFI only has a screen of 1024 x 768 in a generation 2 machine. `SyntheticVideo.cpp` asks Hyper-V how large it can be, and its display driver changes it. `GraphicsScreen`
 offers the usual sizes up to that, all with 32 bits per pixel. In text mode, and for a blue screen, it goes back to the size of UEFI.
 
 - Without a setting, the largest one is 1920 x 1080: Hyper-V allows 1920 x 1200, but gives 8 MB of memory, which is too little for that.
@@ -160,7 +160,7 @@ offers the usual sizes up to that, all with 32 bits per pixel. In text mode, and
 - The picture stays at the address that UEFI has given it. There is a message to set another one, but the memory is gone for a moment then,
   and the text that is displayed meanwhile causes a General Protection Fault.
 - While a window to the machine is open, Hyper-V asks for the parts of the picture that changed. In the size of UEFI it finds them by itself, but after another
-  size was set it misses most of them, and the window keeps old pointers and halves of menus. So everything that draws calls `SyntheticVideo::Changed()`, and a
+  size was set it misses most of them, and the window keeps old pointers and halves of menus. So everything that draws calls `Display::Changed()`, and a
   thread sends the parts, at most every 10 milliseconds. A blue screen has no threads: it calls `ShowAll()`. A screenshot of Hyper-V reads the memory, and is
   right without all this: test the screen in a window that is open while the size changes.
 - A generation 1 machine has the sizes of its VGA card. The device is not used there.

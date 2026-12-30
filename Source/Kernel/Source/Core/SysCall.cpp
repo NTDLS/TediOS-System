@@ -56,7 +56,7 @@
 #include "../Desktop/Desktops.h"
 #include "../Desktop/RemoteScreen.h"
 #include "../Sound/Mixer.h"
-#include "../HyperV/SyntheticVideo.h"
+#include "../Drivers/Display.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -1072,14 +1072,14 @@ static uintptr_t Dispatch(struct regs *r)
 		//Graphics:
 		case SYS_GRAPHICS_GETMODE:
 			RequireRecords(r, uP2, sizeof(GRAPHICSMODE));
-			SyntheticVideo::WaitUntilReady();
+			Display::WaitUntilReady();
 		{
 			MutexGuard Guard(&gDisplayLock);
 			uResult = Graphics->GetMode(uP1, (GRAPHICSMODE *)uP2);
 			break;
 		}
 		case SYS_GRAPHICS_START:
-			SyntheticVideo::WaitUntilReady();
+			Display::WaitUntilReady();
 			uResult = Consoles::StartGraphics(uP1, uP2);
 			break;
 		case SYS_GRAPHICS_STOP:
@@ -1105,11 +1105,11 @@ static uintptr_t Dispatch(struct regs *r)
 
 		//Desktops and forms:
 		case SYS_DESKTOP_CREATE:
-			SyntheticVideo::WaitUntilReady();
+			Display::WaitUntilReady();
 			uResult = Desktops::Create(uP1, uP2, uP3);
 			break;
 		case SYS_DESKTOP_SETSIZE:
-			SyntheticVideo::WaitUntilReady();
+			Display::WaitUntilReady();
 			uResult = Desktops::SetSize(uP1, uP2);
 			break;
 		case SYS_DESKTOP_PREFERENCES:
@@ -1118,7 +1118,7 @@ static uintptr_t Dispatch(struct regs *r)
 			uResult = Desktops::PreferencesChanged();
 			break;
 		case SYS_REMOTE_START:
-			SyntheticVideo::WaitUntilReady();
+			Display::WaitUntilReady();
 			uResult = RemoteScreen::Start();
 			break;
 		case SYS_REMOTE_STOP:

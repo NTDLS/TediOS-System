@@ -3,7 +3,7 @@
 #define _GRAPHICSSCREEN_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Graphics mode, through the BIOS. UEFI has set the only mode that there is, so smaller ones are a part of that in the middle of the screen.
+    Graphics mode, on any screen: the display driver (Display.h) finds and sets the modes, this draws the pictures and the pointer.
         The screen is normally in text mode, a process can ask for graphics while it runs. Only the process on
         the console in front can, see Consoles.h.
 */
@@ -11,30 +11,8 @@
 
 #include "../../../Common/Types.H"
 #include "../../../Common/SysCall.H"
-#include "../Core/BootInfo.h"
+#include "Display.h"
 #include "PointerShapes.h"
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-#define MAX_GRAPHICS_MODES		48
-
-typedef BOOTCOLOR VBECOLOR; //The BIOS has it like that too.
-
-typedef struct _tag_Video_Mode {
-	GRAPHICSMODE Size;
-	ushort uNumber;
-	uintptr_t uMemoryAddress; //Physical, of the first pixel.
-	uint uBytesPerLine;
-	uint uScreenWidth;		//What the card is set to. Size is the picture, which can be smaller or larger for MakeMode().
-	uint uScreenHeight;
-	uint uOffset;			//Bytes from there to the first pixel, if the picture is not as large as the screen.
-	uint uShownWidth;		//Like Size, or less if the picture is too large for the screen: then it is made smaller.
-	uint uShownHeight;
-	bool bSetSize;			//With SyntheticVideo::SetSize(), otherwise it is a part of the screen that UEFI has set.
-	VBECOLOR Red;
-	VBECOLOR Green;
-	VBECOLOR Blue;
-} VIDEOMODE;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -79,16 +57,12 @@ public:
 
 private:
 	void FindModes(void);
-	void AddEfiModes(void);
-	void AddMode(const VIDEOMODE *pMode);
-	bool SetEfiSize(const VIDEOMODE *pMode);
 	VIDEOMODE *FindMode(uint uWidth, uint uHeight);
 	VIDEOMODE *MakeMode(uint uWidth, uint uHeight);
 	bool SetMode(VIDEOMODE *pMode);
 
-	VIDEOMODE Modes[MAX_GRAPHICS_MODES];
-	uint uModeCount;
-	bool bModesKnown;
+	DISPLAYMODES Modes;		//Of the driver that pListed is.
+	const DISPLAYDEVICE *pListed;
 	VIDEOMODE MadeModes[2];	//By MakeMode(): the current one, and the next one.
 
 	uint GetPixelValue(uint uColor);				//Translates 0x00RRGGBB to what the card wants.

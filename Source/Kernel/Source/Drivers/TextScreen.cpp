@@ -18,7 +18,7 @@
 
 #include "../Core/Efi.h"
 #include "../Core/Scheduler.h"
-#include "../HyperV/SyntheticVideo.h"
+#include "Display.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -131,7 +131,7 @@ void TextScreen::Clear(void)
 	{
 		gDrawn[uCell] = NOT_DRAWN;
 	}
-	SyntheticVideo::Changed(0, 0, pEfi->uScreenWidth, pEfi->uScreenHeight);
+	Display::Changed(0, 0, pEfi->uScreenWidth, pEfi->uScreenHeight);
 }
 
 //Each line of the character is made once, and written as often as the scale says: the screen must not be read, that is very slow.
@@ -187,7 +187,7 @@ void TextScreen::Draw(const TEXTPICTURE *pPicture)
 		//Whole lines of text, from the first one to the last one.
 		const uint uTop = uFirst / gColumns;
 		const uint uHeight = FONT_HEIGHT * gScale;
-		SyntheticVideo::Changed(gLeft, gTop + uTop * uHeight, gColumns * FONT_WIDTH * gScale, (uLast / gColumns - uTop + 1) * uHeight);
+		Display::Changed(gLeft, gTop + uTop * uHeight, gColumns * FONT_WIDTH * gScale, (uLast / gColumns - uTop + 1) * uHeight);
 	}
 }
 
