@@ -32,6 +32,8 @@ static const char *const KernelAssemblies[] = { "Start", "BIOS", "ApStart" };	//
 #define LIBRARIES_DIRECTORY	"System\\Libraries"
 #define KERNEL_SYMBOLS		"System\\Kernel.sym"
 #define HEADERS_DIRECTORY	"Development\\Includes"
+//The SDK and the compilers: what goes here is next to FileSystem, in the repository, and on no image. The setup of Visual Dev installs it.
+#define SDK_DIRECTORY		"Development"
 
 //For the linker. The kernel only has to put addresses in tables and data (-z text). The file gets the names of the libraries that it really uses
 //	(--as-needed).
@@ -41,6 +43,15 @@ static const char *const KernelAssemblies[] = { "Start", "BIOS", "ApStart" };	//
 #define LINKER_TABLE	"_GLOBAL_OFFSET_TABLE_"		//The linker makes it: where the addresses are that the kernel fills in.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//Where a path of a copy or an output is: in FileSystem, which is what is on the disk, or for what starts with SDK_DIRECTORY next to it.
+static String PlaceOf(const String &FileSystem, const String &Path)
+{
+	const uint uLength = sizeof(SDK_DIRECTORY) - 1;
+	const bool bSDK = Path.Length() >= uLength && (Path.Length() == uLength || Path.Text()[uLength] == '\\' || Path.Text()[uLength] == '/')
+		&& Path.Start(uLength).IsSameName(SDK_DIRECTORY);
+	return Files::Combine(bSDK ? Files::Directory(FileSystem) : FileSystem, Path);
+}
 
 Builder::Builder(const String &Root, bool bDebug)
 	: bDebug(bDebug), ApplicationTools("CFLAGS"), KernelTools("KERNEL_CFLAGS", "KERNEL_C_FLAGS"), DriverTools("DRIVER_CFLAGS"), CompileOutputs(true)
@@ -55,7 +66,7 @@ Builder::Builder(const String &Root, bool bDebug)
 	this->DriversDirectory = this->SystemDirectory + "\\" DRIVER_DIRECTORY;
 	this->VersionsDirectory = this->ObjectsDirectory + "\\Libraries";
 	this->ArchivesDirectory = this->SharedDirectory + "\\Libraries";
-	this->DevelopmentDirectory = this->SystemDirectory + "\\Development\\Libraries";
+	this->DevelopmentDirectory = PlaceOf(this->SystemDirectory, SDK_DIRECTORY "\\Libraries");
 	this->StartObject = this->ObjectsDirectory + "\\start.obj";
 	this->LinkerScript = this->CommonDirectory + "\\Application\\link.ld";
 }
@@ -274,7 +285,8 @@ void Builder::CheckOnDemand(BuildTarget *pTarget)
 	String Output = this->GetOutput(pTarget);
 	if(this->bDebug && !Files::Exists(Output))
 	{
-		Output = FileSystemOf(pTarget->SourceRoot(), false) + Output.From(this->GetFileSystem(pTarget->SourceRoot()).Length());
+		//The same place from the directory that FileSystem is in.
+		Output = Files::Directory(FileSystemOf(pTarget->SourceRoot(), false)) + Output.From(Files::Directory(this->GetFileSystem(pTarget->SourceRoot())).Length());
 		bFromDebug = false;
 	}
 	if(!Files::Exists(Output))
@@ -410,7 +422,7 @@ void Builder::DeleteApplications(const List<BuildTarget *> &Targets, const List<
 String Builder::GetOutput(const BuildTarget *pTarget)
 {
 	return pTarget->pProject ? pTarget->Output : pTarget->IsKernel() ? this->SystemDirectory + "\\KERNEL.BIN"
-		: this->GetFileSystem(pTarget->SourceRoot()) + "\\" + pTarget->OutputDirectory + "\\" + pTarget->Name + APPLICATION_EXTENSION;
+		: PlaceOf(this->GetFileSystem(pTarget->SourceRoot()), pTarget->OutputDirectory + "\\" + pTarget->Name + APPLICATION_EXTENSION);
 }
 
 //The file for the kernel, and also for the linker, when something uses the library.
@@ -1577,7 +1589,7 @@ void Builder::CheckConstructors(const String &Name, const String &Path)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //What the linker in TediOS needs for an application:
 
-#define DEVELOPMENT	"/Development/Libraries/"
+#define DEVELOPMENT	"/Apps/VisualDev/Development/Libraries/"	//Where the setup of Visual Dev puts them in TediOS.
 #define LIBRARIES	"/System/Libraries"
 
 //Its start, the linker script, and the options. Main.rsp is for an application with a main(), which uses Newlib, and Application.rsp for one with an
@@ -1632,7 +1644,7 @@ void Builder::WriteDevelopmentFiles(void)
 	{
 		if(!this->Libraries[uLibrary]->ArchivePath.IsEmpty())
 		{
-			const String Target = Files::Combine(this->GetFileSystem(this->Libraries[uLibrary]), this->Libraries[uLibrary]->ArchivePath);
+			const String Target = PlaceOf(this->GetFileSystem(this->Libraries[uLibrary]), this->Libraries[uLibrary]->ArchivePath);
 			Files::MakeDirectory(Files::Directory(Target));
 			Files::CopyIfChanged(this->GetOutput(this->Libraries[uLibrary]), Target);
 		}
@@ -1685,7 +1697,7 @@ void Builder::CopyDirectories(void)
 	}
 	for(uint uCommon = 0; uCommon < this->CommonDirectories.Count(); uCommon++)
 	{
-		const String HeadersDirectory = this->GetFileSystem(Files::Directory(this->CommonDirectories[uCommon])) + "\\" HEADERS_DIRECTORY;
+		const String HeadersDirectory = PlaceOf(this->GetFileSystem(Files::Directory(this->CommonDirectories[uCommon])), HEADERS_DIRECTORY);
 		const List<String> Headers = Files::DirectoryExists(HeadersDirectory) ? Files::InTree(HeadersDirectory) : List<String>();
 		for(uint uPath = 0; uPath < Headers.Count(); uPath++)
 		{
@@ -1703,7 +1715,7 @@ void Builder::AddCopiedDirectories(const List<COPIEDDIRECTORY> &Directories, con
 	for(uint uDirectory = 0; uDirectory < Directories.Count(); uDirectory++)
 	{
 		COPIEDDIRECTORY Directory = Directories[uDirectory];
-		Directory.Target = Files::Combine(FileSystem, Directory.Target);
+		Directory.Target = PlaceOf(FileSystem, Directory.Target);
 		this->CopiedDirectories.Add(Directory);
 	}
 }

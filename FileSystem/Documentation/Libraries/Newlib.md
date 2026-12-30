@@ -29,7 +29,7 @@ Its [project](../Guide/Building.md#the-project-of-an-application) names the libr
 "linker": { "libraries": ["Newlib"] }
 ```
 
-`clibtest` tests it, and `threadtest` its threads together with those of C++, see [Applications](../Guide/Applications.md). In TediOS, [`tcc`](TinyCC.md) and [`gcc`](GCC.md) compile for it: its headers are in `\Development\Includes`.
+`clibtest` tests it, and `threadtest` its threads together with those of C++, see [Applications](../Guide/Applications.md). In TediOS, [`tcc`](TinyCC.md) and [`gcc`](GCC.md) compile for it: its headers are in `\Apps\VisualDev\Development\Includes`.
 
 ## Which C library
 

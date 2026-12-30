@@ -70,7 +70,7 @@ CodeSession *CodeSession::Lock(ToolCall *pCall)
 	gLastUse = GetTickCount();
 	if(!IsInstalled())
 	{
-		(void)pCall->Fail("clangd is not on this system: Development\\Compilers\\clang\\bin\\Clangd.bxe is missing. Use search_files, outline_file and read_section.");
+		(void)pCall->Fail("clangd is not on this system: install Visual Dev, which has it. Use search_files, outline_file and read_section.");
 		return NULL;
 	}
 	if(!gSession)

@@ -11,7 +11,7 @@ REM   FileTransfer.exe   The same with forms.
 REM The first three are applications of TediOS, in Source\Apps. Tools\WindowsApi has the functions of TediOS that they use, for Windows. They need mingw-w64.
 REM The others are in C#, in Tools\TOSTools.slnx, and need the .NET 10 SDK.
 REM   BuildTools.bat            Builds all of them.
-REM   BuildTools.bat builders   Only the first two: nothing else is needed to build TediOS.
+REM   BuildTools.bat builders   Only the first three: nothing else is needed to build TediOS and the setups.
 REM Run it again after changing a tool, or one of the libraries BuildTools, CodeTools, FormFiles and Text. The other batch files only run it when their tool is missing.
 SETLOCAL
 CD /D "%~dp0"
@@ -32,8 +32,6 @@ SET FLAGS=%FLAGS% -Wno-format -ffreestanding -fno-builtin -static -s -ISource
 SET SHARED=Source/Common/BuildTools/*.cpp Source/Common/STDLib.cpp Source/Common/String.cpp Source/Common/float.cpp Source/Common/sprintf.cpp Tools/WindowsApi/Api.cpp Tools/WindowsApi/obj/Host.o
 CALL :BuildNative ApplicationBuilder Source/Common/FormFiles/*.cpp Source/Common/Text/*.cpp Source/Common/Crypto/Sha256.cpp "Source/Common/CodeTools/Project.cpp Source/Common/CodeTools/Solution.cpp Source/Common/CodeTools/Json.cpp Source/Common/Application/API/FilePatterns.cpp" || GOTO Failed
 CALL :BuildNative ImageBuilder Source/Common/SHA1/*.cpp || GOTO Failed
-IF /I "%~1"=="builders" EXIT /B 0
-
 REM zlib is C, and compiled apart.
 FOR %%F IN (adler32 crc32 deflate inffast inflate inftrees trees zutil) DO (
 	gcc.exe -m64 -O2 -ffreestanding -fno-builtin -DZ_SOLO -c -o Tools/WindowsApi/obj/%%F.o Source/Common/Zlib/%%F.c || GOTO Failed
@@ -43,6 +41,7 @@ g++.exe %FLAGS% -o Tools/Bin/package.exe Source/Apps/Package/Source/*.cpp Source
 	Source/Common/Zip/Zip.cpp Source/Common/Zip/ZipWriter.cpp Source/Common/Text/*.cpp Source/Common/Application/API/FilePatterns.cpp Source/Common/Crc32.cpp Tools/WindowsApi/Package.cpp ^
 	Tools/WindowsApi/obj/adler32.o Tools/WindowsApi/obj/crc32.o Tools/WindowsApi/obj/deflate.o Tools/WindowsApi/obj/inffast.o Tools/WindowsApi/obj/inflate.o ^
 	Tools/WindowsApi/obj/inftrees.o Tools/WindowsApi/obj/trees.o Tools/WindowsApi/obj/zutil.o %SHARED% || GOTO Failed
+IF /I "%~1"=="builders" EXIT /B 0
 
 WHERE dotnet >NUL 2>NUL
 IF ERRORLEVEL 1 (

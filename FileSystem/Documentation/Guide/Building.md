@@ -139,7 +139,8 @@ files with `#pragma GCC optimize`, which draw, encrypt or calculate hashes. The 
 | File | What it does |
 |---|---|
 | `Build.bat [debug] [clean]` | Builds `TediOS-System`, but not the tools, and makes the images with it alone |
-| `BuildEverything.bat [debug] [clean]` | The same with all repositories next to it |
+| `BuildEverything.bat [debug] [clean]` | The same with all repositories next to it, except those with [a setup](#setups-of-other-repositories) |
+| `BuildSetups.bat [clean]` | Builds `TediOS-System` and every repository with a [setup](#setups-of-other-repositories), and makes the setups |
 | `ImageEverything.bat [debug]` | Makes the images with all of them from what is built already, and compiles nothing: build what you changed first. After changing what a shared library offers, use `BuildEverything.bat`, so that no application is left with the old one |
 | `BuildTools.bat [builders]` | Builds the [tools for Windows](#the-tools) into `Tools\Bin`. With `builders`, only `ApplicationBuilder` and `ImageBuilder`. The others only do this when a tool is missing: run it again after changing one, or one of the libraries `BuildTools`, `CodeTools`, `FormFiles` and `Text`, or for `package` `Setup` and `Zip` |
 | `BuildProject.bat <file> [options]` | Builds a [project or a solution](#the-project-of-an-application), in the configuration that you want, like `vdbuild` in TediOS |
@@ -166,7 +167,6 @@ the next build.
 | `Services` | `\Services` | The same for what runs in the background, like `sshserv` |
 | `System\Libraries` | `\System\Libraries` | The [libraries](../Kernel/Libraries.md) that applications share. Built, not in git |
 | `boot` | `\boot` | The boot loaders for hard disks. Built, not in git |
-| `Development` | `\Development` | [The SDK](SDK.md): headers, compilers and what is linked into applications, for `gcc`, `tcc` and `ld` in TediOS. Built, not in git |
 | `System\Kernel.sym` | `\System\Kernel.sym` | The [names and lines](../Kernel/Diagnostics.md#the-blue-screen) of the kernel, for finding errors. Built together with it, not in git |
 | `System\Drivers` | `\System\Drivers` | The [drivers](../Kernel/Drivers.md) that the kernel loads. Built together with it, not in git |
 | `System\Icons` | `\System\Icons` | [A package of icons](../Libraries/Imaging.md#the-icon-package) to choose from, and those of files |
@@ -317,7 +317,7 @@ same directories:
 | `Source\Apps\<Name>` | The applications, each with a [project](#the-project-of-an-application) and a `Build.bat` that are no different. `Source\TestApps\<Name>` works too |
 | `Source\Common\<Name>` | Libraries of its own, if there are any. The applications name them like the others. The name must be a new one |
 | `Source\Common\BuildApplication.bat` | Passes everything on to TediOS, see below |
-| `Build.bat` | Builds all of it, like the one of `TediOS-Games`. `BuildEverything.bat` includes the directories that have it, and a name that starts with `TediOS-` |
+| `Build.bat` | Builds all of it, like the one of `TediOS-Games`. `BuildEverything.bat` includes the directories that have it, and a name that starts with `TediOS-`, but [not those with a `Setup`](#setups-of-other-repositories) |
 | `FileSystem` | Its part of the disk, see below |
 
 ```bat
@@ -347,6 +347,10 @@ What is built goes to the `FileSystem` of the other directory, and nothing chang
 
 The same goes for what `copy` in a `Library.txt` or `Application.txt` copies. The objects are in `Obj` of TediOS.
 
+**The SDK is not in `FileSystem`.** What goes to a directory `Development`, by a `copy`, `archive` or `output` line, is written to `Development` next to
+`FileSystem`: the headers, what is linked into applications, and the compilers. No image has it. The setup of Visual Dev installs it in
+`\Apps\VisualDev\Development`.
+
 ### Images with several repositories
 
 `Images\Build.bat` combines the `FileSystem` of TediOS with those of the directories that it gets:
@@ -356,9 +360,37 @@ Images\Build.bat ..\TediOS-Games ..\TediOS-VisualDev
 ```
 
 Directories that are in several of them become one, like `Apps`. A file can only be in one of them: the build fails and says which two there are. It also fails when an
-application of any of them has not been built. Without directories, the images have TediOS alone. So do those that `Build.bat` makes. `BuildEverything.bat` names all repositories next to it.
+application of any of them has not been built. Without directories, the images have TediOS alone. So do those that `Build.bat` makes. `BuildEverything.bat` names all repositories next to it that have no directory `Setup`.
 
 With `debug` as the first word, a file in `Obj\Debug\FileSystem` of a repository takes the place of the same one in its `FileSystem`.
+
+## Setups of other repositories
+
+A repository with a directory `Setup` is not part of TediOS as it is installed. `BuildEverything.bat` and `ImageEverything.bat` leave it out, and its own
+`Build.bat` makes a [setup](../Libraries/Setup.md) of it. Nothing else lists these repositories: a new one only needs the directory.
+
+```bat
+BuildSetups.bat
+```
+
+A setup takes files of TediOS, like the SDK and `SetupStub`, so TediOS is built first. `BuildSetups.bat` does that, and then each `Build.bat`.
+
+| In `Setup` | What it is |
+|---|---|
+| `{Name}.setup` | A [setup script](../Libraries/Setup.md#the-script). After a Release build it is compiled to `Setup\Output\{Name}-Setup.bxe` |
+| `Needs.txt` | What the build does too, one on each line, from the directory with the repositories: another repository, or the `Build.bat` of an application that no general build has |
+
+Without a `.setup` file the repository is only left out: another one packages it, like `TediOS-Compilers` and `TediOS-Clangd` with Visual Dev.
+
+| Repository | Its `Build.bat` makes |
+|---|---|
+| `TediOS-VisualDev` | `VisualDev-Setup.bxe`: Visual Dev, the compilers, clangd and [the SDK](SDK.md). It needs `TediOS-Compilers`, `TediOS-Games` and `TediOS-Clangd` |
+
+Copy the setup to TediOS, for example with `tft`, and run it.
+
+**Libraries of an installable application** go next to it in the setup, not to `System\Libraries`, like `BINUTILS.BXL` of the compilers: the kernel looks for
+a library next to the application, and then in `System\Libraries` of the directories above it. A library that other applications need when they run, like
+`TCCRUNTIME.BXL` for what `tcc` made, belongs in TediOS-System.
 
 ## How it works
 
@@ -460,7 +492,7 @@ The files are the same as those of the PC, byte for byte, with these exceptions:
 |---|---|
 | `NEWLIB.BXL`, `CLibTest.bxe` | The compiler in TediOS knows that all functions of C99 are there. It uses an instruction for `lrintl()` and `llrintl()`, and calculates `cargl()` of a constant itself. The results are the same |
 | `Clangd.bxe`, `Cc1.bxe`, `Cc1plus.bxe`, `NEWLIB.BXL`, `SCINTILLA.BXL` | In 8 of 6,000 files, the compiler has chosen other instructions for the same thing. That of the PC is a 32-bit application, and as a 64-bit one it makes the same as TediOS |
-| These, `CLibTest.bxe`, `ThreadTest.bxe`, `Gcc.bxe` and `G++.bxe` | They have no debug information of `libgcc.a`, because the one in `\Development\Libraries` has none |
+| These, `CLibTest.bxe`, `ThreadTest.bxe`, `Gcc.bxe` and `G++.bxe` | They have no debug information of `libgcc.a`, because the one in `\Apps\VisualDev\Development\Libraries` has none |
 
 `ApplicationBuilder` and `ImageBuilder` are [the same](#the-tools) on both. `Tools`, `BuildTools.bat` and the batch files that start an emulator are only for Windows.
 

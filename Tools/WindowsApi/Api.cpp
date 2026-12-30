@@ -461,24 +461,34 @@ bool FileSystem::GetFileInfo(const char *sPath, SYSFILEINFO *pOut)
 	return HostGetInfo(sPath, &Found) && SetInfo(pOut, &Found);
 }
 
-//A call goes on where the last one of this thread stopped, so all of a directory has to be read before the next one.
+//As in TediOS, *uPosition says where to go on. A thread has one listing open: when a call is for another place, like after the directories below this
+//	one, it is opened again and read up to there.
 uint FileSystem::ReadDirectory(const char *sPath, uint *uPosition, SYSFILEINFO *pOut, uint uMaxCount)
 {
 	static __thread void *pFind = NULL;
 	static __thread HOSTFILE Next;
-	if(*uPosition == 0)
+	static __thread char sOpen[APPLICATION_MAX_PATH];
+	static __thread uint uOpen = 0;	//The place of Next in the listing of sOpen.
+	if(*uPosition == 0 || !pFind || uOpen != *uPosition || strcmp(sOpen, sPath) != 0)
 	{
 		if(pFind)
 		{
 			HostFindClose(pFind);
-			pFind = NULL;
 		}
-		void *pFirst = HostFindFirst(sPath, &Next);
-		if(!pFirst)
+		pFind = HostFindFirst(sPath, &Next);
+		if(!pFind)
 		{
-			return FILE_ERROR;
+			return *uPosition ? 0 : FILE_ERROR;
 		}
-		pFind = pFirst;
+		snprintf(sOpen, sizeof(sOpen), "%s", sPath);
+		for(uOpen = 0; pFind && uOpen < *uPosition; uOpen++)
+		{
+			if(!HostFindNext(pFind, &Next))
+			{
+				HostFindClose(pFind);
+				pFind = NULL;
+			}
+		}
 	}
 	uint uCount = 0;
 	while(pFind && uCount < uMaxCount)
@@ -495,6 +505,7 @@ uint FileSystem::ReadDirectory(const char *sPath, uint *uPosition, SYSFILEINFO *
 		}
 	}
 	*uPosition += uCount;
+	uOpen = *uPosition;
 	return uCount;
 }
 

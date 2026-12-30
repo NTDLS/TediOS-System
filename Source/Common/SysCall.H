@@ -595,6 +595,9 @@ typedef struct _tag_Channel_Message {
 #define LIBRARY_NAME_SIZE		32			//Including the terminating null.
 #define APPLICATION_EXTENSION	".bxe" //Binary executable: the applications of TediOS.
 #define APPS_DIRECTORY			"Apps" //It is in PATH. One with forms, or with directories of its own, has a directory with its name in there, with everything that it keeps.
+//What the setup of Visual Dev installs: it, the compilers and clangd, and the SDK.
+#define VISUALDEV_DIRECTORY		APPS_DIRECTORY "\\VisualDev"
+#define DEVELOPMENT_DIRECTORY	VISUALDEV_DIRECTORY "\\Development"
 #define SERVICES_DIRECTORY		"Services" //The same for what runs in the background, like servers. It is in PATH too.
 #define BATCH_EXTENSION			".BAT" //Commands for the shell.
 #define LIBRARY_EXTENSION		".BXL" //Binary executable library.

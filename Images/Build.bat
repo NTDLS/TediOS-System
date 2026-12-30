@@ -11,7 +11,7 @@ REM                  the shortcuts of Desktop. All others are in Apps itself, an
 REM   System         The icons, where applications find them (Source\Common\Imaging\Icons.h), Startup.yaml, and in Libraries the
 REM                  libraries that applications share, which are built together with the applications. In Drivers the drivers that
 REM                  the kernel loads, from its Build.bat too.
-REM   Development    The SDK: headers, compilers and what is linked into applications, for the compilers in TediOS.
+REM The SDK is not in FileSystem, and so not on the images: it is in Development next to it, and the setup of Visual Dev installs it.
 REM   boot           The boot loaders for hard disks, which install writes to a disk: diskboot.bin for a BIOS and efiboot.bin for UEFI.
 REM                  They are made here.
 REM ImageBuilder writes the CD: ISO 9660, with names in lower case, and the USB stick: the Simple File System of TediOS,
@@ -99,12 +99,10 @@ Echo *** BUILD FAILED ***
 EXIT /B 1
 
 REM ----------------------------------------------------------------------------------------------------------------------
-REM Fails if an application of the repository %1 is not there. %2 is the directory with their directories. clangd takes long, so only its
-REM own Build.bat builds it.
+REM Fails if an application of the repository %1 is not there. %2 is the directory with their directories.
 :CheckApplications
 FOR /D %%A IN ("%~2\*") DO (
-	IF /I NOT "%%~nxA"=="Clangd" IF EXIST "%%A\Build.bat" CALL :CheckApplication "%%A" "%~1" || EXIT /B 1
-	IF /I "%%~nxA"=="Clangd" IF NOT EXIST "%~1\FileSystem\Development\Compilers\clang\bin\Clangd.bxe" Echo The images are without clangd: %%A\Build.bat has not built it yet.
+	IF EXIST "%%A\Build.bat" CALL :CheckApplication "%%A" "%~1" || EXIT /B 1
 )
 EXIT /B 0
 

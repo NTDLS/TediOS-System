@@ -99,9 +99,9 @@ static String GetCompilerLibrary(void)
 static String GetCompilerLibrary(void)
 {
 	char sPath[APPLICATION_MAX_PATH];
-	if(!FindSystemFile("Development\\Libraries\\libgcc.a", sPath))
+	if(!FindSystemFile(DEVELOPMENT_DIRECTORY "\\Libraries\\libgcc.a", sPath))
 	{
-		FailBuild("There is no Development\\Libraries\\libgcc.a.");
+		FailBuild("There is no " DEVELOPMENT_DIRECTORY "\\Libraries\\libgcc.a: install Visual Dev.");
 	}
 	return String(sPath);
 }

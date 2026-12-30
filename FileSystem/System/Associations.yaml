@@ -37,8 +37,9 @@ associations:
     applications: [MarkDown, Notepad]
 
   # Projects and source, for Visual Dev
+  # The setup of Visual Dev puts it in front of these.
   - extensions: [vdsln, vdproj, c, cc, cpp, cxx, h, hh, hpp, inl, asm, s, json, yaml, xml, bat,]
-    applications: [VisualDev, Notepad]
+    applications: [Notepad]
 
   # Text files
   - extensions: [txt, log, ini, csv, lnk]
