@@ -148,6 +148,7 @@ void WifiStation::ReadBeacon(const byte *pFrame, uint uBytes, const WIFIRECEIVED
 
 	bool bWpa1 = false;
 	bool bUsable = false;
+	uint uStreams = 0;
 	for(const byte *pAt = pBody + 12; pEnd - pAt >= 2 && pEnd - pAt - 2 >= pAt[1]; pAt += 2 + pAt[1])
 	{
 		const byte *pData = pAt + 2;
@@ -175,6 +176,13 @@ void WifiStation::ReadBeacon(const byte *pFrame, uint uBytes, const WIFIRECEIVED
 			case ELEMENT_OLD_DEVICES:
 				New.bProtect = uLength && (pData[0] & PROTECT_OLD_DEVICES);
 				break;
+			case ELEMENT_HT_ABILITIES:
+				if(uLength >= HT_ABILITIES_BYTES)
+				{
+					uStreams = !pData[3] ? 0 : (pData[4] ? 2 : 1);	//Which numbers it can receive, 8 for each stream.
+					New.bShortGi = (pData[0] & HT_SHORT_GI) != 0;
+				}
+				break;
 			case ELEMENT_SECURITY:
 				New.uSecurityBytes = 2 + uLength;
 				memcpy(New.uSecurityText, pAt, (New.uSecurityBytes < sizeof(New.uSecurityText)) ? New.uSecurityBytes : sizeof(New.uSecurityText));
@@ -182,9 +190,11 @@ void WifiStation::ReadBeacon(const byte *pFrame, uint uBytes, const WIFIRECEIVED
 				break;
 			case ELEMENT_VENDOR:
 				bWpa1 = bWpa1 || (uLength >= 4 && IsSelector(pData, 0x00, 0x50, 0xF2, 1));
+				New.bKinds = New.bKinds || (uLength >= 5 && IsSelector(pData, 0x00, 0x50, 0xF2, 2) && pData[4] <= 1);
 				break;
 		}
 	}
+	New.uStreams = uStreams;
 	New.uSecurity = bUsable ? WIFISECURITY_WPA2 : (New.uSecurityBytes || bWpa1 || (uAbilities & ABILITY_PRIVATE)) ? WIFISECURITY_OTHER : WIFISECURITY_OPEN;
 
 	if(!pKnown)

@@ -616,6 +616,7 @@ void Chip::SetLink(const WIFILINK *pLink)
 
 	uint uFilter = AR_RX_UCAST | AR_RX_MCAST | AR_RX_BCAST;
 	uFilter |= (pLink->bJoined && !pLink->bScan) ? AR_RX_MY_BEACON : AR_RX_BEACON;
+	uFilter |= pLink->uStreams ? AR_RX_BLOCK_REQUEST : 0;
 	this->Write(AR_MCAST_FIL0, 0xFFFFFFFF);
 	this->Write(AR_MCAST_FIL1, 0xFFFFFFFF);
 	this->Write(AR_RX_FILTER, uFilter);

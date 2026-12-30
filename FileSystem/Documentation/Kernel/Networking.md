@@ -107,6 +107,7 @@ An access point is the cable of an adapter for Wi-Fi: `Network::SetLink()` says 
 | `pNetwork` | The `NETDEVICE`, with its name and address |
 | `pContext` | For the functions |
 | `pChannels`, `uChannels` | The channels that it can use |
+| `Ht` | What it can of 802.11n, a `WIFIHT`: `uStreams` (0 if nothing), `bShortGi` and `uAmpdu`, which is how large the groups of frames are that it can receive |
 | `Start()`, `Stop()` | Makes the chip ready, also after it broke. It can take seconds |
 | `Work(uNow)` | Gives the received frames to `Wifi::Input()`. Returns in how many milliseconds it wants to be called again, or `WIFI_ADAPTER_BROKEN`: then it is stopped and started, 5 times at most, until somebody wants a search |
 | `HasRoom()` | For one more frame that is sent |
@@ -117,7 +118,11 @@ used. When that is unplugged, it is the one before it again, which joins the sav
 
 Only the thread calls these, so they can wait. `Wifi::Wake()` wakes it, also from an interrupt. When the adapter is unplugged, `Wifi::Remove()` ends the thread, and removes the adapter from the network.
 
-- The frames are those of 802.11a and 802.11g. The faster 802.11n and 802.11ac need groups of frames, and are not there yet.
+- The frames are those of 802.11a and 802.11g, and of 802.11n on channels of 20 MHz if the driver says in `Ht` that the chip can. Only [the Atheros](#the-atheros-ar9485) does so far.
+- With 802.11n, the access point sends groups of frames (A-MPDU), and repeats those that did not arrive. `WifiStation` puts them in order again, see `WifiFast.cpp`. It can do
+  that for 2 kinds of traffic, with 32 frames on the way in each, and waits 100 ms for a missing one. This system sends one frame after the other.
+- A rate is in units of 500 kBit/s, or with `WIFI_RATE_MCS` a number of 802.11n. `SetLink()` says with `uStreams` whether the connection uses 802.11n.
+- 802.11ac, and channels of 40 MHz and more, are not there yet.
 - The encryption is done by the processor, not by the chip.
 - On the channels of 5 GHz where radars have priority, and on 12 and 13, it only listens until it has heard an access point.
 - When an access point is not heard for some seconds, or ends the connection, the network is searched again. A wrong password is not tried forever: the state is `WIFI_FAILED` then.
@@ -156,12 +161,14 @@ factory has measured, and `AR9485.cpp` the frames.
 - With each change of the channel, the whole chip is reset and calibrated again. That takes some milliseconds.
 - The noise is measured every 10 seconds, because the signal of a frame is relative to it. `log wi-fi` displays it, with the number of frames and interrupts, 10 seconds after the start.
 - When there is a connection and it hears nothing for 5 seconds, the radio starts again. The log says so.
-- There can only be one of these cards. 802.11n is not used, and the switch for the radio that some laptops have is not read.
+- It uses 802.11n with one stream on channels of 20 MHz, so up to 72 MBit/s.
+- There can only be one of these cards. The switch for the radio that some laptops have is not read.
 
 ### How Wi-Fi was tested
 
 - `Chip.cpp` and the source of FreeBSD ran on Windows with the same model of the registers: 300 adapters with different factory settings, all channels. The registers get the same values, except a few that are different on purpose.
 - `WifiStation` ran on Windows with simulated access points, whose encryption is another implementation: 14 tests, like wrong passwords, lost and repeated frames, new keys, access points that disappear, and 120,000 random frames.
+  Another 9 tests are about 802.11n: frames in the wrong order, missing ones, several in one, and 20,000 damaged ones.
 - All of it ran in VirtualBox, with the model of the chip behind the real driver: 13,000 requests over the encrypted connection in half a minute, damaged transfers, a chip that stops answering, and an adapter that is unplugged 12 times.
 
 ## The address

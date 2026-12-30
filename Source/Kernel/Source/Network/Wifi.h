@@ -33,6 +33,7 @@ typedef struct _tag_Wifi_Device {
 	void *pContext;				//For the functions.
 	const byte *pChannels;
 	uint uChannels;
+	WIFIHT Ht;				//What it can of 802.11n, all 0 if nothing.
 	bool (*Start)(void *pContext);	//Makes it ready for the others. Also after it broke: then from the beginning.
 	void (*Stop)(void *pContext);	//Before the next Start(), and at the end.
 	uint (*Work)(void *pContext, uint uNow);	//Gives the received frames to Wifi::Input(), and does what is due. Returns in how many milliseconds it wants

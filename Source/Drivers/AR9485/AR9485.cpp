@@ -34,7 +34,7 @@ static const byte gChannels[] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 };
 
 #define RX_BUFFERS			72
 #define RX_URGENT			8			//How many of them are for the second queue.
-#define RX_BUFFER_BYTES		2560
+#define RX_BUFFER_BYTES		4096		//802.11n can put frames together in one of 3839 bytes.
 #define TX_BUFFERS			64
 #define TX_KEEP				8			//Only for the frames that keep the connection.
 #define TX_BUFFER_BYTES		2304		//With the descriptor.
@@ -68,6 +68,8 @@ typedef struct _tag_Rx_Status {
 #define RX_DONE				0x0001		//Of uDone.
 #define RX_BAD_CHECKSUM		0x0004
 #define RX_BAD_SIGNAL		0x0010
+#define RX_MORE_GROUPED		0x00010000	//Also of uDone: more frames of the same group follow. Only the last one says how strong it was.
+#define RX_GROUPED			0x00020000
 #define RX_NO_SIGNAL		0x80		//The highest byte of uSignal, if it is not known.
 
 //How a frame is sent. The numbers of the words are those of FreeBSD.
@@ -91,6 +93,7 @@ typedef struct _tag_Tx_Descriptor {
 #define TX_CTS				0x80000000	//First a frame that every old device understands.
 #define TX_NO_ANSWER		0x01000000	//12.
 #define TX_NOT_SOUNDING		0x20000000	//19.
+#define TX_SHORT_GI			0x02		//18, for each of the 4 rates, 5 bits apart.
 
 //What the card writes when it is done with one.
 typedef struct _tag_Tx_Status {
@@ -161,6 +164,7 @@ static const RATE gRates[] = {
 };
 #define FIRST_OFDM			4
 #define RATE_CTS			1
+#define RATE_MCS_CODE		0x80		//How the chip names those of 802.11n: with their number.
 
 static uint FindRate(uint uRate)
 {
@@ -174,9 +178,27 @@ static uint FindRate(uint uRate)
 	return 0;
 }
 
+//The rate of the confirmation of a frame.
+static uint AnswerRate(uint uRate)
+{
+	if(uRate & WIFI_RATE_MCS)
+	{
+		const uint uNumber = uRate & 7;
+		return (uNumber >= 3) ? 48 : uNumber ? 24 : 12;
+	}
+	return gRates[FindRate(uRate)].uAnswer;
+}
+
 //How long a frame is on the air, in microseconds.
 static uint AirTime(uint uRate, uint uBytes, bool bShort)
 {
+	if(uRate & WIFI_RATE_MCS)
+	{
+		static const ushort uBits[8] = { 26, 52, 78, 104, 156, 208, 234, 260 };	//In each symbol.
+		const uint uPerSymbol = uBits[uRate & 7];
+		const uint uSymbols = (22 + uBytes * 8 + uPerSymbol - 1) / uPerSymbol;
+		return 42 + (gLink.bShortGi ? (uSymbols * 36 + 9) / 10 : uSymbols * 4);
+	}
 	if(uRate == 2 || uRate == 4 || uRate == 11 || uRate == 22)
 	{
 		return ((bShort && uRate != 2) ? 96 : 192) + (uBytes * 16 + uRate - 1) / uRate;
@@ -283,13 +305,52 @@ static uint HeaderBytes(const byte *pFrame, uint uBytes)
 	{
 		uHeader += ((pFrame[1] & 3) == 3) ? 6 : 0;
 		uHeader += (pFrame[0] & 0x80) ? 2 : 0;
+		uHeader += ((pFrame[0] & 0x80) && (pFrame[1] & 0x80)) ? 4 : 0;	//What 802.11n can add.
 	}
 	return (uKind == 1 || uHeader > uBytes) ? uBytes : uHeader;
+}
+
+//The same for a rate of 802.11n: it, then slower ones of those, and at last one that every station knows.
+static void SetFastRates(TXDESCRIPTOR *pDescriptor, uint uRate, uint uBytes, bool bAnswer)
+{
+	const uint uNumber = uRate & 7;
+	const uint uNumbers[3] = { uNumber, uNumber ? uNumber - 1 : 0, (uNumber > 3) ? uNumber - 3 : 0 };
+	uint uTries = 0;
+	uint uCodes = 0;
+	uint uTimes[4] = { 0, 0, 0, 0 };
+	for(uint uStep = 0; uStep < (bAnswer ? 4u : 1u); uStep++)
+	{
+		const uint uThis = (uStep < 3) ? (WIFI_RATE_MCS | uNumbers[uStep]) : gRates[FIRST_OFDM].uRate;
+		const uint uCode = (uStep < 3) ? (RATE_MCS_CODE | uNumbers[uStep]) : gRates[FIRST_OFDM].uCode;
+		uTries |= (bAnswer ? 4u : 1u) << (16 + 4 * uStep);
+		uCodes |= uCode << (8 * uStep);
+		uTimes[uStep] = AirTime(uThis, uBytes, false) + (bAnswer ? 10 + AirTime(AnswerRate(uThis), 14, false) : 0);
+		if(gLink.bShortGi && uStep < 3)
+		{
+			pDescriptor->TX_CONTROL(18) |= TX_SHORT_GI << (5 * uStep);
+		}
+		if(gLink.bProtect)
+		{
+			uTimes[uStep] |= 0x8000;
+			pDescriptor->TX_CONTROL(11) |= TX_CTS;
+		}
+	}
+	pDescriptor->TX_CONTROL(13) = uTries;
+	pDescriptor->TX_CONTROL(14) = uCodes;
+	pDescriptor->TX_CONTROL(15) = uTimes[0] | (uTimes[1] << 16);
+	pDescriptor->TX_CONTROL(16) = uTimes[2] | (uTimes[3] << 16);
 }
 
 //Up to 4 rates for a frame, one after the other until somebody confirms it: how the chip names them, and how often it tries each.
 static void SetRates(TXDESCRIPTOR *pDescriptor, uint uRate, uint uBytes, bool bAnswer)
 {
+	//The antenna, for each.
+	pDescriptor->TX_CONTROL(18) = (1 << 2) | (1 << 7) | (1 << 12) | (1 << 17) | ((uint)gRates[RATE_CTS].uCode << 20);
+	if(uRate & WIFI_RATE_MCS)
+	{
+		SetFastRates(pDescriptor, uRate, uBytes, bAnswer);
+		return;
+	}
 	static const byte Steps[4] = { 0, 1, 3, 11 };
 	const uint uFirst = FindRate(uRate);
 	const uint uLowest = (uFirst >= FIRST_OFDM && !(gLink.uBasicRates & 1)) ? FIRST_OFDM : 0;	//An access point without the old rates.
@@ -322,7 +383,6 @@ static void SetRates(TXDESCRIPTOR *pDescriptor, uint uRate, uint uBytes, bool bA
 	pDescriptor->TX_CONTROL(14) = uCodes;
 	pDescriptor->TX_CONTROL(15) = uTimes[0] | (uTimes[1] << 16);
 	pDescriptor->TX_CONTROL(16) = uTimes[2] | (uTimes[3] << 16);
-	pDescriptor->TX_CONTROL(18) = (1 << 2) | (1 << 7) | (1 << 12) | (1 << 17) | ((uint)gRates[RATE_CTS].uCode << 20); //The antenna, for each.
 }
 
 static bool Send(void *pContext, const byte *pFrame, uint uBytes, uint uRate)
@@ -354,7 +414,7 @@ static bool Send(void *pContext, const byte *pFrame, uint uBytes, uint uRate)
 	if(uHeader >= 24)
 	{
 		//How long the others have to be silent after it, for the confirmation.
-		const uint uAnswer = bAnswer ? 10 + AirTime(gRates[FindRate(uRate)].uAnswer, 14, false) : 0;
+		const uint uAnswer = bAnswer ? 10 + AirTime(AnswerRate(uRate), 14, false) : 0;
 		pOut[2] = (byte)uAnswer;
 		pOut[3] = (byte)(uAnswer >> 8);
 	}
@@ -409,7 +469,8 @@ static void ReadFrame(RXQUEUE *pQueue, byte *pBuffer)
 	gFramesIn++;
 	gLastFrame = GetTickCount();
 	const uint uSignal = pStatus->uSignal >> 24;
-	const WIFIRECEIVED Info = { (uSignal == RX_NO_SIGNAL) ? 0 : gChip.NoiseFloor() + (int)(signed char)uSignal, gChannel };
+	const bool bUnknown = uSignal == RX_NO_SIGNAL || ((pStatus->uDone & RX_GROUPED) && (pStatus->uDone & RX_MORE_GROUPED));
+	const WIFIRECEIVED Info = { bUnknown ? 0 : gChip.NoiseFloor() + (int)(signed char)uSignal, gChannel };
 	Wifi::Input(pFrame, uBytes, &Info);
 }
 
@@ -653,6 +714,9 @@ bool StartDriver(DRIVERSTART *pStart)
 	Device.pContext = pNetwork;
 	Device.pChannels = gChannels;
 	Device.uChannels = sizeof(gChannels);
+	Device.Ht.uStreams = 1;			//It has one antenna.
+	Device.Ht.bShortGi = true;
+	Device.Ht.uAmpdu = 0x17;		//Groups of up to 64 KB, 4 microseconds between their frames.
 	Device.Start = Start;
 	Device.Stop = Stop;
 	Device.Work = Work;

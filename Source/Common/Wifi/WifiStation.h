@@ -15,8 +15,9 @@
         4. Keys: four messages ("4-way handshake") prove that both know the password, without sending it, and make the keys of this connection.
             After that, every frame with data is encrypted. The key for frames to everybody comes from the access point, which changes it from time to time.
 
-    It can use networks with WPA2 and a password (AES), and open ones, with the speeds of 802.11a and 802.11g: up to 54 MBit/s.
-    Not yet: the higher speeds of 802.11n and later, WPA3, networks that want a user name, and frames in several parts.
+    It can use networks with WPA2 and a password (AES), and open ones, with the speeds of 802.11a and 802.11g: up to 54 MBit/s. If the adapter says that it can
+        do 802.11n, see WIFIHT, and the access point can too, with those speeds: several frames come at once then. WifiFast.cpp has what that needs.
+    Not yet: channels of 40 MHz, sending several frames at once, 802.11ac and later, WPA3, networks that want a user name, and frames in several parts.
 
     Nothing here has a lock: only one thread at a time can call the functions. WIFIRADIO is called by Input(), Work() and Send().
 */
@@ -29,10 +30,35 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define WIFI_MAX_FRAME		2400	//Of 802.11, the largest that is received.
+#define WIFI_MAX_FRAME		4096	//Of 802.11, the largest that is received: 802.11n can put frames together in one of 3839 bytes.
 #define WIFI_MAX_FOUND		96		//Access points.
 #define WIFI_MAX_RATES		16
 #define WIFI_NO_WORK		0xFFFFFFFFu
+
+#define WIFI_RATE_MCS		0x100	//With this bit, a rate is a number of 802.11n (MCS 0 to 15), not one in units of 500 kBit/s.
+
+#define WIFI_SESSIONS		2		//Kinds of traffic whose frames can come in groups at the same time.
+#define WIFI_WINDOW			32		//Frames that can be on the way in one of them.
+#define WIFI_SLOT_BYTES		2400	//The largest frame that is kept until those before it have arrived.
+
+//What the adapter can of 802.11n. All 0 if it can not.
+typedef struct _tag_Wifi_Ht {
+	uint uStreams;				//1 or 2, 0 without 802.11n.
+	bool bShortGi;				//It can use the short pause between two symbols.
+	byte uAmpdu;				//How large the groups of frames are that it can receive, as the element of 802.11n says it.
+} WIFIHT;
+
+//The frames of one kind of traffic, while some before them are missing.
+typedef struct _tag_Wifi_Session {
+	bool bUsed;
+	uint uKind;					//The TID, 0 to 15.
+	uint uSize;					//Of the window.
+	uint uStart;				//The number of the frame that comes next.
+	uint uStored;				//How many are waiting.
+	uint uSince;				//Since when one is missing.
+	ushort uBytes[WIFI_WINDOW];	//0 if the slot is free. The slot of a frame is its number modulo WIFI_WINDOW.
+	byte uFrames[WIFI_WINDOW][WIFI_SLOT_BYTES];
+} WIFISESSION;
 
 //What the adapter has to be ready for.
 typedef struct _tag_Wifi_Link {
@@ -48,6 +74,8 @@ typedef struct _tag_Wifi_Link {
 	bool bShortSlot;
 	bool bProtect;				//There are old devices with only 11 MBit/s: they must be told before a faster frame.
 	int iSignal;
+	uint uStreams;				//0 without 802.11n. Else how many both can do.
+	bool bShortGi;				//Both can use the short pause.
 } WIFILINK;
 
 //What the adapter says about a frame.
@@ -56,7 +84,7 @@ typedef struct _tag_Wifi_Received {
 	uint uChannel;				//Where the radio was. 0 if it is not known.
 } WIFIRECEIVED;
 
-//The adapter. Rates are in units of 500 kBit/s, as they are in the frames.
+//The adapter. Rates are in units of 500 kBit/s, as they are in the frames, or numbers of 802.11n with WIFI_RATE_MCS.
 typedef struct _tag_Wifi_Radio {
 	void *pContext;
 	const byte *pChannels;		//That it can use.
@@ -67,6 +95,7 @@ typedef struct _tag_Wifi_Radio {
 	void (*Deliver)(void *pContext, const byte *pFrame, uint uBytes);	//A frame of Ethernet for the network stack.
 	void (*Random)(void *pContext, void *pOut, uint uBytes);
 	void (*Log)(void *pContext, const char *sText);
+	WIFIHT Ht;
 } WIFIRADIO;
 
 //An access point.
@@ -86,6 +115,9 @@ typedef struct _tag_Wifi_Found {
 	bool bProtect;
 	byte uSecurityText[64];		//Its RSN element, to compare it with what comes with the keys.
 	uint uSecurityBytes;
+	uint uStreams;				//Of 802.11n, 0 without.
+	bool bShortGi;
+	bool bKinds;				//It has frames with a kind of traffic (WMM), which 802.11n needs.
 } WIFIFOUND;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -114,6 +146,7 @@ public:
 	uint List(WIFINETWORK *pOut, uint uMaxCount, uint uNow) const;	//Each network once, the strongest first. Returns how many there are.
 
 	static uint RateBit(uint uRate);	//The bit of a rate, from 1 MBit/s on. 0 if there is none.
+	static uint RateSpeed(uint uRate, bool bShortGi);	//In kBit/s.
 
 private:
 	WIFIRADIO Radio;
@@ -180,6 +213,7 @@ private:
 	ui64 uReplay;
 
 	byte uOut[WIFI_MAX_FRAME];
+	WIFISESSION Sessions[WIFI_SESSIONS];
 
 	void Log(const char *sFormat, ...);
 	void NameText(char *sOut, uint uBytes, const byte *pName, uint uNameBytes) const;
@@ -187,6 +221,21 @@ private:
 	bool GoToChannel(uint uNewChannel);
 	uint LowRate(void) const;
 	uint ChooseRate(void) const;
+	uint ChooseFastRate(void) const;
+
+	//802.11n, see WifiFast.cpp.
+	byte *AddFast(byte *pOut, const WIFIFOUND *pAccess) const;
+	void ReadAction(const byte *pFrame, uint uBytes);
+	void ReadBlockRequest(const byte *pFrame, uint uBytes);
+	void ForgetSessions(void);
+	WIFISESSION *FindSession(uint uKind);
+	void Order(byte *pFrame, uint uBytes, uint uKind);
+	void Release(WIFISESSION *pSession, uint uNewStart);
+	void ReleaseReady(WIFISESSION *pSession);
+	void SkipMissing(WIFISESSION *pSession);
+	uint WorkSessions(void);
+	bool ReceiveBundle(const byte *pData, uint uBytes, bool bEncrypted);
+	bool DeliverData(const byte *pTo, const byte *pFrom, byte *pData, uint uBytes, bool bEncrypted);
 
 	byte *StartFrame(byte uType, const byte *pTo, const byte *pFrom, const byte *pAccess);
 	bool SendManagement(const byte *pEnd);
