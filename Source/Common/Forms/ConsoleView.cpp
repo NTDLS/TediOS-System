@@ -17,6 +17,9 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define BLINK_INTERVAL	500
+//Its characters are as wide as CHAR_WIDTH at this size, which is what the screen is laid out for.
+#define CONSOLE_FONT		"Cascadia Mono"
+#define CONSOLE_FONT_SIZE	10
 
 //The colors of text mode, by number: see BLACK and so on in "../SysCall.H".
 static const uint gColors[16] = {
@@ -25,6 +28,14 @@ static const uint gColors[16] = {
 	RGB(85, 85, 85), RGB(85, 85, 255), RGB(85, 255, 85), RGB(85, 255, 255),
 	RGB(255, 85, 85), RGB(255, 85, 255), RGB(255, 255, 85), RGB(255, 255, 255)
 };
+
+//The font of the console. NULL, the one of the BIOS, if it is not on the disk or would not fit the cells: that one only has the
+//	characters of code page 437.
+static const Font *ConsoleFont(void)
+{
+	const Font *pFont = Font::Get(CONSOLE_FONT, CONSOLE_FONT_SIZE);
+	return (pFont && pFont->IsFixedWidth() && pFont->CharWidth('W') == CHAR_WIDTH) ? pFont : NULL;
+}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -519,6 +530,7 @@ void ConsoleView::OnPaint(Painter *pPainter)
 
 	//Characters in a row with the same colors are drawn together.
 	const Rect rClip = pPainter->Clip();
+	const Font *pFont = ConsoleFont();
 	const int iWidth = this->Info.uWidth;
 	ui64 uSelectStart, uSelectEnd;
 	const bool bSelected = this->GetSelection(&uSelectStart, &uSelectEnd);
@@ -546,7 +558,7 @@ void ConsoleView::OnPaint(Painter *pPainter)
 			{
 				pPainter->FillRect(iStart * CHAR_WIDTH, iY, (iColumn - iStart) * CHAR_WIDTH, LINE_HEIGHT, gColors[uColors >> 4]);
 			}
-			pPainter->DrawText(NULL, iStart * CHAR_WIDTH, iY, sRun, gColors[uColors & 0x0F]);
+			pPainter->DrawText(pFont, iStart * CHAR_WIDTH, iY, sRun, gColors[uColors & 0x0F]);
 		}
 
 		//The part that is selected again, in other colors.
@@ -567,7 +579,7 @@ void ConsoleView::OnPaint(Painter *pPainter)
 			}
 			sRun[iBytes] = '\0';
 			pPainter->FillRect(iStart * CHAR_WIDTH, iY, iLength * CHAR_WIDTH, LINE_HEIGHT, COLOR_SELECT);
-			pPainter->DrawText(NULL, iStart * CHAR_WIDTH, iY, sRun, COLOR_SELECT_TEXT);
+			pPainter->DrawText(pFont, iStart * CHAR_WIDTH, iY, sRun, COLOR_SELECT_TEXT);
 			iStart += iLength;
 		}
 	}

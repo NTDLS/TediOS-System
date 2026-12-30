@@ -3,6 +3,9 @@
 `Forms/ConsoleView.h`. Displays the console of a process that it starts, like the shell in `cmd`. The application works as on a screen of its
 own, and gets the keys. Everything of [Control](Control.md) works on it.
 
+It draws with `Cascadia Mono` at 10 points, so it shows Latin, Greek, Cyrillic, symbols and lines for boxes; what that font does not have
+comes from DejaVu Sans Mono. Without the font on the disk, it uses the one of the BIOS, which only has the characters of code page 437.
+
 ## Example
 
 ```cpp

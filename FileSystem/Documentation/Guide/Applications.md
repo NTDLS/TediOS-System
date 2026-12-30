@@ -755,7 +755,7 @@ type the address that `rdpserv` prints or that `ipconfig` displays.
 - The clipboard is shared, for files, and for text up to 80 MB. Pictures stay in TediOS. TediOS gets what you copy on the PC at once, not only when you paste it, also passwords. To
   keep it apart, clear *Clipboard* in *Local Resources* of the client, or set `clipboard` to `false`.
 - You hear what TediOS plays, about a tenth of a second later. *Local Resources*, *Remote audio* of the client turns that off, and so does `sound`.
-- Text and names can have any character of Unicode. A text screen shows those of code page 437, and others as something similar or as `?`.
+- Text and names can have any character of Unicode. A text screen shows those of code page 437, and others as something similar or as `?`. *Cmd* on the desktop shows all that its [font](../Controls/ConsoleView.md) has.
 - By default, Windows keeps Alt+Tab and the Windows key for itself, unless the window fills your screen. That is a setting of the client, *Local Resources*, *Keyboard*.
 
 The settings are in `Services\RdpServ.bxe.yaml`, and are read at the start:
