@@ -29,8 +29,8 @@ the applications are 64-bit.
 
 Everything that building needs is in the repositories or in `C:\tOSBuildTools`.
 
-1. Copy `C:\tOSBuildTools`, to the same place. To compile, `x86_64-elf-tools-windows`, `nasm-3.02-win64` and `mingw-w64` are enough: `Work` can
-   be left out, and `Downloads` is only for [updating a library](#updating-a-library).
+1. Copy `C:\tOSBuildTools`, to the same place. To compile, `x86_64-elf-tools-windows`, `nasm-3.02-win64` and `mingw-w64` are enough, and `Downloads`
+   is only for [updating a library](#updating-a-library).
 2. Put all the `TightOS-` repositories side by side in one directory, with a path of less than 100 characters, as some files are deep.
 3. Build as usual. The first time, WebKit takes hours.
 
