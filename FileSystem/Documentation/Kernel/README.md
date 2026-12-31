@@ -129,7 +129,10 @@ Some things must be below 4 GB, because they have only 32 bits:
 | The attributes of the memory manager | Until `Paging_Install()`, only the first 4 GB are mapped |
 
 The space between the application and its stack is not mapped, so a stack that grows too large is caught. `malloc()` in the kernel gives out
-multiples of 128 bytes (`MEMORY_MANAGER_PAGE_SIZE`), always the lowest free place that is large enough (`MemoryManager::FindFree()`).
+multiples of 128 bytes (`MEMORY_MANAGER_PAGE_SIZE`), always the lowest free place that is large enough (`MemoryManager::FindFree()`). It counts what is used in each 64 KB, to skip those that are full.
+
+Processes get their memory a page of 4 KB at a time (`AllocPage()`). So that the CPUs do not all wait for the memory's lock for each page, every CPU keeps up
+to `MEMORY_CPU_PAGES` free pages of its own. They count as free memory, and all of them are given back before an allocation fails.
 
 When memory is taken away from a process, the other CPUs can still remember where it was. `Smp::FlushOthers()` makes them forget it before the
 memory is used again.
