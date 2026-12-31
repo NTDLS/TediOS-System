@@ -21,7 +21,7 @@
 
 #define INSTALL_LOG		"InstallLog.yaml"
 
-static const char *const gKinds[SETUP_KINDS] = { "file", "kept", "directory", "association", "icon", "menu", "path", "startup", "before" };
+static const char *const gKinds[SETUP_KINDS] = { "file", "kept", "shared", "directory", "association", "icon", "menu", "path", "startup", "before" };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -162,6 +162,36 @@ bool SetupFiles::RunBatch(const char *sPath, const char *sDirectory)
 	return bRan;
 }
 
+bool SetupFiles::UsedByOthers(const char *sPath, const char *sName)
+{
+	SETUPINSTALLED *pList;
+	uint uCount;
+	char sWhy[SETUP_WHY_SIZE];
+	if(!Setup::ListInstalled(&pList, &uCount, sWhy))
+	{
+		return true;	//Not known, so the file stays.
+	}
+	bool bUsed = false;
+	for(uint uIndex = 0; uIndex < uCount && !bUsed; uIndex++)
+	{
+		SetupActions Actions;
+		bUsed = strcmpi(pList[uIndex].Info.sName, sName) != 0 && SetupFiles::ReadActions(pList[uIndex].sUninstall, &Actions)
+			&& Actions.Find(sPath, SETUP_SHARED) >= 0;
+	}
+	free(pList);
+	return bUsed;
+}
+
+bool SetupFiles::MayDeleteFile(const SETUPACTION *pAction, const char *sApplicationDirectory, const char *sName)
+{
+	if(pAction->uKind != SETUP_SHARED)
+	{
+		return MayTouch(pAction->sPath, sApplicationDirectory);
+	}
+	//No ".." that would lead somewhere else.
+	return strlen(pAction->sPath) > 3 && ValidTarget(pAction->sPath + 3) && !UsedByOthers(pAction->sPath, sName);
+}
+
 //The log of an upgraded application has its directories in any order, so again as long as one goes away.
 void SetupFiles::DeleteEmpty(const SetupActions *pActions, const char *sApplicationDirectory)
 {
@@ -172,8 +202,10 @@ void SetupFiles::DeleteEmpty(const SetupActions *pActions, const char *sApplicat
 		for(uint uIndex = 0; uIndex < pActions->Count(); uIndex++)
 		{
 			const SETUPACTION *pAction = pActions->Get(uIndex);
-			if(pAction->uKind == SETUP_DIRECTORY && MayTouch(pAction->sPath, sApplicationDirectory) && IsDirectory(pAction->sPath)
-				&& FileSystem::DeleteDirectory(pAction->sPath))	//Only when it is empty.
+			//Also one outside the directory of the application: only an empty one goes.
+			if(pAction->uKind == SETUP_DIRECTORY && (MayTouch(pAction->sPath, sApplicationDirectory)
+				|| (strlen(pAction->sPath) > 3 && ValidTarget(pAction->sPath + 3))) && IsDirectory(pAction->sPath)
+				&& FileSystem::DeleteDirectory(pAction->sPath))
 			{
 				bDeleted = true;
 			}
@@ -363,11 +395,11 @@ bool Setup::Remove(const char *sName, bool bData, SETUPPROGRESS Progress, void *
 		{
 			(void)Progress(pUser, pAction->sPath, uDone, Actions.Count());
 		}
-		if(pAction->uKind > SETUP_DIRECTORY || !SetupFiles::MayTouch(pAction->sPath, sDirectory) || !SetupFiles::Exists(pAction->sPath))
+		if(pAction->uKind >= SETUP_DIRECTORY || !SetupFiles::MayDeleteFile(pAction, sDirectory, sName) || !SetupFiles::Exists(pAction->sPath))
 		{
 			continue;
 		}
-		if(pAction->uKind != SETUP_DIRECTORY && (pAction->uKind == SETUP_FILE || bData) && !FileSystem::DeleteFile(pAction->sPath))
+		if((pAction->uKind != SETUP_KEPT || bData) && !FileSystem::DeleteFile(pAction->sPath))
 		{
 			uFailed++;
 		}

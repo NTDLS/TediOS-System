@@ -385,6 +385,7 @@ Without a `.setup` file the repository is only left out: another one packages it
 | Repository | Its `Build.bat` makes |
 |---|---|
 | `TediOS-VisualDev` | `VisualDev-Setup.bxe`: Visual Dev, the compilers, clangd and [the SDK](SDK.md). It needs `TediOS-Compilers`, `TediOS-Games` and `TediOS-Clangd` |
+| `TediOS-Browser` | `Browser-Setup.bxe`: the [web browser](Browser.md), `jsc` and the demos of Skia |
 
 Copy the setup to TediOS, for example with `tft`, and run it.
 
@@ -461,8 +462,9 @@ The others are only for Windows, in C#, in `Tools\TOSTools.slnx`:
 
 ## In TediOS
 
-TediOS builds itself: the kernel, all applications and libraries, the boot loaders and both images. The shell runs the same
-[batch files](BatchFiles.md), and everything they need is on the disk already: `gcc`, `ld`, `nasm`, `applicationbuilder` and `imagebuilder`.
+TediOS builds itself: the kernel, all applications and libraries, the boot loaders, both images and the setups. The shell runs the same
+[batch files](BatchFiles.md). `applicationbuilder`, `imagebuilder` and `package` come with TediOS. The compilers `gcc`, `ld` and `nasm` come with
+`VisualDev-Setup.bxe`, see [setups](#setups-of-other-repositories): install it first.
 
 1. [Install](Installing.md#on-a-hard-disk) TediOS on a hard disk with 2.5 GB or more. The USB image has no room for the source.
 2. Get the source of all repositories, next to each other, with [`git clone`](Applications.md#git), or with [`tft`](Applications.md#the-network) from the PC.
@@ -471,7 +473,14 @@ TediOS builds itself: the kernel, all applications and libraries, the boot loade
 ```bat
 cd \TediOS\TediOS-System
 BuildEverything.bat
+BuildSetups.bat
 ```
+
+`BuildEverything.bat` builds TediOS and makes the images, `BuildSetups.bat` the setups, with clangd and the Browser: that takes far longer.
+When the memory is not enough for the files that are compiled at once, those files are compiled one at a time at the end.
+
+With 22 CPUs and 24 GB, the compilers and clangd of the VisualDev setup took about 70 minutes, and the build used up to 20 GB of memory.
+The sources of all repositories and everything built from them took about 5 GB of disk space.
 
 `Source\Apps\<Name>\Build.bat` builds one application here too. The results are in the `FileSystem` of the source, not on the disk that TediOS runs from.
 To use an application, copy it to its directory in `\Apps`. After a new Major version of TediOS, [install](Installing.md) from the new image instead.

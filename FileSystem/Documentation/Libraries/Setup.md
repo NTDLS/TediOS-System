@@ -1,6 +1,6 @@
 # Setups
 
-A setup is one file, `{Name}-Setup.bxe`, that installs an application to `Apps\{Name}` of the disk that TediOS started from.
+A setup is one file, `{Name}-Setup.bxe`, that installs an application to `Apps\{Name}` of the disk that TediOS started from. The user does not choose where.
 [Add / Remove Programs](../Guide/Applications.md#addremove) removes it again.
 
 It is made from a script, `{Name}.setup`, with [Setup Editor](../Guide/Applications.md#setupeditor) or with `package {Name}.setup [output]`. No
@@ -84,8 +84,25 @@ before_uninstall: Cleanup.bat
 Paths of files that go into the setup (`license`, `readme`, `icon`, `from`) are complete, or relative to the directory of the script.
 
 **Files.** `from` is a file, a directory (everything in it, also its directories), `directory\*` (the same) or a pattern like `directory\*.wav` (the
-files that fit it). `to` is a directory in `Apps\{Name}`. With `keep: true` a file that is there already is not replaced, and it stays when the
+files that fit it). `to` is a directory in `Apps\{Name}`, or with a `\` in front [one outside it](#outside-the-application). With `keep: true` a file that is there already is not replaced, and it stays when the
 application is removed without its data.
+
+#### Outside the application
+
+A `to` that starts with `\` is a directory of the disk that TediOS started from, for what has to be in a certain place, like data that a library reads
+from `System`:
+
+```yaml
+files:
+  - from: icudt79l.dat
+    to: \System\Icu
+```
+
+- `\Apps` is not possible there: an application only installs to its own directory.
+- The setup makes the directories that are missing. A file that is there already is replaced, or with `keep: true` left as it is.
+- Removing the application deletes what the setup added, and the directories that are empty then. A file that was there before, like one that comes with
+  TediOS, stays, and so does one with `keep: true`. A file that another installed application brought too stays until the last of them is removed.
+- A new version of the application deletes what it does not have anymore, by the same rules.
 
 **Shortcuts** go to `task_menu`, `taskbar` or `desktop`. Each has `name` and `application`, a file of the application or one that is installed. It can have
 `arguments`, `icon`, `menu` (a submenu of the Task menu) and `optional: true`: the user can leave those out. A shortcut that is there already, and that
@@ -125,10 +142,10 @@ deleted.
 
 | File | |
 |---|---|
-| `Apps\{Name}\Uninstall.yaml` | Each thing that the setup did, written when it is done: `file`, `kept` or `directory` with its path, and `association`, `icon`, `menu`, `path`, `startup` and `before` |
+| `Apps\{Name}\Uninstall.yaml` | Each thing that the setup did, written when it is done: `file`, `kept`, `shared` (a file outside) or `directory` with its path, and `association`, `icon`, `menu`, `path`, `startup` and `before` |
 | `Apps\Explore\InstallLog.yaml` | The installed applications: `name`, `version`, `publisher`, `website` and `uninstall`, the path of the file above |
 
-Removing undoes what `Uninstall.yaml` has, registrations first. It only deletes in `Apps\{Name}` and in the directories of the shortcuts. Without *Also delete its data*,
+Removing undoes what `Uninstall.yaml` has, registrations first. It only deletes in `Apps\{Name}`, in the directories of the shortcuts, the `shared` files, and empty directories that it made. Without *Also delete its data*,
 kept files and files that the application made stay, and `Uninstall.yaml` stays with them, so that a setup can install there again.
 
 ## From code

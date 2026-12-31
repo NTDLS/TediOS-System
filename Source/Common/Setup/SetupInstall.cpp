@@ -296,8 +296,42 @@ static bool AddShortcut(INSTALLATION *pInstall, const DataNode *pItem)
 	return bOk && Record(pInstall, SETUP_FILE, sPath);
 }
 
+//A file that goes outside the directory of the application, to sRelative on the disk that TediOS started from. It is unpacked in the directory of
+//	the application first. One that was there and that no setup brought is replaced, and stays when the application is removed.
+static bool CopyShared(INSTALLATION *pInstall, ZipReader *pZip, uint uIndex, const char *sEntry, bool bKeep, const char *sName)
+{
+	const char *sRelative = sEntry + strlen(SETUP_SYSTEM_PREFIX);
+	char sPath[APPLICATION_MAX_PATH];
+	char sStaged[APPLICATION_MAX_PATH];
+	snprintf(sPath, sizeof(sPath), "%c:\\%s", SetupFiles::BootDisk(), sRelative);
+	snprintf(sStaged, sizeof(sStaged), "%s\\%s", pInstall->sDirectory, sEntry);
+	const bool bThere = SetupFiles::Exists(sPath);
+	if(bThere && bKeep)
+	{
+		return true;
+	}
+	//A kept file is never taken away.
+	const bool bOurs = !bKeep && (!bThere || pInstall->Old.Find(sPath, SETUP_SHARED) >= 0 || SetupFiles::UsedByOthers(sPath, sName));
+	if(!MakeDirectories(pInstall, sPath))
+	{
+		return false;
+	}
+	if(pZip->Extract(uIndex, pInstall->sDirectory) != ZIP_OK)
+	{
+		snprintf(pInstall->sWhy, SETUP_WHY_SIZE, "%s could not be written: %s.", sPath, pZip->ErrorText());
+		return false;
+	}
+	if(!FileSystem::Replace(sStaged, sPath))
+	{
+		snprintf(pInstall->sWhy, SETUP_WHY_SIZE, "%s could not be written: %s.", sPath, FileSystem::LastErrorText());
+		return false;
+	}
+	return !bOurs || Record(pInstall, SETUP_SHARED, sPath);
+}
+
 //The files and shortcuts.
-static bool Copy(INSTALLATION *pInstall, ZipReader *pZip, const DataDocument *pManifest, bool bOptional, SETUPPROGRESS Progress, void *pUser)
+static bool Copy(INSTALLATION *pInstall, ZipReader *pZip, const DataDocument *pManifest, bool bOptional, const char *sName,
+	SETUPPROGRESS Progress, void *pUser)
 {
 	ZIPENTRY *pEntry = (ZIPENTRY *)malloc(sizeof(ZIPENTRY));
 	bool bOk = pEntry != NULL;
@@ -315,11 +349,18 @@ static bool Copy(INSTALLATION *pInstall, ZipReader *pZip, const DataDocument *pM
 			bOk = false;
 			break;
 		}
-		if(Progress && !Progress(pUser, pEntry->sName, uIndex, pZip->Count()))
+		const bool bShared = strnicmp(pEntry->sName, SETUP_SYSTEM_PREFIX, strlen(SETUP_SYSTEM_PREFIX)) == 0;
+		//Without the "$system" of what goes outside, its path from the disk.
+		if(Progress && !Progress(pUser, pEntry->sName + (bShared ? strlen(SETUP_SYSTEM_PREFIX) - 1 : 0), uIndex, pZip->Count()))
 		{
 			snprintf(pInstall->sWhy, SETUP_WHY_SIZE, "It was canceled.");
 			bOk = false;
 			break;
+		}
+		if(bShared)
+		{
+			bOk = CopyShared(pInstall, pZip, uIndex, pEntry->sName, IsKept(pManifest, pEntry->sName), sName);
+			continue;
 		}
 		snprintf(sPath, sizeof(sPath), "%s\\%s", pInstall->sDirectory, pEntry->sName);
 		const bool bKeep = IsKept(pManifest, pEntry->sName);
@@ -333,6 +374,13 @@ static bool Copy(INSTALLATION *pInstall, ZipReader *pZip, const DataDocument *pM
 		bOk = bOk && Record(pInstall, bKeep ? SETUP_KEPT : SETUP_FILE, sPath);
 	}
 	free(pEntry);
+	//Where the files for outside were unpacked, empty by now unless something failed.
+	char sStaging[APPLICATION_MAX_PATH];
+	snprintf(sStaging, sizeof(sStaging), "%s\\%.*s", pInstall->sDirectory, (int)strlen(SETUP_SYSTEM_PREFIX) - 1, SETUP_SYSTEM_PREFIX);
+	if(SetupFiles::IsDirectory(sStaging))
+	{
+		(void)FileSystem::DeleteTree(sStaging);
+	}
 
 	const DataNode *pList = pManifest->Find("shortcuts");
 	for(const DataNode *pItem = pList ? pList->First() : NULL; pItem && bOk; pItem = pItem->Next())
@@ -677,7 +725,8 @@ static void Undo(INSTALLATION *pInstall, const SETUPINFO *pInfo)
 		{
 			(void)FileSystem::DeleteDirectory(pAction->sPath);
 		}
-		else{
+		else if(pAction->uKind != SETUP_SHARED || !SetupFiles::UsedByOthers(pAction->sPath, pInfo->sName))
+		{
 			(void)FileSystem::DeleteFile(pAction->sPath);
 		}
 	}
@@ -731,7 +780,7 @@ bool SetupPackage::Install(bool bOptional, SETUPPROGRESS Progress, void *pUser, 
 		{
 			snprintf(sWhy, SETUP_WHY_SIZE, "%s can not be written.", pInstall->sLog);
 		}
-		bOk = bOk && Copy(pInstall, this->pZip, this->pManifest, bOptional, Progress, pUser)
+		bOk = bOk && Copy(pInstall, this->pZip, this->pManifest, bOptional, this->About.sName, Progress, pUser)
 			&& Register(pInstall, this->pManifest, this->About.sName) && AddToList(pInstall, &this->About);
 		pInstall->Log.Close();
 		if(bOk && bUpgrade)
@@ -750,9 +799,12 @@ bool SetupPackage::Install(bool bOptional, SETUPPROGRESS Progress, void *pUser, 
 					SetupFiles::Unregister(pAction);
 					continue;
 				}
-				if(pAction->uKind == SETUP_FILE && SetupFiles::MayTouch(pAction->sPath, pInstall->sDirectory))
+				if(pAction->uKind == SETUP_FILE || pAction->uKind == SETUP_SHARED)
 				{
-					(void)FileSystem::DeleteFile(pAction->sPath);
+					if(SetupFiles::MayDeleteFile(pAction, pInstall->sDirectory, this->About.sName))
+					{
+						(void)FileSystem::DeleteFile(pAction->sPath);
+					}
 				}
 				else if(pAction->uKind != SETUP_DIRECTORY)
 				{

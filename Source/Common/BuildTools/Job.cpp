@@ -29,6 +29,20 @@ typedef struct _tag_Parallel_Work {
 	void *pContext;
 } PARALLELWORK;
 
+//What a compiler says when it did not get memory.
+static bool RanOutOfMemory(const char *sText)
+{
+	static const char sOut[] = "out of memory";
+	for(; *sText; sText++)
+	{
+		if(strnicmp(sText, sOut, sizeof(sOut) - 1) == 0)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 static int Worker(void *pArgument)
 {
 	PARALLELWORK *pWork = (PARALLELWORK *)pArgument;
@@ -70,6 +84,8 @@ typedef struct _tag_Jobs_Work {
 	volatile uint uFailed;
 	Mutex FailedMutex;
 	String Failed;	//Their names.
+	uint *pLater;	//The numbers of the jobs that there was not enough memory for, with the others running. NULL if they are not tried again.
+	volatile uint uLater;
 } JOBSWORK;
 
 void Job::RunAll(const List<Job *> &Jobs, void (*pWhenDone)(const Job *pJob))
@@ -85,6 +101,12 @@ void Job::RunAll(const List<Job *> &Jobs, void (*pWhenDone)(const Job *pJob))
 			}
 			String Text;
 			const bool bOK = pJob->Run(&Text);
+			//Some files need gigabytes. When as many of those run as there are CPUs, the memory is not enough: again later, one at a time.
+			if(!bOK && pWork->pLater && !Text.IsEmpty() && RanOutOfMemory(Text.Text()))
+			{
+				pWork->pLater[AtomicAdd(&pWork->uLater, 1)] = uIndex;
+				return;
+			}
 			if(!Text.IsEmpty())
 			{
 				ScreenMutex.Lock();
@@ -112,7 +134,20 @@ void Job::RunAll(const List<Job *> &Jobs, void (*pWhenDone)(const Job *pJob))
 	Work.pJobs = &Jobs;
 	Work.pWhenDone = pWhenDone;
 	Work.uFailed = 0;
+	Work.uLater = 0;
+	Work.pLater = (uint *)calloc(Jobs.Count() ? Jobs.Count() : 1, sizeof(uint));
 	RunParallel(Jobs.Count(), Local::Do, &Work);
+	uint *pLater = Work.pLater;
+	Work.pLater = NULL;	//Alone, what does not fit has failed.
+	if(Work.uLater)
+	{
+		printf("Not enough memory with the others, so compiled one at a time: %u.\n", Work.uLater);
+	}
+	for(uint uAt = 0; uAt < Work.uLater; uAt++)
+	{
+		Local::Do(&Work, pLater[uAt]);
+	}
+	free(pLater);
 	if(Work.uFailed)
 	{
 		FailBuild("Failed: %s", Work.Failed.Text());

@@ -154,7 +154,19 @@ bool SimpleFileSystem::Initialize(BootStatusMsg bootStatusMsg)
 	this->pMove = NULL;
 	memset(this->Cache, 0, sizeof(this->Cache));
 	this->uCacheUses = 0;
-	this->pNames = (SFSKNOWNNAME *)calloc(SFS_KNOWN_NAMES, sizeof(SFSKNOWNNAME));
+	//A search that is not remembered goes through the whole directory. A compiler of many files searches for hundreds of thousands of names.
+	const uint uMemory = (uint)(((ui64)Mem->Pages.uCount * Mem->Pages.uSize) >> 20);
+	this->uNames = SFS_KNOWN_NAMES_MIN;
+	while(this->uNames < SFS_KNOWN_NAMES_MAX && this->uNames * 2 / SFS_KNOWN_NAMES_PER_MB <= uMemory)
+	{
+		this->uNames *= 2;
+	}
+	this->pNames = (SFSKNOWNNAME *)calloc(this->uNames, sizeof(SFSKNOWNNAME));
+	while(!this->pNames && this->uNames > SFS_KNOWN_NAMES_MIN)
+	{
+		this->uNames /= 2;
+		this->pNames = (SFSKNOWNNAME *)calloc(this->uNames, sizeof(SFSKNOWNNAME));
+	}
 
 	this->pData = (byte *) calloc(SFS_MAX_BLOCK_SIZE, 1);
 	if(!this->pData)
@@ -1510,7 +1522,7 @@ SFSKNOWNNAME *SimpleFileSystem::KnownName(SFSENUMDISK *pDisk, uint uDirectory, c
 	{
 		uHash = (uHash ^ (byte)ToUpper(*sName)) * 16777619u;
 	}
-	return this->pNames ? &this->pNames[(uHash ^ (uHash >> 16)) & (SFS_KNOWN_NAMES - 1)] : NULL;
+	return this->pNames ? &this->pNames[(uHash ^ (uHash >> 16)) & (this->uNames - 1)] : NULL;
 }
 
 bool SimpleFileSystem::IsKnown(const SFSKNOWNNAME *pKnown, SFSENUMDISK *pDisk, uint uDirectory, const char *sName)
@@ -1521,7 +1533,7 @@ bool SimpleFileSystem::IsKnown(const SFSKNOWNNAME *pKnown, SFSENUMDISK *pDisk, u
 //When blocks of directories can be somewhere else, or belong to another one.
 void SimpleFileSystem::ForgetNames(SFSENUMDISK *pDisk)
 {
-	for(uint uName = 0; this->pNames && uName < SFS_KNOWN_NAMES; uName++)
+	for(uint uName = 0; this->pNames && uName < this->uNames; uName++)
 	{
 		if(this->pNames[uName].pDisk == pDisk)
 		{

@@ -84,6 +84,7 @@ public:
 	void *AllocZ(size_t uElementCount, size_t uElementSize);
 	void *ReAlloc(void *pAddress, size_t uTotalBytes);
 	bool Free(void *pAddress);
+	void FreeMany(void *const *ppAddresses, uint uCount);	//The same for several, with the lock of the memory taken only once.
 
 	bool Initialize(BootStatusMsg bootStatusMsg, const BOOTINFO *pBoot);
 	bool TestPhysical(void);

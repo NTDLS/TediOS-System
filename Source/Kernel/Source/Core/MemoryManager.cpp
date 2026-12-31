@@ -339,6 +339,23 @@ bool MemoryManager::Free(void *pAddress)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//The end of a large process frees hundreds of thousands of pages, while the other CPUs want the same lock: one by one, that takes seconds.
+void MemoryManager::FreeMany(void *const *ppAddresses, uint uCount)
+{
+	const char *sError = NULL;
+	const uint uFlags = KLock_Acquire(&gMemoryLock);
+	for(uint uAt = 0; uAt < uCount && !sError; uAt++)
+	{
+		sError = this->FreeLocked(ppAddresses[uAt]);
+	}
+	KLock_Release(&gMemoryLock, uFlags);
+	if(sError)
+	{
+		BSOD(sError);
+	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Free() with gMemoryLock held. Returns what is wrong with the address, or NULL.
 const char *MemoryManager::FreeLocked(void *pAddress)
 {

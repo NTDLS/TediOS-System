@@ -28,7 +28,10 @@
 #define SFS_NO_CHANNEL			0xFFFD			//SFSENUMDISK.uChannel of a disk that was taken out. The next one takes its place.
 
 #define SFS_NO_BLOCK			0xFFFFFFFFu	//Nothing is cached.
-#define SFS_KNOWN_NAMES			4096		//See SFSKNOWNNAME, a power of 2.
+//How many names are remembered, see SFSKNOWNNAME: by the memory of the system, between these. Both are powers of 2.
+#define SFS_KNOWN_NAMES_MIN		4096
+#define SFS_KNOWN_NAMES_MAX		262144		//About 30 MB, from 16 GB of memory on.
+#define SFS_KNOWN_NAMES_PER_MB	16
 #define SFS_CACHE_BLOCKS		32			//Blocks of directories and of the map that stay in memory, at most 256 KB.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -237,7 +240,8 @@ private:
 	SFSENUMDISK *pDirectoryDisk;	//Where it came from, or NULL.
 	uint uDirectoryBlock;
 
-	SFSKNOWNNAME *pNames;		//SFS_KNOWN_NAMES of them, each name has one place where it can be. NULL if there was no memory.
+	SFSKNOWNNAME *pNames;		//uNames of them, each name has one place where it can be. NULL if there was no memory.
+	uint uNames;				//A power of 2.
 	SFSCACHEDBLOCK Cache[SFS_CACHE_BLOCKS];
 	uint uCacheUses;			//Counts up, for uLastUsed.
 };

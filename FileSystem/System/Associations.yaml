@@ -21,8 +21,9 @@ associations:
     applications: [ModelView, Notepad]
 
   # Web pages
+  # The setup of the Browser puts it in front of Notepad.
   - extensions: [html, htm]
-    applications: [Browser, Notepad]
+    applications: [Notepad]
 
   # SQLite databases
   - extensions: [db]

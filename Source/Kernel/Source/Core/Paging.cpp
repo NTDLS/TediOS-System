@@ -282,10 +282,14 @@ bool Paging_MapImage(PAGEENTRY *pSpace, uintptr_t uAddress, const byte *pMemory,
 	return true;
 }
 
+#define FREE_AT_ONCE	64	//Pages of a process that are freed with one lock of the memory. Their addresses are on the stack.
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Frees a table and everything under it, but not the pages of libraries. uLevelShift is as in GetLevelEntry().
 static void FreeTable(PAGEENTRY *pTable, uint uLevelShift)
 {
+	void *pPages[FREE_AT_ONCE];
+	uint uPages = 0;
 	for(uint uEntry = 0; uEntry < ENTRIES_PER_TABLE; uEntry++)
 	{
 		if(!(pTable[uEntry] & PAGE_PRESENT))
@@ -298,9 +302,15 @@ static void FreeTable(PAGEENTRY *pTable, uint uLevelShift)
 		}
 		else if(!(pTable[uEntry] & PAGE_SHARED))
 		{
-			Mem->Free(PhysicalToPointer(pTable[uEntry] & PAGE_ADDRESS_MASK));
+			pPages[uPages++] = PhysicalToPointer(pTable[uEntry] & PAGE_ADDRESS_MASK);
+			if(uPages == FREE_AT_ONCE)
+			{
+				Mem->FreeMany(pPages, uPages);
+				uPages = 0;
+			}
 		}
 	}
+	Mem->FreeMany(pPages, uPages);
 	Mem->Free(pTable);
 }
 
