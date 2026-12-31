@@ -26,10 +26,6 @@ associations:
   - extensions: [html, htm]
     applications: [Notepad]
 
-  # SQLite databases
-  - extensions: [db]
-    applications: [SQLStudio]
-
   # Setup scripts
   - extensions: [setup]
     applications: [SetupEditor, Notepad]

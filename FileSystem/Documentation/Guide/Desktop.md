@@ -407,7 +407,7 @@ The brightness can also be changed with the keys of a laptop, and shutting the l
 
 Ctrl+C does not end Desktop. Alt+F1 goes to the shell, and `switch` there comes back.
 
-What ships in `Apps\Explore\TaskMenu`, from the `FileSystem` of the source: Cmd, Explore and Notepad, Task Manager, `Accessories` with Calculator, Clock, ImageView, [MarkDown](Applications.md#markdown), Paint and [Player](Applications.md#player), `Tools` with [SQL Studio](Applications.md#sqlstudio), [Startup](Applications.md#startup), [Wireless](Applications.md#wireless), and `Tests` with the form test. Setups add their own, like the [games](Applications.md#games) and [Visual Dev](VisualDev.md).
+What ships in `Apps\Explore\TaskMenu`, from the `FileSystem` of the source: Cmd, Explore and Notepad, Task Manager, `Accessories` with Calculator, Clock, ImageView, [MarkDown](Applications.md#markdown), Paint and [Player](Applications.md#player), `Tools` with [Startup](Applications.md#startup), [Wireless](Applications.md#wireless), and `Tests` with the form test. Setups add their own, like [SQL Studio](Applications.md#sql-studio), the [games](Applications.md#games) and [Visual Dev](VisualDev.md).
 
 ### Network
 

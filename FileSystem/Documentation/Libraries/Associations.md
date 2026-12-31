@@ -13,10 +13,6 @@ associations:
   - extensions: [wav]
     applications: [Player]
 
-  # SQLite databases
-  - extensions: [db]
-    applications: [SQLStudio]
-
   # Markdown
   - extensions: [md]
     applications: [MarkDown, Notepad]

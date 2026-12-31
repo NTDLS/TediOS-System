@@ -57,7 +57,7 @@ virtual machine or copy files to it. Building TediOS does not need it. It needs 
 
 ## The repositories
 
-TediOS is in six directories next to each other, and each can be built without the others, except that all of them need `TediOS-System`:
+TediOS is in eight directories next to each other, and each can be built without the others, except that all of them need `TediOS-System`:
 
 | Directory | What is in it |
 |---|---|
@@ -67,6 +67,7 @@ TediOS is in six directories next to each other, and each can be built without t
 | `TediOS-VisualDev` | [Visual Dev](VisualDev.md) and its project builder |
 | `TediOS-Browser` | [The web browser](Browser.md) |
 | `TediOS-7Zip` | [7-Zip](Applications.md#7-zip) |
+| `TediOS-SQLStudio` | [SQL Studio](Applications.md#sql-studio) |
 | `TediOS-Games` | The games, `demo3d` and `modelview`, with the libraries [Game](../Libraries/Game.md), [Game3D](../Libraries/Game3D.md) and [Cards](../Libraries/Cards.md) |
 
 Get all of them into one directory:
@@ -79,6 +80,7 @@ git clone https://github.com/NTDLS/TediOS-VisualDev.git
 git clone https://github.com/NTDLS/TediOS-Browser.git
 git clone https://github.com/NTDLS/TediOS-Games.git
 git clone https://github.com/NTDLS/TediOS-7Zip.git
+git clone https://github.com/NTDLS/TediOS-SQLStudio.git
 ```
 
 Paths on these pages are those in `TediOS-System`, when they do not say another one. How the others find it is in
@@ -390,6 +392,7 @@ Without a `.setup` file the repository is only left out: another one packages it
 | `TediOS-Browser` | `Browser-Setup.bxe`: the [web browser](Browser.md) |
 | `TediOS-Games` | `Games-Setup.bxe`: the [games](Applications.md#games), `modelview` and their libraries |
 | `TediOS-7Zip` | `7Zip-Setup.bxe`: [7-Zip](Applications.md#7-zip) |
+| `TediOS-SQLStudio` | `SQLStudio-Setup.bxe`: [SQL Studio](Applications.md#sql-studio) |
 
 Copy the setup to TediOS, for example with `tft`, and run it.
 

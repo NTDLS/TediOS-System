@@ -46,7 +46,7 @@ Start with [Control](Control.md): what is there works on every other control.
 
 Forms that are ready to use, like message boxes and the dialogs to open and save a file, are in [Dialogs](../Forms/Dialogs.md).
 
-`formtest` displays nearly all of these at work, `taskman` has a `ListView` and `LineChart`s, `sqlstudio` has `DataGrid`s, a `ScintillaEditor`, `TabStrip`s and `Splitter`s, and `visualdev` a `ToolBar`. The source
+`formtest` displays nearly all of these at work, `taskman` has a `ListView` and `LineChart`s, [SQL Studio](../Guide/Applications.md#sql-studio) has `DataGrid`s, a `ScintillaEditor`, `TabStrip`s and `Splitter`s, and `visualdev` a `ToolBar`. The source
 of `formtest`, `Source\TestApps\FormTest`, is the largest example.
 
 ## Which ones can have the focus
