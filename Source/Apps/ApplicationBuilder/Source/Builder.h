@@ -54,6 +54,7 @@ private:
 	String GetCommonObjects(const String &Objects, const char *sObjectDirectory, const String &Name);
 	COMPILEROPTIONS GetSystemOptions(void);
 	bool MakeCode(const String &Directory);
+	void RequireVersion(const String &Directory, const char *sName);
 	String GetMadeOptions(void);
 	List<String> AddSources(const Toolchain &Tools, const String &Base, const String &Name, const String &ObjectDirectory, const COMPILEROPTIONS &Options,
 		const String &LastOptions = String(), const StringSet *pExcluded = NULL);
@@ -118,6 +119,7 @@ private:
 	List<BuildTarget *> Old;		//See OldTargets().
 	List<Job *> CompileJobs;
 	StringSet CompileOutputs;		//The index in CompileJobs of each object.
+	StringSet Versioned;			//The directories whose Resources.yaml has a version.
 	List<Job *> AssembleJobs;
 };
 

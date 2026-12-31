@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "Git"
+  publisher: "NetworkDLS"
+  description: "Version control, compatible with Git."
+  url: "https://github.com/NTDLS/TediOS-System"
 icon: [Icons/Git_16.png, Icons/Git_32.png]

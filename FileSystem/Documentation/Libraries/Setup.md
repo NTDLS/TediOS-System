@@ -87,6 +87,17 @@ Paths of files that go into the setup (`license`, `readme`, `icon`, `from`) are 
 files that fit it). `to` is a directory in `Apps\{Name}`, or with a `\` in front [one outside it](#outside-the-application). With `keep: true` a file that is there already is not replaced, and it stays when the
 application is removed without its data.
 
+**Replacing.** `replace` says what happens to a file that is there already:
+
+| `replace` | |
+|---|---|
+| `always` | It is replaced. This is what happens without `replace` |
+| `newer` | Only if the file of the setup is newer: by their [versions](../Guide/Resources.md#the-version), and if one of them has none, by when they were changed. The same version is not newer |
+| `never` | It stays as it is |
+| `ask` | The user is asked, before anything is installed. `/silent` leaves it as it is |
+
+Unlike a kept file, one that a setup brought is removed with the last application that has it. `replace` and `keep: true` can not be used together.
+
 #### Outside the application
 
 A `to` that starts with `\` is a directory of the disk that TediOS started from, for what has to be in a certain place, like data that a library reads
@@ -99,7 +110,7 @@ files:
 ```
 
 - `\Apps` is not possible there: an application only installs to its own directory.
-- The setup makes the directories that are missing. A file that is there already is replaced, or with `keep: true` left as it is.
+- The setup makes the directories that are missing. A file that is there already is replaced, unless `replace` or `keep: true` says otherwise.
 - Removing the application deletes what the setup added, and the directories that are empty then. A file that was there before, like one that comes with
   TediOS, stays, and so does one with `keep: true`. A file that another installed application brought too stays until the last of them is removed.
 - A new version of the application deletes what it does not have anymore, by the same rules.
@@ -173,11 +184,13 @@ A `SetupPackage` is a setup file that is opened, to install it:
 | `const char *License(void)`, `uint LicenseLength(void)` | The license, `NULL` for none |
 | `bool HasOptionalShortcuts(void)` | Whether the user can leave shortcuts out |
 | `const char *Installed(void)` | The version that is installed, `""` for none |
+| `void AskAbout(SETUPASK Ask, void *pUser)` | Asks about each file of `replace: ask` that is there already. Call it before `Install()`, which does not replace one without a yes |
 | `bool Install(bool bOptional, SETUPPROGRESS Progress, void *pUser, char *sWhy)` | Installs, with `bOptional` also the optional shortcuts |
 
 | Type | |
 |---|---|
 | `bool (*SETUPPROGRESS)(void *pUser, const char *sName, uint uDone, uint uTotal)` | The file that is next. `false` stops installing |
+| `bool (*SETUPASK)(void *pUser, const char *sPath, const char *sVersion)` | May this file be replaced? `sVersion` is its version, `""` without one |
 | `void (*SETUPMESSAGE)(void *pUser, const char *sText)` | A file or a warning of the compiler |
 | `SETUPINFO` | `char sName[SETUP_TEXT_SIZE]`, `sVersion[SETUP_TEXT_SIZE]`, `sPublisher[SETUP_TEXT_SIZE]`, `sWebsite[APPLICATION_MAX_PATH]` |
 | `SETUPINSTALLED` | `SETUPINFO Info`, `char sUninstall[APPLICATION_MAX_PATH]` |

@@ -14,7 +14,7 @@
 #include "Common/STDLib.H"
 #include "Common/String.H"
 
-#include "TOSVersion.H"
+#include "Resources.h"
 #include "SelfTest.h"
 #include "MainFormDesign.h"
 

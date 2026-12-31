@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "CryptoTest"
+  publisher: "NetworkDLS"
+  description: "Tests of the cryptography."
+  url: "https://github.com/NTDLS/TediOS-System"
 icon: [Icons/Test_16.png, Icons/Test_32.png]

@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "More"
+  publisher: "NetworkDLS"
+  description: "Displays text page by page."
+  url: "https://github.com/NTDLS/TediOS-System"
 icon: [Icons/More_16.png, Icons/More_32.png]

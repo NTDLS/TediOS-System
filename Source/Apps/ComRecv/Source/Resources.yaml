@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "ComRecv"
+  publisher: "NetworkDLS"
+  description: "Utility to receive remote data via com port."
+  url: "https://github.com/NTDLS/TediOS-System"
 icon: [Icons/ComRecv_16.png, Icons/ComRecv_32.png]

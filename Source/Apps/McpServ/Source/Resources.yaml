@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "MCP server, for debugging and development."
+  publisher: "NetworkDLS"
+  description: "McpServ"
+  url: "https://github.com/NTDLS/TediOS-System"
 icon: [Icons/McpServ_16.png, Icons/McpServ_32.png]

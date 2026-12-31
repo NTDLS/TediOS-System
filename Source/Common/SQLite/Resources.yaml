@@ -1,0 +1,7 @@
+# What is compiled into it, see Documentation/Guide/Resources.md.
+version:
+  number: 3.55.0
+  name: "SQLite"
+  publisher: "NetworkDLS"
+  description: "The SQLite library."
+  url: "https://github.com/NTDLS/TediOS-System"

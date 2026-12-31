@@ -21,6 +21,33 @@
 
 static const char * const gKinds[RESOURCE_COUNT] = { "images", "files", "strings" };
 
+//What is below "version", and the macros that Resources.h has them as.
+#define VERSION_PARTS	5
+static const char * const gVersionKeys[VERSION_PARTS] = { "number", "name", "publisher", "description", "url" };
+static const char * const gVersionMacros[VERSION_PARTS] = { "TOS_APP_VERSION", "TOS_APP_NAME", "TOS_APP_COMPANY", "TOS_APP_DESCRIPTION", "TOS_APP_URL" };
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//Major.Minor.Patch, each one a number.
+bool ResourceFile::IsVersionNumber(const char *sText)
+{
+	for(uint uPart = 0; uPart < 3; uPart++)
+	{
+		uint uDigits = 0;
+		while(CodeFile::IsDigit(*sText))
+		{
+			sText++;
+			uDigits++;
+		}
+		if(!uDigits || uDigits > 9 || *sText != ((uPart < 2) ? '.' : 0))
+		{
+			return false;
+		}
+		sText += (uPart < 2) ? 1 : 0;
+	}
+	return true;
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 bool ResourceFile::IsResourceFile(const String &Path)
@@ -87,6 +114,12 @@ void ResourceFile::Start(const String &Path)
 	this->Path = Path;
 	this->Comments = "# What is compiled into the application. Resources.h has it by these names, see Documentation/Guide/Resources.md.\r\n";
 	this->uIconLine = 0;
+	this->uVersionLine = 0;
+	this->VersionNumber = String();
+	this->VersionName = String();
+	this->Publisher = String();
+	this->Description = String();
+	this->Url = String();
 	this->Icons.Clear();
 	this->Items.Clear();
 }
@@ -112,6 +145,33 @@ bool ResourceFile::Load(const String &Path, String *pWhy, uint *pLine)
 	}
 	for(const DataNode *pPart = Document.Root() ? Document.Root()->First() : NULL; pPart; pPart = pPart->Next())
 	{
+		if(strcmp(pPart->Name(), "version") == 0)
+		{
+			this->uVersionLine = pPart->Line();
+			String *pParts[VERSION_PARTS] = { &this->VersionNumber, &this->VersionName, &this->Publisher, &this->Description, &this->Url };
+			for(const DataNode *pItem = pPart->First(); pItem; pItem = pItem->Next())
+			{
+				uint uPart = 0;
+				while(uPart < VERSION_PARTS && strcmp(pItem->Name(), gVersionKeys[uPart]) != 0)
+				{
+					uPart++;
+				}
+				if(uPart == VERSION_PARTS || pItem->Kind() != DATA_VALUE)
+				{
+					*pWhy = "\"version\" has number, name, publisher, description and url, each with one text.";
+					*pLine = pItem->Line();
+					return false;
+				}
+				*pParts[uPart] = pItem->Text() ? pItem->Text() : "";
+			}
+			if(!ResourceFile::IsVersionNumber(this->VersionNumber.Text()) || this->VersionName.IsEmpty())
+			{
+				*pWhy = "\"version\" needs a number like 1.0.0, and a name.";
+				*pLine = pPart->Line();
+				return false;
+			}
+			continue;
+		}
 		if(strcmp(pPart->Name(), "icon") == 0)
 		{
 			this->uIconLine = pPart->Line();
@@ -132,7 +192,7 @@ bool ResourceFile::Load(const String &Path, String *pWhy, uint *pLine)
 		}
 		if(uKind == RESOURCE_COUNT || pPart->Kind() == DATA_LIST || (pPart->Kind() == DATA_VALUE && pPart->Text() && pPart->Text()[0]))
 		{
-			*pWhy = (uKind == RESOURCE_COUNT) ? String("There is no \"") + pPart->Name() + "\" here, only icon, images, files and strings."
+			*pWhy = (uKind == RESOURCE_COUNT) ? String("There is no \"") + pPart->Name() + "\" here, only version, icon, images, files and strings."
 				: String("\"") + pPart->Name() + "\" needs names below it, like \"Open: ...\".";
 			*pLine = pPart->Line();
 			return false;
@@ -163,6 +223,15 @@ bool ResourceFile::Load(const String &Path, String *pWhy, uint *pLine)
 bool ResourceFile::Save(String *pWhy) const
 {
 	String Text(this->Comments);
+	if(this->HasVersion())
+	{
+		const String *pParts[VERSION_PARTS] = { &this->VersionNumber, &this->VersionName, &this->Publisher, &this->Description, &this->Url };
+		Text += "version:\r\n";
+		for(uint uPart = 0; uPart < VERSION_PARTS; uPart++)
+		{
+			Text += String("  ") + gVersionKeys[uPart] + ": " + (uPart ? CodeFile::Quote(*pParts[uPart]) : *pParts[uPart]) + "\r\n";
+		}
+	}
 	if(this->Icons.Count())
 	{
 		Text += "icon: [";
@@ -234,6 +303,22 @@ bool ResourceFile::Check(String *pWhy, uint *pLine) const
 	return true;
 }
 
+//Macros, so that "About " TOS_APP_NAME is one text. Not for a library: nothing outside of it uses them, and a new number must not change its headers.
+String ResourceFile::VersionMacros(const CODEOPTIONS &Options) const
+{
+	if(!this->HasVersion() || Options.bLibrary)
+	{
+		return String();
+	}
+	const String *pParts[VERSION_PARTS] = { &this->VersionNumber, &this->VersionName, &this->Publisher, &this->Description, &this->Url };
+	String Out("\r\n");
+	for(uint uPart = 0; uPart < VERSION_PARTS; uPart++)
+	{
+		Out += String("#define ") + gVersionMacros[uPart] + "\t" + CodeFile::Quote(*pParts[uPart], true) + "\r\n";
+	}
+	return Out;
+}
+
 bool ResourceFile::Generate(const CODEOPTIONS &Options, String *pWhy, uint *pLine) const
 {
 	if(!this->Check(pWhy, pLine))
@@ -242,8 +327,15 @@ bool ResourceFile::Generate(const CODEOPTIONS &Options, String *pWhy, uint *pLin
 	}
 	const String Line(CODEFILE_LINE);
 	const String Note("/*\r\n    Made from " RESOURCES_FILE ": do not change it here. See Documentation/Guide/Resources.md.\r\n*/\r\n");
-	String Header = Line + "#ifndef _RESOURCES_H_\r\n#define _RESOURCES_H_\r\n" + Line + Note + Line + "\r\n" + CodeFile::Include("Imaging/Resource.h", Options) + "\r\n" + Line
-		+ "\r\n//Only for the file that they are compiled into: a library can have others with the same names.\r\nnamespace Resources __attribute__((visibility(\"hidden\"))) {\r\n";
+	//Only for pictures and files: a driver has a version and no headers of applications.
+	bool bResource = false;
+	for(uint uItem = 0; uItem < this->Items.Count(); uItem++)
+	{
+		bResource = bResource || this->Items[uItem].eKind != RESOURCE_STRING;
+	}
+	String Header = Line + "#ifndef _RESOURCES_H_\r\n#define _RESOURCES_H_\r\n" + Line + Note + Line
+		+ (bResource ? String("\r\n") + CodeFile::Include("Imaging/Resource.h", Options) + "\r\n" + Line : String())
+		+ this->VersionMacros(Options) + "\r\n//Only for the file that they are compiled into: a library can have others with the same names.\r\nnamespace Resources __attribute__((visibility(\"hidden\"))) {\r\n";
 	String Source = Line + Note + Line + "\r\n#include \"" RESOURCES_NAME ".h\"\r\n\r\n"
 		+ CodeFile::EmbedPragmas() + "\r\n" + Line + "\r\n";
 
@@ -261,13 +353,25 @@ bool ResourceFile::Generate(const CODEOPTIONS &Options, String *pWhy, uint *pLin
 		Source += CodeFile::Embedded(Data, Item.Value) + "Resource Resources::" + Item.Name + " = "
 			+ CodeFile::ResourceValue(Data) + ";\r\n\r\n";
 	}
+	if(this->HasVersion())
+	{
+		const String *pParts[VERSION_PARTS] = { &this->VersionNumber, &this->VersionName, &this->Publisher, &this->Description, &this->Url };
+		String Block;
+		for(uint uPart = 0; uPart < VERSION_PARTS; uPart++)
+		{
+			Block += String(uPart ? " \"\\0\" " : "") + CodeFile::Quote(*pParts[uPart], true);
+		}
+		Source += Line + "//The version in the file itself, see Application/FileVersion.h. It is not loaded into memory.\r\n\r\n"
+			+ "#ifdef __ELF__\r\nstatic const char gVersionSection[] __attribute__((section(\".tedios.version,\\\"R\\\",@progbits#\"), used)) =\r\n\t"
+			+ Block + ";\r\n#endif\r\n\r\n";
+	}
 	Header += String("}\r\n\r\n") + Line + "#endif\r\n";
 
 	if(this->Icons.Count())
 	{
 		Source += Line + "//The icon of the application, see Imaging/ApplicationIcon.h. The end of the name of the section is for the assembler:"
 			" it is not loaded into memory.\r\n//The tools that are also built for Windows, like ApplicationBuilder, have none there: only an application of TediOS has this section.\r\n\r\n"
-			+ "#ifdef __ELF__\r\n#define ICON_SECTION\t__attribute__((section(\".tedios.icon,\\\"\\\",@progbits#\"), used, aligned(8)))\r\n\r\n";
+			+ "#ifdef __ELF__\r\n#define ICON_SECTION\t__attribute__((section(\".tedios.icon,\\\"R\\\",@progbits#\"), used, aligned(8)))\r\n\r\n";
 	}
 	for(uint uIcon = 0; uIcon < this->Icons.Count(); uIcon++)
 	{

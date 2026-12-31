@@ -1,3 +1,9 @@
+version:
+  number: 1.0.0
+  name: "EditorTest"
+  publisher: "NetworkDLS"
+  description: "Test app for the source code editor."
+  url: "https://github.com/NTDLS/TediOS-System"
 icon: [Icons/Test_16.png, Icons/Test_32.png]
 images:
   Choice: Icons/Box_16.png

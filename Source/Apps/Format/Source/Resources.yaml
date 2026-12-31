@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "Format"
+  publisher: "NetworkDLS"
+  description: "Formats a disk."
+  url: "https://github.com/NTDLS/TediOS-System"
 icon: [Icons/Format_16.png, Icons/Format_32.png]

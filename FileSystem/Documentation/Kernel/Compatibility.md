@@ -161,3 +161,4 @@ pass it. It is the only test of the promise itself. After a new Major version, t
 |---|---|
 | 1.0 | The start |
 | 1.2 | The control [PathBar](../Controls/PathBar.md), also at the top of the file dialogs |
+| 1.3 | [`FileVersion` and `ElfSection`](../API/Files.md#the-version-of-a-file) |

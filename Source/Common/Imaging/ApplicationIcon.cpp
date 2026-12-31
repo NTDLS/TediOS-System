@@ -10,71 +10,15 @@
 #include "../STDLib.H"
 #include "../String.H"
 #include "../sprintf.H"
-#include "../Elf.h"
 #include "ApplicationIcon.h"
 #include "PNG.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define MAX_SECTIONS		256
-#define MAX_NAME_BYTES		(64 * 1024)
 #define MAX_ICON_BYTES		(4 * 1024 * 1024)	//Of all sizes together.
 #define PNG_WIDTH_PLACE		16					//Where a PNG file has its width, the highest byte first.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-//A part of the file, for free(). NULL if it is not all there, or larger than uMaximum. There is a 0 after it.
-static byte *ReadPart(File *pFile, ui64 uPlace, ui64 uBytes, uint uMaximum)
-{
-	if(!uBytes || uBytes > uMaximum || !pFile->Seek(uPlace))
-	{
-		return NULL;
-	}
-	byte *pData = (byte *)malloc((uint)uBytes + 1);
-	if(pData && pFile->Read(pData, (uint)uBytes) != (uint)uBytes)
-	{
-		free(pData);
-		return NULL;
-	}
-	if(pData)
-	{
-		pData[uBytes] = 0;
-	}
-	return pData;
-}
-
-//The section with the icons, for free(). NULL if there is none.
-static byte *ReadSection(File *pFile, uint *pBytes)
-{
-	ELFHEADER Header;
-	if(pFile->Read(&Header, sizeof(Header)) != sizeof(Header) || memcmp(Header.Magic, (void *)ELF_MAGIC, sizeof(Header.Magic)) != 0
-		|| Header.uClass != ELF_CLASS_64 || Header.uSectionBytes != sizeof(ELFSECTION) || Header.uSections > MAX_SECTIONS
-		|| Header.uSectionNames >= Header.uSections)
-	{
-		return NULL;
-	}
-	ELFSECTION *pSections = (ELFSECTION *)ReadPart(pFile, Header.uSectionOffset, Header.uSections * sizeof(ELFSECTION), MAX_SECTIONS * sizeof(ELFSECTION));
-	if(!pSections)
-	{
-		return NULL;
-	}
-	const ELFSECTION *pNames = &pSections[Header.uSectionNames];
-	const ui64 uNameBytes = pNames->uBytes;
-	char *sNames = (char *)ReadPart(pFile, pNames->uOffset, uNameBytes, MAX_NAME_BYTES);
-	byte *pIcons = NULL;
-	for(uint uSection = 0; sNames && !pIcons && uSection < Header.uSections; uSection++)
-	{
-		const ELFSECTION *pSection = &pSections[uSection];
-		if(pSection->uName < uNameBytes && strcmp(sNames + pSection->uName, APPLICATIONICON_SECTION) == 0)
-		{
-			pIcons = ReadPart(pFile, pSection->uOffset, pSection->uBytes, MAX_ICON_BYTES);
-			*pBytes = pIcons ? (uint)pSection->uBytes : 0;
-		}
-	}
-	free(sNames);
-	free(pSections);
-	return pIcons;
-}
 
 //Each pixel is the average of those that it replaces. Transparent ones have no color, so they count by their alpha.
 static bool MakeSmaller(const Image *pFrom, int iWidth, int iHeight, Image *pOut)
@@ -137,7 +81,7 @@ bool ApplicationIcon::Load(const char *sPath, int iSize, Image *pOut)
 	}
 	File Input(sPath, FILE_READ);
 	uint uBytes = 0;
-	byte *pIcons = Input.IsOpen() ? ReadSection(&Input, &uBytes) : NULL;
+	byte *pIcons = Input.IsOpen() ? ElfSection::Read(&Input, APPLICATIONICON_SECTION, MAX_ICON_BYTES, &uBytes) : NULL;
 	Input.Close();
 	if(!pIcons)
 	{

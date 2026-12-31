@@ -1,0 +1,7 @@
+# What is compiled into it, see Documentation/Guide/Resources.md.
+version:
+  number: 1.0.0
+  name: "SuspendTest"
+  publisher: "NetworkDLS"
+  description: "SuspendTest, for testing."
+  url: "https://github.com/NTDLS/TediOS-System"

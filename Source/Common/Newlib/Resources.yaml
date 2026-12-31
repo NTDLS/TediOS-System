@@ -1,0 +1,7 @@
+# What is compiled into it, see Documentation/Guide/Resources.md.
+version:
+  number: 1.0.0
+  name: "Newlib"
+  publisher: "NetworkDLS"
+  description: "The Newlib library."
+  url: "https://github.com/NTDLS/TediOS-System"

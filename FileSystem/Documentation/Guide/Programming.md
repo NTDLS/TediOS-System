@@ -14,14 +14,15 @@ What every application has to know, with or without forms.
 
 ## Name and version
 
-`TOSVersion.H` in the `Source` directory of every application:
+`Resources.yaml` in the `Source` directory of every application has [them](Resources.md#the-version), and `Resources.h` gives them to the code:
 
 | Define | What it is |
 |---|---|
-| `TOS_APP_COMPANY` | `"NetworkDLS"` |
-| `TOS_APP_NAME` | The name of the application |
-| `TOS_APP_VERSION` | `"1.0.0"` |
-| `TOS_APP_DESCRIPTION` | What it is, for now the same as the name |
+| `TOS_APP_COMPANY` | `publisher` |
+| `TOS_APP_NAME` | `name` |
+| `TOS_APP_VERSION` | `number` |
+| `TOS_APP_DESCRIPTION` | `description` |
+| `TOS_APP_URL` | `url` |
 
 An application with a form displays them with *About*, the last item of its *Help* menu. See `OnAbout()` in [Your first app](FirstApp.md).
 

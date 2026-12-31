@@ -1,25 +1,45 @@
 BorderStyle: Fixed
-ClientSize: [480, 280]
+ClientSize: [480, 340]
 CanMinimize: false
 CanMaximize: false
 ShowInTaskbar: false
 AcceptButton: CloseButton
 CancelButton: CloseButton
 Controls:
+  Tabs:
+    Type: TabStrip
+    Location: [12, 12]
+    Size: [456, 24]
+    SelectedIndexChanged: OnTab
+  # General.
   Facts:
     Type: PropertyList
     Include: PropertyList.h
-    Location: [12, 12]
+    Location: [12, 44]
+    Size: [456, 248]
+  # Version, only for a file that has one.
+  VersionFacts:
+    Type: PropertyList
+    Include: PropertyList.h
+    Location: [12, 44]
     Size: [456, 220]
+    Visible: false
+  Website:
+    Type: LinkLabel
+    Location: [12, 272]
+    Size: [456, 20]
+    Visible: false
+  # Attributes.
   Hidden:
     Type: CheckBox
     Text: Hidden
-    Location: [12, 246]
+    Location: [20, 52]
+    Visible: false
     CheckedChanged: OnHidden
   CloseButton:
     Type: Button
     Text: Close
-    Location: [380, 244]
+    Location: [380, 304]
     Click: OnClose
   Clock:
     Type: Timer

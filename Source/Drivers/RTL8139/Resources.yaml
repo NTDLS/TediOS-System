@@ -1,0 +1,7 @@
+# What is compiled into it, see Documentation/Guide/Resources.md.
+version:
+  number: 1.0.0
+  name: "RTL8139"
+  publisher: "NetworkDLS"
+  description: "The RTL8139 driver."
+  url: "https://github.com/NTDLS/TediOS-System"

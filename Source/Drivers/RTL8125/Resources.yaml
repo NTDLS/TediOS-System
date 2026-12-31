@@ -1,0 +1,7 @@
+# What is compiled into it, see Documentation/Guide/Resources.md.
+version:
+  number: 1.0.0
+  name: "RTL8125"
+  publisher: "NetworkDLS"
+  description: "The RTL8125 driver."
+  url: "https://github.com/NTDLS/TediOS-System"

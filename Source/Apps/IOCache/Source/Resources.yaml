@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "IOCache"
+  publisher: "NetworkDLS"
+  description: "Shows and sets how the disks are cached."
+  url: "https://github.com/NTDLS/TediOS-System"
 icon: [Icons/IOCache_16.png, Icons/IOCache_32.png]

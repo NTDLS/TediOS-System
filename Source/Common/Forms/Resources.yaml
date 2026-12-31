@@ -1,4 +1,10 @@
 # The pictures of ICON_* in Painter.h, and nothing else: they are compiled into FORMS.BXL.
+version:
+  number: 1.0.0
+  name: "Forms"
+  publisher: "NetworkDLS"
+  description: "The Forms library."
+  url: "https://github.com/NTDLS/TediOS-System"
 images:
   Folder: Icons/Folder_16.png
   Document: Icons/Document_16.png

@@ -8,7 +8,7 @@ In the [project](../Guide/Building.md#the-project-of-an-application): `Text Buil
 | Include | What it has |
 |---|---|
 | `FormFiles/FormFile.h` | `FormFile`: a form with its controls |
-| `FormFiles/ResourceFile.h` | `ResourceFile`: the pictures, files, strings and icons of an application |
+| `FormFiles/ResourceFile.h` | `ResourceFile`: the version, pictures, files, strings and icons of an application |
 | `FormFiles/ControlTypes.h` | `ControlTypes`: which controls there are, with their properties and events |
 | `FormFiles/CodeFile.h` | `CodeFile`: what both need to make C++ |
 
@@ -102,6 +102,9 @@ A function that returns `false` has the reason in `*pWhy`, a whole sentence, and
 | `static bool IsResourceFile(const String &Path)` | By its name, `RESOURCES_FILE` (`Resources.yaml`). `RESOURCES_NAME` is `Resources` |
 | `static String NameFor(const String &Path)` | A name from that of a file: `Open file_16.png` is `OpenFile` |
 | `bool HasName(const char *sName) const` | Is there a resource with this name? |
+| `static bool IsVersionNumber(const char *sText)` | Is it `Major.Minor.Patch`? |
+| `bool HasVersion(void) const` | Does it have a `version`? |
+| `String VersionNumber`<br>`String VersionName`<br>`String Publisher`<br>`String Description`<br>`String Url` | What [`version`](../Guide/Resources.md#the-version) says |
 | `String FullPath(const String &Relative) const`<br>`String HeaderPath() const`<br>`String SourcePath() const` | The complete path of one of its files, and of what is made |
 | `String Path`<br>`List<String> Icons`<br>`List<ResourceItem> Items` | The file, the icons of the application, and everything with a name. Paths are from the directory of the file, with `\` |
 

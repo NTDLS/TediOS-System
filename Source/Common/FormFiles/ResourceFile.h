@@ -3,8 +3,15 @@
 #define _FORMFILES_RESOURCEFILE_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    ResourceFile: what is compiled into an application besides its code, in the file Resources.yaml. See Documentation/Guide/Resources.md:
+    ResourceFile: what is compiled into an application or library besides its code, in the file Resources.yaml. See
+        Documentation/Guide/Resources.md:
 
+            version:
+              number: 1.0.0
+              name: Hello
+              publisher: NetworkDLS
+              description: "Says hello."
+              url: "https://example.com/hello"
             icon: [Icons/Hello_16.png, Icons/Hello_32.png]
             images:
               Logo: Images/Logo.png
@@ -55,20 +62,30 @@ public:
 	void Start(const String &Path);							//Empty, for a new file.
 
 	static bool IsResourceFile(const String &Path);			//By its name.
+	static bool IsVersionNumber(const char *sText);			//Major.Minor.Patch.
 	static String NameFor(const String &Path);				//One made from the name of a file: "Open file_16.png" is OpenFile.
 	bool HasName(const char *sName) const;
+	bool HasVersion(void) const { return !this->VersionNumber.IsEmpty(); }
 
 	String FullPath(const String &Relative) const;
 	String HeaderPath(void) const;
 	String SourcePath(void) const;
 
 	String Path;
+	//"version", see Application/FileVersion.h. Number is Major.Minor.Patch, and "" when there is no version.
+	String VersionNumber;
+	String VersionName;
+	String Publisher;
+	String Description;
+	String Url;					//Where to read more, "" for none.
 	List<String> Icons;			//PNG files, one for each size.
 	List<ResourceItem> Items;
 
 private:
 	bool Check(String *pWhy, uint *pLine) const;
+	String VersionMacros(const CODEOPTIONS &Options) const;
 	String Comments;			//At the start of the file.
+	uint uVersionLine;
 	uint uIconLine;
 };
 

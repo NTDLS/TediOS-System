@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "FileMan"
+  publisher: "NetworkDLS"
+  description: "Video mode file manager for the console. Rememebr DOSShell?"
+  url: "https://github.com/NTDLS/TediOS-System"
 icon: [Icons/FileMan_16.png, Icons/FileMan_32.png]

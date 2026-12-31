@@ -99,6 +99,8 @@ FilePropertiesForm::FilePropertiesForm(const PathList *pPaths)
 	this->Hidden.SetChecked(bHidden);
 	this->Hidden.SetEnabled(!bFixed);
 
+	(void)this->Tabs.Add("General");
+
 	const char *sFirst = pPaths->Get(0);
 	SYSFILEINFO Info;
 	bool bCount = true;
@@ -112,6 +114,8 @@ FilePropertiesForm::FilePropertiesForm(const PathList *pPaths)
 		FilePaths::ParentOf(sFirst, sText);
 		this->Facts.Set("Location", sText);
 	}
+	//After "Version", which AddFile() adds.
+	(void)this->Tabs.Add("Attributes");
 
 	this->pFacts = bCount ? new FILEFACTS() : NULL;
 	if(this->pFacts)
@@ -152,6 +156,17 @@ bool FilePropertiesForm::Show(Form *pOwner, const PathList *pPaths)
 	return bChanged;
 }
 
+//"Version" is the second of three tabs, or there are two.
+void FilePropertiesForm::OnTab(Component *pSender)
+{
+	const int iTab = this->Tabs.SelectedIndex();
+	const bool bVersion = this->Tabs.Count() == 3 && iTab == 1;
+	this->Facts.SetVisible(iTab == 0);
+	this->VersionFacts.SetVisible(bVersion);
+	this->Website.SetVisible(bVersion && this->Website.Text()[0]);
+	this->Hidden.SetVisible(iTab == this->Tabs.Count() - 1);
+}
+
 void FilePropertiesForm::OnHidden(Component *pSender)
 {
 	for(uint uPath = 0; uPath < this->Paths.Count(); uPath++)
@@ -181,6 +196,17 @@ void FilePropertiesForm::AddFile(const char *sPath, const SYSFILEINFO *pInfo)
 	if(!(pInfo->uAttributes & FILEATTRIB_DIRECTORY))
 	{
 		this->Facts.SetBytes("Size", pInfo->uSize);
+		//Only applications, libraries and drivers have one.
+		FILEVERSION Version;
+		if(FileVersion::Read(sPath, &Version))
+		{
+			(void)this->Tabs.Add("Version");
+			this->VersionFacts.Set("Version", Version.sNumber);
+			this->VersionFacts.Set("Name", Version.sName);
+			this->VersionFacts.Set("Description", Version.sDescription);
+			this->VersionFacts.Set("Publisher", Version.sPublisher);
+			this->Website.SetText(Version.sUrl);
+		}
 	}
 	Application::Prefs()->FormatFileTime(&pInfo->Created, sText, sizeof(sText));
 	this->Facts.Set("Created", sText);

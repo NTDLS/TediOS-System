@@ -40,6 +40,8 @@
 #include "API/ATADisks.h"
 #include "API/FileSystem.h"
 #include "API/File.h"
+#include "API/FileVersion.h"
+#include "API/ElfSection.h"
 #include "API/Applications.h"
 #include "API/HostedConsole.h"
 #include "API/PipedProcess.h"

@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "SetupStub"
+  publisher: "NetworkDLS"
+  description: "The application in front of every setup file."
+  url: "https://github.com/NTDLS/TediOS-System"
 icon: [Icons/SetupStub_16.png, Icons/SetupStub_32.png]

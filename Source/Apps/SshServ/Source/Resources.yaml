@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "SshServ"
+  publisher: "NetworkDLS"
+  description: "SSH server, to use this system from another one."
+  url: "https://github.com/NTDLS/TediOS-System"
 icon: [Icons/SshServ_16.png, Icons/SshServ_32.png]

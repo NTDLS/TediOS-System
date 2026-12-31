@@ -147,8 +147,17 @@ private:
 		this->Cancel.SetVisible(!bFinish);
 	}
 
+	//pUser is the form.
+	static bool OnAsk(void *pUser, const char *sPath, const char *sVersion)
+	{
+		char sText[APPLICATION_MAX_PATH + FILEVERSION_NUMBER_SIZE + 64];
+		snprintf(sText, sizeof(sText), "%s is there already%s%s.\n\nReplace it?", sPath, sVersion[0] ? ", version " : "", sVersion);
+		return MessageBox::Show(static_cast<SetupForm *>(pUser), sText, "Setup", MB_YESNO, ICON_QUESTION) == DIALOG_YES;
+	}
+
 	void Install(void)
 	{
+		this->pPackage->AskAbout(OnAsk, this);
 		INSTALLWORK Work = { this->pPackage, this->Desktop.Checked() };
 		bool bCanceled = false;
 		if(FileJob::Run(this, "Installing", InstallWork, &Work, &bCanceled))

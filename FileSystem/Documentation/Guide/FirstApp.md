@@ -13,7 +13,7 @@ Source\Apps\Todo
     Todo.vdproj
     Source
         Entry.cpp
-        TOSVersion.H
+        Resources.yaml
 ```
 
 `Todo.vdproj` is [its project](Building.md#the-project-of-an-application), with the libraries that it uses and where it goes. The name is that of the directory:
@@ -42,21 +42,14 @@ CALL "%~dp0..\..\Common\BuildApplication.bat" "%~dp0Todo.vdproj" %*
 There is no list of applications to change: `Build.bat` in the root builds every directory of `Source\Apps` and `Source\TestApps` that has a `Build.bat`. Add the project to
 `Source\Apps\Apps.vdsln` too, and [Visual Dev](VisualDev.md) displays it with the others.
 
-Every application has a `TOSVersion.H`, with who made it, its name, version and description:
+`Source\Resources.yaml` has the [version](Resources.md#the-version), which every application needs:
 
-```cpp
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#ifndef _TODO_TOSVERSION_H_
-#define _TODO_TOSVERSION_H_
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-#define TOS_APP_COMPANY		"NetworkDLS"
-#define TOS_APP_NAME		"Todo"
-#define TOS_APP_VERSION		"1.0.0"
-#define TOS_APP_DESCRIPTION	"Todo"
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#endif
+```yaml
+version:
+  number: 1.0.0
+  name: "Todo"
+  publisher: "NetworkDLS"
+  description: "A list of things to do."
 ```
 
 ## 2. Write Entry.cpp
@@ -75,7 +68,7 @@ Every application has a `TOSVersion.H`, with who made it, its name, version and 
 #include "Common/STDLib.H"
 #include "Common/String.H"
 #include "Common/sprintf.H"
-#include "TOSVersion.H"
+#include "Resources.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -260,7 +253,7 @@ What to see in it:
 - The constructor sets the size first, then places the controls for that size, and anchors them. The form can now be resized.
 - A handler is a method with `(Component *pSender)`. `Click.Add(this, &TodoForm::OnAdd)` connects it.
 - `OnClosing()` is not an event but a function to override, because it has an answer.
-- Every application with a form has *About* in its menu, with what `TOSVersion.H` says.
+- Every application with a form has *About* in its menu, with the version of `Resources.yaml`.
 - Errors are return values. There are no exceptions.
 
 ## 3. Build it
@@ -296,7 +289,7 @@ icon: [\System\Icons\Notes_16.png, \System\Icons\Notes_32.png]
 picture in `Source\Apps\Todo\Source\Icons`, and name it in `Source\Apps\Todo\Source\Resources.yaml`:
 
 ```yaml
-icon: [Icons/Todo_16.png, Icons/Todo_32.png]
+icon: [Icons/Todo_16.png, Icons/Todo_32.png]   # Below "version".
 ```
 
 After the next build it is in the Task menu, under *Accessories*. In the directory `Desktop` instead of `TaskMenu`, it would be an icon on the

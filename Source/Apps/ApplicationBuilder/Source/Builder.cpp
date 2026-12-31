@@ -620,6 +620,19 @@ void Builder::AddLibrarySources(Library *pLibrary)
 		pLibrary->Objects.Add(this->AddSource(this->ApplicationTools, Common, File.Path,
 			this->GetCommonObjects(AllObjects, "Common", Files::Directory(File.Path)), Options, File.Options));
 	}
+	//An archive is a part of what links it, which has its own.
+	if(!pLibrary->bArchive)
+	{
+		bool bVersioned = false;
+		for(uint uDirectory = 0; uDirectory < pLibrary->Directories.Count(); uDirectory++)
+		{
+			bVersioned = bVersioned || this->Versioned.Has(Files::Combine(Common, pLibrary->Directories[uDirectory].Path).Text());
+		}
+		if(!bVersioned)
+		{
+			this->RequireVersion(Files::Combine(Common, pLibrary->Name), pLibrary->Name.Text());
+		}
+	}
 	pLibrary->Objects.Sort(CompareFileNames);
 	COMPILEROPTIONS UserOptions = pLibrary->UserOptions;
 	UserOptions.All += How;
@@ -775,6 +788,7 @@ void Builder::AddDriver(const String &Name)
 		const SOURCEPATH &File = pFile->SourceFiles[uFile];
 		pDriver->Objects.Add(this->AddSource(this->DriverTools, this->DriverSourcesDirectory, File.Path, ObjectDirectory, Options, File.Options));
 	}
+	this->RequireVersion(this->DriverSourcesDirectory + "\\" + Name, Name.Text());
 	pDriver->Objects.Sort(CompareFileNames);
 	this->Drivers.Add(pDriver);
 	delete pFile;
@@ -810,6 +824,7 @@ void Builder::AddApplication(BuildTarget *pTarget, const String &ObjectDirectory
 		const SOURCEPATH &File = pFile->SourceFiles[uFile];
 		Objects.Add(this->AddSource(this->ApplicationTools, Apps, File.Path, ObjectDirectory, Options, File.Options));
 	}
+	this->RequireVersion(pTarget->SourceDirectory(), pTarget->Name.Text());
 	Objects.Sort(CompareFileNames);
 	pTarget->Objects.Add(Objects);
 	delete pFile;
@@ -871,6 +886,19 @@ void Builder::AddProject(BuildTarget *pTarget, const String &ObjectDirectory)
 			const String Path = pProject->FullPath(Paths[uFile]);
 			Objects.Add(this->AddSource(this->ApplicationTools, Apps, Files::Relative(Apps, Path), ObjectDirectory,
 				Made.Has(Files::Directory(Path).Text()) ? MadeOptions : Options, String()));
+		}
+	}
+	if(!pTarget->IsKernel())
+	{
+		bool bVersioned = false;
+		for(uint uFile = 0; uFile < Paths.Count(); uFile++)
+		{
+			bVersioned = bVersioned || (ResourceFile::IsResourceFile(Paths[uFile])
+				&& this->Versioned.Has(Files::Directory(pProject->FullPath(Paths[uFile])).Text()));
+		}
+		if(!bVersioned)
+		{
+			this->RequireVersion(pTarget->SourceDirectory(), pTarget->Name.Text());
 		}
 	}
 	Objects.Sort(CompareFileNames);
@@ -948,6 +976,10 @@ bool Builder::MakeCode(const String &Directory)
 		{
 			FailCode(Resources, uLine, Why);
 		}
+		if(File.HasVersion())
+		{
+			(void)this->Versioned.Add(Directory.Text());
+		}
 		bAny = true;
 	}
 	const List<String> Paths = Files::InDirectory(Directory);
@@ -964,6 +996,15 @@ bool Builder::MakeCode(const String &Directory)
 		}
 	}
 	return bAny;
+}
+
+//Every application, shared library and driver says which version it is.
+void Builder::RequireVersion(const String &Directory, const char *sName)
+{
+	if(!this->Versioned.Has(Directory.Text()))
+	{
+		FailBuild("%s has no version: add \"version\" to %s\\" RESOURCES_FILE ", see Documentation\\Guide\\Resources.md.", sName, Directory.Text());
+	}
 }
 
 //What is made needs these: libraries do not have the first one otherwise. Only for directories with something that is made, because every other

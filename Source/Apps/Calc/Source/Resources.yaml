@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "Calc"
+  publisher: "NetworkDLS"
+  description: "Basic calculator."
+  url: "https://github.com/NTDLS/TediOS-System"
 icon: [Icons/Calc_16.png, Icons/Calc_32.png]

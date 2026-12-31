@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "WiFi"
+  publisher: "NetworkDLS"
+  description: "Looks for Wi-Fi networks, and connects to one."
+  url: "https://github.com/NTDLS/TediOS-System"
 icon: [Icons/WiFi_16.png, Icons/WiFi_32.png]

@@ -1,0 +1,7 @@
+# What is compiled into it, see Documentation/Guide/Resources.md.
+version:
+  number: 1.0.0
+  name: "Text"
+  publisher: "NetworkDLS"
+  description: "The Text library."
+  url: "https://github.com/NTDLS/TediOS-System"

@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "Player"
+  publisher: "NetworkDLS"
+  description: "Plays WAV files."
+  url: "https://github.com/NTDLS/TediOS-System"
 icon: [Icons/Player_16.png, Icons/Player_32.png]

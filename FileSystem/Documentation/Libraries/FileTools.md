@@ -351,4 +351,4 @@ FilePropertiesForm::Show(this, &Paths);
 |---|---|
 | `static bool Show(Form *pOwner, const PathList *pPaths)` | Returns when the user closes it. `true` if the user has changed something |
 
-The check box *Hidden* changes that attribute at once, and `Show()` is `true` then. With several paths, or a directory, a thread counts what is in them while the form is open. `FILECOMMAND_PROPERTIES` of the menu does this for what is selected.
+It has the tabs *General*, *Version* and *Attributes*. *Version* is only there for a file with a [version](../Guide/Resources.md#the-version), and has its link, which opens in the Browser. The check box *Hidden* of *Attributes* changes that attribute at once, and `Show()` is `true` then. With several paths, or a directory, a thread counts what is in them while the form is open. `FILECOMMAND_PROPERTIES` of the menu does this for what is selected.

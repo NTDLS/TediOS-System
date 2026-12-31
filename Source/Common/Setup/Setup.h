@@ -29,6 +29,8 @@
 
 //uDone of uTotal files, sName is the one that is next. False stops it.
 typedef bool (*SETUPPROGRESS)(void *pUser, const char *sName, uint uDone, uint uTotal);
+//Whether sPath, a file of "replace: ask" that is there already, may be replaced. sVersion is that of the file, "" if it has none.
+typedef bool (*SETUPASK)(void *pUser, const char *sPath, const char *sVersion);
 //A line about what the compiler does.
 typedef void (*SETUPMESSAGE)(void *pUser, const char *sText);
 
@@ -64,6 +66,7 @@ namespace Setup {
 
 class ZipReader;
 class DataDocument;
+class SetupActions;
 
 //A setup file that is opened, to install it.
 class SetupPackage {
@@ -79,6 +82,9 @@ public:
 	uint LicenseLength(void) { return this->uLicense; }
 	bool HasOptionalShortcuts(void) { return this->bOptional; }	//Shortcuts that the user can leave out.
 	const char *Installed(void) { return this->sInstalled; }	//The version that is there already, "" if it is not installed.
+
+	//Asks about each file of "replace: ask" that is there already. Call it before Install(), which does not replace one without a yes.
+	void AskAbout(SETUPASK Ask, void *pUser);
 
 	//With bOptional also the shortcuts that can be left out. A new installation that fails is undone.
 	bool Install(bool bOptional, SETUPPROGRESS Progress, void *pUser, char *sWhy);
@@ -96,6 +102,7 @@ private:
 	uint uLicense;
 	char sInstalled[SETUP_TEXT_SIZE];
 	bool bOptional;
+	SetupActions *pReplace;		//The files that AskAbout() got a yes for.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
