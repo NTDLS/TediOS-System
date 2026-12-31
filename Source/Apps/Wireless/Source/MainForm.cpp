@@ -212,7 +212,7 @@ void MainForm::OnConnect(Component *pSender)
 	if(pNetwork->uSecurity == WIFISECURITY_OTHER)
 	{
 		this->bBusy = true;
-		MessageBox::Show(this, "TediOS can only connect to networks with WPA2, or without a password.", this->Text(), MB_OK, ICON_WARNING);
+		MessageBox::Show(this, "TightOS can only connect to networks with WPA2, or without a password.", this->Text(), MB_OK, ICON_WARNING);
 		this->bBusy = false;
 	}
 	else if(pNetwork->uSecurity == WIFISECURITY_OPEN || pNetwork->bSaved)

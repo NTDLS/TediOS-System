@@ -42,7 +42,7 @@ void CallBIOS(byte uInterrupt, BIOSREGS *pRegs);
 
 //The same, but the BIOS gets the interrupt controller and the timer back as it set them up: its timer interrupt at
 //	18.2 times a second, which it needs to wait for disks, and the IRQs in uIrqs (a bit for each, like 1 << 14). Those
-//	must not be IRQs that a driver of TediOS uses, or it misses them. The time of GetTickCount() keeps going.
+//	must not be IRQs that a driver of TightOS uses, or it misses them. The time of GetTickCount() keeps going.
 void CallBIOSWithTimer(byte uInterrupt, BIOSREGS *pRegs, ushort uIrqs);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

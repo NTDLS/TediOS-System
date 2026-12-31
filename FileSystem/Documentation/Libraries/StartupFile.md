@@ -1,4 +1,4 @@
-# StartupFile: what runs when TediOS starts
+# StartupFile: what runs when TightOS starts
 
 `StartupFile/StartupFile.h` reads and changes `System\Startup.yaml`. The shell uses it to start the applications, and the application
 [Startup](../Guide/Applications.md#startup) to display them. What the file can have is in [the shell](../Guide/Shell.md#startupyaml).
@@ -43,7 +43,7 @@ extern "C" int ApplicationMain(void)
 | `bool Add(const StartupEntry *pEntry)`<br>`bool Set(uint uIndex, const StartupEntry *pEntry)` | Copy it. False without memory, or with more than `STARTUPFILE_MAX_ENTRIES` (256) |
 | `void SetEnabled(uint uIndex, bool bEnabled)`<br>`void Remove(uint uIndex)`<br>`void Swap(uint uIndex, uint uOther)` | Change the list |
 | `bool AddPath(const char *sDirectory)`<br>`void RemovePath(const char *sDirectory)` | A directory of `path:`. The comment of the line stays |
-| `static bool FindFile(char *sOut)` | The path of the file on the disk that TediOS started from, or else on `C:` |
+| `static bool FindFile(char *sOut)` | The path of the file on the disk that TightOS started from, or else on `C:` |
 
 Nothing is written before `Save()`. That keeps the comments: only an entry that was changed with `Set()` is written again as a whole, and `SetEnabled()` changes one word. The
 new text is read before it replaces the file, to be sure that it gives the same entries.
@@ -64,7 +64,7 @@ new text is read before it replaces the file, to be sure that it gives the same 
 
 | Constant | Value | Meaning |
 |---|---|---|
-| `STARTUPFILE_NAME` | `System\Startup.yaml` | The file, on the disk of TediOS |
+| `STARTUPFILE_NAME` | `System\Startup.yaml` | The file, on the disk of TightOS |
 | `STARTUPFILE_NAME_SIZE` | 64 | Characters of a name, with the zero at the end |
 | `STARTUPFILE_WHY_SIZE` | 512 | Room for the reason of an error |
 | `STARTUPFILE_MAX_ENTRIES` | 256 | The most entries |

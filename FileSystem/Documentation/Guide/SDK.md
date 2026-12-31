@@ -1,19 +1,19 @@
-# The SDK: applications made in TediOS
+# The SDK: applications made in TightOS
 
-The SDK, the compilers and [Visual Dev](VisualDev.md) are not part of TediOS as it is installed: they come with `VisualDev-Setup.bxe`, see
+The SDK, the compilers and [Visual Dev](VisualDev.md) are not part of TightOS as it is installed: they come with `VisualDev-Setup.bxe`, see
 [Setups](Building.md#setups-of-other-repositories). [Visual Dev](VisualDev.md) uses the SDK with projects and a form. This page is about what is in it, and how to use it from the command line.
 
-An application with forms can be written and compiled in TediOS, without the source of TediOS. Everything for it is in `C:\Apps\VisualDev\Development`:
+An application with forms can be written and compiled in TightOS, without the source of TightOS. Everything for it is in `C:\Apps\VisualDev\Development`:
 
 | Directory | What it is |
 |---|---|
 | `\Apps\VisualDev\Development\Includes` | The headers of the C library, [Newlib](../Libraries/Newlib.md), and in `c++` those of the C++ library |
-| `\Apps\VisualDev\Development\Includes\TediOS` | The headers of TediOS: the [API](../API/README.md), [Forms](../Forms/README.md) and the other [libraries](../Libraries/README.md) |
-| `\Apps\VisualDev\Development\Includes\Newlib` | Headers that add to those of the C library for TediOS. The compilers look here first |
+| `\Apps\VisualDev\Development\Includes\TightOS` | The headers of TightOS: the [API](../API/README.md), [Forms](../Forms/README.md) and the other [libraries](../Libraries/README.md) |
+| `\Apps\VisualDev\Development\Includes\Newlib` | Headers that add to those of the C library for TightOS. The compilers look here first |
 | `\Apps\VisualDev\Development\Libraries` | [What is linked into an application](../Libraries/Binutils.md#the-files-for-linking) |
 | `\Apps\VisualDev\Development\Compilers` | The parts of [`gcc`](../Libraries/GCC.md) and [`tcc`](../Libraries/TinyCC.md) that they start and read themselves, and [clangd](../Libraries/Clangd.md) for editors |
 | `\Apps\VisualDev\Development\Examples` | Applications to start with |
-| `\Apps\VisualDev\Development\SDK.rsp` | The options for `g++`, with all libraries of TediOS |
+| `\Apps\VisualDev\Development\SDK.rsp` | The options for `g++`, with all libraries of TightOS |
 | `\Apps\VisualDev\Development\Games.rsp` | The same, with [Game](../Libraries/Game.md), [Game3D](../Libraries/Game3D.md) and [Cards](../Libraries/Cards.md) too. What is built with them runs where the games or Visual Dev are installed |
 
 **Do not put your own files in it.** [`install`](Installing.md#on-a-hard-disk) writes all files of it again, also the ones that you
@@ -48,15 +48,15 @@ g++ Hello.cpp @\Apps\VisualDev\Development\SDK.rsp -o Hello.bxe
 #include <stdio.h>
 #include <string>
 
-#include <TediOS/API.h>
-#include <TediOS/Forms/Forms.h>
+#include <TightOS/API.h>
+#include <TightOS/Forms/Forms.h>
 ```
 
 | Header | What it has |
 |---|---|
-| `<TediOS/API.h>` | The whole [API](../API/README.md), and the functions for [text](../API/Text.md) |
-| `<TediOS/Forms/Forms.h>` | [Forms](../Forms/README.md) and controls, with the API |
-| `<TediOS/Imaging/Imaging.h>`, `<TediOS/SQLite/SQLite.h>`, ... | The other [libraries](../Libraries/README.md). The directories are those of `Source\Common` |
+| `<TightOS/API.h>` | The whole [API](../API/README.md), and the functions for [text](../API/Text.md) |
+| `<TightOS/Forms/Forms.h>` | [Forms](../Forms/README.md) and controls, with the API |
+| `<TightOS/Imaging/Imaging.h>`, `<TightOS/SQLite/SQLite.h>`, ... | The other [libraries](../Libraries/README.md). The directories are those of `Source\Common` |
 
 ## Different from an application of `Source\Apps`
 
@@ -65,8 +65,8 @@ The pages of this documentation are for both. These are the differences:
 | | `Source\Apps` | With the SDK |
 |---|---|---|
 | It starts in | `extern "C" int ApplicationMain(void)` | `int main()`, also with arguments |
-| Headers | `"Common/Forms/Forms.h"` | `<TediOS/Forms/Forms.h>` |
-| `printf()`, `malloc()`, `strlen()` | Those of TediOS | Those of the C library. `new` and `delete` use the same heap |
+| Headers | `"Common/Forms/Forms.h"` | `<TightOS/Forms/Forms.h>` |
+| `printf()`, `malloc()`, `strlen()` | Those of TightOS | Those of the C library. `new` and `delete` use the same heap |
 | Global objects with a constructor | Not possible | Work |
 | C++ | C++98, without the C++ library | C++17 if there is no `-std`, with the C++ library |
 | Exceptions | None | In your own code. One must not leave a function that a library calls, like the handler of an event |
@@ -74,7 +74,7 @@ The pages of this documentation are for both. These are the differences:
 
 `tcc` only compiles C, so it can not use these headers.
 
-An application only starts with the version of a library that it was linked with. After TediOS was updated, compile it again.
+An application only starts with the version of a library that it was linked with. After TightOS was updated, compile it again.
 
 ## In the source
 

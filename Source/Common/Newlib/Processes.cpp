@@ -95,7 +95,7 @@ static void SaveEnvironment(void)
 	}
 }
 
-//After Enter, the cursor is still behind the command. The applications of TediOS start with an empty line, but those with a main() do not know that.
+//After Enter, the cursor is still behind the command. The applications of TightOS start with an empty line, but those with a main() do not know that.
 static void StartOnNewLine(void)
 {
 	SYSSCREENINFO Info;
@@ -286,7 +286,7 @@ int getpagesize(void)
 
 int gethostname(char *sOut, size_t uSize)
 {
-	return (snprintf(sOut, uSize, "TediOS") < (int)uSize) ? 0 : Newlib::Fail(ENAMETOOLONG);
+	return (snprintf(sOut, uSize, "TightOS") < (int)uSize) ? 0 : Newlib::Fail(ENAMETOOLONG);
 }
 
 int getdtablesize(void)

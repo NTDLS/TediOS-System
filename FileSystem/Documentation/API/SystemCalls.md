@@ -31,7 +31,7 @@ A parameter and the result can be a number or an address, so they are `uintptr_t
 - The kernel never calls back into a process.
 - The kernel never returns a pointer to its own data. It fills in a buffer of the caller, and checks first that the whole buffer belongs to
   the process. A process that gives a wrong one is terminated.
-- The numbers are fixed, and so are the parameters and structures: see [Applications on a newer TediOS](../Kernel/Compatibility.md).
+- The numbers are fixed, and so are the parameters and structures: see [Applications on a newer TightOS](../Kernel/Compatibility.md).
 - A structure that goes in has reserved fields. Set the whole structure to 0 before filling it in: the kernel refuses a reserved field that is not 0.
   It also refuses flags that it does not know.
 - A number that the kernel does not know returns `SYSCALL_INVALID`.
@@ -174,7 +174,7 @@ Only in graphics mode.
 | 0x2103 | `SYS_SFS_GETFREE` | `(const char *sPath, ui64 *uBytes)` -> bool, free space on the disk |
 | 0x2104 | `SYS_SFS_GETERROR` | `()` -> `SFSERROR_*`, the reason that the last of the calls below failed |
 | 0x2105 | `SYS_SFS_LISTDISKS` | `(SYSDISKINFO *pOut, uint uMaxCount)` -> count, all disks with a letter, by letter |
-| 0x2106 | `SYS_SFS_WRITEBOOT` | `(const char *sPath, const void *pCode, uint uBytes, bool bUefi)` -> bool, writes the boot loader "boot\diskboot.bin" to the disk of the path, so that the BIOS can start TediOS from it. With `bUefi`, it is "boot\efiboot.bin" for UEFI. `SFSERROR_DISK_FULL` if formatting has not left room for that, which 0 bytes only ask |
+| 0x2106 | `SYS_SFS_WRITEBOOT` | `(const char *sPath, const void *pCode, uint uBytes, bool bUefi)` -> bool, writes the boot loader "boot\diskboot.bin" to the disk of the path, so that the BIOS can start TightOS from it. With `bUefi`, it is "boot\efiboot.bin" for UEFI. `SFSERROR_DISK_FULL` if formatting has not left room for that, which 0 bytes only ask |
 | 0x2107 | `SYS_SFS_READBLOCKS` | `(const char *sPath, uint uBlock, uint uCount, void *pOut)` -> bool, blocks of the disk [as they are](../Kernel/SFS-Format.md). At most `SFS_MAX_READ_BLOCKS` (64). Block 0 has the size of a block |
 | 0x2108 | `SYS_SFS_GETCHANGES` | `(const char *sPath)` -> a number that changes when anything is written to the disk |
 | 0x2109 | `SYS_SFS_REPAIR` | `(const char *sPath, SFSREPAIR *pInOut)` -> bool, changes the map, a directory entry or a block of a disk directly, see [Repairing](../Kernel/SFS-Format.md#repairing-a-disk). Refused while a file on the disk is open |
@@ -326,9 +326,9 @@ See [Sound](Sound.md). A frame is `SOUND_CHANNELS` samples, each a `short`. None
 | 0x0B07 | `SYS_LIBRARY_LIST` | `(LIBRARYINFO *pOut, uint uMaxCount)` -> number of [libraries](../Kernel/Libraries.md) in memory, also those that did not fit. |
 | 0x0B0E | `SYS_DRIVER_LIST` | `(DRIVERLISTITEM *pOut, uint uMaxCount)` -> number of [drivers](../Kernel/Drivers.md) in `System\Drivers`, also those that did not fit. |
 | 0x0B08 | `SYS_LIBRARY_GETFAILED` | `(char *sOut, uint uMaxSize)`, the library that made `SYS_PROCESS_RUN` or `START` return `PROCESS_NO_LIBRARY` or `PROCESS_WRONG_LIBRARY`, like `FORMS`. |
-| 0x0B09 | `SYS_SYSTEM_GETBOOTDISK` | `()` -> the drive letter of the disk that TediOS started from, 0 if it is not known. It is the CD, or the disk that has the files that the boot loader loaded, byte for byte. `FileSystem::GetBootDisk()`. |
-| 0x0B0A | `SYS_SYSTEM_ISUEFI` | `()` -> bool, has the PC started TediOS with UEFI? Otherwise with a BIOS. `IsUefi()`. |
-| 0x0B12 | `SYS_SYSTEM_GETVERSION` | `()` -> `TEDIOS_VERSION(major, minor)` of the system that runs. `GetSystemVersion()`. |
+| 0x0B09 | `SYS_SYSTEM_GETBOOTDISK` | `()` -> the drive letter of the disk that TightOS started from, 0 if it is not known. It is the CD, or the disk that has the files that the boot loader loaded, byte for byte. `FileSystem::GetBootDisk()`. |
+| 0x0B0A | `SYS_SYSTEM_ISUEFI` | `()` -> bool, has the PC started TightOS with UEFI? Otherwise with a BIOS. `IsUefi()`. |
+| 0x0B12 | `SYS_SYSTEM_GETVERSION` | `()` -> `TIGHTOS_VERSION(major, minor)` of the system that runs. `GetSystemVersion()`. |
 
 ### Threads of a process
 
@@ -406,7 +406,7 @@ TCP/IP over the first network card that is found. An IP address is a `uint` with
 | 0x0B0F | `SYS_SHUTDOWN` | `(bool bRestart)` Returns at once. Every form is asked to close, and the processes are terminated after at most 15 seconds. Then the system turns off, or restarts. |
 | 0x0811 | `SYS_INSTANCE_CLAIM` | `(const char *sKey)` -> bool. False if another process of the same application, on the same desktop, has this key: its form comes to the front. Otherwise the key is that of this process now. |
 | 0x0812 | `SYS_INSTANCE_SETKEY` | `(const char *sKey)` -> bool. Another key for this process. |
-| 0x0813 | `SYS_PROCESS_GETFAILEDVERSION` | `()` -> the `TEDIOS_VERSION()` that the application needs for which starting one last returned `PROCESS_TOO_OLD` or `PROCESS_TOO_NEW`. |
+| 0x0813 | `SYS_PROCESS_GETFAILEDVERSION` | `()` -> the `TIGHTOS_VERSION()` that the application needs for which starting one last returned `PROCESS_TOO_OLD` or `PROCESS_TOO_NEW`. |
 | 0x0103 | `SYS_MEM_RESERVE` | `(uintptr_t uAt, uintptr_t uBytes, uintptr_t uAlignment)` -> the address, 0 if it failed. Keeps addresses free for the process, without memory. See [Memory](Memory.md). |
 | 0x0104 | `SYS_MEM_COMMIT` | `(uintptr_t uAddress, uintptr_t uBytes, uint uAccess)` -> bool. Zeroed memory for the reserved pages that have none. |
 | 0x0105 | `SYS_MEM_DECOMMIT` | `(uintptr_t uAddress, uintptr_t uBytes)` -> bool. Frees the memory, the addresses stay reserved. |

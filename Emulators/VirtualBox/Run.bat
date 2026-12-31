@@ -1,8 +1,8 @@
 @ECHO OFF
-REM Starts TediOS in the VirtualBox virtual machine "TediOS", without building it first, and displays its log:
-REM   Run.bat                Starts from the CD, Images\TediOS.iso.
+REM Starts TightOS in the VirtualBox virtual machine "TightOS", without building it first, and displays its log:
+REM   Run.bat                Starts from the CD, Images\TightOS.iso.
 REM   Run.bat --from-disk    Starts from its hard disk, after "install".
-REM   Run.bat --usb          Starts from the USB image, Images\TediOS.img, as a USB stick. With UEFI.
+REM   Run.bat --usb          Starts from the USB image, Images\TightOS.img, as a USB stick. With UEFI.
 REM   Run.bat --uefi         With UEFI instead of a BIOS.
 REM   Run.bat --nvme         With an NVMe disk instead of a SATA disk. With UEFI.
 REM   Run.bat --debug        The Debug build: the images in Images\Debug.

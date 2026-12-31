@@ -20,7 +20,7 @@ Directories of `Source/Common` that an application can use, next to the [API](..
 | [Zip](Zip.md) | Reads and makes zip files | `Zip Zlib` | `Zip/ZipReader.h`, `Zip/ZipWriter.h` |
 | [SQLite](SQLite.md) | Databases in a file, with SQL | `SQLite` | `SQLite/sqlite3.h` |
 | [Trash](../API/Trash.md) | Deleted files that can be restored | `Trash` | `Trash/Trash.h` |
-| [DiskTools](DiskTools.md) | Checking and repairing disks, formatting them, installing TediOS | `DiskTools` | `DiskTools/DiskChecker.h`, `DiskTools/PhysicalDisks.h`, `DiskTools/Installer.h` |
+| [DiskTools](DiskTools.md) | Checking and repairing disks, formatting them, installing TightOS | `DiskTools` | `DiskTools/DiskChecker.h`, `DiskTools/PhysicalDisks.h`, `DiskTools/Installer.h` |
 | [CRuntime](CRuntime.md) | The C functions that code from others needs | Used by itself | `<string.h>` and the others, in `.c` files |
 | [Newlib](Newlib.md) | The whole C library, for applications from others with a `main()` | `Newlib` | `<stdio.h>` and the others |
 | [Binutils](Binutils.md) | What `as`, `ld`, `ar`, `strip` and `objcopy` share | `Binutils Newlib` | `bfd.h` |
@@ -38,7 +38,7 @@ Directories of `Source/Common` that an application can use, next to the [API](..
 | [Packets](Packets.md) | Messages over TCP, and servers | `Packets SHA1` | `Packets/Packets.h` |
 | [Associations](Associations.md) | Which application opens a file | `Forms Imaging Text Associations` | `Associations/OpenWith.h` |
 | [FileTools](FileTools.md) | The menu for files, dragging them, shortcuts, the Trash Bin, the properties of a disk | `Forms Imaging Text Associations FileTools` | `FileTools/FileCommands.h`, `FileTools/Shortcut.h` |
-| [StartupFile](StartupFile.md) | What runs when TediOS starts | `Text StartupFile` | `StartupFile/StartupFile.h` |
+| [StartupFile](StartupFile.md) | What runs when TightOS starts | `Text StartupFile` | `StartupFile/StartupFile.h` |
 | [FormFiles](FormFiles.md) | Reads and writes `.form` files and `Resources.yaml`, and makes C++ from them | `Text BuildTools FormFiles` | `FormFiles/FormFile.h`, `FormFiles/ResourceFile.h` |
 | [CodeTools](CodeTools.md) | Asks `clangd` about C and C++, and reads `.vdproj` and `.vdsln` files | `Text BuildTools FormFiles CodeTools` | `CodeTools/CodeClient.h`, `CodeTools/Project.h`, `CodeTools/Solution.h` |
 | [BuildTools](BuildTools.md) | Runs compilers, and knows what has changed. Texts, lists and paths for that | `BuildTools` | `BuildTools/Job.h`, `BuildTools/ObjectState.h`, `BuildTools/Files.h` |
@@ -140,11 +140,11 @@ define LIBRARY_CONFIG="Config.h"
 | `option <option>` | An option for the compiler, after those of the libraries that it uses |
 | `cpp-option <option>` | The same, but only for C++ |
 | `constructors` | The library calls the constructors of its global objects itself, like `Start.cpp` of `Scintilla` does. Without this line, they are an error |
-| `copy <directory or file> <directory of TediOS>` | Copies all its files to TediOS, like headers for `tcc`. A file that an earlier line copied stays |
-| `copy-headers <directory> <directory of TediOS>` | Only the headers, and not those of the directories in it. `SDK` has these lines for [the SDK](../Guide/SDK.md) |
+| `copy <directory or file> <directory of TightOS>` | Copies all its files to TightOS, like headers for `tcc`. A file that an earlier line copied stays |
+| `copy-headers <directory> <directory of TightOS>` | Only the headers, and not those of the directories in it. `SDK` has these lines for [the SDK](../Guide/SDK.md) |
 
 Except for `copy`, they are only for the files of this library, `.cpp` files too. An application can have the same lines in `Application.txt`, next to its `Build.bat`, which names the libraries then, like
-[`as` and `ld`](Binutils.md) or [`tcc`](TinyCC.md). There, `output <directory of TediOS>` puts it somewhere else than in `Apps`, and
+[`as` and `ld`](Binutils.md) or [`tcc`](TinyCC.md). There, `output <directory of TightOS>` puts it somewhere else than in `Apps`, and
 `link-option <option>` is an option for the linker.
 
 A `source` line can also name an `.asm` file, which NASM assembles. The line `asm-option` gives it what it needs, like
@@ -160,7 +160,7 @@ A library can also change how its applications are built, like [Newlib](Newlib.m
 | `user-cpp-option <option>` | The same, but only for C++ |
 | `user-sources <directory>` | Linked into each application |
 | `uses <library>` | In another library: it needs this separate one |
-| `archive [file in TediOS]` | There is no `.BXL`: what uses it gets its own copy of the parts that it needs. The file is for `ld` in TediOS |
+| `archive [file in TightOS]` | There is no `.BXL`: what uses it gets its own copy of the parts that it needs. The file is for `ld` in TightOS |
 | `on-demand` | Only the `Build.bat` of an application that names it builds it, like [clangd](Clangd.md). `Build.bat` in the root leaves the library and those applications out, and keeps what is there of them. Only one that could not start anymore, because another library has changed, is built again |
 
 ## Headers that are not described

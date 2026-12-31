@@ -85,7 +85,7 @@ bool SshSettings::LoadHostKey(void)
 {
 	bool bMade;
 	if(!SshKeys::LoadOrMake(SSH_NAME, HOST_KEY_FILE, PUBLIC_FILE,
-		"The secret key by which clients know this system again. Who has it can pretend to be this system.", "TediOS", this->Key, &bMade))
+		"The secret key by which clients know this system again. Who has it can pretend to be this system.", "TightOS", this->Key, &bMade))
 	{
 		return false;
 	}

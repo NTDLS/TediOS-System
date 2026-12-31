@@ -4,7 +4,7 @@ version:
   name: "Forms"
   publisher: "NetworkDLS"
   description: "The Forms library."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 images:
   Folder: Icons/Folder_16.png
   Document: Icons/Document_16.png

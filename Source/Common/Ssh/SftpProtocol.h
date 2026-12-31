@@ -76,7 +76,7 @@
 #define SFTP_MODE_LINK			0120000
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//Files of TediOS have local times, and SFTP has the seconds since 1970 in UTC.
+//Files of TightOS have local times, and SFTP has the seconds since 1970 in UTC.
 namespace SftpTime {
 	uint ToUnix(const SYSFILETIME *pTime);	//0 if there is none.
 	void FromUnix(uint uTime, SYSFILETIME *pOut);

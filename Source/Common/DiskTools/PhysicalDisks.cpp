@@ -152,7 +152,7 @@ bool PhysicalDisks::Format(PHYSICALDISK *pDisk, DISKPROGRESSCALLBACK pCallback, 
 	Refresh(pDisk); //Is it still the disk that it was, and still not the system one?
 	if(pDisk->bSystem)
 	{
-		SetError(sError, uErrorSize, "TediOS runs from this disk, it can not be formatted. Start TediOS from the CD or from another disk.");
+		SetError(sError, uErrorSize, "TightOS runs from this disk, it can not be formatted. Start TightOS from the CD or from another disk.");
 		return false;
 	}
 	if(!FileSystem::FormatDisk(pDisk->uChannel, pDisk->uDisk, pCallback, pUserData))
@@ -171,7 +171,7 @@ bool PhysicalDisks::Wipe(PHYSICALDISK *pDisk, DISKPROGRESSCALLBACK pCallback, vo
 	Refresh(pDisk);
 	if(pDisk->bSystem)
 	{
-		SetError(sError, uErrorSize, "TediOS runs from this disk, it can not be wiped. Start TediOS from the CD or from another disk.");
+		SetError(sError, uErrorSize, "TightOS runs from this disk, it can not be wiped. Start TightOS from the CD or from another disk.");
 		return false;
 	}
 	const bool bWiped = ATADisks::ZeroDisk(pDisk->uChannel, pDisk->uDisk, pCallback, pUserData);

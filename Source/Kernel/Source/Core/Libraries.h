@@ -10,7 +10,7 @@
     An application has a table with the addresses of what it uses from libraries, and so has each library. BindElfImage() fills it in.
 
     A library is loaded for the first application that uses it, and freed with the last one, see Images.h. When its file is replaced meanwhile,
-        new processes get the new one, next to the old one. So TediOS can be updated while it runs.
+        new processes get the new one, next to the old one. So TightOS can be updated while it runs.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -29,7 +29,7 @@ typedef struct _tag_Library_Set {
 	LIBRARY *pLibraries[BINARY_MAX_LIBRARIES];
 	uint uCount;
 	char sFailed[LIBRARY_NAME_SIZE];	//The one that could not be used.
-	uint uNeededVersion;				//TEDIOS_VERSION() that it was built for, after PROCESS_TOO_NEW.
+	uint uNeededVersion;				//TIGHTOS_VERSION() that it was built for, after PROCESS_TOO_NEW.
 } LIBRARYSET;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

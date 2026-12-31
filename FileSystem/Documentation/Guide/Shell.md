@@ -1,6 +1,6 @@
 # The shell
 
-The shell is the command line of TediOS. It is an ordinary application, `Shell.bxe`, that the kernel starts first. On the desktop, *Cmd* displays
+The shell is the command line of TightOS. It is an ordinary application, `Shell.bxe`, that the kernel starts first. On the desktop, *Cmd* displays
 it in a form.
 
 A line is one of the commands below, or starts the application with that name, with the rest as its arguments: `sha1 abc`. Capitals do not
@@ -120,7 +120,7 @@ What it changes does not come back.
 | `cls` | Clears the screen |
 | `help` | Displays the commands |
 | `reboot` | Restarts the PC, at once |
-| `exit` | Ends the shell. In *Cmd*, that closes the form. The first one ends TediOS: the PC restarts |
+| `exit` | Ends the shell. In *Cmd*, that closes the form. The first one ends TightOS: the PC restarts |
 
 For tests: `@crash` and `@crash2` crash the shell, `prints` prints a lot, and `@createfiles` makes many files.
 
@@ -134,8 +134,8 @@ For tests: `@crash` and `@crash2` crash the shell, `prints` prints a lot, and `@
 
 ## Startup.yaml
 
-When the shell starts, it runs the applications in `System\Startup.yaml` of the disk that TediOS started from (the CD, the USB stick or the
-hard disk). The application [Startup](Applications.md#startup) displays and changes them. This is a part of the file that comes with TediOS:
+When the shell starts, it runs the applications in `System\Startup.yaml` of the disk that TightOS started from (the CD, the USB stick or the
+hard disk). The application [Startup](Applications.md#startup) displays and changes them. This is a part of the file that comes with TightOS:
 
 ```yaml
 path: C:\Tools
@@ -158,7 +158,7 @@ startup:
 
 | Setting of an entry | What it is |
 |---|---|
-| `application` | The name of one that comes with TediOS or is in the `PATH`, or a path. One without a disk, like those of Desktop and the services, is on the disk that TediOS started from. Also of a [batch file](BatchFiles.md). The only one that must be there |
+| `application` | The name of one that comes with TightOS or is in the `PATH`, or a path. One without a disk, like those of Desktop and the services, is on the disk that TightOS started from. Also of a [batch file](BatchFiles.md). The only one that must be there |
 | `name` | What is displayed for it. Without it, the name of the application |
 | `arguments` | A text, or a list of texts: `[C:\My Files, /quiet]` gives the quotes that they need |
 | `directory` | Where the application starts |
@@ -166,9 +166,9 @@ startup:
 | `enabled` | `false`: it does not start. `true` without it |
 
 `path` has directories that come before the others in the `PATH`, a text or a list. Without it, the `PATH` has `\Apps` and `\Services`
-of the disk that TediOS started from, `C:`, `D:` and `X:`.
+of the disk that TightOS started from, `C:`, `D:` and `X:`.
 
-- With *Desktop* disabled, TediOS starts with the shell.
+- With *Desktop* disabled, TightOS starts with the shell.
 - An application with forms needs the desktop, so it starts as soon as there is one, wherever it is in the list. A second shell in the background waits
   for that: `ps` displays it as long as there is no desktop.
 - For shell commands, like `ipconfig /static ... && fileserv`, make a batch file and add that, before *Desktop*.
@@ -176,7 +176,7 @@ of the disk that TediOS started from, `C:`, `D:` and `X:`.
 - An application that is not there, or does not start, is skipped. The first shell displays why: Alt+F1.
 - A mistake in the file, like a setting that does not exist, starts nothing: the shell displays what is wrong, and its prompt. Correct it with `edit`.
 
-The file comes from `FileSystem\System` of the source. `install` does not replace one that is there. If the disk that TediOS started from has none, `C:`
+The file comes from `FileSystem\System` of the source. `install` does not replace one that is there. If the disk that TightOS started from has none, `C:`
 is used, and without that nothing starts. The shell in *Cmd* does not run it either: `shell NOSTARTUP` leaves it out.
 
 `shell /C <command>` runs one command and ends, with the exit code of the application. It is 127 for an unknown command, and 126 if the application
@@ -191,11 +191,11 @@ Everything else about `.bat` files is in [Batch files](BatchFiles.md).
 
 | Constant | Value | Meaning |
 |---|---|---|
-| `STARTUPFILE_NAME` | `System\Startup.yaml` | What runs at the start, on the disk that TediOS started from or else on `C:`. In [StartupFile.h](../Libraries/StartupFile.md) |
+| `STARTUPFILE_NAME` | `System\Startup.yaml` | What runs at the start, on the disk that TightOS started from or else on `C:`. In [StartupFile.h](../Libraries/StartupFile.md) |
 | `NO_STARTUP_FILE` | `NOSTARTUP` | The argument that leaves it out |
 | `STARTUP_FORMS` | `STARTUPFORMS` | The argument of the shell that waits for the desktop, and starts what has forms |
 | `ONE_COMMAND` | `/C ` | The argument to run one command |
-| `DEFAULT_PATH` | `%c:\Apps;%c:\Services` | The `PATH` before the startup file, for each disk that can have TediOS |
+| `DEFAULT_PATH` | `%c:\Apps;%c:\Services` | The `PATH` before the startup file, for each disk that can have TightOS |
 | `DIR_ENTRIES_PER_CALL` | 16 | How many files `dir` asks for at once |
 | `COPY_BUFFER_SIZE` | 32768 | How much `copy` reads at once |
 

@@ -92,7 +92,7 @@ Explore displays already brings that one to the front.
 | `bool ShowProcess(uint uId)` | Brings its console to the front. Alt+F1 goes back to the shell |
 | `uint ListProcesses(PROCESSINFO *pOut, uint uMaxCount)` | All running processes, as `PROCESSINFO`. Returns how many there are, also those that did not fit |
 | `uint GetProcessId()` | The id of this process |
-| `const char *StartErrorText(uint uResult)` | Why an application did not start, to put after its name, like `was built for another version of TediOS`. `uResult` is what `RunApplication()` or `StartApplication()` returned. The next call replaces the text |
+| `const char *StartErrorText(uint uResult)` | Why an application did not start, to put after its name, like `was built for another version of TightOS`. `uResult` is what `RunApplication()` or `StartApplication()` returned. The next call replaces the text |
 | `bool IsFormApplication(const char *sPath)` | It uses forms, so it needs a desktop |
 | `uint ListLibraries(LIBRARYINFO *pOut, uint uMaxCount)` | The [libraries](../Kernel/Libraries.md) in memory, as `LIBRARYINFO`. Returns how many there are, also those that did not fit |
 | `uint ListDrivers(DRIVERLISTITEM *pOut, uint uMaxCount)` | The [drivers](../Kernel/Drivers.md) in `System\Drivers`, as `DRIVERLISTITEM`, also those that are not used. Returns how many there are |
@@ -195,8 +195,8 @@ if(Input.Create() && Process.StartWithInput(sPath, "", Input.Id()) == PROCESS_EX
 | `PROCESS_CRASHED` | 1 | It did something wrong, and the kernel terminated it. Its console and the log display why |
 | `PROCESS_FILE_ERROR` | 2 | The file could not be read, see `FileSystem::LastErrorText()` |
 | `PROCESS_INVALID` | 3 | The file is not an application, or it is damaged |
-| `PROCESS_TOO_OLD` | 4 | It was built for an older Major version of TediOS, and has to be built again, see [Compatibility](../Kernel/Compatibility.md) |
-| `PROCESS_TOO_NEW` | 5 | It needs a newer TediOS |
+| `PROCESS_TOO_OLD` | 4 | It was built for an older Major version of TightOS, and has to be built again, see [Compatibility](../Kernel/Compatibility.md) |
+| `PROCESS_TOO_NEW` | 5 | It needs a newer TightOS |
 | `PROCESS_NO_MEMORY` | 6 | There is not enough memory |
 | `PROCESS_KILLED` | 7 | `KillProcess()` ended it |
 | `PROCESS_RUNNING` | 8 | It has not ended yet |
@@ -232,8 +232,8 @@ if(Input.Create() && Process.StartWithInput(sPath, "", Input.Id()) == PROCESS_EX
 | `bool FindApplication(const char *sName, char *sOut)` | Finds an application like the shell: a path, or a name in the current directory and in the `PATH`, or a service with a directory of its own like `webserv`. Adds `.bxe`. `x86_64-elf-ld.exe` finds `ld`, see [Batch files](../Guide/BatchFiles.md#different-from-windows) |
 | `bool FindBatchFile(const char *sName, char *sOut)` | The same for a [batch file](../Guide/BatchFiles.md). Only the shell can run it |
 | `bool FindInstalledApplication(const char *sName, char *sOut)` | The same, and then `FindSystemApplication()`: for what starts applications with forms, which are not in the `PATH`. A path without a disk, like `Apps\Explore\Explore.bxe`, can also be one of `FindSystemFile()` |
-| `bool FindSystemApplication(const char *sName, char *sOut)` | One that comes with TediOS, by its name: `Paint` is `Apps\Paint\Paint.bxe`, and `Edit` is `Apps\Edit.bxe`, on a disk of `FindSystemFile()`. Then the services: `WebServ` is `Services\WebServ\WebServ.bxe`, and `SshServ` is `Services\SshServ.bxe` |
-| `bool FindSystemFile(const char *sName, char *sOut)` | A file or directory that comes with TediOS, like `System\Fonts`: on the disk of this application, next to one of the directories that it is in, or else on the disk that TediOS started from, `C:`, the CD or `X:` |
+| `bool FindSystemApplication(const char *sName, char *sOut)` | One that comes with TightOS, by its name: `Paint` is `Apps\Paint\Paint.bxe`, and `Edit` is `Apps\Edit.bxe`, on a disk of `FindSystemFile()`. Then the services: `WebServ` is `Services\WebServ\WebServ.bxe`, and `SshServ` is `Services\SshServ.bxe` |
+| `bool FindSystemFile(const char *sName, char *sOut)` | A file or directory that comes with TightOS, like `System\Fonts`: on the disk of this application, next to one of the directories that it is in, or else on the disk that TightOS started from, `C:`, the CD or `X:` |
 
 `sOut` needs room for `APPLICATION_MAX_PATH` (512) characters. `APPLICATION_EXTENSION` is `".bxe"`, `APPS_DIRECTORY` is `"Apps"`, and `SERVICES_DIRECTORY` is `"Services"`.
 

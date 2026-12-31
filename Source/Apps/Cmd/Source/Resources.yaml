@@ -3,5 +3,5 @@ version:
   name: "Cmd"
   publisher: "NetworkDLS"
   description: "Cmd"
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Cmd_16.png, Icons/Cmd_32.png]

@@ -1,6 +1,6 @@
 # Zip files
 
-The library reads and makes zip files. They are the same as everywhere else: Windows opens those of TediOS, and TediOS those of Windows. The
+The library reads and makes zip files. They are the same as everywhere else: Windows opens those of TightOS, and TightOS those of Windows. The
 [setups](Setup.md) are zip files. To work with archives, install [7-Zip](../Guide/Applications.md#7-zip).
 
 A file that is extracted only gets its name when all of it is there and correct. After an error or a full disk, the file that had that name before is
@@ -11,9 +11,9 @@ still there. Files and directories keep the date that they were last changed, to
 - Passwords.
 - Zip64: zip files of 4 GB or more, or with 65,535 files or more.
 - Compression methods other than deflate, like LZMA. Files that are not compressed are fine.
-- Names that a disk of TediOS can not have: parts of 256 bytes or more, a `:`, or control characters. Names with `..`, which could lead out of the
+- Names that a disk of TightOS can not have: parts of 256 bytes or more, a `:`, or control characters. Names with `..`, which could lead out of the
   directory, are refused too.
-- Letters like é in names are kept as they are stored, TediOS does not translate them.
+- Letters like é in names are kept as they are stored, TightOS does not translate them.
 
 ## In an application
 

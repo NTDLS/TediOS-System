@@ -3,5 +3,5 @@ version:
   name: "Find"
   publisher: "NetworkDLS"
   description: "Displays the lines with a text."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Find_16.png, Icons/Find_32.png]

@@ -3,5 +3,5 @@ version:
   name: "Clock"
   publisher: "NetworkDLS"
   description: "Basic clock. What time is it?!"
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Clock_16.png, Icons/Clock_32.png]

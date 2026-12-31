@@ -3,5 +3,5 @@ version:
   name: "Test app: video mode."
   publisher: "NetworkDLS"
   description: "VidTest"
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Test_16.png, Icons/Test_32.png]

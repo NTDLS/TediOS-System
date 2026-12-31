@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The C++ library of TediOS has no std::mutex, because it has no threads. Scintilla uses one where several threads could lay out text. Here, only the
+    The C++ library of TightOS has no std::mutex, because it has no threads. Scintilla uses one where several threads could lay out text. Here, only the
         thread with the forms uses it, so there is nothing to lock.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

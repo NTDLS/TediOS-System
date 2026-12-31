@@ -213,7 +213,7 @@ static void TestUnix(void)
 
 	struct utsname Name;
 	CHECK(uname(&Name) == 0 && strcmp(Name.machine, "x86_64") == 0);
-	CHECK_TEXT(Name.sysname, "TediOS");
+	CHECK_TEXT(Name.sysname, "TightOS");
 	struct rlimit Limit;
 	CHECK(getrlimit(RLIMIT_STACK, &Limit) == 0 && Limit.rlim_cur >= 65536 && getrlimit(99, &Limit) == -1);
 	struct winsize Size;

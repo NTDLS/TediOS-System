@@ -39,7 +39,7 @@ A file or directory with *Hidden* in its *Properties* is not displayed on the de
 showHiddenFiles: true
 ```
 
-It is no protection: everything else in TediOS, like the shell, still sees them.
+It is no protection: everything else in TightOS, like the shell, still sees them.
 
 The [Preferences](#preferences) form changes the color, and the size of the screen.
 
@@ -106,7 +106,7 @@ icon: \Files\Mine.png   # The path of a PNG file, or [small, large].
 
 `icon` is one PNG file, or one for each size like `icon: [Mine_16.png, Mine_32.png]`, and then the one that fits best is used: 16 pixels in small menus,
 32 on the desktop, and on the taskbar the large one made smaller to 24. A path with a drive is complete, one that starts with `\` is on the disk of the
-shortcut, and any other is next to it. TediOS comes with [a package of icons](../Libraries/Imaging.md#the-icon-package) to choose from:
+shortcut, and any other is next to it. TightOS comes with [a package of icons](../Libraries/Imaging.md#the-icon-package) to choose from:
 
 ```yaml
 icon: [\System\Icons\Computer3_16.png, \System\Icons\Computer3_32.png]
@@ -295,7 +295,7 @@ The search first displays the 5 best matches of the menu. Below them, under head
 | *Preferences* | The tabs of the [preferences](#preferences), by their name or what is on them: `resolution` finds *Display* | 3 |
 | *Files* | Files and directories in the searched directories, also in directories in them (6 deep) | 4 |
 
-The searched directories are on the part *Search* of the tab *Task menu*: *Add...* and *Remove*. As TediOS comes they are `Desktop`, the icons of the
+The searched directories are on the part *Search* of the tab *Task menu*: *Add...* and *Remove*. As TightOS comes they are `Desktop`, the icons of the
 desktop, and `\Files`. A directory without a disk is in the directory of Desktop, one that starts with `\` on the disk of Desktop. The part also turns off
 everything below the matches of the menu, or some of what the menu matches. Desktop reads the applications and files when the first letter is typed.
 
@@ -314,7 +314,7 @@ The first letters of the words of a name find it: `vd` finds *Visual Dev*, and `
 
 ### Recent applications and files
 
-Below what is pinned are the applications that were started last and are not pinned, 5 of them as TediOS comes. It does not matter how they
+Below what is pinned are the applications that were started last and are not pinned, 5 of them as TightOS comes. It does not matter how they
 were started: every application that gets a button on the taskbar counts. *Remove from this list* in the menu of the right button takes one away.
 
 An item whose application has recent files has an arrow at its right. A click on the arrow, or Right, displays up to 10 of them, the newest first,
@@ -363,7 +363,7 @@ A button is as wide as its title, up to 180 pixels. Without room for all of them
 The clock displays the time like `shortTime` in [`System\Preferences.yaml`](../API/Preferences.md), and follows a change within a second.
 
 At the left of the clock is the [control center](#control-center), and then the shortcuts of `Apps\Explore\Taskbar`, up to 16, in the order of their names. One click opens one. Desktop looks at the
-directory every second, so a shortcut that is copied there or deleted displays at once. Task Manager comes with TediOS.
+directory every second, so a shortcut that is copied there or deleted displays at once. Task Manager comes with TightOS.
 
 ### Ending the session
 

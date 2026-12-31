@@ -2,6 +2,6 @@ version:
   number: 1.0.0
   name: "TaskMan"
   publisher: "NetworkDLS"
-  description: "The defacto TediOS task manager for the desktop."
-  url: "https://github.com/NTDLS/TediOS-System"
+  description: "The defacto TightOS task manager for the desktop."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/TaskMan_16.png, Icons/TaskMan_32.png]

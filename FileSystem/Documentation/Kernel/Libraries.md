@@ -1,14 +1,14 @@
 # Libraries
 
 The code that applications share is in libraries: `.BXL` files in `\System\Libraries`, one for each directory of `Source/Common`, like `FORMS.BXL`.
-`TEDIOS.BXL` is `Source/Common` itself with the [API](../API/README.md), and every application uses it. A library is in memory once, for all
+`TIGHTOS.BXL` is `Source/Common` itself with the [API](../API/README.md), and every application uses it. A library is in memory once, for all
 processes that use it. Calculator is 20 KB this way, and with its libraries in it, it was 212 KB.
 
 Both are ordinary ELF files. `ld` makes them, and `readelf`, `objdump` and other tools can read them. `.bxe` and `.BXL` are only the names.
 
 | What | Where |
 |---|---|
-| The parts of ELF that TediOS uses | `Source/Common/Elf.h` |
+| The parts of ELF that TightOS uses | `Source/Common/Elf.h` |
 | How they are linked | `Source/Common/Application/link.ld`, `Source/Apps/ApplicationBuilder/Source/Builder.cpp` |
 | Reading a file and putting the addresses in it | `Source/Kernel/Source/Core/ElfImage.cpp` |
 | Finding, sharing and freeing libraries | `Source/Kernel/Source/Core/Libraries.cpp` |
@@ -24,7 +24,7 @@ Both are ordinary ELF files. `ld` makes them, and `readelf`, `objdump` and other
 | A table | Code finds what is in a library through a table of addresses (the GOT). The kernel fills it in when it loads the file, before anything runs. A call into a library reads the address from there, which takes about 1 ns more than a direct call. Calls inside a file are direct |
 | Shared and private | The code, the constants and the tables of a library or an application are in memory once. Each process gets its own copy of the variables |
 | Read-only | A process can not write to the shared pages, nor to the code of its application, and neither can the kernel for it: system calls that write check for it |
-| Versions | A library of TediOS has the Major version of TediOS. A later one has everything that an earlier one had, see [Compatibility](Compatibility.md). One of another repository gets another version when one of its headers changes, and has to be the same |
+| Versions | A library of TightOS has the Major version of TightOS. A later one has everything that an earlier one had, see [Compatibility](Compatibility.md). One of another repository gets another version when one of its headers changes, and has to be the same |
 
 ## The build
 
@@ -36,9 +36,9 @@ table out again for what turns out to be in the same file. So the same options a
 | The segments | `link.ld`: one that is never written to, and one with the variables, which starts on another page |
 | The address | An application is linked for 0x8000000000. A library is linked for 0, and the kernel decides where it goes |
 | What it uses | `--as-needed`: only the libraries that it really needs |
-| The version of a library | A symbol version from `Obj/Libraries/FORMS.ver`, which the linker puts in every file that uses the library. For a library of TediOS, the Major version, like `FORMS_1`. For one of another repository, a hash of its headers and of the versions of the libraries that it uses |
+| The version of a library | A symbol version from `Obj/Libraries/FORMS.ver`, which the linker puts in every file that uses the library. For a library of TightOS, the Major version, like `FORMS_1`. For one of another repository, a hash of its headers and of the versions of the libraries that it uses |
 | The build ID | `--build-id`: files with the same one are the same |
-| The version of TediOS that it was built for | `Source/Common/Application/Note.cpp`, a note named `TediOS` with the Major and Minor version |
+| The version of TightOS that it was built for | `Source/Common/Application/Note.cpp`, a note named `TightOS` with the Major and Minor version |
 
 To see what is in a file:
 
@@ -58,7 +58,7 @@ When a process starts, the kernel opens its application. If that is in memory al
 is left. Otherwise the kernel reads it, and finds each library that it uses, and those that they use:
 
 1. Next to the application, then in `System\Libraries` next to one of the directories that it is in (`C:\Apps\Calc\Calc.bxe` gives
-   `C:\System\Libraries`), then in `\System\Libraries` of the disk that TediOS started from, `C:`, the CD (`D:`) and `X:`.
+   `C:\System\Libraries`), then in `\System\Libraries` of the disk that TightOS started from, `C:`, the CD (`D:`) and `X:`.
 2. It must have the version that the application was linked with, or the process does not start: `PROCESS_WRONG_LIBRARY`. A missing one gives
    `PROCESS_NO_LIBRARY`, and `SYS_LIBRARY_GETFAILED` gives its name.
 3. A library that is already in memory, with the same build ID and the same libraries under it, is used again. Otherwise it is loaded: at the first

@@ -3,5 +3,5 @@ version:
   name: "Play"
   publisher: "NetworkDLS"
   description: "Plays WAV files and sets the volume."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Play_16.png, Icons/Play_32.png]

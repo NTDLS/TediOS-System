@@ -4,4 +4,4 @@ version:
   name: "curl"
   publisher: "NetworkDLS"
   description: "Gets and sends what a URL names."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"

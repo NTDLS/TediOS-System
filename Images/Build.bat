@@ -1,6 +1,6 @@
 @ECHO OFF
-REM Creates the bootable CD image TediOS.iso and the image for a USB stick TediOS.img:
-REM   Build.bat [debug] [directories of repositories with other applications, like ..\..\TediOS-Games]
+REM Creates the bootable CD image TightOS.iso and the image for a USB stick TightOS.img:
+REM   Build.bat [debug] [directories of repositories with other applications, like ..\..\TightOS-Games]
 REM With "debug", they are in the directory Debug, and have what the Debug build made instead of the same files of Release. It is in Obj\Debug\FileSystem of
 REM each repository. What the Debug build does not make, like clangd, is that of Release.
 REM Both get everything in the directory FileSystem, at the same place: put a file there, and it is on the disks. Each of the others has
@@ -14,7 +14,7 @@ REM                  the kernel loads, from its Build.bat too.
 REM The SDK is not in FileSystem, and so not on the images: it is in Development next to it, and the setup of Visual Dev installs it.
 REM   boot           The boot loaders for hard disks, which install writes to a disk: diskboot.bin for a BIOS and efiboot.bin for UEFI.
 REM                  They are made here.
-REM ImageBuilder writes the CD: ISO 9660, with names in lower case, and the USB stick: the Simple File System of TediOS,
+REM ImageBuilder writes the CD: ISO 9660, with names in lower case, and the USB stick: the Simple File System of TightOS,
 REM like a hard disk after install. The CD allows fewer names, without spaces for example: it is made without those files, with a warning.
 REM Set USB_SIZE to make the USB image larger, in MB. GCC, clangd and WebKit need most of it.
 SETLOCAL
@@ -81,15 +81,15 @@ x86_64-elf-objcopy.exe -O binary Temp\EfiLoader.elf Temp\CD\boot\bootx64.efi || 
 "%IMAGEBUILDER%" efi "%FILES%\boot\efiboot.bin" Temp\CD\boot\bootx64.efi || GOTO Failed
 
 Echo Creating the USB image...
-"%IMAGEBUILDER%" usb %OUTPUT_DIRECTORY%TediOS.img %USB_SIZE% %PARTS% || GOTO Failed
+"%IMAGEBUILDER%" usb %OUTPUT_DIRECTORY%TightOS.img %USB_SIZE% %PARTS% || GOTO Failed
 
 Echo Creating the CD image...
-"%IMAGEBUILDER%" cd %OUTPUT_DIRECTORY%TediOS.iso Temp\CD %PARTS% || GOTO Failed
+"%IMAGEBUILDER%" cd %OUTPUT_DIRECTORY%TightOS.iso Temp\CD %PARTS% || GOTO Failed
 
 Echo Cleaning...
 RD /S /Q Temp
 
-Echo Build succeeded: Images\%OUTPUT_DIRECTORY%TediOS.iso and Images\%OUTPUT_DIRECTORY%TediOS.img
+Echo Build succeeded: Images\%OUTPUT_DIRECTORY%TightOS.iso and Images\%OUTPUT_DIRECTORY%TightOS.img
 EXIT /B 0
 
 :Failed

@@ -1,12 +1,12 @@
 /*
-    Text and memory, for C code from others. memcpy(), memmove() and memset() are in TEDIOS.BXL, the rest in Strings.c.
+    Text and memory, for C code from others. memcpy(), memmove() and memset() are in TIGHTOS.BXL, the rest in Strings.c.
 */
 #ifndef _CRUNTIME_STRING_H_
 #define _CRUNTIME_STRING_H_
 
 #include <stddef.h>
 
-#ifdef __cplusplus //A header from others in the C++ code of TediOS, which has functions of its own with these names.
+#ifdef __cplusplus //A header from others in the C++ code of TightOS, which has functions of its own with these names.
 #include "../STDLib.H"
 #else
 

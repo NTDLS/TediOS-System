@@ -34,7 +34,7 @@ static bool IsInFile(const ELFFILE *pFile, ui64 uOffset, ui64 uBytes)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//Finds the version of TediOS, the build ID and what a driver is for in a segment with notes, which is in memory.
+//Finds the version of TightOS, the build ID and what a driver is for in a segment with notes, which is in memory.
 static bool FindNotes(ELFFILE *pFile, const ELFSEGMENT *pSegment, const byte *Notes)
 {
 	const uint uBytes = (uint)pSegment->uFileBytes;
@@ -54,11 +54,11 @@ static bool FindNotes(ELFFILE *pFile, const ELFSEGMENT *pSegment, const byte *No
 		}
 		const byte *pName = Notes + uPlace;
 		const byte *pData = pName + uName;
-		const bool bOurs = pNote->uNameBytes == sizeof(ELFNOTE_TEDIOS) && memcmp((void *)pName, (void *)ELFNOTE_TEDIOS, sizeof(ELFNOTE_TEDIOS)) == 0;
+		const bool bOurs = pNote->uNameBytes == sizeof(ELFNOTE_TIGHTOS) && memcmp((void *)pName, (void *)ELFNOTE_TIGHTOS, sizeof(ELFNOTE_TIGHTOS)) == 0;
 		if(bOurs && pNote->uType == ELFNOTE_VERSION && pNote->uDataBytes == 2 * sizeof(uint))
 		{
 			const uint *pVersion = (const uint *)pData; //Major and Minor.
-			pFile->uVersion = (pVersion[0] <= 0xFFFFu && pVersion[1] <= 0xFFFFu) ? TEDIOS_VERSION(pVersion[0], pVersion[1]) : 0;
+			pFile->uVersion = (pVersion[0] <= 0xFFFFu && pVersion[1] <= 0xFFFFu) ? TIGHTOS_VERSION(pVersion[0], pVersion[1]) : 0;
 		}
 		else if(bOurs && pNote->uType == ELFNOTE_DRIVER)
 		{
@@ -129,12 +129,12 @@ static uint ReadStart(ELFFILE *pFile, uint uType, bool bDriver)
 		return PROCESS_INVALID; //An application of another system, or not made with link.ld.
 	}
 	//It runs on the Major version that it was built for, and on that Minor version or a newer one.
-	const uint uMajor = TEDIOS_VERSION_MAJOR(pFile->uVersion);
-	if(uMajor < TEDIOS_ABI_MAJOR)
+	const uint uMajor = TIGHTOS_VERSION_MAJOR(pFile->uVersion);
+	if(uMajor < TIGHTOS_ABI_MAJOR)
 	{
 		return PROCESS_TOO_OLD;
 	}
-	return (uMajor > TEDIOS_ABI_MAJOR || TEDIOS_VERSION_MINOR(pFile->uVersion) > TEDIOS_ABI_MINOR) ? PROCESS_TOO_NEW : PROCESS_EXITED;
+	return (uMajor > TIGHTOS_ABI_MAJOR || TIGHTOS_VERSION_MINOR(pFile->uVersion) > TIGHTOS_ABI_MINOR) ? PROCESS_TOO_NEW : PROCESS_EXITED;
 }
 
 uint OpenElf(const char *sPath, uint uType, ELFFILE *pFile, bool bDriver)

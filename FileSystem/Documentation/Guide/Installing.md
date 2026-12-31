@@ -1,6 +1,6 @@
 # Installing
 
-[Build](Building.md) it first: that makes `Images\TediOS.iso`, the boot CD, and `Images\TediOS.img`, for a USB stick.
+[Build](Building.md) it first: that makes `Images\TightOS.iso`, the boot CD, and `Images\TightOS.img`, for a USB stick.
 
 | You want to | Do this |
 |---|---|
@@ -12,30 +12,30 @@
 
 `BuildAndRunHyperV.bat` makes the machine and starts it from the CD. It has an empty hard disk.
 
-From the CD, TediOS starts with the desktop. The CD is `D:`: leave the disc in the drive while you use it. [Install it on the hard disk](#on-a-hard-disk), and start the
+From the CD, TightOS starts with the desktop. The CD is `D:`: leave the disc in the drive while you use it. [Install it on the hard disk](#on-a-hard-disk), and start the
 machine from that disk: `Emulators\HyperV\Run.bat --from-disk`. It then starts with the desktop. In VirtualBox this is the same, with `BuildAndRunVirtualBox.bat` and `Emulators\VirtualBox\Run.bat`.
 
 The USB image is a complete disk. Any virtual machine with an IDE disk can start from it, without a CD and without installing:
-`C:` is then the image, and TediOS starts with the desktop.
+`C:` is then the image, and TightOS starts with the desktop.
 
 ## A real PC from USB
 
-Write `Images\TediOS.img` to a USB stick with a tool like [Rufus](https://rufus.ie/). **This erases the stick.** The ISO file only works
-for CDs and virtual machines. The stick has the file system of TediOS, like a hard disk after `install`, so Windows can not read it. The
+Write `Images\TightOS.img` to a USB stick with a tool like [Rufus](https://rufus.ie/). **This erases the stick.** The ISO file only works
+for CDs and virtual machines. The stick has the file system of TightOS, like a hard disk after `install`, so Windows can not read it. The
 image is 512 MB, much of it for [GCC](../Libraries/GCC.md) and [clangd](../Libraries/Clangd.md): set `USB_SIZE` (in MB) before `Images\Build.bat` for a larger one.
 
 The PC needs:
 
 - A BIOS or UEFI, with or without "Legacy" or "CSM" mode. Secure Boot must be turned off.
 - A keyboard and a mouse, on USB or PS/2.
-- For files, a disk. TediOS has drivers for NVMe disks, SATA disks (in AHCI or IDE mode), IDE disks, and USB disks and sticks. Other disks that the BIOS knows, like
+- For files, a disk. TightOS has drivers for NVMe disks, SATA disks (in AHCI or IDE mode), IDE disks, and USB disks and sticks. Other disks that the BIOS knows, like
   a SATA disk in RAID mode, are used through the BIOS. That is slower, and `diskman` can not format them yet. When the PC starts with UEFI, there is no BIOS
   for that.
-- The disk controller must not be in RAID mode, which some PCs call "RST" or "VMD". TediOS does not find the disks then, also not NVMe disks. Many setup screens can
+- The disk controller must not be in RAID mode, which some PCs call "RST" or "VMD". TightOS does not find the disks then, also not NVMe disks. Many setup screens can
   change it to "AHCI". A Windows that is installed on the PC may not start anymore after that.
 - A serial port, only to send it applications from another system that way. A USB serial adapter works on the other side.
 
-From the stick, TediOS runs like from a hard disk: the stick has the next free letter, `C:` if there is no formatted hard disk.
+From the stick, TightOS runs like from a hard disk: the stick has the next free letter, `C:` if there is no formatted hard disk.
 
 Starting from USB was tested with the emulated USB sticks of Bochs (USB 1.1 and 2.0) and in Hyper-V on its IDE disk, not yet on a real
 PC.
@@ -44,53 +44,53 @@ PC.
 
 ### The network of a real PC
 
-TediOS has drivers for [a few cards](../Kernel/Networking.md#cards), and most of them have not been tested on real ones yet. With a cable to the router, or after connecting to a [Wi-Fi network](Network.md#wi-fi), look at these in turn:
+TightOS has drivers for [a few cards](../Kernel/Networking.md#cards), and most of them have not been tested on real ones yet. With a cable to the router, or after connecting to a [Wi-Fi network](Network.md#wi-fi), look at these in turn:
 
 1. The start screen displays the card with its MAC address, or `no driver works with the card` with its numbers.
 2. `ipconfig` displays the address from DHCP. `ipconfig /renew` asks again.
 3. `ping` with the address of the gateway.
 4. `cpuinfo` displays which CPU gets the interrupt of the card.
-5. `start webserv`, and open `http://` with the address of TediOS in a browser on another PC.
+5. `start webserv`, and open `http://` with the address of TightOS in a browser on another PC.
 6. `log network`, `log usb` and `log wi-fi` display what the drivers have found, for an adapter on USB.
 
 ## On a hard disk
 
-TediOS starts from the CD or the USB stick like from a hard disk: with the desktop, and nothing on the PC is changed. The installer starts when you ask
-for it. `Installing TediOS.md` on the desktop says the same as this.
+TightOS starts from the CD or the USB stick like from a hard disk: with the desktop, and nothing on the PC is changed. The installer starts when you ask
+for it. `Installing TightOS.md` on the desktop says the same as this.
 
 1. Open the Task menu, type `install`, and press Enter. In the shell, type `install`.
-2. Choose *Install TediOS on a hard disk*, then the disk, and then *Install* on *Erase the disk?*. **This erases the disk.** *Cancel* is selected there, so
+2. Choose *Install TightOS on a hard disk*, then the disk, and then *Install* on *Erase the disk?*. **This erases the disk.** *Cancel* is selected there, so
    Enter alone does not install: the installer says that nothing was changed, and goes back to its first screen. The disk that the installer itself runs
    from is not offered.
-3. The disk is formatted and TediOS copied to it, with a progress bar.
+3. The disk is formatted and TightOS copied to it, with a progress bar.
 4. Choose *Restart* to start from the hard disk: take out the CD, or unplug the USB stick first, the installer tells you when. *Exit* goes on with this session.
 
-To replace the TediOS on a disk, start from the CD and run `install`. With the installed one running, and the CD in the drive, `D:\Apps\Install` does the
-same if both are made for the same version of the kernel. It can also install on the disk that TediOS runs from: choose *Restart* at the end then, because
+To replace the TightOS on a disk, start from the CD and run `install`. With the installed one running, and the CD in the drive, `D:\Apps\Install` does the
+same if both are made for the same version of the kernel. It can also install on the disk that TightOS runs from: choose *Restart* at the end then, because
 the running applications have lost their files.
 
-Without the screen, `install E:` copies TediOS to a disk that is formatted already (`format`, or `diskman`), like to update it.
+Without the screen, `install E:` copies TightOS to a disk that is formatted already (`format`, or `diskman`), like to update it.
 
-`install E:` copies from the CD in `D:`, or otherwise from another disk that has TediOS, like the USB stick that it started from:
+`install E:` copies from the CD in `D:`, or otherwise from another disk that has TightOS, like the USB stick that it started from:
 
 | What | To | When it is there already |
 |---|---|---|
-| `System` and `Documentation` | The same directories | Replaced. Files that do not come with TediOS stay |
+| `System` and `Documentation` | The same directories | Replaced. Files that do not come with TightOS stay |
 | The applications: each `.bxe` in `Apps` and `Services` | The same directories | Replaced |
 | `Startup.yaml`, `Associations.yaml`, `Network.yaml`, `Wifi.yaml` and `Preferences.yaml` | `\System` | Kept: they are yours |
 | All else in `Apps` and `Services`, like settings and the shortcuts of Desktop, and all other directories and files of the disk | The same places | Each file that is there is kept: they are yours |
 | The kernel | `\KERNEL.BIN` | Replaced |
-| The boot loaders, for a BIOS and for UEFI | The space that the disk reserves for them | Replaced. After the files, so the disk only starts TediOS when everything is there |
+| The boot loaders, for a BIOS and for UEFI | The space that the disk reserves for them | Replaced. After the files, so the disk only starts TightOS when everything is there |
 
 So a directory that you add to `FileSystem` of the source is installed too. Only `boot` is not copied: the boot loaders in it go to their own space.
 
 Run `install E:` again after rebuilding, to update the disk. Formatting the disk removes the boot loader.
 
-A disk that was formatted before TediOS could start with UEFI has no space for that boot loader. `install E:` says so on a PC with UEFI: format it again.
+A disk that was formatted before TightOS could start with UEFI has no space for that boot loader. `install E:` says so on a PC with UEFI: format it again.
 
-With TediOS on another disk than `C:`, add its directories to the `PATH`: `path E:\Apps;E:\Services;%PATH%`.
+With TightOS on another disk than `C:`, add its directories to the `PATH`: `path E:\Apps;E:\Services;%PATH%`.
 
-The shell runs `System\Startup.yaml` of the disk that TediOS started from, so the CD and the USB stick use their own.
+The shell runs `System\Startup.yaml` of the disk that TightOS started from, so the CD and the USB stick use their own.
 
 ## Drive letters
 
@@ -98,13 +98,13 @@ The shell runs `System\Startup.yaml` of the disk that TediOS started from, so th
 |---|---|
 | `C:` | The first formatted hard disk or USB stick. The others get the letters after `D:` |
 | `D:` | The CD drive, if there is one. It can only be read, and the disc can be replaced at any time |
-| `X:` | A disk in memory that can only be read, with what the boot loader has loaded: the shell. Only there when TediOS can not read the disk or CD that it started from, see [Boot](../Kernel/Boot.md#when-there-is-an-x) |
+| `X:` | A disk in memory that can only be read, with what the boot loader has loaded: the shell. Only there when TightOS can not read the disk or CD that it started from, see [Boot](../Kernel/Boot.md#when-there-is-an-x) |
 
 IDE disks come first, then SATA disks in AHCI mode, then NVMe disks, then USB disks, then the disks that are used through the BIOS. A USB disk that is plugged in later gets the next free
 letter. It is gone when the disk is unplugged.
 
-Applications are in the directory `Apps` of each disk, and those that run in the background in `Services`. The `PATH` has `Apps` and `Services` of the disk that TediOS started from, `C:`, `D:` and `X:`, so those start by their
-name. The others have forms, and a directory of their own: they start from the Task menu, or by their name in *Run...*. Started from the CD, TediOS uses the applications and libraries of the CD, also when TediOS is installed on `C:`.
+Applications are in the directory `Apps` of each disk, and those that run in the background in `Services`. The `PATH` has `Apps` and `Services` of the disk that TightOS started from, `C:`, `D:` and `X:`, so those start by their
+name. The others have forms, and a directory of their own: they start from the Task menu, or by their name in *Run...*. Started from the CD, TightOS uses the applications and libraries of the CD, also when TightOS is installed on `C:`.
 
 ## After installing
 

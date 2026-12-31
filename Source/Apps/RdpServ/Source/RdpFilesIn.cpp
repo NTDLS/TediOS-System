@@ -90,7 +90,7 @@ bool RdpFilesIn::Create(const byte *pList, uint uBytes, const char **sError)
 	}
 	if(!this->uEntries)
 	{
-		*sError = NULL; //Nothing that TediOS could use, or nothing at all.
+		*sError = NULL; //Nothing that TightOS could use, or nothing at all.
 		return false;
 	}
 	this->Sort();

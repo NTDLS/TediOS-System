@@ -6,7 +6,7 @@
     For looking into the system while it runs, from a process: memory, threads, crashes and hardware. See the system calls from SYS_LOG_READ on, and
         "Documentation/Kernel/Diagnostics.md".
 
-    All of it is for any process. TediOS protects processes from the mistakes of others, and not from somebody who wants to look.
+    All of it is for any process. TightOS protects processes from the mistakes of others, and not from somebody who wants to look.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

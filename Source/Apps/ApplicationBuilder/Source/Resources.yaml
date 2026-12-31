@@ -2,6 +2,6 @@ version:
   number: 1.0.0
   name: "ApplicationBuilder"
   publisher: "NetworkDLS"
-  description: "Builds TediOS, its applications and libraries."
-  url: "https://github.com/NTDLS/TediOS-System"
+  description: "Builds TightOS, its applications and libraries."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/ApplicationBuilder_16.png, Icons/ApplicationBuilder_32.png]

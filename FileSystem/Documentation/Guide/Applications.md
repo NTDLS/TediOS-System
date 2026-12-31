@@ -1,6 +1,6 @@
 # Applications
 
-Every application that comes with TediOS. The source of each is in `Source\Apps\<Name>`, and is also an example. Those that test TediOS, like `datatest` and
+Every application that comes with TightOS. The source of each is in `Source\Apps\<Name>`, and is also an example. Those that test TightOS, like `datatest` and
 `iostress`, are in `Source\TestApps\<Name>`.
 
 ## On the desktop
@@ -20,7 +20,7 @@ These need the desktop: start them from its Task menu, or by their name with *Ru
 | `modelview [file]` | Displays 3D models, from OBJ files | Loading a [Mesh](../Libraries/Game3D.md#mesh), dragging it around |
 | `paint [file]` | Picture editor | Drawing in an `Image`, custom controls, undo |
 | `wireless` | [Wireless](#wireless): connects to a Wi-Fi network | A `ListView` that changes by itself, a dialog with a password |
-| `startup` | [Startup](#startup): what runs when TediOS starts | `ListView` with check boxes, a dialog, [StartupFile](../Libraries/StartupFile.md) |
+| `startup` | [Startup](#startup): what runs when TightOS starts | `ListView` with check boxes, a dialog, [StartupFile](../Libraries/StartupFile.md) |
 | `visualdev [file]` | [Visual Dev](VisualDev.md): writes, builds, runs and debugs applications | `ToolBar`, `TabStrip` with tabs that can be closed, `ScintillaEditor` with marks, `PipedProcess` with a `Timer`, `TreeList` |
 | `cmd [command]` | The shell in a form | `ConsoleView` |
 | `calc` | Calculator for whole numbers | Many buttons with one handler, keys of the form |
@@ -194,7 +194,7 @@ It keeps up to 100 steps to undo (`DRAWING_MAX_STEPS`), in at most 32 MB (`DRAWI
 
 ### wireless
 
-Wireless displays the Wi-Fi networks that are there, and the connection with its address. It is in the menu *Tools*. [Setting up the network](Network.md#wi-fi) says what TediOS can join.
+Wireless displays the Wi-Fi networks that are there, and the connection with its address. It is in the menu *Tools*. [Setting up the network](Network.md#wi-fi) says what TightOS can join.
 
 | To do | How |
 |---|---|
@@ -206,8 +206,8 @@ Wireless displays the Wi-Fi networks that are there, and the connection with its
 
 ### startup
 
-Startup displays what runs when TediOS starts, which is in [System\Startup.yaml](Shell.md#startupyaml). It is in the menu *Tools*. Each change is in the file at
-once, and counts from the next start of TediOS.
+Startup displays what runs when TightOS starts, which is in [System\Startup.yaml](Shell.md#startupyaml). It is in the menu *Tools*. Each change is in the file at
+once, and counts from the next start of TightOS.
 
 | To do | How |
 |---|---|
@@ -219,7 +219,7 @@ once, and counts from the next start of TediOS.
 
 - They start from the first to the last. An application with *Wait* has to exit before the next one starts, like *Desktop*.
 - An application with forms starts when the desktop is there, wherever it is in the list. So it can be after *Desktop*.
-- With *Desktop* disabled, TediOS starts with the shell. The command `\apps\desktop\desktop` starts it then.
+- With *Desktop* disabled, TightOS starts with the shell. The command `\apps\desktop\desktop` starts it then.
 - The comments in the file stay, except those in the lines of an entry that you edit.
 - When the file has a mistake, Startup displays which one, and does not change the file. Correct it with Notepad: Startup reads it again by itself.
 - On the CD the file can not be changed.
@@ -270,7 +270,7 @@ starts. The best lap of each track is in `Apps\Games\Racer\Settings.yaml`.
 
 ### Games
 
-The games, with `modelview`, are not part of TediOS. `Games-Setup.bxe`, which the repository `TediOS-Games` makes, installs them to
+The games, with `modelview`, are not part of TightOS. `Games-Setup.bxe`, which the repository `TightOS-Games` makes, installs them to
 `Apps\Games`, and [Add / Remove Programs](#addremove) removes them. Start them from the Task menu.
 
 F2 starts a new game in all of them. With a number, Minesweeper, Maze and the card games always start with the same game. High scores and settings are
@@ -349,10 +349,10 @@ These read files, or what another application prints: [Pipes and files](Shell.md
 | Application | What it is | Its source displays |
 |---|---|---|
 | `diskman` | Formats and wipes disks. **Erases them** | [Physical disks](../API/Disks.md), the `PhysicalDisks` class of DiskTools |
-| `format [/Y] [drive or number]` | Without a disk, lists the hard disks. With one, formats it after you type `YES`, or at once with `/Y`. **Erases it.** The disk that TediOS runs from is refused | The `PhysicalDisks` class of DiskTools, which an installer can use too |
+| `format [/Y] [drive or number]` | Without a disk, lists the hard disks. With one, formats it after you type `YES`, or at once with `/Y`. **Erases it.** The disk that TightOS runs from is refused | The `PhysicalDisks` class of DiskTools, which an installer can use too |
 | `scandisk [-t] [drive]` | [Checks a disk](#scandisk) for problems | A full screen in text mode, reading the [blocks of a disk](../Kernel/SFS-Format.md) |
 | `defrag [-t] [drive]` | [Puts the pieces of files together](#defrag) | Moving blocks [without risk](../Kernel/SFS-Format.md#moving-files) |
-| `install [disk]` | Text mode screen to format a hard disk and put TediOS on it. With a disk, copies to that one without the screen. See [Installing](Installing.md#on-a-hard-disk) | The `Installer` and `PhysicalDisks` classes of DiskTools, `TextScreen` |
+| `install [disk]` | Text mode screen to format a hard disk and put TightOS on it. With a disk, copies to that one without the screen. See [Installing](Installing.md#on-a-hard-disk) | The `Installer` and `PhysicalDisks` classes of DiskTools, `TextScreen` |
 | `sha1 <text>` | The SHA1 hash of a text | A very small application |
 | `hashcol [-t threads] <text>` | Searches for a text with the same SHA1 hash, on every CPU | [Threads](../API/Threads.md) |
 | `sql [file] ["statements"]` | A database: SQL statements, and the commands `.tables`, `.schema`, `.open` and `.read` | [SQLite](../Libraries/SQLite.md) |
@@ -437,7 +437,7 @@ The exit code is 0 if it is done, 1 if you stopped it, and 2 if it was not possi
 | `ipconfig` | Displays the card and the addresses | [Network](../API/Network.md) |
 | `ipconfig /renew` | Asks DHCP for an address | |
 | `ipconfig /reload` | Uses [`System\Network.yaml`](Network.md) again, after changing it | |
-| `ipconfig /static ip [mask [gateway [dns...]]]` | Sets a fixed address, until TediOS starts again. [`System\Network.yaml`](Network.md) is for one that stays | |
+| `ipconfig /static ip [mask [gateway [dns...]]]` | Sets a fixed address, until TightOS starts again. [`System\Network.yaml`](Network.md) is for one that stays | |
 | `wifi` | Displays the [Wi-Fi](Network.md#wi-fi) connection | [Wifi](../API/Network.md#wifi) |
 | `wifi list` | Looks for the networks that are there | |
 | `wifi connect <name>` | Connects to one of them, and asks for the password. Nothing is needed for one that is saved | Typing a password in the console |
@@ -450,8 +450,8 @@ The exit code is 0 if it is done, 1 if you stopped it, and 2 if it was not possi
 | `fileserv [port] [password]` | Lets other systems manage the files, up to 8 at once. Port 2424 if not given | [Packets](../Libraries/Packets.md), see the [protocol](../Protocols/FileServ-Protocol.md) |
 | `scheduler [list]`, `scheduler run <name>` | [Runs applications at set times](#scheduler) | Cron expressions, waiting for processes in threads |
 | `webserv` | [Web server](#webserv) | [Http](../Libraries/Http.md): a server. Reading `YAML` settings, and what an application prints |
-| `mcpserv` | [For a language model](McpServ.md) that debugs TediOS and develops for it. No password: only on your own network | [Http](../Libraries/Http.md), [Diagnostics](../API/Diagnostics.md), [Debugger](../Libraries/Debugger.md), [FormDescription](../Forms/FormDescription.md) |
-| `sshserv`, `sshserv password [password]` | [SSH server](#sshserv): TediOS from another system | Cryptography, hosting a console without forms |
+| `mcpserv` | [For a language model](McpServ.md) that debugs TightOS and develops for it. No password: only on your own network | [Http](../Libraries/Http.md), [Diagnostics](../API/Diagnostics.md), [Debugger](../Libraries/Debugger.md), [FormDescription](../Forms/FormDescription.md) |
+| `sshserv`, `sshserv password [password]` | [SSH server](#sshserv): TightOS from another system | Cryptography, hosting a console without forms |
 | `ssh [user@]host [command]`, `ssh -k` | [SSH client](#ssh): a terminal on another system, or one command | [SSH](../Libraries/Ssh.md), a terminal in the console |
 | `scp [-r] [-p] from... to` | [Copies files](#scp) from and to a system with an SSH server | [SFTP](../Libraries/Ssh.md#files-of-a-server) |
 | `play <file>...`, `play tone`, `play volume`, `play record` | [Plays WAV files](#play), and changes the volume | [Sound](../API/Sound.md) without forms |
@@ -464,7 +464,7 @@ The exit code is 0 if it is done, 1 if you stopped it, and 2 if it was not possi
 | `gcc <file> -o <application>`, `g++ <file> -o <application>` | The C and C++ compiler of GNU, with the C++ library | [GCC](../Libraries/GCC.md) |
 | `nasm -f elf64 <file> -o <object>` | The assembler for the syntax of Intel | [NASM](../Libraries/Nasm.md) |
 | `ar rcs <archive> <objects>`, `strip <file>`, `objcopy <from> <to>` | Work with object files and archives | [Binutils](../Libraries/Binutils.md) |
-| `applicationbuilder`, `imagebuilder` | Build TediOS. The [batch files](Building.md#in-tedios) of the source start them | A process on every CPU, reading ELF files, writing file systems |
+| `applicationbuilder`, `imagebuilder` | Build TightOS. The [batch files](Building.md#in-tightos) of the source start them | A process on every CPU, reading ELF files, writing file systems |
 | `clibtest` | Tests the C library | [Newlib](../Libraries/Newlib.md): an application with a `main()`, files, regular expressions, C++ and threads |
 | `tlstest` | Checks TLS with a server and a client inside this system: what is accepted and refused, and the stack that it needs. For that it adds a certificate to `System\TrustedRoots.pem` for as long as it runs | [TLS](../Libraries/Tls.md): both sides |
 | `threadtest` | Tests threads in C++ | `std::thread`, `std::mutex`, `thread_local`, `std::async()` and [POSIX threads](../Libraries/Newlib.md#what-is-there) |
@@ -473,7 +473,7 @@ The exit code is 0 if it is done, 1 if you stopped it, and 2 if it was not possi
 
 ### git
 
-Gets repositories from a server like GitHub, and keeps the history of files. It is written for TediOS, but has the same commands, and the same `.git`
+Gets repositories from a server like GitHub, and keeps the history of files. It is written for TightOS, but has the same commands, and the same `.git`
 directory, as Git on other systems. `git help` lists everything.
 
 Tell it once who you are, for the commits:
@@ -517,7 +517,7 @@ git push -u origin my-change
 - The settings of `--global` are in `Apps\Git.bxe.config`. `core.editor` is the editor for messages.
 - `log`, `diff` and `show` wait after each screen. `git --no-pager log` does not.
 - `.gitignore` works, also in subdirectories.
-- Names that a disk of TediOS can not have are left out when files are written: those with a `:` or a `\`, those with more than 255 bytes, and the
+- Names that a disk of TightOS can not have are left out when files are written: those with a `:` or a `\`, those with more than 255 bytes, and the
   second of two names that only differ in capitals. They stay in the commits.
 - Ctrl+C stops it. A clone that was stopped is deleted.
 
@@ -526,7 +526,7 @@ deleted and a new one, and the line breaks of files are never changed.
 
 ### scheduler
 
-Runs applications at the times in `Services\Scheduler.bxe.yaml`. [Startup.yaml](Shell.md#startupyaml) starts it in the background. The tasks that come with TediOS are examples, and off.
+Runs applications at the times in `Services\Scheduler.bxe.yaml`. [Startup.yaml](Shell.md#startupyaml) starts it in the background. The tasks that come with TightOS are examples, and off.
 
 ```yaml
 tasks:
@@ -561,7 +561,7 @@ system was off are not made up for.
 
 ### sshserv
 
-Lets you work with TediOS from another system, with the normal `ssh` of Windows, Linux or macOS. It runs until Ctrl+C.
+Lets you work with TightOS from another system, with the normal `ssh` of Windows, Linux or macOS. It runs until Ctrl+C.
 
 Choose a password first, then start it:
 
@@ -574,14 +574,14 @@ To have it always, check *SSH server* in [Startup](#startup). On the other syste
 
 | Command | What it does |
 |---|---|
-| `ssh tedios@10.0.0.5` | A shell in the terminal. `exit` ends it |
-| `ssh tedios@10.0.0.5 "dir C:\Apps"` | Runs one command and prints its text. `ssh` ends with its exit code |
-| `ssh -t tedios@10.0.0.5 defrag` | Runs one application that needs a screen and keys |
-| `scp Notes.txt tedios@10.0.0.5:C:/Temp/` | Copies a file to TediOS. `-r` for a directory, `-p` to keep the times |
-| `scp tedios@10.0.0.5:C:/Temp/Notes.txt .` | Copies a file from TediOS |
-| `sftp tedios@10.0.0.5` | Many file commands on one connection: `ls`, `get`, `put`, `rm`, `rename`, `mkdir`, `df`. `help` lists them |
+| `ssh tightos@10.0.0.5` | A shell in the terminal. `exit` ends it |
+| `ssh tightos@10.0.0.5 "dir C:\Apps"` | Runs one command and prints its text. `ssh` ends with its exit code |
+| `ssh -t tightos@10.0.0.5 defrag` | Runs one application that needs a screen and keys |
+| `scp Notes.txt tightos@10.0.0.5:C:/Temp/` | Copies a file to TightOS. `-r` for a directory, `-p` to keep the times |
+| `scp tightos@10.0.0.5:C:/Temp/Notes.txt .` | Copies a file from TightOS |
+| `sftp tightos@10.0.0.5` | Many file commands on one connection: `ls`, `get`, `put`, `rm`, `rename`, `mkdir`, `df`. `help` lists them |
 
-TediOS has no users, so every name is accepted. Whoever logs in can do everything.
+TightOS has no users, so every name is accepted. Whoever logs in can do everything.
 
 The first time, `ssh` displays the fingerprint of the server and asks if it is right. `sshserv` prints the same one when it starts. It makes that
 key at its first start.
@@ -609,10 +609,10 @@ The settings are in `Services\SshServ.bxe.yaml`, and are read at the start:
 
 - Paths are like `C:/Apps/Edit.bxe` or `/C:/Apps/Edit.bxe`. `/` has the disks as its directories, and a path without a disk is on `C:`.
 - `scp` has to be of OpenSSH 9.0 or later, from 2022. `scp -s` does the same with 8.7 and later. The old protocol (`scp -O`) does not work.
-- Times are converted with the [time zone](../API/Preferences.md) of TediOS. If that is not set, they are taken as UTC.
+- Times are converted with the [time zone](../API/Preferences.md) of TightOS. If that is not set, they are taken as UTC.
 - An upload that is cut off leaves what has arrived. `reput` in `sftp` goes on with it.
-- TediOS has no owners, rights or links. `chmod` and `chown` do nothing, and a link can not be made.
-- `cp` in `sftp` copies on TediOS itself, without the network. Older clients do not have it.
+- TightOS has no owners, rights or links. `chmod` and `chown` do nothing, and a link can not be made.
+- `cp` in `sftp` copies on TightOS itself, without the network. Older clients do not have it.
 - A file that an application is writing can not be opened. And a process that runs can not be replaced while its file is open.
 
 [`fileserv`](../Protocols/FileServ-Protocol.md) is the other way to copy files, with a protocol of its own. It is not encrypted. Its source is a good
@@ -622,7 +622,7 @@ What works in the terminal, and what does not:
 
 - All text applications work, with colors, arrows, function keys and Ctrl+C. The console gets the size of the window at the start, at least 80 x 25.
   Making the window larger later does not make the console larger.
-- Applications with graphics do not work: `edit` and `fileman` say so. An application with forms, like `notepad`, opens on the screen of the TediOS PC if
+- Applications with graphics do not work: `edit` and `fileman` say so. An application with forms, like `notepad`, opens on the screen of the TightOS PC if
   there is a desktop, and not in the terminal.
 - Without `-t` an application gets no keys, so one that waits for a key does not end. Press Ctrl+C in the client.
 - When the connection is lost, its processes are terminated.
@@ -630,7 +630,7 @@ What works in the terminal, and what does not:
 
 **Security.** It uses Curve25519, Ed25519 and ChaCha20-Poly1305, what current versions of OpenSSH use too. Each wrong password makes the next answer to that
 address slower, up to 10 seconds, and 6 end the connection. But nobody has checked this code the way OpenSSH is checked: use it in your own
-network, and do not open its port to the internet. Applications on TediOS can read every file, also the key of the server. So can everybody who uses `fileserv`, so give that a
+network, and do not open its port to the internet. Applications on TightOS can read every file, also the key of the server. So can everybody who uses `fileserv`, so give that a
 password too.
 
 In the source, `Source\Apps\SshServ\Source`:
@@ -648,12 +648,12 @@ Encryption, the messages and the keys are in the [SSH library](../Libraries/Ssh.
 
 ### ssh
 
-Opens a terminal on another system: Linux, Windows, macOS, or another TediOS with [`sshserv`](#sshserv).
+Opens a terminal on another system: Linux, Windows, macOS, or another TightOS with [`sshserv`](#sshserv).
 
 | Command | What it does |
 |---|---|
 | `ssh user@10.0.0.7` | A shell there. `exit` ends it |
-| `ssh user@10.0.0.7 "df -h > disks.txt"` | Runs one command, and ends with its exit code. Without the quotes, the `>` is for the shell of TediOS |
+| `ssh user@10.0.0.7 "df -h > disks.txt"` | Runs one command, and ends with its exit code. Without the quotes, the `>` is for the shell of TightOS |
 | `ssh -t user@10.0.0.7 top` | Gives the command a terminal too, for one that uses the whole screen or asks something |
 | `ssh -p 2222 user@10.0.0.7` | Another port than 22 |
 | `ssh -k` | Displays your key, to log in without a password |
@@ -664,7 +664,7 @@ Without `user@`, it asks for the name. Own errors have the exit code 255.
 **The key of the server.** The first time, `ssh` displays its fingerprint and asks if it is right. Compare it with the one that the server displays. Later the
 key has to be the same: if it is not, `ssh` says so and does not connect. If the server really has a new one, use `ssh -R`.
 
-**Without a password:** the first `ssh -k` makes a key. Add the line that it displays to `.ssh/authorized_keys` on the server. On TediOS that is
+**Without a password:** the first `ssh -k` makes a key. Add the line that it displays to `.ssh/authorized_keys` on the server. On TightOS that is
 `Services\SshServ.bxe.authorized_keys`.
 
 **In the terminal** all keys go to the other system, also Ctrl+C. To leave a server that does not answer, type `~.` at the start of a line. After two minutes
@@ -699,12 +699,12 @@ Copies files from and to a system with an SSH server, encrypted. It uses the sam
 | `scp -r user@10.0.0.7:project C:\Temp` | `-r` copies directories with all that is in them |
 | `scp user@10.0.0.7:*.txt C:\Temp` | Wildcards work on both sides |
 | `scp -p -P 2222 C:\a.txt user@10.0.0.7:` | `-p` keeps the times, `-P` is the port |
-| `scp Calc.bxe tedios@10.0.0.5:C:/Apps/` | To another TediOS |
+| `scp Calc.bxe tightos@10.0.0.5:C:/Apps/` | To another TightOS |
 
 A single letter before the `:` is a disk of this system, anything longer is a server.
 
 - A download gets another name until all of it is there. When it stops, the old file is still complete. An upload that stops leaves a part on the server.
-- Names that TediOS can not have, like `a:b`, are left out with a message. So are links to directories, because they can lead in a circle.
+- Names that TightOS can not have, like `a:b`, are left out with a message. So are links to directories, because they can lead in a circle.
 - The exit code is 0 if everything was copied, else 1.
 - Only one side can be a server. The server needs SFTP, which OpenSSH has by itself.
 
@@ -723,8 +723,8 @@ You hear it from the sound card, or at a PC that is connected to [`rdpserv`](#rd
 
 ### rdpserv
 
-A server for the Remote Desktop Connection that every Windows has (`mstsc`): the screen of TediOS in a window on your PC, with your mouse and keyboard.
-Text and files that you copy on one side can be pasted on the other one, and the drives of your PC can be drives of TediOS too.
+A server for the Remote Desktop Connection that every Windows has (`mstsc`): the screen of TightOS in a window on your PC, with your mouse and keyboard.
+Text and files that you copy on one side can be pasted on the other one, and the drives of your PC can be drives of TightOS too.
 
 Choose a password first, then start it:
 
@@ -736,27 +736,27 @@ start rdpserv
 To have it always, check *Remote Desktop server* in [Startup](#startup). On Windows, start *Remote Desktop Connection*, and
 type the address that `rdpserv` prints or that `ipconfig` displays.
 
-- Windows warns that it does not know the certificate, because TediOS made it itself at the first start. It can remember it. *View certificate* has a
+- Windows warns that it does not know the certificate, because TightOS made it itself at the first start. It can remember it. *View certificate* has a
   thumbprint, and `rdpserv` prints the same one when it starts.
-- When Windows did not send the right password, TediOS asks for it in the window. TediOS has no users, so every name is accepted.
+- When Windows did not send the right password, TightOS asks for it in the window. TightOS has no users, so every name is accepted.
 - You see the screen as it is, with the forms that are open, as if you sat in front of it. Who does sit there sees what you do.
 - When no desktop runs, it starts one. That stays when you disconnect, and so do its forms: you find them again the next time.
 - Alt+F1 goes to the shell, and `\apps\desktop\desktop` or `switch` there goes back to a desktop. Applications that use the whole screen work too.
-- The desktop gets the size of the window, also when you change that or fill the screen, up to 3840 x 2160. Whoever sits in front of TediOS sees the same desktop:
+- The desktop gets the size of the window, also when you change that or fill the screen, up to 3840 x 2160. Whoever sits in front of TightOS sees the same desktop:
   smaller if it does not fit on that screen, or with black around it. When you disconnect, it has its own size again.
 - What has a size of its own is in the middle of the window: the text of the shell, applications that use the whole screen, and a size that you choose in
   *Preferences*, *Display*. That one stays until you change the window.
 - The picture is compressed, as far as the client knows how.
 - One client at a time is logged in. When another one logs in, it takes the place of the first.
 - **Drives of your PC.** In *Remote Desktop Connection*, choose *Show Options*, *Local Resources*, *More*, and the drives. They are in `explore` and for all other
-  applications as `M:` for C, `N:` for D and so on, or with the next free letter. They are gone when you disconnect. TediOS can do there what you may do on your PC,
+  applications as `M:` for C, `N:` for D and so on, or with the next free letter. They are gone when you disconnect. TightOS can do there what you may do on your PC,
   also delete files: share only what you need. `drives: false` turns this off.
 - **Files on the clipboard.** Copy files or directories in the Explorer of Windows and paste them in `explore` or `fileman`, or the other way around. What is in them is only
   sent when you paste, so stay connected until that is done. Drives do not have to be shared for it.
-- A name with characters that TediOS does not have, or longer than 255 bytes, gets another one here, like `___~D6A3.txt`. On your PC it stays as it is.
-- The clipboard is shared, for files, and for text up to 80 MB. Pictures stay in TediOS. TediOS gets what you copy on the PC at once, not only when you paste it, also passwords. To
+- A name with characters that TightOS does not have, or longer than 255 bytes, gets another one here, like `___~D6A3.txt`. On your PC it stays as it is.
+- The clipboard is shared, for files, and for text up to 80 MB. Pictures stay in TightOS. TightOS gets what you copy on the PC at once, not only when you paste it, also passwords. To
   keep it apart, clear *Clipboard* in *Local Resources* of the client, or set `clipboard` to `false`.
-- You hear what TediOS plays, about a tenth of a second later. *Local Resources*, *Remote audio* of the client turns that off, and so does `sound`.
+- You hear what TightOS plays, about a tenth of a second later. *Local Resources*, *Remote audio* of the client turns that off, and so does `sound`.
 - Text and names can have any character of Unicode. A text screen shows those of code page 437, and others as something similar or as `?`. *Cmd* on the desktop shows all that its [font](../Controls/ConsoleView.md) has.
 - By default, Windows keeps Alt+Tab and the Windows key for itself, unless the window fills your screen. That is a setting of the client, *Local Resources*, *Keyboard*.
 
@@ -767,10 +767,10 @@ The settings are in `Services\RdpServ.bxe.yaml`, and are read at the start:
 | `port` | 3389 | With another one, the client needs it: `10.0.0.5:3390` |
 | `loginSeconds` | 120 | A client that has not logged in by then is disconnected |
 | `startDesktop` | `true` | Start a desktop when somebody logs in and none is running. Without it, they see the shell |
-| `followWindow` | `true` | Give the desktop the size of the window. Without it, the window has the size of the screen of TediOS |
+| `followWindow` | `true` | Give the desktop the size of the window. Without it, the window has the size of the screen of TightOS |
 | `clipboard` | `true` | Share the clipboard with the client, text and files |
 | `drives` | `true` | Use the drives that the client shares |
-| `sound` | `true` | Play what TediOS plays at the client |
+| `sound` | `true` | Play what TightOS plays at the client |
 | `log` | `true` | Print who connects |
 | `logFile` | `true` | Write that to `Services\RdpServ.bxe.Log.txt` too |
 
@@ -796,7 +796,7 @@ In the source, `Source\Apps\RdpServ\Source`. The protocol is that of the documen
 | `RdpClipboard` | The clipboard, a channel of its own: MS-RDPECLIP |
 | `RdpFilesIn`, `RdpFilesOut` | Files on it, from the client and to it. Those from the client are a hidden [disk](../API/DriveServer.md) |
 | `RdpDevices`, `RdpDrive` | The drives of the client, a channel too: MS-RDPEFS. Each is a [disk](../API/DriveServer.md) |
-| `RdpNames` | Names and times of files, as Windows and as TediOS have them |
+| `RdpNames` | Names and times of files, as Windows and as TightOS have them |
 | `RdpSound` | What is played, a channel too: MS-RDPEA. See [Sound](../API/Sound.md) |
 | `RdpWindowSize` | Hears when the window gets another size: MS-RDPEDISP, in a channel of MS-RDPEDYC |
 | `Surface` | The picture, and which parts of it have changed |
@@ -816,7 +816,7 @@ The site is in `Services\WebServ\WWWRoot`, and the settings are in `Services\Web
 | Setting | Default | Meaning |
 |---|---|---|
 | `port` | 80 | With another one, the address needs it: `http://10.0.0.5:8080/` |
-| `allow` | `0.0.0.0` | Who can connect: everyone, one address like `10.0.0.5`, or a network like `10.0.0.0/24`. TediOS itself always can, at `127.0.0.1` |
+| `allow` | `0.0.0.0` | Who can connect: everyone, one address like `10.0.0.5`, or a network like `10.0.0.0/24`. TightOS itself always can, at `127.0.0.1` |
 | `root` | `WWWRoot` | The directory of the site: `WWWRoot` is `Services\WebServ\WWWRoot`. Or a complete path like `C:\Site` |
 | `index` | `[index.html, index.htm]` | The page of a directory, the first one that is there |
 | `listing` | `false` | Display what is in a directory without such a page, instead of 403 |
@@ -859,15 +859,15 @@ The guest book keeps its messages in `Apps\GuestBook.bxe.Messages.txt`, one in e
 
 ## Names
 
-An application has the name of its directory. `.bxe` (binary executable) is the extension of TediOS applications. Only the kernel is `KERNEL.BIN`,
+An application has the name of its directory. `.bxe` (binary executable) is the extension of TightOS applications. Only the kernel is `KERNEL.BIN`,
 since the boot loader loads it and it is not an application.
 
 ## SQL Studio
 
-SQL Studio, for [SQLite](../Libraries/SQLite.md) databases, is not part of TediOS itself. The repository `TediOS-SQLStudio` makes
+SQL Studio, for [SQLite](../Libraries/SQLite.md) databases, is not part of TightOS itself. The repository `TightOS-SQLStudio` makes
 `SQLStudio-Setup.bxe`, which adds the application and opens `.db` files with it.
 
 ## 7-Zip
 
-Archives, `.zip` and `.7z`, are not part of TediOS itself. The repository `TediOS-7Zip` makes `7Zip-Setup.bxe`, which adds the application `7Zip`, the
+Archives, `.zip` and `.7z`, are not part of TightOS itself. The repository `TightOS-7Zip` makes `7Zip-Setup.bxe`, which adds the application `7Zip`, the
 command `7z`, and in Explore and on the desktop a submenu *7-Zip*, also after a drag with the right button.

@@ -2,6 +2,6 @@ version:
   number: 1.0.0
   name: "Shell"
   publisher: "NetworkDLS"
-  description: "Defacto TediOS command line shell."
-  url: "https://github.com/NTDLS/TediOS-System"
+  description: "Defacto TightOS command line shell."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Shell_16.png, Icons/Shell_32.png]

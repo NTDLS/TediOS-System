@@ -292,8 +292,8 @@ int fstatvfs(int iFile, struct statvfs *pOut)
 int uname(struct utsname *pOut)
 {
 	memset(pOut, 0, sizeof(*pOut));
-	strcpy(pOut->sysname, "TediOS");
-	strcpy(pOut->nodename, "TediOS");
+	strcpy(pOut->sysname, "TightOS");
+	strcpy(pOut->nodename, "TightOS");
 	strcpy(pOut->release, "1.0");
 	strcpy(pOut->version, "1");
 	strcpy(pOut->machine, "x86_64");

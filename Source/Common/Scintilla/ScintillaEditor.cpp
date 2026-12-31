@@ -632,7 +632,7 @@ ScintillaEditor::ScintillaEditor(void)
 	this->HBar.Scroll.Add(this, &ScintillaEditor::OnHorizontalScroll);
 	Control::Add(&this->VBar);
 	Control::Add(&this->HBar);
-	//The C++ library in here throws when it has no memory, unlike the one of TediOS.
+	//The C++ library in here throws when it has no memory, unlike the one of TightOS.
 	this->pHost = new(std::nothrow) ControlHost(this);
 	this->pEngine = this->pHost ? EditorEngine::Create(this->pHost) : NULL;
 

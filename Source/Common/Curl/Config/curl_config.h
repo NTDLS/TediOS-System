@@ -3,11 +3,11 @@
 #define _CURL_CONFIG_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    What curl asks about the system, for TediOS. Written by hand: its own build would find this out. See README.txt.
+    What curl asks about the system, for TightOS. Written by hand: its own build would find this out. See README.txt.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define CURL_OS				"TediOS"
+#define CURL_OS				"TightOS"
 
 //What it uses.
 #define CURL_HAVE_ZLIB		1

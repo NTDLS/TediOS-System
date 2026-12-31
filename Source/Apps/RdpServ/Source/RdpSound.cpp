@@ -167,7 +167,7 @@ bool RdpSound::HandleMessage(void)
 	return true;
 }
 
-//Those of TediOS that the client can play. Its numbers of them count.
+//Those of TightOS that the client can play. Its numbers of them count.
 void RdpSound::ReadFormats(RdpReader *pIn)
 {
 	pIn->Skip(14);

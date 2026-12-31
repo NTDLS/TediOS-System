@@ -41,7 +41,7 @@ private:
 	SshServer *pServer;
 	uint uIp;
 	char sPeer[32];
-	char sUser[SESSION_NAME];		//What the client calls itself. TediOS has no users, so every name is the same.
+	char sUser[SESSION_NAME];		//What the client calls itself. TightOS has no users, so every name is the same.
 	SshChannel *Channels[SESSION_CHANNELS];	//By number, NULL where there is none.
 
 	uint uThread;

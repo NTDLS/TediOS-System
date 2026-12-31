@@ -1,4 +1,4 @@
-The driver AR9485.bxd of TediOS contains tables from the driver "ath" of FreeBSD (sys/contrib/dev/ath/ath_hal/ar9300), and is written with it as the reference. This is the licence of that driver:
+The driver AR9485.bxd of TightOS contains tables from the driver "ath" of FreeBSD (sys/contrib/dev/ath/ath_hal/ar9300), and is written with it as the reference. This is the licence of that driver:
 
 Copyright (c) 2013 Qualcomm Atheros, Inc.
 

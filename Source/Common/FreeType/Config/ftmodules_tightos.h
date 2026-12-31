@@ -1,4 +1,4 @@
-//The font formats and renderers of FreeType in TediOS: all but the one that needs a library of Apple.
+//The font formats and renderers of FreeType in TightOS: all but the one that needs a library of Apple.
 FT_USE_MODULE( FT_Module_Class, autofit_module_class )
 FT_USE_MODULE( FT_Driver_ClassRec, tt_driver_class )
 FT_USE_MODULE( FT_Driver_ClassRec, t1_driver_class )

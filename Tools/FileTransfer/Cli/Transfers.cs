@@ -200,7 +200,7 @@ namespace FileTransfer.Cli
                 size = file.Length;
                 if (size > uint.MaxValue)
                 {
-                    throw new IOException($"{local} is larger than TediOS takes (4 GB).");
+                    throw new IOException($"{local} is larger than TightOS takes (4 GB).");
                 }
                 var progress = _output.Progress(Path.GetFileName(local), size);
                 await WithPath(remote, () => _connection.UploadAsync(file, remote, replace, progress, _cancel));
@@ -212,7 +212,7 @@ namespace FileTransfer.Cli
             _output.Done("Uploaded", local, remote, size, watch.Elapsed, verify);
         }
 
-        /// <summary>The SHA1 that TediOS works out against the one of the local file.</summary>
+        /// <summary>The SHA1 that TightOS works out against the one of the local file.</summary>
         private async Task VerifyAsync(string remote, string local)
         {
             byte[] there = await WithPath(remote, () => _connection.HashAsync(remote, _cancel));

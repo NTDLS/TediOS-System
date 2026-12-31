@@ -356,7 +356,7 @@ void NetworkPropertiesForm::OnOk(Component *pSender)
 {
 	static char sFile[1024];
 	uint uLength = snprintf(sFile, sizeof(sFile),
-		"# Where this system gets its address. It is read when TediOS starts, and by \"ipconfig /reload\".\r\n"
+		"# Where this system gets its address. It is read when TightOS starts, and by \"ipconfig /reload\".\r\n"
 		"# See C:\\Documentation\\Guide\\Network.md.\r\n\r\ndhcp: %s\r\n", this->Manual.Checked() ? "false" : "true");
 	if(this->Manual.Checked())
 	{

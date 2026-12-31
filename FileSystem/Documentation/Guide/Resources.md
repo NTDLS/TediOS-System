@@ -42,7 +42,7 @@ none: they are a part of what links them.
 | `url` | Where to read more, like the repository. Explore displays it in *Properties* as a link that opens in the Browser. Can be left out |
 
 The number says which copy of a file is newer, so raise it when you change the file. It does not say what works together: that is the version of
-TediOS and of the symbols, see [Compatibility](../Kernel/Compatibility.md).
+TightOS and of the symbols, see [Compatibility](../Kernel/Compatibility.md).
 
 - It is in the file itself, which [`FileVersion::Read()`](../API/Files.md#the-version-of-a-file) reads without starting it. Explore displays it in
   *Properties*, and a setup with [`replace: newer`](../Libraries/Setup.md) compares it.

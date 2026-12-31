@@ -47,7 +47,7 @@ Only the paths of files are copied. Whoever pastes them reads the files then: `F
 - [`Keyboard::GetText()`](Keyboard.md): Ctrl+V and Shift+Insert paste. The end of a line in the clipboard is Enter, and what comes after it is typed when
   the application asks for its next line. So several commands can be pasted into the shell. Ctrl+C throws away the rest.
 - `explore` and `fileman`: files and directories. What one of them copies, the other one can paste.
-- [`rdpserv`](../Guide/Applications.md#rdpserv): text and files that are copied in TediOS can be pasted on the PC that is connected, and the other way around.
+- [`rdpserv`](../Guide/Applications.md#rdpserv): text and files that are copied in TightOS can be pasted on the PC that is connected, and the other way around.
 - [Desktop](../Guide/Desktop.md#keys) copies a picture of the screen with Print Screen, and [Paint](../Guide/Applications.md#paint) copies and pastes pictures. `rdpserv` does not pass them on.
 - The application `edit`, and the application `clip`: `dir | clip` copies, `clip` displays it.
 

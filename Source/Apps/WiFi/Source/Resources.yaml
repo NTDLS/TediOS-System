@@ -3,5 +3,5 @@ version:
   name: "WiFi"
   publisher: "NetworkDLS"
   description: "Looks for Wi-Fi networks, and connects to one."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/WiFi_16.png, Icons/WiFi_32.png]

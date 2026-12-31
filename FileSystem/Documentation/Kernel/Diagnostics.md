@@ -36,14 +36,14 @@ x86_64-elf-addr2line -f -C -e FileSystem\System\Kernel.sym 0x10A2F0
 
 ## Call stacks
 
-`Diagnostics::Trace()` follows `rbp` from the place where the thread is: first in the kernel, and then in the process, from where it entered the kernel. Everything of TediOS is compiled with
+`Diagnostics::Trace()` follows `rbp` from the place where the thread is: first in the kernel, and then in the process, from where it entered the kernel. Everything of TightOS is compiled with
 `rbp` as the frame pointer. In code from others that is not, some callers can be missing.
 
 A thread is not stopped for it. One that runs on another CPU at that moment can only be asked where it is in the process, or not at all.
 
 ## Memory and hardware
 
-A process can read and write the memory of every other one and of the kernel, and the registers of devices. There is no check who asks: TediOS protects processes from the mistakes of others, and
+A process can read and write the memory of every other one and of the kernel, and the registers of devices. There is no check who asks: TightOS protects processes from the mistakes of others, and
 not from somebody who wants to look. Memory that does not exist is not an error. An MSR that the CPU does not have raises an exception in the kernel, which `HandleFault()` turns into `false`.
 
 This is a good way to start a [driver](Drivers.md): look for the device, read its registers and try what it does, before there is any code for it.

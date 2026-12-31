@@ -6,7 +6,7 @@ namespace SendFile
     /// <summary>A serial port of this PC, or the pipe that a serial port of a virtual machine is connected to.</summary>
     internal sealed class Port : IDisposable
     {
-        private const string VirtualMachinePipe = "TediOS-COM2";     //See Tools\RunHyperV.
+        private const string VirtualMachinePipe = "TightOS-COM2";     //See Tools\RunHyperV.
         private const int Speed = 115200;
         private const int ConnectTime = 3000;
 
@@ -35,7 +35,7 @@ namespace SendFile
             string[] ports = SerialPort.GetPortNames().Distinct().Order().ToArray();
             return ports.Length switch
             {
-                0 => throw new IOException("This system has no serial port, and no virtual machine with TediOS is running."),
+                0 => throw new IOException("This system has no serial port, and no virtual machine with TightOS is running."),
                 1 => ports[0],
                 _ => throw new IOException($"Add the port to use after the name of the file: {string.Join(", ", ports)}")
             };

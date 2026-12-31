@@ -229,7 +229,7 @@ void HostExit(int iExitCode)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//new and malloc() of TediOS never get this far with NULL either, see Runtime.cpp there.
+//new and malloc() of TightOS never get this far with NULL either, see Runtime.cpp there.
 static void *Checked(void *pMemory)
 {
 	if(!pMemory)
@@ -542,7 +542,7 @@ HOSTPROCESS *HostStart(const char *sPath, const char *sArguments, const char *sD
 	return pProcess;
 }
 
-//Lines end with "\n" in TediOS, and HostPrint() makes "\r\n" of that again.
+//Lines end with "\n" in TightOS, and HostPrint() makes "\r\n" of that again.
 unsigned int HostReadOutput(HOSTPROCESS *pProcess, void *pOut, unsigned int uBytes)
 {
 	char *pText = (char *)pOut;

@@ -1,6 +1,6 @@
 # USB
 
-TediOS has drivers of its own for USB keyboards, mice, hubs and disks, on all four kinds of controllers. They are in `Source/Kernel/Source/USB`. Other devices can have a [driver file](Drivers.md#for-a-usb-device), like
+TightOS has drivers of its own for USB keyboards, mice, hubs and disks, on all four kinds of controllers. They are in `Source/Kernel/Source/USB`. Other devices can have a [driver file](Drivers.md#for-a-usb-device), like
 [network adapters](Networking.md#adapters-on-usb).
 
 | File | What it does |

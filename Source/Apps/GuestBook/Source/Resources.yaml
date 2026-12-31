@@ -3,5 +3,5 @@ version:
   name: "GuestBook"
   publisher: "NetworkDLS"
   description: "Simple example CGI for the web-server."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/GuestBook_16.png, Icons/GuestBook_32.png]

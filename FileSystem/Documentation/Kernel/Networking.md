@@ -63,7 +63,7 @@ An adapter can be plugged in and out at any time, so there can be several device
 
 1. An adapter with a cable. Somebody has plugged it in to use it.
 2. An adapter for Wi-Fi with a connection.
-3. The card for a cable that was there when TediOS started. Its driver does not say whether it has a cable.
+3. The card for a cable that was there when TightOS started. Its driver does not say whether it has a cable.
 4. An adapter without a cable or a connection.
 
 `ChooseDevice()` in `Network.cpp` looks at that whenever an adapter comes, goes, or gets or loses its cable. The new device gets the address of `System\Network.yaml`, or asks DHCP. Connections stay if it gets the same
@@ -177,8 +177,8 @@ factory has measured, and `AR9485.cpp` the frames.
 `Common/NetworkSettings.cpp` understands the file, also for `ipconfig /reload`. A name is asked of each DNS server in turn, for 2 seconds each, until one
 answers. That a name does not exist is an answer, and an error of the server is not.
 
-DHCP was tested with the server of Windows on the "Default Switch", and with one that ignores the first question, gives an address for 16 seconds, and refuses it later: TediOS asks again after 3 seconds, renews the address after half of its time,
-and asks for a new one at once when it is refused. A server that starts with TediOS uses `Network::WaitForAddress()`, which only waits. It must not ask by itself, that would throw away an address that has just come.
+DHCP was tested with the server of Windows on the "Default Switch", and with one that ignores the first question, gives an address for 16 seconds, and refuses it later: TightOS asks again after 3 seconds, renews the address after half of its time,
+and asks for a new one at once when it is refused. A server that starts with TightOS uses `Network::WaitForAddress()`, which only waits. It must not ask by itself, that would throw away an address that has just come.
 
 ## The Realtek 8111
 
@@ -198,7 +198,7 @@ It is the successor of the 8111 and sends and receives in the same way. `Common\
 
 - Its registers are memory and not I/O ports. `PCI::MemoryBase()` says where, and `Paging_MapRegisters()` makes the pages available that the driver uses. That must be below 512 GB.
 - It needs many settings that Realtek does not explain. They are tables in `RTL8125.cpp`, one for each version and part of the chip, with the values that the drivers of Linux and OpenBSD use.
-- The PHY is the part of the chip that drives the cable. Realtek has newer software for it, in files that other systems load into the chip at each start. TediOS does not: the chip works with the software that it came with.
+- The PHY is the part of the chip that drives the cable. Realtek has newer software for it, in files that other systems load into the chip at each start. TightOS does not: the chip works with the software that it came with.
   If a link is slower than with Windows, or gets lost, that is the first suspect.
 - The PHY always starts again with its new settings, so there is no link in the first few seconds. DHCP asks again until then.
 - It does not save power: no Energy Efficient Ethernet, and the PCI Express connection stays on.
@@ -209,7 +209,7 @@ They have two halves: the MAC is a part of the chipset, and the PHY, which drive
 device numbers and the generation of each. `Common\Intel.cpp` has the registers and the rings of descriptors, for this driver and the next.
 
 - The management engine of the chipset (ME) uses the PHY too. The driver takes a flag before each access and gives it back afterwards. The ME can also forbid to reset the PHY, then the driver leaves that out.
-- The PHY can be in a deep sleep, or on its slow connection, when TediOS starts. `WakePhy()` tries one way after the other until it answers. If it does not, the log says `the PHY of the Intel card does not answer`.
+- The PHY can be in a deep sleep, or on its slow connection, when TightOS starts. `WakePhy()` tries one way after the other until it answers. If it does not, the log says `the PHY of the Intel card does not answer`.
 - Some settings of the PHY are in the flash memory of the BIOS. The driver reads them there. It never writes to the flash memory.
 - `LinkChanged()` sets the connection of the two halves for the speed of the link, each time that this changes.
 - An I219 can hang in a reset while it still has descriptors. `FlushRings()` prevents that.
@@ -287,7 +287,7 @@ When no ACK comes in time, everything after the last confirmed byte is sent agai
 300 ms, 1 second until one was measured, and twice as long after each try. When the other side has no room, one byte is sent from time to time: the answer says if there
 is room again, in case the message about that got lost.
 
-[`netstress`](../Guide/Running.md#applications-that-test-tedios) tests all of this. Run it after every change.
+[`netstress`](../Guide/Running.md#applications-that-test-tightos) tests all of this. Run it after every change.
 
 ## What is left out
 

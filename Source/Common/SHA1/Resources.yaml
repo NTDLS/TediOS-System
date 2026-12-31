@@ -4,4 +4,4 @@ version:
   name: "SHA1"
   publisher: "NetworkDLS"
   description: "The SHA1 library."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"

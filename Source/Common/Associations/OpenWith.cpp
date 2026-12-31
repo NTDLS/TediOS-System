@@ -160,7 +160,7 @@ void OpenWithDialog::OnSearch(Component *pSender)
 		return;
 	}
 
-	//One that comes with TediOS goes by its name alone, which also works when TediOS is on another disk.
+	//One that comes with TightOS goes by its name alone, which also works when TightOS is on another disk.
 	char sName[FILE_MAX_NAME], sSystem[APPLICATION_MAX_PATH];
 	ShownName(sPath, sName);
 	const int iApp = this->AddApp((FindSystemApplication(sName, sSystem) && strcmpi(sSystem, sPath) == 0) ? sName : sPath);

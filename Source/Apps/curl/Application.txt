@@ -9,7 +9,7 @@ option -Wa,-mrelax-relocations=no
 link-option -s
 
 define HAVE_CONFIG_H=1
-define __TediOS__=1
+define __TightOS__=1
 define CURL_STATICLIB=1
 
 include ..\..\Common\Curl\Config

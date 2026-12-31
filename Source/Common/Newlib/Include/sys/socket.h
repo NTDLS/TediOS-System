@@ -1,9 +1,9 @@
 /*
-    Sockets: TCP and UDP over IPv4, and pairs of connected sockets in one process. TediOS has no IPv6: socket() fails with EAFNOSUPPORT.
+    Sockets: TCP and UDP over IPv4, and pairs of connected sockets in one process. TightOS has no IPv6: socket() fails with EAFNOSUPPORT.
     See Sockets.cpp.
 */
-#ifndef _TEDIOS_SYS_SOCKET_H_
-#define _TEDIOS_SYS_SOCKET_H_
+#ifndef _TIGHTOS_SYS_SOCKET_H_
+#define _TIGHTOS_SYS_SOCKET_H_
 
 #include <sys/types.h>
 #include <sys/uio.h>

@@ -145,7 +145,7 @@ Data.Lock(0, 1, FILE_LOCK_NONE);
 | `bool MakeTemporary(const char *sPath, char *sOut)`<br>`bool Replace(const char *sTemporary, const char *sPath)` | [Saving safely](#saving-without-losing-the-old-file) |
 | `uint LastError()`<br>`const char *LastErrorText()`<br>`const char *ErrorText(uint uError)` | Why the last call failed, see [Errors](#errors) |
 | `uint ListDisks(SYSDISKINFO *pOut, uint uMaxCount)` | All disks with a letter, as `SYSDISKINFO`. Returns how many |
-| `char GetBootDisk()` | The drive letter of the disk that TediOS started from: the CD, or the disk with the files of the boot loader. 0 if it is not known |
+| `char GetBootDisk()` | The drive letter of the disk that TightOS started from: the CD, or the disk with the files of the boot loader. 0 if it is not known |
 | `bool GetFreeSpace(const char *sPath, ui64 *uBytes)` | The free space of the disk of a path |
 | `bool Sync(const char *sPath = NULL)` | Returns when what was written to the disk of a path is on it. NULL: all disks |
 | `void GetCache(SYSIOCACHEINFO *pOut)`<br>`bool SetCache(const SYSIOCACHESETTINGS *pSettings)` | The [write cache](../Kernel/DiskCache.md): its settings and counters, and new settings until the system restarts |

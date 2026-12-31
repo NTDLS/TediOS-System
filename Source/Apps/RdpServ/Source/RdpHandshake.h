@@ -38,7 +38,7 @@ typedef struct _tag_Rdp_Client {
 	RDPTIMEZONE Zone;
 	bool bBulk;				//It takes packets of a BulkCompressor.
 	uint uUser;				//Its number in T.125.
-	bool bPassword;			//It sent one. TediOS has no users, so the name of the user does not matter.
+	bool bPassword;			//It sent one. TightOS has no users, so the name of the user does not matter.
 	char sPassword[SERVICE_MAX_PASSWORD + 1];
 } RDPCLIENT;
 

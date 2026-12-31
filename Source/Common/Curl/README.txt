@@ -1,4 +1,4 @@
-curl 8.24.0 for TediOS: libcurl, and the application curl (Apps\curl).
+curl 8.24.0 for TightOS: libcurl, and the application curl (Apps\curl).
 License: that of curl, see Original\COPYING.
 
 From https://github.com/curl/curl, the release 8.24.0. Original is the .c and .h files of its directories lib, src and include\curl, without curlinfo.c, which is another

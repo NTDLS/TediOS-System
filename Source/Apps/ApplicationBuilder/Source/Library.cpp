@@ -21,7 +21,7 @@ String FileSystemOf(const String &SourceDirectory, bool bDebug)
 	return Files::Directory(SourceDirectory) + (bDebug ? "\\Obj\\Debug\\FileSystem" : "\\FileSystem");
 }
 
-//Where an output is on the disk of TediOS, like "Apps\Paint\Paint.bxe". Empty if it is not in the directory FileSystem of that build.
+//Where an output is on the disk of TightOS, like "Apps\Paint\Paint.bxe". Empty if it is not in the directory FileSystem of that build.
 String BuildTarget::PlaceOnDisk(const String &Output, bool bDebug)
 {
 	const String FileSystem = FileSystemOf(this->SourceRoot(), bDebug) + "\\";
@@ -117,7 +117,7 @@ void BuildTarget::ReadProjects(const String &Path, const char *sOptions, bool bD
 		Project *pProject = new Project(*From.At(uProject));
 		if(!pProject->bSystem || pProject->IsLibrary())
 		{
-			FailBuild("%s is not an application that is built like those of TediOS, with \"system\": true. vdbuild builds it, in TediOS.",
+			FailBuild("%s is not an application that is built like those of TightOS, with \"system\": true. vdbuild builds it, in TightOS.",
 				pProject->Path.Text());
 		}
 		ProjectConfiguration *pHow = &pProject->Configurations[pProject->ConfigurationIndex()];

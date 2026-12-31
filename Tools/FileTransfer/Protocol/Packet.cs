@@ -5,7 +5,7 @@ namespace FileTransfer.Protocol
 {
     /// <summary>
     /// What goes into a packet, in order. Numbers are little-endian, strings are a uint length and their bytes
-    /// (Latin-1, like TediOS), blocks are a uint length and the bytes.
+    /// (Latin-1, like TightOS), blocks are a uint length and the bytes.
     /// </summary>
     public sealed class PacketWriter
     {

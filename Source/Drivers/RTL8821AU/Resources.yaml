@@ -4,4 +4,4 @@ version:
   name: "RTL8821AU"
   publisher: "NetworkDLS"
   description: "The RTL8821AU driver."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"

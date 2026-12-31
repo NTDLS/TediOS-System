@@ -1,6 +1,6 @@
 @ECHO OFF
-REM Starts TediOS in the Hyper-V virtual machine "TediOS", without building it first, and displays its log:
-REM   Run.bat                Starts from the CD, Images\TediOS.iso.
+REM Starts TightOS in the Hyper-V virtual machine "TightOS", without building it first, and displays its log:
+REM   Run.bat                Starts from the CD, Images\TightOS.iso.
 REM   Run.bat --from-disk    Starts from its hard disk, after "install".
 REM   Run.bat --debug        The Debug build: the images in Images\Debug.
 REM   Run.bat --cpus 1       With one processor instead of 4.

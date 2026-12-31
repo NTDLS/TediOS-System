@@ -374,7 +374,7 @@ static bool AddShortcut(INSTALLATION *pInstall, const DataNode *pItem)
 	return bOk && Record(pInstall, SETUP_FILE, sPath);
 }
 
-//A file that goes outside the directory of the application, to sRelative on the disk that TediOS started from. It is unpacked in the directory of
+//A file that goes outside the directory of the application, to sRelative on the disk that TightOS started from. It is unpacked in the directory of
 //	the application first. One that was there and that no setup brought is replaced, and stays when the application is removed.
 static bool CopyShared(INSTALLATION *pInstall, ZipReader *pZip, uint uIndex, const char *sEntry, bool bKeep, const char *sName)
 {
@@ -726,9 +726,9 @@ static bool CanInstall(const DataNode *pRoot, ZipReader *pZip, const char *sName
 	const char *sRequires = TextOf(pRoot, "requires");
 	uint uMajor;
 	uint uMinor;
-	if(sRequires && (!SetupFiles::ReadVersion(sRequires, &uMajor, &uMinor) || GetSystemVersion() < TEDIOS_VERSION(uMajor, uMinor)))
+	if(sRequires && (!SetupFiles::ReadVersion(sRequires, &uMajor, &uMinor) || GetSystemVersion() < TIGHTOS_VERSION(uMajor, uMinor)))
 	{
-		snprintf(sWhy, SETUP_WHY_SIZE, "%s needs TediOS %s or later.", sName, sRequires);
+		snprintf(sWhy, SETUP_WHY_SIZE, "%s needs TightOS %s or later.", sName, sRequires);
 		return false;
 	}
 	ui64 uNeeded = 0;
@@ -848,7 +848,7 @@ bool SetupPackage::Install(bool bOptional, SETUPPROGRESS Progress, void *pUser, 
 	Setup::DirectoryOf(this->About.sName, pInstall->sDirectory);
 	snprintf(pInstall->sLog, sizeof(pInstall->sLog), "%s\\" SETUP_UNINSTALL_FILE, pInstall->sDirectory);
 
-	//Never over an application that no setup installed, like those that come with TediOS.
+	//Never over an application that no setup installed, like those that come with TightOS.
 	char sBeside[APPLICATION_MAX_PATH];
 	snprintf(sBeside, sizeof(sBeside), "%s.bxe", pInstall->sDirectory);
 	const bool bOwn = SetupFiles::Exists(pInstall->sLog);		//A setup made the directory.

@@ -3,7 +3,7 @@
     open(), read(), write() and the others: files by a small number, which stdio.h uses for its streams. 0, 1 and 2 are the input and output of the
         process, a pipe or the console.
 
-    Where TediOS does it in another way than C code expects:
+    Where TightOS does it in another way than C code expects:
     - A position can be past the end of a file, and writing there fills the gap with zeros.
     - A file can be deleted while this process has it open. It goes when it is closed.
     - Everything is opened with FILE_SHARED, so that a process can read what it is still writing.

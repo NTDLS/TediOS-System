@@ -319,7 +319,7 @@ CURLcode globalconf_init(void)
 
   /* Initialize the global config */
   global->showerror = FALSE;          /* show errors when silent */
-#ifdef __TediOS__
+#ifdef __TightOS__
   global->styled_output = FALSE;      /* the console has no escape codes */
 #else
   global->styled_output = TRUE;       /* enable detection */

@@ -180,23 +180,23 @@ static bool CheckKernel(void)
 			return true;
 		}
 	}
-	return Fail("KERNEL.BIN is not a TediOS kernel.");
+	return Fail("KERNEL.BIN is not a TightOS kernel.");
 }
 
-//The files that TediOS starts with, one after the other: the kernel and those for disk X:, the same as in Loader.asm. NULL after the last one.
+//The files that TightOS starts with, one after the other: the kernel and those for disk X:, the same as in Loader.asm. NULL after the last one.
 static const char *FilePath(uint uFile)
 {
 	switch(uFile)
 	{
 		case 0: return "kernel.bin";
 		case 1: return "apps/shell.bxe";
-		case 2: return "system/libraries/tedios.bxl";
+		case 2: return "system/libraries/tightos.bxl";
 		default: return NULL;
 	}
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//From the partition that this loader is on, in the directory TEDIOS: like that on the CD. The firmware reads it.
+//From the partition that this loader is on, in the directory TIGHTOS: like that on the CD. The firmware reads it.
 
 //Opens the file with the name at the end of the path. NULL if it is not there.
 static EFIFILE *OpenOnVolume(EFIFILE *pRoot, const char *sPath)
@@ -208,7 +208,7 @@ static EFIFILE *OpenOnVolume(EFIFILE *pRoot, const char *sPath)
 		sName = (*sChar == '/') ? sChar + 1 : sName;
 	}
 	uint uLength = 0;
-	for(const char *sChar = "\\TEDIOS\\"; *sChar; sChar++)
+	for(const char *sChar = "\\TIGHTOS\\"; *sChar; sChar++)
 	{
 		sWide[uLength++] = *sChar;
 	}
@@ -487,7 +487,7 @@ static bool IsOnUsb(const EFIDEVICEPATH *pDevice)
 
 /*
 	Finds the kernel and the files for disk X:. They are next to this loader (on a CD), or on the disk that has the partition of the loader. If that
-		one does not have them either, someone has copied the loader to another disk: any disk with TediOS will do then.
+		one does not have them either, someone has copied the loader to another disk: any disk with TightOS will do then.
 */
 static bool LoadFiles(EFIHANDLE Device)
 {
@@ -531,7 +531,7 @@ static bool LoadFiles(EFIHANDLE Device)
 			}
 		}
 	}
-	return Fail("There is no disk with TediOS.");
+	return Fail("There is no disk with TightOS.");
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -603,7 +603,7 @@ static void SetColor(uint uMask, BOOTCOLOR *pOut)
 	}
 }
 
-//Without a screen, TediOS still works over the serial port.
+//Without a screen, TightOS still works over the serial port.
 static void PrepareScreen(BOOTEFI *pEfi)
 {
 	const EFIGUID Guid = EFI_GUID_GRAPHICS;
@@ -824,7 +824,7 @@ extern "C" EFISTATUS LoaderMain(EFIHANDLE Image, EFISYSTEMTABLE *pSystem)
 	gSystem = pSystem;
 	gBoot = pSystem->pBootServices;
 	(void)gBoot->SetWatchdogTimer(0, 0, 0, NULL);
-	Print("Starting TediOS");
+	Print("Starting TightOS");
 
 	const EFIGUID ImageGuid = EFI_GUID_LOADED_IMAGE;
 	EFILOADEDIMAGE *pLoaded = NULL;

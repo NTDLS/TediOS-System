@@ -2,6 +2,6 @@ version:
   number: 1.0.0
   name: "Install"
   publisher: "NetworkDLS"
-  description: "Defacto TediOS installer."
-  url: "https://github.com/NTDLS/TediOS-System"
+  description: "Defacto TightOS installer."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Install_16.png, Icons/Install_32.png]

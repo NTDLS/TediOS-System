@@ -339,7 +339,7 @@ static ssize_t syscall_random(void *buf, size_t buflen)
      * between size_t and ssize_t is safe even without a range check.
      */
 
-#if defined(__TediOS__)
+#if defined(__TightOS__)
     {
         /* At most 256 bytes at a time, the caller asks again for the rest. */
         extern int getentropy(void *buffer, size_t length);

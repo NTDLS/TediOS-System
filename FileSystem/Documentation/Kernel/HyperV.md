@@ -99,11 +99,11 @@ For `webserv` the disk is the limit, so more channels change nothing. `netstress
 
 | | 4 CPUs, 1 channel | 4 CPUs, 4 channels | 8 CPUs, 1 channel | 8 CPUs, 8 channels |
 |---|---|---|---|---|
-| TediOS sends, one connection | 164 to 167 MB/s | 192 to 196 MB/s | 155 to 159 MB/s | 183 MB/s |
-| TediOS sends, 8 connections | 170 to 252 MB/s | 399 to 642 MB/s | 134 to 142 MB/s | 510 to 585 MB/s |
-| TediOS sends, 16 connections | 213 to 257 MB/s | 536 to 624 MB/s | 154 to 233 MB/s | 675 to 691 MB/s |
-| TediOS receives, one connection | 78 to 84 MB/s | 75 to 81 MB/s | 78 to 79 MB/s | 78 MB/s |
-| TediOS receives, 8 connections | 184 to 192 MB/s | 377 to 410 MB/s | 167 to 169 MB/s | 391 to 392 MB/s |
+| TightOS sends, one connection | 164 to 167 MB/s | 192 to 196 MB/s | 155 to 159 MB/s | 183 MB/s |
+| TightOS sends, 8 connections | 170 to 252 MB/s | 399 to 642 MB/s | 134 to 142 MB/s | 510 to 585 MB/s |
+| TightOS sends, 16 connections | 213 to 257 MB/s | 536 to 624 MB/s | 154 to 233 MB/s | 675 to 691 MB/s |
+| TightOS receives, one connection | 78 to 84 MB/s | 75 to 81 MB/s | 78 to 79 MB/s | 78 MB/s |
+| TightOS receives, 8 connections | 184 to 192 MB/s | 377 to 410 MB/s | 167 to 169 MB/s | 391 to 392 MB/s |
 | Short connections, 12 at once | 955 to 1,025 per second | 1,019 to 1,077 per second | 966 to 1,001 per second | 1,089 to 1,098 per second |
 
 One connection stays in one lane, so it gains little. Three to seven runs on 4 CPUs and one or two on 8.
@@ -112,7 +112,7 @@ One connection stays in one lane, so it gains little. Three to seven runs on 4 C
 
 `SyntheticDisks.cpp` speaks SCSI: a packet has a command, and where the memory for the data is. Hyper-V copies the data itself, and answers with the status.
 
-1. `Core/Entry.cpp` waits in `SyntheticDisks::WaitForDisks()` until the disks are known, because TediOS may have started from one.
+1. `Core/Entry.cpp` waits in `SyntheticDisks::WaitForDisks()` until the disks are known, because TightOS may have started from one.
 2. The thread `SCSI` asks four questions at the start of a controller: begin, the version, its properties, end. Then it asks each of the 64 places what is in it.
 3. A disk becomes a channel of `ATADisks`, like a SATA, NVMe or USB disk. So the file system, `diskman`, `format` and the installer use it like any other.
 4. When a disk is added or taken out while the machine runs, Hyper-V says that something has changed, and the thread looks at all places again. A disk is recognized by its number, so
@@ -147,7 +147,7 @@ comes back. The same goes for a USB mouse that sends positions.
 ## The pointer of Hyper-V
 
 Hyper-V always draws a pointer where the mouse of Windows is. It is a small dot, until the system says what else. In a generation 2 machine
-`SyntheticVideo.cpp` gives it one pixel that can almost not be seen, because TediOS draws its own pointer. It does that again when a window
+`SyntheticVideo.cpp` gives it one pixel that can almost not be seen, because TightOS draws its own pointer. It does that again when a window
 to the machine is opened.
 
 ## The size of the screen
@@ -156,7 +156,7 @@ UEFI only has a screen of 1024 x 768 in a generation 2 machine. `SyntheticVideo.
 offers the usual sizes up to that, all with 32 bits per pixel. In text mode, and for a blue screen, it goes back to the size of UEFI.
 
 - Without a setting, the largest one is 1920 x 1080: Hyper-V allows 1920 x 1200, but gives 8 MB of memory, which is too little for that.
-- `Set-VMVideo -VMName TediOS -ResolutionType Single -HorizontalResolution 2560 -VerticalResolution 1440` allows more, while the machine is off.
+- `Set-VMVideo -VMName TightOS -ResolutionType Single -HorizontalResolution 2560 -VerticalResolution 1440` allows more, while the machine is off.
 - The picture stays at the address that UEFI has given it. There is a message to set another one, but the memory is gone for a moment then,
   and the text that is displayed meanwhile causes a General Protection Fault.
 - While a window to the machine is open, Hyper-V asks for the parts of the picture that changed. In the size of UEFI it finds them by itself, but after another

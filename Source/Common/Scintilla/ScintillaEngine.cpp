@@ -3,7 +3,7 @@
 #define _SCINTILLA_SCINTILLAENGINE_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    ScintillaEngine: the editor of Scintilla, with the keys, the mouse, the clipboard, the timers and the scroll bars of TediOS.
+    ScintillaEngine: the editor of Scintilla, with the keys, the mouse, the clipboard, the timers and the scroll bars of TightOS.
     Everything that comes from the control goes through Guard(): no exception leaves it, and the control raises its events when Scintilla is done, not in the
         middle of a change.
 */
@@ -53,7 +53,7 @@ extern const Lexilla::LexerModule gLexGas;	//LexGas.cpp
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//How the text that was copied last goes back in. The clipboard of TediOS only has the text itself.
+//How the text that was copied last goes back in. The clipboard of TightOS only has the text itself.
 static uint guOwnChange;
 static bool gbRectangular;
 static bool gbLines;
@@ -98,7 +98,7 @@ private:
 	void FineTickerStart(TickReason reason, int millis, int tolerance) override;
 	void FineTickerCancel(TickReason reason) override { this->Tickers[(int)reason].Stop(); }
 	bool SetIdle(bool on) override;
-	bool ValidCodePage(int codePage) const override { return codePage == SurfaceTediOS::UTF8_CODE_PAGE; }
+	bool ValidCodePage(int codePage) const override { return codePage == SurfaceTightOS::UTF8_CODE_PAGE; }
 	std::string CaseMapString(const std::string &s, CaseMapping caseMapping) override;
 	std::unique_ptr<SI::CaseFolder> CaseFolderForEncoding(void) override;
 	std::string UTF8FromEncoded(std::string_view encoded) const override;
@@ -142,7 +142,7 @@ ScintillaEngine::ScintillaEngine(EditorHost *pHost)
 	}
 	this->Idle.SetInterval(0);
 	this->Idle.Tick.Add(this, &ScintillaEngine::OnIdle);
-	this->WndProc(Message::SetCodePage, SurfaceTediOS::UTF8_CODE_PAGE, 0);
+	this->WndProc(Message::SetCodePage, SurfaceTightOS::UTF8_CODE_PAGE, 0);
 }
 
 ScintillaEngine::~ScintillaEngine(void)
@@ -213,7 +213,7 @@ void ScintillaEngine::Paint(Painter *pPainter, const Rect &rClip)
 	this->iDepth++; //The control raises no events while it is drawn.
 	this->Guard([&]
 	{
-		SurfaceTediOS Surface(pPainter, this->pHost->Area());
+		SurfaceTightOS Surface(pPainter, this->pHost->Area());
 		Surface.SetMode(SI::SurfaceMode(this->CodePage(), false));
 		this->rcPaint = SI::PRectangle::FromInts(rClip.iX, rClip.iY, rClip.Right(), rClip.Bottom());
 		this->paintingAllText = this->rcPaint.Contains(this->GetClientRectangle());
@@ -236,7 +236,7 @@ void ScintillaEngine::PaintTip(Painter *pPainter)
 	{
 		if(this->ct.wCallTip.Created())
 		{
-			SurfaceTediOS Surface(pPainter, static_cast<PaneHost *>(this->ct.wCallTip.GetID())->Area());
+			SurfaceTightOS Surface(pPainter, static_cast<PaneHost *>(this->ct.wCallTip.GetID())->Area());
 			Surface.SetMode(SI::SurfaceMode(this->ct.codePage, false));
 			this->ct.PaintCT(&Surface);
 		}

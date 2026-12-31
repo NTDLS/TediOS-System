@@ -1,6 +1,6 @@
 # Network
 
-TCP/IP over the first network card. The address comes from DHCP while TediOS starts, or from
+TCP/IP over the first network card. The address comes from DHCP while TightOS starts, or from
 [`System\Network.yaml`](../Guide/Network.md). `ipconfig` displays it.
 
 | Class | Header | For |
@@ -76,7 +76,7 @@ extern "C" int ApplicationMain(void)
 			char sIp[IP_TEXT_SIZE];
 			Network::FormatIp(Peer.uRemoteIp, sIp);
 			printf("\n%s", sIp);
-			Client.SendText("Hello from TediOS\r\n");
+			Client.SendText("Hello from TightOS\r\n");
 		}
 	}									//Client closes here, each time.
 	return 0;
@@ -89,8 +89,8 @@ extern "C" int ApplicationMain(void)
 |---|---|
 | `uint ListConnections(NETCONNECTIONINFO *pOut, uint uMaxCount)` | TCP and UDP of all processes, a `NETCONNECTIONINFO` for each. Returns how many there are, also those that did not fit |
 | `bool GetInfo(SYSNETINFO *pOut)` | The card and the addresses, a `SYSNETINFO`. `false` if there is no card |
-| `bool Configure(const SYSNETINFO *pIn)` | A fixed address, from `uIp`, `uMask`, `uGateway` and `uDns`, until TediOS starts again |
-| `bool WaitForAddress(SYSNETINFO *pOut)` | Waits until the PC has an address, for a server that starts with TediOS. Also without a network card: an adapter on USB can come later. `false` after Ctrl+C |
+| `bool Configure(const SYSNETINFO *pIn)` | A fixed address, from `uIp`, `uMask`, `uGateway` and `uDns`, until TightOS starts again |
+| `bool WaitForAddress(SYSNETINFO *pOut)` | Waits until the PC has an address, for a server that starts with TightOS. Also without a network card: an adapter on USB can come later. `false` after Ctrl+C |
 | `bool UseDhcp()` | Asks DHCP for an address, for at most 10 seconds |
 | `bool Resolve(const char *sName, uint *pIp)` | The address of a name like `example.com`. Also takes `10.0.0.1` |
 | `uint Ping(uint uIp, uint uTimeout, uint uSequence)` | Milliseconds, or `NET_TIMEOUT` or `NET_ERROR` |
@@ -162,7 +162,7 @@ extern "C" int ApplicationMain(void)
 | `char sName[WIFI_MAX_NAME + 1]`<br>`byte uAddress[6]` | The network, and the best of its access points |
 | `uint uChannel` | Up to 14 is 2.4 GHz, the others are 5 GHz |
 | `int iSignal` | In dBm: -30 is very strong, -90 hardly there |
-| `uint uSecurity` | `WIFISECURITY_OPEN`, `WIFISECURITY_WPA2`, or `WIFISECURITY_OTHER`: TediOS can not join it. `WIFISECURITY` is the `enum` |
+| `uint uSecurity` | `WIFISECURITY_OPEN`, `WIFISECURITY_WPA2`, or `WIFISECURITY_OTHER`: TightOS can not join it. `WIFISECURITY` is the `enum` |
 | `bool bSaved` | The system knows its password |
 | `uint uAge` | Milliseconds since it was heard last |
 

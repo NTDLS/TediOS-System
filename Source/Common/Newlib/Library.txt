@@ -1,13 +1,13 @@
 # newlib is in many directories. See SourcesFile.h of ApplicationBuilder for what can be here.
 separate
 
-# In this order: the headers for TediOS come before those of newlib, and those for x86-64 before the common ones.
+# In this order: the headers for TightOS come before those of newlib, and those for x86-64 before the common ones.
 user-include Include
 user-include Original\libc\machine\shared_x86
 user-include Original\libc\machine\x86_64
 user-include Original\libc\include
 
-# The same headers, for a compiler in TediOS. Those of Include use the others with #include_next.
+# The same headers, for a compiler in TightOS. Those of Include use the others with #include_next.
 copy Include Development\Includes\Newlib
 copy Original\libc\machine\shared_x86 Development\Includes
 copy Original\libc\machine\x86_64 Development\Includes

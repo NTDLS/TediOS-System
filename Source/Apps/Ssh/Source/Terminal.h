@@ -6,7 +6,7 @@
     A terminal like xterm, on the text screen of the console: it carries out what the other system writes, with its escape sequences.
 
     The screen is kept here, and Flush() writes all of it to the console at once. The lines that go off its top are printed there, so that they are in
-        the history of the console. The colors become the nearest of the 16 that there are, and characters are Unicode, as on the screen of TediOS.
+        the history of the console. The colors become the nearest of the 16 that there are, and characters are Unicode, as on the screen of TightOS.
 
     A server sends questions too, like where the cursor is. The answers go to TerminalAnswers.
 */

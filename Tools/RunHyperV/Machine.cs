@@ -124,7 +124,7 @@ namespace RunHyperV
             string[] values = _hyperV.Get($"{_machine}.Generation", $"{_machine}.State");
             if (values[0] != "1")
             {
-                throw new MachineException($"The virtual machine {_options.Name} is generation {values[0]}, but TediOS needs "
+                throw new MachineException($"The virtual machine {_options.Name} is generation {values[0]}, but TightOS needs "
                     + "generation 1. Rename or remove the machine, then a new one is created.");
             }
             if (values[1] == "Saved")

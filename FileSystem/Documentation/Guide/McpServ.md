@@ -1,7 +1,7 @@
-# McpServ: a language model works on TediOS
+# McpServ: a language model works on TightOS
 
-`mcpserv` lets a language model debug TediOS and develop applications for it, over the network. It is a server for the
-[Model Context Protocol](https://modelcontextprotocol.io), directly in TediOS: nothing else has to run on the PC. It is a console application, and does not need the desktop.
+`mcpserv` lets a language model debug TightOS and develop applications for it, over the network. It is a server for the
+[Model Context Protocol](https://modelcontextprotocol.io), directly in TightOS: nothing else has to run on the PC. It is a console application, and does not need the desktop.
 
 What goes wrong most often, and how to make a test machine with the server on: [Tips for a language model](McpTips.md).
 
@@ -18,14 +18,14 @@ start mcpserv
 Then, on the PC, once.
 
 ```bat
-mcp add --transport http tedios http://192.168.1.50:8765/mcp
+mcp add --transport http tightos http://192.168.1.50:8765/mcp
 ```
 
 Other clients need the same address, and "Streamable HTTP" as the kind of connection.
 
-- **A client asks for the tools when it starts.** If TediOS was not running then, or has another address now, connect again: `/mcp` [A fixed address](Network.md) helps.
+- **A client asks for the tools when it starts.** If TightOS was not running then, or has another address now, connect again: `/mcp` [A fixed address](Network.md) helps.
 - **It does not start by itself.** To have it always, check *MCP server* in [Startup](Applications.md#startup). That is also needed to have it again after a blue screen or a restart.
-- The PC and TediOS can be connected with one cable, without a router. Then both need [a fixed address](Network.md), like 10.0.0.1 and 10.0.0.2.
+- The PC and TightOS can be connected with one cable, without a router. Then both need [a fixed address](Network.md), like 10.0.0.1 and 10.0.0.2.
 - `mcpserv` in the console prints each call. Ctrl+C stops it.
 
 ## The settings
@@ -41,7 +41,7 @@ Other clients need the same address, and "Streamable HTTP" as the kind of connec
 
 ## The tools
 
-The server tells the model what each one does and which parameters it has. A model that has never heard of TediOS also gets a short introduction, which points to `C:\Documentation` and to [the tips](McpTips.md).
+The server tells the model what each one does and which parameters it has. A model that has never heard of TightOS also gets a short introduction, which points to `C:\Documentation` and to [the tips](McpTips.md).
 
 **The system and processes**
 
@@ -81,7 +81,7 @@ with its line numbers, and nothing is changed.
 | `check_file` | The errors and warnings of a file, a directory or a project, without a build |
 
 The first two only look at the text, so they work with any file, and without the compiler. The other four ask [clangd](../Libraries/Clangd.md), for C and C++. It takes the settings from the `.vdproj` file in the directory
-of the file or above it, like those of the applications of TediOS, or from a `compile_flags.txt`: that is how the libraries and the kernel of TediOS have it. The first question about a project can take some seconds. `clangd` ends when nobody has asked for 10 minutes.
+of the file or above it, like those of the applications of TightOS, or from a `compile_flags.txt`: that is how the libraries and the kernel of TightOS have it. The first question about a project can take some seconds. `clangd` ends when nobody has asked for 10 minutes.
 What [a form](Forms.md) or [`Resources.yaml`](Resources.md) makes has to be there, or `check_file` says that it is missing: `vdbuild` makes it.
 
 **The kernel and the hardware**
@@ -117,7 +117,7 @@ The keyboard also works without the desktop. The mouse, the keys and the screen 
 | `debug_continue`, `debug_break` | Runs, makes a step, or stops it |
 | `debug_state`, `debug_evaluate` | Where it is, with all variables, and the value of an expression. It can also change one |
 
-It debugs one process at a time. For lines and variables, compile with `-g`, and use the [Debug build](Building.md#release-and-debug) of TediOS for those of its libraries. Without that, there are still functions and call stacks.
+It debugs one process at a time. For lines and variables, compile with `-g`, and use the [Debug build](Building.md#release-and-debug) of TightOS for those of its libraries. Without that, there are still functions and call stacks.
 
 ## Files without the tools
 
@@ -128,7 +128,7 @@ curl http://192.168.1.50:8765/files/C:/Apps/Notepad/Notepad.bxe -o Notepad.bxe
 curl -T Notepad.bxe http://192.168.1.50:8765/files/C:/Apps/Notepad/Notepad.bxe
 ```
 
-A path of a directory gives what is in it. So a new application from the PC is in TediOS with one command.
+A path of a directory gives what is in it. So a new application from the PC is in TightOS with one command.
 
 ## When something goes wrong
 

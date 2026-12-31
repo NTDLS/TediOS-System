@@ -28,7 +28,7 @@ static String GetVariable(const char *sName)
 	return Value;
 }
 
-//The variable has the name that it has on Windows. TediOS knows it too, see FindApplication() there.
+//The variable has the name that it has on Windows. TightOS knows it too, see FindApplication() there.
 static String GetApplication(const char *sVariable)
 {
 	const String Name = GetVariable(sVariable);
@@ -41,7 +41,7 @@ static String GetApplication(const char *sVariable)
 }
 
 #ifdef _WIN32
-//The compiler for TediOS is an application of 32 bits, which Windows gives 2 GB of memory unless its file says that it can use more. The largest
+//The compiler for TightOS is an application of 32 bits, which Windows gives 2 GB of memory unless its file says that it can use more. The largest
 //	files of WebKit need more: this sets that bit in cc1.exe and cc1plus.exe, once. It also does that for a compiler that was just downloaded.
 static void AllowLargeAddresses(void)
 {

@@ -1,5 +1,5 @@
 # A shortcut of Desktop, see Documentation/Guide/Desktop.md.
 name: Computer        # The text under the icon.
-application: explore  # One that comes with TediOS or is in PATH, or a complete path.
+application: explore  # One that comes with TightOS or is in PATH, or a complete path.
 # "icon" is a PNG file, or one for each size. A path that starts with \ is on the disk of this shortcut.
 icon: [\System\Icons\Computer3_16.png, \System\Icons\Computer3_32.png]

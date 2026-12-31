@@ -8,12 +8,12 @@
         TextBuffer Out;
         JsonWriter Json(&Out);
         Json.BeginObject();
-        Json.AddText("name", "TediOS");
+        Json.AddText("name", "TightOS");
         Json.BeginList("ports");
         Json.AddNumber(NULL, 80);
         Json.AddNumber(NULL, 8080);
         Json.EndList();
-        Json.EndObject();				//{"name":"TediOS","ports":[80,8080]}
+        Json.EndObject();				//{"name":"TightOS","ports":[80,8080]}
 
     What is in an object has a name, and what is in a list has NULL. JSON is UTF-8: AddText() converts from the characters of the font.
 

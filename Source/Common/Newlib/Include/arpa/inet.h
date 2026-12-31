@@ -1,8 +1,8 @@
 /*
     Addresses as text.
 */
-#ifndef _TEDIOS_ARPA_INET_H_
-#define _TEDIOS_ARPA_INET_H_
+#ifndef _TIGHTOS_ARPA_INET_H_
+#define _TIGHTOS_ARPA_INET_H_
 
 #include <netinet/in.h>
 

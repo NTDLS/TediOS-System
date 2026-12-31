@@ -9,7 +9,7 @@ In the [project](../Guide/Building.md#the-project-of-an-application): `DiskTools
 | `DiskTools/PhysicalDisks.h` | The hard disks of the PC, formatting and wiping them |
 | `DiskTools/DiskChecker.h` | Checks the file system of a disk, and repairs it |
 | `DiskTools/BlockMap.h` | Which blocks of a disk are used |
-| `DiskTools/Installer.h` | Puts TediOS on a disk |
+| `DiskTools/Installer.h` | Puts TightOS on a disk |
 
 **`PhysicalDisks::Format()` and `Wipe()` erase a disk. Ask the user first.**
 
@@ -39,16 +39,16 @@ extern "C" int ApplicationMain(void)
 | `static uint List(PHYSICALDISK *pOut, uint uMax)` | The hard disks, at most `uMax`, in the order of the controllers. Returns how many. `PHYSICALDISK_MAX` is 16 |
 | `static void Describe(const PHYSICALDISK *pDisk, char *sOut, int iMaxOut)` | A line like `C:  255.94 MB  Virtual HD`, with `--` instead of the letter when the disk is not formatted |
 | `static bool Find(const char *sName, PHYSICALDISK *pOut)` | A disk by its letter, `D` or `D:`, or by its number in `List()` counted from 1, like `2`. `false` if there is none |
-| `static bool Format(PHYSICALDISK *pDisk, DISKPROGRESSCALLBACK pCallback, void *pUserData, char *sError, uint uErrorSize)` | Erases the disk and makes it an empty TediOS disk. `pDisk->cLetter` is its new letter then. `false` with the reason in `sError` |
+| `static bool Format(PHYSICALDISK *pDisk, DISKPROGRESSCALLBACK pCallback, void *pUserData, char *sError, uint uErrorSize)` | Erases the disk and makes it an empty TightOS disk. `pDisk->cLetter` is its new letter then. `false` with the reason in `sError` |
 | `static bool Wipe(PHYSICALDISK *pDisk, DISKPROGRESSCALLBACK pCallback, void *pUserData, char *sError, uint uErrorSize)` | Overwrites the whole disk with zeros. It has no letter after that. Ctrl+C stops it, and `Keyboard::KillCommand()` stays `true` |
 
-The disk that TediOS runs from is never formatted or wiped. `pCallback` is a [DISKPROGRESSCALLBACK](../API/Disks.md#diskprogresscallback), or `NULL`.
+The disk that TightOS runs from is never formatted or wiped. `pCallback` is a [DISKPROGRESSCALLBACK](../API/Disks.md#diskprogresscallback), or `NULL`.
 
 | Member of `PHYSICALDISK` | Meaning |
 |---|---|
 | `ushort uChannel`<br>`ushort uDisk` | Its place, see [Disks](../API/Disks.md) |
 | `char cLetter` | The drive letter of the file system on it, 0 if it is not formatted |
-| `bool bSystem` | TediOS runs from it |
+| `bool bSystem` | TightOS runs from it |
 | `ATADISKINFO Info` | The model, the size and more |
 
 ## DiskChecker
@@ -184,11 +184,11 @@ if(!cSource || !Installer::Install(cSource, 'D', NULL, NULL, sError, sizeof(sErr
 
 | Member | What it does |
 |---|---|
-| `static char FindSource(char cTarget)` | Where TediOS comes from: the CD if it is in the drive, otherwise the first other disk that has it, not `cTarget`. 0 if there is none |
-| `static bool HasTediOS(char cDisk)` | The disk has what TediOS is installed from: the kernel and the boot loader |
+| `static char FindSource(char cTarget)` | Where TightOS comes from: the CD if it is in the drive, otherwise the first other disk that has it, not `cTarget`. 0 if there is none |
+| `static bool HasTightOS(char cDisk)` | The disk has what TightOS is installed from: the kernel and the boot loader |
 | `static bool Install(char cSource, char cTarget, INSTALLPROGRESS pProgress, void *pUserData, char *sError, uint uErrorSize)` | Copies everything to a formatted disk. `false` with the reason in `sError` |
 
-[Installing](../Guide/Installing.md) says what is replaced on a disk that has TediOS already, and what is kept. `pProgress` can be `NULL`. It is an `INSTALLPROGRESS`, `void OnProgress(uint uPercent, const char *sWhat, void *pUserData)`,
+[Installing](../Guide/Installing.md) says what is replaced on a disk that has TightOS already, and what is kept. `pProgress` can be `NULL`. It is an `INSTALLPROGRESS`, `void OnProgress(uint uPercent, const char *sWhat, void *pUserData)`,
 and is called before each file. `sWhat` is `NULL` at the end.
 
 | Constant | Value |

@@ -3,7 +3,7 @@
 #define _NEWLIB_PLATFORM_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    For the files here that connect newlib with TediOS: the headers of both. Those of newlib come first, see HAS_C_LIBRARY in Types.h.
+    For the files here that connect newlib with TightOS: the headers of both. Those of newlib come first, see HAS_C_LIBRARY in Types.h.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -72,7 +72,7 @@ namespace Newlib {
 	bool DeleteWhenClosed(const char *sPath);	//If this process has the file open: it goes when that is closed. False if it is not open.
 
 	//Directories.cpp
-	bool GetPath(const char *sPath, char *sOut);	//The complete path for TediOS, room for APPLICATION_MAX_PATH. Sets errno if it fails.
+	bool GetPath(const char *sPath, char *sOut);	//The complete path for TightOS, room for APPLICATION_MAX_PATH. Sets errno if it fails.
 	void FillStat(const char *sFullPath, const SYSFILEINFO *pInfo, struct stat *pOut);
 
 	//Processes.cpp

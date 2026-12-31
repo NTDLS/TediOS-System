@@ -11,7 +11,7 @@
             {
                 printf("%s, line %d\n", Settings.ErrorText(), Settings.ErrorLine());
             }
-            const char *sName = Settings.GetText("server.name", "TediOS");
+            const char *sName = Settings.GetText("server.name", "TightOS");
             int iPort = Settings.GetInt("server.ports[1]", 80);
             const DataNode *pUsers = Settings.Find("users");
             for(const DataNode *pUser = pUsers ? pUsers->First() : NULL; pUser; pUser = pUser->Next()) ...

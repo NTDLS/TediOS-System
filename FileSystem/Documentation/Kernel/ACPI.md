@@ -1,7 +1,7 @@
 # ACPI
 
 ACPI is how the firmware of a PC describes it: tables, and programs in them (AML). On a laptop, only those programs know the battery,
-the mains adapter, the lid and the keys for the brightness, so TediOS runs them with [uACPI](https://github.com/uACPI/uACPI)
+the mains adapter, the lid and the keys for the brightness, so TightOS runs them with [uACPI](https://github.com/uACPI/uACPI)
 (`Source\Common\Uacpi`). What applications get out of it is [PowerStatus](../API/PowerStatus.md).
 
 ## The parts
@@ -29,7 +29,7 @@ that can be done, create the file from another PC.
 
 ## What happens
 
-| Event | What TediOS does |
+| Event | What TightOS does |
 |---|---|
 | Power button | Shuts down, like the Task menu |
 | Lid shut | Turns the backlight off. Everything keeps running |
@@ -38,7 +38,7 @@ that can be done, create the file from another PC.
 
 ## Brightness
 
-The register of the graphics is used for those that TediOS knows: **Intel Bay Trail** (`8086:0F31`). Others are set through the programs
+The register of the graphics is used for those that TightOS knows: **Intel Bay Trail** (`8086:0F31`). Others are set through the programs
 (`_BCL`, `_BCM`), if they have them. Firmware that expects Windows 8 or newer often does nothing there.
 
 ## The log

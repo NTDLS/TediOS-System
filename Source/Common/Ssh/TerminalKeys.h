@@ -3,7 +3,7 @@
 #define _SSH_TERMINALKEYS_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Turns what a terminal sends for its keys into the keys of TediOS. Most keys are their character, in UTF-8. The others are
+    Turns what a terminal sends for its keys into the keys of TightOS. Most keys are their character, in UTF-8. The others are
         Escape and more characters, like ESC [ A for the arrow up, as xterm does it and all others after it.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

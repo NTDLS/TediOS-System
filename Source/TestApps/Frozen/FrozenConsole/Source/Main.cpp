@@ -28,7 +28,7 @@ static void Check(bool bOk, const char *sWhat)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 extern "C" int ApplicationMain(void)
 {
-	Check(GetSystemVersion() >= TEDIOS_VERSION(1, 0), "system version");
+	Check(GetSystemVersion() >= TIGHTOS_VERSION(1, 0), "system version");
 
 	char sText[64];
 	snprintf(sText, sizeof(sText), "%s %u %d", "value", 12u, -3);

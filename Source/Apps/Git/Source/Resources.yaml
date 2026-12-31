@@ -3,5 +3,5 @@ version:
   name: "Git"
   publisher: "NetworkDLS"
   description: "Version control, compatible with Git."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Git_16.png, Icons/Git_32.png]

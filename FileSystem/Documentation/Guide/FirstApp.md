@@ -266,14 +266,14 @@ Or only this application, with `Source\Apps\Todo\Build.bat`. That makes `FileSys
 
 ## 4. Run it
 
-`BuildAndRunHyperV.bat` builds and starts TediOS.
+`BuildAndRunHyperV.bat` builds and starts TightOS.
 
 - When it starts with the desktop: the Task button, *Run...*, `todo`.
 - When it starts with the shell: type `\apps\desktop\desktop` first. An application with forms only runs on the desktop.
 
 It saves to `C:`. From the CD, without a formatted disk, it says that it could not: see [Installing](Installing.md#on-a-hard-disk).
 
-To try the next version in the TediOS that still runs, see [A new application in a running TediOS](Running.md#a-new-application-in-a-running-tedios).
+To try the next version in the TightOS that still runs, see [A new application in a running TightOS](Running.md#a-new-application-in-a-running-tightos).
 
 ## 5. Put it in the menu
 
@@ -285,7 +285,7 @@ application: todo
 icon: [\System\Icons\Notes_16.png, \System\Icons\Notes_32.png]
 ```
 
-`icon` is here [one of the package](../Libraries/Imaging.md#the-icon-package) that TediOS comes with. Without that line, it is the [icon of the application](Resources.md#the-icon-of-the-application), which Explore, the title bar and the taskbar display too. For that, put a
+`icon` is here [one of the package](../Libraries/Imaging.md#the-icon-package) that TightOS comes with. Without that line, it is the [icon of the application](Resources.md#the-icon-of-the-application), which Explore, the title bar and the taskbar display too. For that, put a
 picture in `Source\Apps\Todo\Source\Icons`, and name it in `Source\Apps\Todo\Source\Resources.yaml`:
 
 ```yaml
@@ -367,6 +367,6 @@ Run it in the shell, or in *Cmd* on the desktop: `greet Josh 3`.
 
 ## Next
 
-- [Programming for TediOS](Programming.md): what is different from Windows or Linux.
+- [Programming for TightOS](Programming.md): what is different from Windows or Linux.
 - [Forms](../Forms/README.md), [Controls](../Controls/README.md) and the [API](../API/README.md).
 - [Applications](Applications.md): an application in the source that does something like what you want.

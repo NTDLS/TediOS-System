@@ -21,7 +21,7 @@
 //The files of INSTALL_SYSTEM_DIRECTORY that are the user's.
 static const char * const gKeep[] = { "Startup.yaml", "Associations.yaml", "Network.yaml", "Wifi.yaml", "Preferences.yaml" };
 
-//The directories that come with TediOS: an installation replaces their files, except those of gKeep. In all others, the files that are there
+//The directories that come with TightOS: an installation replaces their files, except those of gKeep. In all others, the files that are there
 //	already stay, except applications in Apps.
 static const char * const gReplaced[] = { INSTALL_SYSTEM_DIRECTORY, INSTALL_DOCUMENTATION_DIRECTORY };
 
@@ -276,7 +276,7 @@ static uint ReadSmallFile(const char *sPath, byte *pBuffer)
 	return uSize;
 }
 
-//Can this PC start from the disk? A PC with UEFI needs room on it that formatting leaves, but older versions of TediOS did not.
+//Can this PC start from the disk? A PC with UEFI needs room on it that formatting leaves, but older versions of TightOS did not.
 static bool HasBootRoom(INSTALLRUN *pRun, const char *sDisk)
 {
 	if(!IsUefi() || FileSystem::WriteBootCode(sDisk, NULL, 0, true) || FileSystem::LastError() != SFSERROR_DISK_FULL)
@@ -319,7 +319,7 @@ static bool InstallBoot(INSTALLRUN *pRun, char cSource, const char *sDisk, bool 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-bool Installer::HasTediOS(char cDisk)
+bool Installer::HasTightOS(char cDisk)
 {
 	char sPath[32];
 	SYSFILEINFO Info;
@@ -345,13 +345,13 @@ char Installer::FindSource(char cTarget)
 	sRoot[0] = CD_DISK_LETTER;
 
 	//Without a CD drive, its letter can belong to a hard disk.
-	if(cTarget != CD_DISK_LETTER && !FileSystem::GetDisk(sRoot, &Disk) && HasTediOS(CD_DISK_LETTER))
+	if(cTarget != CD_DISK_LETTER && !FileSystem::GetDisk(sRoot, &Disk) && HasTightOS(CD_DISK_LETTER))
 	{
 		return CD_DISK_LETTER;
 	}
 	for(char cDisk = 'C'; cDisk <= 'Z'; cDisk++)
 	{
-		if(cDisk != cTarget && HasTediOS(cDisk))
+		if(cDisk != cTarget && HasTightOS(cDisk))
 		{
 			return cDisk;
 		}
@@ -384,9 +384,9 @@ bool Installer::Install(char cSource, char cTarget, INSTALLPROGRESS pProgress, v
 		SetError(&Run, sText, "");
 		return false;
 	}
-	if(cSource == cTarget || !HasTediOS(cSource))
+	if(cSource == cTarget || !HasTightOS(cSource))
 	{
-		SetError(&Run, "There is no disk to install from. Put the TediOS CD in the drive", "");
+		SetError(&Run, "There is no disk to install from. Put the TightOS CD in the drive", "");
 		return false;
 	}
 

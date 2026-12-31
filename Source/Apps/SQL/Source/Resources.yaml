@@ -3,5 +3,5 @@ version:
   name: "SQL"
   publisher: "NetworkDLS"
   description: "Runs SQL on a database."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/SQL_16.png, Icons/SQL_32.png]

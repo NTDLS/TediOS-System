@@ -65,7 +65,7 @@ These are for all requests that come after:
 
 | Setting | What it does |
 |---|---|
-| `void SetAgent(const char *sAgent)` | Who asks, for the server. `TediOS` if it is not set. Up to 127 characters |
+| `void SetAgent(const char *sAgent)` | Who asks, for the server. `TightOS` if it is not set. Up to 127 characters |
 | `void SetTimeouts(uint uConnect, uint uAnswer)` | Milliseconds: for connecting, and how long nothing may come while it waits for the answer. 15000 and 30000 if it is not set |
 | `void SetRedirects(uint uMost, bool bStaySecure = false)` | How often it goes where the server sends it, `HTTP_REDIRECTS` (10) if it is not set. With 0 it does not: then `Status()` is like 302, and `GetHeader("Location", ...)` says where. `bStaySecure`: not from `https` to `http` |
 | `void SetKeepAlive(bool bKeep)` | Leaves the connection open, so that the next request of the process to this server is faster. Off if it is not set |

@@ -8,7 +8,7 @@ namespace RunHyperV
         /// <summary>The directory with the files of the machine, Emulators\HyperV.</summary>
         public required string Directory { get; init; }
 
-        public string Name { get; private set; } = "TediOS";
+        public string Name { get; private set; } = "TightOS";
 
         public int Cpus { get; private set; } = DefaultCpus;
 
@@ -31,7 +31,7 @@ namespace RunHyperV
         public string? WorkerErrorPath { get; private set; }
 
         /// <summary>What Build.bat makes.</summary>
-        public string SourceCDPath => Path.GetFullPath(Debug ? @"..\..\Images\Debug\TediOS.iso" : @"..\..\Images\TediOS.iso", Directory);
+        public string SourceCDPath => Path.GetFullPath(Debug ? @"..\..\Images\Debug\TightOS.iso" : @"..\..\Images\TightOS.iso", Directory);
 
         /// <summary>The copy that the machine uses, so that the CD can be built again while it runs.</summary>
         public string CDPath => Path.Combine(Directory, $"{Name}.iso");

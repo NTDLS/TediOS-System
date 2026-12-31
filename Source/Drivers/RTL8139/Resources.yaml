@@ -4,4 +4,4 @@ version:
   name: "RTL8139"
   publisher: "NetworkDLS"
   description: "The RTL8139 driver."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"

@@ -446,15 +446,15 @@ static void TestRaw(void)
 	CheckRaw("a body that nobody reads", "POST /refuse HTTP/1.1\r\nHost: a\r\nContent-Length: 5\r\n\r\nhelloGET /text HTTP/1.1\r\nHost: a\r\n" END,
 		"HTTP/1.1 403 Forbidden\r\n", 2);
 	CheckRaw("chunks", "POST /echo HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n6;x=y\r\n world\r\n0\r\nX-End: 1\r\n\r\n"
-		"GET /text HTTP/1.1\r\nHost: a\r\n" END, "HTTP/1.1 200 OK\r\nServer: TediOS\r\nContent-Type: text/plain\r\nContent-Length: 11\r\n", 2);
+		"GET /text HTTP/1.1\r\nHost: a\r\n" END, "HTTP/1.1 200 OK\r\nServer: TightOS\r\nContent-Type: text/plain\r\nContent-Length: 11\r\n", 2);
 	CheckRaw("chunks, a byte at a time", "POST /echo HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\n" END "5\r\nhello\r\n0\r\n\r\n",
-		"HTTP/1.1 200 OK\r\nServer: TediOS\r\nContent-Type: text/plain\r\nContent-Length: 5\r\n", 1, true);
+		"HTTP/1.1 200 OK\r\nServer: TightOS\r\nContent-Type: text/plain\r\nContent-Length: 5\r\n", 1, true);
 	CheckRaw("damaged chunks", "POST /echo HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\n\r\nxyz\r\n", "", 0);
 	CheckRaw("100-continue", "POST /echo HTTP/1.1\r\nHost: a\r\nExpect: 100-continue\r\nContent-Length: 5\r\n" END "hello",
 		"HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 200 OK\r\n", 2);
 	CheckRaw("HTTP/1.0", "GET /text HTTP/1.0\r\n\r\n", "HTTP/1.1 200 OK\r\n", 1);
 	CheckRaw("HTTP/1.0 without chunks", "GET /chunks?5 HTTP/1.0\r\n\r\n",
-		"HTTP/1.1 200 OK\r\nServer: TediOS\r\nContent-Type: application/octet-stream\r\nConnection: close\r\n\r\n", 1);
+		"HTTP/1.1 200 OK\r\nServer: TightOS\r\nContent-Type: application/octet-stream\r\nConnection: close\r\n\r\n", 1);
 	CheckRaw("a whole address", "GET http://a/text HTTP/1.1\r\nHost: a\r\n" END, "HTTP/1.1 200 OK\r\n", 1);
 	CheckRaw("no host", "GET /text HTTP/1.1\r\n" END, "HTTP/1.1 400 Bad Request\r\n", 1);
 	CheckRaw("no version", "GET /text\r\nHost: a\r\n" END, "HTTP/1.1 400 Bad Request\r\n", 1);

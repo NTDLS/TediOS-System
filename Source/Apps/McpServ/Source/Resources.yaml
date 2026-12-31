@@ -3,5 +3,5 @@ version:
   name: "MCP server, for debugging and development."
   publisher: "NetworkDLS"
   description: "McpServ"
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/McpServ_16.png, Icons/McpServ_32.png]

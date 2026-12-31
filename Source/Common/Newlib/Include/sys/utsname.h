@@ -1,8 +1,8 @@
 /*
     What the system is. See Unix.cpp.
 */
-#ifndef _TEDIOS_SYS_UTSNAME_H_
-#define _TEDIOS_SYS_UTSNAME_H_
+#ifndef _TIGHTOS_SYS_UTSNAME_H_
+#define _TIGHTOS_SYS_UTSNAME_H_
 
 #ifdef __cplusplus
 extern "C" {

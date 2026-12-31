@@ -1,6 +1,6 @@
 [
   {
-    "label": "TediOS: Build",
+    "label": "TightOS: Build",
     "command": "cmd",
     "args": ["/c", ".\\Build.bat"],
     "cwd": "$ZED_WORKTREE_ROOT",
@@ -9,7 +9,7 @@
     "save": "all"
   },
   {
-    "label": "TediOS: Build everything",
+    "label": "TightOS: Build everything",
     "command": "cmd",
     "args": ["/c", ".\\BuildEverything.bat"],
     "cwd": "$ZED_WORKTREE_ROOT",
@@ -18,7 +18,7 @@
     "save": "all"
   },
   {
-    "label": "TediOS: Build kernel only",
+    "label": "TightOS: Build kernel only",
     "command": "cmd",
     "args": ["/c", ".\\Build.bat"],
     "cwd": "$ZED_WORKTREE_ROOT/Source/Kernel",
@@ -27,7 +27,7 @@
     "save": "all"
   },
   {
-    "label": "TediOS: Build shell only",
+    "label": "TightOS: Build shell only",
     "command": "cmd",
     "args": ["/c", ".\\Build.bat"],
     "cwd": "$ZED_WORKTREE_ROOT/Source/Apps/Shell",
@@ -36,7 +36,7 @@
     "save": "all"
   },
   {
-    "label": "TediOS: Build and run in Hyper-V",
+    "label": "TightOS: Build and run in Hyper-V",
     "command": "cmd",
     "args": ["/c", ".\\BuildAndRunHyperV.bat"],
     "cwd": "$ZED_WORKTREE_ROOT",
@@ -46,7 +46,7 @@
     "save": "all"
   },
   {
-    "label": "TediOS: Build and run in VirtualBox",
+    "label": "TightOS: Build and run in VirtualBox",
     "command": "cmd",
     "args": ["/c", ".\\BuildAndRunVirtualBox.bat"],
     "cwd": "$ZED_WORKTREE_ROOT",
@@ -56,7 +56,7 @@
     "save": "all"
   },
   {
-    "label": "TediOS: Build and run in Bochs",
+    "label": "TightOS: Build and run in Bochs",
     "command": "cmd",
     "args": ["/c", ".\\BuildAndRunBOCHS.bat"],
     "cwd": "$ZED_WORKTREE_ROOT",

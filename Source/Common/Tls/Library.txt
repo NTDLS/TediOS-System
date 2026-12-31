@@ -2,4 +2,4 @@
 uses OpenSSL
 uses Newlib
 
-define __TediOS__=1
+define __TightOS__=1

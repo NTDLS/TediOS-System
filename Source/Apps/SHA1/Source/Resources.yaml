@@ -3,5 +3,5 @@ version:
   name: "SHA1"
   publisher: "NetworkDLS"
   description: "SHA1 calculation utility."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/SHA1_16.png, Icons/SHA1_32.png]

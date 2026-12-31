@@ -33,7 +33,7 @@ namespace FileTransfer.Protocol
         public RemoteError Code { get; }
     }
 
-    /// <summary>Paths on TediOS: "C:\Folder\File.txt".</summary>
+    /// <summary>Paths on TightOS: "C:\Folder\File.txt".</summary>
     public static class RemotePath
     {
         public static string Combine(string directory, string name)

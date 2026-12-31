@@ -4,4 +4,4 @@ version:
   name: "VirtualBoxMouse"
   publisher: "NetworkDLS"
   description: "The VirtualBoxMouse driver."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"

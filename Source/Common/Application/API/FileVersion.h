@@ -17,7 +17,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define FILEVERSION_SECTION		".tedios.version"
+#define FILEVERSION_SECTION		".tightos.version"
 #define FILEVERSION_NUMBER_SIZE	32
 #define FILEVERSION_TEXT_SIZE	128
 #define FILEVERSION_LONG_SIZE	256

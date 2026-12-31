@@ -7,7 +7,7 @@
 
     Nothing in a file is trusted: every number is checked before it is used, so that a damaged file can only harm the process that uses it.
 
-    OpenElf() only looks at the start of the file: which kind it is, and for which version of TediOS. ReadElfImage() reads its memory, and finds in there
+    OpenElf() only looks at the start of the file: which kind it is, and for which version of TightOS. ReadElfImage() reads its memory, and finds in there
         what BindElfImage() needs to put the addresses in it. That is done in the memory of the kernel, before a process has it.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -27,7 +27,7 @@ typedef struct _tag_Elf_File {
 	ui64 uBytes;
 	ELFHEADER Header;
 	ELFSEGMENT Segments[ELF_MAX_SEGMENTS];	//Header.uSegments of them.
-	uint uVersion;							//TEDIOS_VERSION() it was built for, 0 if it does not say that. Also set after PROCESS_TOO_OLD and TOO_NEW.
+	uint uVersion;							//TIGHTOS_VERSION() it was built for, 0 if it does not say that. Also set after PROCESS_TOO_OLD and TOO_NEW.
 	byte BuildId[BUILD_ID_SIZE];			//Files with the same number are the same.
 	bool bBuildId;
 	ui64 uDriverOffset;						//Of a driver: where the data of its ELFNOTE_DRIVER is in the file.

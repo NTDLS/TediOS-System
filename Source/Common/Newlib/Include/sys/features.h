@@ -1,8 +1,8 @@
 /*
-    sys/features.h of newlib, with what TediOS has: threads. See Pthreads.cpp.
+    sys/features.h of newlib, with what TightOS has: threads. See Pthreads.cpp.
 */
-#ifndef _TEDIOS_SYS_FEATURES_H_
-#define _TEDIOS_SYS_FEATURES_H_
+#ifndef _TIGHTOS_SYS_FEATURES_H_
+#define _TIGHTOS_SYS_FEATURES_H_
 
 #include_next <sys/features.h>
 

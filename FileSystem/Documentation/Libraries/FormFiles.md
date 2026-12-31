@@ -12,7 +12,7 @@ In the [project](../Guide/Building.md#the-project-of-an-application): `Text Buil
 | `FormFiles/ControlTypes.h` | `ControlTypes`: which controls there are, with their properties and events |
 | `FormFiles/CodeFile.h` | `CodeFile`: what both need to make C++ |
 
-The build of TediOS on Windows uses the same: run `BuildTools.bat builders` after a change of it, see [the tools](../Guide/Building.md#the-tools).
+The build of TightOS on Windows uses the same: run `BuildTools.bat builders` after a change of it, see [the tools](../Guide/Building.md#the-tools).
 
 ## Example
 
@@ -157,7 +157,7 @@ What a form can have. The names are those of the Forms library: the property `Re
 
 | Member | Meaning |
 |---|---|
-| `bool bSystem` | For the build of TediOS: `"Common/Forms/Forms.h"` instead of `<TediOS/Forms/Forms.h>` |
+| `bool bSystem` | For the build of TightOS: `"Common/Forms/Forms.h"` instead of `<TightOS/Forms/Forms.h>` |
 | `bool bLibrary` | For a library of it, whose headers are also in the SDK: `"../Forms/Forms.h"` |
 
 | Function | What it does |

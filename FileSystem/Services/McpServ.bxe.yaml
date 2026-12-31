@@ -1,7 +1,7 @@
-# The settings of MCPSERV, the server with which a language model debugs TediOS and develops for it. It reads them when it starts.
+# The settings of MCPSERV, the server with which a language model debugs TightOS and develops for it. It reads them when it starts.
 # There is no password: whoever can connect can do anything with this system. Only start it on a network that is yours.
 
-# The address for the client is http://<address of TediOS>:<port>/mcp
+# The address for the client is http://<address of TightOS>:<port>/mcp
 port: 8765
 
 # Who can connect: 0.0.0.0 is everyone. Otherwise one address like 10.0.0.5, or a network like 10.0.0.0/24.

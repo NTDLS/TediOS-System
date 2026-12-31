@@ -1,7 +1,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     The start of an application that uses newlib, which has a main() instead of an ApplicationMain(). ApplicationBuilder links this into each one, see
-        Library.txt. It also calls the constructors of global objects, which other applications of TediOS can not have. exit() calls the destructors.
+        Library.txt. It also calls the constructors of global objects, which other applications of TightOS can not have. exit() calls the destructors.
     An application in C++ that uses exceptions also has functions of the compiler that need to know where its tables are.
     In C, the attributes "constructor" and "destructor" of a function do the same.
 */

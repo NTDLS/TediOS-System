@@ -96,7 +96,7 @@ static const char *ErrorText(uint uError)
 	switch(uError)
 	{
 		case WIFIERROR_NOT_FOUND:	return "It is not there now.";
-		case WIFIERROR_SECURITY:	return "It needs a password, or a kind of security that TediOS does not have.";
+		case WIFIERROR_SECURITY:	return "It needs a password, or a kind of security that TightOS does not have.";
 		case WIFIERROR_NO_ANSWER:	return "It does not answer. The signal may be too weak.";
 		case WIFIERROR_REFUSED:		return "It has refused this system.";
 		case WIFIERROR_KEY:			return "The password is wrong.";

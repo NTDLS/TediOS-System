@@ -159,7 +159,7 @@ Every packet is a header of `PACKET_HEADER_SIZE` (12) bytes and then its data. A
 | 8 | 4 | The id. An application sets it in a request, and the answer copies it. |
 
 In the data, a `ushort` is 2 bytes, a `uint` 4, a `bool` 1 byte (0 or 1). A string is a `uint` with its length and then
-its bytes, without a 0; TediOS knows no Unicode, so they are Latin-1. A block is a `uint` with its size and then the
+its bytes, without a 0; TightOS knows no Unicode, so they are Latin-1. A block is a `uint` with its size and then the
 bytes. `Tools/FileTransfer/Protocol/Packet.cs` reads and writes the same format in C#.
 
 ## TCP in the kernel

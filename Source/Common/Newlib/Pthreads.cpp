@@ -1,10 +1,10 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The threads of POSIX, pthread.h, with those of TediOS. The C++ library uses them too: std::thread, std::mutex and the others, and thread_local.
+    The threads of POSIX, pthread.h, with those of TightOS. The C++ library uses them too: std::thread, std::mutex and the others, and thread_local.
 
     All that waits does it like Mutex.cpp: a number says whether threads may wait for it, and the kernel is only asked when one has to wait or to be woken.
         SYS_THREAD_WAKE wakes all that wait for a number, so each one looks again whether it can go on.
-    There is no pthread_cancel(): TediOS can not end another thread, which would leave its locks behind.
+    There is no pthread_cancel(): TightOS can not end another thread, which would leave its locks behind.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -466,7 +466,7 @@ int pthread_getattr_np(pthread_t uThread, pthread_attr_t *pAttributes)
 	return 0;
 }
 
-//TediOS schedules all threads the same way, without priorities.
+//TightOS schedules all threads the same way, without priorities.
 int pthread_getschedparam(pthread_t, int *pPolicy, struct sched_param *pParameters)
 {
 	*pPolicy = SCHED_OTHER;
@@ -1152,7 +1152,7 @@ int sem_getvalue(sem_t *pSemaphore, int *pValue)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//pthread_np.h. A pthread_t is the id of the thread in TediOS.
+//pthread_np.h. A pthread_t is the id of the thread in TightOS.
 
 int pthread_suspend_np(pthread_t uThread)
 {

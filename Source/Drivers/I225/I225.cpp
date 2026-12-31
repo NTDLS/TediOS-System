@@ -337,7 +337,7 @@ bool StartDriver(DRIVERSTART *pStart)
 	const bool bI225 = !IS_I226(pPci->uDeviceId);
 	if(!gCard.Map(pPci, gPages))
 	{
-		Serial->Log("Network: the registers of the Intel I225 are at an address that TediOS can not use.");
+		Serial->Log("Network: the registers of the Intel I225 are at an address that TightOS can not use.");
 		return false;
 	}
 	PCI::PowerOn(pPci);

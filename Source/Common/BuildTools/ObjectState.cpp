@@ -30,7 +30,7 @@ typedef struct _tag_Earlier_Cache {
 	_tag_Earlier_Cache(void) : Directories(true), Headers(true), Read(true), There(true) { }
 } EARLIERCACHE;
 
-//Made by the first ObjectState, before there are jobs: inside TediOS, nothing calls the constructors of global objects.
+//Made by the first ObjectState, before there are jobs: inside TightOS, nothing calls the constructors of global objects.
 static EARLIERCACHE *gpEarlier = NULL;
 
 ObjectState::ObjectState(void) : Paths(true)

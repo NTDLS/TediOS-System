@@ -3,5 +3,5 @@ version:
   name: "Player"
   publisher: "NetworkDLS"
   description: "Plays WAV files."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Player_16.png, Icons/Player_32.png]

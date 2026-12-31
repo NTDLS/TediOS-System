@@ -1,5 +1,5 @@
 @ECHO OFF
-REM Builds a project or a solution of Visual Dev on Windows, like vdbuild does in TediOS. For applications that are built like those of TediOS.
+REM Builds a project or a solution of Visual Dev on Windows, like vdbuild does in TightOS. For applications that are built like those of TightOS.
 REM   BuildProject.bat <file.vdproj | file.vdsln> [options]
 REM     debug                   The Debug build. Without it, it is Release, which goes to the FileSystem of the repository, and so to the images. Debug goes
 REM                             to Obj\Debug\FileSystem, for the images of Debug.

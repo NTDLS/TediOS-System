@@ -16,12 +16,12 @@
 
 #define SFS_MAGICNUMBER			128
 #define SFS_CURRENTVERSION		4			//4: names of 255 bytes of UTF-8, times in UTC, room for owners. 3: 64-bit sizes.
-#define SFS_SIGNATURE			"TediSFS"		//8 bytes, including the terminating null.
+#define SFS_SIGNATURE			"TightFS"		//8 bytes, including the terminating null.
 #define SFS_BOOT_SIGNATURE		0xAA55			//At the end of the first sector, the BIOS only starts a disk with it.
 
 #define SFS_RESERVED_SECTORS	64u			//The superblock and space for a boot loader.
 #define SFS_MAX_BLOCK_SIZE		8192u
-#define SFS_EFI_SECTORS			8192u			//The room at the end of a disk for the partition that UEFI starts TediOS from, see WriteEfiPartition().
+#define SFS_EFI_SECTORS			8192u			//The room at the end of a disk for the partition that UEFI starts TightOS from, see WriteEfiPartition().
 #define SFS_EFI_MIN_DISK		32768u			//Sectors. A smaller disk does not have that room.
 #define SFS_BIOS_CHANNEL		0xFFFE			//Disks that are used through the BIOS, the disk is their index there.
 
@@ -49,7 +49,7 @@ typedef struct _tag_SuperBlock { //Must be exactly 512 bytes (1 sector).
 	uint uReserved;
 	char sSignature[8];
 	byte uPartitionTable[64];
-	ushort uBootSignature;	//SFS_BOOT_SIGNATURE if the BIOS can start TediOS from the disk, see WriteBootCode().
+	ushort uBootSignature;	//SFS_BOOT_SIGNATURE if the BIOS can start TightOS from the disk, see WriteBootCode().
 } SUPERBLOCK, *LPSUPERBLOCK;
 
 typedef struct _tag_IndexEntry { //One file or directory, must be exactly 512 bytes (1 sector).
@@ -60,7 +60,7 @@ typedef struct _tag_IndexEntry { //One file or directory, must be exactly 512 by
 	ui64 uSize;				//In bytes, not used for directories. Its first half is where version 2 had all of it.
 	SYSFILETIME Created;		//In UTC, like Modified.
 	SYSFILETIME Modified;
-	uint uOwner;				//For users and permissions, which TediOS does not have yet: 0, and ignored.
+	uint uOwner;				//For users and permissions, which TightOS does not have yet: 0, and ignored.
 	uint uGroup;
 	uint uPermissions;
 	byte uReserved2[212];		//0.

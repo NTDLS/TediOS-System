@@ -1,8 +1,8 @@
 /*
     ioctl(), for the size of the console and for sockets. See Unix.cpp.
 */
-#ifndef _TEDIOS_SYS_IOCTL_H_
-#define _TEDIOS_SYS_IOCTL_H_
+#ifndef _TIGHTOS_SYS_IOCTL_H_
+#define _TIGHTOS_SYS_IOCTL_H_
 
 #ifdef __cplusplus
 extern "C" {

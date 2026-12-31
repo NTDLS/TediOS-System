@@ -3,9 +3,9 @@
 #define _ENTRY_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Creates the bootable images of TediOS, for Images\Build.bat: a CD (see CdImage.h) or a USB stick (see UsbImage.h). Both start on PCs with a BIOS and with
+    Creates the bootable images of TightOS, for Images\Build.bat: a CD (see CdImage.h) or a USB stick (see UsbImage.h). Both start on PCs with a BIOS and with
         UEFI (see FatImage.h). The same files always give exactly the same image. Also creates empty disks for Bochs (see BochsDisk.h).
-    It is built for TediOS and, with Tools\WindowsApi, for Windows.
+    It is built for TightOS and, with Tools\WindowsApi, for Windows.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -20,7 +20,7 @@
 #include "UsbImage.h"
 
 static const char HelpText[] =
-	"ImageBuilder: creates the bootable images of TediOS, and disks for Bochs.\n"
+	"ImageBuilder: creates the bootable images of TightOS, and disks for Bochs.\n"
 	"\n"
 	"Usage:\n"
 	"  ImageBuilder cd <image> <directory...> [--over <directory...>]\n"

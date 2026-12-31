@@ -157,7 +157,7 @@ static void SourcePath(const char *sScriptDirectory, const char *sPath, char *sO
 	{
 		*pChar = (*pChar == '/') ? '\\' : *pChar;	//As scripts written on Windows may have it.
 	}
-	//Without "." and "..": TediOS does not take them in a path, the shell takes them out before it asks for a file.
+	//Without "." and "..": TightOS does not take them in a path, the shell takes them out before it asks for a file.
 	char sNormal[APPLICATION_MAX_PATH];
 	if(FullPath(sOut, sNormal))
 	{
@@ -216,7 +216,7 @@ static bool AddFiles(COMPILER *pCompiler, const DataNode *pItem, const char *sSc
 
 	char sTarget[APPLICATION_MAX_PATH];
 	snprintf(sTarget, sizeof(sTarget), "%s", sTo ? sTo : "");
-	//"\..." is a place on the disk that TediOS started from, outside the directory of the application.
+	//"\..." is a place on the disk that TightOS started from, outside the directory of the application.
 	if(sTarget[0] == '\\')
 	{
 		const char *sRelative = sTarget + 1;
@@ -637,7 +637,7 @@ static bool AddRegistrations(COMPILER *pCompiler, const DataNode *pRoot, DataTex
 	uint uMinor;
 	if(sRequires && !SetupFiles::ReadVersion(sRequires, &uMajor, &uMinor))
 	{
-		return Fail(pCompiler, "\"requires\" is a version of TediOS, like 1.2", sRequires);
+		return Fail(pCompiler, "\"requires\" is a version of TightOS, like 1.2", sRequires);
 	}
 	for(uint uScript = 5; uScript < 7; uScript++)
 	{

@@ -3,5 +3,5 @@ version:
   name: "Notes"
   publisher: "NetworkDLS"
   description: "Notes."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Notes_16.png, Icons/Notes_32.png]

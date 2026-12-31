@@ -3,5 +3,5 @@ version:
   name: "CLibTest"
   publisher: "NetworkDLS"
   description: "Tests of the C library."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Test_16.png, Icons/Test_32.png]

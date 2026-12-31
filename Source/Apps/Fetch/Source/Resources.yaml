@@ -3,5 +3,5 @@ version:
   name: "Fetch"
   publisher: "NetworkDLS"
   description: "HTTP fetch utility."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Fetch_16.png, Icons/Fetch_32.png]

@@ -362,7 +362,7 @@ bool ResourceFile::Generate(const CODEOPTIONS &Options, String *pWhy, uint *pLin
 			Block += String(uPart ? " \"\\0\" " : "") + CodeFile::Quote(*pParts[uPart], true);
 		}
 		Source += Line + "//The version in the file itself, see Application/FileVersion.h. It is not loaded into memory.\r\n\r\n"
-			+ "#ifdef __ELF__\r\nstatic const char gVersionSection[] __attribute__((section(\".tedios.version,\\\"R\\\",@progbits#\"), used)) =\r\n\t"
+			+ "#ifdef __ELF__\r\nstatic const char gVersionSection[] __attribute__((section(\".tightos.version,\\\"R\\\",@progbits#\"), used)) =\r\n\t"
 			+ Block + ";\r\n#endif\r\n\r\n";
 	}
 	Header += String("}\r\n\r\n") + Line + "#endif\r\n";
@@ -370,8 +370,8 @@ bool ResourceFile::Generate(const CODEOPTIONS &Options, String *pWhy, uint *pLin
 	if(this->Icons.Count())
 	{
 		Source += Line + "//The icon of the application, see Imaging/ApplicationIcon.h. The end of the name of the section is for the assembler:"
-			" it is not loaded into memory.\r\n//The tools that are also built for Windows, like ApplicationBuilder, have none there: only an application of TediOS has this section.\r\n\r\n"
-			+ "#ifdef __ELF__\r\n#define ICON_SECTION\t__attribute__((section(\".tedios.icon,\\\"R\\\",@progbits#\"), used, aligned(8)))\r\n\r\n";
+			" it is not loaded into memory.\r\n//The tools that are also built for Windows, like ApplicationBuilder, have none there: only an application of TightOS has this section.\r\n\r\n"
+			+ "#ifdef __ELF__\r\n#define ICON_SECTION\t__attribute__((section(\".tightos.icon,\\\"R\\\",@progbits#\"), used, aligned(8)))\r\n\r\n";
 	}
 	for(uint uIcon = 0; uIcon < this->Icons.Count(); uIcon++)
 	{

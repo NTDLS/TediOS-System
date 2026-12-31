@@ -10,7 +10,7 @@
         if(pCode && pCode->Use(pCall, sPath)) ...
         CodeSession::Unlock();
 
-    The settings are those of the .vdproj file in the directory of a file or above it, or of a compile_flags.txt: that is how the source of TediOS has it.
+    The settings are those of the .vdproj file in the directory of a file or above it, or of a compile_flags.txt: that is how the source of TightOS has it.
     clangd only knows what it has read. So before a question about a name, Index() lets it read all files that contain it.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

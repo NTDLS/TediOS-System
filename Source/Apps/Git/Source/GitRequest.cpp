@@ -33,7 +33,7 @@ bool ParseAddress(const char *sText, WEBADDRESS *pOut)
 {
 	if(!Url::IsWeb(sText))
 	{
-		return Fail("Git on TediOS can not use this kind of address, only https:// and http://: %s", sText);
+		return Fail("Git on TightOS can not use this kind of address, only https:// and http://: %s", sText);
 	}
 	return Url::Parse(sText, pOut) || Fail("This address is not valid.");
 }

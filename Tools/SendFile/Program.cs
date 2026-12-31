@@ -4,19 +4,19 @@ using System.Diagnostics;
 namespace SendFile
 {
     /// <summary>
-    /// Sends a file to the application "comrecv" of TediOS, over a serial port of this PC or of a virtual machine.
+    /// Sends a file to the application "comrecv" of TightOS, over a serial port of this PC or of a virtual machine.
     /// </summary>
     internal static class Program
     {
         private const string HelpText = """
-            SendFile: sends a file to TediOS over a serial port. Start "comrecv" there.
+            SendFile: sends a file to TightOS over a serial port. Start "comrecv" there.
 
             Usage: SendFile <file> [port]
 
             The port is COM1, COM2 and so on, or the name of the pipe of a virtual machine. Without it, the second serial
             port of a running virtual machine is used, and otherwise the only serial port of this system.
 
-            Exit codes: 0 TediOS has saved the file, 1 it was not sent.
+            Exit codes: 0 TightOS has saved the file, 1 it was not sent.
             """;
 
         private static async Task<int> Main(string[] args)
@@ -30,7 +30,7 @@ namespace SendFile
             using var cancel = new CancellationTokenSource();
             Console.CancelKeyPress += (sender, e) =>
             {
-                e.Cancel = true;    //FileSender first tells TediOS that the rest will not come.
+                e.Cancel = true;    //FileSender first tells TightOS that the rest will not come.
                 cancel.Cancel();
             };
 
@@ -61,10 +61,10 @@ namespace SendFile
                 using (port)
                 {
                     Console.WriteLine($"Sending {Path.GetFileName(path)} ({data.Length:N0} bytes) to {portName}.");
-                    Console.WriteLine("Waiting for TediOS, start \"comrecv\" there. Ctrl+C stops.");
+                    Console.WriteLine("Waiting for TightOS, start \"comrecv\" there. Ctrl+C stops.");
                     await new FileSender(port.Stream, cancel.Token).SendAsync(data);
                 }
-                Console.WriteLine("Sent, TediOS has saved the file.");
+                Console.WriteLine("Sent, TightOS has saved the file.");
                 return 0;
             }
             catch (OperationCanceledException)

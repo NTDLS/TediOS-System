@@ -102,12 +102,12 @@ const char *StartErrorText(uint uResult)
 		case PROCESS_INVALID:
 			return "is not an application, or it is damaged";
 		case PROCESS_TOO_OLD:
-			snprintf(sText, sizeof(sText), "was built for an older TediOS than %u, build it again", TEDIOS_ABI_MAJOR);
+			snprintf(sText, sizeof(sText), "was built for an older TightOS than %u, build it again", TIGHTOS_ABI_MAJOR);
 			return sText;
 		case PROCESS_TOO_NEW:
 		{
 			const uint uVersion = (uint)SysCall(SYS_PROCESS_GETFAILEDVERSION);
-			snprintf(sText, sizeof(sText), "needs TediOS %u.%u or newer", TEDIOS_VERSION_MAJOR(uVersion), TEDIOS_VERSION_MINOR(uVersion));
+			snprintf(sText, sizeof(sText), "needs TightOS %u.%u or newer", TIGHTOS_VERSION_MAJOR(uVersion), TIGHTOS_VERSION_MINOR(uVersion));
 			return sText;
 		}
 		case PROCESS_NO_MEMORY:
@@ -562,12 +562,12 @@ static bool FindCommandFile(const char *sName, const char *sExtension, char *sOu
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//A batch file that also runs on Windows has names like "C:\Tools\bin\x86_64-elf-g++.exe". TediOS can not start such a file, but can have the same application: "g++".
+//A batch file that also runs on Windows has names like "C:\Tools\bin\x86_64-elf-g++.exe". TightOS can not start such a file, but can have the same application: "g++".
 //	Returns false if it is not one of those names.
 static bool TakeWindowsName(const char *sName, char *sOut)
 {
 	static const char sWindowsExtension[] = ".exe";
-	static const char sTarget[] = "x86_64-elf-";	//In front of the compilers that make files for TediOS on another system.
+	static const char sTarget[] = "x86_64-elf-";	//In front of the compilers that make files for TightOS on another system.
 	for(const char *sChar = sName; *sChar; sChar++)
 	{
 		sName = (*sChar == '\\' || *sChar == '/' || *sChar == ':') ? sChar + 1 : sName;
@@ -644,7 +644,7 @@ bool FindSystemFile(const char *sName, char *sOut)
 	{
 		if(!cDisks[uDisk])
 		{
-			continue; //TediOS started from a disk that it can not read.
+			continue; //TightOS started from a disk that it can not read.
 		}
 		sOut[0] = cDisks[uDisk];
 		strcpy(sOut + 1, ":\\");

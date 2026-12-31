@@ -1,8 +1,8 @@
 /*
     <limits.h> of Newlib, and what it leaves to the file of GCC: the limits of long long, which that one only defines for C.
 */
-#ifndef _TEDIOS_LIMITS_H_
-#define _TEDIOS_LIMITS_H_
+#ifndef _TIGHTOS_LIMITS_H_
+#define _TIGHTOS_LIMITS_H_
 
 #include_next <limits.h>
 

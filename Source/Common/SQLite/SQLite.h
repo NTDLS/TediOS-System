@@ -30,7 +30,7 @@
             }
         }
 
-    There are no exceptions in TediOS: what can fail gives false, and GetError() says why. A record set must be closed (or go out of
+    There are no exceptions in TightOS: what can fail gives false, and GetError() says why. A record set must be closed (or go out of
     scope) before the database it came from, so declare the database first. The names of fields are not case sensitive.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

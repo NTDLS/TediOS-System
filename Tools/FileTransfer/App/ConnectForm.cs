@@ -22,7 +22,7 @@ namespace FileTransfer
             hostComboBox.Text = host ?? (settings.RecentHosts.Count > 0 ? settings.RecentHosts[0] : "");
         }
 
-        public TediConnection? Connection { get; private set; }
+        public TightConnection? Connection { get; private set; }
         public string Host { get; private set; } = "";
         public int Port { get; private set; } = ProtocolInfo.DefaultPort;
         public string Password => passwordTextBox.Text;
@@ -58,7 +58,7 @@ namespace FileTransfer
             _attempt = new CancellationTokenSource();
             try
             {
-                Connection = await TediConnection.ConnectAsync(host, port, passwordTextBox.Text, _attempt.Token);
+                Connection = await TightConnection.ConnectAsync(host, port, passwordTextBox.Text, _attempt.Token);
                 Host = host;
                 Port = port;
                 DialogResult = DialogResult.OK;

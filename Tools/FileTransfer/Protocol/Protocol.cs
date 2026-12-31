@@ -1,7 +1,7 @@
 namespace FileTransfer.Protocol
 {
     /// <summary>
-    /// The messages of FILESERV on TediOS. The same numbers as Source/Apps/FileServ/Source/Protocol.h: change both.
+    /// The messages of FILESERV on TightOS. The same numbers as Source/Apps/FileServ/Source/Protocol.h: change both.
     /// See Documentation/Protocols/FileServ-Protocol.md.
     /// </summary>
     public enum MessageType : ushort
@@ -38,7 +38,7 @@ namespace FileTransfer.Protocol
         public const int ChallengeSize = 20;
     }
 
-    /// <summary>Error codes: the SFSERROR_* of the TediOS file system, then those of FILESERV.</summary>
+    /// <summary>Error codes: the SFSERROR_* of the TightOS file system, then those of FILESERV.</summary>
     public enum RemoteError : uint
     {
         None = 0,

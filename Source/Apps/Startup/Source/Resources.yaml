@@ -2,6 +2,6 @@ version:
   number: 1.0.0
   name: "Startup"
   publisher: "NetworkDLS"
-  description: "Changes which applications run when TediOS starts."
-  url: "https://github.com/NTDLS/TediOS-System"
+  description: "Changes which applications run when TightOS starts."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Startup_16.png, Icons/Startup_32.png]

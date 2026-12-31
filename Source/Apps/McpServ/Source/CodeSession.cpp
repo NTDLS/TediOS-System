@@ -228,7 +228,7 @@ bool CodeSession::Use(ToolCall *pCall, const char *sPath)
 		uNewCrc = Crc32(0, (const byte *)Text.Text(), Text.Length());
 		if(::Files::Name(NewPath).IsSameName(COMPILE_FLAGS))
 		{
-			//An application that brings its own C library, like all of TediOS.
+			//An application that brings its own C library, like all of TightOS.
 			New.Path = NewPath;
 			New.Standard = "gnu++98";
 			New.CompilerOptions = String("-ffreestanding ") + Text.Text();

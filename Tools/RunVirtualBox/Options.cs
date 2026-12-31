@@ -8,7 +8,7 @@ namespace RunVirtualBox
         /// <summary>The directory with the files of the machine, Emulators\VirtualBox.</summary>
         public required string Directory { get; init; }
 
-        public string Name { get; private set; } = "TediOS";
+        public string Name { get; private set; } = "TightOS";
 
         public int Cpus { get; private set; } = DefaultCpus;
 
@@ -29,7 +29,7 @@ namespace RunVirtualBox
 
         /// <summary>What Build.bat makes: the CD, or the image for a USB stick.</summary>
         public string SourceImagePath =>
-            Path.GetFullPath(Path.Combine(Debug ? @"..\..\Images\Debug" : @"..\..\Images", FromUsb ? "TediOS.img" : "TediOS.iso"), Directory);
+            Path.GetFullPath(Path.Combine(Debug ? @"..\..\Images\Debug" : @"..\..\Images", FromUsb ? "TightOS.img" : "TightOS.iso"), Directory);
 
         /// <summary>The copy that the machine uses, so that the CD can be built again while it runs.</summary>
         public string CDPath => Path.Combine(Directory, $"{Name}.iso");

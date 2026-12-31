@@ -348,7 +348,7 @@ void SshSession::OpenChannel(SshReader *pReader)
 		SshMessage Refuse(SSH_CHANNEL_REFUSE);
 		Refuse.Number(uClientNumber);
 		Refuse.Number(bSession ? REFUSED_TOO_MANY : REFUSED_FORBIDDEN);
-		Refuse.Text(bSession ? "There are too many channels." : "TediOS does not forward connections.");
+		Refuse.Text(bSession ? "There are too many channels." : "TightOS does not forward connections.");
 		Refuse.Text("");
 		this->Transport.Send(&Refuse);
 		return;

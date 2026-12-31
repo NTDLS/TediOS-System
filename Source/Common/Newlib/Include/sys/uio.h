@@ -1,8 +1,8 @@
 /*
     readv() and writev(). See Sockets.cpp.
 */
-#ifndef _TEDIOS_SYS_UIO_H_
-#define _TEDIOS_SYS_UIO_H_
+#ifndef _TIGHTOS_SYS_UIO_H_
+#define _TIGHTOS_SYS_UIO_H_
 
 #include <sys/types.h>
 

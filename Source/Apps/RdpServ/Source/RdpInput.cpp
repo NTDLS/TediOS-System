@@ -157,7 +157,7 @@ void RdpInput::Key(uint uCode, bool bReleased, bool bExtended, bool bPause)
 {
 	if(this->bPauseKey || bPause)
 	{
-		this->bPauseKey = bPause; //It comes as two keys, which are others alone. TediOS does not have it.
+		this->bPauseKey = bPause; //It comes as two keys, which are others alone. TightOS does not have it.
 		return;
 	}
 	if(uCode == 0 || uCode >= CODE_COUNT)

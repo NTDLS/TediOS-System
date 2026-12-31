@@ -176,7 +176,7 @@ void DiskManager::ShowDisk(ushort uIndex)
 
 		uY++;
 		printf(MENU_LEFT - 2, uY++, "Select an operation:");
-		printf(MENU_LEFT, uY++, "1) Format: an empty TediOS disk");
+		printf(MENU_LEFT, uY++, "1) Format: an empty TightOS disk");
 		printf(MENU_LEFT, uY++, "2) Wipe: overwrite everything with zeros");
 		printf(MENU_LEFT, uY++, "X) Back");
 		printf(MENU_LEFT - 2, uY += 1, "Option: ");
@@ -212,7 +212,7 @@ void DiskManager::Erase(ushort uIndex, bool bWipe)
 	PhysicalDisks::Describe(pDisk, sText, sizeof(sText));
 	if(pDisk->bSystem)
 	{
-		this->Alert("TediOS runs from this disk, so it can not be erased. Press any key.", RED);
+		this->Alert("TightOS runs from this disk, so it can not be erased. Press any key.", RED);
 		return;
 	}
 

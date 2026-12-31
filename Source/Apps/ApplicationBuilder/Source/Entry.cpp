@@ -3,8 +3,8 @@
 #define _ENTRY_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Builds the kernel, applications and libraries of TediOS, for Source\Common\BuildApplication.bat and for Build.bat in the root. See Builder.h for how. It
-        is built for TediOS and, with Tools\WindowsApi, for Windows.
+    Builds the kernel, applications and libraries of TightOS, for Source\Common\BuildApplication.bat and for Build.bat in the root. See Builder.h for how. It
+        is built for TightOS and, with Tools\WindowsApi, for Windows.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -17,9 +17,9 @@
 #define WAIT_FOR_OTHER	500	//Milliseconds.
 
 static const char HelpText[] =
-	"ApplicationBuilder: compiles the kernel, applications and libraries of TediOS.\n"
+	"ApplicationBuilder: compiles the kernel, applications and libraries of TightOS.\n"
 	"\n"
-	"Usage: ApplicationBuilder <directory of TediOS> <list> [--debug] [--all] [--clean]\n"
+	"Usage: ApplicationBuilder <directory of TightOS> <list> [--debug] [--all] [--clean]\n"
 	"\n"
 	"The list is a text file with a line for each project or solution of Visual Dev: \"file.vdproj\" [options].\n"
 	"Or, for the kernel and what has no project: \"directory\" NAME [directories in Common that it also uses]. Kernel is the kernel.\n"

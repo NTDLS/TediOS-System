@@ -1,7 +1,7 @@
 # Batch files
 
-The [shell](Shell.md) runs `.bat` files, with the commands and the syntax of Windows. So a batch file can work on both, and that is what it is for: `Build.bat` of TediOS is the
-same file on Windows and [in TediOS](Building.md#in-tedios).
+The [shell](Shell.md) runs `.bat` files, with the commands and the syntax of Windows. So a batch file can work on both, and that is what it is for: `Build.bat` of TightOS is the
+same file on Windows and [in TightOS](Building.md#in-tightos).
 
 ```bat
 @ECHO OFF
@@ -63,14 +63,14 @@ In a line, `^` makes the next character a part of the text. At the end of a line
 | `%~dp0`, `%~nx1`, `%%~fA` | Parts of a path: `d` the disk, `p` the directory, `n` the name, `x` the extension, `f` all of it. `z` is the size of the file |
 | `%ERRORLEVEL%`, `%CD%`, `%RANDOM%` | The last exit code, the current directory, a number up to 32767 |
 | `%TEMP%` | A directory for temporary files. It is made when it is used first |
-| `%OS%` | `TediOS`. On Windows it is `Windows_NT` |
+| `%OS%` | `TightOS`. On Windows it is `Windows_NT` |
 | `%%` | A `%` |
 
 As on Windows, the variables of a block are replaced before any of it runs.
 
 ## Different from Windows
 
-- **Names of applications.** `x86_64-elf-objcopy.exe` and `"%TOOLS%\nasm.exe"` start `objcopy` and `nasm` of TediOS, wherever `TOOLS` is: the directory, `.exe` and the
+- **Names of applications.** `x86_64-elf-objcopy.exe` and `"%TOOLS%\nasm.exe"` start `objcopy` and `nasm` of TightOS, wherever `TOOLS` is: the directory, `.exe` and the
   `x86_64-elf-` in front do not count. `if exist` is true for a name with `.exe` when there is such an application. So a batch file with the
   tools of Windows in it needs no change.
 - **Spaces at the end** of a command do not count: `echo one & echo two` displays `one` without the space.

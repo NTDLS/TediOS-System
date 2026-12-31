@@ -1,7 +1,7 @@
 ; ============================================================
 ; File: DiskBoot.asm
 ;
-; Purpose: Starts TediOS from a hard disk or a USB stick.
+; Purpose: Starts TightOS from a hard disk or a USB stick.
 ;
 ; The BIOS loads only the first sector of the disk to 0x7C00 and starts it. It loads Loader.asm from the sectors that
 ;	follow to LOADER_ADDRESS, and starts it.
@@ -84,7 +84,7 @@ Halt:
 ; ============================================================
 
 ErrorText	DB "The boot disk could not be read.", 0
-OldText		DB "The BIOS is too old to start TediOS from this disk.", 0
+OldText		DB "The BIOS is too old to start TightOS from this disk.", 0
 BootDrive	DB 0
 
 ALIGN 4

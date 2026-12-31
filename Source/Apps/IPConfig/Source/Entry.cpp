@@ -8,7 +8,7 @@
         IPCONFIG                                    Displays the card and the addresses.
         IPCONFIG /RENEW                             Asks DHCP for an address.
         IPCONFIG /RELOAD                            Uses C:\System\Network.yaml again, after changing it.
-        IPCONFIG /STATIC ip [mask [gateway [dns...]]]  Sets a fixed address until TediOS starts again.
+        IPCONFIG /STATIC ip [mask [gateway [dns...]]]  Sets a fixed address until TightOS starts again.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

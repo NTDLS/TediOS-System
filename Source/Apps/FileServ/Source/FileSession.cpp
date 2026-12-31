@@ -227,7 +227,7 @@ bool FileSession::OnHello(Packet *pIn)
 
 	Packet Out(MSG_OK);
 	Out.PutUInt(FILESERV_VERSION);
-	Out.PutString("TediOS FILESERV");
+	Out.PutString("TightOS FILESERV");
 	Out.PutBool(bPassword);
 	Out.PutBytes(this->Challenge, PACKET_CHALLENGE_SIZE);
 	return this->Send(pIn, &Out);
@@ -679,7 +679,7 @@ bool FileSession::OnSystem(Packet *pIn)
 	SYSMEMORYINFO Memory;
 	GetMemoryInfo(&Memory);
 	Packet Out(MSG_OK);
-	Out.PutUInt(TEDIOS_VERSION(TEDIOS_ABI_MAJOR, TEDIOS_ABI_MINOR)); //The system that runs: FileServ comes with it.
+	Out.PutUInt(TIGHTOS_VERSION(TIGHTOS_ABI_MAJOR, TIGHTOS_ABI_MINOR)); //The system that runs: FileServ comes with it.
 	Out.PutString(sIp);
 	Out.PutUInt(GetCpuCount());
 	Out.PutUInt64((ui64)Memory.uPageCount * Memory.uPageSize);

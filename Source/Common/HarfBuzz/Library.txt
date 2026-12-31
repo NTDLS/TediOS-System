@@ -11,7 +11,7 @@ option -ffunction-sections
 option -fdata-sections
 option -Wa,-mrelax-relocations=no
 
-define __TediOS__=1
+define __TightOS__=1
 cpp-option -std=gnu++17
 cpp-option -fno-exceptions
 cpp-option -fno-rtti

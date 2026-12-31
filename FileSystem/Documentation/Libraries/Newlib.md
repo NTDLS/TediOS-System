@@ -1,6 +1,6 @@
 # Newlib
 
-The whole C standard library, for applications from others: [newlib](https://sourceware.org/newlib/) 4.6.0, on top of TediOS. An application that uses it is
+The whole C standard library, for applications from others: [newlib](https://sourceware.org/newlib/) 4.6.0, on top of TightOS. An application that uses it is
 written like on other systems: it has a `main()`, includes `<stdio.h>`, and opens files with `fopen()`. It is `NEWLIB.BXL`.
 
 ```c
@@ -29,21 +29,21 @@ Its [project](../Guide/Building.md#the-project-of-an-application) names the libr
 "linker": { "libraries": ["Newlib"] }
 ```
 
-`clibtest` tests it, and `threadtest` its threads together with those of C++, see [Applications](../Guide/Applications.md). In TediOS, [`tcc`](TinyCC.md) and [`gcc`](GCC.md) compile for it: its headers are in `\Apps\VisualDev\Development\Includes`.
+`clibtest` tests it, and `threadtest` its threads together with those of C++, see [Applications](../Guide/Applications.md). In TightOS, [`tcc`](TinyCC.md) and [`gcc`](GCC.md) compile for it: its headers are in `\Apps\VisualDev\Development\Includes`.
 
 ## Which C library
 
 | | Newlib | [CRuntime](CRuntime.md) |
 |---|---|---|
-| For | Whole applications from others | Libraries from others, like SQLite, that are used by applications of TediOS |
+| For | Whole applications from others | Libraries from others, like SQLite, that are used by applications of TightOS |
 | Has | Everything of C, and much of POSIX | About 60 functions |
-| Starts at | `main()` | `ApplicationMain()`, like all of TediOS |
+| Starts at | `main()` | `ApplicationMain()`, like all of TightOS |
 | Used by | What names it | What needs it, by itself |
 
 An application or a library uses one of the two. That is why Newlib is never used by itself: the functions have the same names. A library of C code for
 applications with Newlib has the line `uses Newlib` in its [`Library.txt`](README.md#sources-in-several-directories).
 
-The code of TediOS uses neither, it has the [API](../API/README.md).
+The code of TightOS uses neither, it has the [API](../API/README.md).
 
 ## What is there
 
@@ -54,17 +54,17 @@ The code of TediOS uses neither, it has the [API](../API/README.md).
 - Time zones, `strftime()`, `strptime()`, `clock()`, `clock_gettime()`, `nanosleep()`.
 - `setlocale()` with `C.UTF-8`, and `wchar_t`.
 - `errno`, `strtok()` and the like for each thread.
-- POSIX threads: `pthread_create()`, mutexes, conditions, read-write locks, barriers, spinlocks, keys and `pthread_once()`. They are the [threads of TediOS](../API/Threads.md) underneath.
+- POSIX threads: `pthread_create()`, mutexes, conditions, read-write locks, barriers, spinlocks, keys and `pthread_once()`. They are the [threads of TightOS](../API/Threads.md) underneath.
 - Semaphores (`semaphore.h`), UTF-16 and UTF-32 (`uchar.h`), the CPU time of a thread with `CLOCK_THREAD_CPUTIME_ID`, and [`pthread_np.h`](#pthread_nph).
 - `mmap()` for files and memory, `statvfs()`, `uname()`, `getrlimit()`, and `ioctl()` with `TIOCGWINSZ` for the size of the console.
 - `getppid()`, `chown()`, `getgrgid()`, `dirfd()`, `fstatat()`, `utimensat()`, `futimens()` and `timespec_get()`. A directory has no owner or group,
   so `chown()` changes nothing.
-- `malloc()` with the heap of TediOS, so C and C++ code can free what the other allocated. `posix_memalign()` too.
+- `malloc()` with the heap of TightOS, so C and C++ code can free what the other allocated. `posix_memalign()` too.
 - C++. With [LibStdCxx](GCC.md#the-c-library-in-the-build-on-the-pc) also exceptions and the C++ library. The constructors of global objects run before `main()`, and the destructors at the end.
 - The attributes `constructor` and `destructor` for functions, in C too.
 - [Sockets](#sockets), `poll()`, `select()`, `socketpair()`, `pipe()` and the names of systems.
 
-## How TediOS does it
+## How TightOS does it
 
 | What | How |
 |---|---|
@@ -78,10 +78,10 @@ The code of TediOS uses neither, it has the [API](../API/README.md).
 | Writing past the end | Fills the gap with zeros. They are written, so a large gap takes time and space |
 | `rename()` | Replaces the file that has the new name. Not to another disk: `EXDEV` |
 | `st_ino` | A number made of the path |
-| `st_atime`, `st_ctime` | The time of the last change, the only one that TediOS has |
+| `st_atime`, `st_ctime` | The time of the last change, the only one that TightOS has |
 | Permissions | A read-only file has no `w`. `chmod()` can not change that |
 | Ctrl+C | `SIGINT`, the next time that the process reads, writes or sleeps. Without a handler the process exits with 130 |
-| `link()`, `symlink()` | Always `EPERM`: TediOS has no links |
+| `link()`, `symlink()` | Always `EPERM`: TightOS has no links |
 | Other signals | Only from the process itself, with `raise()` and `alarm()`. All threads have the same handlers. The handler of `sigaction()` can have three parameters, `SA_SIGINFO` |
 | `mmap()` of a file | Reads the whole part of the file at once. `munmap()` or `msync()` writes it, with `MAP_SHARED` and `PROT_WRITE`. No `MAP_FIXED` |
 | `mmap()` with `MAP_ANONYMOUS` | [Memory](../API/Memory.md) of its own: `MAP_FIXED`, `PROT_NONE`, which only reserves, `mprotect()` of single pages and `munmap()` of a part |
@@ -99,7 +99,7 @@ An application also starts on a new line: the cursor is still behind its command
 
 ## Sockets
 
-A socket is a file number: `read()`, `write()`, `close()`, `fcntl()` and `fstat()` work with it. They are the [network of TediOS](../API/Network.md)
+A socket is a file number: `read()`, `write()`, `close()`, `fcntl()` and `fstat()` work with it. They are the [network of TightOS](../API/Network.md)
 underneath. The headers are the usual ones: `sys/socket.h`, `netinet/in.h`, `netinet/tcp.h`, `arpa/inet.h`, `netdb.h`, `poll.h`, `sys/select.h` and
 `sys/uio.h`.
 
@@ -153,9 +153,9 @@ int pthread_getregisters_np(pthread_t id, struct pthread_registers_np *registers
 char getbootdisk_np(void);
 ```
 
-The letter of the disk that TediOS started from, like `'C'`, for the files in its `System` directory. Not every system has it on `C:`.
+The letter of the disk that TightOS started from, like `'C'`, for the files in its `System` directory. Not every system has it on `C:`.
 
-## Headers that TediOS adds
+## Headers that TightOS adds
 
 | Header | What it has |
 |---|---|
@@ -175,14 +175,14 @@ is written as in the [shell](../Guide/Shell.md).
 
 ## Together with the API
 
-The headers of TediOS and those of the C library work together, in any order:
+The headers of TightOS and those of the C library work together, in any order:
 
 ```cpp
 #include <stdio.h>
 #include "Common/Application/API.h"
 ```
 
-What both have, like `printf()` and `malloc()`, comes from the C library then: `HAS_C_LIBRARY` in `Source/Common/Types.h` does that. In TediOS, the header is
-`<TediOS/API.h>`, see [the SDK](../Guide/SDK.md).
+What both have, like `printf()` and `malloc()`, comes from the C library then: `HAS_C_LIBRARY` in `Source/Common/Types.h` does that. In TightOS, the header is
+`<TightOS/API.h>`, see [the SDK](../Guide/SDK.md).
 
 `Source/Common/Newlib/README.txt` says where newlib comes from, what is changed in it, and how to update it.

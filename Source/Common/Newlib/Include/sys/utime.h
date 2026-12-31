@@ -11,7 +11,7 @@ extern "C" {
 #endif
 
 struct utimbuf {
-	time_t actime;		/* TediOS does not keep when a file was read. */
+	time_t actime;		/* TightOS does not keep when a file was read. */
 	time_t modtime;
 };
 

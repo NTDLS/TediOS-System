@@ -6,7 +6,7 @@
 
 #include <stddef.h>
 
-#ifdef __cplusplus //A header from others in the C++ code of TediOS, which has functions of its own with these names.
+#ifdef __cplusplus //A header from others in the C++ code of TightOS, which has functions of its own with these names.
 #include "../STDLib.H"
 #else
 

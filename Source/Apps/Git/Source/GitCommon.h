@@ -23,7 +23,7 @@
 #define ID_BYTES		20
 #define ID_TEXT_SIZE	41						//As text, with the 0.
 #define ID_SHORT		7						//Digits that are displayed.
-#define GIT_AGENT		"git/2.0-TediOS"		//Servers want to see "git/" first.
+#define GIT_AGENT		"git/2.0-TightOS"		//Servers want to see "git/" first.
 #define MAX_OBJECT_SIZE	(1024u * 1024 * 1024)	//An object has to fit in the memory.
 
 //The numbers are those in a pack.
@@ -38,7 +38,7 @@
 #define MODE_TREE		0040000
 #define MODE_FILE		0100644
 #define MODE_EXECUTABLE	0100755
-#define MODE_LINK		0120000		//A symbolic link: a file with the path in it, as TediOS has no links.
+#define MODE_LINK		0120000		//A symbolic link: a file with the path in it, as TightOS has no links.
 #define MODE_MODULE		0160000		//Another repository, only its id is here.
 
 typedef struct _tag_Object_Id {

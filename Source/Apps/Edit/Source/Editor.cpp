@@ -133,7 +133,7 @@ void Editor::Run(void)
 	{
 		WaitForInput();
 
-		//CTRL+C is not a key in TediOS, it only sets this.
+		//CTRL+C is not a key in TightOS, it only sets this.
 		if(Keyboard::KillCommand())
 		{
 			Keyboard::KillCommand(false);

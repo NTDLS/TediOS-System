@@ -17,7 +17,7 @@
 #define SETTINGS_FILE		"Settings.yaml"
 #define CERTIFICATE_FILE	"Certificate.pem"
 #define KEY_FILE			"Key.pem"
-#define SERVER_NAME			"TediOS"
+#define SERVER_NAME			"TightOS"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

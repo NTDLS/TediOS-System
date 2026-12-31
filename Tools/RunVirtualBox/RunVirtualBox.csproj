@@ -6,7 +6,7 @@
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <RootNamespace>RunVirtualBox</RootNamespace>
-        <AssemblyTitle>RunVirtualBox: starts TediOS in a VirtualBox virtual machine</AssemblyTitle>
+        <AssemblyTitle>RunVirtualBox: starts TightOS in a VirtualBox virtual machine</AssemblyTitle>
     </PropertyGroup>
 
 </Project>

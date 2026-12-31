@@ -4,4 +4,4 @@ version:
   name: "AX88179"
   publisher: "NetworkDLS"
   description: "The AX88179 driver."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"

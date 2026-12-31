@@ -3,10 +3,10 @@
 #define _RDPSERV_RDPCLIPBOARD_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The clipboard of the client and that of TediOS as one, for text and files: the channel "cliprdr" of the document MS-RDPECLIP.
+    The clipboard of the client and that of TightOS as one, for text and files: the channel "cliprdr" of the document MS-RDPECLIP.
 
     Each side tells the other one that something was copied, and in which formats. The other one then asks for it. Windows does that when somebody pastes.
-        TediOS does it at once, because its clipboard always has the text itself, or the paths of the files. What is in the files comes when they are
+        TightOS does it at once, because its clipboard always has the text itself, or the paths of the files. What is in the files comes when they are
         pasted, see RdpFilesIn.h and RdpFilesOut.h.
     A text can be long, so it is converted while it arrives.
 */
@@ -92,7 +92,7 @@ private:
 	uint uType;
 	uint uFlags;
 	uint uLeft;					//Bytes of it that have not come yet.
-	TextBuffer Body;			//The text, ready for TediOS, or what else is in the message.
+	TextBuffer Body;			//The text, ready for TightOS, or what else is in the message.
 	uint uUnit;					//A part of a character: the first byte, and the first of two units.
 	bool bHalf;
 	uint uHighUnit;

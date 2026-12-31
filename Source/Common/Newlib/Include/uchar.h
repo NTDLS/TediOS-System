@@ -1,8 +1,8 @@
 /*
     The characters of UTF-16 and UTF-32 of C11. The other text is UTF-8, with "C.UTF-8" as locale. See Unicode.cpp.
 */
-#ifndef _TEDIOS_UCHAR_H_
-#define _TEDIOS_UCHAR_H_
+#ifndef _TIGHTOS_UCHAR_H_
+#define _TIGHTOS_UCHAR_H_
 
 #include <stddef.h>
 #include <stdint.h>

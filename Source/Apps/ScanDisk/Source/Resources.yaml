@@ -3,5 +3,5 @@ version:
   name: "ScanDisk"
   publisher: "NetworkDLS"
   description: "Checks a disk for problems, and repairs them."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/ScanDisk_16.png, Icons/ScanDisk_32.png]

@@ -284,7 +284,7 @@ bool Copier::GetTree(const char *sFrom, const SFTPINFO *pInfo, const char *sTo, 
 			char sPrintable[SFTP_HANDLE_SIZE * 2];
 			strcpy(sPrintable, pName->sName);
 			SshTransport::MakePrintable(sPrintable);
-			bGood = this->Failed(sPrintable, "TediOS can not have a file with this name");
+			bGood = this->Failed(sPrintable, "TightOS can not have a file with this name");
 			continue;
 		}
 		if((pName->Info.uMode & SFTP_MODE_KIND) == SFTP_MODE_LINK)
@@ -358,7 +358,7 @@ bool Copier::FromServer(const char *sFrom, const char *sTo, bool bDirectory)
 			bCopied = bCopied && (!bInside || Join(sTo, '\\', sName, sLocal, sizeof(sLocal)));
 			if(!bCopied)
 			{
-				bGood = this->Failed(sFrom, "TediOS can not have a file with this name");
+				bGood = this->Failed(sFrom, "TightOS can not have a file with this name");
 			}
 			else if(!this->pFiles->GetInfo(sPath, &Found))
 			{
@@ -382,7 +382,7 @@ bool Copier::FromServer(const char *sFrom, const char *sTo, bool bDirectory)
 			{
 				sName = LastPart(sPath);
 			}
-			//The disk of a TediOS, or the root, has none: then its files go into the directory itself.
+			//The disk of a TightOS, or the root, has none: then its files go into the directory itself.
 			if(!IsGoodName(sName))
 			{
 				strcpy(sLocal, sTo);

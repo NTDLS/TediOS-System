@@ -3,7 +3,7 @@ version:
   name: "Preferences"
   publisher: "NetworkDLS"
   description: "The settings of the user."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Preferences_16.png, Icons/Preferences_32.png]
 images:
   Folder16: Icons/Folder_16.png

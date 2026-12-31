@@ -3,5 +3,5 @@ version:
   name: "SetupEditor"
   publisher: "NetworkDLS"
   description: "Writes and compiles setup scripts."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/SetupEditor_16.png, Icons/SetupEditor_32.png]

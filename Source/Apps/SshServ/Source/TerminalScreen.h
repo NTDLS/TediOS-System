@@ -3,7 +3,7 @@
 #define _SSHSERV_TERMINALSCREEN_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Displays a hosted console (see HostedConsole.h) on a terminal somewhere else. An application of TediOS does not print sequences for a
+    Displays a hosted console (see HostedConsole.h) on a terminal somewhere else. An application of TightOS does not print sequences for a
         terminal, it changes characters and colors on its screen. This keeps what the terminal displays, compares it with the
         screen, and makes the text that changes the one into the other, with the sequences of xterm (ECMA-48).
 

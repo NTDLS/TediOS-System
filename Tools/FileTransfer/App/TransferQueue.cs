@@ -24,7 +24,7 @@ namespace FileTransfer
         public string LocalPath { get; }
         public long Size { get; }
         public bool Replace { get; }
-        public DateTime? Modified { get; }      //Of the file on TediOS, given to the downloaded one.
+        public DateTime? Modified { get; }      //Of the file on TightOS, given to the downloaded one.
         public long Done { get; set; }
         public TransferState State { get; set; }
         public string Message { get; set; } = "";
@@ -46,12 +46,12 @@ namespace FileTransfer
     internal sealed class TransferQueue : IDisposable
     {
         private readonly Queue<TransferItem> _waiting = new();
-        private readonly Func<CancellationToken, Task<TediConnection>> _connect;
-        private TediConnection? _connection;
+        private readonly Func<CancellationToken, Task<TightConnection>> _connect;
+        private TightConnection? _connection;
         private bool _running;
         private CancellationTokenSource _stop = new();
 
-        public TransferQueue(Func<CancellationToken, Task<TediConnection>> connect)
+        public TransferQueue(Func<CancellationToken, Task<TightConnection>> connect)
         {
             _connect = connect;
         }
@@ -131,7 +131,7 @@ namespace FileTransfer
                     Changed?.Invoke(item);
                 }
             });
-            string partial = item.LocalPath + ".tedipart";
+            string partial = item.LocalPath + ".tightpart";
             try
             {
                 if (_connection == null || !_connection.IsConnected)

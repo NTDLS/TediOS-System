@@ -36,8 +36,8 @@ The kernel's desktop (`Desktop::GetInfo()` and the rest of that API) keeps its n
 | `Apps\Desktop` | `TaskMenu.yaml`, `Seen.yaml`, `Habits.yaml`, icon places, `Desktop\`, `TaskMenu\`, `Taskbar\` | unchanged |
 
 - The paths are in `FileTools` (`DesktopSettings`, `ViewSettings`, `TaskMenuSettings`, `TaskPins`, `TaskSearch`), in `Forms\FileDialog.cpp` and in Desktop itself.
-- **Other repositories** put their shortcuts into `Apps\Desktop\TaskMenu`: TediOS-Browser (1), TediOS-Games (18) and TediOS-VisualDev (1). They move to `Apps\Explore\TaskMenu`.
-- There is no migration: the PCs that run TediOS are formatted and installed again.
+- **Other repositories** put their shortcuts into `Apps\Desktop\TaskMenu`: TightOS-Browser (1), TightOS-Games (18) and TightOS-VisualDev (1). They move to `Apps\Explore\TaskMenu`.
+- There is no migration: the PCs that run TightOS are formatted and installed again.
 
 ## 4. Documentation
 

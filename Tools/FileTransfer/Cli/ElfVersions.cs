@@ -4,7 +4,7 @@ using System.Text;
 namespace FileTransfer.Cli
 {
     /// <summary>
-    /// What an application or library of TediOS says about versions: its own, those of the libraries that it was linked with, and the one of TediOS
+    /// What an application or library of TightOS says about versions: its own, those of the libraries that it was linked with, and the one of TightOS
     /// that it was built for. The kernel only starts an application when all of them are right, see Kernel\Libraries.md in the documentation.
     /// </summary>
     internal sealed class ElfVersions
@@ -12,7 +12,7 @@ namespace FileTransfer.Cli
         private const uint NoteSection = 7;                 //SHT_NOTE
         private const uint DefinitionSection = 0x6FFFFFFD;  //SHT_GNU_verdef
         private const uint NeedSection = 0x6FFFFFFE;        //SHT_GNU_verneed
-        private const uint VersionNote = 1;                 //ELFNOTE_VERSION, of the name "TediOS"
+        private const uint VersionNote = 1;                 //ELFNOTE_VERSION, of the name "TightOS"
 
         private readonly byte[] _data;
 
@@ -27,7 +27,7 @@ namespace FileTransfer.Cli
         /// <summary>The files of the libraries that it uses, like FORMS.BXL, with the version it was linked with.</summary>
         public Dictionary<string, string> Needed { get; } = new(StringComparer.OrdinalIgnoreCase);
 
-        /// <summary>The version of TediOS that it was built for, as TEDIOS_VERSION() has it: Major in the upper 16 bits.</summary>
+        /// <summary>The version of TightOS that it was built for, as TIGHTOS_VERSION() has it: Major in the upper 16 bits.</summary>
         public uint? System { get; private set; }
 
         /// <param name="name">For the message when the file is not a right one.</param>
@@ -40,7 +40,7 @@ namespace FileTransfer.Cli
             }
             catch (Exception ex) when (ex is ArgumentException or OverflowException or InvalidDataException)
             {
-                throw new InvalidDataException($"{name} is not an application or library of TediOS.");
+                throw new InvalidDataException($"{name} is not an application or library of TightOS.");
             }
             return versions;
         }
@@ -105,7 +105,7 @@ namespace FileTransfer.Cli
                 int nameSize = (int)Number32(start);
                 int size = (int)Number32(start + 4);
                 int value = start + 12 + (nameSize + 3) / 4 * 4;
-                if (Number32(start + 8) == VersionNote && size == 8 && Text(start + 12) == "TediOS")
+                if (Number32(start + 8) == VersionNote && size == 8 && Text(start + 12) == "TightOS")
                 {
                     System = Number32(value) << 16 | Number32(value + 4);
                 }

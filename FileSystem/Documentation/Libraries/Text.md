@@ -27,7 +27,7 @@ extern "C" int ApplicationMain(void)
 		printf("\n%s, line %u", Settings.ErrorText(), Settings.ErrorLine());
 		return 1;
 	}
-	printf("\n%s on port %d", Settings.GetText("server.name", "TediOS"), Settings.GetInt("server.port", 80));
+	printf("\n%s on port %d", Settings.GetText("server.name", "TightOS"), Settings.GetInt("server.port", 80));
 
 	//Each item of a list.
 	const DataNode *pUsers = Settings.Find("users");
@@ -171,7 +171,7 @@ read whole first, so `Load()` needs its size once more while it reads.
 | `char *Take()` | The text, for the caller to `free()`. The buffer is empty then |
 | `bool Reserve(uint uMore)`<br>`char *Data()`<br>`void SetLength(uint uLength)` | Room to write into directly |
 
-`Charset` takes care of text from elsewhere. Text of TediOS is [UTF-8](../API/Text.md), and so is most of the rest:
+`Charset` takes care of text from elsewhere. Text of TightOS is [UTF-8](../API/Text.md), and so is most of the rest:
 
 | Function | What it does |
 |---|---|
@@ -194,13 +194,13 @@ extern "C" int ApplicationMain(void)
 	TextBuffer Out;
 	JsonWriter Json(&Out);
 	Json.BeginObject();
-	Json.AddText("name", "TediOS");
+	Json.AddText("name", "TightOS");
 	Json.BeginList("ports");
 	Json.AddNumber(NULL, 80);
 	Json.AddNumber(NULL, 8080);
 	Json.EndList();
 	Json.EndObject();
-	printf("%s\n", Out.Text());		//{"name":"TediOS","ports":[80,8080]}
+	printf("%s\n", Out.Text());		//{"name":"TightOS","ports":[80,8080]}
 	return 0;
 }
 ```
@@ -211,7 +211,7 @@ What is in an object has a name, and what is in a list has `NULL` instead.
 |---|---|
 | `JsonWriter(TextBuffer *pOut)` | It must stay |
 | `void BeginObject(const char *sName = NULL)`<br>`void EndObject()`<br>`void BeginList(const char *sName = NULL)`<br>`void EndList()` | An object or a list |
-| `void AddText(const char *sName, const char *sText)` | Text in the characters of the font, as all text of TediOS. `NULL` becomes `null` |
+| `void AddText(const char *sName, const char *sText)` | Text in the characters of the font, as all text of TightOS. `NULL` becomes `null` |
 | `void AddUTF8(const char *sName, const char *pText, uint uLength)` | Text that is UTF-8. Bytes that are not are taken as Windows-1252 |
 | `void AddNumber(const char *sName, si64 iValue)`<br>`void AddBool(const char *sName, bool bValue)` | |
 | `void AddRaw(const char *sName, const char *sJson)` | Something that is JSON already, like `null` or `1.5` |
@@ -227,7 +227,7 @@ What is in an object has a name, and what is in a list has `NULL` instead.
 
 extern "C" int ApplicationMain(void)
 {
-	const char *sLine = "Version 2.15 of TediOS";
+	const char *sLine = "Version 2.15 of TightOS";
 	Regex Pattern;
 	if(!Pattern.Compile("\\d+\\.\\d+"))
 	{
@@ -243,7 +243,7 @@ extern "C" int ApplicationMain(void)
 	TextBuffer Out;
 	Pattern.Compile("(\\d+)\\.(\\d+)");
 	Pattern.Replace(sLine, strlen(sLine), "$1 and $2", &Out);
-	printf("%s\n", Out.Text());	//Version 2 and 15 of TediOS
+	printf("%s\n", Out.Text());	//Version 2 and 15 of TightOS
 	return 0;
 }
 ```

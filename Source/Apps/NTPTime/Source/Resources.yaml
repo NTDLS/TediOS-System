@@ -3,5 +3,5 @@ version:
   name: "NTPTime"
   publisher: "NetworkDLS"
   description: "Network time protocol utility."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/NTPTime_16.png, Icons/NTPTime_32.png]

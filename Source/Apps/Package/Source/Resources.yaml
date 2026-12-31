@@ -3,5 +3,5 @@ version:
   name: "Package"
   publisher: "NetworkDLS"
   description: "Compiles a setup script into a setup file."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Package_16.png, Icons/Package_32.png]

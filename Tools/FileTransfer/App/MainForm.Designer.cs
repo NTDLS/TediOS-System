@@ -366,7 +366,7 @@ namespace FileTransfer
 			connectButton.Name = "connectButton";
 			connectButton.Size = new Size(56, 22);
 			connectButton.Text = "Connect";
-			connectButton.ToolTipText = "Connect to a TediOS system (Ctrl+N)";
+			connectButton.ToolTipText = "Connect to a TightOS system (Ctrl+N)";
 			connectButton.Click += Connect_Click;
 			//
 			// toolSeparator1

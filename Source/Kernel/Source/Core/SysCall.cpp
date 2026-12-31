@@ -1849,7 +1849,7 @@ static uintptr_t Dispatch(struct regs *r)
 			GetFailedLibrary((char *)uP1, uP2);
 			break;
 		case SYS_SYSTEM_GETVERSION:
-			uResult = TEDIOS_VERSION(TEDIOS_ABI_MAJOR, TEDIOS_ABI_MINOR);
+			uResult = TIGHTOS_VERSION(TIGHTOS_ABI_MAJOR, TIGHTOS_ABI_MINOR);
 			break;
 		case SYS_PROCESS_GETFAILEDVERSION:
 			uResult = GetFailedVersion();

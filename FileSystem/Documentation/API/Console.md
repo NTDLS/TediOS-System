@@ -55,7 +55,7 @@ extern "C" int ApplicationMain(void)
 
 [What the formats can be](Text.md#printf-and-snprintf) is less than in other systems.
 
-The numbers of the second one have to be `ushort` or a constant. The applications of TediOS start their text with `\n` and not end with it,
+The numbers of the second one have to be `ushort` or a constant. The applications of TightOS start their text with `\n` and not end with it,
 like `printf("\nDone.")`, since the prompt does the same.
 
 ## Colors

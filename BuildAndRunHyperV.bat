@@ -1,5 +1,5 @@
 @ECHO OFF
-REM Builds everything, then starts the boot CD in the Hyper-V virtual machine "TediOS" and displays its log.
+REM Builds everything, then starts the boot CD in the Hyper-V virtual machine "TightOS" and displays its log.
 REM With "debug", it is the Debug build instead of Release, see Build.bat.
 SETLOCAL
 

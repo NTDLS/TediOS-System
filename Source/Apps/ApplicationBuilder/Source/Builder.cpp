@@ -205,7 +205,7 @@ void Builder::Build(List<BuildTarget *> &AllTargets, bool bAll, bool bClean)
 	}
 }
 
-//Applications outside of TediOS can bring libraries of their own, in the Source\Common next to their applications.
+//Applications outside of TightOS can bring libraries of their own, in the Source\Common next to their applications.
 void Builder::FindCommonDirectories(const List<BuildTarget *> &Targets)
 {
 	List<String> Others;
@@ -227,8 +227,8 @@ void Builder::FindCommonDirectories(const List<BuildTarget *> &Targets)
 	this->CommonDirectories.Add(Others);
 }
 
-//Where an application finds "Common/STDLib.H": first in its own Source, then in that of TediOS. Outside of TediOS, a header in Common can also use one of
-//	TediOS as if they were next to each other: "../Forms/Forms.h". For that, any directory in Common of TediOS will do.
+//Where an application finds "Common/STDLib.H": first in its own Source, then in that of TightOS. Outside of TightOS, a header in Common can also use one of
+//	TightOS as if they were next to each other: "../Forms/Forms.h". For that, any directory in Common of TightOS will do.
 String Builder::GetSourceOptions(const String &SourceRoot)
 {
 	const String System = String(" -I") + Quoted(this->SourceDirectory);
@@ -448,7 +448,7 @@ static SOURCEPATH NewSourcePath(const char *sPath)
 }
 
 //Each directory in Common with sources is a library. The files in Common itself and the application library are one. Library.txt in the directory can add
-//	more, see SourcesFile. One that is on demand is only added when one of the targets names it. Applications outside of TediOS can bring more
+//	more, see SourcesFile. One that is on demand is only added when one of the targets names it. Applications outside of TightOS can bring more
 //	libraries.
 void Builder::AddLibraries(const List<BuildTarget *> &Targets)
 {
@@ -477,7 +477,7 @@ void Builder::AddLibraries(const List<BuildTarget *> &Targets)
 	}
 }
 
-//A library that is used, but that none of the directories in Common has, can be in another repository next to TediOS: TediOS-Graphics has OpenGL.
+//A library that is used, but that none of the directories in Common has, can be in another repository next to TightOS: TightOS-Graphics has OpenGL.
 //	Only what is used comes from there, not all that such a repository has.
 void Builder::AddNeighborLibraries(const List<BuildTarget *> &Targets)
 {
@@ -498,7 +498,7 @@ void Builder::AddNeighborLibraries(const List<BuildTarget *> &Targets)
 		for(uint uNeighbor = 0; uNeighbor < Neighbors.Count() && !this->FindLibrary(Name); uNeighbor++)
 		{
 			const String Common = Neighbors[uNeighbor] + "\\Source\\Common";
-			if(!Files::Name(Neighbors[uNeighbor]).Start(7).IsSameName("TediOS-") || !Files::DirectoryExists(Common + "\\" + Name))
+			if(!Files::Name(Neighbors[uNeighbor]).Start(8).IsSameName("TightOS-") || !Files::DirectoryExists(Common + "\\" + Name))
 			{
 				continue;
 			}
@@ -696,7 +696,7 @@ List<Library *> Builder::FindSeparate(const List<String> &Names)
 //	application.
 void Builder::AddTarget(BuildTarget *pTarget)
 {
-	//A project can have more configurations than the two of TediOS. An application without one is from others, and the same in both.
+	//A project can have more configurations than the two of TightOS. An application without one is from others, and the same in both.
 	const String Configuration = pTarget->pProject ? pTarget->pProject->Configuration().Name : String();
 	const bool bOther = !Configuration.IsEmpty() && !Configuration.IsSameName("Release") && !Configuration.IsSameName("Debug");
 	const String &AllObjects = (pTarget->pProject || pTarget->IsKernel()) ? this->ObjectsDirectory : this->SharedDirectory;
@@ -932,7 +932,7 @@ void Builder::AddAssembly(const Toolchain &Tools, const String &Output, const St
 	this->AssembleJobs.Add(pJob);
 }
 
-//A directory in Common of TediOS, or Common itself without a name. The kernel has objects of its own, which do not use the registers of the FPU and SSE.
+//A directory in Common of TightOS, or Common itself without a name. The kernel has objects of its own, which do not use the registers of the FPU and SSE.
 List<String> Builder::AddCommon(const Toolchain &Tools, const char *sObjectDirectory, const String &Name)
 {
 	return this->AddSources(Tools, this->CommonDirectory, Name, this->GetCommonObjects(this->ObjectsDirectory, sObjectDirectory, Name), this->GetSystemOptions());
@@ -963,7 +963,7 @@ bool Builder::MakeCode(const String &Directory)
 {
 	CODEOPTIONS Options;
 	Options.bSystem = true;
-	Options.bLibrary = Files::Name(Files::Directory(Directory)).IsSameName("Common"); //Of TediOS, or of applications outside of it.
+	Options.bLibrary = Files::Name(Files::Directory(Directory)).IsSameName("Common"); //Of TightOS, or of applications outside of it.
 	String Why;
 	uint uLine = 0;
 	bool bAny = false;
@@ -1144,11 +1144,11 @@ void Builder::LinkReady(const List<Library *> &Ready)
 	}
 }
 
-//The libraries of TediOS keep what applications are built against, see AbiGuard.h. Debug has the same interface. TEDIOS_ABI_CHECK of Version.h
+//The libraries of TightOS keep what applications are built against, see AbiGuard.h. Debug has the same interface. TIGHTOS_ABI_CHECK of Version.h
 //	turns the check off.
 void Builder::CheckInterfaces(void)
 {
-	if(!this->GetAbiNumber("TEDIOS_ABI_CHECK"))
+	if(!this->GetAbiNumber("TIGHTOS_ABI_CHECK"))
 	{
 		return;
 	}
@@ -1164,8 +1164,8 @@ void Builder::CheckInterfaces(void)
 			Checked.Add(Item);
 		}
 	}
-	CheckAbi(this->CommonDirectory, this->ObjectsDirectory, this->ApplicationTools, Checked, this->GetAbiNumber("TEDIOS_ABI_MAJOR"),
-		this->GetAbiNumber("TEDIOS_ABI_MINOR"));
+	CheckAbi(this->CommonDirectory, this->ObjectsDirectory, this->ApplicationTools, Checked, this->GetAbiNumber("TIGHTOS_ABI_MAJOR"),
+		this->GetAbiNumber("TIGHTOS_ABI_MINOR"));
 }
 
 //The names that each library has, and that it needs. NULL when nothing looks at them.
@@ -1325,14 +1325,14 @@ uint Builder::GetAbiNumber(const char *sName)
 	return uNumber;
 }
 
-//See Library.Interface. The libraries of TediOS are the same for all applications of one Major version, so they are named after that. Those of another
+//See Library.Interface. The libraries of TightOS are the same for all applications of one Major version, so they are named after that. Those of another
 //	repository belong to its applications, and come with them: their name changes with every change in a header.
 String Builder::GetInterface(const Library *pLibrary)
 {
 	if(pLibrary->CommonDirectory.Is(this->CommonDirectory.Text()))
 	{
 		char sMajor[16];
-		snprintf(sMajor, sizeof(sMajor), "_%u", this->GetAbiNumber("TEDIOS_ABI_MAJOR"));
+		snprintf(sMajor, sizeof(sMajor), "_%u", this->GetAbiNumber("TIGHTOS_ABI_MAJOR"));
 		return pLibrary->Name + sMajor;
 	}
 	List<String> Directories;
@@ -1505,7 +1505,7 @@ static void AddPaths(const String &Directory, const List<String> &Paths, String 
 	}
 }
 
-//Adds all to a new file, also those with the same name. Without a place in TediOS it only has the paths of the objects (T): a copy of them can be hundreds
+//Adds all to a new file, also those with the same name. Without a place in TightOS it only has the paths of the objects (T): a copy of them can be hundreds
 //	of MB. Those are from the directory of the archive, so it is made there.
 Job *Builder::GetArchiveJob(const Library *pLibrary)
 {
@@ -1562,7 +1562,7 @@ Job *Builder::GetLinkJob(const BuildTarget *pTarget)
 		Library *pLibrary = this->FindLibrary(Names[uName]);
 		if(!pLibrary)
 		{
-			FailBuild("%s uses the library %s, which is not in Source\\Common of TediOS or next to it.", pTarget->Name.Text(), Names[uName].Text());
+			FailBuild("%s uses the library %s, which is not in Source\\Common of TightOS or next to it.", pTarget->Name.Text(), Names[uName].Text());
 		}
 		Used.Add(pLibrary);
 	}
@@ -1628,9 +1628,9 @@ void Builder::CheckConstructors(const String &Name, const String &Path)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//What the linker in TediOS needs for an application:
+//What the linker in TightOS needs for an application:
 
-#define DEVELOPMENT	"/Apps/VisualDev/Development/Libraries/"	//Where the setup of Visual Dev puts them in TediOS.
+#define DEVELOPMENT	"/Apps/VisualDev/Development/Libraries/"	//Where the setup of Visual Dev puts them in TightOS.
 #define LIBRARIES	"/System/Libraries"
 
 //Its start, the linker script, and the options. Main.rsp is for an application with a main(), which uses Newlib, and Application.rsp for one with an
@@ -1716,7 +1716,7 @@ static List<String> GetCopiedFiles(const COPIEDDIRECTORY &Directory)
 	return Paths;
 }
 
-//What Library.txt and Application.txt copy, like the headers for a compiler in TediOS. The first of two files with the same name counts. All headers for
+//What Library.txt and Application.txt copy, like the headers for a compiler in TightOS. The first of two files with the same name counts. All headers for
 //	it come from here, so others are of files that do not exist any more. Only those of repositories with libraries: all of these are always built.
 void Builder::CopyDirectories(void)
 {

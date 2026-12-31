@@ -6,7 +6,7 @@ using System.Text;
 namespace RunHyperV
 {
     /// <summary>
-    /// Starts TediOS in a Hyper-V virtual machine (see Machine), and displays its log until the machine is turned off.
+    /// Starts TightOS in a Hyper-V virtual machine (see Machine), and displays its log until the machine is turned off.
     ///
     /// Hyper-V requires administrator rights, so this starts a hidden copy of itself (--worker) that asks for them. It does the
     /// work and writes the log to a file, which this one displays. Members of the group "Hyper-V Administrators" are not asked.
@@ -14,18 +14,18 @@ namespace RunHyperV
     internal static class Program
     {
         private const string HelpText = """
-            RunHyperV: starts TediOS in a Hyper-V virtual machine, and displays its log.
+            RunHyperV: starts TightOS in a Hyper-V virtual machine, and displays its log.
 
             Usage: RunHyperV <directory for the files of the machine> [options]
 
-              --from-disk      Starts from its hard disk, after "install" has put TediOS on it. The CD stays in the drive.
+              --from-disk      Starts from its hard disk, after "install" has put TightOS on it. The CD stays in the drive.
               --cpus <n>       The number of processors, 4 if not given.
               --change-cd      Only gives the running machine the new CD, so that new applications can be used without starting
                                again.
               --debug          Starts the Debug build, from Images\Debug, instead of Release.
               --no-window      Does not open the screen of the machine.
               --legacy-network Gives it the legacy network adapter, a DEC 21140, instead of the normal one.
-              --name <name>    The name of the machine, TediOS if not given.
+              --name <name>    The name of the machine, TightOS if not given.
 
             The machine is created if it does not exist, and turned off first if it is running.
             Exit codes: 0 done, 1 failed.

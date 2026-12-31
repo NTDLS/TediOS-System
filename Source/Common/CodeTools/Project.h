@@ -84,7 +84,7 @@ public:
 	List<String> AllDefines(void) const;
 	String AllCompilerOptions(void) const;
 	String AllLinkerOptions(void) const;
-	//The directories for -I, for a project of TediOS also those of its source.
+	//The directories for -I, for a project of TightOS also those of its source.
 	List<String> AllHeaders(void) const;
 	CODEOPTIONS CodeOptions(void) const;				//For the code that is made from forms and resources.
 
@@ -127,7 +127,7 @@ public:
 	List<String> Ignored;
 	List<String> Excluded;		//The same, for what is displayed but not compiled.
 	List<String> Links;			//Files outside of its directory that also belong to it.
-	//It is a part of TediOS, or built like one: it includes "Common/Forms/Forms.h", from the source of TediOS, and not <TediOS/Forms/Forms.h>.
+	//It is a part of TightOS, or built like one: it includes "Common/Forms/Forms.h", from the source of TightOS, and not <TightOS/Forms/Forms.h>.
 	bool bSystem;
 	List<ProjectConfiguration> Configurations;		//At least one.
 	List<String> SolutionIgnored;	//Like Ignored, from its solution. Not saved.

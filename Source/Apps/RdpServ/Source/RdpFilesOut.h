@@ -3,7 +3,7 @@
 #define _RDPSERV_RDPFILESOUT_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Files that somebody has copied in TediOS, for pasting them at the client.
+    Files that somebody has copied in TightOS, for pasting them at the client.
 
     The client asks for the list of the files, and then for parts of each one, by their number in that list. A thread of its own finds and reads them: they
         can be on a slow disk, and even on a drive of the same client, whose answers the session has to take meanwhile.

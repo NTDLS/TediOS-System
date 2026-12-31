@@ -1,4 +1,4 @@
-# Programming for TediOS
+# Programming for TightOS
 
 What every application has to know, with or without forms.
 
@@ -37,7 +37,7 @@ An application with a form displays them with *About*, the last item of its *Hel
 | `Common/String.H` | `IndexOf()`, `Trim()`, `LCase()`, ... |
 | `Common/Float.H` | `floor()`, `fabs()`, ... |
 
-Paths start in the directory `Source`. In TediOS, with [the SDK](SDK.md), they are `<TediOS/API.h>` and `<TediOS/Forms/Forms.h>`.
+Paths start in the directory `Source`. In TightOS, with [the SDK](SDK.md), they are `<TightOS/API.h>` and `<TightOS/Forms/Forms.h>`.
 
 ## The compiler
 
@@ -167,8 +167,8 @@ network use no CPU while they wait. Times are in milliseconds, and `WAIT_FOREVER
 | UDP ports | 8 |
 | Applications and threads | Memory |
 
-## The version of TediOS
+## The version of TightOS
 
-An application keeps running on newer versions of TediOS with the same Major version, without being built again: see
-[Compatibility](../Kernel/Compatibility.md). It does not run on an older version than the one that it was built on. "Was built for an older TediOS"
+An application keeps running on newer versions of TightOS with the same Major version, without being built again: see
+[Compatibility](../Kernel/Compatibility.md). It does not run on an older version than the one that it was built on. "Was built for an older TightOS"
 means that it has to be built again.

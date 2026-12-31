@@ -118,7 +118,7 @@ no_long_mode:
     jmp .Halt
 
 no_long_mode_text:
-    db " TediOS needs a 64-bit processor, and this PC does not have one. ", 0
+    db " TightOS needs a 64-bit processor, and this PC does not have one. ", 0
 
 ALIGN 8
 global boot_level4                     ; For Efi.cpp.

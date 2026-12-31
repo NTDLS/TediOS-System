@@ -3,7 +3,7 @@
 #define _STARTUP_ENTRY_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Startup: displays the applications that run when TediOS starts, which are in System\Startup.yaml, and adds, changes, enables, disables, moves
+    Startup: displays the applications that run when TightOS starts, which are in System\Startup.yaml, and adds, changes, enables, disables, moves
         and deletes them. The shell is what starts them.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

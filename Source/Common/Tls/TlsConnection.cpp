@@ -96,7 +96,7 @@ static bool Start(char *sError, uint uErrorSize)
 	}
 	if(!gpMethod)
 	{
-		gpMethod = BIO_meth_new(BIO_get_new_index() | BIO_TYPE_SOURCE_SINK, "TediOS");
+		gpMethod = BIO_meth_new(BIO_get_new_index() | BIO_TYPE_SOURCE_SINK, "TightOS");
 		if(gpMethod)
 		{
 			BIO_meth_set_write(gpMethod, TlsBridge::Write);
@@ -171,7 +171,7 @@ bool TlsConnection::FailHandshake(void)
 		const int iAlert = iReason - SSL_AD_REASON_OFFSET;
 		if(iAlert == SSL3_AD_HANDSHAKE_FAILURE || iAlert == TLS1_AD_PROTOCOL_VERSION)
 		{
-			return this->Fail("The %s has no encryption that is safe enough and that TediOS knows.");
+			return this->Fail("The %s has no encryption that is safe enough and that TightOS knows.");
 		}
 		snprintf(this->sError, sizeof(this->sError), "The %s refused an encrypted connection (alert %d).", this->sPeer, iAlert);
 		this->bBroken = true;

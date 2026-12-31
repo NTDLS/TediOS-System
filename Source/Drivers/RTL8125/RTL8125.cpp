@@ -676,7 +676,7 @@ bool StartDriver(DRIVERSTART *pStart)
 	const PCIDEVICE *pPci = pStart->pPci;
 	if(!MapRegisters(pPci))
 	{
-		Serial->Log("Network: the registers of the Realtek 8125 are at an address that TediOS can not use.");
+		Serial->Log("Network: the registers of the Realtek 8125 are at an address that TightOS can not use.");
 		return false;
 	}
 	PCI::PowerOn(pPci);

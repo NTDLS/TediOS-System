@@ -13,16 +13,16 @@
         define NAME=value              A macro.
         option -O2                     An option for the compiler, after those of the libraries that it uses.
         cpp-option -std=gnu++14        The same, but only for C++.
-        copy Original\include Development\X  What is in it also goes to that directory of TediOS, except files that an
+        copy Original\include Development\X  What is in it also goes to that directory of TightOS, except files that an
                                        earlier line has put there. It can also be one file.
         copy-headers ..\Forms Development\X  The same, but only the headers, and not those of the directories in it.
     Only for an application:
-        output Development\X           Goes to that directory of TediOS instead of Apps\<name>, or Apps without forms.
+        output Development\X           Goes to that directory of TightOS instead of Apps\<name>, or Apps without forms.
                                        What starts with Development, here and above, is next to FileSystem, on no image.
         link-option --gc-sections      An option for the linker.
     Only for a library:
-        archive                        What uses it gets its own copy of the parts that it needs. There is no file for it in TediOS.
-        archive Development\X\libx.a   The same, and the linker in TediOS finds it there.
+        archive                        What uses it gets its own copy of the parts that it needs. There is no file for it in TightOS.
+        archive Development\X\libx.a   The same, and the linker in TightOS finds it there.
         on-demand                      It takes very long: only the Build.bat of an application that names it builds it. The build of everything
                                        leaves it and those applications out, and keeps what is there of them.
     Only for a library that applications have to name, like a C library that they can use instead of CRuntime:
@@ -81,7 +81,7 @@ public:
 	String LinkerOptions;				//For the application. Starts with a space, unless there are none.
 	bool bArchive;
 	bool bOnDemand;						//The build of everything leaves it out.
-	String ArchivePath;					//Where the archive goes for the linker in TediOS, from FileSystem. Empty when it does not.
+	String ArchivePath;					//Where the archive goes for the linker in TightOS, from FileSystem. Empty when it does not.
 	List<COPIEDDIRECTORY> CopiedDirectories;
 	bool bSeparate;
 	bool bConstructors;					//The library calls the constructors of its global objects.

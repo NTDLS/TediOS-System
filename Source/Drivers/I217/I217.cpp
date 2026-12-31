@@ -999,7 +999,7 @@ bool StartDriver(DRIVERSTART *pStart)
 	}
 	if(!gCard.Map(&gPci, (gVersion->uFamily >= FAMILY_SPT) ? gPagesI219 : gPages))
 	{
-		Serial->Log("Network: the registers of the Intel card are at an address that TediOS can not use.");
+		Serial->Log("Network: the registers of the Intel card are at an address that TightOS can not use.");
 		return false;
 	}
 	PCI::PowerOn(&gPci);

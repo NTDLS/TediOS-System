@@ -7,7 +7,7 @@ Controls:
     Type: StatusBar
   Explanation:
     Type: Label
-    Text: The checked applications run when TediOS starts, from the first to the last.
+    Text: The checked applications run when TightOS starts, from the first to the last.
     Location: [10, 10]
   List:
     Type: ListView

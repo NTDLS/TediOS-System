@@ -6,7 +6,7 @@
     Files that somebody has copied at the client, for pasting them here.
 
     The client says which files there are, with their sizes: "Packed File List" of the document MS-RDPECLIP. They become a hidden drive that can only be
-        read, and the clipboard of TediOS gets the paths there. So every application can paste them like files of any disk. The client sends what is in
+        read, and the clipboard of TightOS gets the paths there. So every application can paste them like files of any disk. The client sends what is in
         a file when somebody reads it, not before.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

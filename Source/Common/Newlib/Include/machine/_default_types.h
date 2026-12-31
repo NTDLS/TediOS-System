@@ -2,8 +2,8 @@
     machine/_default_types.h of newlib, for tcc too. It only uses what the compiler knows about the types if that is GCC. For others it includes limits.h,
     and then an application gets a warning if it has a macro like PATH_MAX itself.
 */
-#ifndef _TEDIOS_MACHINE_DEFAULT_TYPES_H_
-#define _TEDIOS_MACHINE_DEFAULT_TYPES_H_
+#ifndef _TIGHTOS_MACHINE_DEFAULT_TYPES_H_
+#define _TIGHTOS_MACHINE_DEFAULT_TYPES_H_
 
 #include <sys/features.h>
 

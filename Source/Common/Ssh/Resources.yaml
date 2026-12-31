@@ -4,4 +4,4 @@ version:
   name: "Ssh"
   publisher: "NetworkDLS"
   description: "The Ssh library."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"

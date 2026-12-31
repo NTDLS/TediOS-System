@@ -22,7 +22,7 @@
 #define ICONS_SMALL					16
 #define ICONS_LARGE					32
 
-#define APPLICATIONICON_SECTION		".tedios.icon"
+#define APPLICATIONICON_SECTION		".tightos.icon"
 #define APPLICATIONICON_ALIGNMENT	8
 
 namespace ApplicationIcon {

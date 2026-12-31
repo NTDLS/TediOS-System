@@ -2,6 +2,6 @@ version:
   number: 1.0.0
   name: "Notepad"
   publisher: "NetworkDLS"
-  description: "Defacto TediOS text editor."
-  url: "https://github.com/NTDLS/TediOS-System"
+  description: "Defacto TightOS text editor."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Notepad_16.png, Icons/Notepad_32.png]

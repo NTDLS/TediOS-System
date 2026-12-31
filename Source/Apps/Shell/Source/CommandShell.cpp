@@ -6,8 +6,8 @@
     The command prompt. Reads the commands that the user types and executes them. A command that the shell does not know
         itself is started as a process, from the current directory or a directory in PATH.
 
-    At the start it runs the applications of System\Startup.yaml, of the disk that TediOS started from. That is the CD, the USB stick or the hard disk. Without one there, C: is used. "shell nostartup" does not, which is what Cmd starts in its form: that happened already when
-        TediOS started.
+    At the start it runs the applications of System\Startup.yaml, of the disk that TightOS started from. That is the CD, the USB stick or the hard disk. Without one there, C: is used. "shell nostartup" does not, which is what Cmd starts in its form: that happened already when
+        TightOS started.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -98,8 +98,8 @@ CommandShell::CommandShell(void)
 	memset(&this->Loops, 0, sizeof(this->Loops));
 }
 
-//The applications of the disk that TediOS started from, then where Install puts them, those on the CD and the memory disk. Startup.yaml can put others
-//	before them. Those with forms are not in PATH: shortcuts start them. A CD must not start the applications of an older TediOS that is installed on C:.
+//The applications of the disk that TightOS started from, then where Install puts them, those on the CD and the memory disk. Startup.yaml can put others
+//	before them. Those with forms are not in PATH: shortcuts start them. A CD must not start the applications of an older TightOS that is installed on C:.
 void CommandShell::SetDefaultPath(void)
 {
 	char sPath[8];
@@ -199,8 +199,8 @@ static bool FindStartupApplication(const StartupEntry *pEntry, char *sOut, bool 
 	//FindInstalledApplication() takes a path with any extension.
 	const int iDot = LastIndexOf(pEntry->sApplication, '.');
 	*pBatch = iDot >= 0 && strcmpi(pEntry->sApplication + iDot, BATCH_EXTENSION) == 0;
-	//A path without a disk, like "Apps\Explore\Explore.bxe", is on the disk that TediOS started from. The current directory is on C: whenever there is a
-	//	hard disk, so a CD would otherwise start the applications of the TediOS that is installed there.
+	//A path without a disk, like "Apps\Explore\Explore.bxe", is on the disk that TightOS started from. The current directory is on C: whenever there is a
+	//	hard disk, so a CD would otherwise start the applications of the TightOS that is installed there.
 	const char *sName = pEntry->sApplication;
 	if(!pEntry->sDirectory[0] && IndexOf(sName, '\\') > 0 && IndexOf(sName, ':') < 0
 		&& strlen(sName) + strlen(APPLICATION_EXTENSION) < APPLICATION_MAX_PATH)

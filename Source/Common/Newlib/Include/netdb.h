@@ -1,8 +1,8 @@
 /*
     Names of systems and services. IPv4 only.
 */
-#ifndef _TEDIOS_NETDB_H_
-#define _TEDIOS_NETDB_H_
+#ifndef _TIGHTOS_NETDB_H_
+#define _TIGHTOS_NETDB_H_
 
 #include <netinet/in.h>
 

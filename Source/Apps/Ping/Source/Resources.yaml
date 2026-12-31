@@ -3,5 +3,5 @@ version:
   name: "Ping"
   publisher: "NetworkDLS"
   description: "UDP ping utility."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Ping_16.png, Icons/Ping_32.png]

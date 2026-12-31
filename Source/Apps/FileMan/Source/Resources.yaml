@@ -3,5 +3,5 @@ version:
   name: "FileMan"
   publisher: "NetworkDLS"
   description: "Video mode file manager for the console. Rememebr DOSShell?"
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/FileMan_16.png, Icons/FileMan_32.png]

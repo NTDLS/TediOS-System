@@ -3,5 +3,5 @@ version:
   name: "SetupStub"
   publisher: "NetworkDLS"
   description: "The application in front of every setup file."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/SetupStub_16.png, Icons/SetupStub_32.png]

@@ -163,7 +163,7 @@ static bool FileExists(const char *sPath)
 }
 
 //Looks next to the application, then in System\Libraries next to one of the directories that it is in ("C:\Apps\Calc\Calc.bxe" gives
-//	"C:\System\Libraries"), and then in that of the disk that TediOS started from and of the others that can have TediOS. All libraries of a process are
+//	"C:\System\Libraries"), and then in that of the disk that TightOS started from and of the others that can have TightOS. All libraries of a process are
 //	looked for in the same way.
 static bool FindFile(const char *sApplication, const char *sName, char *sOut)
 {
@@ -192,7 +192,7 @@ static bool FindFile(const char *sApplication, const char *sName, char *sOut)
 	{
 		if(!cDisks[uDisk])
 		{
-			continue; //TediOS started from a disk that it can not read.
+			continue; //TightOS started from a disk that it can not read.
 		}
 		snprintf(sOut, APPLICATION_MAX_PATH, "%c:\\" LIBRARY_DIRECTORY "\\%s", cDisks[uDisk], sName);
 		if(FileExists(sOut))

@@ -3,5 +3,5 @@ version:
   name: "FileServ"
   publisher: "NetworkDLS"
   description: "Remote agent file server for the FileTransfer utility."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/FileServ_16.png, Icons/FileServ_32.png]

@@ -3,5 +3,5 @@ version:
   name: "Scp"
   publisher: "NetworkDLS"
   description: "Copies files from and to other systems, over SSH."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Scp_16.png, Icons/Scp_32.png]

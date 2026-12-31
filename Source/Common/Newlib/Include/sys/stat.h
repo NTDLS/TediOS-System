@@ -1,8 +1,8 @@
 /*
-    sys/stat.h of newlib, with lstat(), which it only has for some systems. TediOS has no links, so it is the same as stat().
+    sys/stat.h of newlib, with lstat(), which it only has for some systems. TightOS has no links, so it is the same as stat().
 */
-#ifndef _TEDIOS_SYS_STAT_H_
-#define _TEDIOS_SYS_STAT_H_
+#ifndef _TIGHTOS_SYS_STAT_H_
+#define _TIGHTOS_SYS_STAT_H_
 
 #include_next <sys/stat.h>
 

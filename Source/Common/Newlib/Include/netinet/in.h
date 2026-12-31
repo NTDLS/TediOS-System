@@ -1,8 +1,8 @@
 /*
     Addresses of the Internet protocols.
 */
-#ifndef _TEDIOS_NETINET_IN_H_
-#define _TEDIOS_NETINET_IN_H_
+#ifndef _TIGHTOS_NETINET_IN_H_
+#define _TIGHTOS_NETINET_IN_H_
 
 #include <stdint.h>
 #include <sys/socket.h>

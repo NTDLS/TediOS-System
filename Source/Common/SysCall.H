@@ -16,7 +16,7 @@
             The kernel terminates a process that tries.
 
     This is what applications are built against, and it stays: see "Documentation/Kernel/Compatibility.md" before changing anything.
-        - A new call gets the next free number of its group, and raises TEDIOS_ABI_MINOR. A number is never used again.
+        - A new call gets the next free number of its group, and raises TIGHTOS_ABI_MINOR. A number is never used again.
         - A structure does not get larger. A new field takes the place of reserved ones, which are 0 in what a process passes to the kernel.
         - An unused flag or value is refused, so that it can get a meaning later.
     The build checks what it can, against "Source/Abi".
@@ -214,7 +214,7 @@ enum SYSCALLNUMBER {
 	SYS_INSTANCE_CLAIM             = 0x0811,	//(const char *sKey) -> bool. False if another process of the same application, on the same desktop, has this key: its
 												//	form comes to the front. Otherwise the key is that of this process now. Upper and lower case are the same.
 	SYS_INSTANCE_SETKEY            = 0x0812,	//(const char *sKey) -> bool. Another key for this process.
-	SYS_PROCESS_GETFAILEDVERSION   = 0x0813,	//() -> the TEDIOS_VERSION() that the application needs for which SYS_PROCESS_RUN or START of this process last returned
+	SYS_PROCESS_GETFAILEDVERSION   = 0x0813,	//() -> the TIGHTOS_VERSION() that the application needs for which SYS_PROCESS_RUN or START of this process last returned
 												//	PROCESS_TOO_OLD or PROCESS_TOO_NEW.
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -295,9 +295,9 @@ enum SYSCALLNUMBER {
 	SYS_LIBRARY_LIST               = 0x0B07,	//(LIBRARYINFO *pOut, uint uMaxCount) -> number of libraries in memory, also those that did not fit.
 	SYS_LIBRARY_GETFAILED          = 0x0B08,	//(char *sOut, uint uMaxSize), the library that made SYS_PROCESS_RUN or START return
 												//	PROCESS_NO_LIBRARY or PROCESS_WRONG_LIBRARY, like "FORMS".
-	SYS_SYSTEM_GETBOOTDISK         = 0x0B09,	//() -> the drive letter of the disk that TediOS started from, 0 if the kernel does not know. The disk is known when the
+	SYS_SYSTEM_GETBOOTDISK         = 0x0B09,	//() -> the drive letter of the disk that TightOS started from, 0 if the kernel does not know. The disk is known when the
 												//	files that the boot loader loaded are on it, byte for byte, or when it started from the CD.
-	SYS_SYSTEM_ISUEFI              = 0x0B0A,	//() -> bool, has the PC started TediOS with UEFI? Otherwise with a BIOS.
+	SYS_SYSTEM_ISUEFI              = 0x0B0A,	//() -> bool, has the PC started TightOS with UEFI? Otherwise with a BIOS.
 	//The clipboard: one text for all processes, or the paths of files, see CLIPBOARD_*.
 	SYS_CLIPBOARD_SET              = 0x0B0B,	//(const void *pIn, uint uBytes, uint uKind) -> what SYS_CLIPBOARD_GETCHANGES is with this, or 0 if it failed.
 												//	0 bytes make it empty. At most CLIPBOARD_MAX_SIZE.
@@ -310,7 +310,7 @@ enum SYSCALLNUMBER {
 	//Battery, lid and the brightness of the screen.
 	SYS_POWER_GETINFO              = 0x0B10,	//(SYSPOWERINFO *pOut) -> bool. What is not known, like on a PC without a battery, has no flag.
 	SYS_POWER_SETBRIGHTNESS        = 0x0B11,	//(uint uPercent) -> bool, false if the screen has no brightness that can be set. At least POWER_DIMMEST.
-	SYS_SYSTEM_GETVERSION          = 0x0B12,	//() -> TEDIOS_VERSION(major, minor) of the system that runs, see Version.h.
+	SYS_SYSTEM_GETVERSION          = 0x0B12,	//() -> TIGHTOS_VERSION(major, minor) of the system that runs, see Version.h.
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//Channels and shared memory: 0x0Cxx.
@@ -387,7 +387,7 @@ enum SYSCALLNUMBER {
 	SYS_DEBUG_SETREGISTERS         = 0x1009,	//(uint uId, uint uThread, const DEBUGREGISTERS *pIn) -> bool. Not those of the FPU.
 	SYS_DEBUG_LISTTHREADS          = 0x100A,	//(uint uId, DEBUGTHREAD *pOut, uint uMaxCount) -> count, also those that did not fit. The newest first.
 	SYS_DEBUG_LISTMODULES          = 0x100B,	//(uint uId, DEBUGMODULE *pOut, uint uMaxCount) -> count, the application first, and then its libraries.
-	//For looking into the system, see API/Diagnostics.h. Every process can do all of this: TediOS is a system to develop on.
+	//For looking into the system, see API/Diagnostics.h. Every process can do all of this: TightOS is a system to develop on.
 	SYS_LOG_READ                   = 0x100C,	//(uint uLog, ui64 uFrom, char *pOut, uint uBytes, KERNELLOGINFO *pInfo) -> bytes. The log of the kernel, KERNELLOG_*. The
 												//	bytes are counted from the start of the system: uFrom before the oldest one that is left reads from that.
 	SYS_CRASH_LIST                 = 0x100D,	//(CRASHINFO *pOut, uint uMaxCount) -> how many there are, at most MAX_CRASHES. The processes that crashed, the newest first.
@@ -395,7 +395,7 @@ enum SYSCALLNUMBER {
 	SYS_CRASH_KERNEL               = 0x100F,	//(const char *sReason) Stops the system with the blue screen, for a test. Does not return.
 	SYS_THREAD_LIST                = 0x1010,	//(THREADINFO *pOut, uint uMaxCount) -> count, also those that did not fit. All threads, those of the kernel too.
 	SYS_THREAD_TRACE               = 0x1011,	//(uint uThread, ui64 *pOut, uint uMaxCount) -> count. Where the thread is, then the return addresses of its callers: first in
-												//	the kernel, then in the process. It needs code that keeps rbp as the frame pointer, like all of TediOS.
+												//	the kernel, then in the process. It needs code that keeps rbp as the frame pointer, like all of TightOS.
 	SYS_MODULE_LIST                = 0x1012,	//(uint uProcess, DEBUGMODULE *pOut, uint uMaxCount) -> count, the application first. Like SYS_DEBUG_LISTMODULES for any process.
 	SYS_MEMORY_READ                = 0x1013,	//(uint uSpace, ui64 uAddress, void *pOut, uint uBytes) -> bytes, less if not all of it is there. The memory of a process,
 												//	also while it runs, or MEMORYSPACE_*. At most DEBUG_MAX_DATA.
@@ -436,7 +436,7 @@ enum SYSCALLNUMBER {
 	SYS_SFS_GETERROR               = 0x2104,	//() -> SFSERROR_*, the reason that the last of the calls below failed
 	SYS_SFS_LISTDISKS              = 0x2105,	//(SYSDISKINFO *pOut, uint uMaxCount) -> count, all disks with a letter, by letter
 	SYS_SFS_WRITEBOOT              = 0x2106,	//(const char *sPath, const void *pCode, uint uBytes, bool bUefi) -> bool, writes the boot loader
-												//	"boot\diskboot.bin" to the disk of the path, so that the BIOS can start TediOS from it. With bUefi, it is
+												//	"boot\diskboot.bin" to the disk of the path, so that the BIOS can start TightOS from it. With bUefi, it is
 												//	"boot\efiboot.bin" for a PC with UEFI. SFSERROR_DISK_FULL if formatting has not left room for that,
 												//	which 0 bytes only ask.
 	SYS_SFS_READBLOCKS             = 0x2107,	//(const char *sPath, uint uBlock, uint uCount, void *pOut) -> bool, blocks of the disk as they are,
@@ -595,7 +595,7 @@ typedef struct _tag_Channel_Message {
 //The files of applications and libraries are ELF files, see Elf.h.
 #define BINARY_MAX_LIBRARIES	32			//In one process.
 #define LIBRARY_NAME_SIZE		32			//Including the terminating null.
-#define APPLICATION_EXTENSION	".bxe" //Binary executable: the applications of TediOS.
+#define APPLICATION_EXTENSION	".bxe" //Binary executable: the applications of TightOS.
 #define APPS_DIRECTORY			"Apps" //It is in PATH. One with forms, or with directories of its own, has a directory with its name in there, with everything that it keeps.
 //What the setup of Visual Dev installs: it, the compilers and clangd, and the SDK.
 #define VISUALDEV_DIRECTORY		APPS_DIRECTORY "\\VisualDev"
@@ -616,8 +616,8 @@ enum PROCESSRESULT {
 	//The process was not started:
 	PROCESS_FILE_ERROR,			//See SYS_SFS_GETERROR.
 	PROCESS_INVALID,			//The file is not an application, or it is damaged.
-	PROCESS_TOO_OLD,			//It was built for an older Major version of TediOS: it has to be built again. See Version.h.
-	PROCESS_TOO_NEW,			//It was built for a newer TediOS, see SYS_PROCESS_GETFAILEDVERSION.
+	PROCESS_TOO_OLD,			//It was built for an older Major version of TightOS: it has to be built again. See Version.h.
+	PROCESS_TOO_NEW,			//It was built for a newer TightOS, see SYS_PROCESS_GETFAILEDVERSION.
 	PROCESS_NO_MEMORY,
 
 	PROCESS_KILLED,				//SYS_PROCESS_KILL ended it.
@@ -1186,7 +1186,7 @@ typedef struct _tag_Sys_Sound_State {
 	bool bMuted;
 	uint uStreams;		//Of all processes.
 	uint uListener;		//The process that listens, 0 for none.
-	char sCard[SOUND_CARD_NAME_SIZE];	//The sound card, "" if there is none that TediOS has a driver for.
+	char sCard[SOUND_CARD_NAME_SIZE];	//The sound card, "" if there is none that TightOS has a driver for.
 	uint uReserved[4];
 } SYSSOUNDSTATE, *LPSYSSOUNDSTATE;
 
@@ -1250,7 +1250,7 @@ typedef struct _tag_Sys_SFS_Disk_Info {
 } SYSSFSDISKINFO, *LPSYSSFSDISKINFO;
 
 //The write cache of the disks, see SYS_SFS_SETCACHE and System\IOCache.yaml. What is written stays in memory, and goes to the disk
-//	with SYS_FILE_SYNC or SYS_SFS_SYNC, when the cache is full, when it waited uFlushAfter, and before TediOS turns off or restarts.
+//	with SYS_FILE_SYNC or SYS_SFS_SYNC, when the cache is full, when it waited uFlushAfter, and before TightOS turns off or restarts.
 #define IOCACHE_MAX_MB			1024
 #define IOCACHE_LETTERS			27		//Drive letters that are never cached, with a 0 at the end.
 
@@ -1433,7 +1433,7 @@ typedef struct _tag_Net_Info {
 enum WIFISECURITY {
 	WIFISECURITY_OPEN = 0,		//Everybody can read what is sent.
 	WIFISECURITY_WPA2,			//With a password.
-	WIFISECURITY_OTHER			//TediOS can not join it: WPA3 or WEP only, or it wants a user name.
+	WIFISECURITY_OTHER			//TightOS can not join it: WPA3 or WEP only, or it wants a user name.
 };
 
 enum WIFISTATE {

@@ -32,12 +32,12 @@ namespace FileTransfer.Cli
             ["copy"] = "cp",
         };
 
-        private readonly TediConnection _connection;
+        private readonly TightConnection _connection;
         private readonly Output _output;
         private readonly CancellationToken _cancel;
         private bool _inScript;
 
-        public Commands(TediConnection connection, Output output, CancellationToken cancel)
+        public Commands(TightConnection connection, Output output, CancellationToken cancel)
         {
             _connection = connection;
             _output = output;
@@ -312,7 +312,7 @@ namespace FileTransfer.Cli
         }
 
         /// <summary>
-        /// For a target on TediOS that may be there already. True to go on: it is not there, or -y deleted it. False to
+        /// For a target on TightOS that may be there already. True to go on: it is not there, or -y deleted it. False to
         /// skip it, for -n. Without either, an error.
         /// </summary>
         private async Task<bool> ClearRemoteAsync(string target, CommandLine line)
@@ -364,7 +364,7 @@ namespace FileTransfer.Cli
             _output.Data($"Memory:    {Format.Size(system.MemoryUsedBytes)} of {Format.Size(system.MemoryBytes)} used");
             _output.Data($@"Uptime:    {system.Uptime:d\.hh\:mm\:ss}");
             _output.Data($"Clients:   {system.Clients}");
-            _output.Data($"TediOS:    version {system.SystemVersion >> 16}.{system.SystemVersion & 0xFFFF}");
+            _output.Data($"TightOS:    version {system.SystemVersion >> 16}.{system.SystemVersion & 0xFFFF}");
         }
 
         /// <summary>One command per line, on this connection. Errors say the file and line; the first one ends it.</summary>
@@ -414,7 +414,7 @@ namespace FileTransfer.Cli
 
         // ------------------------------------------------------------------------------------------------------------
 
-        /// <summary>What a path names on TediOS: itself, or what the wildcards in its last part match, sorted by name.</summary>
+        /// <summary>What a path names on TightOS: itself, or what the wildcards in its last part match, sorted by name.</summary>
         private async Task<IReadOnlyList<RemoteItem>> ExpandRemoteAsync(string raw)
         {
             string path = RemotePaths.Normalize(raw);
@@ -444,7 +444,7 @@ namespace FileTransfer.Cli
             return items;
         }
 
-        /// <summary>Puts the path in front of what TediOS said, if it is not in it already.</summary>
+        /// <summary>Puts the path in front of what TightOS said, if it is not in it already.</summary>
         private static async Task<T> WithPath<T>(string path, Func<Task<T>> action)
         {
             try

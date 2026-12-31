@@ -11,7 +11,7 @@
 #define STARTUP_FORMS	"STARTUPFORMS"		//The argument to only start its applications with forms, once there is a desktop.
 #define ONE_COMMAND		"/C "		//Before a command: the shell only runs that, and returns its exit code. Like for SshServ.
 #define EXIT_UNKNOWN	127			//The exit code for a command that does not exist, as elsewhere.
-#define DEFAULT_DISKS	"CDX"		//The disks in PATH, after the one that TediOS started from: installed, CD, memory disk.
+#define DEFAULT_DISKS	"CDX"		//The disks in PATH, after the one that TightOS started from: installed, CD, memory disk.
 #define DEFAULT_PATH	"%c:\\" APPS_DIRECTORY ";%c:\\" SERVICES_DIRECTORY	//Of each disk.
 
 #include "BatchFile.h"

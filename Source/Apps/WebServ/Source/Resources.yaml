@@ -3,5 +3,5 @@ version:
   name: "Simple web server."
   publisher: "NetworkDLS"
   description: "WebServ"
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/WebServ_16.png, Icons/WebServ_32.png]

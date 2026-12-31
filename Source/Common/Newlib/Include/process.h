@@ -1,8 +1,8 @@
 /*
     Starting another process and waiting for it, as on other systems without fork(). See Processes.cpp.
 */
-#ifndef _TEDIOS_PROCESS_H_
-#define _TEDIOS_PROCESS_H_
+#ifndef _TIGHTOS_PROCESS_H_
+#define _TIGHTOS_PROCESS_H_
 
 #ifdef __cplusplus
 extern "C" {

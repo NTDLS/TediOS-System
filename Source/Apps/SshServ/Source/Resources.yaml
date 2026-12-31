@@ -3,5 +3,5 @@ version:
   name: "SshServ"
   publisher: "NetworkDLS"
   description: "SSH server, to use this system from another one."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/SshServ_16.png, Icons/SshServ_32.png]

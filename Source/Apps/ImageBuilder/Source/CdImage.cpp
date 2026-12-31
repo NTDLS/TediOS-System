@@ -14,7 +14,7 @@
 #include "FatImage.h"
 
 #define CD_SECTOR			2048
-#define VOLUME_NAME			"TEDIOS"
+#define VOLUME_NAME			"TIGHTOS"
 #define BOOT_FILE			"boot\\cdboot.bin"
 #define EFI_LOADER_FILE		"boot\\bootx64.efi"
 

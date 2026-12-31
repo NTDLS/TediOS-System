@@ -3,7 +3,7 @@
 #define _USBIMAGE_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Creates a bootable USB stick: a disk with the Simple File System of TediOS, like a hard disk after "install" (see Documentation/Kernel/SFS-Format.md and
+    Creates a bootable USB stick: a disk with the Simple File System of TightOS, like a hard disk after "install" (see Documentation/Kernel/SFS-Format.md and
         Documentation/Kernel/Boot.md). The loader reads the file system, like on a hard disk. PCs with UEFI start it from a small partition at the end, see
         FatImage.h.
     Every file and directory has the date 2000-01-01, and the UID of the disk comes from the contents of the files: the same files always give exactly the

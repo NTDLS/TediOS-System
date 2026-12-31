@@ -1,8 +1,8 @@
 /*
-    The limits of newlib, with those of TediOS.
+    The limits of newlib, with those of TightOS.
 */
-#ifndef _TEDIOS_SYS_SYSLIMITS_H_
-#define _TEDIOS_SYS_SYSLIMITS_H_
+#ifndef _TIGHTOS_SYS_SYSLIMITS_H_
+#define _TIGHTOS_SYS_SYSLIMITS_H_
 
 #include_next <sys/syslimits.h>
 

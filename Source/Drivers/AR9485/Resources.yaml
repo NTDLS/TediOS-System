@@ -4,4 +4,4 @@ version:
   name: "AR9485"
   publisher: "NetworkDLS"
   description: "The AR9485 driver."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"

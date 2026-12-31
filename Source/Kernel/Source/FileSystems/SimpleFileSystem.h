@@ -3,7 +3,7 @@
 #define _SIMPLEFILESYSTEM_H
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The Simple File System, the file system of TediOS. See "Documentation/Kernel/SFS-Format.md" for the layout of the disk.
+    The Simple File System, the file system of TightOS. See "Documentation/Kernel/SFS-Format.md" for the layout of the disk.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -106,7 +106,7 @@ class SimpleFileSystem {
 public:
 	bool Initialize(BootStatusMsg bootStatusMsg);
 	bool CreateBootDisk(BootStatusMsg bootStatusMsg, const BOOTINFO *pBoot);
-	char BootDisk(void) { return this->cBootDisk; }	//The drive letter that TediOS started from, 0 if not known, see SYS_SYSTEM_GETBOOTDISK.
+	char BootDisk(void) { return this->cBootDisk; }	//The drive letter that TightOS started from, 0 if not known, see SYS_SYSTEM_GETBOOTDISK.
 	bool WriteBootCode(const char *sPath, const byte *pCode, uint uBytes);
 	bool WriteEfiPartition(const char *sPath, const byte *pPartition, uint uBytes);
 
@@ -123,7 +123,7 @@ public:
 	bool SyncFile(uint uHandle);
 	bool SetCache(const SYSIOCACHESETTINGS *pSettings);
 
-	//While TediOS runs, for USB disks and those of Hyper-V. With gStorageLock.
+	//While TightOS runs, for USB disks and those of Hyper-V. With gStorageLock.
 	void AttachDisk(ushort uChannel, ushort uDisk, uint uSectors);
 	void DetachDisk(ushort uChannel, ushort uDisk);
 

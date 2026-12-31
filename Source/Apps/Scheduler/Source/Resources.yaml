@@ -3,5 +3,5 @@ version:
   name: "Scheduler"
   publisher: "NetworkDLS"
   description: "Task scheduler service."
-  url: "https://github.com/NTDLS/TediOS-System"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Scheduler_16.png, Icons/Scheduler_32.png]

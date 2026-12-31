@@ -240,7 +240,7 @@ static void ReadHeader(const String &Path, HEADERFACTS *pFacts)
 				bSpace = false;
 			}
 			//The version is meant to change.
-			if(*sAt != '(' && !Value.IsEmpty() && !StartsWith(Name.Text(), "TEDIOS_ABI_"))
+			if(*sAt != '(' && !Value.IsEmpty() && !StartsWith(Name.Text(), "TIGHTOS_ABI_"))
 			{
 				pFacts->Defines.Add(String("define ") + Name + " " + Value);
 			}
@@ -806,14 +806,14 @@ static bool Compare(const ABIWORK *pWork, const List<String> &Facts, uint uMajor
 		{
 			*pWhy += String("\n  New:") + Listed(Added);
 		}
-		*pWhy += "\n  Make it in a way that keeps these, or raise TEDIOS_ABI_MAJOR in Source\\Common\\Version.h and set TEDIOS_ABI_MINOR to 0: then every"
+		*pWhy += "\n  Make it in a way that keeps these, or raise TIGHTOS_ABI_MAJOR in Source\\Common\\Version.h and set TIGHTOS_ABI_MINOR to 0: then every"
 			" application has to be built again. See Documentation\\Kernel\\Compatibility.md.";
 		return false;
 	}
 	if(bRecord && uMajor == uRecordMajor && uMinor == uRecordMinor && Added.Count())
 	{
-		*pWhy = Name + " has something new, so applications that use it need a newer TediOS:" + Listed(Added)
-			+ "\n  Raise TEDIOS_ABI_MINOR in Source\\Common\\Version.h. See Documentation\\Kernel\\Compatibility.md.";
+		*pWhy = Name + " has something new, so applications that use it need a newer TightOS:" + Listed(Added)
+			+ "\n  Raise TIGHTOS_ABI_MINOR in Source\\Common\\Version.h. See Documentation\\Kernel\\Compatibility.md.";
 		return false;
 	}
 
@@ -952,7 +952,7 @@ static String MakeStamp(const ABIWORK *pWork, const List<String> &AllHeaders, co
 void CheckAbi(const String &CommonDirectory, const String &ObjectsDirectory, const Toolchain &Tools, const List<ABILIBRARY> &Libraries, uint uMajor,
 	uint uMinor)
 {
-	//Next to the compiler. In TediOS there is none, then nothing is checked.
+	//Next to the compiler. In TightOS there is none, then nothing is checked.
 	const char *sCompiler = Tools.Compiler.Text();
 	const char *sName = Find(sCompiler, "g++");
 	if(!sName)
@@ -1057,7 +1057,7 @@ void CheckAbi(const String &CommonDirectory, const String &ObjectsDirectory, con
 		{
 			if(uRecordMajor == uMajor)
 			{
-				Why += String("\nThe library ") + Name + " is gone, and applications use it. Only a new TEDIOS_ABI_MAJOR may do that.";
+				Why += String("\nThe library ") + Name + " is gone, and applications use it. Only a new TIGHTOS_ABI_MAJOR may do that.";
 			}
 			else
 			{

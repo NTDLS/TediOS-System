@@ -1,8 +1,8 @@
 /*
     The exit codes that some applications use, from BSD.
 */
-#ifndef _TEDIOS_SYSEXITS_H_
-#define _TEDIOS_SYSEXITS_H_
+#ifndef _TIGHTOS_SYSEXITS_H_
+#define _TIGHTOS_SYSEXITS_H_
 
 #define EX_OK			0
 #define EX__BASE		64

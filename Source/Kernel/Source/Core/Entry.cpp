@@ -228,7 +228,7 @@ int main(const BOOTINFO *pBootInfo, uint uMagic)
 		EndInitText(&ist, BSR_SUCCESS);
 
 		//----------------------------------------------------------------------------------------------
-		//The same for the disks on USB. The devices are found by a thread, only the disks that the BIOS has seen are waited for: TediOS may have started from one.
+		//The same for the disks on USB. The devices are found by a thread, only the disks that the BIOS has seen are waited for: TightOS may have started from one.
 		BeginInitText(&ist, "Universal Serial Bus (USB)");
 		if(!BIOSDISK_INSTEAD_OF_ATA)
 		{
@@ -383,7 +383,7 @@ int main(const BOOTINFO *pBootInfo, uint uMagic)
 		BeginInitText(&ist, "Shell");
 		//VisualSpin(250);
 
-		//On the disk that TediOS started from if it has the shell, otherwise on the memory disk, see Documentation/Kernel/Boot.md.
+		//On the disk that TightOS started from if it has the shell, otherwise on the memory disk, see Documentation/Kernel/Boot.md.
 		char sShell[] = "X:\\" APPS_DIRECTORY "\\Shell" APPLICATION_EXTENSION;
 		if(SFS->BootDisk())
 		{
@@ -392,7 +392,7 @@ int main(const BOOTINFO *pBootInfo, uint uMagic)
 		uint uResult = CheckApplication(sShell);
 		if(uResult == PROCESS_TOO_OLD || uResult == PROCESS_TOO_NEW)
 		{
-			printf(" The shell was built for another version of TediOS. Install the whole system ");
+			printf(" The shell was built for another version of TightOS. Install the whole system ");
 		}
 		EndInitText(&ist, uResult == PROCESS_EXITED ? BSR_SUCCESS : BSR_FAIL);
 
@@ -410,8 +410,8 @@ int main(const BOOTINFO *pBootInfo, uint uMagic)
 				}
 				else if(SFS->BootDisk() == CD_DISK_LETTER)
 				{
-					//The disc can be taken out while TediOS runs.
-					KBD->Pause("The shell can not be loaded. Put the TediOS CD in the drive, and press any key...\n");
+					//The disc can be taken out while TightOS runs.
+					KBD->Pause("The shell can not be loaded. Put the TightOS CD in the drive, and press any key...\n");
 				}
 				else{
 					BSOD("Failed to load the shell.");

@@ -1,8 +1,8 @@
 /*
     Waits for several files at once. See Sockets.cpp.
 */
-#ifndef _TEDIOS_POLL_H_
-#define _TEDIOS_POLL_H_
+#ifndef _TIGHTOS_POLL_H_
+#define _TIGHTOS_POLL_H_
 
 
 #ifdef __cplusplus

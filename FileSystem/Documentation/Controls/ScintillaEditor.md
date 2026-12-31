@@ -69,7 +69,7 @@ A position is a byte from the start of the text. Lines and columns are from 0.
 | `int ReplaceAll(const char *sFind, const char *sReplace, uint uFlags = 0)` | Returns how many. One step to undo |
 | `void SetReadOnly(bool bReadOnly)`<br>`bool ReadOnly()` | The user can not change it. `LoadText()` still can |
 
-The text is UTF-8, like everywhere in TediOS.
+The text is UTF-8, like everywhere in TightOS.
 
 ## Languages and colors
 
@@ -245,7 +245,7 @@ What differs from other systems:
 - Text can be dragged in the editor, but not to another control or application.
 - In SQL, names like `[this]` and parameters like `:this` have no color of their own. In Markdown, comments and addresses without a link have none.
 - There are no bidirectional text and no input methods.
-- A color of Scintilla is `0xBBGGRR`, but `SetStyleColors()` has those of TediOS.
+- A color of Scintilla is `0xBBGGRR`, but `SetStyleColors()` has those of TightOS.
 
 | Constant | Value | Meaning |
 |---|---|---|

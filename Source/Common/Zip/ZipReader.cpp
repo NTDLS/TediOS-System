@@ -192,7 +192,7 @@ uint ZipReader::Count(void)
 }
 
 //Copies a name from the zip file: with "\" between directories, and without what has no meaning, like "/" at the start and ".".
-//	Returns false if a disk of TediOS can not have it.
+//	Returns false if a disk of TightOS can not have it.
 static bool CopyName(const byte *pName, uint uLength, char *sOut, bool *pDirectory)
 {
 	bool bValid = true;

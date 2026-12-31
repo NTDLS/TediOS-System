@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    FrozenTest: runs the applications in \Tests\Frozen, which were built for an earlier TediOS and are never built again. It passes when all of them
+    FrozenTest: runs the applications in \Tests\Frozen, which were built for an earlier TightOS and are never built again. It passes when all of them
         do, see Documentation\Kernel\Compatibility.md. FrozenForms needs a desktop.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

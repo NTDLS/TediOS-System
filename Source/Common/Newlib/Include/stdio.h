@@ -1,8 +1,8 @@
 /*
     stdio.h of newlib, with getline() and getdelim(). It has them, but only as __getline() and __getdelim().
 */
-#ifndef _TEDIOS_STDIO_H_
-#define _TEDIOS_STDIO_H_
+#ifndef _TIGHTOS_STDIO_H_
+#define _TIGHTOS_STDIO_H_
 
 #include_next <stdio.h>
 
