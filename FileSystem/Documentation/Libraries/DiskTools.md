@@ -193,7 +193,7 @@ and is called before each file. `sWhat` is `NULL` at the end.
 
 | Constant | Value |
 |---|---|
-| `INSTALL_SYSTEM_DIRECTORY`, `INSTALL_DEVELOPMENT_DIRECTORY` | `System`, `Development` |
+| `INSTALL_SYSTEM_DIRECTORY` | `System` |
 | `INSTALL_DOCUMENTATION_DIRECTORY`, `INSTALL_BOOT_DIRECTORY` | `Documentation`, `boot` |
 | `INSTALL_KERNEL_FILE` | `KERNEL.BIN` |
 | `INSTALL_BOOT_FILE`, `INSTALL_UEFI_FILE` | `boot\DISKBOOT.BIN`, `boot\EFIBOOT.BIN`, the boot loaders |

@@ -15,15 +15,20 @@
 //Kinds of what a setup does, the keys of Uninstall.yaml.
 #define SETUP_FILE		0	//A file, or a shortcut.
 #define SETUP_KEPT		1	//A file that stays, unless the data is removed too.
-#define SETUP_DIRECTORY	2	//A directory that was made.
+#define SETUP_SHARED		2	//A file outside the directory of the application, which other setups can have too.
+#define SETUP_DIRECTORY	3	//A directory that was made.
 //The kinds above have a path, those below what was registered.
-#define SETUP_ASSOCIATION	3	//"extension|application".
-#define SETUP_ICON		4	//"extension|small picture".
-#define SETUP_MENU		5	//The application that has items in the context menus.
-#define SETUP_PATH		6	//A directory in PATH.
-#define SETUP_STARTUP	7	//The name of an entry of System\Startup.yaml.
-#define SETUP_BEFORE	8	//A batch file to run before removing.
-#define SETUP_KINDS		9
+#define SETUP_ASSOCIATION	4	//"extension|application".
+#define SETUP_ICON		5	//"extension|small picture".
+#define SETUP_MENU		6	//The application that has items in the context menus.
+#define SETUP_PATH		7	//A directory in PATH.
+#define SETUP_STARTUP	8	//The name of an entry of System\Startup.yaml.
+#define SETUP_BEFORE	9	//A batch file to run before removing.
+#define SETUP_KINDS		10
+
+//The name in the setup file of a file that goes outside the directory of the application starts with this, then comes its path on the disk
+//	that TediOS started from.
+#define SETUP_SYSTEM_PREFIX		"$system\\"
 
 typedef struct _tag_Setup_Action {
 	uint uKind;
@@ -58,6 +63,9 @@ namespace SetupFiles {
 	bool ValidTarget(const char *sPath);		//A relative path that stays in the directory.
 	bool IsInside(const char *sPath, const char *sDirectory);
 	bool MayTouch(const char *sPath, const char *sApplicationDirectory);	//Removing an application may only delete there.
+	bool UsedByOthers(const char *sPath, const char *sName);	//The shared file sPath is also of another installed application than sName.
+	//Whether removing sName, or a new version of it, deletes the file of this action.
+	bool MayDeleteFile(const SETUPACTION *pAction, const char *sApplicationDirectory, const char *sName);
 	bool IsRunning(const char *sDirectory);		//A process of an application in it, other than this one.
 	bool ReadVersion(const char *sText, uint *puMajor, uint *puMinor);	//"1" or "1.2".
 	bool Exists(const char *sPath);

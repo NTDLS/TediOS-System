@@ -14,34 +14,8 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-static Mutex gDirectoryLock;
-
-//The directory of this process is another one as long as this is there.
-class InDirectory {
-public:
-	InDirectory(const char *sDirectory) : Guard(&gDirectoryLock)
-	{
-		strcpy(this->sBefore, GetCurrentDirectory());
-		this->bOK = !*sDirectory || SetCurrentDirectory(sDirectory);
-	}
-	~InDirectory(void) { (void)SetCurrentDirectory(this->sBefore); }
-	bool IsOK(void) const { return this->bOK; }
-
-private:
-	MutexGuard Guard;
-	char sBefore[APPLICATION_MAX_PATH];
-	bool bOK;
-};
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
 bool Launcher::Find(ToolCall *pCall, const char *sName, const char *sDirectory, char *sOut)
 {
-	InDirectory There(sDirectory);
-	if(!There.IsOK())
-	{
-		return pCall->Fail("There is no directory %s.", sDirectory);
-	}
 	char sPath[APPLICATION_MAX_PATH];
 	strncpy(sPath, sName, sizeof(sPath) - 1);
 	sPath[sizeof(sPath) - 1] = '\0';
@@ -49,13 +23,28 @@ bool Launcher::Find(ToolCall *pCall, const char *sName, const char *sDirectory, 
 	{
 		*pChar = (*pChar == '/') ? '\\' : *pChar;
 	}
+	//One in the directory comes first. The current directory of this server stays as it is: other requests start applications meanwhile.
+	if(sDirectory[0] && sPath[1] != ':')
+	{
+		char sThere[2 * APPLICATION_MAX_PATH];
+		if(sPath[0] == '\\')
+		{
+			snprintf(sThere, sizeof(sThere), "%.2s%s", sDirectory, sPath);
+		}
+		else{
+			snprintf(sThere, sizeof(sThere), "%s\\%s", sDirectory, sPath);
+		}
+		if(strlen(sThere) < APPLICATION_MAX_PATH && FindApplication(sThere, sOut))
+		{
+			return true;
+		}
+	}
 	return FindApplication(sPath, sOut) || FindInstalledApplication(sPath, sOut) || pCall->Fail("There is no application \"%s\", also not in PATH.", sName);
 }
 
 uint Launcher::Start(const char *sPath, const char *sArguments, const char *sDirectory, uint *pId)
 {
-	InDirectory There(sDirectory);
-	return There.IsOK() ? StartApplication(sPath, sArguments, pId) : (uint)PROCESS_FILE_ERROR;
+	return StartApplication(sPath, sArguments, pId, *sDirectory ? sDirectory : NULL);
 }
 
 uint Launcher::StartConsole(const char *sPath, const char *sArguments, const char *sDirectory, uint uColumns, uint uLines, uint *pId)
@@ -65,8 +54,7 @@ uint Launcher::StartConsole(const char *sPath, const char *sArguments, const cha
 	Options.uWidth = (ushort)uColumns;
 	Options.uHeight = (ushort)uLines;
 	Options.bTextOnly = true;
-	InDirectory There(sDirectory);
-	return There.IsOK() ? HostedConsole::Start(sPath, sArguments, pId, &Options) : (uint)PROCESS_FILE_ERROR;
+	return HostedConsole::Start(sPath, sArguments, pId, &Options, *sDirectory ? sDirectory : NULL);
 }
 
 bool Launcher::StartCommand(ToolCall *pCall, PipedProcess *pProcess, const char *sCommand, const char *sDirectory, const char *sInput)
@@ -76,13 +64,12 @@ bool Launcher::StartCommand(ToolCall *pCall, PipedProcess *pProcess, const char 
 	{
 		return pCall->Fail("Shell.bxe is missing.");
 	}
-	InDirectory There(sDirectory);
-	if(!There.IsOK())
+	const String Arguments = String("/C ") + sCommand;
+	const uint uResult = pProcess->Start(sShell, Arguments.Text(), *sInput ? sInput : NULL, strlen(sInput), *sDirectory ? sDirectory : NULL);
+	if(uResult == PROCESS_NO_DIRECTORY)
 	{
 		return pCall->Fail("There is no directory %s.", sDirectory);
 	}
-	const String Arguments = String("/C ") + sCommand;
-	const uint uResult = pProcess->Start(sShell, Arguments.Text(), *sInput ? sInput : NULL, strlen(sInput));
 	return uResult == PROCESS_EXITED || pCall->Fail("%s %s.", sShell, StartErrorText(uResult));
 }
 

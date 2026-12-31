@@ -25,7 +25,9 @@ typedef struct _tag_Earlier_Cache {
 	StringSet Directories;			//The sets of directories, and their numbers.
 	StringSet Headers;				//A set and a header. The number is the place in Found.
 	List<List<String> *> Found;
-	_tag_Earlier_Cache(void) : Directories(true), Headers(true) { }
+	StringSet Read;					//The directories that IsThere() has read.
+	StringSet There;				//The files that are in them.
+	_tag_Earlier_Cache(void) : Directories(true), Headers(true), Read(true), There(true) { }
 } EARLIERCACHE;
 
 //Made by the first ObjectState, before there are jobs: inside TediOS, nothing calls the constructors of global objects.
@@ -52,6 +54,33 @@ static uint NumberOfSet(const List<String> &Searched)
 	const uint uSet = *gpEarlier->Directories.Find(All.Text());
 	EarlierMutex.Unlock();
 	return uSet;
+}
+
+//Files::Exists(), but each directory is read only once, for all the names that are looked for in it: the sets of directories of libraries like WebKit
+//	share most of them, and nearly none of the files that are asked about is there. Like Earlier(), it keeps what it saw until the build ends.
+static bool IsThere(const String &Path)
+{
+	const String Directory = Files::Directory(Path);
+	EarlierMutex.Lock();
+	const bool bRead = gpEarlier->Read.Has(Directory.Text());
+	const bool bKnown = bRead && gpEarlier->There.Has(Path.Text());
+	EarlierMutex.Unlock();
+	if(bRead)
+	{
+		return bKnown;
+	}
+	const List<String> Inside = Files::DirectoryExists(Directory) ? Files::InDirectory(Directory, false) : List<String>();
+	EarlierMutex.Lock();
+	if(gpEarlier->Read.Add(Directory.Text())) //Not if another job was faster.
+	{
+		for(uint uFile = 0; uFile < Inside.Count(); uFile++)
+		{
+			gpEarlier->There.Add(Inside[uFile].Text());
+		}
+	}
+	const bool bThere = gpEarlier->There.Has(Path.Text());
+	EarlierMutex.Unlock();
+	return bThere;
 }
 
 //FindEarlier(), but each only once. Jobs that end at the same time all call it: the disk is asked without the lock.
@@ -247,7 +276,7 @@ List<String> ObjectState::FindEarlier(const List<String> &Directories, const Str
 		for(uint uEarlier = 0; uEarlier < uDirectory; uEarlier++)
 		{
 			const String Path = Directories[uEarlier] + "\\" + Header.From(Start.Length());
-			if(Files::Exists(Path))
+			if(IsThere(Path))
 			{
 				Found.Add(Path);
 			}

@@ -206,7 +206,7 @@ bool Ipc::CreateChannel(uint *pTwo)
 	return true;
 }
 
-uint Ipc::Start(const char *sPath, const char *sArguments, uint *pChannel, uint *pId)
+uint Ipc::Start(const char *sPath, const char *sArguments, uint *pChannel, uint *pId, const char *sDirectory)
 {
 	uint uTwo[2];
 	if(!CreateChannel(uTwo))
@@ -214,7 +214,7 @@ uint Ipc::Start(const char *sPath, const char *sArguments, uint *pChannel, uint 
 		return PROCESS_NO_MEMORY;
 	}
 	uint uId = 0;
-	const uint uResult = StartApplication(sPath, sArguments, &uId, false, NULL, NULL, INPUT_NONE, uTwo[1]);
+	const uint uResult = StartApplication(sPath, sArguments, &uId, false, NULL, NULL, INPUT_NONE, uTwo[1], sDirectory);
 	if(uResult != PROCESS_EXITED)
 	{
 		(void)Close(uTwo[0]);

@@ -25,8 +25,8 @@ tasks:
 
   - name: Back up
     cron: "30 3 * * sun"
-    application: zip
-    arguments: [C:\Backup.zip, C:\Apps, C:\Services]
+    application: 7z    # Of 7-Zip, which has to be installed.
+    arguments: [a, C:\Backup.7z, C:\Apps, C:\Services]
     ifRunning: skip
     enabled: false
 

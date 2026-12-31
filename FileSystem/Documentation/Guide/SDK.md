@@ -1,19 +1,20 @@
 # The SDK: applications made in TediOS
 
-[Visual Dev](VisualDev.md) uses the SDK with projects and a form. This page is about what is in it, and how to use it from the command line.
+The SDK, the compilers and [Visual Dev](VisualDev.md) are not part of TediOS as it is installed: they come with `VisualDev-Setup.bxe`, see
+[Setups](Building.md#setups-of-other-repositories). [Visual Dev](VisualDev.md) uses the SDK with projects and a form. This page is about what is in it, and how to use it from the command line.
 
-An application with forms can be written and compiled in TediOS, without the source of TediOS. Everything for it is in `C:\Development`:
+An application with forms can be written and compiled in TediOS, without the source of TediOS. Everything for it is in `C:\Apps\VisualDev\Development`:
 
 | Directory | What it is |
 |---|---|
-| `\Development\Includes` | The headers of the C library, [Newlib](../Libraries/Newlib.md), and in `c++` those of the C++ library |
-| `\Development\Includes\TediOS` | The headers of TediOS: the [API](../API/README.md), [Forms](../Forms/README.md) and the other [libraries](../Libraries/README.md) |
-| `\Development\Includes\Newlib` | Headers that add to those of the C library for TediOS. The compilers look here first |
-| `\Development\Libraries` | [What is linked into an application](../Libraries/Binutils.md#the-files-for-linking) |
-| `\Development\Compilers` | The parts of [`gcc`](../Libraries/GCC.md) and [`tcc`](../Libraries/TinyCC.md) that they start and read themselves, and [clangd](../Libraries/Clangd.md) for editors |
-| `\Development\Examples` | Applications to start with |
-| `\Development\SDK.rsp` | The options for `g++`, with all libraries of TediOS |
-| `\Development\Games.rsp` | The same, with [Game](../Libraries/Game.md), [Game3D](../Libraries/Game3D.md) and [Cards](../Libraries/Cards.md) too. Only there with the games |
+| `\Apps\VisualDev\Development\Includes` | The headers of the C library, [Newlib](../Libraries/Newlib.md), and in `c++` those of the C++ library |
+| `\Apps\VisualDev\Development\Includes\TediOS` | The headers of TediOS: the [API](../API/README.md), [Forms](../Forms/README.md) and the other [libraries](../Libraries/README.md) |
+| `\Apps\VisualDev\Development\Includes\Newlib` | Headers that add to those of the C library for TediOS. The compilers look here first |
+| `\Apps\VisualDev\Development\Libraries` | [What is linked into an application](../Libraries/Binutils.md#the-files-for-linking) |
+| `\Apps\VisualDev\Development\Compilers` | The parts of [`gcc`](../Libraries/GCC.md) and [`tcc`](../Libraries/TinyCC.md) that they start and read themselves, and [clangd](../Libraries/Clangd.md) for editors |
+| `\Apps\VisualDev\Development\Examples` | Applications to start with |
+| `\Apps\VisualDev\Development\SDK.rsp` | The options for `g++`, with all libraries of TediOS |
+| `\Apps\VisualDev\Development\Games.rsp` | The same, with [Game](../Libraries/Game.md), [Game3D](../Libraries/Game3D.md) and [Cards](../Libraries/Cards.md) too. What is built with them runs where the games or Visual Dev are installed |
 
 **Do not put your own files in it.** [`install`](Installing.md#on-a-hard-disk) writes all files of it again, also the ones that you
 changed, like the examples. The build makes this directory, it is not in git.
@@ -27,7 +28,7 @@ Copy the example, compile it, and start it on the [desktop](Desktop.md):
 
 ```bat
 md \Projects\Hello
-copy \Development\Examples\Hello\*.* \Projects\Hello
+copy \Apps\VisualDev\Development\Examples\Hello\*.* \Projects\Hello
 cd \Projects\Hello
 Build.bat
 Hello
@@ -36,7 +37,7 @@ Hello
 This is all that `Build.bat` does:
 
 ```bat
-g++ Hello.cpp @\Development\SDK.rsp -o Hello.bxe
+g++ Hello.cpp @\Apps\VisualDev\Development\SDK.rsp -o Hello.bxe
 ```
 
 `SDK.rsp` comes after the source, because the linker only takes a library that something before it uses. The application then has only the libraries that it needs.
@@ -78,6 +79,6 @@ An application only starts with the version of a library that it was linked with
 ## In the source
 
 `Source\Common\SDK`: `Library.txt` lists the headers that the build copies, `Include` has `API.h`, and `Options` has `SDK.rsp`. A new library belongs in both
-lists. One in [another repository](Building.md#the-repositories) has a `Library.txt` of its own that copies its headers, like `Game`, which also has `Games.rsp`. A header that is deleted in the source also goes in `\Development\Includes`.
+lists. One in [another repository](Building.md#the-repositories) has a `Library.txt` of its own that copies its headers, like `Game`, which also has `Games.rsp`. A header that is deleted in the source also goes in `\Apps\VisualDev\Development\Includes`.
 
 `HAS_C_LIBRARY`, in `Source\Common\Types.h`, is what lets the headers work together with a C library: what both have only comes from the C library then.

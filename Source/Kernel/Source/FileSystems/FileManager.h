@@ -41,6 +41,8 @@ public:
 	bool LockFile(uint uHandle, ui64 uStart, ui64 uLength, uint uMode, uint uTimeout); //Gives gStorageLock back while it waits.
 	bool WaitUnlock(uint uTimeout); //The same.
 	bool GetFileInfo(const char *sPath, SYSFILEINFO *pOut);
+	//See SimpleFileSystem::CachedLookup(). Without gStorageLock.
+	bool CachedLookup(const char *sPath, SYSFILEINFO *pOut, uint *uError);
 	bool DeleteFile(const char *sPath);
 	bool CreateDirectory(const char *sPath);
 	bool DeleteDirectory(const char *sPath);

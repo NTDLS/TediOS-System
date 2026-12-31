@@ -75,7 +75,7 @@ Without the screen, `install E:` copies TediOS to a disk that is formatted alrea
 
 | What | To | When it is there already |
 |---|---|---|
-| `System`, `Development` and `Documentation` | The same directories | Replaced. Files that do not come with TediOS stay |
+| `System` and `Documentation` | The same directories | Replaced. Files that do not come with TediOS stay |
 | The applications: each `.bxe` in `Apps` and `Services` | The same directories | Replaced |
 | `Startup.yaml`, `Associations.yaml`, `Network.yaml`, `Wifi.yaml` and `Preferences.yaml` | `\System` | Kept: they are yours |
 | All else in `Apps` and `Services`, like settings and the shortcuts of Desktop, and all other directories and files of the disk | The same places | Each file that is there is kept: they are yours |

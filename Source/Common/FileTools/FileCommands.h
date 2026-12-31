@@ -40,22 +40,20 @@
 #define FILECOMMAND_COPY_PATH		0x0040
 #define FILECOMMAND_RENAME			0x0080
 #define FILECOMMAND_DELETE			0x0100
-#define FILECOMMAND_EXTRACT			0x0200
-#define FILECOMMAND_ADD_TO_ZIP		0x0400
-#define FILECOMMAND_NEW_DIRECTORY	0x0800
-#define FILECOMMAND_DISK_PROPERTIES	0x1000
-#define FILECOMMAND_PROPERTIES		0x2000	//Of what is selected, else of the directory.
-#define FILECOMMAND_DELETE_FOREVER	0x4000	//Without the Trash Bin.
-#define FILECOMMAND_RESTORE			0x8000	//From the Trash Bin.
-#define FILECOMMAND_EMPTY_TRASH		0x10000
-#define FILECOMMAND_RUN				0x20000	//A batch file: opening it displays it in an editor.
-#define FILECOMMAND_PIN				0x40000	//To the Task menu, or off it when the first one is on it.
-#define FILECOMMAND_OPEN_LOCATION	0x80000	//The directory of what a shortcut opens.
-#define FILECOMMAND_APPLICATIONS	0x100000	//The items of applications, see AppMenus.h.
+#define FILECOMMAND_NEW_DIRECTORY	0x0200
+#define FILECOMMAND_DISK_PROPERTIES	0x0400
+#define FILECOMMAND_PROPERTIES		0x0800	//Of what is selected, else of the directory.
+#define FILECOMMAND_DELETE_FOREVER	0x1000	//Without the Trash Bin.
+#define FILECOMMAND_RESTORE			0x2000	//From the Trash Bin.
+#define FILECOMMAND_EMPTY_TRASH		0x4000
+#define FILECOMMAND_RUN				0x8000	//A batch file: opening it displays it in an editor.
+#define FILECOMMAND_PIN				0x10000	//To the Task menu, or off it when the first one is on it.
+#define FILECOMMAND_OPEN_LOCATION	0x20000	//The directory of what a shortcut opens.
+#define FILECOMMAND_APPLICATIONS	0x40000	//The items of applications, see AppMenus.h.
 
 //For files and directories, and for an empty place between them.
 #define FILECOMMANDS_ITEM	(FILECOMMAND_OPEN | FILECOMMAND_RUN | FILECOMMAND_OPEN_WITH | FILECOMMAND_CUT | FILECOMMAND_COPY | FILECOMMAND_PASTE | \
-	FILECOMMAND_COPY_NAME | FILECOMMAND_COPY_PATH | FILECOMMAND_RENAME | FILECOMMAND_DELETE | FILECOMMAND_DELETE_FOREVER | FILECOMMAND_EXTRACT | FILECOMMAND_ADD_TO_ZIP | \
+	FILECOMMAND_COPY_NAME | FILECOMMAND_COPY_PATH | FILECOMMAND_RENAME | FILECOMMAND_DELETE | FILECOMMAND_DELETE_FOREVER | \
 	FILECOMMAND_NEW_DIRECTORY | FILECOMMAND_PROPERTIES | FILECOMMAND_PIN | FILECOMMAND_OPEN_LOCATION | FILECOMMAND_APPLICATIONS)
 #define FILECOMMANDS_EMPTY	(FILECOMMAND_PASTE | FILECOMMAND_COPY_PATH | FILECOMMAND_NEW_DIRECTORY | FILECOMMAND_PROPERTIES | \
 	FILECOMMAND_APPLICATIONS)
@@ -135,9 +133,7 @@ private:
 	void CopyText(bool bPath);
 	void Paste(void);
 	void Properties(void);
-	void ExtractHere(void);
 	void PinSelected(void);
-	void AddToZip(void);
 	void Transfer(const char *const *sPaths, uint uCount, const char *sDirectory, bool bMove);
 
 	bool CanDrop(const char *const *sPaths, uint uCount, const char *sDirectory, bool bMove);
@@ -153,6 +149,7 @@ private:
 	void OnDropMove(Component *pSender);
 	void OnDropCopy(Component *pSender);
 	void OnDropShortcut(Component *pSender);
+	void OnDropApplication(Component *pSender);
 
 	FileView *pView;
 	MenuItem *pItems[FILECOMMANDS_MAX_ITEMS];	//Their tag is the command.
@@ -167,6 +164,7 @@ private:
 	MenuItem *pDropMove;
 	MenuItem *pDropCopy;
 	MenuItem *pDropShortcut;
+	ApplicationMenu DropApplications;		//Their items in that menu.
 	PathList Dropped;
 	char sDropDirectory[APPLICATION_MAX_PATH];
 

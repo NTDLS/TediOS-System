@@ -58,7 +58,8 @@ exclude: [D:, E:]   # drive letters that are never cached
 
 ## The names in directories
 
-`SimpleFileSystem` also remembers where it found the last 4096 names, and which names a directory does not have (`SFSKNOWNNAME`). Without it, each search goes through the
+`SimpleFileSystem` also remembers where it found names, and which names a directory does not have (`SFSKNOWNNAME`): from 4,096 of them to 262,144, 16 for each
+MB of memory. Without it, each search goes through the
 whole directory: a compiler looks for a header in one directory after the other, and most of them do not have it. An entry is read again before it is used,
 because the file can have been deleted. A new name replaces what was known about it, and when a directory is deleted, or a disk is repaired, everything of the disk is forgotten.
 

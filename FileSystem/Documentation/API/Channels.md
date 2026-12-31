@@ -12,7 +12,7 @@ time. Both are named by a handle: a number, never 0, that only the process that 
 ```cpp
 namespace Channel {
 	bool Create(uint *pFirst, uint *pSecond);
-	uint Start(const char *sPath, const char *sArguments, uint *pChannel, uint *pProcessId = NULL);
+	uint Start(const char *sPath, const char *sArguments, uint *pChannel, uint *pProcessId = NULL, const char *sDirectory = NULL);
 	uint Parent(void);
 	uint Send(uint uChannel, const void *pData, uint uBytes, const uint *pHandles = NULL, uint uHandles = 0, uint uTimeout = WAIT_FOREVER);
 	uint Receive(uint uChannel, void *pData, uint *puBytes, uint *pHandles = NULL, uint *puHandles = NULL, uint uTimeout = WAIT_FOREVER);
@@ -24,7 +24,7 @@ namespace Channel {
 | Function | What it does |
 |---|---|
 | `Create()` | The two ends of a new channel. `false` without memory, or if the process has too many handles |
-| `Start()` | Starts an application like `StartApplication()`, with a channel between the two. `*pChannel` is the end of this process. Returns a `PROCESSRESULT`, `PROCESS_EXITED` if it started. It runs on a console that is not displayed |
+| `Start()` | Starts an application like `StartApplication()`, with a channel between the two. `*pChannel` is the end of this process. Returns a `PROCESSRESULT`, `PROCESS_EXITED` if it started. It runs on a console that is not displayed, and in `sDirectory`, or with `NULL` in the current directory of this process |
 | `Parent()` | For an application that was started with `Start()`: its end of that channel. 0 otherwise |
 | `Send()` | One message, of up to `CHANNEL_MAX_BYTES`, with up to `CHANNEL_MAX_HANDLES` handles. Waits while the other end has too much that it did not receive |
 | `Receive()` | The next message. `*puBytes` is the room in `pData`, and then what came. `*puHandles` is the same for `pHandles` |

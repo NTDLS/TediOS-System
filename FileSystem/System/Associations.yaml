@@ -17,12 +17,14 @@ associations:
     applications: [Player]
 
   # 3D models
+  # The setup of the games puts ModelView in front of Notepad.
   - extensions: [obj]
-    applications: [ModelView, Notepad]
+    applications: [Notepad]
 
   # Web pages
+  # The setup of the Browser puts it in front of Notepad.
   - extensions: [html, htm]
-    applications: [Browser, Notepad]
+    applications: [Notepad]
 
   # SQLite databases
   - extensions: [db]
@@ -37,8 +39,9 @@ associations:
     applications: [MarkDown, Notepad]
 
   # Projects and source, for Visual Dev
+  # The setup of Visual Dev puts it in front of these.
   - extensions: [vdsln, vdproj, c, cc, cpp, cxx, h, hh, hpp, inl, asm, s, json, yaml, xml, bat,]
-    applications: [VisualDev, Notepad]
+    applications: [Notepad]
 
   # Text files
   - extensions: [txt, log, ini, csv, lnk]

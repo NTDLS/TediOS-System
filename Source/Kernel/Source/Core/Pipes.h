@@ -53,7 +53,7 @@ extern struct _tag_Mutex gPipesLock;
 
 namespace Pipes {
 	//Like StartApplication() in Loader.H.
-	uint Start(const char *sPath, const char *sArguments, uint uInputId, uint *pId);
+	uint Start(const char *sPath, const char *sArguments, uint uInputId, uint *pId, const char *sDirectory);
 	uint Read(uint uId, void *pOut, uint uBytes, uint uTimeout);	//See SYS_PIPE_READ.
 	uint Close(uint uId, int *pExitCode);							//See SYS_PIPE_CLOSE.
 

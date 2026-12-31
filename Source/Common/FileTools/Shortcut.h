@@ -74,7 +74,11 @@ namespace FileOpener {
 	//What every application of the desktop that starts another one should use: one with forms just starts. One without forms, or a batch file, gets a
 	//	form of Cmd, where the user sees its text and can end it. With StartApplication() it has a console that nobody sees on the desktop. *pId is
 	//	then the process of Cmd. Displays no message: returns a PROCESSRESULT, PROCESS_EXITED if it started.
-	uint StartOnDesktop(const char *sPath, const char *sArguments, uint *pId);
+	uint StartOnDesktop(const char *sPath, const char *sArguments, uint *pId, const char *sDirectory = NULL);
+	//The same from a form, on a second thread: loading an application can take long, from a shared drive for example, and the forms go on being drawn
+	//	meanwhile and can be used, with the working pointer until it has started. With the same one still starting, it returns PROCESS_EXITED and *pId is 0.
+	//	With bAsItIs, it is started like with StartApplication(), also one without forms.
+	uint StartAside(const char *sPath, const char *sArguments, uint *pId, const char *sDirectory = NULL, bool bAsItIs = false);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

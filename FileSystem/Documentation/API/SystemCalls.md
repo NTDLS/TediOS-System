@@ -214,12 +214,12 @@ Paths look like "C:\Folder\File.txt", and always start at the root directory.
 
 | Number | Call | Parameters, result and notes |
 |---|---|---|
-| 0x0801 | `SYS_PROCESS_RUN` | `(const char *sPath, const char *sArguments, int *pExitCode, uint uInputId)` -> PROCESSRESULT, returns when the process exits. pExitCode can be `NULL` |
+| 0x0801 | `SYS_PROCESS_RUN` | `(const char *sPath, const char *sArguments, int *pExitCode, uint uInputId, const char *sDirectory)` -> PROCESSRESULT, returns when the process exits. pExitCode can be `NULL`. `sDirectory`, the last argument of each call that starts a process, is the current directory that it starts in: a complete path of a directory that exists, or `NULL` for that of this process |
 | 0x0802 | `SYS_PROCESS_GETARGUMENTS` | `(char *sOut, uint uMaxSize)` the text that `SYS_PROCESS_RUN` was called with. Returns its whole length, also when it did not fit |
 | 0x0803 | `SYS_PROCESS_GETPATH` | `(char *sOut, uint uMaxSize)` the file of the process, like "C:\Apps\FileMan.bxe". |
 | 0x0804 | `SYS_PROCESS_GETDIRECTORY` | `(char *sOut, uint uMaxSize)` the current directory, like "C:\Folder". Empty if it has none. |
-| 0x0805 | `SYS_PROCESS_SETDIRECTORY` | `(const char *sPath)` -> bool, a complete path of a directory that exists. A process starts in the current directory of the process that started it. |
-| 0x0806 | `SYS_PROCESS_START` | `(const char *sPath, const char *sArguments, uint *pId)` -> PROCESSRESULT, `PROCESS_EXITED` if it started. It runs at the same time, on a console of its own: see `SYS_PROCESS_SHOW`. |
+| 0x0805 | `SYS_PROCESS_SETDIRECTORY` | `(const char *sPath)` -> bool, a complete path of a directory that exists. A process starts in the current directory of the process that started it, unless that one says another when it starts it. |
+| 0x0806 | `SYS_PROCESS_START` | `(const char *sPath, const char *sArguments, uint *pId, 0, const char *sDirectory)` -> PROCESSRESULT, `PROCESS_EXITED` if it started. It runs at the same time, on a console of its own: see `SYS_PROCESS_SHOW`. |
 | 0x0807 | `SYS_PROCESS_WAIT` | `(uint uId, uint uTimeout, int *pExitCode)` -> PROCESSRESULT of the process when it exited, `PROCESS_RUNNING` if the time was up or CTRL+C came first. `PROCESS_NOT_FOUND` once the kernel has freed a started process: wait before it exits to get its result. |
 | 0x0808 | `SYS_PROCESS_KILL` | `(uint uId)` -> bool. Terminates the process, and the processes that it runs and waits for. For a process that exited and whose console this one hosts: throws that away. |
 | 0x0809 | `SYS_PROCESS_SHOW` | `(uint uId)` -> bool. Brings the console of the process to the front, false if there is no such process. Alt+F1 goes back to the console of the shell. |
@@ -232,7 +232,7 @@ A process that displays the console of another one, see [HostedConsole](Desktop.
 
 | Number | Call | Parameters, result and notes |
 |---|---|---|
-| 0x0901 | `SYS_CONSOLE_START` | `(const char *sPath, const char *sArguments, uint *pId, const SYSCONSOLESTART *pOptions)` -> PROCESSRESULT, like `SYS_PROCESS_START`, but this process is the host of its console. A process on it that uses graphics gets the whole screen until it stops. |
+| 0x0901 | `SYS_CONSOLE_START` | `(const char *sPath, const char *sArguments, uint *pId, const SYSCONSOLESTART *pOptions, const char *sDirectory)` -> PROCESSRESULT, like `SYS_PROCESS_START`, but this process is the host of its console. A process on it that uses graphics gets the whole screen until it stops. |
 | 0x0902 | `SYS_CONSOLE_GETINFO` | `(uint uId, SYSCONSOLEINFO *pOut)` -> bool. After this, the next change of the console posts a `FORMEVENT_CONSOLE`. False once it was killed, its text is gone then. |
 | 0x0903 | `SYS_CONSOLE_READ` | `(uint uId, uint uLine, uint uCount, SCREENCELL *pOut)` -> bool. Lines as SYSCONSOLEINFO counts them, uWidth cells each. |
 | 0x0904 | `SYS_CONSOLE_SENDKEY` | `(uint uId, const KEYPRESS *pKey)` -> bool, false if it ended or does not read its keys. |
@@ -245,7 +245,7 @@ A process whose text goes to the process that started it, instead of to the scre
 
 | Number | Call | Parameters, result and notes |
 |---|---|---|
-| 0x0907 | `SYS_PIPE_START` | `(const char *sPath, const char *sArguments, uint uInputId, uint *pId)` -> PROCESSRESULT, like `SYS_PROCESS_START`. The id is of `SYS_INPUT_CREATE`, `INPUT_OWN` for the input of this process, or `INPUT_NONE`. |
+| 0x0907 | `SYS_PIPE_START` | `(const char *sPath, const char *sArguments, uint uInputId, uint *pId, const char *sDirectory)` -> PROCESSRESULT, like `SYS_PROCESS_START`. The id is of `SYS_INPUT_CREATE`, `INPUT_OWN` for the input of this process, or `INPUT_NONE`. |
 | 0x0908 | `SYS_PIPE_READ` | `(uint uId, void *pOut, uint uBytes, uint uTimeout)` -> bytes read, 0 when the process exited and all was read, `PIPE_TIMEOUT` if the time was up or CTRL+C came, or `PIPE_ERROR`. |
 | 0x0909 | `SYS_PIPE_CLOSE` | `(uint uId, int *pExitCode)` -> PROCESSRESULT, `PROCESS_RUNNING` if it had not ended: this ends it. |
 | 0x090A | `SYS_PIPE_GETINPUT` | `(void *pOut, uint uBytes)` -> bytes, 0 at the end, without input, or when CTRL+C came. Waits until there are some. For the process that was started. |
@@ -426,7 +426,7 @@ TCP/IP over the first network card that is found. An IP address is a `uint` with
 | Number | Call | Parameters, result and notes |
 |---|---|---|
 | 0x0C01 | `SYS_CHANNEL_CREATE` | `(uint *pTwo)` -> bool. The handles of the two ends of a new channel. |
-| 0x0C02 | `SYS_CHANNEL_START` | `(const char *sPath, const char *sArguments, uint *pChannel, uint *pId)` -> PROCESSRESULT, like `SYS_PROCESS_START`, with a channel to the new process. |
+| 0x0C02 | `SYS_CHANNEL_START` | `(const char *sPath, const char *sArguments, uint *pChannel, uint *pId, const char *sDirectory)` -> PROCESSRESULT, like `SYS_PROCESS_START`, with a channel to the new process. |
 | 0x0C03 | `SYS_CHANNEL_GETPARENT` | `()` -> the channel to the process that started this one with `SYS_CHANNEL_START`, 0 if none did. |
 | 0x0C04 | `SYS_CHANNEL_SEND` | `(uint uChannel, const CHANNELMESSAGE *pMessage, uint uTimeout)` -> `CHANNEL_*`. A channel in `pHandles` moves, shared memory is shared. |
 | 0x0C05 | `SYS_CHANNEL_RECEIVE` | `(uint uChannel, CHANNELMESSAGE *pMessage, uint uTimeout)` -> `CHANNEL_*`. `uBytes` and `uHandles` are the room, and then what came or is needed. |

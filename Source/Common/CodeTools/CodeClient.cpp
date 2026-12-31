@@ -17,7 +17,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define CLANGD				"Development\\Compilers\\clang\\bin\\Clangd" APPLICATION_EXTENSION
+#define CLANGD				DEVELOPMENT_DIRECTORY "\\Compilers\\clang\\bin\\Clangd" APPLICATION_EXTENSION
 #define INPUT_SIZE			(1024 * 1024)
 #define READ_SIZE			16384
 #define MAX_SERVER_CRASHES	3		//After that many without an answer, it is not started again until Stop().
@@ -330,7 +330,7 @@ bool CodeClient::Start(void)
 	char sPath[APPLICATION_MAX_PATH];
 	if(!FindSystemFile(CLANGD, sPath))
 	{
-		this->Reason = "clangd is not installed in \\Development\\Compilers\\clang.";
+		this->Reason = "clangd is not installed. It comes with the setup of Visual Dev.";
 		return false;
 	}
 	if(this->uCrashes >= MAX_SERVER_CRASHES)

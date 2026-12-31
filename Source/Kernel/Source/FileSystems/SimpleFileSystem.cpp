@@ -129,6 +129,24 @@ void LoadTimeZone(void)
 	gTimeZone = Zone;
 }
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//A number for each directory entry that goes up when it is written, so that what is remembered of it is not used any more. Entries share them:
+//	then more is looked up again than needed.
+#define SFS_ENTRY_VERSIONS	65536
+
+static uint gEntryVersions[SFS_ENTRY_VERSIONS];
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+static uint &EntryVersion(const SFSENUMDISK *pDisk, const SFSLOCATION *pLocation)
+{
+	const uint uHash = (pLocation->uBlock * 2654435761u + pLocation->uIndex) ^ (uint)((uintptr_t)pDisk >> 4);
+	return gEntryVersions[(uHash ^ (uHash >> 16)) % SFS_ENTRY_VERSIONS];
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 static void EntryToInfo(const INDEXENTRY *pEntry, SYSFILEINFO *pOut)
@@ -154,7 +172,19 @@ bool SimpleFileSystem::Initialize(BootStatusMsg bootStatusMsg)
 	this->pMove = NULL;
 	memset(this->Cache, 0, sizeof(this->Cache));
 	this->uCacheUses = 0;
-	this->pNames = (SFSKNOWNNAME *)calloc(SFS_KNOWN_NAMES, sizeof(SFSKNOWNNAME));
+	//A search that is not remembered goes through the whole directory. A compiler of many files searches for hundreds of thousands of names.
+	const uint uMemory = (uint)(((ui64)Mem->Pages.uCount * Mem->Pages.uSize) >> 20);
+	this->uNames = SFS_KNOWN_NAMES_MIN;
+	while(this->uNames < SFS_KNOWN_NAMES_MAX && this->uNames * 2 / SFS_KNOWN_NAMES_PER_MB <= uMemory)
+	{
+		this->uNames *= 2;
+	}
+	this->pNames = (SFSKNOWNNAME *)calloc(this->uNames, sizeof(SFSKNOWNNAME));
+	while(!this->pNames && this->uNames > SFS_KNOWN_NAMES_MIN)
+	{
+		this->uNames /= 2;
+		this->pNames = (SFSKNOWNNAME *)calloc(this->uNames, sizeof(SFSKNOWNNAME));
+	}
 
 	this->pData = (byte *) calloc(SFS_MAX_BLOCK_SIZE, 1);
 	if(!this->pData)
@@ -1477,6 +1507,7 @@ bool SimpleFileSystem::WriteEntry(SFSENUMDISK *pDisk, SFSLOCATION *pLocation, co
 
 	const uint uSector = pLocation->uIndex / DIRECTORY_ENTRIES_PER_SECTOR;
 	memcpy(&((INDEXENTRY *)this->pDirectory)[pLocation->uIndex], pEntry, sizeof(INDEXENTRY));
+	(void)__atomic_add_fetch(&EntryVersion(pDisk, pLocation), 1, __ATOMIC_SEQ_CST);
 
 	if(!this->WriteSectors(pDisk, (pLocation->uBlock * pDisk->SB.uSectorsPerBlock) + uSector, 1,
 		this->pDirectory + (uSector * SECTOR_SIZE)))
@@ -1510,22 +1541,56 @@ SFSKNOWNNAME *SimpleFileSystem::KnownName(SFSENUMDISK *pDisk, uint uDirectory, c
 	{
 		uHash = (uHash ^ (byte)ToUpper(*sName)) * 16777619u;
 	}
-	return this->pNames ? &this->pNames[(uHash ^ (uHash >> 16)) & (SFS_KNOWN_NAMES - 1)] : NULL;
+	return this->pNames ? &this->pNames[(uHash ^ (uHash >> 16)) & (this->uNames - 1)] : NULL;
 }
 
 bool SimpleFileSystem::IsKnown(const SFSKNOWNNAME *pKnown, SFSENUMDISK *pDisk, uint uDirectory, const char *sName)
 {
-	return pKnown && pKnown->pDisk == pDisk && pKnown->uDirectory == uDirectory && strnicmp(pKnown->sName, sName, FILE_MAX_NAME) == 0;
+	return pKnown && pKnown->pDisk == pDisk && pKnown->uDirectory == uDirectory && strnicmp(pKnown->Info.sName, sName, FILE_MAX_NAME) == 0;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//pEntry is NULL if the directory does not have the name, then pLocation is not used. With gStorageLock.
+void SimpleFileSystem::RememberName(SFSKNOWNNAME *pKnown, SFSENUMDISK *pDisk, uint uDirectory, const char *sName, const SFSLOCATION *pLocation,
+	const INDEXENTRY *pEntry)
+{
+	(void)__atomic_add_fetch(&pKnown->uSequence, 1, __ATOMIC_SEQ_CST);
+	pKnown->pDisk = pDisk;
+	pKnown->uDirectory = uDirectory;
+	if(pEntry)
+	{
+		pKnown->Location = *pLocation;
+		pKnown->uVersion = EntryVersion(pDisk, pLocation);
+		pKnown->uFirstBlock = pEntry->uFirstBlock;
+		EntryToInfo(pEntry, &pKnown->Info);
+	}
+	else{
+		memset(&pKnown->Location, 0, sizeof(SFSLOCATION));
+		memset(&pKnown->Info, 0, sizeof(SYSFILEINFO));
+		strncpy(pKnown->Info.sName, sName, FILE_MAX_NAME - 1);
+	}
+	(void)__atomic_add_fetch(&pKnown->uSequence, 1, __ATOMIC_SEQ_CST);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//With gStorageLock.
+void SimpleFileSystem::ForgetName(SFSKNOWNNAME *pKnown)
+{
+	(void)__atomic_add_fetch(&pKnown->uSequence, 1, __ATOMIC_SEQ_CST);
+	pKnown->pDisk = NULL;
+	(void)__atomic_add_fetch(&pKnown->uSequence, 1, __ATOMIC_SEQ_CST);
 }
 
 //When blocks of directories can be somewhere else, or belong to another one.
 void SimpleFileSystem::ForgetNames(SFSENUMDISK *pDisk)
 {
-	for(uint uName = 0; this->pNames && uName < SFS_KNOWN_NAMES; uName++)
+	for(uint uName = 0; this->pNames && uName < this->uNames; uName++)
 	{
 		if(this->pNames[uName].pDisk == pDisk)
 		{
-			this->pNames[uName].pDisk = NULL;
+			this->ForgetName(&this->pNames[uName]);
 		}
 	}
 }
@@ -1551,12 +1616,16 @@ bool SimpleFileSystem::FindEntry(SFSENUMDISK *pDisk, uint uDirectory, const char
 		if((pOut->uAttributes & FILEATTRIB_USED) && strnicmp(pOut->sName, sName, FILE_MAX_NAME) == 0)
 		{
 			*pLocation = pKnown->Location;
+			if(pKnown->uVersion != EntryVersion(pDisk, pLocation))
+			{
+				this->RememberName(pKnown, pDisk, uDirectory, sName, pLocation, pOut); //It has changed, for CachedLookup().
+			}
 			return true;
 		}
 	}
 	if(pKnown)
 	{
-		pKnown->pDisk = NULL; //Until it is known where it is.
+		this->ForgetName(pKnown); //Until it is known where it is.
 	}
 
 	uint uBlock = uDirectory;
@@ -1582,10 +1651,7 @@ bool SimpleFileSystem::FindEntry(SFSENUMDISK *pDisk, uint uDirectory, const char
 				memcpy(pOut, &pEntries[uIndex], sizeof(INDEXENTRY));
 				if(pKnown)
 				{
-					pKnown->pDisk = pDisk;
-					pKnown->uDirectory = uDirectory;
-					pKnown->Location = *pLocation;
-					strcpy(pKnown->sName, sName);
+					this->RememberName(pKnown, pDisk, uDirectory, sName, pLocation, pOut);
 				}
 				return true;
 			}
@@ -1599,10 +1665,7 @@ bool SimpleFileSystem::FindEntry(SFSENUMDISK *pDisk, uint uDirectory, const char
 
 	if(pKnown)
 	{
-		pKnown->pDisk = pDisk;
-		pKnown->uDirectory = uDirectory;
-		pKnown->Location.uBlock = 0;
-		strcpy(pKnown->sName, sName);
+		this->RememberName(pKnown, pDisk, uDirectory, sName, NULL, NULL);
 	}
 	return this->Fail(SFSERROR_NOT_FOUND);
 }
@@ -1614,7 +1677,7 @@ bool SimpleFileSystem::AddEntry(SFSENUMDISK *pDisk, uint uDirectory, const INDEX
 	SFSKNOWNNAME *pKnown = this->KnownName(pDisk, uDirectory, pEntry->sName);
 	if(pKnown)
 	{
-		pKnown->pDisk = NULL; //It was known as not there.
+		this->ForgetName(pKnown); //It was known as not there.
 	}
 	const uint uEntriesPerBlock = pDisk->SB.uBlockSize / sizeof(INDEXENTRY);
 
@@ -1763,6 +1826,98 @@ bool SimpleFileSystem::FindPath(const char *sPath, SFSENUMDISK **pDisk, SFSLOCAT
 	}
 
 	return this->FindEntry(*pDisk, uDirectory, sName, pLocation, pOut);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/*
+	The same walk as FindParent() and FindEntry(), but only through names that are remembered, and without changing anything: it runs without
+		gStorageLock, while another thread changes the disks. A name is copied first, and only used if it was not changed meanwhile.
+*/
+bool SimpleFileSystem::CachedLookup(const char *sPath, SYSFILEINFO *pOut, uint *uError)
+{
+	SFSENUMDISK *pDisk = this->GetDisk(sPath);
+	if(!pDisk || !this->pNames)
+	{
+		return false;
+	}
+	if(sPath[0] != '\0' && sPath[1] == ':')
+	{
+		sPath += 2;
+	}
+
+	uint uDirectory = pDisk->SB.uRootBlock;
+	SFSKNOWNNAME Known;
+	bool bFound = false;
+	while(true)
+	{
+		while(*sPath == '\\' || *sPath == '/')
+		{
+			sPath++;
+		}
+		if(*sPath == '\0')
+		{
+			break;
+		}
+		if(bFound)
+		{
+			//There is another part, so the previous one must be a directory.
+			if(!(Known.Info.uAttributes & FILEATTRIB_DIRECTORY))
+			{
+				*uError = SFSERROR_PATH_NOT_FOUND;
+				return true;
+			}
+			uDirectory = Known.uFirstBlock;
+		}
+
+		char sName[FILE_MAX_NAME];
+		uint uLength = 0;
+		while(*sPath != '\0' && *sPath != '\\' && *sPath != '/')
+		{
+			if(uLength >= FILE_MAX_NAME - 1 || *sPath == ':' || (unsigned char)*sPath < ' ')
+			{
+				return false; //GetFileInfo() says what is wrong with it.
+			}
+			sName[uLength++] = *sPath++;
+		}
+		sName[uLength] = '\0';
+		if(strcmp(sName, ".") == 0 || strcmp(sName, "..") == 0)
+		{
+			return false;
+		}
+
+		const SFSKNOWNNAME *pKnown = this->KnownName(pDisk, uDirectory, sName);
+		const uint uBefore = __atomic_load_n(&pKnown->uSequence, __ATOMIC_ACQUIRE);
+		memcpy(&Known, pKnown, sizeof(SFSKNOWNNAME));
+		__atomic_thread_fence(__ATOMIC_ACQUIRE);
+		if((uBefore & 1) || __atomic_load_n(&pKnown->uSequence, __ATOMIC_RELAXED) != uBefore || !this->IsKnown(&Known, pDisk, uDirectory, sName))
+		{
+			return false;
+		}
+
+		if(!Known.Location.uBlock)
+		{
+			//Not there. Before the end of the path, it is the path that is not there.
+			while(*sPath == '\\' || *sPath == '/')
+			{
+				sPath++;
+			}
+			*uError = *sPath ? SFSERROR_PATH_NOT_FOUND : SFSERROR_NOT_FOUND;
+			return true;
+		}
+		if(__atomic_load_n(&EntryVersion(pDisk, &Known.Location), __ATOMIC_ACQUIRE) != Known.uVersion)
+		{
+			return false;
+		}
+		bFound = true;
+	}
+
+	if(!bFound)
+	{
+		return false; //The root directory.
+	}
+	*pOut = Known.Info;
+	*uError = SFSERROR_NONE;
+	return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

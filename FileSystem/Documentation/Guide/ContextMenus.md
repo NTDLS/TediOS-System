@@ -24,6 +24,7 @@ items:
 | `extensions` | Only for files with one of these extensions, like `[zip, 7z]` | All files |
 | `single` | `true`: only when exactly one thing is selected | Any number |
 | `arguments` | What the application gets, see below | No arguments |
+| `drag` | `true`: the item is in the menu after a drag with the right button, instead of the menu of a click. `for` and `extensions` are about what is dragged, and `{directory}` is where it was dropped | A click |
 | `menu` | The name of a submenu to put the item in. Items with the same name share it | In the menu itself |
 
 In `arguments`:

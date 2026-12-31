@@ -26,7 +26,6 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define INSTALL_SYSTEM_DIRECTORY	"System"
-#define INSTALL_DEVELOPMENT_DIRECTORY	"Development"
 #define INSTALL_DOCUMENTATION_DIRECTORY	"Documentation"
 #define INSTALL_BOOT_DIRECTORY		"boot"
 #define INSTALL_KERNEL_FILE			"KERNEL.BIN"

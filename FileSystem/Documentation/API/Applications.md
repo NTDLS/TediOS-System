@@ -84,8 +84,9 @@ Explore displays already brings that one to the front.
 
 | Function | What it does |
 |---|---|
-| `uint RunApplication(const char *sPath, const char *sArguments, int *pExitCode = NULL, uint uInputId = INPUT_OWN)` | Runs it on the console of this process, and returns when it has ended, with a [result](#processresult). The exit code can be left out, and the input: then it has that of this process |
-| `uint StartApplication(const char *sPath, const char *sArguments, uint *pId)` | Starts it at the same time, on a console of its own. `PROCESS_EXITED` means that it started. On the desktop nobody sees that console: use [`FileOpener::StartOnDesktop()`](../Libraries/FileTools.md#opening-files-and-shortcuts) there |
+| `uint RunApplication(const char *sPath, const char *sArguments, int *pExitCode = NULL, uint uInputId = INPUT_OWN, const char *sDirectory = NULL)` | Runs it on the console of this process, and returns when it has ended, with a [result](#processresult). The exit code can be left out, and the input: then it has that of this process |
+| `uint StartApplication(const char *sPath, const char *sArguments, uint *pId, const char *sDirectory = NULL)` | Starts it at the same time, on a console of its own. `PROCESS_EXITED` means that it started. On the desktop nobody sees that console: use [`FileOpener::StartOnDesktop()`](../Libraries/FileTools.md#opening-files-and-shortcuts) there |
+| `const char *RealStartDirectory(const char *sDirectory, char *sOut)` | The directory with the capitals that the disk has, in `sOut` (`APPLICATION_MAX_PATH`), as the functions here hand it to the kernel. `NULL` stays `NULL` |
 | `uint WaitProcess(uint uId, uint uTimeout, int *pExitCode)` | Waits until it has ended. `&iExitCode` can be `NULL`. `PROCESS_RUNNING` if the time was up, or after Ctrl+C |
 | `bool KillProcess(uint uId)` | Terminates it, and the applications that it runs |
 | `bool ShowProcess(uint uId)` | Brings its console to the front. Alt+F1 goes back to the shell |
@@ -111,7 +112,10 @@ static bool OpenInNotepad(const char *sFile)
 ```
 
 An application on a desktop that starts another one gives it the same desktop. In an application with forms, use `StartApplication()`: `RunApplication()`
-would stop the forms until it ends. It starts in the current directory of this application, with a copy of its variables.
+would stop the forms until it ends. It starts with a copy of the variables of this application, and in its current directory, or in `sDirectory`.
+So it does with every function that starts one. Give the directory to the call: changing the current directory for it changes it for all threads.
+A directory that is not there gives `PROCESS_NO_DIRECTORY`. Loading can take long, from a shared drive for example: a form starts with
+[`FileOpener::StartAside()`](../Libraries/FileTools.md#opening-files-and-shortcuts), which keeps the forms drawn.
 
 To get the exit code of a started application, call `WaitProcess()` before it exits. Once it has ended, the kernel can free it, and the result is
 `PROCESS_NOT_FOUND`.
@@ -145,8 +149,8 @@ static void ShowPing(const char *sPath)
 
 | Function | What it does |
 |---|---|
-| `uint Start(const char *sPath, const char *sArguments, const void *pInput = NULL, uint uInputBytes = 0)` | Like `StartApplication()`. The input is optional, up to `PIPE_MAX_INPUT` (16 MB) |
-| `uint StartWithInput(const char *sPath, const char *sArguments, uint uInputId)` | The input comes while it runs, see [below](#giving-an-application-its-input) |
+| `uint Start(const char *sPath, const char *sArguments, const void *pInput = NULL, uint uInputBytes = 0, const char *sDirectory = NULL)` | Like `StartApplication()`. The input is optional, up to `PIPE_MAX_INPUT` (16 MB) |
+| `uint StartWithInput(const char *sPath, const char *sArguments, uint uInputId, const char *sDirectory = NULL)` | The input comes while it runs, see [below](#giving-an-application-its-input) |
 | `uint Read(void *pOut, uint uBytes, uint uTimeout = WAIT_FOREVER)` | Waits for text, and returns the bytes. 0 when the process has exited and all was read, `PIPE_TIMEOUT` if the time was up or after Ctrl+C, or `PIPE_ERROR` |
 | `uint Close(int *pExitCode = NULL)` | How it ended, a [result](#processresult). If it still runs, this ends it and returns `PROCESS_RUNNING`. The destructor does the same |
 | `uint Id() const` | Its id, 0 if there is none |
@@ -200,6 +204,7 @@ if(Input.Create() && Process.StartWithInput(sPath, "", Input.Id()) == PROCESS_EX
 | `PROCESS_NO_LIBRARY` | 10 | A [library](../Kernel/Libraries.md) that it uses is missing |
 | `PROCESS_WRONG_LIBRARY` | 11 | It was built with another version of a library |
 | `PROCESS_LONG_ARGUMENTS` | 12 | The arguments are longer than `PROCESS_MAX_ARGUMENTS` |
+| `PROCESS_NO_DIRECTORY` | 13 | The directory that it should start in is not there |
 
 `StartErrorText(uResult)` makes a text of it, to put after the name of the application: "needs the library CARDS.BXL, which is missing".
 

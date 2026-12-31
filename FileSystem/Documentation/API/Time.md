@@ -31,6 +31,6 @@ extern "C" int ApplicationMain(void)
 | `int DayNumber(int iYear, int iMonth, int iDay)` | The days since 1970-01-01, for the days between two dates |
 | `void DateOfDay(uint uDays, SystemDate *pOut)` | The other way, with the day of the week |
 
-`GetTime()` and `GetDate()` give the clock of the PC, which is local time. The times of files are in UTC. It can not be set. How far it is from UTC is in the [Preferences](Preferences.md). `WAIT_FOREVER` is for timeouts, not for `Sleep()`.
+`GetTime()` and `GetDate()` give the clock of the PC, which is local time. The times of files are in UTC. It can not be set. They, and the times that files get, are at most a quarter of a second behind that clock: reading it is slow, so the kernel keeps a reading that long. How far it is from UTC is in the [Preferences](Preferences.md). `WAIT_FOREVER` is for timeouts, not for `Sleep()`.
 
 In an application with forms, a [Timer](../Controls/Timer.md) does something every so often.

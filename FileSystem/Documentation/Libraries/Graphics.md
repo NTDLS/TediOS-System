@@ -32,5 +32,5 @@ cpp-option -std=c++23
 Its headers are like `include/core/SkCanvas.h`. Fonts come from a directory with `SkFontMgr_New_Custom_Directory()`. It draws into any block of
 pixels, also that of an [`Image`](Imaging.md), with `SkSurfaces::WrapPixels()` and `kBGRA_8888_SkColorType`. Left out: the SVG pictures in fonts.
 
-`graphicstest` checks all of these libraries, and `graphicsdemo` shows what they draw. An application with forms can not print to the console that
+`graphicstest` checks all of these libraries, and `graphicsdemo` shows what they draw. Both are test applications, in no setup. An application with forms can not print to the console that
 started it, so they are two: see `Source\\Apps` of `TediOS-Browser`.

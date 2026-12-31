@@ -28,7 +28,7 @@ trashDirectory: C:\Trash
 | `accent` | | A color like `"#0078D7"` for title bars and what is selected, instead of the ones of the theme |
 | `shortTime` | `hh:mm tt` | The time without seconds, like on the taskbar: `04:47 PM` |
 | `longTime` | `hh:mm:ss tt` | The time with seconds, like in Clock and the command `time`: `04:47:09 PM` |
-| `shortDate` | `yyyy-MM-dd` | The date in lists, like in `dir`, FileMan, `unzip -l` and `scheduler list`. There, `shortTime` follows it |
+| `shortDate` | `yyyy-MM-dd` | The date in lists, like in `dir`, FileMan, `scheduler list`. There, `shortTime` follows it |
 | `longDate` | `dddd, MMMM d, yyyy` | The date of the command `date`: `Sunday, December 20, 2026` |
 | `timeZone` | `+00:00` | How far the clock is ahead of UTC in winter: `-05:00` for New York, `+01:00` for Berlin |
 | `summerTime` | `none` | When it is an hour more: `us` for the rules of the USA and Canada, `eu` for those of Europe |

@@ -56,12 +56,16 @@ void RunForm::OnOk(Component *pSender)
 	}
 
 	uint uId = 0;
-	const uint uResult = FileOpener::StartOnDesktop(sPath, sArguments, &uId);
+	const uint uResult = FileOpener::StartAside(sPath, sArguments, &uId);
 	if(uResult != PROCESS_EXITED)
 	{
 		char sError[128];
 		snprintf(sError, sizeof(sError), "It %s.", StartErrorText(uResult));
 		this->Error.SetText(sError);
+		if(!this->IsOpen())	//It was closed while the application was starting.
+		{
+			MessageBox::Show(NULL, sError, "Run", MB_OK, ICON_ERROR);
+		}
 		return;
 	}
 	//printf("Desktop: started %s, application %u\n", sPath, uId);

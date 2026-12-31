@@ -82,7 +82,9 @@ static bool AddFile(COMPILER *pCompiler, const char *sSource, const char *sTarge
 	}
 	if(pCompiler->Message)
 	{
-		pCompiler->Message(pCompiler->pUser, sTarget);
+		//Without the "$system" of what goes outside, its path from the disk.
+		const bool bOutside = strnicmp(sTarget, SETUP_SYSTEM_PREFIX, strlen(SETUP_SYSTEM_PREFIX)) == 0;
+		pCompiler->Message(pCompiler->pUser, sTarget + (bOutside ? strlen(SETUP_SYSTEM_PREFIX) - 1 : 0));
 	}
 	if(pCompiler->Zip.AddAs(sSource, sTarget) != ZIP_OK)
 	{
@@ -145,6 +147,12 @@ static void SourcePath(const char *sScriptDirectory, const char *sPath, char *sO
 	{
 		*pChar = (*pChar == '/') ? '\\' : *pChar;	//As scripts written on Windows may have it.
 	}
+	//Without "." and "..": TediOS does not take them in a path, the shell takes them out before it asks for a file.
+	char sNormal[APPLICATION_MAX_PATH];
+	if(FullPath(sOut, sNormal))
+	{
+		snprintf(sOut, APPLICATION_MAX_PATH, "%s", sNormal);
+	}
 }
 
 //One item of "files:".
@@ -181,6 +189,18 @@ static bool AddFiles(COMPILER *pCompiler, const DataNode *pItem, const char *sSc
 
 	char sTarget[APPLICATION_MAX_PATH];
 	snprintf(sTarget, sizeof(sTarget), "%s", sTo ? sTo : "");
+	//"\..." is a place on the disk that TediOS started from, outside the directory of the application.
+	if(sTarget[0] == '\\')
+	{
+		const char *sRelative = sTarget + 1;
+		if(strnicmp(sRelative, "Apps", 4) == 0 && (sRelative[4] == '\\' || !sRelative[4]))
+		{
+			return Fail(pCompiler, "an application only installs to its own directory in Apps, leave the \"\\\" out", sTo);
+		}
+		char sShared[APPLICATION_MAX_PATH];
+		snprintf(sShared, sizeof(sShared), SETUP_SYSTEM_PREFIX "%s", sRelative);
+		snprintf(sTarget, sizeof(sTarget), "%s", sShared);
+	}
 	uint uLength = strlen(sTarget);
 	if(uLength && sTarget[uLength - 1] == '\\')
 	{
@@ -504,7 +524,7 @@ static void CheckInstalled(COMPILER *pCompiler, const char *sApplication, const 
 static bool AddRegistrations(COMPILER *pCompiler, const DataNode *pRoot, DataText *pManifest)
 {
 	static const char *const sAssociation[] = { "extensions", "application", "icon", NULL };
-	static const char *const sItem[] = { "text", "application", "for", "extensions", "single", "arguments", "menu", NULL };
+	static const char *const sItem[] = { "text", "application", "for", "extensions", "single", "arguments", "menu", "drag", NULL };
 	static const char *const sEntry[] = { "name", "application", "arguments", "directory", "wait", "enabled", NULL };
 	static const char *const sFor[] = { "file", "directory", "empty", NULL };
 	static const char *const sFlags[] = { "true", "false", "yes", "no", NULL };

@@ -154,7 +154,7 @@ Displays the console of another process in this one, like *Cmd*. [ConsoleView](.
 
 | Member | What it does |
 |---|---|
-| `uint Start(const char *sPath, const char *sArguments, uint *pId, const SYSCONSOLESTART *pOptions = NULL)` | Like `StartApplication()`, but this application displays its console. Options can be left out |
+| `uint Start(const char *sPath, const char *sArguments, uint *pId, const SYSCONSOLESTART *pOptions = NULL, const char *sDirectory = NULL)` | Like `StartApplication()`, but this application displays its console. Options can be left out |
 | `bool Attach(uint uProcessId, uint *pId)` | Displays the console that a running process is on. `*pId` is for the other members. See [below](#attaching) |
 | `bool Detach(uint uId)` | Lets go of an attached console, its processes go on |
 | `bool GetInfo(uint uId, SYSCONSOLEINFO *pOut)` | A `SYSCONSOLEINFO`. `false` once it was killed. The next change after it sends a `FORMEVENT_CONSOLE` |

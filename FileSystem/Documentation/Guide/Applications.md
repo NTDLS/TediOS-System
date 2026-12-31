@@ -11,7 +11,7 @@ These need the desktop: start them from its Task menu, or by their name with *Ru
 | Application | What it is | Its source displays |
 |---|---|---|
 | `explore /desktop` | [The desktop](Desktop.md) itself, from the shell: `\apps\explore\explore /desktop` | A taskbar, icons on a grid, `YAML` settings |
-| `explore [directory]` | File manager | Tree and list, drag and drop, associations, zip files |
+| `explore [directory]` | File manager | Tree and list, drag and drop, associations |
 | `browser [address or file]` | [Web browser](Browser.md), HTTP and HTTPS | Threads that load, a layout of its own, forms inside a page |
 | `notepad [file]` | Text editor | `TextEditor`, menus with shortcuts, saving safely |
 | `markdown [file]` | [Markdown](#markdown) viewer and editor | `ScintillaEditor`, `TabStrip`, a control with a layout of its own |
@@ -38,8 +38,8 @@ These need the desktop: start them from its Task menu, or by their name with *Ru
 | `lifegenesis` | [Game](#games) | A board game for two or against the computer |
 | `rattlerrace` | [Game](#games) | Snakes that the computer moves |
 | `turnippatrol` | [Game](#games) | Real time on a grid, mouse and keys, a table of high scores |
-| `cube` | A cube that turns | The smallest [Game3D](../Libraries/Game3D.md) application |
-| `demo3d` | Objects that turn, to walk around in | [Game3D](../Libraries/Game3D.md) |
+| `cube` | A test application, in no setup: a cube that turns | The smallest [Game3D](../Libraries/Game3D.md) application |
+| `demo3d` | A test application, in no setup: objects that turn, to walk around in | [Game3D](../Libraries/Game3D.md) |
 | `editortest [file]`, `editortest /test` | Tests the editor for source code | [ScintillaEditor](../Controls/ScintillaEditor.md) |
 | `formtest [picture]` | Tests the Forms library | Every control and dialog |
 
@@ -103,8 +103,7 @@ Nothing changes by itself while a dialog or a menu is open, or while you drag. A
 Starting Explore for a directory that an Explore already displays brings that one to the front. `explore /select <path>` displays the directory of a
 file or directory with it selected, always in a new form.
 
-*Extract here* unpacks the selected zip files into the directory they are in, and *Add to zip* makes one of what is selected. *Open with* has
-the other applications for a file. *Run* starts a batch file in [Cmd](#cmd), since opening one displays it in Notepad. What takes longer than a moment displays how far it is, with a button to cancel it.
+Zip and 7z archives need [7-Zip](#7-zip). *Open with* has the other applications for a file. *Run* starts a batch file in [Cmd](#cmd), since opening one displays it in Notepad. What takes longer than a moment displays how far it is, with a button to cancel it.
 
 A shortcut (`.lnk`) opens what it is for, and its *Open file location* goes to the directory of that and selects it. Whether extensions and [hidden files](Desktop.md#hidden-files) are displayed is chosen on [the tab *Files*](Desktop.md#files).
 The widths and the order of the list are kept in `Apps\Explore\Browse.yaml`.
@@ -170,7 +169,7 @@ file, and the slider goes to another place. *Volume* is only the one of Player. 
 
 ### modelview
 
-Displays OBJ files, which nearly every 3D application can save. Without a file it starts with the models in `Apps\ModelView`: a duck, a knot, a
+Displays OBJ files, which nearly every 3D application can save. Without a file it starts with the models in `Apps\Games\ModelView`: a duck, a knot, a
 rocket and a teapot. A picture next to the model with the same name, like `Rocket.png` for `Rocket.obj`, is drawn on it.
 
 | Input | What it does |
@@ -300,12 +299,15 @@ number of cars. It is best with four CPUs.
 | P, Esc | Pause |
 
 Close behind another car there is less wind, and that helps to pass it. *View* has four sizes of the picture, for slower systems. There are no picture files: the application makes the cars, the tracks and everything on them when it
-starts. The best lap of each track is in `Apps\Racer\Settings.yaml`.
+starts. The best lap of each track is in `Apps\Games\Racer\Settings.yaml`.
 
 ### Games
 
+The games, with `modelview`, are not part of TediOS. `Games-Setup.bxe`, which the repository `TediOS-Games` makes, installs them to
+`Apps\Games`, and [Add / Remove Programs](#addremove) removes them. Start them from the Task menu.
+
 F2 starts a new game in all of them. With a number, Minesweeper, Maze and the card games always start with the same game. High scores and settings are
-in `Apps\<game>\Settings.yaml`. Minesweeper, Snake and Rattler Race have sounds, WAV files in the same directory: another file with the same name is another sound,
+in `Apps\Games\<game>\Settings.yaml`. Minesweeper, Snake and Rattler Race have sounds, WAV files in the same directory: another file with the same name is another sound,
 and without it there is none.
 
 | Game | How to play |
@@ -384,8 +386,6 @@ These read files, or what another application prints: [Pipes and files](Shell.md
 | `scandisk [-t] [drive]` | [Checks a disk](#scandisk) for problems | A full screen in text mode, reading the [blocks of a disk](../Kernel/SFS-Format.md) |
 | `defrag [-t] [drive]` | [Puts the pieces of files together](#defrag) | Moving blocks [without risk](../Kernel/SFS-Format.md#moving-files) |
 | `install [disk]` | Text mode screen to format a hard disk and put TediOS on it. With a disk, copies to that one without the screen. See [Installing](Installing.md#on-a-hard-disk) | The `Installer` and `PhysicalDisks` classes of DiskTools, `TextScreen` |
-| `zip [-y] <zip file> <file or directory>...` | Makes a zip file, with everything in the directories. `-y` replaces an existing one | [The Zip library](../Libraries/Zip.md) |
-| `unzip [-l] [-t] [-y] <zip file> [directory]` | Extracts one. `-l` only lists, `-t` only tests, `-y` replaces files | The Zip library |
 | `sha1 <text>` | The SHA1 hash of a text | A very small application |
 | `hashcol [-t threads] <text>` | Searches for a text with the same SHA1 hash, on every CPU | [Threads](../API/Threads.md) |
 | `sql [file] ["statements"]` | A database: SQL statements, and the commands `.tables`, `.schema`, `.open` and `.read` | [SQLite](../Libraries/SQLite.md) |
@@ -492,7 +492,7 @@ The exit code is 0 if it is done, 1 if you stopped it, and 2 if it was not possi
 | `httptest`, `httptest serve [port]` | Checks the HTTP client and server with each other, and measures them. With `serve`, only runs the server | [Http](../Libraries/Http.md): both sides |
 | `cryptotest` | Checks the cryptography, and measures it | [Crypto](../Libraries/Crypto.md) |
 | `as <file> -o <object>` | The GNU assembler: makes an object file from assembly | [Binutils](../Libraries/Binutils.md) |
-| `ld <objects> @\Development\Libraries\Main.rsp -o <application>` | The GNU linker: makes an application from object files | [Binutils](../Libraries/Binutils.md#an-application-in-assembly) |
+| `ld <objects> @\Apps\VisualDev\Development\Libraries\Main.rsp -o <application>` | The GNU linker: makes an application from object files | [Binutils](../Libraries/Binutils.md#an-application-in-assembly) |
 | `tcc <file> -o <application>`, `tcc -run <file>` | A C compiler: makes an application, or runs a source at once | [TinyCC](../Libraries/TinyCC.md) |
 | `gcc <file> -o <application>`, `g++ <file> -o <application>` | The C and C++ compiler of GNU, with the C++ library | [GCC](../Libraries/GCC.md) |
 | `nasm -f elf64 <file> -o <object>` | The assembler for the syntax of Intel | [NASM](../Libraries/Nasm.md) |
@@ -565,8 +565,8 @@ Runs applications at the times in `Services\Scheduler.bxe.yaml`. [Startup.yaml](
 tasks:
   - name: Back up Apps
     cron: "30 3 * * sun"
-    application: zip
-    arguments: [C:\Backup.zip, C:\Apps]
+    application: 7z
+    arguments: [a, C:\Backup.7z, C:\Apps]
     timeout: 600
 ```
 
@@ -894,3 +894,8 @@ The guest book keeps its messages in `Apps\GuestBook.bxe.Messages.txt`, one in e
 
 An application has the name of its directory. `.bxe` (binary executable) is the extension of TediOS applications. Only the kernel is `KERNEL.BIN`,
 since the boot loader loads it and it is not an application.
+
+## 7-Zip
+
+Archives, `.zip` and `.7z`, are not part of TediOS itself. The repository `TediOS-7Zip` makes `7Zip-Setup.bxe`, which adds the application `7Zip`, the
+command `7z`, and in Explore and on the desktop a submenu *7-Zip*, also after a drag with the right button.

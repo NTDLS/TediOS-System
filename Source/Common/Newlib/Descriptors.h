@@ -28,6 +28,8 @@ struct OPENFILE {
 	uint uReferences;		//The numbers, and the calls that use it now. gFilesLock is for this one.
 	int iFlags;				//O_*
 	bool bDelete;			//When it is closed.
+	bool bSetTime;			//Modified is set when it is closed, see futimens().
+	SYSFILETIME Modified;
 	uint uHandle;
 	ui64 uPosition;			//For C.
 	ui64 uHandlePosition;	//For the kernel, or NO_POSITION when it is not known.

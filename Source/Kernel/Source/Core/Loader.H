@@ -83,14 +83,15 @@ void ReleaseProcess(PROCESS *pProcess);	//Without the lock: after uWaiters++, it
 uint CheckApplication(const char *sPath);
 
 //Runs an application in a new process, returns when it exits.
-uint RunApplication(const char *sPath, const char *sArguments, int *pExitCode = NULL, uint uInputId = INPUT_OWN);
+uint RunApplication(const char *sPath, const char *sArguments, int *pExitCode = NULL, uint uInputId = INPUT_OWN, const char *sDirectory = NULL);
 
 //Starts an application in a new process on a free console, and returns. See SYS_PROCESS_START, WAIT, KILL and LIST.
 bool StartReaper();					//The thread that frees them, after the scheduler.
 //	With bHosted, the current process displays that console: see Consoles.h.
 //	With pPipe, its text goes there.
 uint StartApplication(const char *sPath, const char *sArguments, uint *pId, bool bHosted, const SYSCONSOLESTART *pOptions = NULL,
-	struct _tag_Pipe *pPipe = NULL, uint uInputId = INPUT_NONE, uint uChannel = 0); //It gets uChannel, a handle of the caller, see Ipc.h.
+	struct _tag_Pipe *pPipe = NULL, uint uInputId = INPUT_NONE, uint uChannel = 0,	//It gets uChannel, a handle of the caller, see Ipc.h.
+	const char *sDirectory = NULL);
 uint WaitProcess(uint uId, uint uTimeout, int *pExitCode);
 bool KillProcess(uint uId);
 void KillAllProcesses(void);	//All but the shell that the kernel started, for shutting down.

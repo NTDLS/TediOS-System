@@ -31,6 +31,7 @@ typedef struct _tag_App_Menu_Item {
 	bool bSingle;				//Only when exactly one thing is selected.
 	const char *sArguments;		//With {file}, {files} and {directory}. NULL for none.
 	const char *sMenu;			//The submenu that it is in. NULL for none.
+	bool bDrag;					//In the menu after a drag with the right button, not in that of a click.
 } AppMenuItem;
 
 namespace AppMenus {
@@ -53,8 +54,9 @@ public:
 	void AddTo(ContextMenu *pMenu);		//The items will be here: after what is in the menu now.
 	ContextMenu *Menu(void) { return this->pMenu; }
 
-	//Puts in the items that fit, in place of those of the last time. With no paths it is an empty place in sDirectory.
-	void Fill(const PathList *pSelected, const char *sDirectory);
+	//Puts in the items that fit, in place of those of the last time. With no paths it is an empty place in sDirectory. With bDrag
+	//	they are those for a drag with the right button: the paths were dragged, and sDirectory is where they were dropped.
+	void Fill(const PathList *pSelected, const char *sDirectory, bool bDrag = false);
 
 	void Empty(void);					//Takes the items out.
 
@@ -82,6 +84,7 @@ private:
 	ENTRY Entries[APPMENU_MAX_ITEMS];
 	uint uEntries;
 	const ENTRY *pChosen;
+	bool bDrag;				//Of the last Fill().
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

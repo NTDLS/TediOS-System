@@ -18,7 +18,7 @@
 #define MAX_WORKERS		64
 
 static Mutex ScreenMutex;		//The messages of two do not mix.
-static Mutex DirectoryMutex;	//A process starts in the current directory of this one, which all threads share.
+static Mutex StartMutex;		//One starts at a time: on Windows, each would get the pipes of the others, and their text would never end.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -28,6 +28,20 @@ typedef struct _tag_Parallel_Work {
 	void (*pDo)(void *pContext, uint uIndex);
 	void *pContext;
 } PARALLELWORK;
+
+//What a compiler says when it did not get memory.
+static bool RanOutOfMemory(const char *sText)
+{
+	static const char sOut[] = "out of memory";
+	for(; *sText; sText++)
+	{
+		if(strnicmp(sText, sOut, sizeof(sOut) - 1) == 0)
+		{
+			return true;
+		}
+	}
+	return false;
+}
 
 static int Worker(void *pArgument)
 {
@@ -70,6 +84,8 @@ typedef struct _tag_Jobs_Work {
 	volatile uint uFailed;
 	Mutex FailedMutex;
 	String Failed;	//Their names.
+	uint *pLater;	//The numbers of the jobs that there was not enough memory for, with the others running. NULL if they are not tried again.
+	volatile uint uLater;
 } JOBSWORK;
 
 void Job::RunAll(const List<Job *> &Jobs, void (*pWhenDone)(const Job *pJob))
@@ -85,6 +101,12 @@ void Job::RunAll(const List<Job *> &Jobs, void (*pWhenDone)(const Job *pJob))
 			}
 			String Text;
 			const bool bOK = pJob->Run(&Text);
+			//Some files need gigabytes. When as many of those run as there are CPUs, the memory is not enough: again later, one at a time.
+			if(!bOK && pWork->pLater && !Text.IsEmpty() && RanOutOfMemory(Text.Text()))
+			{
+				pWork->pLater[AtomicAdd(&pWork->uLater, 1)] = uIndex;
+				return;
+			}
 			if(!Text.IsEmpty())
 			{
 				ScreenMutex.Lock();
@@ -112,7 +134,20 @@ void Job::RunAll(const List<Job *> &Jobs, void (*pWhenDone)(const Job *pJob))
 	Work.pJobs = &Jobs;
 	Work.pWhenDone = pWhenDone;
 	Work.uFailed = 0;
+	Work.uLater = 0;
+	Work.pLater = (uint *)calloc(Jobs.Count() ? Jobs.Count() : 1, sizeof(uint));
 	RunParallel(Jobs.Count(), Local::Do, &Work);
+	uint *pLater = Work.pLater;
+	Work.pLater = NULL;	//Alone, what does not fit has failed.
+	if(Work.uLater)
+	{
+		printf("Not enough memory with the others, so compiled one at a time: %u.\n", Work.uLater);
+	}
+	for(uint uAt = 0; uAt < Work.uLater; uAt++)
+	{
+		Local::Do(&Work, pLater[uAt]);
+	}
+	free(pLater);
 	if(Work.uFailed)
 	{
 		FailBuild("Failed: %s", Work.Failed.Text());
@@ -172,10 +207,10 @@ bool Job::Run(String *pText)
 	char *sArguments = ConvertArguments(this->Arguments);
 	PipedProcess Process;
 	this->uStartTime = Files::CurrentTime();
-	DirectoryMutex.Lock();
-	const bool bDirectory = SetCurrentDirectory(this->Directory.Text());
-	const uint uStarted = bDirectory ? Process.Start(this->Executable.Text(), sArguments) : (uint)PROCESS_NOT_FOUND;
-	DirectoryMutex.Unlock();
+	StartMutex.Lock();
+	const bool bDirectory = Files::DirectoryExists(this->Directory);
+	const uint uStarted = bDirectory ? Process.Start(this->Executable.Text(), sArguments, NULL, 0, this->Directory.Text()) : (uint)PROCESS_NOT_FOUND;
+	StartMutex.Unlock();
 	free(sArguments);
 	if(!bDirectory)
 	{

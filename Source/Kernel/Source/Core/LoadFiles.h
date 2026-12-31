@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     The files of applications and libraries, for ElfImage.h. They are read with gStorageLock, but asking a drive of another process (see Drives.h)
-        must not have it. So those files are read into memory first, without the lock:
+        must not have it. So those files are read into memory first, without the lock. Only what is loaded of them: up to the end of the last segment.
 
             LOADSET *pSet = LoadFiles::Begin(sPath);
             do {

@@ -28,7 +28,7 @@ Everything about the kernel can be skipped when writing an application.
 | [Installing](Installing.md) | Virtual machines, a USB stick, a hard disk, the drive letters |
 | [Running and debugging](Running.md) | Emulators, the log, crashes, putting a new application in a running TediOS |
 | [Your first app](FirstApp.md) | Step by step: an application with a form, and one for the command line |
-| [The SDK](SDK.md) | Applications made in TediOS, in `C:\Development` |
+| [The SDK](SDK.md) | Applications made in TediOS, in `C:\Apps\VisualDev\Development` |
 | [McpServ](McpServ.md) | A language model debugs TediOS and develops for it, over the network |
 | [McpTips](McpTips.md) | What a language model should know before it starts, like how to make a test machine with the server on |
 | [Visual Dev](VisualDev.md) | Writes, builds and runs them, with projects and the keys of Visual C++ 6.0 |

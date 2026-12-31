@@ -29,7 +29,7 @@ Its [project](../Guide/Building.md#the-project-of-an-application) names the libr
 "linker": { "libraries": ["Newlib"] }
 ```
 
-`clibtest` tests it, and `threadtest` its threads together with those of C++, see [Applications](../Guide/Applications.md). In TediOS, [`tcc`](TinyCC.md) and [`gcc`](GCC.md) compile for it: its headers are in `\Development\Includes`.
+`clibtest` tests it, and `threadtest` its threads together with those of C++, see [Applications](../Guide/Applications.md). In TediOS, [`tcc`](TinyCC.md) and [`gcc`](GCC.md) compile for it: its headers are in `\Apps\VisualDev\Development\Includes`.
 
 ## Which C library
 
@@ -57,6 +57,8 @@ The code of TediOS uses neither, it has the [API](../API/README.md).
 - POSIX threads: `pthread_create()`, mutexes, conditions, read-write locks, barriers, spinlocks, keys and `pthread_once()`. They are the [threads of TediOS](../API/Threads.md) underneath.
 - Semaphores (`semaphore.h`), UTF-16 and UTF-32 (`uchar.h`), the CPU time of a thread with `CLOCK_THREAD_CPUTIME_ID`, and [`pthread_np.h`](#pthread_nph).
 - `mmap()` for files and memory, `statvfs()`, `uname()`, `getrlimit()`, and `ioctl()` with `TIOCGWINSZ` for the size of the console.
+- `getppid()`, `chown()`, `getgrgid()`, `dirfd()`, `fstatat()`, `utimensat()`, `futimens()` and `timespec_get()`. A directory has no owner or group,
+  so `chown()` changes nothing.
 - `malloc()` with the heap of TediOS, so C and C++ code can free what the other allocated. `posix_memalign()` too.
 - C++. With [LibStdCxx](GCC.md#the-c-library-in-the-build-on-the-pc) also exceptions and the C++ library. The constructors of global objects run before `main()`, and the destructors at the end.
 - The attributes `constructor` and `destructor` for functions, in C too.

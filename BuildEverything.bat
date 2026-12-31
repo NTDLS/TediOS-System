@@ -1,6 +1,6 @@
 @ECHO OFF
 REM Builds TediOS together with the repositories next to it, like TediOS-Games, and makes the images with all of it, see
-REM Source\Common\FindRepositories.bat. Without any, this is the same as Build.bat.
+REM Source\Common\FindRepositories.bat. Without any, this is the same as Build.bat. Those with a directory Setup are left out.
 REM   BuildEverything.bat [debug] [clean]
 REM With "debug", it is the Debug build instead of Release, see Build.bat.
 SETLOCAL

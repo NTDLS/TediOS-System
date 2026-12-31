@@ -14,6 +14,7 @@
 
 #include "../Core/Locks.h"
 #include "../Core/Ports.h"
+#include "Timer.H"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -27,6 +28,10 @@
 #define CLOCK_MONTH     0x08
 #define CLOCK_YEAR      0x09
 #define CLOCK_STATUS    0x0A
+
+//For how long the last reading of the clock is good. Reading it takes six registers, and each port access is slow, in a virtual machine most of
+//	all: about half a millisecond in all. Every write to a file needs the time.
+#define CLOCK_KEEP_MS   250
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -43,6 +48,11 @@ static bool IsBusy(void)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+static SystemDate gDate;		//The last reading. Only with the kernel lock.
+static SystemTime gTime;
+static uint gReadAt;			//GetTickCount() of that reading.
+static bool gHaveRead = false;
+
 //Two port writes belong together, so only one CPU at a time may do this. The system calls for files come here without the kernel lock. It is not a
 //	KLOCK, because the clock can be busy for 2 milliseconds: too long with interrupts off.
 static int ReadRegister(byte iAddress)
@@ -57,17 +67,13 @@ static int ReadRegister(byte iAddress)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void GetTime(SystemTime *time)
+//Reads the date and the time from the clock chip.
+static void ReadClock(SystemDate *date, SystemTime *time)
 {
     time -> Second = ReadRegister(CLOCK_SECOND);
     time -> Minute = ReadRegister(CLOCK_MINUTE);
     time -> Hour   = ReadRegister(CLOCK_HOUR);
-}
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-void GetDate(SystemDate *date)
-{
     date -> Year  = ReadRegister(CLOCK_YEAR) + 2000;
     date -> Month = ReadRegister(CLOCK_MONTH);
     date -> Date  = ReadRegister(CLOCK_DATE);
@@ -77,6 +83,52 @@ void GetDate(SystemDate *date)
     int iYear = date -> Year - (date -> Month < 3);
     date -> Day = (iYear + (iYear / 4) - (iYear / 100) + (iYear / 400)
         + iMonthOffset[date -> Month - 1] + date -> Date) % 7;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//Gives the last reading, after reading the clock again when that one is older than CLOCK_KEEP_MS. The date and time of one reading belong
+//	together: around midnight it is read again. Either pointer can be NULL.
+static void Now(SystemDate *date, SystemTime *time)
+{
+	Bkl::Enter();
+	if(!gHaveRead || GetTickCount() - gReadAt >= CLOCK_KEEP_MS)
+	{
+		SystemDate Before;
+		SystemTime Ignored;
+		ReadClock(&Before, &Ignored);
+		ReadClock(&gDate, &gTime);
+		while(Before.Date != gDate.Date)
+		{
+			Before = gDate;
+			ReadClock(&gDate, &gTime);
+		}
+		gReadAt = GetTickCount();
+		gHaveRead = true;
+	}
+	if(date)
+	{
+		*date = gDate;
+	}
+	if(time)
+	{
+		*time = gTime;
+	}
+	Bkl::Leave();
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void GetTime(SystemTime *time)
+{
+	Now(NULL, time);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void GetDate(SystemDate *date)
+{
+	Now(date, NULL);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

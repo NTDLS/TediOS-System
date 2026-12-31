@@ -17,7 +17,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 namespace HostedConsole {
-	uint Start(const char *sPath, const char *sArguments, uint *pId, const SYSCONSOLESTART *pOptions = NULL);	//Like StartApplication().
+	uint Start(const char *sPath, const char *sArguments, uint *pId, const SYSCONSOLESTART *pOptions = NULL, const char *sDirectory = NULL);	//Like StartApplication().
 	//The console that a process is on, see PROCESSINFO::uConsoleFlags. *pId is for the functions below. The history of
 	//	lines that scrolled off starts now.
 	bool Attach(uint uProcessId, uint *pId);

@@ -8,6 +8,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "PipedProcess.h"
+#include "Applications.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -67,20 +68,22 @@ PipedProcess::~PipedProcess(void)
 	this->Close();
 }
 
-uint PipedProcess::Start(const char *sPath, const char *sArguments, const void *pInput, uint uInputBytes)
+uint PipedProcess::Start(const char *sPath, const char *sArguments, const void *pInput, uint uInputBytes, const char *sDirectory)
 {
 	ProcessInput Input;
 	if(uInputBytes && (uInputBytes > PIPE_MAX_INPUT || !Input.Create(uInputBytes) || !Input.Write(pInput, uInputBytes)))
 	{
 		return PROCESS_NO_MEMORY;
 	}
-	return this->StartWithInput(sPath, sArguments, Input.Id());
+	return this->StartWithInput(sPath, sArguments, Input.Id(), sDirectory);
 }
 
-uint PipedProcess::StartWithInput(const char *sPath, const char *sArguments, uint uInputId)
+uint PipedProcess::StartWithInput(const char *sPath, const char *sArguments, uint uInputId, const char *sDirectory)
 {
 	this->Close();
-	return SysCall(SYS_PIPE_START, (uintptr_t)sPath, (uintptr_t)sArguments, uInputId, (uintptr_t)&this->uId);
+	char sReal[APPLICATION_MAX_PATH];
+	return SysCall(SYS_PIPE_START, (uintptr_t)sPath, (uintptr_t)sArguments, uInputId, (uintptr_t)&this->uId,
+		(uintptr_t)RealStartDirectory(sDirectory, sReal));
 }
 
 uint PipedProcess::Read(void *pOut, uint uBytes, uint uTimeout)

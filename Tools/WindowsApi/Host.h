@@ -59,7 +59,7 @@ int HostJoinThread(unsigned int uHandle);			//Waits until it ends, and closes it
 
 //An application whose output this one reads.
 typedef struct _tag_Host_Process HOSTPROCESS;
-HOSTPROCESS *HostStart(const char *sPath, const char *sArguments);	//NULL if it failed.
+HOSTPROCESS *HostStart(const char *sPath, const char *sArguments, const char *sDirectory);	//NULL if it failed. NULL for the current directory.
 unsigned int HostReadOutput(HOSTPROCESS *pProcess, void *pOut, unsigned int uBytes);	//0 at the end.
 int HostEnd(HOSTPROCESS *pProcess);					//Waits until it ends, and frees it. Returns its exit code.
 

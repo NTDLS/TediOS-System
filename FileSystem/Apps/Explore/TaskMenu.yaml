@@ -1,6 +1,5 @@
 #What is pinned to the Task menu.
 pinned:
-  - path: 'Menu\Browser.lnk'
   - path: 'Menu\Explore.lnk'
   - path: 'Menu\Accessories\Cmd.lnk'
   - path: 'Menu\Accessories\Notepad.lnk'

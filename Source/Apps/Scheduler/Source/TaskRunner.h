@@ -51,9 +51,7 @@ private:
 
 	bool bLog;
 	char sLogPath[APPLICATION_MAX_PATH];
-	char sStartDirectory[APPLICATION_MAX_PATH];
 	Mutex LogLock;
-	Mutex DirectoryLock;					//An application starts in the current directory, all threads have the same one.
 	RUN *pRuns;
 };
 

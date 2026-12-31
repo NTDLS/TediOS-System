@@ -8,10 +8,13 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "Platform.h"
+#include "Descriptors.h"
 #include <dirent.h>
 #include <libgen.h>
 #include <stdio.h>
 #include <utime.h>
+#include <fcntl.h>
+#include <unistd.h>
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -270,6 +273,63 @@ int utimes(const char *sPath, const struct timeval *pTimes)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//sPath from the directory with the number iDirectory, or from the current one with AT_FDCWD. A complete path stays as it is.
+static bool PathAt(int iDirectory, const char *sPath, char *sOut, size_t uSize)
+{
+	const bool bComplete = IsSeparator(sPath[0]) || (sPath[0] && sPath[1] == ':');
+	if(iDirectory == AT_FDCWD || bComplete)
+	{
+		if(strlen(sPath) >= uSize)
+		{
+			errno = ENAMETOOLONG;
+			return false;
+		}
+		strcpy(sOut, sPath);
+		return true;
+	}
+	UsedFile Directory(iDirectory);
+	if(!Directory.Get())
+	{
+		return false;
+	}
+	if(Directory->Kind != KIND_DIRECTORY)
+	{
+		errno = ENOTDIR;
+		return false;
+	}
+	if((size_t)sniprintf(sOut, uSize, "%s\\%s", Directory->sPath, sPath) >= uSize)
+	{
+		errno = ENAMETOOLONG;
+		return false;
+	}
+	return true;
+}
+
+int fstatat(int iDirectory, const char *__restrict sPath, struct stat *__restrict pOut, int)
+{
+	char sFullPath[APPLICATION_MAX_PATH];
+	return PathAt(iDirectory, sPath, sFullPath, sizeof(sFullPath)) ? stat(sFullPath, pOut) : -1;
+}
+
+//TediOS keeps when a file was changed, the second of the two times. The file must be closed.
+int utimensat(int iDirectory, const char *sPath, const struct timespec pTimes[2], int)
+{
+	char sFullPath[APPLICATION_MAX_PATH];
+	if(!PathAt(iDirectory, sPath, sFullPath, sizeof(sFullPath)))
+	{
+		return -1;
+	}
+	if(pTimes && pTimes[1].tv_nsec == UTIME_OMIT)
+	{
+		struct stat Info;
+		return stat(sFullPath, &Info);
+	}
+	struct utimbuf Times;
+	Times.modtime = (!pTimes || pTimes[1].tv_nsec == UTIME_NOW) ? time(NULL) : pTimes[1].tv_sec;
+	Times.actime = Times.modtime;
+	return utime(sFullPath, &Times);
+}
+
 extern "C" int unlink(const char *sPath)
 {
 	char sFullPath[APPLICATION_MAX_PATH];
@@ -442,6 +502,7 @@ struct __TediOS_Directory {
 	uint uNext;				//In Entries.
 	long iPlace;			//For telldir().
 	struct dirent Result;
+	int iFile;				//For dirfd(), 0 until it is asked for.
 };
 
 DIR *opendir(const char *sPath)
@@ -527,8 +588,27 @@ void seekdir(DIR *pDirectory, long iPlace)
 	while(pDirectory->iPlace < iPlace && readdir(pDirectory));
 }
 
+//A number for the directory, for the functions that look up names from it, like fstatat().
+int dirfd(DIR *pDirectory)
+{
+	if(!pDirectory->iFile)
+	{
+		const int iFile = open(pDirectory->sPath, O_RDONLY);
+		if(iFile < 0)
+		{
+			return -1;
+		}
+		pDirectory->iFile = iFile;
+	}
+	return pDirectory->iFile;
+}
+
 int closedir(DIR *pDirectory)
 {
+	if(pDirectory->iFile)
+	{
+		close(pDirectory->iFile);
+	}
 	free(pDirectory);
 	return 0;
 }

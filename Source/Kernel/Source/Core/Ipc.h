@@ -30,7 +30,7 @@ typedef struct _tag_Ipc_Received {
 //All for the process that calls, unless they say otherwise.
 namespace Ipc {
 	bool CreateChannel(uint *pTwo);
-	uint Start(const char *sPath, const char *sArguments, uint *pChannel, uint *pId);	//See SYS_CHANNEL_START.
+	uint Start(const char *sPath, const char *sArguments, uint *pChannel, uint *pId, const char *sDirectory);	//See SYS_CHANNEL_START.
 	//pData is allocated with malloc(). With CHANNEL_OK it belongs to the message, otherwise still to the caller.
 	uint Send(uint uChannel, byte *pData, uint uBytes, const uint *pHandles, uint uHandles, uint uTimeout);
 	uint Receive(uint uChannel, IPCRECEIVED *pOut, uint uTimeout);

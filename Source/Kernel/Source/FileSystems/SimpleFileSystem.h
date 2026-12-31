@@ -28,7 +28,10 @@
 #define SFS_NO_CHANNEL			0xFFFD			//SFSENUMDISK.uChannel of a disk that was taken out. The next one takes its place.
 
 #define SFS_NO_BLOCK			0xFFFFFFFFu	//Nothing is cached.
-#define SFS_KNOWN_NAMES			4096		//See SFSKNOWNNAME, a power of 2.
+//How many names are remembered, see SFSKNOWNNAME: by the memory of the system, between these. Both are powers of 2.
+#define SFS_KNOWN_NAMES_MIN		4096
+#define SFS_KNOWN_NAMES_MAX		262144		//About 30 MB, from 16 GB of memory on.
+#define SFS_KNOWN_NAMES_PER_MB	16
 #define SFS_CACHE_BLOCKS		32			//Blocks of directories and of the map that stay in memory, at most 256 KB.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -66,11 +69,17 @@ typedef struct _tag_Entry_Location {
 
 //Where a name was found, or that it is not there, so that FindEntry() does not have to go through the directory each time. A compiler looks for each
 //	header in several directories, and most of them do not have it.
+//
+//	CachedLookup() reads these without gStorageLock, so they are only changed by RememberName() and ForgetName(), which make uSequence odd while they
+//	do. The entry it describes can change without this: then its version, see EntryVersion(), is no longer uVersion.
 typedef struct _tag_Known_Name {
+	uint uSequence;				//Goes up by two with each change.
 	SFSENUMDISK *pDisk;			//NULL if there is nothing in it.
 	uint uDirectory;			//Its first block.
 	SFSLOCATION Location;		//uBlock is 0 if the directory does not have the name.
-	char sName[FILE_MAX_NAME];
+	uint uVersion;				//Of the entry, when Info and uFirstBlock were read.
+	uint uFirstBlock;
+	SYSFILEINFO Info;			//sName is the name, also when the directory does not have it.
 } SFSKNOWNNAME;
 
 typedef struct _tag_File_Handle {
@@ -140,6 +149,8 @@ public:
 	ui64 GetFileSize(uint uHandle);
 	bool LockFile(uint uHandle, ui64 uStart, ui64 uLength, uint uMode);
 	bool GetFileInfo(const char *sPath, SYSFILEINFO *pOut);
+	//What GetFileInfo() would say, from the names that are known, without gStorageLock. False if they can not tell: then the lock is needed.
+	bool CachedLookup(const char *sPath, SYSFILEINFO *pOut, uint *uError);
 	bool DeleteFile(const char *sPath);
 	bool CreateDirectory(const char *sPath);
 	bool DeleteDirectory(const char *sPath);
@@ -203,6 +214,9 @@ private:
 	SFSKNOWNNAME *KnownName(SFSENUMDISK *pDisk, uint uDirectory, const char *sName);
 	bool IsKnown(const SFSKNOWNNAME *pKnown, SFSENUMDISK *pDisk, uint uDirectory, const char *sName);
 	void ForgetNames(SFSENUMDISK *pDisk);
+	void RememberName(SFSKNOWNNAME *pKnown, SFSENUMDISK *pDisk, uint uDirectory, const char *sName, const SFSLOCATION *pLocation,
+		const INDEXENTRY *pEntry);
+	void ForgetName(SFSKNOWNNAME *pKnown);
 	bool AddEntry(SFSENUMDISK *pDisk, uint uDirectory, const INDEXENTRY *pEntry, SFSLOCATION *pLocation);
 	bool FindParent(const char *sPath, SFSENUMDISK **pDisk, uint *uDirectory, char *sName, uint uAvoidDirectory = SFS_NO_BLOCK);
 	bool FindPath(const char *sPath, SFSENUMDISK **pDisk, SFSLOCATION *pLocation, INDEXENTRY *pOut);
@@ -237,7 +251,8 @@ private:
 	SFSENUMDISK *pDirectoryDisk;	//Where it came from, or NULL.
 	uint uDirectoryBlock;
 
-	SFSKNOWNNAME *pNames;		//SFS_KNOWN_NAMES of them, each name has one place where it can be. NULL if there was no memory.
+	SFSKNOWNNAME *pNames;		//uNames of them, each name has one place where it can be. NULL if there was no memory.
+	uint uNames;				//A power of 2.
 	SFSCACHEDBLOCK Cache[SFS_CACHE_BLOCKS];
 	uint uCacheUses;			//Counts up, for uLastUsed.
 };

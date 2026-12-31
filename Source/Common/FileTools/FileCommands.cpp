@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     The menu for files and what its commands do, see FileCommands.h. FileTransfer.cpp copies and moves, FileTrash.cpp deletes and
-        restores, FileZips.cpp has the zip files.
+        restores.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -48,8 +48,6 @@ static const COMMANDTEXT gCommands[] = {
 	{ FILECOMMAND_DELETE, 3, "&Delete", KEY_DELETE, 0 },
 	{ FILECOMMAND_DELETE_FOREVER, 3, "Delete for &good...", KEY_DELETE, KEYMOD_SHIFT },
 	{ FILECOMMAND_EMPTY_TRASH, 3, "E&mpty the Trash Bin...", 0, 0 },
-	{ FILECOMMAND_EXTRACT, 4, "&Extract here", 0, 0 },
-	{ FILECOMMAND_ADD_TO_ZIP, 4, "Add to &zip...", 0, 0 },
 	{ FILECOMMAND_APPLICATIONS, 4, NULL, 0, 0 },
 	{ FILECOMMAND_NEW_DIRECTORY, 5, "&New directory...", KEY_N, KEYMOD_CTRL | KEYMOD_SHIFT },
 	{ FILECOMMAND_DISK_PROPERTIES, 6, "D&isk properties...", 0, 0 },
@@ -68,6 +66,8 @@ FileCommands::FileCommands(void)
 	this->pDropMove = this->DropMenu.Add("&Move here", this, &FileCommands::OnDropMove);
 	this->pDropCopy = this->DropMenu.Add("&Copy here", this, &FileCommands::OnDropCopy);
 	this->pDropShortcut = this->DropMenu.Add("Create &shortcut here", this, &FileCommands::OnDropShortcut);
+	this->DropApplications.AddTo(&this->DropMenu);
+	this->DropApplications.Chosen.Add(this, &FileCommands::OnDropApplication);
 	this->DropMenu.AddSeparator();
 	this->DropMenu.Add("Cancel");
 }
@@ -136,18 +136,6 @@ void FileCommands::AddTo(ContextMenu *pMenu, uint uCommands, bool bShortcuts)
 	pMenu->Opening.Add(this, &FileCommands::OnOpening);
 }
 
-static bool AreZips(const PathList *pPaths)
-{
-	for(uint uPath = 0; uPath < pPaths->Count(); uPath++)
-	{
-		if(!FilePaths::HasExtension(pPaths->Get(uPath), ZIP_EXTENSION) || FilePaths::IsDirectory(pPaths->Get(uPath)))
-		{
-			return false;
-		}
-	}
-	return pPaths->Count() > 0;
-}
-
 uint FileCommands::Usable(void)
 {
 	PathList Selected;
@@ -182,9 +170,8 @@ uint FileCommands::Usable(void)
 	{
 		uUsable |= FILECOMMAND_NEW_DIRECTORY;
 		uUsable |= Clipboard::HasFiles() ? FILECOMMAND_PASTE : 0;
-		uUsable |= uCount ? (FILECOMMAND_CUT | FILECOMMAND_DELETE | FILECOMMAND_DELETE_FOREVER | FILECOMMAND_ADD_TO_ZIP) : 0;
+		uUsable |= uCount ? (FILECOMMAND_CUT | FILECOMMAND_DELETE | FILECOMMAND_DELETE_FOREVER) : 0;
 		uUsable |= (uCount == 1) ? FILECOMMAND_RENAME : 0;
-		uUsable |= AreZips(&Selected) ? FILECOMMAND_EXTRACT : 0;
 	}
 	return uUsable;
 }
@@ -354,8 +341,6 @@ void FileCommands::Choose(uint uCommand)
 		case FILECOMMAND_DELETE_FOREVER: this->Delete(true); break;
 		case FILECOMMAND_RESTORE: this->Restore(); break;
 		case FILECOMMAND_EMPTY_TRASH: this->EmptyTrash(); break;
-		case FILECOMMAND_EXTRACT: this->ExtractHere(); break;
-		case FILECOMMAND_ADD_TO_ZIP: this->AddToZip(); break;
 		case FILECOMMAND_NEW_DIRECTORY: this->NewDirectory(); break;
 		case FILECOMMAND_DISK_PROPERTIES:
 		{
@@ -725,6 +710,14 @@ void FileCommands::Drop(Control *pTarget, const char *sDirectory)
 		this->pDropMove->SetEnabled(bArrange || this->CanDrop(this->Dropped.All(), this->Dropped.Count(), sDirectory, true));
 		this->pDropCopy->SetEnabled(this->CanDrop(this->Dropped.All(), this->Dropped.Count(), sDirectory, false));
 		this->pDropShortcut->SetEnabled(!TrashBin::IsTrash(sDirectory));
+		//Those of applications, like "Extract here". Nothing is extracted into the Trash Bin.
+		if(TrashBin::IsTrash(sDirectory) || FilePaths::IsReadOnly(sDirectory))
+		{
+			this->DropApplications.Empty();
+		}
+		else{
+			this->DropApplications.Fill(&this->Dropped, sDirectory, true);
+		}
 		this->DropMenu.Show(pTarget, pForm->DragX(), pForm->DragY());
 		return;
 	}
@@ -749,6 +742,15 @@ void FileCommands::OnDropMove(Component *pSender)
 void FileCommands::OnDropCopy(Component *pSender)
 {
 	this->Transfer(this->Dropped.All(), this->Dropped.Count(), this->sDropDirectory, false);
+}
+
+void FileCommands::OnDropApplication(Component *pSender)
+{
+	uint uId;
+	if(this->DropApplications.Start(&this->Dropped, this->sDropDirectory, this->pView->OwnerForm(), &uId))
+	{
+		this->pView->ProcessStarted(uId);
+	}
 }
 
 void FileCommands::OnDropShortcut(Component *pSender)

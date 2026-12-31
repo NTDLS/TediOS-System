@@ -1,42 +1,18 @@
 # Zip files
 
-`zip` makes zip files and `unzip` extracts them. Explore can do both too. They are the same as everywhere else: Windows opens those of TediOS, and TediOS
-those of Windows.
+The library reads and makes zip files. They are the same as everywhere else: Windows opens those of TediOS, and TediOS those of Windows. The
+[setups](Setup.md) are zip files. To work with archives, install [7-Zip](../Guide/Applications.md#7-zip).
 
-```
-zip [-y] <zip file> <file or directory> [more files and directories]
-unzip [-l] [-t] [-y] <zip file> [directory]
-```
-
-- `zip backup C:\Docs "My notes.txt"` makes `backup.zip` in the current directory, with the directory `Docs` and everything in it, and the
-  file. Put a name with spaces between quotes. `zip C:\all.zip C:\` takes the whole disk, without `all.zip` itself.
-- `unzip backup.zip C:\Restore` extracts it there, and creates the directories. Without a directory it uses the current one.
-- `unzip -l` only lists the files, and `unzip -t` only tests if all of them can be read.
-- Both ask before they replace a file, `-y` does not ask. `zip` replaces the whole zip file, it can not add to one.
-- Ctrl+C stops them.
-
-A file only gets its name when all of it is there and correct. After an error, a full disk or Ctrl+C, the file that had that name
-before is still there.
-
-Files and directories keep the date that they were last changed, to 2 seconds, as zip files store it.
-
-## In Explore
-
-The File menu and the menu of the right button have both:
-
-- *Extract here* extracts the selected zip files into the directory that they are in. If some of the files exist already it asks once:
-  Yes replaces them, No skips them.
-- *Add to zip* makes a zip file of what is selected, in the same directory. It asks for the name.
-
-The status bar displays the progress, and Ctrl+C stops. They are gray on a disk that is read-only, like a CD.
+A file that is extracted only gets its name when all of it is there and correct. After an error or a full disk, the file that had that name before is
+still there. Files and directories keep the date that they were last changed, to 2 seconds, as zip files store it.
 
 ## Not supported
 
 - Passwords.
 - Zip64: zip files of 4 GB or more, or with 65,535 files or more.
 - Compression methods other than deflate, like LZMA. Files that are not compressed are fine.
-- Names that a disk of TediOS can not have: parts of 256 bytes or more, a `:`, or control characters. `unzip` also refuses names
-  with `..`, which could lead out of the directory. It extracts the other files, and says which ones failed.
+- Names that a disk of TediOS can not have: parts of 256 bytes or more, a `:`, or control characters. Names with `..`, which could lead out of the
+  directory, are refused too.
 - Letters like é in names are kept as they are stored, TediOS does not translate them.
 
 ## In an application
@@ -95,6 +71,7 @@ both a little more for each file. All paths must be complete.
 
 | Member | What it does |
 |---|---|
+| `void SetLevel(int iLevel)` | How hard it compresses, from 0 (not at all) to 9 (smallest), or -1 for the usual. Before `Create()` |
 | `uint Create(const char *sPath)` | Starts a zip file. Until `Finish()`, it is a temporary file next to it |
 | `uint Add(const char *sPath, ZIPPROGRESS Progress = NULL, void *pUser = NULL)` | Adds a file, or a directory with everything in it: `C:\Docs` becomes the directory `Docs`. After an error, nothing more can be added |
 | `uint AddAs(const char *sPath, const char *sName)` | Adds one file under another name, like `Sounds\Click.wav`. The path is complete |

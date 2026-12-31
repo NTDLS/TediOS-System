@@ -36,6 +36,9 @@ namespace Application {
 	//False at first: the active form gets CTRL+C as a key, for Copy. When it is true, CTRL+C ends Run().
 	void SetExitOnCtrlC(bool bExit);
 	void Update(void);			//Draws what changed now, in the middle of long work. Input waits until it is done.
+	//The arrow with the ring over every form of the application, while something goes on that does not stop them. Each true
+	//	needs its false.
+	void SetWorking(bool bWorking);
 
 	//The desktop and the font. Form::Show() does this. False, with a message, if the application is on no desktop: Forms
 	//	applications are started from Desktop.
@@ -70,6 +73,8 @@ public:
 	static void SetPopupOwner(Form *pOwner);	//A drop down list of a control on it is open: it is drawn active.
 	static Form *PopupOwner(void);
 	static bool IsExiting(void);				//Application::Exit() was called.
+	static bool IsWorking(void);				//See Application::SetWorking().
+	static void ShowPointers(void);				//Of every form again, without waiting for the mouse to move.
 
 	static int Run(Form *pMainForm);
 	static void FontChanged(void);

@@ -108,7 +108,8 @@ Libraries, which an application names in its [project](Building.md#the-project-o
 | `Debugger` | Debugs by the source, for Visual Dev and `mcpserv` | [Debugger](../Libraries/Debugger.md) |
 | `StartupFile` | What runs when TediOS starts | [StartupFile](../Libraries/StartupFile.md) |
 | `UI` | The whole screen, without forms | [UI](../Libraries/UI.md) |
-| `SDK` | Not a library: what goes in `\Development` of TediOS, for applications that are made there | [The SDK](SDK.md) |
+| `TccRuntime` | `TCCRUNTIME.BXL`: what code of `tcc` calls. In TediOS, so that such applications run without the compilers | [TinyCC](../Libraries/TinyCC.md) |
+| `SDK` | Not a library: what goes in `\Apps\VisualDev\Development` of TediOS, for applications that are made there | [The SDK](SDK.md) |
 
 Those of the other repositories, in their `Source\Common`:
 
@@ -117,7 +118,6 @@ Those of the other repositories, in their `Source\Common`:
 | `TediOS-Compilers`: `Binutils` | What the GNU assembler and linker share. `Original` is from others | [Binutils](../Libraries/Binutils.md) |
 | `TediOS-Compilers`: `Gcc`, `Gmp` | The compiler, and what it calculates with. `Original` is from others, `Generated` was made by GCC. Not files of their own in TediOS | [GCC](../Libraries/GCC.md) |
 | `TediOS-Clangd`: `Llvm` | What `clangd` consists of. `Original` is from others, `Generated` was made by LLVM. Only built with `Source\Apps\Clangd` there | [clangd](../Libraries/Clangd.md) |
-| `TediOS-Compilers`: `TccRuntime` | The functions that code of `tcc` calls. `Original` is from others, unchanged | [TinyCC](../Libraries/TinyCC.md) |
 | `TediOS-Games`: `Game` | What games need | [Game](../Libraries/Game.md) |
 | `TediOS-Games`: `Game3D` | 3D objects | [Game3D](../Libraries/Game3D.md) |
 | `TediOS-Games`: `Cards` | Card games for one player | [Cards](../Libraries/Cards.md) |
