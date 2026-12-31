@@ -106,7 +106,7 @@ VBoxManage setextradata "<machine>" VBoxInternal/CPUM/MtrrVarCountIsVirtual 0
 The loader does not read ISO 9660: the build knows where it put each file on the CD, and that each file is in one piece.
 
 Names on the CD are letters, digits, `_`, `-`, `+` and dots, up to 219 characters. That is more than ISO 9660 allows, but TediOS and Windows read it. Both the CD and the stick keep
-the case that the names have in the directory `FileSystem` of the source, like `Apps\Explore\Explore.bxe`, `Apps\Explore\Menu\Games` and
+the case that the names have in the directory `FileSystem` of the source, like `Apps\Explore\Explore.bxe`, `Apps\Explore\TaskMenu\Games` and
 `System\Icons\Warning_32.png`. The standard asks for upper case, but the CD driver ignores the case, so `dir d:\apps` finds `Apps`. The build only uses
 lower case to sort the names and to see that two are not the same.
 

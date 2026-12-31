@@ -284,7 +284,7 @@ To try the next version in the TediOS that still runs, see [A new application in
 
 ## 5. Put it in the menu
 
-Make the file `FileSystem\Apps\Explore\Menu\Accessories\Todo.lnk`:
+Make the file `FileSystem\Apps\Explore\TaskMenu\Accessories\Todo.lnk`:
 
 ```yaml
 name: Todo
@@ -299,7 +299,7 @@ picture in `Source\Apps\Todo\Source\Icons`, and name it in `Source\Apps\Todo\Sou
 icon: [Icons/Todo_16.png, Icons/Todo_32.png]
 ```
 
-After the next build it is in the Task menu, under *Accessories*. In the directory `Contents` instead of `Menu`, it would be an icon on the
+After the next build it is in the Task menu, under *Accessories*. In the directory `Desktop` instead of `TaskMenu`, it would be an icon on the
 desktop. See [Desktop](Desktop.md).
 
 To open files with it, add it to `FileSystem\System\Associations.yaml`, see [Associations](../Libraries/Associations.md). The application then

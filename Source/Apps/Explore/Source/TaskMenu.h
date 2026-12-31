@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     TaskMenuForm: the menu of the Task button, in two columns. At the left what is pinned (see FileTools/TaskPins.h), "All applications" with the
-        directory Menu, and a box to search them: what is typed there displays the 5 best matches, and Enter opens the marked one. At the right the
+        directory TaskMenu, and a box to search them: what is typed there displays the 5 best matches, and Enter opens the marked one. At the right the
         places and system items, and Shutdown.
 
     The right button on an item at the left has a menu to open, pin, unpin, rename and move it. Pinned items can also be dragged to another place.

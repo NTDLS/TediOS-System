@@ -252,7 +252,7 @@ static bool AddShortcut(INSTALLATION *pInstall, const DataNode *pItem)
 	{
 		return true;
 	}
-	const char *sPlaceDirectory = (strcmp(sPlace, "desktop") == 0) ? "Contents" : (strcmp(sPlace, "taskbar") == 0) ? "Taskbar" : "Menu";
+	const char *sPlaceDirectory = (strcmp(sPlace, "desktop") == 0) ? "Desktop" : (strcmp(sPlace, "taskbar") == 0) ? "Taskbar" : "TaskMenu";
 	const bool bMenu = strcmp(sPlace, "task_menu") == 0 && sMenu && sMenu[0];
 	char sExplore[APPLICATION_MAX_PATH];
 	char sPath[APPLICATION_MAX_PATH];

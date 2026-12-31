@@ -364,12 +364,12 @@ void IconView::Reload(bool bSave)
 
 	DesktopFiles::FreeEntries(this->pEntries);
 	char sDirectory[APPLICATION_MAX_PATH];
-	DesktopFiles::Directory(DESKTOP_CONTENTS, sDirectory);
+	DesktopFiles::Directory(DESKTOP_DIRECTORY, sDirectory);
 	this->uChanges = FileSystem::GetChanges(sDirectory);	//Before reading: a change meanwhile is seen the next time.
 	this->pEntries = DesktopFiles::ReadEntries(sDirectory, ICONS_LARGE, &this->uCount, ViewSettings::ShowExtensions());
 	DesktopEntry *pWithTrash = DesktopFiles::AddTrash(this->pEntries, &this->uCount);
 	this->pEntries = pWithTrash ? pWithTrash : this->pEntries;
-	this->uSignature = DesktopFiles::Signature(DESKTOP_CONTENTS);
+	this->uSignature = DesktopFiles::Signature(DESKTOP_DIRECTORY);
 	this->LoadLayout();
 
 	bool bNew = false;
@@ -463,7 +463,7 @@ void IconView::OnCheck(Component *pSender)
 		return; //Nothing was written to the disk.
 	}
 	this->uChanges = uNow;
-	if(bSettings || DesktopFiles::Signature(DESKTOP_CONTENTS) != this->uSignature)
+	if(bSettings || DesktopFiles::Signature(DESKTOP_DIRECTORY) != this->uSignature)
 	{
 		this->Reload();
 	}
@@ -907,7 +907,7 @@ void IconView::SelectedFiles(PathList *pOut)
 
 void IconView::CurrentDirectory(char *sOut)
 {
-	DesktopFiles::Directory(DESKTOP_CONTENTS, sOut);
+	DesktopFiles::Directory(DESKTOP_DIRECTORY, sOut);
 }
 
 void IconView::OpenSelected(void)

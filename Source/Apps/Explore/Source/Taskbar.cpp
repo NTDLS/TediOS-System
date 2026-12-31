@@ -674,7 +674,7 @@ void Taskbar::OnMenuChosen(Component *pSender)
 		}
 		case TASKMENU_COMPUTER:		this->StartNamed(EXPLORE); break;
 		case TASKMENU_DESKTOP:
-			DesktopFiles::Directory(DESKTOP_CONTENTS, sPath);
+			DesktopFiles::Directory(DESKTOP_DIRECTORY, sPath);
 			this->OpenPath(sPath);
 			break;
 		case TASKMENU_TRASH:
