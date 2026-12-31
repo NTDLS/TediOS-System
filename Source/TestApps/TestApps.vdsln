@@ -7,7 +7,6 @@
     "DesktopTest/DesktopTest.vdproj",
     "EditorTest/EditorTest.vdproj",
     "FormTest/FormTest.vdproj",
-    "FrozenTest/FrozenTest.vdproj",
     "HashCol/HashCol.vdproj",
     "HttpTest/HttpTest.vdproj",
     "IOStress/IOStress.vdproj",

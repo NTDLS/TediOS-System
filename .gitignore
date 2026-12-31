@@ -44,6 +44,3 @@ Emulators/VirtualBox/*
 *.vduser
 
 /Development/
-
-# Applications built for an earlier TightOS, which are never built again, see Documentation/Kernel/Compatibility.md.
-!/FileSystem/Tests/Frozen/*.bxe

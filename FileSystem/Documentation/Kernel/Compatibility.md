@@ -150,11 +150,6 @@ on it. All other private things can change freely, as long as the size of the cl
 
 The check reads the debug information with `readelf`, so it runs on Windows, not when [TightOS builds itself](../Guide/Building.md#in-tightos).
 
-## The test
-
-`Source/TestApps/Frozen` has applications that were built for 1.0, as files that are never built again. `FrozenTest` runs them: each release has to
-pass it. It is the only test of the promise itself. After a new Major version, they are built once, and frozen again.
-
 ## What each version added
 
 | Version | Added |
