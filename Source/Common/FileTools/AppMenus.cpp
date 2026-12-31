@@ -85,6 +85,12 @@ static bool IsSingle(const DataNode *pItem)
 	return sSingle && (strcmpi(sSingle, "true") == 0 || strcmpi(sSingle, "yes") == 0);
 }
 
+static bool IsDrag(const DataNode *pItem)
+{
+	const char *sDrag = TextOf(pItem, "drag");
+	return sDrag && (strcmpi(sDrag, "true") == 0 || strcmpi(sDrag, "yes") == 0);
+}
+
 static bool HasOneOf(const char *sFile, const DataNode *pExtensions)
 {
 	const char *sExtension = FileAssociations::ExtensionOf(sFile);
@@ -157,6 +163,7 @@ ApplicationMenu::ApplicationMenu(void)
 	this->uAdded = 0;
 	this->uEntries = 0;
 	this->pChosen = NULL;
+	this->bDrag = false;
 }
 
 ApplicationMenu::~ApplicationMenu(void)
@@ -216,9 +223,10 @@ void ApplicationMenu::Keep(MenuItem *pItem)
 	this->pAdded[this->uAdded++] = pItem;
 }
 
-void ApplicationMenu::Fill(const PathList *pSelected, const char *sDirectory)
+void ApplicationMenu::Fill(const PathList *pSelected, const char *sDirectory, bool bForDrag)
 {
 	this->Empty();
+	this->bDrag = bForDrag;
 	DataDocument Document;
 	bool bMistake = !Load(&Document);
 	const DataNode *pList = bMistake ? NULL : Document.Find("items");
@@ -233,7 +241,7 @@ void ApplicationMenu::Fill(const PathList *pSelected, const char *sDirectory)
 			continue;
 		}
 		char sPath[APPLICATION_MAX_PATH];
-		if(!Fits(pItem, uFor, pSelected) || !FindInstalledApplication(sApplication, sPath))
+		if(IsDrag(pItem) != bForDrag || !Fits(pItem, uFor, pSelected) || !FindInstalledApplication(sApplication, sPath))
 		{
 			continue;
 		}
@@ -331,7 +339,7 @@ bool ApplicationMenu::Start(const PathList *pSelected, const char *sDirectory, F
 	}
 	//A single selected directory is the directory of the item, like for a right click on it.
 	const char *sFile = pSelected->Count() ? pSelected->Get(0) : "";
-	const char *sIn = (pSelected->Count() == 1 && FilePaths::IsDirectory(sFile)) ? sFile : sDirectory;
+	const char *sIn = (!this->bDrag && pSelected->Count() == 1 && FilePaths::IsDirectory(sFile)) ? sFile : sDirectory;
 
 	PathList Words;
 	bool bOk = true;
@@ -406,7 +414,7 @@ static bool AddFor(DataText *pOut, uint uFor)
 
 //sExtensions is a list like "zip, 7z".
 static bool AddEntry(DataText *pOut, const char *sText, const char *sApplication, uint uFor, const char *sExtensions, bool bSingle,
-	const char *sArguments, const char *sMenu)
+	const char *sArguments, const char *sMenu, bool bDrag)
 {
 	bool bOk = AddText(pOut, "  - text: ") && AddQuoted(pOut, sText) && AddText(pOut, "\r\n")
 		&& AddKey(pOut, "    application: ", sApplication) && AddFor(pOut, uFor);
@@ -414,7 +422,7 @@ static bool AddEntry(DataText *pOut, const char *sText, const char *sApplication
 	{
 		bOk = AddText(pOut, "    extensions: [") && AddText(pOut, sExtensions) && AddText(pOut, "]\r\n");
 	}
-	return bOk && (!bSingle || AddText(pOut, "    single: true\r\n"))
+	return bOk && (!bSingle || AddText(pOut, "    single: true\r\n")) && (!bDrag || AddText(pOut, "    drag: true\r\n"))
 		&& AddKey(pOut, "    arguments: ", sArguments) && AddKey(pOut, "    menu: ", sMenu);
 }
 
@@ -436,7 +444,8 @@ static bool AddOld(DataText *pOut, const DataNode *pItem)
 	const char *sText = TextOf(pItem, "text");
 	const uint uFor = ForOf(pItem);
 	bOk = bOk && AddEntry(pOut, sText ? sText : "", TextOf(pItem, "application"), uFor ? uFor : APPMENU_FILE, sExtensions,
-		IsSingle(pItem), TextOf(pItem, "arguments"), TextOf(pItem, "menu"));
+		IsSingle(pItem), TextOf(pItem, "arguments"), TextOf(pItem, "menu"),
+		IsDrag(pItem));
 	free(sExtensions);
 	Extensions.Free();
 	return bOk;
@@ -483,7 +492,8 @@ bool AppMenus::Register(const char *sApplication, const AppMenuItem *pItems, uin
 	for(uint uItem = 0; uItem < uCount && bOk; uItem++)
 	{
 		const AppMenuItem *pItem = &pItems[uItem];
-		bOk = AddEntry(&Text, pItem->sText, sApplication, pItem->uFor, pItem->sExtensions, pItem->bSingle, pItem->sArguments, pItem->sMenu);
+		bOk = AddEntry(&Text, pItem->sText, sApplication, pItem->uFor, pItem->sExtensions, pItem->bSingle, pItem->sArguments, pItem->sMenu,
+			pItem->bDrag);
 	}
 	char sPath[APPLICATION_MAX_PATH];
 	AppSettings::GetPath(APPMENUS_APPLICATION, APPMENUS_FILE, sPath);

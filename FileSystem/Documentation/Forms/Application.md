@@ -23,6 +23,7 @@ until the form is closed.
 | `int Run()` | Runs until every form is closed. Display at least one before it |
 | `void Exit()` | `Run()` returns after this event. Open dialogs close first, with `DIALOG_CANCEL` |
 | `void SetExitOnCtrlC(bool bExit)` | `false`, the default: the active form gets Ctrl+C as a key, for Copy. `true`: Ctrl+C ends `Run()`, and that returns 1 |
+| `void SetWorking(bool bWorking)` | The working pointer (the arrow with the ring) over every form of the application, while something goes on that does not stop them. Each `true` needs its `false` |
 | `void Update()` | Draws what changed now, in the middle of long work. Input waits until the handler is done |
 | `int DesktopWidth()`<br>`int DesktopHeight()` | The size of the screen in pixels |
 | `Preferences *Prefs()` | The [Preferences](../API/Preferences.md) of the user. They are read again when the user changes them |
@@ -143,6 +144,7 @@ use it.
 | `static void SetPopupOwner(Form *pOwner)`<br>`static Form *PopupOwner()` | The form whose drop down list is open. It is drawn active |
 | `static bool HandleOne()` | Draws, waits and handles one event. `Run()` and `ShowDialog()` are loops around it |
 | `static bool IsExiting()` | `Application::Exit()` was called |
+| `static bool IsWorking()` | `Application::SetWorking()` is on |
 | `static void InvalidateAll()`<br>`static void PaintAll()` | Every form has to be drawn again, and draws what has changed on every form |
 | `static void FontChanged()` | The font of the forms is another one now: every control gets to know it, and is drawn again |
 | `static int Run(Form *pMainForm)` | What `Application::Run()` calls |

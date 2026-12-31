@@ -525,6 +525,7 @@ static bool AddMenus(INSTALLATION *pInstall, const DataNode *pList, const char *
 			pItem->bSingle = IsTrue(TextOf(pNode, "single"));
 			pItem->sArguments = TextOf(pNode, "arguments");
 			pItem->sMenu = TextOf(pNode, "menu");
+			pItem->bDrag = IsTrue(TextOf(pNode, "drag"));
 		}
 		bOk = AppMenus::Register(sApplication, pItems, uItems);
 		if(!bOk)

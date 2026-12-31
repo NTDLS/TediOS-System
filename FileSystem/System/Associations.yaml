@@ -17,8 +17,9 @@ associations:
     applications: [Player]
 
   # 3D models
+  # The setup of the games puts ModelView in front of Notepad.
   - extensions: [obj]
-    applications: [ModelView, Notepad]
+    applications: [Notepad]
 
   # Web pages
   # The setup of the Browser puts it in front of Notepad.

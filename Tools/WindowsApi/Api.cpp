@@ -229,9 +229,9 @@ PipedProcess::~PipedProcess(void)
 }
 
 //None of the applications that these tools start reads its input.
-uint PipedProcess::Start(const char *sPath, const char *sArguments, const void *, uint)
+uint PipedProcess::Start(const char *sPath, const char *sArguments, const void *, uint, const char *sDirectory)
 {
-	HOSTPROCESS *pProcess = HostStart(sPath, sArguments);
+	HOSTPROCESS *pProcess = HostStart(sPath, sArguments, sDirectory);
 	if(!pProcess)
 	{
 		return PROCESS_INVALID;

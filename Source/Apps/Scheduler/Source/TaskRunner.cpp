@@ -22,9 +22,7 @@ TaskRunner::TaskRunner(void)
 {
 	this->bLog = true;
 	AppSettings::GetPath(SCHEDULER_NAME, "Log.txt", this->sLogPath);
-	CopyText(this->sStartDirectory, sizeof(this->sStartDirectory), GetCurrentDirectory());
 	memset(&this->LogLock, 0, sizeof(this->LogLock));
-	memset(&this->DirectoryLock, 0, sizeof(this->DirectoryLock));
 	this->pRuns = new RUN[MAX_RUNS];
 	memset(this->pRuns, 0, MAX_RUNS * sizeof(RUN));
 }
@@ -167,20 +165,12 @@ void TaskRunner::RunAndWait(RUN *pRun)
 {
 	char sLine[MAX_LINE];
 	uint uProcess = 0;
-	uint uResult;
+	uint uResult = StartApplication(pRun->sPath, pRun->sArguments, &uProcess, pRun->sDirectory[0] ? pRun->sDirectory : NULL);
+	if(uResult == PROCESS_NO_DIRECTORY)
 	{
-		MutexGuard Guard(&this->DirectoryLock);
-		if(pRun->sDirectory[0] && !SetCurrentDirectory(pRun->sDirectory))
-		{
-			snprintf(sLine, sizeof(sLine), "%s: there is no directory %s", pRun->sName, pRun->sDirectory);
-			this->Write(sLine);
-			return;
-		}
-		uResult = StartApplication(pRun->sPath, pRun->sArguments, &uProcess);
-		if(pRun->sDirectory[0])
-		{
-			SetCurrentDirectory(this->sStartDirectory);
-		}
+		snprintf(sLine, sizeof(sLine), "%s: there is no directory %s", pRun->sName, pRun->sDirectory);
+		this->Write(sLine);
+		return;
 	}
 	if(uResult != PROCESS_EXITED)
 	{

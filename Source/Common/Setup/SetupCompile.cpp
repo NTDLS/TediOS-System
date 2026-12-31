@@ -524,7 +524,7 @@ static void CheckInstalled(COMPILER *pCompiler, const char *sApplication, const 
 static bool AddRegistrations(COMPILER *pCompiler, const DataNode *pRoot, DataText *pManifest)
 {
 	static const char *const sAssociation[] = { "extensions", "application", "icon", NULL };
-	static const char *const sItem[] = { "text", "application", "for", "extensions", "single", "arguments", "menu", NULL };
+	static const char *const sItem[] = { "text", "application", "for", "extensions", "single", "arguments", "menu", "drag", NULL };
 	static const char *const sEntry[] = { "name", "application", "arguments", "directory", "wait", "enabled", NULL };
 	static const char *const sFor[] = { "file", "directory", "empty", NULL };
 	static const char *const sFlags[] = { "true", "false", "yes", "no", NULL };

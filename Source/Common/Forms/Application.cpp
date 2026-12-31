@@ -29,6 +29,7 @@ static ContextMenu *gOpenMenu;
 static Form *gOpenMenuOwner;
 static Form *gPopupOwner;
 static bool gExit;
+static uint gWorking;			//Calls of SetWorking(true) that have not ended.
 static bool gExitOnCtrlC;
 static bool gInitialized;
 static bool gToldNoDesktop;		//The message is displayed once.
@@ -208,6 +209,32 @@ int ApplicationLoop::Run(Form *pMainForm)
 		{
 			return 1;
 		}
+	}
+}
+
+bool ApplicationLoop::IsWorking(void)
+{
+	return gWorking > 0;
+}
+
+void Application::SetWorking(bool bWorking)
+{
+	if(bWorking)
+	{
+		gWorking++;
+	}
+	else if(gWorking > 0)
+	{
+		gWorking--;
+	}
+	ApplicationLoop::ShowPointers();
+}
+
+void ApplicationLoop::ShowPointers(void)
+{
+	for(Form *pForm = gForms; pForm; pForm = pForm->pNextForm)
+	{
+		pForm->SetBusy(pForm->bBusy);
 	}
 }
 

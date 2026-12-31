@@ -69,6 +69,10 @@ bool Newlib::ReleaseFile(OPENFILE *pFile)
 	if(pFile->Kind == KIND_FILE)
 	{
 		bResult = SysCall(SYS_FILE_CLOSE, pFile->uHandle) != 0;
+		if(pFile->bSetTime)
+		{
+			FileSystem::SetFileTime(pFile->sPath, &pFile->Modified);
+		}
 		if(pFile->bDelete)
 		{
 			FileSystem::DeleteFile(pFile->sPath);
@@ -579,6 +583,24 @@ extern "C" off_t lseek(int iFile, off_t iOffset, int iFrom)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//The time of an open file can only be set once it is closed, so it is kept until then.
+int futimens(int iFile, const struct timespec pTimes[2])
+{
+	UsedFile File(iFile);
+	if(!File.Get())
+	{
+		return -1;
+	}
+	if(File->Kind != KIND_FILE || (pTimes && pTimes[1].tv_nsec == UTIME_OMIT))
+	{
+		return 0;
+	}
+	MutexGuard Guard(&File->Lock);
+	Newlib::ToFileTime((!pTimes || pTimes[1].tv_nsec == UTIME_NOW) ? time(NULL) : pTimes[1].tv_sec, &File->Modified);
+	File->bSetTime = true;
+	return 0;
+}
 
 extern "C" int fstat(int iFile, struct stat *pOut)
 {

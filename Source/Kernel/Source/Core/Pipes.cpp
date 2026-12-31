@@ -59,7 +59,7 @@ static void FreeIfUnused(PIPE *pPipe)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-uint Pipes::Start(const char *sPath, const char *sArguments, uint uInputId, uint *pId)
+uint Pipes::Start(const char *sPath, const char *sArguments, uint uInputId, uint *pId, const char *sDirectory)
 {
 	PIPE *pPipe = (PIPE *)calloc(1, sizeof(PIPE));
 	if(!pPipe)
@@ -75,7 +75,7 @@ uint Pipes::Start(const char *sPath, const char *sArguments, uint uInputId, uint
 	}
 
 	uint uId = 0;
-	const uint uResult = StartApplication(sPath, sArguments, &uId, false, NULL, pPipe, uInputId);
+	const uint uResult = StartApplication(sPath, sArguments, &uId, false, NULL, pPipe, uInputId, 0, sDirectory);
 	{
 		MutexGuard Guard(&gPipesLock);
 		pPipe->uWaiters--;

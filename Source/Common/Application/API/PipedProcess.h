@@ -58,8 +58,8 @@ public:
 	~PipedProcess(void);	//Terminates the process if it still runs.
 
 	//Returns PROCESS_EXITED if it started, like StartApplication(). It gets the input from GetPipeInput(), at most PIPE_MAX_INPUT bytes.
-	uint Start(const char *sPath, const char *sArguments, const void *pInput = NULL, uint uInputBytes = 0);
-	uint StartWithInput(const char *sPath, const char *sArguments, uint uInputId);	//Of a ProcessInput, or INPUT_OWN for that of this process.
+	uint Start(const char *sPath, const char *sArguments, const void *pInput = NULL, uint uInputBytes = 0, const char *sDirectory = NULL);
+	uint StartWithInput(const char *sPath, const char *sArguments, uint uInputId, const char *sDirectory = NULL);	//Of a ProcessInput, or INPUT_OWN for that of this process.
 
 	//The bytes read, 0 when the process exited and all was read, PIPE_TIMEOUT if the time was up or CTRL+C came, or PIPE_ERROR.
 	uint Read(void *pOut, uint uBytes, uint uTimeout = WAIT_FOREVER);

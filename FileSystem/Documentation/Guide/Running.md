@@ -141,7 +141,7 @@ Tools\Bin\tft -s 192.168.1.50 put -y FileSystem\Apps\MyApp\MyApp.bxe C:\Apps\MyA
 For all of a repository, `tft update` copies what is not the same there, from its `FileSystem`:
 
 ```bat
-Tools\Bin\tft -s 192.168.1.50 update ..\TediOS-Games\FileSystem
+Tools\Bin\tft -s 192.168.1.50 update FileSystem
 ```
 
 First it compares the [versions of the libraries](../Kernel/Libraries.md): if an application could not start there, it says why and copies nothing. Install TediOS

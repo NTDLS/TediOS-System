@@ -465,7 +465,7 @@ static char *WriteArguments(const char *sArguments)
 }
 
 //What the application writes as an error comes at the same place as its other output.
-static bool StartProcess(HOSTPROCESS *pProcess, const char *sPath, const char *sArguments)
+static bool StartProcess(HOSTPROCESS *pProcess, const char *sPath, const char *sArguments, const char *sDirectory)
 {
 	SECURITY_ATTRIBUTES Inherit = { sizeof(Inherit), NULL, TRUE };
 	HANDLE hWrite;
@@ -487,8 +487,10 @@ static bool StartProcess(HOSTPROCESS *pProcess, const char *sPath, const char *s
 	char *sLine = (char *)HostAllocate(uSize);
 	snprintf(sLine, uSize, "\"%s\" %s", sPath, sArguments);
 	wchar_t *sWide = Wide(sLine);
-	const bool bOK = CreateProcessW(WidePath(sPath), sWide, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, NULL, &Start, &Info) != 0;
+	wchar_t *sIn = sDirectory ? Wide(sDirectory) : NULL;
+	const bool bOK = CreateProcessW(WidePath(sPath), sWide, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, sIn, &Start, &Info) != 0;
 	const DWORD uError = GetLastError();
+	free(sIn);
 	free(sWide);
 	free(sLine);
 	CloseHandle(hInput);
@@ -517,7 +519,7 @@ static void FreeProcess(HOSTPROCESS *pProcess)
 	SetLastError(uError);
 }
 
-HOSTPROCESS *HostStart(const char *sPath, const char *sArguments)
+HOSTPROCESS *HostStart(const char *sPath, const char *sArguments, const char *sDirectory)
 {
 	HOSTPROCESS *pProcess = (HOSTPROCESS *)HostAllocate(sizeof(HOSTPROCESS));
 	pProcess->sArgumentsFile = NULL;
@@ -527,10 +529,10 @@ HOSTPROCESS *HostStart(const char *sPath, const char *sArguments)
 		pProcess->sArgumentsFile = WriteArguments(sArguments);
 		char sFile[1024];
 		snprintf(sFile, sizeof(sFile), "\"@%s\"", pProcess->sArgumentsFile ? pProcess->sArgumentsFile : "");
-		bOK = pProcess->sArgumentsFile && StartProcess(pProcess, sPath, sFile);
+		bOK = pProcess->sArgumentsFile && StartProcess(pProcess, sPath, sFile, sDirectory);
 	}
 	else{
-		bOK = StartProcess(pProcess, sPath, sArguments);
+		bOK = StartProcess(pProcess, sPath, sArguments, sDirectory);
 	}
 	if(!bOK)
 	{

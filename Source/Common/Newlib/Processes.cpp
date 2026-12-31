@@ -6,6 +6,8 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "Platform.h"
+#include <grp.h>
+#include <sys/stat.h>
 #include <unistd_np.h>
 #include <malloc.h>
 #include <process.h>
@@ -136,6 +138,27 @@ void _exit(int iCode)
 pid_t getpid(void)
 {
 	return GetProcessId();
+}
+
+//1 when the kernel started it, or it is not known.
+pid_t getppid(void)
+{
+	PROCESSINFO *pList = (PROCESSINFO *)malloc(256 * sizeof(PROCESSINFO));
+	pid_t iParent = 1;
+	if(pList)
+	{
+		uint uCount = ListProcesses(pList, 256);
+		uCount = (uCount < 256) ? uCount : 256;
+		for(uint uIndex = 0; uIndex < uCount; uIndex++)
+		{
+			if(pList[uIndex].uId == GetProcessId() && pList[uIndex].uParentId)
+			{
+				iParent = pList[uIndex].uParentId;
+			}
+		}
+		free(pList);
+	}
+	return iParent;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -295,6 +318,30 @@ uid_t geteuid(void)		{ return 0; }
 gid_t getgid(void)		{ return 0; }
 gid_t getegid(void)		{ return 0; }
 int issetugid(void)		{ return 0; }
+
+//Everything belongs to the one user, so there is nothing to change.
+static int Owned(const char *sPath)
+{
+	struct stat Info;
+	return stat(sPath, &Info);
+}
+
+int chown(const char *sPath, uid_t, gid_t)		{ return Owned(sPath); }
+int lchown(const char *sPath, uid_t, gid_t)		{ return Owned(sPath); }
+
+int fchown(int iFile, uid_t, gid_t)
+{
+	struct stat Info;
+	return fstat(iFile, &Info);
+}
+
+//The one group.
+struct group *getgrgid(gid_t iGroup)
+{
+	static char *gMembers[] = { NULL };
+	static struct group Group = { (char *)"users", (char *)"", 0, gMembers };
+	return (iGroup == Group.gr_gid) ? &Group : NULL;
+}
 
 extern "C" char *secure_getenv(const char *sName)
 {

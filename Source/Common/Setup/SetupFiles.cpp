@@ -145,20 +145,14 @@ bool SetupFiles::RunBatch(const char *sPath, const char *sDirectory)
 {
 	char sShell[APPLICATION_MAX_PATH];
 	char sArguments[APPLICATION_MAX_PATH + 8];
-	char sBefore[APPLICATION_MAX_PATH];
 	if(!FindSystemApplication("Shell", sShell))
 	{
 		return false;
 	}
-	snprintf(sBefore, sizeof(sBefore), "%s", GetCurrentDirectory());
-	(void)SetCurrentDirectory(sDirectory);	//The batch file starts in the directory of the application.
 	snprintf(sArguments, sizeof(sArguments), "/C \"%s\"", sPath);
 	int iExitCode = 0;
-	const bool bRan = RunApplication(sShell, sArguments, &iExitCode) == PROCESS_EXITED && iExitCode == 0;
-	if(sBefore[0])
-	{
-		(void)SetCurrentDirectory(sBefore);
-	}
+	//The batch file starts in the directory of the application.
+	const bool bRan = RunApplication(sShell, sArguments, &iExitCode, INPUT_OWN, sDirectory) == PROCESS_EXITED && iExitCode == 0;
 	return bRan;
 }
 

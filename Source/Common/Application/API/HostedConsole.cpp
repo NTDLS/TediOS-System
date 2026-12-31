@@ -8,12 +8,15 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "HostedConsole.h"
+#include "Applications.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-uint HostedConsole::Start(const char *sPath, const char *sArguments, uint *pId, const SYSCONSOLESTART *pOptions)
+uint HostedConsole::Start(const char *sPath, const char *sArguments, uint *pId, const SYSCONSOLESTART *pOptions, const char *sDirectory)
 {
-	return SysCall(SYS_CONSOLE_START, (uintptr_t)sPath, (uintptr_t)sArguments, (uintptr_t)pId, (uintptr_t)pOptions);
+	char sReal[APPLICATION_MAX_PATH];
+	return SysCall(SYS_CONSOLE_START, (uintptr_t)sPath, (uintptr_t)sArguments, (uintptr_t)pId, (uintptr_t)pOptions,
+		(uintptr_t)RealStartDirectory(sDirectory, sReal));
 }
 
 bool HostedConsole::Attach(uint uProcessId, uint *pId)

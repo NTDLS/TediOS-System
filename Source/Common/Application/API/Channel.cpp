@@ -5,6 +5,7 @@
 
 #include "../../STDLib.H"
 #include "Channel.h"
+#include "Applications.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -20,10 +21,12 @@ bool Channel::Create(uint *pFirst, uint *pSecond)
 	return true;
 }
 
-uint Channel::Start(const char *sPath, const char *sArguments, uint *pChannel, uint *pProcessId)
+uint Channel::Start(const char *sPath, const char *sArguments, uint *pChannel, uint *pProcessId, const char *sDirectory)
 {
 	uint uId = 0;
-	const uint uResult = SysCall(SYS_CHANNEL_START, (uintptr_t)sPath, (uintptr_t)sArguments, (uintptr_t)pChannel, (uintptr_t)&uId);
+	char sReal[APPLICATION_MAX_PATH];
+	const uint uResult = SysCall(SYS_CHANNEL_START, (uintptr_t)sPath, (uintptr_t)sArguments, (uintptr_t)pChannel, (uintptr_t)&uId,
+		(uintptr_t)RealStartDirectory(sDirectory, sReal));
 	if(pProcessId)
 	{
 		*pProcessId = uId;

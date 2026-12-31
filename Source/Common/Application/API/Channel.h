@@ -25,7 +25,7 @@
 namespace Channel {
 	bool Create(uint *pFirst, uint *pSecond);	//The two ends of a new channel. False without memory.
 	//Starts an application like StartApplication(), and returns PROCESS_EXITED if it started. It runs on a console that is not displayed.
-	uint Start(const char *sPath, const char *sArguments, uint *pChannel, uint *pProcessId = NULL);
+	uint Start(const char *sPath, const char *sArguments, uint *pChannel, uint *pProcessId = NULL, const char *sDirectory = NULL);
 	uint Parent(void);							//To the process that started this one with Start(), 0 if none did.
 
 	//uBytes up to CHANNEL_MAX_BYTES, uHandles up to CHANNEL_MAX_HANDLES. Waits while the other end has too much that it did not receive.

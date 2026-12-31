@@ -18,7 +18,7 @@
 #define MAX_WORKERS		64
 
 static Mutex ScreenMutex;		//The messages of two do not mix.
-static Mutex DirectoryMutex;	//A process starts in the current directory of this one, which all threads share.
+static Mutex StartMutex;		//One starts at a time: on Windows, each would get the pipes of the others, and their text would never end.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -207,10 +207,10 @@ bool Job::Run(String *pText)
 	char *sArguments = ConvertArguments(this->Arguments);
 	PipedProcess Process;
 	this->uStartTime = Files::CurrentTime();
-	DirectoryMutex.Lock();
-	const bool bDirectory = SetCurrentDirectory(this->Directory.Text());
-	const uint uStarted = bDirectory ? Process.Start(this->Executable.Text(), sArguments) : (uint)PROCESS_NOT_FOUND;
-	DirectoryMutex.Unlock();
+	StartMutex.Lock();
+	const bool bDirectory = Files::DirectoryExists(this->Directory);
+	const uint uStarted = bDirectory ? Process.Start(this->Executable.Text(), sArguments, NULL, 0, this->Directory.Text()) : (uint)PROCESS_NOT_FOUND;
+	StartMutex.Unlock();
 	free(sArguments);
 	if(!bDirectory)
 	{

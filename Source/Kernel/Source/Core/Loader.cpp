@@ -363,9 +363,38 @@ static void FreeRecord(PROCESS *pProcess)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//A complete path of a directory that exists, copied to sOut (APPLICATION_MAX_PATH) with its letter as a capital.
+static bool CheckDirectory(const char *sPathIn, char *sOut)
+{
+	SYSFILEINFO Info;
+	char sPath[APPLICATION_MAX_PATH + 1]; //A copy, because another thread of the process could change it after it was checked.
+	CopyText(sPath, sPathIn, sizeof(sPath));
+	if(strlen(sPath) >= APPLICATION_MAX_PATH || sPath[0] == '\0' || sPath[1] != ':' || sPath[2] != '\\')
+	{
+		return false;
+	}
+	bool bFound;
+	if(Drives::Has(sPath))
+	{
+		bFound = Drives::GetFileInfo(sPath, &Info);
+	}
+	else{
+		MutexGuard Guard(&gStorageLock);
+		bFound = Files->GetFileInfo(sPath, &Info);
+	}
+	if(!bFound || !(Info.uAttributes & FILEATTRIB_DIRECTORY))
+	{
+		return false;
+	}
+	strcpy(sOut, sPath);
+	sOut[0] = ToUpper(sPath[0]);
+	return true;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Makes a process with its thread, which does not run yet: see Launch(). pParent is NULL for a started process.
 static uint CreateProcess(const char *sPath, const char *sArguments, PROCESS *pParent, VCONSOLE *pConsole, uint uInputId,
-	PROCESS **ppOut)
+	const char *sDirectory, PROCESS **ppOut)
 {
 	//Both texts belong to the process that asked, copy them while its address space is in use.
 	PROCESS *pCreator = CurrentProcess();
@@ -377,6 +406,11 @@ static uint CreateProcess(const char *sPath, const char *sArguments, PROCESS *pP
 	if(uArguments > PROCESS_MAX_ARGUMENTS)
 	{
 		return PROCESS_LONG_ARGUMENTS;
+	}
+	char sStartIn[APPLICATION_MAX_PATH] = "";	//Empty for the directory of the creator.
+	if(sDirectory && sDirectory[0] && !CheckDirectory(sDirectory, sStartIn))
+	{
+		return PROCESS_NO_DIRECTORY;
 	}
 	PROCESS *pProcess = (PROCESS *)calloc(1, sizeof(PROCESS));
 	if(!pProcess)
@@ -396,7 +430,7 @@ static uint CreateProcess(const char *sPath, const char *sArguments, PROCESS *pP
 	pProcess->pConsole = pConsole;
 	CopyText(pProcess->sPath, sPath, APPLICATION_MAX_PATH);
 	Scheduler::Lock(&pCreator->Lock);
-	strcpy(pProcess->sDirectory, pCreator->sDirectory);
+	strcpy(pProcess->sDirectory, sStartIn[0] ? sStartIn : pCreator->sDirectory);
 	bool bEnvironment = true;
 	if(pCreator->sEnvironment)
 	{
@@ -526,12 +560,12 @@ static void FreeProcess(PROCESS *pProcess)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-uint RunApplication(const char *sPath, const char *sArguments, int *pExitCode, uint uInputId)
+uint RunApplication(const char *sPath, const char *sArguments, int *pExitCode, uint uInputId, const char *sDirectory)
 {
 	PROCESS *pParent = CurrentProcess();
 	VCONSOLE *pConsole = Consoles::Current();
 	PROCESS *pProcess;
-	uint uResult = CreateProcess(sPath, sArguments, pParent, pConsole, uInputId, &pProcess);
+	uint uResult = CreateProcess(sPath, sArguments, pParent, pConsole, uInputId, sDirectory, &pProcess);
 	if(uResult != PROCESS_EXITED)
 	{
 		return uResult;
@@ -570,7 +604,7 @@ uint RunApplication(const char *sPath, const char *sArguments, int *pExitCode, u
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 uint StartApplication(const char *sPath, const char *sArguments, uint *pId, bool bHosted, const SYSCONSOLESTART *pOptions, PIPE *pPipe,
-	uint uInputId, uint uChannel)
+	uint uInputId, uint uChannel, const char *sDirectory)
 {
 	VCONSOLE *pConsole = Consoles::Allocate();
 	if(!pConsole)
@@ -579,7 +613,7 @@ uint StartApplication(const char *sPath, const char *sArguments, uint *pId, bool
 	}
 
 	PROCESS *pProcess;
-	const uint uResult = CreateProcess(sPath, sArguments, NULL, pConsole, uInputId, &pProcess);
+	const uint uResult = CreateProcess(sPath, sArguments, NULL, pConsole, uInputId, sDirectory, &pProcess);
 	if(uResult != PROCESS_EXITED)
 	{
 		Consoles::Release(pConsole, false);
@@ -1157,29 +1191,13 @@ void GetProcessDirectory(char *sOut, uint uMaxSize)
 
 bool SetProcessDirectory(const char *sPathIn)
 {
-	SYSFILEINFO Info;
-	char sPath[APPLICATION_MAX_PATH + 1]; //A copy, because another thread of the process could change it after it was checked.
-	CopyText(sPath, sPathIn, sizeof(sPath));
-	if(strlen(sPath) >= APPLICATION_MAX_PATH || sPath[0] == '\0' || sPath[1] != ':' || sPath[2] != '\\')
-	{
-		return false;
-	}
-	bool bFound;
-	if(Drives::Has(sPath))
-	{
-		bFound = Drives::GetFileInfo(sPath, &Info);
-	}
-	else{
-		MutexGuard Guard(&gStorageLock);
-		bFound = Files->GetFileInfo(sPath, &Info);
-	}
-	if(!bFound || !(Info.uAttributes & FILEATTRIB_DIRECTORY))
+	char sPath[APPLICATION_MAX_PATH];
+	if(!CheckDirectory(sPathIn, sPath))
 	{
 		return false;
 	}
 	MutexGuard Own(&CurrentProcess()->Lock);
 	strcpy(CurrentProcess()->sDirectory, sPath);
-	CurrentProcess()->sDirectory[0] = ToUpper(sPath[0]);
 	return true;
 }
 

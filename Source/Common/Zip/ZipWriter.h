@@ -27,6 +27,9 @@ public:
 	ZipWriter(void);
 	~ZipWriter(void);
 
+	//How hard Create() and what follows compress: 0 (not at all) to 9 (smallest), -1 for the usual.
+	void SetLevel(int iLevel);
+
 	uint Create(const char *sPath);	//ZIP_*. The path must be complete. Finish() replaces a file that is there.
 
 	//Adds a file, or a directory with everything in it: "C:\Docs" becomes the directory "Docs". Of a whole disk, "C:\", what is in it.
@@ -67,6 +70,7 @@ private:
 	byte *pOut;							//What is not written yet. Writing the small headers of each file is slow.
 	uint uPending;						//Bytes in it.
 	struct z_stream_s *pStream;			//Used again for each file, it needs a lot of memory.
+	int iLevel;							//Of the compression.
 
 private:
 	void *pReserved[2];	//Room for new members, see Documentation\Kernel\Compatibility.md.

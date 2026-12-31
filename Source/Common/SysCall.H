@@ -181,15 +181,17 @@ enum SYSCALLNUMBER {
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//Processes: 0x08xx.
-	SYS_PROCESS_RUN                = 0x0801,	//(const char *sPath, const char *sArguments, int *pExitCode, uint uInputId) -> PROCESSRESULT, returns
-												//	when the process exits. The id is of SYS_INPUT_CREATE, INPUT_OWN or INPUT_NONE.
+	SYS_PROCESS_RUN                = 0x0801,	//(const char *sPath, const char *sArguments, int *pExitCode, uint uInputId, const char *sDirectory) ->
+												//	PROCESSRESULT, returns when the process exits. The id is of SYS_INPUT_CREATE, INPUT_OWN or INPUT_NONE. sDirectory, the
+												//	last argument of each call that starts a process, is the current directory that the new one starts in: a complete
+												//	path of a directory that exists, or NULL or empty for that of this process.
 	SYS_PROCESS_GETARGUMENTS       = 0x0802,	//(char *sOut, uint uMaxSize) -> the length of the text that SYS_PROCESS_RUN was called with, also if
 												//	it did not fit
 	SYS_PROCESS_GETPATH            = 0x0803,	//(char *sOut, uint uMaxSize), the file of the process, like "C:\Apps\FileMan.bxe".
 	SYS_PROCESS_GETDIRECTORY       = 0x0804,	//(char *sOut, uint uMaxSize), the current directory, like "C:\Folder". Empty if it has none.
 	SYS_PROCESS_SETDIRECTORY       = 0x0805,	//(const char *sPath) -> bool, a complete path of a directory that exists.
-												//	A process starts in the current directory of the process that started it.
-	SYS_PROCESS_START              = 0x0806,	//(const char *sPath, const char *sArguments, uint *pId) -> PROCESSRESULT, PROCESS_EXITED
+												//	A process starts in the current directory of the process that started it, unless that one says another, see SYS_PROCESS_RUN.
+	SYS_PROCESS_START              = 0x0806,	//(const char *sPath, const char *sArguments, uint *pId, 0, const char *sDirectory) -> PROCESSRESULT, PROCESS_EXITED
 												//	if it started. It runs at the same time, on a console of its own: see SYS_PROCESS_SHOW.
 	SYS_PROCESS_WAIT               = 0x0807,	//(uint uId, uint uTimeout, int *pExitCode) -> PROCESSRESULT of the process when it exited,
 												//	PROCESS_RUNNING if the time was up or CTRL+C came first. PROCESS_NOT_FOUND once the
@@ -220,7 +222,7 @@ enum SYSCALLNUMBER {
 	//Hosted consoles: a process that displays the console of another one in its form, like Cmd. Processes use the
 	//	ConsoleView of the Forms library, not these. uId is the process that SYS_CONSOLE_START started, only its host can
 	//	use these. When the host ends, so does that process.
-	SYS_CONSOLE_START              = 0x0901,	//(const char *sPath, const char *sArguments, uint *pId, const SYSCONSOLESTART *pOptions) ->
+	SYS_CONSOLE_START              = 0x0901,	//(const char *sPath, const char *sArguments, uint *pId, const SYSCONSOLESTART *pOptions, const char *sDirectory) ->
 												//	PROCESSRESULT, like SYS_PROCESS_START, but this process is the host of its console. A process
 												//	on it that uses graphics gets the whole screen until it stops. pOptions can be NULL.
 	SYS_CONSOLE_GETINFO            = 0x0902,	//(uint uId, SYSCONSOLEINFO *pOut) -> bool. After this, the next change of the console posts
@@ -232,7 +234,7 @@ enum SYSCALLNUMBER {
 	SYS_CONSOLE_WAIT               = 0x0906,	//(uint uId, uint uTimeout) -> bool. Waits for the next change after SYS_CONSOLE_GETINFO, for a
 												//	host without forms. False if the time was up, CTRL+C came, or there is no such console.
 	//Pipes: a process whose text goes to the process that started it. Use PipedProcess, not these.
-	SYS_PIPE_START                 = 0x0907,	//(const char *sPath, const char *sArguments, uint uInputId, uint *pId) -> PROCESSRESULT, like
+	SYS_PIPE_START                 = 0x0907,	//(const char *sPath, const char *sArguments, uint uInputId, uint *pId, const char *sDirectory) -> PROCESSRESULT, like
 												//	SYS_PROCESS_START. The id is of SYS_INPUT_CREATE, INPUT_OWN or INPUT_NONE.
 	SYS_PIPE_READ                  = 0x0908,	//(uint uId, void *pOut, uint uBytes, uint uTimeout) -> bytes read, 0 when the process exited
 												//	and all was read, PIPE_TIMEOUT if the time was up or CTRL+C came, or PIPE_ERROR.
@@ -314,7 +316,7 @@ enum SYSCALLNUMBER {
 	//Channels and shared memory: 0x0Cxx.
 	//Channels and shared memory, between processes. Their handles belong to a process, and are closed when it ends.
 	SYS_CHANNEL_CREATE             = 0x0C01,	//(uint *pTwo) -> bool: the handles of the two ends of a new channel.
-	SYS_CHANNEL_START              = 0x0C02,	//(const char *sPath, const char *sArguments, uint *pChannel, uint *pId) -> PROCESSRESULT, like
+	SYS_CHANNEL_START              = 0x0C02,	//(const char *sPath, const char *sArguments, uint *pChannel, uint *pId, const char *sDirectory) -> PROCESSRESULT, like
 												//	SYS_PROCESS_START. *pChannel is connected to the one that the new process gets from SYS_CHANNEL_GETPARENT.
 	SYS_CHANNEL_GETPARENT          = 0x0C03,	//() -> the handle of the channel to the process that started this one with SYS_CHANNEL_START, 0 if none did.
 	SYS_CHANNEL_SEND               = 0x0C04,	//(uint uChannel, const CHANNELMESSAGE *pMessage, uint uTimeout) -> CHANNEL_*. Waits while the other end has
@@ -623,7 +625,8 @@ enum PROCESSRESULT {
 	PROCESS_NOT_FOUND,			//SYS_PROCESS_WAIT and SYS_PROCESS_KILL: there is no process with that id.
 	PROCESS_NO_LIBRARY,			//A library that it uses is missing, see SYS_LIBRARY_GETFAILED.
 	PROCESS_WRONG_LIBRARY,		//It was built with another version of a library, or the library is damaged.
-	PROCESS_LONG_ARGUMENTS		//They are longer than PROCESS_MAX_ARGUMENTS.
+	PROCESS_LONG_ARGUMENTS,		//They are longer than PROCESS_MAX_ARGUMENTS.
+	PROCESS_NO_DIRECTORY		//The directory that it should start in is not there.
 };
 
 enum WAITONRESULT {

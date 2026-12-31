@@ -23,10 +23,28 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-uint RunApplication(const char *sPath, const char *sArguments, int *pExitCode, uint uInputId)
+const char *RealStartDirectory(const char *sDirectory, char *sOut)
+{
+	if(!sDirectory || strlen(sDirectory) >= APPLICATION_MAX_PATH)
+	{
+		return sDirectory;	//The kernel refuses one that is too long.
+	}
+	strcpy(sOut, sDirectory);
+	if(sOut[0])
+	{
+		FileSystem::RealCase(sOut);
+	}
+	return sOut;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+uint RunApplication(const char *sPath, const char *sArguments, int *pExitCode, uint uInputId, const char *sDirectory)
 {
 	int iExitCode = 0;
-	const uint uResult = SysCall(SYS_PROCESS_RUN, (uintptr_t)sPath, (uintptr_t)sArguments, (uintptr_t)&iExitCode, uInputId);
+	char sReal[APPLICATION_MAX_PATH];
+	const uint uResult = SysCall(SYS_PROCESS_RUN, (uintptr_t)sPath, (uintptr_t)sArguments, (uintptr_t)&iExitCode, uInputId,
+		(uintptr_t)RealStartDirectory(sDirectory, sReal));
 	if(pExitCode)
 	{
 		*pExitCode = iExitCode;
@@ -36,9 +54,11 @@ uint RunApplication(const char *sPath, const char *sArguments, int *pExitCode, u
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-uint StartApplication(const char *sPath, const char *sArguments, uint *pId)
+uint StartApplication(const char *sPath, const char *sArguments, uint *pId, const char *sDirectory)
 {
-	return SysCall(SYS_PROCESS_START, (uintptr_t)sPath, (uintptr_t)sArguments, (uintptr_t)pId);
+	char sReal[APPLICATION_MAX_PATH];
+	return SysCall(SYS_PROCESS_START, (uintptr_t)sPath, (uintptr_t)sArguments, (uintptr_t)pId, 0,
+		(uintptr_t)RealStartDirectory(sDirectory, sReal));
 }
 
 uint WaitProcess(uint uId, uint uTimeout, int *pExitCode)
@@ -98,6 +118,8 @@ const char *StartErrorText(uint uResult)
 		case PROCESS_WRONG_LIBRARY:
 			snprintf(sText, sizeof(sText), "needs another version of the library %s", sLibrary);
 			return sText;
+		case PROCESS_NO_DIRECTORY:
+			return "can not start in a directory that is not there";
 		case PROCESS_LONG_ARGUMENTS:
 			snprintf(sText, sizeof(sText), "can not have arguments that are longer than %u KB", PROCESS_MAX_ARGUMENTS / 1024);
 			return sText;

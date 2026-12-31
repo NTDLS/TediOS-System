@@ -14,7 +14,7 @@ An application with forms can be written and compiled in TediOS, without the sou
 | `\Apps\VisualDev\Development\Compilers` | The parts of [`gcc`](../Libraries/GCC.md) and [`tcc`](../Libraries/TinyCC.md) that they start and read themselves, and [clangd](../Libraries/Clangd.md) for editors |
 | `\Apps\VisualDev\Development\Examples` | Applications to start with |
 | `\Apps\VisualDev\Development\SDK.rsp` | The options for `g++`, with all libraries of TediOS |
-| `\Apps\VisualDev\Development\Games.rsp` | The same, with [Game](../Libraries/Game.md), [Game3D](../Libraries/Game3D.md) and [Cards](../Libraries/Cards.md) too. Only there with the games |
+| `\Apps\VisualDev\Development\Games.rsp` | The same, with [Game](../Libraries/Game.md), [Game3D](../Libraries/Game3D.md) and [Cards](../Libraries/Cards.md) too. What is built with them runs where the games or Visual Dev are installed |
 
 **Do not put your own files in it.** [`install`](Installing.md#on-a-hard-disk) writes all files of it again, also the ones that you
 changed, like the examples. The build makes this directory, it is not in git.

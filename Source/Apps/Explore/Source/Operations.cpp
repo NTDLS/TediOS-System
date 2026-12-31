@@ -68,9 +68,11 @@ void ExploreForm::OpenFile(const char *sPath)
 		}
 	}
 	uint uId;
+	char sName[FILE_MAX_NAME];	//A copy: the list that sPath can be in can be read again while it opens.
+	snprintf(sName, sizeof(sName), "%s", FilePaths::NameOf(sPath));
 	if(FileOpener::Open(sPath, this->sDirectory, this, &uId))
 	{
-		snprintf(sText, sizeof(sText), "Opened %s.", FilePaths::NameOf(sPath));
+		snprintf(sText, sizeof(sText), "Opened %s.", sName);
 		this->Status.SetText(sText);
 	}
 }

@@ -66,6 +66,7 @@ TediOS is in six directories next to each other, and each can be built without t
 | `TediOS-Clangd` | [clangd](../Libraries/Clangd.md), with the parts of LLVM that it is made of |
 | `TediOS-VisualDev` | [Visual Dev](VisualDev.md) and its project builder |
 | `TediOS-Browser` | [The web browser](Browser.md) |
+| `TediOS-7Zip` | [7-Zip](Applications.md#7-zip) |
 | `TediOS-Games` | The games, `demo3d` and `modelview`, with the libraries [Game](../Libraries/Game.md), [Game3D](../Libraries/Game3D.md) and [Cards](../Libraries/Cards.md) |
 
 Get all of them into one directory:
@@ -77,6 +78,7 @@ git clone https://github.com/NTDLS/TediOS-Clangd.git
 git clone https://github.com/NTDLS/TediOS-VisualDev.git
 git clone https://github.com/NTDLS/TediOS-Browser.git
 git clone https://github.com/NTDLS/TediOS-Games.git
+git clone https://github.com/NTDLS/TediOS-7Zip.git
 ```
 
 Paths on these pages are those in `TediOS-System`, when they do not say another one. How the others find it is in
@@ -356,7 +358,7 @@ The same goes for what `copy` in a `Library.txt` or `Application.txt` copies. Th
 `Images\Build.bat` combines the `FileSystem` of TediOS with those of the directories that it gets:
 
 ```bat
-Images\Build.bat ..\TediOS-Games ..\TediOS-VisualDev
+Images\Build.bat ..\MyRepository ..\AnotherOne
 ```
 
 Directories that are in several of them become one, like `Apps`. A file can only be in one of them: the build fails and says which two there are. It also fails when an
@@ -385,7 +387,9 @@ Without a `.setup` file the repository is only left out: another one packages it
 | Repository | Its `Build.bat` makes |
 |---|---|
 | `TediOS-VisualDev` | `VisualDev-Setup.bxe`: Visual Dev, the compilers, clangd and [the SDK](SDK.md). It needs `TediOS-Compilers`, `TediOS-Games` and `TediOS-Clangd` |
-| `TediOS-Browser` | `Browser-Setup.bxe`: the [web browser](Browser.md), `jsc` and the demos of Skia |
+| `TediOS-Browser` | `Browser-Setup.bxe`: the [web browser](Browser.md) |
+| `TediOS-Games` | `Games-Setup.bxe`: the [games](Applications.md#games), `modelview` and their libraries |
+| `TediOS-7Zip` | `7Zip-Setup.bxe`: [7-Zip](Applications.md#7-zip) |
 
 Copy the setup to TediOS, for example with `tft`, and run it.
 

@@ -214,6 +214,13 @@ bool FileManager::GetFileInfo(const char *sPath, SYSFILEINFO *pOut)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+bool FileManager::CachedLookup(const char *sPath, SYSFILEINFO *pOut, uint *uError)
+{
+	return !this->IsCD(sPath) && SFS->CachedLookup(sPath, pOut, uError);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 bool FileManager::DeleteFile(const char *sPath)
 {
 	return this->IsCD(sPath) ? this->ReadOnly() : this->Result(SFS->DeleteFile(sPath), false);

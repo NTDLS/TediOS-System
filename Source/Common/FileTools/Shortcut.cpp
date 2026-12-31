@@ -149,11 +149,11 @@ static bool Refuse(Form *pOwner, const char *sText)
 	return false;
 }
 
-uint FileOpener::StartOnDesktop(const char *sPath, const char *sArguments, uint *pId)
+uint FileOpener::StartOnDesktop(const char *sPath, const char *sArguments, uint *pId, const char *sDirectory)
 {
 	if(IsFormApplication(sPath))
 	{
-		return StartApplication(sPath, sArguments, pId);
+		return StartApplication(sPath, sArguments, pId, sDirectory);
 	}
 	char sConsole[APPLICATION_MAX_PATH];
 	if(!FindInstalledApplication(CONSOLE_APPLICATION, sConsole))
@@ -168,28 +168,118 @@ uint FileOpener::StartOnDesktop(const char *sPath, const char *sArguments, uint 
 		return PROCESS_NO_MEMORY;
 	}
 	snprintf(sCommand, uSize, "%s\"%s\" %s", FilePaths::HasExtension(sPath, BATCH_EXTENSION) ? "" : CONSOLE_RUN, sPath, sArguments);
-	const uint uResult = StartApplication(sConsole, sCommand, pId);
+	const uint uResult = StartApplication(sConsole, sCommand, pId, sDirectory);
 	free(sCommand);
 	return uResult;
 }
 
+//Starting on a second thread, see FileOpener::StartAside().
+
+#define SHOW_WORKING_AFTER		100		//Milliseconds. What starts faster changes nothing.
+
+typedef struct _tag_Aside_Start {
+	char sPath[APPLICATION_MAX_PATH];
+	char sDirectory[APPLICATION_MAX_PATH];	//"" for the current one.
+	char *sArguments;
+	bool bAsItIs;
+	uint uResult;
+	uint uId;
+	Event Done;
+	struct _tag_Aside_Start *pNext;			//Of those that are starting. Only the thread of the forms has the list.
+} ASIDESTART;
+
+static ASIDESTART *gpStarting;
+
+static int AsideThread(void *pArgument)
+{
+	ASIDESTART *pStart = (ASIDESTART *)pArgument;
+	const char *sDirectory = pStart->sDirectory[0] ? pStart->sDirectory : NULL;
+	pStart->uResult = pStart->bAsItIs ? StartApplication(pStart->sPath, pStart->sArguments, &pStart->uId, sDirectory)
+		: FileOpener::StartOnDesktop(pStart->sPath, pStart->sArguments, &pStart->uId, sDirectory);
+	pStart->Done.Set();	//The last use of it: StartAside() frees it.
+	return 0;
+}
+
+uint FileOpener::StartAside(const char *sPath, const char *sArguments, uint *pId, const char *sDirectory, bool bAsItIs)
+{
+	*pId = 0;
+	for(const ASIDESTART *pOther = gpStarting; pOther; pOther = pOther->pNext)
+	{
+		if(strcmpi(pOther->sPath, sPath) == 0 && strcmp(pOther->sArguments, sArguments) == 0)
+		{
+			return PROCESS_EXITED;	//A second click on it.
+		}
+	}
+	ASIDESTART *pStart = new ASIDESTART;
+	memset(pStart, 0, sizeof(ASIDESTART));
+	CopyText(pStart->sPath, sizeof(pStart->sPath), sPath);
+	CopyText(pStart->sDirectory, sizeof(pStart->sDirectory), sDirectory ? sDirectory : "");
+	pStart->sArguments = DuplicateText(sArguments);
+	pStart->bAsItIs = bAsItIs;
+	if(!pStart->sArguments)
+	{
+		delete pStart;
+		return PROCESS_NO_MEMORY;
+	}
+	pStart->pNext = gpStarting;
+	gpStarting = pStart;
+
+	uint uThread;
+	if(!CreateThread(AsideThread, pStart, &uThread))
+	{
+		(void)AsideThread(pStart);	//Without a thread, nothing else goes on meanwhile.
+	}
+	if(!pStart->Done.Wait(SHOW_WORKING_AFTER) && !pStart->Done.IsSet())
+	{
+		Application::SetWorking(true);
+		Timer Clock;	//Wakes HandleOne() to look whether it has started.
+		Clock.SetInterval(50);
+		Clock.Start();
+		while(!pStart->Done.IsSet() && !ApplicationLoop::IsExiting() && ApplicationLoop::HandleOne())
+		{
+		}
+		Application::SetWorking(false);
+	}
+	while(!pStart->Done.IsSet())	//The application exits, or CTRL+C.
+	{
+		if(!pStart->Done.Wait(100))
+		{
+			Sleep(10);
+		}
+	}
+
+	for(ASIDESTART **ppLink = &gpStarting; *ppLink; ppLink = &(*ppLink)->pNext)
+	{
+		if(*ppLink == pStart)
+		{
+			*ppLink = pStart->pNext;
+			break;
+		}
+	}
+	const uint uResult = pStart->uResult;
+	*pId = pStart->uId;
+	free(pStart->sArguments);
+	delete pStart;
+	return uResult;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 //Starts what is at a path, next to this process and in a directory. False with a message.
-static bool StartPath(const char *sPath, const char *sArguments, const char *sDirectory, Form *pOwner, uint *pId)
+static bool StartPath(const char *sGivenPath, const char *sArguments, const char *sGivenDirectory, Form *pOwner, uint *pId)
 {
 	char sText[APPLICATION_MAX_PATH + 96];
 	*pId = 0;
-	char sKept[APPLICATION_MAX_PATH];
-	CopyText(sKept, sizeof(sKept), GetCurrentDirectory());
-	const bool bDirectory = sDirectory && sDirectory[0];
-	if(bDirectory && !SetCurrentDirectory(sDirectory))
+	//Copies: the forms go on while it starts, so what these were in can change.
+	char sPath[APPLICATION_MAX_PATH];
+	char sDirectory[APPLICATION_MAX_PATH];
+	CopyText(sPath, sizeof(sPath), sGivenPath);
+	CopyText(sDirectory, sizeof(sDirectory), sGivenDirectory ? sGivenDirectory : "");
+	const uint uResult = FileOpener::StartAside(sPath, sArguments, pId, sDirectory[0] ? sDirectory : NULL);
+	if(uResult == PROCESS_NO_DIRECTORY)
 	{
 		snprintf(sText, sizeof(sText), "The directory %s is not there.", sDirectory);
 		return Refuse(pOwner, sText);
-	}
-	const uint uResult = FileOpener::StartOnDesktop(sPath, sArguments, pId);
-	if(bDirectory && sKept[0])
-	{
-		SetCurrentDirectory(sKept);
 	}
 	if(uResult != PROCESS_EXITED)
 	{
@@ -326,10 +416,14 @@ bool FileOpener::OpenWith(const char *sApplication, const char *sFile, const cha
 {
 	char sArguments[PATH_ARGUMENT_SIZE] = "";
 	(void)AddArgument(sArguments, sizeof(sArguments), sFile);
-	const bool bStarted = Start(sApplication, sArguments, sDirectory, pOwner, pId);
+	char sWith[APPLICATION_MAX_PATH];	//Copies, like in StartPath().
+	char sOpened[APPLICATION_MAX_PATH];
+	CopyText(sWith, sizeof(sWith), sApplication);
+	CopyText(sOpened, sizeof(sOpened), sFile);
+	const bool bStarted = Start(sWith, sArguments, sDirectory, pOwner, pId);
 	if(bStarted)
 	{
-		RecentItems::AddFile(sApplication, sFile);
+		RecentItems::AddFile(sWith, sOpened);
 	}
 	return bStarted;
 }

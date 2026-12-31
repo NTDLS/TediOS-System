@@ -318,6 +318,24 @@ static bool MoveDiskBlocks(struct regs *r, const char *sPath, uintptr_t uAddress
 	return bResult;
 }
 
+//The directory that a call which starts a process has as its last argument, "" for NULL, in sOut (APPLICATION_MAX_PATH). False if it is too long.
+static bool CopyStartDirectory(struct regs *r, char *sOut)
+{
+	sOut[0] = '\0';
+	if(!r->r9)
+	{
+		return true;
+	}
+	const uint uLength = RequireText(r, r->r9, APPLICATION_MAX_PATH);
+	if(uLength >= APPLICATION_MAX_PATH)
+	{
+		return false;
+	}
+	memcpy(sOut, (const void *)r->r9, uLength);
+	sOut[uLength] = '\0';
+	return true;
+}
+
 //The system calls that start a process. The texts are copied first: another thread of the process can change them or free their memory, and it
 //	may only crash for that where nothing is half done, and where the thread has what is allocated.
 static uint StartProcess(struct regs *r, const char *sArguments)
@@ -326,16 +344,21 @@ static uint StartProcess(struct regs *r, const char *sArguments)
 	RequireText(r, r->rsi);
 	strncpy(sPath, (const char *)r->rsi, sizeof(sPath) - 1);
 	sPath[sizeof(sPath) - 1] = '\0';
+	char sDirectory[APPLICATION_MAX_PATH];
+	if(!CopyStartDirectory(r, sDirectory))
+	{
+		return PROCESS_NO_DIRECTORY;
+	}
 
 	if(r->rax == SYS_PROCESS_RUN)
 	{
 		RequireOutput(r, r->r10, sizeof(int));
-		return RunApplication(sPath, sArguments, (int *)r->r10, r->r8);
+		return RunApplication(sPath, sArguments, (int *)r->r10, r->r8, sDirectory);
 	}
 	if(r->rax == SYS_PIPE_START)
 	{
 		RequireOutput(r, r->r8, sizeof(uint));
-		return Pipes::Start(sPath, sArguments, r->r10, (uint *)r->r8);
+		return Pipes::Start(sPath, sArguments, r->r10, (uint *)r->r8, sDirectory);
 	}
 
 	RequireOutput(r, r->r10, sizeof(uint));
@@ -351,7 +374,7 @@ static uint StartProcess(struct regs *r, const char *sArguments)
 			return PROCESS_INVALID;
 		}
 	}
-	return StartApplication(sPath, sArguments, (uint *)r->r10, bHosted, bOptions ? &Options : NULL);
+	return StartApplication(sPath, sArguments, (uint *)r->r10, bHosted, bOptions ? &Options : NULL, NULL, INPUT_NONE, 0, sDirectory);
 }
 
 //The same, with a copy of the arguments.
@@ -390,6 +413,11 @@ static uint StartChannelProcess(struct regs *r)
 	}
 	RequireOutput(r, r->r10, sizeof(uint));
 	RequireOutput(r, r->r8, sizeof(uint));
+	char sDirectory[APPLICATION_MAX_PATH];
+	if(!CopyStartDirectory(r, sDirectory))
+	{
+		return PROCESS_NO_DIRECTORY;
+	}
 	THREAD *pThread = Scheduler::Current();
 	char *sArguments = (char *)malloc(uLength + 1);
 	if(!sArguments)
@@ -399,7 +427,7 @@ static uint StartChannelProcess(struct regs *r)
 	pThread->pCallMemory = sArguments;
 	memcpy(sArguments, (const void *)r->rdx, uLength);
 	sArguments[uLength] = '\0';
-	const uint uResult = Ipc::Start(sPath, sArguments, (uint *)r->r10, (uint *)r->r8);
+	const uint uResult = Ipc::Start(sPath, sArguments, (uint *)r->r10, (uint *)r->r8, sDirectory);
 	pThread->pCallMemory = NULL;
 	free(sArguments);
 	return uResult;
@@ -871,6 +899,37 @@ extern "C" void SysCall_Handler(struct regs *r)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Answers the calls that only ask what a path is, from the names that the file system remembers, without gStorageLock. Compilers ask that millions of
+//	times, mostly about headers that are not there. False if it takes the lock after all.
+//
+//	Only for a process with one thread: another one could take the memory of the call away, which waits for gStorageLock otherwise.
+static bool NameCall(struct regs *r, uintptr_t *uResult)
+{
+	const bool bInfo = (r->rax == SYS_FILE_GETINFO);
+	if((!bInfo && (r->rax != SYS_FILE_OPEN || r->rdx != FILE_READ)) || CurrentProcess()->uLiveThreads > 1)
+	{
+		return false;
+	}
+	RequireText(r, r->rsi);
+
+	SYSFILEINFO Info;
+	uint uError;
+	//A file that is there still has to be opened, with the lock.
+	if(!Files->CachedLookup((const char *)r->rsi, &Info, &uError) || (!bInfo && uError == SFSERROR_NONE))
+	{
+		return false;
+	}
+	if(bInfo && uError == SFSERROR_NONE)
+	{
+		RequireRecords(r, r->rdx, sizeof(SYSFILEINFO));
+		memcpy((void *)r->rdx, &Info, sizeof(SYSFILEINFO));
+	}
+	Scheduler::Current()->uFileError = uError;
+	*uResult = bInfo && uError == SFSERROR_NONE;
+	return true;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //The system calls that can need a lock. This takes the ones of files, disks and the network, for the others the functions that it calls do.
 static uintptr_t Dispatch(struct regs *r)
 {
@@ -891,6 +950,11 @@ static uintptr_t Dispatch(struct regs *r)
 	if(bStorage && IsServedCall(r))
 	{
 		uResult = ServedCall(r);
+		pThread->uSysCall = NO_SYSCALL;
+		return uResult;
+	}
+	if(bStorage && NameCall(r, &uResult))
+	{
 		pThread->uSysCall = NO_SYSCALL;
 		return uResult;
 	}

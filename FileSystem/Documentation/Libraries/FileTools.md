@@ -92,7 +92,6 @@ for the buttons of a [tool bar](../Controls/ToolBar.md).
 | `FILECOMMAND_RENAME` | Asks for another name |
 | `FILECOMMAND_PIN` | [Pins](#what-is-pinned-to-the-task-menu) all that is selected to the Task menu. When the first one is pinned it reads *Unpin from Task menu*, and unpins them |
 | `FILECOMMAND_DELETE`, `FILECOMMAND_DELETE_FOREVER` | See [below](#the-trash-bin) |
-| `FILECOMMAND_EXTRACT`, `FILECOMMAND_ADD_TO_ZIP` | [Zip files](Zip.md) |
 | `FILECOMMAND_NEW_DIRECTORY` | Makes a directory |
 | `FILECOMMAND_DISK_PROPERTIES`, `FILECOMMAND_PROPERTIES` | Of a disk. Of what is selected, or else of the directory |
 | `FILECOMMAND_RESTORE`, `FILECOMMAND_EMPTY_TRASH` | See [below](#the-trash-bin) |
@@ -114,7 +113,7 @@ a menu that it was asked to with `FILECOMMAND_APPLICATIONS`, which is part of `F
 | `bool AppMenus::Unregister(const char *sApplication)` | Takes all items of the application out |
 
 Both write the file again, without comments that were added. An `AppMenuItem` has `sText`, `uFor` (`APPMENU_FILE`, `APPMENU_DIRECTORY`,
-`APPMENU_EMPTY`), `sExtensions` (like `"zip, 7z"`, or `NULL`), `bSingle`, `sArguments` and `sMenu`, which can both be `NULL`.
+`APPMENU_EMPTY`), `sExtensions` (like `"zip, 7z"`, or `NULL`), `bSingle`, `sArguments` and `sMenu`, which can both be `NULL`, and `bDrag`: the item is in the menu after a right button drag.
 
 ```cpp
 const AppMenuItem Items[] = { { "Edit with &Paint", APPMENU_FILE, "png, bmp", true, "{file}", NULL } };
@@ -176,7 +175,8 @@ An application starts, a shortcut does what it says, a directory opens in Explor
 | `bool OpenLocation(const char *sPath, Form *pOwner, uint *pId)` | Starts Explore in the directory of what the shortcut `sPath` opens, with that selected |
 | `bool Target(const char *sPath, char *sTarget, Form *pOwner)` | The complete path of what the shortcut opens, room for `APPLICATION_MAX_PATH`. `false` after displaying why not |
 | `bool RunBatchFile(const char *sPath, const char *sDirectory, Form *pOwner, uint *pId)` | Runs a batch file, which `Open()` displays in an editor |
-| `uint StartOnDesktop(const char *sPath, const char *sArguments, uint *pId)` | For everything on the desktop that starts an application. One with forms just starts. One without forms, or a batch file, gets a form of [Cmd](../Guide/Applications.md#cmd), and `pId` the process of that. Displays no message: `PROCESS_EXITED` means that it started, see [Applications](../API/Applications.md) |
+| `uint StartOnDesktop(const char *sPath, const char *sArguments, uint *pId, const char *sDirectory = NULL)` | For everything on the desktop that starts an application. One with forms just starts. One without forms, or a batch file, gets a form of [Cmd](../Guide/Applications.md#cmd), and `pId` the process of that. Displays no message: `PROCESS_EXITED` means that it started, see [Applications](../API/Applications.md) |
+| `uint StartAside(const char *sPath, const char *sArguments, uint *pId, const char *sDirectory = NULL, bool bAsItIs = false)` | The same from a form, on a second thread: the forms go on being drawn and can be used while it loads, with the working pointer. Events are handled inside the call, so take a copy of what can change. A second start of the same one meanwhile does nothing: `PROCESS_EXITED` with `pId` 0. With `bAsItIs`, it starts like with `StartApplication()` |
 
 | Member | What it does |
 |---|---|
@@ -190,7 +190,7 @@ An application starts, a shortcut does what it says, a directory opens in Explor
 
 The icon of a shortcut is that of [FileIcons::Get()](../Forms/FileIcons.md), like for every other file.
 
-`SHORTCUT_EXTENSION` is `.lnk`, and `ZIP_EXTENSION` is `.zip`.
+`SHORTCUT_EXTENSION` is `.lnk`.
 
 ## What is pinned to the Task menu
 

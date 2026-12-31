@@ -13,12 +13,15 @@
 
 //Returns a PROCESSRESULT when the process exits. What its ApplicationMain() returned is in *pExitCode.
 //	It has the same input as this process, if there is one, or that of a ProcessInput: see PipedProcess.h.
-uint RunApplication(const char *sPath, const char *sArguments, int *pExitCode = NULL, uint uInputId = INPUT_OWN);
+//	It starts in the current directory sDirectory, a complete path, or with NULL in that of this process. So does every other function that starts one.
+uint RunApplication(const char *sPath, const char *sArguments, int *pExitCode = NULL, uint uInputId = INPUT_OWN, const char *sDirectory = NULL);
 const char *GetArguments(void);								//What was typed after the name of this application, as one text.
 
 //Starts a process that runs at the same time, on a console of its own. Returns PROCESS_EXITED and its id if it
 //	started, see SYS_PROCESS_START, WAIT, KILL, DISPLAY and LIST.
-uint StartApplication(const char *sPath, const char *sArguments, uint *pId);
+uint StartApplication(const char *sPath, const char *sArguments, uint *pId, const char *sDirectory = NULL);
+//A directory as the system calls that start a process take it: with the capitals that the disk has, in sOut (APPLICATION_MAX_PATH).
+const char *RealStartDirectory(const char *sDirectory, char *sOut);
 uint WaitProcess(uint uId, uint uTimeout, int *pExitCode);	//PROCESS_RUNNING if the time was up or CTRL+C came. pExitCode can be NULL.
 bool KillProcess(uint uId);
 bool ShowProcess(uint uId);	//Brings its console to the front, Alt+F1 goes back to the shell. False if there is no such application.

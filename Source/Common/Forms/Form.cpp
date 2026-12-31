@@ -1154,6 +1154,10 @@ void Form::UpdatePointer(const MOUSEEVENT *pMouse)
 
 void Form::ShowPointer(uint uShape)
 {
+	if(uShape == POINTER_ARROW && ApplicationLoop::IsWorking())
+	{
+		uShape = POINTER_WORKING;
+	}
 	if(uShape != this->uPointerShown && this->Surface.SetPointer(uShape))
 	{
 		this->uPointerShown = uShape;

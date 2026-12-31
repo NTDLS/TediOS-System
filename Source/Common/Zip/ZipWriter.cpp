@@ -25,6 +25,7 @@ ZipWriter::ZipWriter(void)
 	this->pIn = NULL;
 	this->pOut = NULL;
 	this->pStream = NULL;
+	this->iLevel = Z_DEFAULT_COMPRESSION;
 	this->sTemporary[0] = '\0';
 	this->uFiles = 0;
 	this->uPosition = 0;
@@ -63,6 +64,11 @@ uint ZipWriter::Stop(uint uError)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+void ZipWriter::SetLevel(int iNewLevel)
+{
+	this->iLevel = (iNewLevel >= 0 && iNewLevel <= 9) ? iNewLevel : Z_DEFAULT_COMPRESSION;
+}
+
 uint ZipWriter::Create(const char *sPath)
 {
 	this->Stop(ZIP_OK);
@@ -89,7 +95,7 @@ uint ZipWriter::Create(const char *sPath)
 		pNew->zalloc = ZlibAlloc;
 		pNew->zfree = ZlibFree;
 		//A negative window: without the header of zlib.
-		if(deflateInit2(pNew, Z_DEFAULT_COMPRESSION, Z_DEFLATED, -MAX_WBITS, 8, Z_DEFAULT_STRATEGY) == Z_OK)
+		if(deflateInit2(pNew, this->iLevel, Z_DEFLATED, -MAX_WBITS, 8, Z_DEFAULT_STRATEGY) == Z_OK)
 		{
 			this->pStream = pNew;
 		}

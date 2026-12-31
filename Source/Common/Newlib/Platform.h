@@ -35,6 +35,12 @@
 
 #define PROCESS_BREAK_EXIT_CODE		130		//Of a process that CTRL+C ended, as on other systems: 128 + SIGINT.
 
+//newlib declares these only for some systems, with the values that applications are compiled with.
+#ifndef UTIME_NOW
+#define UTIME_NOW	-2L
+#define UTIME_OMIT	-1L
+#endif
+
 namespace Newlib {
 	//What each thread has for itself.
 	struct THREADRECORD {

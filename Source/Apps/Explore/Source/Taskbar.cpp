@@ -255,7 +255,7 @@ void Taskbar::OnDesktopChanged(uint uForm)
 
 void Taskbar::Started(uint uProcessId)
 {
-	if(this->uProcessCount < MAX_PROCESSES && !this->IsStarted(uProcessId))
+	if(uProcessId && this->uProcessCount < MAX_PROCESSES && !this->IsStarted(uProcessId))
 	{
 		this->uProcesses[this->uProcessCount++] = uProcessId;
 	}
@@ -334,14 +334,10 @@ void Taskbar::RunCommand(const char *sText)
 		MessageBox::Show(this, "There is no application \"Cmd\".", "Desktop", MB_OK, ICON_ERROR);
 		return;
 	}
-	char sKept[APPLICATION_MAX_PATH];
-	snprintf(sKept, sizeof(sKept), "%s", GetCurrentDirectory());
 	char sRoot[4];
-	snprintf(sRoot, sizeof(sRoot), "%.2s\\", sKept);
-	(void)SetCurrentDirectory(sRoot);
+	snprintf(sRoot, sizeof(sRoot), "%.2s\\", GetCurrentDirectory());
 	uint uId = 0;
-	const uint uResult = StartApplication(sPath, bForms ? sRest : sText, &uId);
-	(void)SetCurrentDirectory(sKept);
+	const uint uResult = FileOpener::StartAside(sPath, bForms ? sRest : sText, &uId, (sRoot[0] != '\\') ? sRoot : NULL, true);
 	if(uResult != PROCESS_EXITED)
 	{
 		snprintf(sError, sizeof(sError), "%s could not be started: it %s.", sPath, StartErrorText(uResult));

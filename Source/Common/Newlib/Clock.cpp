@@ -179,6 +179,12 @@ int getrusage(int iWho, struct rusage *pOut)
 	return (iWho == RUSAGE_CHILDREN) ? 0 : Newlib::Fail(EINVAL);
 }
 
+//The time of C11.
+int timespec_get(struct timespec *pOut, int iBase)
+{
+	return (iBase == TIME_UTC && clock_gettime(CLOCK_REALTIME, pOut) == 0) ? iBase : 0;
+}
+
 int clock_gettime(clockid_t uClock, struct timespec *pOut)
 {
 	if(uClock == CLOCK_REALTIME)
