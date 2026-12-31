@@ -6,20 +6,20 @@ itself.
 
 A whole application from others needs more, like files: that is for [Newlib](Newlib.md).
 
-The C++ code of TediOS does not use it: it has [its own functions](../API/Text.md), some with the same names. `malloc()` and the others of TediOS are
+The C++ code of TightOS does not use it: it has [its own functions](../API/Text.md), some with the same names. `malloc()` and the others of TightOS are
 C++ functions, so `Bridge.cpp` gives the C ones their names with `asm()`. When a `.cpp` file includes a header from others that needs `<string.h>`,
-`<stdlib.h>` or `<stdio.h>`, those give it the functions of TediOS.
+`<stdlib.h>` or `<stdio.h>`, those give it the functions of TightOS.
 
 | Header | What is in it | File |
 |---|---|---|
-| `string.h` | `memcmp`, `memchr`, `strlen`, `strcmp`, `strncmp`, `strcpy`, `strncpy`, `strcat`, `strchr`, `strrchr`, `strstr`, `strspn`, `strcspn`. `memcpy`, `memmove` and `memset` are those of `TEDIOS.BXL` | `Strings.c` |
+| `string.h` | `memcmp`, `memchr`, `strlen`, `strcmp`, `strncmp`, `strcpy`, `strncpy`, `strcat`, `strchr`, `strrchr`, `strstr`, `strspn`, `strcspn`. `memcpy`, `memmove` and `memset` are those of `TIGHTOS.BXL` | `Strings.c` |
 | `stdlib.h` | `malloc`, `calloc`, `realloc`, `free`, `abort`, `exit` | `Bridge.cpp` |
 | | `abs`, `atoi`, `strtol`, `strtoll`, `strtoul`, `strtoull`, `qsort` | `Numbers.c` |
 | `ctype.h` | `isspace`, `isdigit`, `isalpha`, `toupper` and the others, only ASCII | `Characters.c` |
 | `math.h` | `floor`, `ceil`, `trunc`, `fmod`, `sqrt`, `exp`, `log`, `log2`, `log10`, `pow`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, the hyperbolic ones | `Math.c` |
 | `time.h` | `time()`: seconds since 1970 in UTC, with the time zone of [Preferences.yaml](../API/Preferences.md) | `Bridge.cpp` |
 | `assert.h` | `assert()`: the process crashes with the condition, the file and the line. Nothing with `NDEBUG` | `Bridge.cpp` |
-| `stdio.h` | `snprintf`, `vsnprintf`, with what [printf](../API/Text.md) of TediOS supports. There are no streams | `Bridge.cpp` |
+| `stdio.h` | `snprintf`, `vsnprintf`, with what [printf](../API/Text.md) of TightOS supports. There are no streams | `Bridge.cpp` |
 | `inttypes.h` | Only the types | |
 
 `stdarg.h`, `stddef.h`, `stdint.h` and `limits.h` are those of GCC.

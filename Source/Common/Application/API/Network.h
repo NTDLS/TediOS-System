@@ -18,7 +18,7 @@
 namespace Network {
 	uint ListConnections(NETCONNECTIONINFO *pOut, uint uMaxCount);	//TCP and UDP of all processes. Returns how many there are, also those that did not fit.
 	bool GetInfo(SYSNETINFO *pOut);			//False if there is no network card.
-	//A fixed address, from uIp, uMask, uGateway and uDns. Until TediOS starts again: System\Network.yaml keeps it.
+	//A fixed address, from uIp, uMask, uGateway and uDns. Until TightOS starts again: System\Network.yaml keeps it.
 	bool Configure(const SYSNETINFO *pIn);
 	bool UseDhcp(void);						//Asks DHCP for an address, waits up to 10 seconds.
 	//For a server, which can start before the cable or an adapter is plugged in: waits until there is an address, and says so. False if CTRL+C came.

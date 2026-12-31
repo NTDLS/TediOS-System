@@ -1,10 +1,10 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#ifndef _TEDIOS_API_H_
-#define _TEDIOS_API_H_
+#ifndef _TIGHTOS_API_H_
+#define _TIGHTOS_API_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The SDK of TediOS: everything that the kernel offers to an application, and the functions for text. In TediOS, this is <TediOS/API.h>.
-    The other libraries have their own headers, like <TediOS/Forms/Forms.h>. All of them work together with the C library, like <stdio.h>.
+    The SDK of TightOS: everything that the kernel offers to an application, and the functions for text. In TightOS, this is <TightOS/API.h>.
+    The other libraries have their own headers, like <TightOS/Forms/Forms.h>. All of them work together with the C library, like <stdio.h>.
     Documentation/Guide/SDK.md has more about it.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

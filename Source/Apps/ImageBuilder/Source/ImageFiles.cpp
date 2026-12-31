@@ -15,7 +15,7 @@
 
 #define CD_MAX_NAME		219	//What fits in a record of ISO 9660, with the ";1" behind it.
 
-const char *const BootFiles[BOOT_FILES] = { "apps\\shell.bxe", "system\\libraries\\tedios.bxl" };
+const char *const BootFiles[BOOT_FILES] = { "apps\\shell.bxe", "system\\libraries\\tightos.bxl" };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -108,7 +108,7 @@ void ImageFiles::ReadDirectory(ImageItem *pDirectory, bool bForCd)
 	pDirectory->Items.Sort(CompareItems);
 }
 
-//Letters, digits, "_", "-", "+", spaces and dots. ISO 9660 has none of the last four and only 30 characters, but the CD driver of TediOS and other systems
+//Letters, digits, "_", "-", "+", spaces and dots. ISO 9660 has none of the last four and only 30 characters, but the CD driver of TightOS and other systems
 //	read them.
 static bool IsCdName(const String &Name)
 {
@@ -123,7 +123,7 @@ static bool IsCdName(const String &Name)
 	return Name.Length() <= CD_MAX_NAME;
 }
 
-//The Simple File System can have every other character, like spaces, but TediOS only has those of ASCII. Windows has more.
+//The Simple File System can have every other character, like spaces, but TightOS only has those of ASCII. Windows has more.
 static bool IsUsbName(const String &Name)
 {
 	for(const char *sChar = Name.Text(); *sChar; sChar++)

@@ -1,0 +1,7 @@
+# What is compiled into it, see Documentation/Guide/Resources.md.
+version:
+  number: 1.0.0
+  name: "AX88179"
+  publisher: "NetworkDLS"
+  description: "The AX88179 driver."
+  url: "https://github.com/NTDLS/TightOS-System"

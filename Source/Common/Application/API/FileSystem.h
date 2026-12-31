@@ -35,7 +35,7 @@ namespace FileSystem {
 	bool GetDisk(const char *sPath, SYSSFSDISKINFO *pOut);
 	bool FormatDisk(ushort uChannel, ushort uDisk, DISKPROGRESSCALLBACK pCallback, void *pUserData);
 	bool GetFreeSpace(const char *sPath, ui64 *uBytes);
-	bool WriteBootCode(const char *sPath, const void *pCode, uint uBytes, bool bUefi); //Makes the disk of the path start TediOS, with a BIOS or with UEFI.
+	bool WriteBootCode(const char *sPath, const void *pCode, uint uBytes, bool bUefi); //Makes the disk of the path start TightOS, with a BIOS or with UEFI.
 	uint LastError(void);			//SFSERROR_*, of this thread.
 	const char *LastErrorText(void);
 	const char *ErrorText(uint uError);	//For FILEOPERATION.uError.
@@ -75,7 +75,7 @@ namespace FileSystem {
 
 	uint ListDisks(SYSDISKINFO *pOut, uint uMaxCount);	//All disks with a letter, by letter.
 
-	//The drive letter of the disk that TediOS started from, 0 if it is not known: that of the CD, or the disk that has the files that
+	//The drive letter of the disk that TightOS started from, 0 if it is not known: that of the CD, or the disk that has the files that
 	//	the boot loader loaded.
 	char GetBootDisk(void);
 

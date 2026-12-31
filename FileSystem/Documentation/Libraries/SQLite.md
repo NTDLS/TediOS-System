@@ -1,7 +1,7 @@
 # SQLite
 
 [SQLite](https://sqlite.org) is a database in one file: tables, indexes, transactions and SQL. `SQLITE.BXL` is version 3.55.0, unchanged, with
-the settings and the files of TediOS around it.
+the settings and the files of TightOS around it.
 
 ## The sql command
 
@@ -82,7 +82,7 @@ extern "C" int ApplicationMain(void)
 }
 ```
 
-The whole C API of SQLite is there, see [its documentation](https://sqlite.org/cintro.html). Paths are those of TediOS, and can be relative to the
+The whole C API of SQLite is there, see [its documentation](https://sqlite.org/cintro.html). Paths are those of TightOS, and can be relative to the
 current directory. `":memory:"` is a database in memory.
 
 - Many changes go much faster in one transaction: 10,000 rows take 0.1 seconds with `BEGIN` and `COMMIT` around them, while each transaction of
@@ -155,7 +155,7 @@ if(Db.ExecuteQuery(&Rows, "SELECT Id, Text FROM Notes;"))
 
 The names of fields are not case sensitive.
 
-There are no exceptions in TediOS. What can fail gives `false`, and `GetError()` of the `SQLite` (or the record set) says why. A field that is not
+There are no exceptions in TightOS. What can fail gives `false`, and `GetError()` of the `SQLite` (or the record set) says why. A field that is not
 there gives 0 or an empty text and an error. `GetString()` and `GetBlob()` are only good until the next `Next()`: copy them to keep them. An empty blob is not NULL: `GetBlob()` gives NULL for both, `IsNull()` and `GetSize()` tell them apart. `NULL` gives an empty text, and
 `IsNull()` tells them apart.
 
@@ -176,12 +176,12 @@ there gives 0 or an empty text and an error. `GetString()` and `GetBlob()` are o
 ## Several connections
 
 Several connections can use one database, also in different processes. They take turns as on other systems: many can read at the same time,
-and one writes. TediOS has [shared files and locks](../API/Files.md#sharing-a-file) for that, on the bytes that SQLite uses on Unix.
+and one writes. TightOS has [shared files and locks](../API/Files.md#sharing-a-file) for that, on the bytes that SQLite uses on Unix.
 
 - A connection that has to wait gets `SQLITE_BUSY`, "database is locked", at once. `sqlite3_busy_timeout(pDb, 10000)` makes it wait for up
   to 10 seconds first. `sql` does that. It really waits: the [lock](../API/Files.md#sharing-a-file) sleeps until the other connection
   gives its lock back, and goes on at once then, without using the processor in between. SQLite's busy handler waits the same way
-  (`TediosBusyWait()` in `SQLiteFiles.cpp`), with `SYS_FILE_WAITUNLOCK`.
+  (`TightosBusyWait()` in `SQLiteFiles.cpp`), with `SYS_FILE_WAITUNLOCK`.
 - Only locks that can not keep each other out wait: a connection that wants to write waits for readers to finish, but one that wants to
   start writing (`RESERVED`) while another writes gets `SQLITE_BUSY` at once, because both waiting could last forever. The busy handler
   then waits for it.
@@ -192,8 +192,8 @@ and one writes. TediOS has [shared files and locks](../API/Files.md#sharing-a-fi
 
 ## What is different
 
-`Source/Common/SQLite/SQLite.c` has the settings, `SQLiteFiles.cpp` how SQLite uses files on TediOS (its VFS), and `SQLiteMutex.cpp` the
-mutexes, which are those of TediOS. `SQLITE_THREADSAFE` is 1. Databases can be as large as the disk: files and positions are 64 bits.
+`Source/Common/SQLite/SQLite.c` has the settings, `SQLiteFiles.cpp` how SQLite uses files on TightOS (its VFS), and `SQLiteMutex.cpp` the
+mutexes, which are those of TightOS. `SQLITE_THREADSAFE` is 1. Databases can be as large as the disk: files and positions are 64 bits.
 
 | | Why |
 |---|---|

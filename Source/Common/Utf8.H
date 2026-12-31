@@ -3,7 +3,7 @@
 #define _UTF8_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Text is UTF-8 everywhere in TediOS. This reads and writes its characters, and knows code page 437, which the font of the BIOS and
+    Text is UTF-8 everywhere in TightOS. This reads and writes its characters, and knows code page 437, which the font of the BIOS and
         the text mode of VGA have.
 
     Lengths and positions in a text are in bytes. To go over it by characters:

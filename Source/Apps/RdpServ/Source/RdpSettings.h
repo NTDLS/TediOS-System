@@ -35,7 +35,7 @@ public:
 	bool bFollowWindow;		//The desktop gets the size of the window of the client.
 	bool bClipboard;		//Shared with the client.
 	bool bDrives;			//Those of the client are drives here.
-	bool bSound;			//The client plays what TediOS plays.
+	bool bSound;			//The client plays what TightOS plays.
 	bool bLog;				//Print who connects.
 	bool bLogFile;			//Write that to Log.txt too.
 };

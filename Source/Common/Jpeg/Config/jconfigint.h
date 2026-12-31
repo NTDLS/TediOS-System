@@ -1,5 +1,5 @@
 /* libjpeg-turbo build number */
-#define BUILD  "TediOS"
+#define BUILD  "TightOS"
 
 /* How to hide global symbols. */
 #define HIDDEN  __attribute__((visibility("hidden")))

@@ -33,11 +33,11 @@ The kernel's desktop (`Desktop::GetInfo()` and the rest of that API) keeps its n
 | `Apps\Desktop` | `Settings.yaml` (preferences of the desktop and of files) | `Settings.yaml` |
 | `Apps\Explore` | `Settings.yaml` (size and columns of a browsing form) | **`Browse.yaml`**, as the name is taken |
 | `Apps\Explore` | `LastDirectory.yaml`, `TypedPaths.yaml` | unchanged |
-| `Apps\Desktop` | `TaskMenu.yaml`, `Seen.yaml`, `Habits.yaml`, icon places, `Contents\`, `Menu\`, `Taskbar\` | unchanged |
+| `Apps\Desktop` | `TaskMenu.yaml`, `Seen.yaml`, `Habits.yaml`, icon places, `Desktop\`, `TaskMenu\`, `Taskbar\` | unchanged |
 
 - The paths are in `FileTools` (`DesktopSettings`, `ViewSettings`, `TaskMenuSettings`, `TaskPins`, `TaskSearch`), in `Forms\FileDialog.cpp` and in Desktop itself.
-- **Other repositories** put their shortcuts into `Apps\Desktop\Menu`: TediOS-Browser (1), TediOS-Games (18) and TediOS-VisualDev (1). They move to `Apps\Explore\Menu`.
-- There is no migration: the PCs that run TediOS are formatted and installed again.
+- **Other repositories** put their shortcuts into `Apps\Desktop\TaskMenu`: TightOS-Browser (1), TightOS-Games (18) and TightOS-VisualDev (1). They move to `Apps\Explore\TaskMenu`.
+- There is no migration: the PCs that run TightOS are formatted and installed again.
 
 ## 4. Documentation
 
@@ -55,5 +55,5 @@ About 17 pages name Desktop or Explore. `Guide\Desktop.md` stays as the page abo
 
 ## After this
 
-Menu items that applications register, then packages, then the archive application. So that it is not mistaken for the directory `Menu` (the Task menu),
+Menu items that applications register, then packages, then the archive application. So that it is not mistaken for the directory `TaskMenu` (the Task menu),
 the file of an application is `ContextMenu.yaml`, not `Menu.yaml`.

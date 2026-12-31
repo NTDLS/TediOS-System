@@ -12,13 +12,13 @@
 
 #define LIST_WIDTH_MORE		20	//For the border and the scroll bar of the list.
 #define MIN_LIST_WIDTH		80
-#define BOLD_WEIGHT			600	//The fonts of TediOS are normal or bold.
+#define BOLD_WEIGHT			600	//The fonts of TightOS are normal or bold.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 static const ::Font *FontOf(const SI::Font *font_)
 {
-	return font_ ? static_cast<const FontTediOS *>(font_)->pFont : nullptr;
+	return font_ ? static_cast<const FontTightOS *>(font_)->pFont : nullptr;
 }
 
 static uint ColorOf(SI::ColourRGBA colour)
@@ -42,11 +42,11 @@ std::shared_ptr<SI::Font> SI::Font::Allocate(const FontParameters &fp)
 {
 	if(!fp.faceName || !*fp.faceName)
 	{
-		return std::make_shared<FontTediOS>(nullptr);
+		return std::make_shared<FontTightOS>(nullptr);
 	}
 	const int iSize = std::clamp((int)std::lround(fp.size), FONT_MIN_SIZE, FONT_MAX_SIZE);
 	const ::Font *pFont = ::Font::Get(fp.faceName, iSize, (int)fp.weight >= BOLD_WEIGHT);
-	return std::make_shared<FontTediOS>(pFont ? pFont : Painter::FixedFont());
+	return std::make_shared<FontTightOS>(pFont ? pFont : Painter::FixedFont());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -54,21 +54,21 @@ std::shared_ptr<SI::Font> SI::Font::Allocate(const FontParameters &fp)
 
 std::unique_ptr<SI::Surface> SI::Surface::Allocate(Scintilla::Technology technology)
 {
-	return std::make_unique<SurfaceTediOS>();
+	return std::make_unique<SurfaceTightOS>();
 }
 
-SurfaceTediOS::SurfaceTediOS(Painter *pPainter, const Rect &rArea)
+SurfaceTightOS::SurfaceTightOS(Painter *pPainter, const Rect &rArea)
 {
 	this->pPainter = pPainter;
 	this->rArea = rArea;
 }
 
-SurfaceTediOS::~SurfaceTediOS(void) noexcept
+SurfaceTightOS::~SurfaceTightOS(void) noexcept
 {
 	this->Release();
 }
 
-void SurfaceTediOS::Release(void) noexcept
+void SurfaceTightOS::Release(void) noexcept
 {
 	if(this->pPixels)
 	{
@@ -79,9 +79,9 @@ void SurfaceTediOS::Release(void) noexcept
 	this->pPixels = nullptr;
 }
 
-std::unique_ptr<SI::Surface> SurfaceTediOS::AllocatePixMap(int width, int height)
+std::unique_ptr<SI::Surface> SurfaceTightOS::AllocatePixMap(int width, int height)
 {
-	auto pSurface = std::make_unique<SurfaceTediOS>();
+	auto pSurface = std::make_unique<SurfaceTightOS>();
 	width = std::max(width, 1);
 	height = std::max(height, 1);
 	pSurface->pPixels = (uint *)calloc((size_t)width * height, sizeof(uint));
@@ -94,7 +94,7 @@ std::unique_ptr<SI::Surface> SurfaceTediOS::AllocatePixMap(int width, int height
 	return pSurface;
 }
 
-int SurfaceTediOS::SupportsFeature(Scintilla::Supports feature) noexcept
+int SurfaceTightOS::SupportsFeature(Scintilla::Supports feature) noexcept
 {
 	return feature == Scintilla::Supports::LineDrawsFinal;
 }
@@ -102,7 +102,7 @@ int SurfaceTediOS::SupportsFeature(Scintilla::Supports feature) noexcept
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Shapes:
 
-void SurfaceTediOS::Fill(const Rect &rArea, SI::ColourRGBA colour)
+void SurfaceTightOS::Fill(const Rect &rArea, SI::ColourRGBA colour)
 {
 	if(!this->pPainter || rArea.IsEmpty())
 	{
@@ -117,7 +117,7 @@ void SurfaceTediOS::Fill(const Rect &rArea, SI::ColourRGBA colour)
 	}
 }
 
-void SurfaceTediOS::LineDraw(SI::Point start, SI::Point end, SI::Stroke stroke)
+void SurfaceTightOS::LineDraw(SI::Point start, SI::Point end, SI::Stroke stroke)
 {
 	if(this->pPainter)
 	{
@@ -125,7 +125,7 @@ void SurfaceTediOS::LineDraw(SI::Point start, SI::Point end, SI::Stroke stroke)
 	}
 }
 
-void SurfaceTediOS::PolyLine(const SI::Point *pts, size_t npts, SI::Stroke stroke)
+void SurfaceTightOS::PolyLine(const SI::Point *pts, size_t npts, SI::Stroke stroke)
 {
 	for(size_t uPoint = 1; uPoint < npts; uPoint++)
 	{
@@ -133,7 +133,7 @@ void SurfaceTediOS::PolyLine(const SI::Point *pts, size_t npts, SI::Stroke strok
 	}
 }
 
-void SurfaceTediOS::Polygon(const SI::Point *pts, size_t npts, SI::FillStroke fillStroke)
+void SurfaceTightOS::Polygon(const SI::Point *pts, size_t npts, SI::FillStroke fillStroke)
 {
 	if(npts < 2)
 	{
@@ -171,13 +171,13 @@ void SurfaceTediOS::Polygon(const SI::Point *pts, size_t npts, SI::FillStroke fi
 	this->LineDraw(pts[npts - 1], pts[0], fillStroke.stroke);
 }
 
-void SurfaceTediOS::RectangleDraw(SI::PRectangle rc, SI::FillStroke fillStroke)
+void SurfaceTightOS::RectangleDraw(SI::PRectangle rc, SI::FillStroke fillStroke)
 {
 	this->FillRectangle(rc, fillStroke.fill);
 	this->RectangleFrame(rc, fillStroke.stroke);
 }
 
-void SurfaceTediOS::RectangleFrame(SI::PRectangle rc, SI::Stroke stroke)
+void SurfaceTightOS::RectangleFrame(SI::PRectangle rc, SI::Stroke stroke)
 {
 	const Rect rFrame = RectOf(rc);
 	const int iWidth = std::max(1, (int)std::lround(stroke.width));
@@ -188,15 +188,15 @@ void SurfaceTediOS::RectangleFrame(SI::PRectangle rc, SI::Stroke stroke)
 	this->Fill(Rect(rFrame.Right() - iWidth, rFrame.iY + iWidth, iWidth, iSides), stroke.colour);
 }
 
-void SurfaceTediOS::FillRectangle(SI::PRectangle rc, SI::Fill fill)
+void SurfaceTightOS::FillRectangle(SI::PRectangle rc, SI::Fill fill)
 {
 	this->Fill(RectOf(rc), fill.colour);
 }
 
 //With a pattern, which is repeated from the top left of the area.
-void SurfaceTediOS::FillRectangle(SI::PRectangle rc, SI::Surface &surfacePattern)
+void SurfaceTightOS::FillRectangle(SI::PRectangle rc, SI::Surface &surfacePattern)
 {
-	const SurfaceTediOS &Pattern = static_cast<SurfaceTediOS &>(surfacePattern);
+	const SurfaceTightOS &Pattern = static_cast<SurfaceTightOS &>(surfacePattern);
 	if(!this->pPainter || !Pattern.pPixels)
 	{
 		return;
@@ -219,7 +219,7 @@ static double CornerInset(double dInto, bool bAngle)
 	return bAngle ? dRest : 1.0 - std::sqrt(1.0 - dRest * dRest);
 }
 
-bool SurfaceTediOS::Shape::Row(double dRow, int *pStart, int *pEnd) const
+bool SurfaceTightOS::Shape::Row(double dRow, int *pStart, int *pEnd) const
 {
 	if(dRow < this->dTop || dRow > this->dBottom)
 	{
@@ -231,7 +231,7 @@ bool SurfaceTediOS::Shape::Row(double dRow, int *pStart, int *pEnd) const
 	return *pEnd > *pStart;
 }
 
-SurfaceTediOS::Shape SurfaceTediOS::Shape::Inside(double dBorder) const
+SurfaceTightOS::Shape SurfaceTightOS::Shape::Inside(double dBorder) const
 {
 	Shape Inner = *this;
 	Inner.dLeft += dBorder;
@@ -245,7 +245,7 @@ SurfaceTediOS::Shape SurfaceTediOS::Shape::Inside(double dBorder) const
 }
 
 //No pixel is drawn twice, because the colors can be transparent.
-void SurfaceTediOS::DrawShape(const Shape &Outer, SI::FillStroke fillStroke)
+void SurfaceTightOS::DrawShape(const Shape &Outer, SI::FillStroke fillStroke)
 {
 	const Shape Inner = Outer.Inside(std::max(1.0, (double)fillStroke.stroke.width));
 	for(int iY = (int)std::floor(Outer.dTop); iY <= (int)std::ceil(Outer.dBottom); iY++)
@@ -266,25 +266,25 @@ void SurfaceTediOS::DrawShape(const Shape &Outer, SI::FillStroke fillStroke)
 	}
 }
 
-void SurfaceTediOS::RoundedRectangle(SI::PRectangle rc, SI::FillStroke fillStroke)
+void SurfaceTightOS::RoundedRectangle(SI::PRectangle rc, SI::FillStroke fillStroke)
 {
 	this->AlphaRectangle(rc, 3, fillStroke);
 }
 
-void SurfaceTediOS::AlphaRectangle(SI::PRectangle rc, SI::XYPOSITION cornerSize, SI::FillStroke fillStroke)
+void SurfaceTightOS::AlphaRectangle(SI::PRectangle rc, SI::XYPOSITION cornerSize, SI::FillStroke fillStroke)
 {
 	const double dCorner = std::min((double)cornerSize, std::min(rc.Width(), rc.Height()) / 2.0);
 	this->DrawShape({ rc.left, rc.top, rc.right, rc.bottom, dCorner, dCorner, dCorner, false, false }, fillStroke);
 }
 
-void SurfaceTediOS::Ellipse(SI::PRectangle rc, SI::FillStroke fillStroke)
+void SurfaceTightOS::Ellipse(SI::PRectangle rc, SI::FillStroke fillStroke)
 {
 	const double dX = rc.Width() / 2.0;
 	this->DrawShape({ rc.left, rc.top, rc.right, rc.bottom, dX, dX, rc.Height() / 2.0, false, false }, fillStroke);
 }
 
 //A rectangle with ends that are half a circle, flat or pointed.
-void SurfaceTediOS::Stadium(SI::PRectangle rc, SI::FillStroke fillStroke, Ends ends)
+void SurfaceTightOS::Stadium(SI::PRectangle rc, SI::FillStroke fillStroke, Ends ends)
 {
 	const int iLeft = (int)ends & 0x0F;
 	const int iRight = (int)ends & 0xF0;
@@ -294,7 +294,7 @@ void SurfaceTediOS::Stadium(SI::PRectangle rc, SI::FillStroke fillStroke, Ends e
 		iLeft == (int)Ends::leftAngle, iRight == (int)Ends::rightAngle }, fillStroke);
 }
 
-void SurfaceTediOS::GradientRectangle(SI::PRectangle rc, const std::vector<SI::ColourStop> &stops, GradientOptions options)
+void SurfaceTightOS::GradientRectangle(SI::PRectangle rc, const std::vector<SI::ColourStop> &stops, GradientOptions options)
 {
 	const Rect rFill = RectOf(rc);
 	const bool bDown = options == GradientOptions::topToBottom;
@@ -315,7 +315,7 @@ void SurfaceTediOS::GradientRectangle(SI::PRectangle rc, const std::vector<SI::C
 }
 
 //In the middle when there is more room, and smaller when there is less.
-void SurfaceTediOS::DrawRGBAImage(SI::PRectangle rc, int width, int height, const unsigned char *pixelsImage)
+void SurfaceTightOS::DrawRGBAImage(SI::PRectangle rc, int width, int height, const unsigned char *pixelsImage)
 {
 	const Rect rRoom = RectOf(rc);
 	const int iWidth = std::min(width, rRoom.iWidth);
@@ -332,9 +332,9 @@ void SurfaceTediOS::DrawRGBAImage(SI::PRectangle rc, int width, int height, cons
 	}
 }
 
-void SurfaceTediOS::Copy(SI::PRectangle rc, SI::Point from, SI::Surface &surfaceSource)
+void SurfaceTightOS::Copy(SI::PRectangle rc, SI::Point from, SI::Surface &surfaceSource)
 {
-	const SurfaceTediOS &Source = static_cast<SurfaceTediOS &>(surfaceSource);
+	const SurfaceTightOS &Source = static_cast<SurfaceTightOS &>(surfaceSource);
 	if(!this->pPainter || !Source.pPixels)
 	{
 		return;
@@ -352,7 +352,7 @@ void SurfaceTediOS::Copy(SI::PRectangle rc, SI::Point from, SI::Surface &surface
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Text:
 
-double SurfaceTediOS::Measure(const ::Font *pFont, std::string_view text, SI::XYPOSITION *positions)
+double SurfaceTightOS::Measure(const ::Font *pFont, std::string_view text, SI::XYPOSITION *positions)
 {
 	double dWidth = 0;
 	for(uint uByte = 0; uByte < text.size();)
@@ -368,7 +368,7 @@ double SurfaceTediOS::Measure(const ::Font *pFont, std::string_view text, SI::XY
 	return dWidth;
 }
 
-void SurfaceTediOS::DrawTextAt(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore,
+void SurfaceTightOS::DrawTextAt(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore,
 	const SI::ColourRGBA *pBack, bool bClip)
 {
 	if(!this->pPainter)
@@ -391,70 +391,70 @@ void SurfaceTediOS::DrawTextAt(SI::PRectangle rc, const SI::Font *font_, SI::XYP
 	}
 }
 
-void SurfaceTediOS::DrawTextNoClip(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore, SI::ColourRGBA back)
+void SurfaceTightOS::DrawTextNoClip(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore, SI::ColourRGBA back)
 {
 	this->DrawTextAt(rc, font_, ybase, text, fore, &back, false);
 }
 
-void SurfaceTediOS::DrawTextClipped(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore, SI::ColourRGBA back)
+void SurfaceTightOS::DrawTextClipped(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore, SI::ColourRGBA back)
 {
 	this->DrawTextAt(rc, font_, ybase, text, fore, &back, true);
 }
 
-void SurfaceTediOS::DrawTextTransparent(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore)
+void SurfaceTightOS::DrawTextTransparent(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore)
 {
 	this->DrawTextAt(rc, font_, ybase, text, fore, nullptr, false);
 }
 
-void SurfaceTediOS::MeasureWidths(const SI::Font *font_, std::string_view text, SI::XYPOSITION *positions)
+void SurfaceTightOS::MeasureWidths(const SI::Font *font_, std::string_view text, SI::XYPOSITION *positions)
 {
 	this->Measure(FontOf(font_), text, positions);
 }
 
-SI::XYPOSITION SurfaceTediOS::WidthText(const SI::Font *font_, std::string_view text)
+SI::XYPOSITION SurfaceTightOS::WidthText(const SI::Font *font_, std::string_view text)
 {
 	return this->Measure(FontOf(font_), text, nullptr);
 }
 
-void SurfaceTediOS::DrawTextNoClipUTF8(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore, SI::ColourRGBA back)
+void SurfaceTightOS::DrawTextNoClipUTF8(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore, SI::ColourRGBA back)
 {
 	this->DrawTextAt(rc, font_, ybase, text, fore, &back, false);
 }
 
-void SurfaceTediOS::DrawTextClippedUTF8(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore, SI::ColourRGBA back)
+void SurfaceTightOS::DrawTextClippedUTF8(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore, SI::ColourRGBA back)
 {
 	this->DrawTextAt(rc, font_, ybase, text, fore, &back, true);
 }
 
-void SurfaceTediOS::DrawTextTransparentUTF8(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore)
+void SurfaceTightOS::DrawTextTransparentUTF8(SI::PRectangle rc, const SI::Font *font_, SI::XYPOSITION ybase, std::string_view text, SI::ColourRGBA fore)
 {
 	this->DrawTextAt(rc, font_, ybase, text, fore, nullptr, false);
 }
 
-void SurfaceTediOS::MeasureWidthsUTF8(const SI::Font *font_, std::string_view text, SI::XYPOSITION *positions)
+void SurfaceTightOS::MeasureWidthsUTF8(const SI::Font *font_, std::string_view text, SI::XYPOSITION *positions)
 {
 	this->Measure(FontOf(font_), text, positions);
 }
 
-SI::XYPOSITION SurfaceTediOS::WidthTextUTF8(const SI::Font *font_, std::string_view text)
+SI::XYPOSITION SurfaceTightOS::WidthTextUTF8(const SI::Font *font_, std::string_view text)
 {
 	return this->Measure(FontOf(font_), text, nullptr);
 }
 
 //The bottom of an H: fonts of other sizes on the same line stand on the same height then.
-SI::XYPOSITION SurfaceTediOS::Ascent(const SI::Font *font_)
+SI::XYPOSITION SurfaceTightOS::Ascent(const SI::Font *font_)
 {
 	const ::Font *pFont = FontOf(font_);
 	return pFont ? pFont->Glyph('H')->iTop + pFont->Glyph('H')->iHeight : LINE_HEIGHT * 3 / 4;
 }
 
-SI::XYPOSITION SurfaceTediOS::Height(const SI::Font *font_)
+SI::XYPOSITION SurfaceTightOS::Height(const SI::Font *font_)
 {
 	const ::Font *pFont = FontOf(font_);
 	return pFont ? pFont->Height() : LINE_HEIGHT;
 }
 
-SI::XYPOSITION SurfaceTediOS::AverageCharWidth(const SI::Font *font_)
+SI::XYPOSITION SurfaceTightOS::AverageCharWidth(const SI::Font *font_)
 {
 	const ::Font *pFont = FontOf(font_);
 	return pFont ? pFont->CharWidth('x') : CHAR_WIDTH;
@@ -462,7 +462,7 @@ SI::XYPOSITION SurfaceTediOS::AverageCharWidth(const SI::Font *font_)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void SurfaceTediOS::SetClip(SI::PRectangle rc)
+void SurfaceTightOS::SetClip(SI::PRectangle rc)
 {
 	if(this->pPainter)
 	{
@@ -472,7 +472,7 @@ void SurfaceTediOS::SetClip(SI::PRectangle rc)
 	}
 }
 
-void SurfaceTediOS::PopClip(void)
+void SurfaceTightOS::PopClip(void)
 {
 	if(this->pPainter && !this->Clips.empty())
 	{
@@ -555,7 +555,7 @@ void SI::Window::InvalidateRectangle(PRectangle rc)
 	}
 }
 
-//TediOS has one picture for the mouse.
+//TightOS has one picture for the mouse.
 void SI::Window::SetCursor(Cursor curs)
 {
 }
@@ -579,7 +579,7 @@ SI::PRectangle SI::Window::GetMonitorRect(Point pt)
 SI::ListBox::ListBox(void) noexcept = default;
 SI::ListBox::~ListBox(void) noexcept = default;
 
-class ListBoxTediOS : public SI::ListBox {
+class ListBoxTightOS : public SI::ListBox {
 public:
 	void SetFont(const SI::Font *font) override { }		//It has the font of all lists.
 	void SetAverageCharWidth(int width) override { }
@@ -676,7 +676,7 @@ private:
 
 std::unique_ptr<SI::ListBox> SI::ListBox::Allocate(void)
 {
-	return std::make_unique<ListBoxTediOS>();
+	return std::make_unique<ListBoxTightOS>();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

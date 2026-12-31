@@ -49,7 +49,7 @@ bool SetupFiles::IsInside(const char *sPath, const char *sDirectory)
 
 bool SetupFiles::MayTouch(const char *sPath, const char *sApplicationDirectory)
 {
-	static const char *const sShortcutDirectories[] = { "Menu", "Taskbar", "Contents" };
+	static const char *const sShortcutDirectories[] = { "TaskMenu", "Taskbar", "Desktop" };
 	//No ".." that would lead out of it again.
 	if(strlen(sPath) < 4 || !SetupFiles::ValidTarget(sPath + 3))
 	{

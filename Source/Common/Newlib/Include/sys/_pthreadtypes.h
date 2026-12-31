@@ -7,7 +7,7 @@
 
 #include <sys/sched.h>
 
-typedef __uint32_t pthread_t;		/* The id that TediOS gives it. */
+typedef __uint32_t pthread_t;		/* The id that TightOS gives it. */
 typedef __uint32_t pthread_key_t;
 
 #define PTHREAD_CREATE_JOINABLE			0

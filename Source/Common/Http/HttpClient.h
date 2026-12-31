@@ -41,7 +41,7 @@ public:
 	~HttpClient(void);
 
 	//For all requests that come after:
-	void SetAgent(const char *sAgent);						//Who asks, "TediOS" if it is not set.
+	void SetAgent(const char *sAgent);						//Who asks, "TightOS" if it is not set.
 	//Milliseconds: for connecting, and how long nothing may come while it waits for the answer. 15 and 30 seconds if it is not set.
 	void SetTimeouts(uint uConnect, uint uAnswer);
 	//How often it goes where the server sends it, 0 for never: then Status() is like 302, and GetHeader("Location") says where. bStaySecure: not

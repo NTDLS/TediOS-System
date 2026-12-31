@@ -5,7 +5,7 @@
 /*
     Where the variables of a function are, and from which function it was called. See DebugFile.h.
 
-    .eh_frame says for each instruction how to find the registers of the caller. The libraries of TediOS are compiled without it, but there each function starts
+    .eh_frame says for each instruction how to find the registers of the caller. The libraries of TightOS are compiled without it, but there each function starts
         with "push rbp; mov rbp, rsp": then rbp shows the way.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

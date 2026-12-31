@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "CpuInfo"
+  publisher: "NetworkDLS"
+  description: "Shows what the processor has."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/CpuInfo_16.png, Icons/CpuInfo_32.png]

@@ -5,7 +5,7 @@
 /*
     Creates what UEFI starts from: a small FAT16 partition with the loader for it as \EFI\BOOT\BOOTX64.EFI (EfiLoader.cpp). UEFI can read no other file
         system. On a disk it is after the Simple File System, where that has left room for it. A CD has one with also the files that the loader needs, in the
-        directory TEDIOS: the loader does not know ISO 9660.
+        directory TIGHTOS: the loader does not know ISO 9660.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

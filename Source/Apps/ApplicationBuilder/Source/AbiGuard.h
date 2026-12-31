@@ -5,14 +5,14 @@
 /*
     Stops a change that would break applications which are already built, see Documentation/Kernel/Compatibility.md.
 
-    For each library of TediOS, Source/Abi has a record of what applications are built against: the functions that it exports, the sizes of its
+    For each library of TightOS, Source/Abi has a record of what applications are built against: the functions that it exports, the sizes of its
         public classes and structures, where their members and virtual functions are, and the values of its constants. The build reads the same from
         the library that it has just linked, and compares:
     - Something of the record is gone or different: only a new Major version may do that.
     - Something is new: it needs a new Minor version.
     With the right version in Version.h, the record is written again. It is committed with the change.
 
-    It reads the debug information with readelf, so it only runs where that is: on Windows, not in TediOS.
+    It reads the debug information with readelf, so it only runs where that is: on Windows, not in TightOS.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 

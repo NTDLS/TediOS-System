@@ -4,7 +4,7 @@
 port: 80
 
 # Who can connect: 0.0.0.0 is everyone. Otherwise one address like 10.0.0.5, or a network like 10.0.0.0/24.
-# TediOS itself always can, at http://127.0.0.1/.
+# TightOS itself always can, at http://127.0.0.1/.
 allow: 0.0.0.0
 
 # The directory with the site: WWWRoot is the one next to this file, or a complete path like C:\Site.

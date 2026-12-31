@@ -27,7 +27,7 @@
 struct DISKFACTS {
 	volatile uint uUsers;		//The form and the thread.
 	char sRoot[4];
-	bool bHasMap;				//It has a block map: a hard disk with the file system of TediOS.
+	bool bHasMap;				//It has a block map: a hard disk with the file system of TightOS.
 
 	SUPERBLOCK Super;			//When bSuper is true.
 	volatile bool bSuper;

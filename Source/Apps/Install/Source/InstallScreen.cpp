@@ -13,7 +13,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define TITLE			"TediOS Setup"
+#define TITLE			"TightOS Setup"
 #define STATUS_ROW		6
 #define FILE_ROW		8
 #define FORMAT_SHARE	10	//Percent of the bar for the formatting, the copying has the rest.
@@ -107,10 +107,10 @@ uint InstallScreen::ChooseDisk(PHYSICALDISK *pOut)
 	this->DrawBackground(TITLE);
 	if(uCount == 0)
 	{
-		this->ShowMessage("No disk", "There is no hard disk to install TediOS on. A disk that TediOS runs from, like the USB stick, can not be used.");
+		this->ShowMessage("No disk", "There is no hard disk to install TightOS on. A disk that TightOS runs from, like the USB stick, can not be used.");
 		return BUTTON_CANCEL;
 	}
-	const uint uChosen = this->ShowList("Install TediOS", "Choose the disk to install TediOS on. Everything on it will be erased.", sItems, uCount);
+	const uint uChosen = this->ShowList("Install TightOS", "Choose the disk to install TightOS on. Everything on it will be erased.", sItems, uCount);
 	if(uChosen == BUTTON_CANCEL)
 	{
 		return BUTTON_CANCEL;
@@ -134,18 +134,18 @@ bool InstallScreen::Confirm(const PHYSICALDISK *pDisk)
 	this->AddButton("Install");
 	this->AddButton("Cancel");
 	this->uSelected = 1;
-	return this->ShowBox("Erase the disk?", sText, "TediOS will be formatted and installed on it.", true) == 0;
+	return this->ShowBox("Erase the disk?", sText, "TightOS will be formatted and installed on it.", true) == 0;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//Formats the disk and copies TediOS to it, with the progress. Shows the reason if it failed.
+//Formats the disk and copies TightOS to it, with the progress. Shows the reason if it failed.
 bool InstallScreen::Install(PHYSICALDISK *pDisk)
 {
 	char sError[160];
 
 	this->DrawBackground(TITLE);
-	this->DrawText(3, WHITE, "Please wait, TediOS is being installed. Do not turn off the PC.");
+	this->DrawText(3, WHITE, "Please wait, TightOS is being installed. Do not turn off the PC.");
 	this->DrawProgress(0);
 
 	this->DrawStatus("Formatting the disk...");
@@ -159,7 +159,7 @@ bool InstallScreen::Install(PHYSICALDISK *pDisk)
 	this->DrawStatus("Copying files...");
 	if(!Installer::Install(cSource, pDisk->cLetter, CopyCallback, this, sError, sizeof(sError)))
 	{
-		this->ShowMessage("TediOS could not be installed", sError);
+		this->ShowMessage("TightOS could not be installed", sError);
 		return false;
 	}
 	this->DrawProgress(100);
@@ -168,17 +168,17 @@ bool InstallScreen::Install(PHYSICALDISK *pDisk)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//Tells the user that TediOS is on the disk, and restarts or leaves.
+//Tells the user that TightOS is on the disk, and restarts or leaves.
 void InstallScreen::Finish(char cDisk)
 {
 	char sText[128];
-	snprintf(sText, sizeof(sText), "TediOS is installed on disk %c: and is ready to start.", cDisk);
+	snprintf(sText, sizeof(sText), "TightOS is installed on disk %c: and is ready to start.", cDisk);
 
 	this->DrawBackground(TITLE);
 	this->ClearButtons();
 	this->AddButton("Restart");
 	this->AddButton("Exit");
-	if(this->ShowBox("Setup is complete", sText, "Restart now to start TediOS from the disk, or exit to go on with this session.", true) != 0)
+	if(this->ShowBox("Setup is complete", sText, "Restart now to start TightOS from the disk, or exit to go on with this session.", true) != 0)
 	{
 		return;
 	}
@@ -187,8 +187,8 @@ void InstallScreen::Finish(char cDisk)
 	this->ClearButtons();
 	this->AddButton("OK");
 	this->ShowBox("Remove the install media",
-		"Remove the install media now: take out the CD, and unplug the USB stick that TediOS was started from.",
-		"The PC restarts when you choose OK, and it must start from the disk that TediOS is installed on.", true);
+		"Remove the install media now: take out the CD, and unplug the USB stick that TightOS was started from.",
+		"The PC restarts when you choose OK, and it must start from the disk that TightOS is installed on.", true);
 	this->Leave();
 	Reboot();
 }
@@ -199,9 +199,9 @@ void InstallScreen::Run(void)
 {
 	while(true)
 	{
-		const char *sChoices[] = { "Install TediOS on a hard disk", "Exit" };
+		const char *sChoices[] = { "Install TightOS on a hard disk", "Exit" };
 		this->DrawBackground(TITLE);
-		this->DrawText(3, WHITE, "This installs TediOS on a hard disk, so that the PC can start from it.");
+		this->DrawText(3, WHITE, "This installs TightOS on a hard disk, so that the PC can start from it.");
 		const uint uChoice = this->ShowList("Setup", "What do you want to do?", sChoices, 2);
 		if(uChoice != 0)
 		{
@@ -211,7 +211,7 @@ void InstallScreen::Run(void)
 		if(!Installer::FindSource(0))
 		{
 			this->DrawBackground(TITLE);
-			this->ShowMessage("No install media", "TediOS can not find the files to install. Put the TediOS CD in the drive, or start from the USB stick.");
+			this->ShowMessage("No install media", "TightOS can not find the files to install. Put the TightOS CD in the drive, or start from the USB stick.");
 			continue;
 		}
 		PHYSICALDISK Disk;
@@ -223,7 +223,7 @@ void InstallScreen::Run(void)
 		{
 			//Enter alone is enough to get here, and the first screen again would look as if it was done.
 			this->DrawBackground(TITLE);
-			this->ShowMessage("TediOS was not installed", "You chose Cancel. Nothing on the disk was changed. To install, choose Install when it asks to erase the disk.");
+			this->ShowMessage("TightOS was not installed", "You chose Cancel. Nothing on the disk was changed. To install, choose Install when it asks to erase the disk.");
 			continue;
 		}
 		if(this->Install(&Disk))

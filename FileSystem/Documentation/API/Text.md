@@ -147,7 +147,7 @@ more than `_CVTBUFSIZE` (349) characters.
 | `int labs(int iValue)` | Without its sign |
 | `int BCD2BIN(byte bcd)` | A number of the clock of the PC |
 
-`MAKEWORD`, `MAKELONG`, `LOWORD`, `HIWORD`, `LOBYTE` and `HIBYTE` use types that TediOS does not define, so they do not compile. `LinAddress`
+`MAKEWORD`, `MAKELONG`, `LOWORD`, `HIWORD`, `LOBYTE` and `HIBYTE` use types that TightOS does not define, so they do not compile. `LinAddress`
 and `FarAddress` are for real mode. Nothing uses them.
 
 ## VAList.H

@@ -39,7 +39,7 @@ void WriteErrorPage(WebText *pPage, uint uStatus)
 	char sTitle[64];
 	snprintf(sTitle, sizeof(sTitle), "%u %s", uStatus, HttpStatusText(uStatus));
 	WriteStart(pPage, sTitle);
-	pPage->Add("<p>TediOS</p></body></html>\n");
+	pPage->Add("<p>TightOS</p></body></html>\n");
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

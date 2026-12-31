@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Signals. TediOS has none: a process can only raise() them itself, CTRL+C is a SIGINT once the process looks for it, and alarm() raises one later.
+    Signals. TightOS has none: a process can only raise() them itself, CTRL+C is a SIGINT once the process looks for it, and alarm() raises one later.
     This replaces signal.c of newlib, where each thread has handlers of its own. Here they are for the whole process, as POSIX wants it, and a
         handler runs in the thread that raises the signal.
 */

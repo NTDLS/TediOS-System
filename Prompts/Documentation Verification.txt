@@ -1,6 +1,6 @@
-Re-check the TediOS reference documentation against the source code, and fix what is missing or wrong.
+Re-check the TightOS reference documentation against the source code, and fix what is missing or wrong.
 
-Repositories: C:\NTDLS\TediOS-Split\TediOS-* (C:\NTDLS\TediOS is only an archive, do not touch it).
+Repositories: C:\NTDLS\TightOS-Split\TightOS-* (C:\NTDLS\TightOS is only an archive, do not touch it).
 Headers: Source\Common in each repository.
 Pages: FileSystem\Documentation\API, Controls, Forms and Libraries in each repository.
 
@@ -23,6 +23,6 @@ The rule: I use these pages to know what I can do. If something is not on the pa
    - Compile every complete example with the cross compiler.
    - Check all links and anchors, the columns of the tables, and the line ends.
    - Run BuildEverything.bat.
-   - Look at two changed pages in the MarkDown application of TediOS, in Hyper-V.
+   - Look at two changed pages in the MarkDown application of TightOS, in Hyper-V.
 
 Do not stage, commit or push. At the end, tell me what was missing, what was wrong, what you left out, and what you could not check.

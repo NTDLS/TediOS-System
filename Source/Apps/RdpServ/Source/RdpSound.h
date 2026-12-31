@@ -3,11 +3,11 @@
 #define _RDPSERV_RDPSOUND_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    What TediOS plays, for the speakers of the client: the channel "rdpsnd" of the document MS-RDPEA. The samples are sent as they are, in blocks, and
+    What TightOS plays, for the speakers of the client: the channel "rdpsnd" of the document MS-RDPEA. The samples are sent as they are, in blocks, and
         the client says when it has each one.
 
     The client plays a block at once when it has nothing else. So that a late one does not make a hole, sound starts with a bit of silence: that is
-        how much later than TediOS the client is. When it falls behind, some sound is left out.
+        how much later than TightOS the client is. When it falls behind, some sound is left out.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -51,7 +51,7 @@ private:
 	byte Message[SOUND_MESSAGE];
 	uint uMessage;				//Bytes of it that have come.
 	bool bTooLong;
-	bool bFormat;				//The client can play what TediOS has.
+	bool bFormat;				//The client can play what TightOS has.
 	uint uFormat;				//Its number of that.
 	bool bReady;
 	bool bListening;
@@ -66,7 +66,7 @@ private:
 	uint uQueued;				//The frames of all of these.
 	uint uConfirmedAt;			//When the client has said something about them.
 	bool bBehind;				//Nothing is sent until it has confirmed most of them.
-	uint uPlaysUntil;			//When it has played all of them, by the clock of TediOS.
+	uint uPlaysUntil;			//When it has played all of them, by the clock of TightOS.
 	uint uRest;					//A part of a millisecond of that, times SOUND_RATE.
 };
 

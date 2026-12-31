@@ -112,7 +112,7 @@ typedef enum GETOPT_ORDERING_T
 
 /* globally-defined variables */
 char *optarg = 0;
-int optind = 1; /* TediOS: as POSIX has it, was 0. */
+int optind = 1; /* TightOS: as POSIX has it, was 0. */
 int opterr = 1;
 int optopt = '?';
 
@@ -212,7 +212,7 @@ getopt_internal (int argc, char *const argv[], const char *shortopts,
     }
 
   /* if this is our first time through */
-  if (data->optind == 0 || data->optwhere == 0) /* TediOS: also the first time. */
+  if (data->optind == 0 || data->optwhere == 0) /* TightOS: also the first time. */
     {
       if (data->optind == 0)
         data->optind = 1;

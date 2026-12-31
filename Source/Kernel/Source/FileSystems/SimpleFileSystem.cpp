@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The Simple File System, the file system of TediOS. Formats disks, and handles their files and directories.
+    The Simple File System, the file system of TightOS. Formats disks, and handles their files and directories.
     See "Documentation/Kernel/SFS-Format.md" for the layout of the disk.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -315,7 +315,7 @@ uint SimpleFileSystem::LastError(void)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /*
-	Finds the disk or CD that TediOS started from. If the kernel can not read it, this copies the files that the boot loader has loaded to a
+	Finds the disk or CD that TightOS started from. If the kernel can not read it, this copies the files that the boot loader has loaded to a
 		read-only disk in memory. This makes the shell available without a driver for the boot drive. Each file keeps its directories:
 		"apps/shell.bxe" becomes X:\apps\shell.bxe.
 */
@@ -484,7 +484,7 @@ bool SimpleFileSystem::FindBootCD(const BOOTINFO *pBoot)
 /*
 	Finds the disk that the boot loader started from: one with all its files, byte for byte. The number that the BIOS gives the drive can
 		not be turned into a letter for certain, because the BIOS and the IDE controllers can order the disks differently. If several
-		disks have them, like a USB stick and a disk that TediOS was installed on from it, the one that is in the place of the BIOS number
+		disks have them, like a USB stick and a disk that TightOS was installed on from it, the one that is in the place of the BIOS number
 		is taken, otherwise the first. With UEFI, the loader knows the number of the disk itself. Sets cBootDisk. False if there is none.
 */
 bool SimpleFileSystem::FindBootDisk(const BOOTINFO *pBoot)
@@ -513,7 +513,7 @@ bool SimpleFileSystem::FindBootDisk(const BOOTINFO *pBoot)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-	Writes a boot loader to the space that a disk reserves for it, so that the BIOS can start TediOS from the disk. It is
+	Writes a boot loader to the space that a disk reserves for it, so that the BIOS can start TightOS from the disk. It is
 		"boot\diskboot.bin" on the CD (Images/Source/DiskBoot.asm and Loader.asm), whole sectors, the first one with the
 		boot signature. Of the first sector only the code is used, the rest of the superblock stays.
 */
@@ -579,7 +579,7 @@ static void SetPartition(byte *pEntry, bool bActive, byte uType, uint uStart, ui
 }
 
 /*
-	Writes the partition that UEFI starts TediOS from, in the room that formatting has left for it at the end of the disk. It is "boot\efiboot.bin" on
+	Writes the partition that UEFI starts TightOS from, in the room that formatting has left for it at the end of the disk. It is "boot\efiboot.bin" on
 		the CD, whole sectors, see FatImage.cpp of ImageBuilder. The partition table gets it, and the file system as the other partition: UEFI
 		does not accept partitions that overlap. Without bytes, it only looks whether there is room.
 */

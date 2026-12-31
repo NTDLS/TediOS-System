@@ -154,7 +154,7 @@ void Job::RunAll(const List<Job *> &Jobs, void (*pWhenDone)(const Job *pJob))
 	}
 }
 
-//The arguments of Windows, as TediOS has them: "" is a quote in a word with quotes, and a \ is only a \.
+//The arguments of Windows, as TightOS has them: "" is a quote in a word with quotes, and a \ is only a \.
 static char *ConvertArguments(const String &Arguments)
 {
 	List<String> Words;

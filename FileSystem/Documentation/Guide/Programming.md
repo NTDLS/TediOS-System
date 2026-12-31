@@ -1,4 +1,4 @@
-# Programming for TediOS
+# Programming for TightOS
 
 What every application has to know, with or without forms.
 
@@ -14,14 +14,15 @@ What every application has to know, with or without forms.
 
 ## Name and version
 
-`TOSVersion.H` in the `Source` directory of every application:
+`Resources.yaml` in the `Source` directory of every application has [them](Resources.md#the-version), and `Resources.h` gives them to the code:
 
 | Define | What it is |
 |---|---|
-| `TOS_APP_COMPANY` | `"NetworkDLS"` |
-| `TOS_APP_NAME` | The name of the application |
-| `TOS_APP_VERSION` | `"1.0.0"` |
-| `TOS_APP_DESCRIPTION` | What it is, for now the same as the name |
+| `TOS_APP_COMPANY` | `publisher` |
+| `TOS_APP_NAME` | `name` |
+| `TOS_APP_VERSION` | `number` |
+| `TOS_APP_DESCRIPTION` | `description` |
+| `TOS_APP_URL` | `url` |
 
 An application with a form displays them with *About*, the last item of its *Help* menu. See `OnAbout()` in [Your first app](FirstApp.md).
 
@@ -36,7 +37,7 @@ An application with a form displays them with *About*, the last item of its *Hel
 | `Common/String.H` | `IndexOf()`, `Trim()`, `LCase()`, ... |
 | `Common/Float.H` | `floor()`, `fabs()`, ... |
 
-Paths start in the directory `Source`. In TediOS, with [the SDK](SDK.md), they are `<TediOS/API.h>` and `<TediOS/Forms/Forms.h>`.
+Paths start in the directory `Source`. In TightOS, with [the SDK](SDK.md), they are `<TightOS/API.h>` and `<TightOS/Forms/Forms.h>`.
 
 ## The compiler
 
@@ -166,8 +167,8 @@ network use no CPU while they wait. Times are in milliseconds, and `WAIT_FOREVER
 | UDP ports | 8 |
 | Applications and threads | Memory |
 
-## The version of TediOS
+## The version of TightOS
 
-An application keeps running on newer versions of TediOS with the same Major version, without being built again: see
-[Compatibility](../Kernel/Compatibility.md). It does not run on an older version than the one that it was built on. "Was built for an older TediOS"
+An application keeps running on newer versions of TightOS with the same Major version, without being built again: see
+[Compatibility](../Kernel/Compatibility.md). It does not run on an older version than the one that it was built on. "Was built for an older TightOS"
 means that it has to be built again.

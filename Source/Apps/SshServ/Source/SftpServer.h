@@ -3,7 +3,7 @@
 #define _SSHSERV_SFTPSERVER_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    SFTP: the files of TediOS for scp, sftp, WinSCP and others, on a channel of SSH. This is version 3 of the protocol, which is
+    SFTP: the files of TightOS for scp, sftp, WinSCP and others, on a channel of SSH. This is version 3 of the protocol, which is
         what all of them use (draft-ietf-secsh-filexfer-02), with the extensions of OpenSSH that are useful here.
 
     Paths look like "/C:/Apps/Edit.bxe": the root has the disks as its directories. "C:/Apps" and "C:\Apps" are good too, and one

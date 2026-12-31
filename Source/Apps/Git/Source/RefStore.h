@@ -7,7 +7,7 @@
         had. HEAD is what is checked out: it usually has the name of a branch in it.
 
     A ref is a file in .git with the id, or a line in .git\packed-refs. A file has precedence. Names from a server always go to packed-refs:
-        there it does not matter which names a disk can have, and that TediOS sees no difference between "Fix" and "fix".
+        there it does not matter which names a disk can have, and that TightOS sees no difference between "Fix" and "fix".
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

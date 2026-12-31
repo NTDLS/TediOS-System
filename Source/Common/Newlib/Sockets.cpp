@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Sockets, poll() and select(), and the names of systems, on the network calls of TediOS. A socket is a file number, see Descriptors.h.
+    Sockets, poll() and select(), and the names of systems, on the network calls of TightOS. A socket is a file number, see Descriptors.h.
 
     A socket gets a handle of the network when bind(), listen(), connect() or the first datagram needs one. That of TCP is a connection or a port that
         waits for them, never both, so bind() only remembers the port.

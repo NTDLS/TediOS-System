@@ -35,6 +35,7 @@ private:
 	void OnTimer(Component *pSender);
 	void OnClose(Component *pSender);
 	void OnHidden(Component *pSender);
+	void OnTab(Component *pSender);			//Displays what the selected tab has.
 
 	FILEFACTS *pFacts;						//NULL without memory.
 	PathList Paths;

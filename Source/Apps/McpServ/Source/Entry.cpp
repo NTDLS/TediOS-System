@@ -3,7 +3,7 @@
 #define _MCPSERV_ENTRY_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    MCPSERV: lets a language model debug TediOS and develop for it, over the network. See McpServer.h, and Documentation/Guide/McpServ.md. Its settings are in
+    MCPSERV: lets a language model debug TightOS and develop for it, over the network. See McpServer.h, and Documentation/Guide/McpServ.md. Its settings are in
         McpServ.bxe.yaml. It runs until CTRL+C.
 
     The server is a second process with the argument /Serve: when a tool makes it crash, the first one starts it again.
@@ -66,7 +66,7 @@ static int Serve(void)
 	char sIp[IP_TEXT_SIZE];
 	Network::FormatIp(Info.uIp, sIp);
 	printf("\nMCPSERV on http://%s:%d/mcp. CTRL+C stops.\n", sIp, iPort);
-	printf("transport http tedios http://%s:%d/mcp\n\n", sIp, iPort);
+	printf("transport http tightos http://%s:%d/mcp\n\n", sIp, iPort);
 	Server.Run();
 	Diagnostics::SetCrashRestart(0);
 	printf("Stopped.\n");

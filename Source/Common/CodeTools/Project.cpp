@@ -21,8 +21,8 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define SOURCE_DIRECTORY	"Source"		//Of TediOS, and of applications that are built like those of TediOS.
-#define SYSTEM_REPOSITORY	"TediOS-System"	//Next to the other repositories.
+#define SOURCE_DIRECTORY	"Source"		//Of TightOS, and of applications that are built like those of TightOS.
+#define SYSTEM_REPOSITORY	"TightOS-System"	//Next to the other repositories.
 #define DEFAULT_OBJECTS		"Obj"
 #define DEFAULT_STANDARD	"gnu++17"
 
@@ -154,7 +154,7 @@ static bool IsDirectory(const String &Path)
 	return FileSystem::GetFileInfo(Path.Text(), &Info) && (Info.uAttributes & FILEATTRIB_DIRECTORY);
 }
 
-//The same places as for ApplicationBuilder: the Source that the project is in, and that of TediOS, which is where TEDIOS_SYSTEM says or next to it.
+//The same places as for ApplicationBuilder: the Source that the project is in, and that of TightOS, which is where TIGHTOS_SYSTEM says or next to it.
 static void AddSystemHeaders(const String &Directory, List<String> *pOut)
 {
 	String Source = Directory;
@@ -171,7 +171,7 @@ static void AddSystemHeaders(const String &Directory, List<String> *pOut)
 			return;
 		}
 	}
-	char *sSystem = GetEnv("TEDIOS_SYSTEM");
+	char *sSystem = GetEnv("TIGHTOS_SYSTEM");
 	if(!sSystem && !bRepository)
 	{
 		return;

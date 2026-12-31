@@ -1,7 +1,7 @@
 ; ============================================================
 ; File: CDBoot.asm
 ;
-; Purpose: Starts TediOS from a CD.
+; Purpose: Starts TightOS from a CD.
 ;
 ; The BIOS loads only the first 2048 bytes of this file to 0x7C00 and starts them. They load the rest of the file, which
 ;	is Loader.asm, to LOADER_ADDRESS and start it. ImageBuilder fills in the boot information table, and the list of

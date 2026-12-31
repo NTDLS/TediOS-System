@@ -110,7 +110,7 @@ static void TestJSON(TESTS *pTests)
 	DataDocument Document;
 	if(Parse(pTests, &Document, "json", 
 		"{\n"
-		"  \"name\": \"TediOS\",\n"
+		"  \"name\": \"TightOS\",\n"
 		"  \"version\": { \"major\": 1, \"minor\": 0 },\n"
 		"  \"ports\": [80, 443, -8],\n"
 		"  \"debug\": true,\n"
@@ -123,7 +123,7 @@ static void TestJSON(TESTS *pTests)
 		"  \"matrix\": [[1, 2], [3, 4]]\n"
 		"}", DATA_FORMAT_AUTO))
 	{
-		Text(pTests, &Document, "name", "TediOS");
+		Text(pTests, &Document, "name", "TightOS");
 		Number(pTests, &Document, "version.major", 1);
 		Text(pTests, &Document, "version", NULL);
 		Number(pTests, &Document, "ports[1]", 443);
@@ -185,7 +185,7 @@ static void TestYAML(TESTS *pTests)
 		"%YAML 1.2\n"
 		"---\n"
 		"# Settings\n"
-		"name: TediOS   # the name\n"
+		"name: TightOS   # the name\n"
 		"version:\n"
 		"  major: 1\n"
 		"  minor: 0\n"
@@ -236,7 +236,7 @@ static void TestYAML(TESTS *pTests)
 		"ignored: yes\n", DATA_FORMAT_AUTO))
 	{
 		Report(pTests, Document.Format() == DATA_FORMAT_YAML, "Format()", "", "");
-		Text(pTests, &Document, "name", "TediOS");
+		Text(pTests, &Document, "name", "TightOS");
 		Number(pTests, &Document, "version.minor", 0);
 		Number(pTests, &Document, "ports[1]", 443);
 		Count(pTests, &Document, "ports", 2);
@@ -321,7 +321,7 @@ static void TestXML(TESTS *pTests)
 		"<!-- Settings -->\n"
 		"<!DOCTYPE config [ <!ENTITY x \"y\"> ]>\n"
 		"<config version=\"2\">\n"
-		"  <name>TediOS</name>\n"
+		"  <name>TightOS</name>\n"
 		"  <server host='localhost' port=\"8080\">\n"
 		"    <path>/files</path>\n"
 		"  </server>\n"
@@ -337,7 +337,7 @@ static void TestXML(TESTS *pTests)
 	{
 		Report(pTests, Document.Format() == DATA_FORMAT_XML, "Format()", "", "");
 		Number(pTests, &Document, "config.@version", 2);
-		Text(pTests, &Document, "config.name", "TediOS");
+		Text(pTests, &Document, "config.name", "TightOS");
 		Text(pTests, &Document, "config.server.@host", "localhost");
 		Number(pTests, &Document, "config.server.@port", 8080);
 		Text(pTests, &Document, "config.server.path", "/files");

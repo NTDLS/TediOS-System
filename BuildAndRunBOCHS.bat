@@ -5,8 +5,8 @@ SETLOCAL
 CD /D "%~dp0"
 SET PATH=%PATH%;C:\Program Files\Bochs-3.1
 
-SET CD_IMAGE=../../Images/TediOS.iso
-FOR %%W IN (release %*) DO IF /I "%%~W"=="debug" SET CD_IMAGE=../../Images/Debug/TediOS.iso
+SET CD_IMAGE=../../Images/TightOS.iso
+FOR %%W IN (release %*) DO IF /I "%%~W"=="debug" SET CD_IMAGE=../../Images/Debug/TightOS.iso
 CALL "%~dp0BuildEverything.bat" %* || GOTO Failed
 
 REM Empty disks, not formatted. The cylinders, heads and sectors must be the same as in Bochs.bxrc.

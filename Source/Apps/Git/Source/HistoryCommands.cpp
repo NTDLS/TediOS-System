@@ -100,7 +100,7 @@ static void CleanMessage(ByteBuffer *pMessage, bool bComments)
 	pMessage->Swap(&Clean);
 }
 
-//Lets the user write the message in an editor: that of core.editor, or the one of TediOS.
+//Lets the user write the message in an editor: that of core.editor, or the one of TightOS.
 static bool EditMessage(Repository *pRepository, ByteBuffer *pMessage)
 {
 	static const char sHelp[] = "\n# Write what this commit changes, save the file and close the editor.\n# Lines that start with # are left out."

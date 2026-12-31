@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "MarkDown"
+  publisher: "NetworkDLS"
+  description: "Displays and edits Markdown files."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/MarkDown_16.png, Icons/MarkDown_32.png]

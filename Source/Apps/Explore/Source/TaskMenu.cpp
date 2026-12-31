@@ -183,13 +183,13 @@ void TaskMenuForm::Check(void)
 	pNow->Load();
 	const bool bSamePins = pNow->Signature() == this->uPinSignature;
 	delete pNow;
-	const bool bSameMenu = !bResized && this->uSignature && DesktopFiles::Signature(DESKTOP_MENU, true) == this->uSignature;
+	const bool bSameMenu = !bResized && this->uSignature && DesktopFiles::Signature(DESKTOP_TASKMENU, true) == this->uSignature;
 	if(!bSameMenu)
 	{
 		this->Free();
-		this->uSignature = DesktopFiles::Signature(DESKTOP_MENU, true);
+		this->uSignature = DesktopFiles::Signature(DESKTOP_TASKMENU, true);
 		char sDirectory[APPLICATION_MAX_PATH];
-		DesktopFiles::Directory(DESKTOP_MENU, sDirectory);
+		DesktopFiles::Directory(DESKTOP_TASKMENU, sDirectory);
 		this->ReadDirectory(sDirectory, -1, 0);
 		this->ReadSeen();
 	}
@@ -275,14 +275,14 @@ bool TaskMenuForm::HasFiles(const TaskRow *pRow)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//What is new: the files of Menu that are not in Seen.yaml, which has their paths without the directory Menu.
+//What is new: the files of TaskMenu that are not in Seen.yaml, which has their paths without the directory TaskMenu.
 
 void TaskMenuForm::ReadSeen(void)
 {
 	char sFile[APPLICATION_MAX_PATH];
 	char sMenu[APPLICATION_MAX_PATH];
 	AppSettings::GetPath("Explore", SEEN_FILE, sFile);
-	DesktopFiles::Directory(DESKTOP_MENU, sMenu);
+	DesktopFiles::Directory(DESKTOP_TASKMENU, sMenu);
 	const uint uMenu = strlen(sMenu) + 1;
 	DataDocument Document;
 	if(!Document.Load(sFile))
@@ -314,7 +314,7 @@ void TaskMenuForm::SaveSeen(void)
 	char sMenu[APPLICATION_MAX_PATH];
 	char sLine[2 * APPLICATION_MAX_PATH + 16];
 	AppSettings::GetPath("Explore", SEEN_FILE, sFile);
-	DesktopFiles::Directory(DESKTOP_MENU, sMenu);
+	DesktopFiles::Directory(DESKTOP_TASKMENU, sMenu);
 	const uint uMenu = strlen(sMenu) + 1;
 	File Output;
 	if(!Output.Open(sFile, FILE_WRITE | FILE_CREATE | FILE_TRUNCATE))

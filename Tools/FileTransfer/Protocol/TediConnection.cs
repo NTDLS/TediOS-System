@@ -6,10 +6,10 @@ using System.Text;
 namespace FileTransfer.Protocol
 {
     /// <summary>
-    /// A connection to FILESERV on TediOS. One request at a time: calls from several threads wait for each other.
+    /// A connection to FILESERV on TightOS. One request at a time: calls from several threads wait for each other.
     /// A transfer holds the connection until it ends, so an application that browses during transfers opens a second one.
     /// </summary>
-    public sealed class TediConnection : IAsyncDisposable, IDisposable
+    public sealed class TightConnection : IAsyncDisposable, IDisposable
     {
         private readonly SemaphoreSlim _lock = new(1, 1);
         private TcpClient? _client;
@@ -25,10 +25,10 @@ namespace FileTransfer.Protocol
         /// <summary>The longest wait for one answer. Copying or deleting a large directory on the server takes long.</summary>
         public TimeSpan RequestTimeout { get; set; } = TimeSpan.FromMinutes(5);
 
-        public static async Task<TediConnection> ConnectAsync(string host, int port, string? password,
+        public static async Task<TightConnection> ConnectAsync(string host, int port, string? password,
             CancellationToken cancel = default)
         {
-            var connection = new TediConnection();
+            var connection = new TightConnection();
             try
             {
                 await connection.OpenAsync(host, port, password, cancel);
@@ -264,7 +264,7 @@ namespace FileTransfer.Protocol
         // ------------------------------------------------------------------------------------------------------------
         // Transfers. They hold the connection from start to end, and check the token between pieces.
 
-        /// <summary>Copies a file from TediOS into a stream. Progress gets the bytes so far.</summary>
+        /// <summary>Copies a file from TightOS into a stream. Progress gets the bytes so far.</summary>
         public async Task DownloadAsync(string remotePath, Stream target, IProgress<long>? progress = null,
             CancellationToken cancel = default)
         {
@@ -308,7 +308,7 @@ namespace FileTransfer.Protocol
         }
 
         /// <summary>
-        /// Copies a stream into a file on TediOS. The server writes it under another name and only makes it the file
+        /// Copies a stream into a file on TightOS. The server writes it under another name and only makes it the file
         /// when all of it came, so a cancelled or failed upload leaves the old file as it was.
         /// </summary>
         public async Task UploadAsync(Stream source, string remotePath, bool replace, IProgress<long>? progress = null,

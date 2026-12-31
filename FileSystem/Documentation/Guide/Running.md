@@ -4,14 +4,14 @@
 
 | Command | What it does |
 |---|---|
-| `BuildAndRunHyperV.bat` | Builds everything, and starts the machine `TediOS` from the CD. With `debug`, that is the [Debug build](Building.md#release-and-debug) |
+| `BuildAndRunHyperV.bat` | Builds everything, and starts the machine `TightOS` from the CD. With `debug`, that is the [Debug build](Building.md#release-and-debug) |
 | `Emulators\HyperV\Run.bat` | Starts it without building |
 | `Emulators\HyperV\Run.bat --from-disk` | Starts it from its hard disk, after `install`. The CD stays in the drive |
 | `Emulators\HyperV\Run.bat --cpus 1` | With one processor. 4 if not given |
 | `Emulators\HyperV\Run.bat --change-cd`, `BuildAndChangeCD.bat` | Gives the running machine the new CD |
 | `Emulators\HyperV\Run.bat --legacy-network` | With the legacy network adapter, which is much slower, to test its driver |
 | `Emulators\HyperV\Run.bat --no-window` | Does not open its screen |
-| `Emulators\HyperV\Run.bat --name <name>` | Another machine, next to `TediOS` |
+| `Emulators\HyperV\Run.bat --name <name>` | Another machine, next to `TightOS` |
 
 The machine is made the first time, and restarted if it is running. Options can be combined. Windows asks for permission, unless you are
 a member of the group "Hyper-V Administrators".
@@ -28,19 +28,19 @@ Windows.
 
 ### Generation 2
 
-These commands make a generation 1 machine, which starts with a BIOS. To start with UEFI, make a machine yourself in Hyper-V Manager: generation 2, with `Images\TediOS.iso` as its CD and an empty disk. In its
+These commands make a generation 1 machine, which starts with a BIOS. To start with UEFI, make a machine yourself in Hyper-V Manager: generation 2, with `Images\TightOS.iso` as its CD and an empty disk. In its
 settings:
 
 - Under "Security", turn off Secure Boot.
 - Under "Firmware", move the hard disk to the top, then the CD, and the network adapter last. With the network first, it displays "Start PXE over IPv4" and waits a minute before it tries the CD.
 
-It then starts from the CD while the disk is empty, and from the disk after you [install](Installing.md#on-a-hard-disk) TediOS on it.
+It then starts from the CD while the disk is empty, and from the disk after you [install](Installing.md#on-a-hard-disk) TightOS on it.
 
 ## VirtualBox
 
 | Command | What it does |
 |---|---|
-| `BuildAndRunVirtualBox.bat` | Builds everything, and starts the machine `TediOS` from the CD. With `debug`, that is the [Debug build](Building.md#release-and-debug) |
+| `BuildAndRunVirtualBox.bat` | Builds everything, and starts the machine `TightOS` from the CD. With `debug`, that is the [Debug build](Building.md#release-and-debug) |
 | `Emulators\VirtualBox\Run.bat` | Starts it without building |
 | `Emulators\VirtualBox\Run.bat --from-disk` | Starts it from its hard disk, after `install` |
 | `Emulators\VirtualBox\Run.bat --usb` | Starts it from the USB image, as a USB stick. With UEFI: the BIOS of VirtualBox can not start from USB |
@@ -48,7 +48,7 @@ It then starts from the CD while the disk is empty, and from the disk after you 
 | `Emulators\VirtualBox\Run.bat --nvme` | With the hard disk as an NVMe disk instead of a SATA disk. With UEFI: the BIOS of VirtualBox can not start from one. Add `--from-disk` after `install` |
 | `Emulators\VirtualBox\Run.bat --cpus 1` | With one processor. 4 if not given |
 | `Emulators\VirtualBox\Run.bat --no-window` | Does not open its screen |
-| `Emulators\VirtualBox\Run.bat --name <name>` | Another machine, next to `TediOS` |
+| `Emulators\VirtualBox\Run.bat --name <name>` | Another machine, next to `TightOS` |
 
 The machine is made the first time, and restarted if it is running. Options can be combined. It does not need the rights of an administrator.
 
@@ -60,10 +60,10 @@ game that captures the mouse needs a click in the window, and the right Ctrl key
 
 It has a sound card, Intel HD Audio. In a machine that you made yourself, AC'97 works too. `play tone 440 1000` tries it.
 
-In your own machine, choose *System > Acceleration > Paravirtualization Interface > Minimal*. VirtualBox then tells how fast the CPU is. Without it, TediOS has to measure that at the start,
+In your own machine, choose *System > Acceleration > Paravirtualization Interface > Minimal*. VirtualBox then tells how fast the CPU is. Without it, TightOS has to measure that at the start,
 and if the PC is busy at that moment, its clock can be some percent wrong until the next start.
 
-- TediOS gets the address 10.0.2.15. Port 12424 of Windows leads to its port 2424, like in Bochs, so `tft -s 127.0.0.1:12424 ls C:\` reaches `fileserv`.
+- TightOS gets the address 10.0.2.15. Port 12424 of Windows leads to its port 2424, like in Bochs, so `tft -s 127.0.0.1:12424 ls C:\` reaches `fileserv`.
 - A machine that you make yourself needs a type with 64 bits, like "Other Windows (64-bit)". With one of 32 bits, UEFI does not find the boot loader and says "Not Found".
 - UEFI does not follow the boot order of the machine. So the variables that it remembers are erased at each start, and the CD drive is empty with `--uefi --from-disk`.
 
@@ -72,9 +72,9 @@ and if the PC is busy at that moment, its clock can be some percent wrong until 
 `BuildAndRunBOCHS.bat` builds everything and starts it in Bochs. Bochs is slower, but has a debugger. It makes two empty disks in
 `Emulators\BOCHS` if they are missing. Its settings are in `Emulators\BOCHS\Bochs.bxrc`.
 
-- Ctrl and the middle button give the mouse to TediOS, and take it back.
+- Ctrl and the middle button give the mouse to TightOS, and take it back.
 - Close Bochs before building again: it keeps the CD image open.
-- TediOS gets the address 10.0.2.15. Port 12424 of Windows leads to its port 2424, so `tft -s 127.0.0.1:12424 ls C:\` reaches
+- TightOS gets the address 10.0.2.15. Port 12424 of Windows leads to its port 2424, so `tft -s 127.0.0.1:12424 ls C:\` reaches
   `fileserv`.
 
 ## The log
@@ -84,9 +84,9 @@ desktop and while an application uses graphics, and lines that start with `[Kern
 
 | Where | File |
 |---|---|
-| Hyper-V | `Emulators\HyperV\TediOS.log`. `BuildAndRunHyperV.bat` also displays it until the machine is turned off |
-| VirtualBox | `Emulators\VirtualBox\TediOS.log`. `BuildAndRunVirtualBox.bat` also displays it until the machine is turned off |
-| Bochs | `Emulators\BOCHS\TediOS.log` |
+| Hyper-V | `Emulators\HyperV\TightOS.log`. `BuildAndRunHyperV.bat` also displays it until the machine is turned off |
+| VirtualBox | `Emulators\VirtualBox\TightOS.log`. `BuildAndRunVirtualBox.bat` also displays it until the machine is turned off |
+| Bochs | `Emulators\BOCHS\TightOS.log` |
 
 **[Visual Dev](VisualDev.md#debugging) has a debugger**, for applications that were built with it. For all others, `printf()` is how to debug one, also with forms. The text goes to the log, although an application on the desktop has no screen
 for it. In the kernel, `Serial->Log()` writes to the log only.
@@ -94,7 +94,7 @@ for it. In the kernel, `Serial->Log()` writes to the log only.
 The log stops while an application uses COM1, like `comrecv` does.
 
 **To build a kernel that sends nothing to the port**, set `KERNEL_LOG_TO_SERIAL` to 0 in `Source\Kernel\Source\Drivers\SerialPort.h`, and build again. It is 1 by default, in *Release* and in *Debug*. With 0,
-`TediOS.log` stays empty. The log is still in memory, and applications can still use the ports.
+`TightOS.log` stays empty. The log is still in memory, and applications can still use the ports.
 
 **On a PC without a serial port**, the kernel also keeps the log in memory, and that of the time before a restart: see [Diagnostics](../Kernel/Diagnostics.md). `log` displays it, `log usb` only the lines about USB, and `log /P` the
 one before the restart. [`mcpserv`](McpServ.md) gets both over the
@@ -106,7 +106,7 @@ The kernel terminates the process, and goes on. The screen of the application an
 instruction, the registers, and for a page fault the address that it tried to read or write.
 
 To find the function, look the address up in the file of the application. For an address in a library, the kernel also displays which one, and where in
-it, like `FORMS.BXL, at 0x1234`: look for 0x1234 in the file of the library. Run this in the directory of TediOS:
+it, like `FORMS.BXL, at 0x1234`: look for 0x1234 in the file of the library. Run this in the directory of TightOS:
 
 ```bat
 x86_64-elf-addr2line -f -C -e FileSystem\System\Libraries\FORMS.BXL 0x1234
@@ -128,11 +128,11 @@ Often, a few lines of `printf()` are faster. The most common causes:
 
 When the kernel itself fails, the screen displays the reason and the registers, and the PC stops. That is always a bug in the kernel.
 
-## A new application in a running TediOS
+## A new application in a running TightOS
 
 Starting again after every change is not needed.
 
-**Over the network.** The fastest way. On TediOS, run `fileserv`: it displays its address, and runs until Ctrl+C. On Windows:
+**Over the network.** The fastest way. On TightOS, run `fileserv`: it displays its address, and runs until Ctrl+C. On Windows:
 
 ```bat
 Tools\Bin\tft -s 192.168.1.50 put -y FileSystem\Apps\MyApp\MyApp.bxe C:\Apps\MyApp\
@@ -144,7 +144,7 @@ For all of a repository, `tft update` copies what is not the same there, from it
 Tools\Bin\tft -s 192.168.1.50 update FileSystem
 ```
 
-First it compares the [versions of the libraries](../Kernel/Libraries.md): if an application could not start there, it says why and copies nothing. Install TediOS
+First it compares the [versions of the libraries](../Kernel/Libraries.md): if an application could not start there, it says why and copies nothing. Install TightOS
 from the new image then. Like `install`, it replaces the applications in `Apps` and `Services`, but keeps the other files that are there already, unless `-y` replaces them. `BuildAndCopy.bat` of
 [Visual Dev](VisualDev.md#in-the-source) builds it and then does this.
 
@@ -154,10 +154,10 @@ from the new image then. Like `install`, it replaces the applications in `Apps` 
 When [`sshserv`](Applications.md#sshserv) runs, the `scp` of Windows does it too, encrypted:
 
 ```bat
-scp FileSystem\Apps\MyApp\MyApp.bxe tedios@192.168.1.50:C:/Apps/MyApp/
+scp FileSystem\Apps\MyApp\MyApp.bxe tightos@192.168.1.50:C:/Apps/MyApp/
 ```
 
-To get it from TediOS instead, use its own [`scp`](Applications.md#scp), if the PC has an SSH server.
+To get it from TightOS instead, use its own [`scp`](Applications.md#scp), if the PC has an SSH server.
 
 **From the CD**, in Hyper-V: run `BuildAndChangeCD.bat`. Then start the application with `d:\apps\myapp\myapp`, or copy all of them to the disk with
 `install`. One of `Apps` that is also on `C:` starts from there first. Right after the change, the drive can report for a moment that it
@@ -165,7 +165,7 @@ is empty.
 
 **Over a serial port**, also on a real PC without a network:
 
-1. On TediOS, run `comrecv myapp.bxe`. Without a path, the file goes to the current directory.
+1. On TightOS, run `comrecv myapp.bxe`. Without a path, the file goes to the current directory.
 2. On Windows, run `SendFile.bat FileSystem\Apps\MyApp\MyApp.bxe`. It uses COM2 of the running Hyper-V machine, or else the only serial port of
    the system. `SendFile.bat <file> COM3` picks another one.
 
@@ -177,10 +177,10 @@ when all of it has arrived. Ctrl+C stops it on either side. This does not work i
 | What to do | How |
 |---|---|
 | Stop it | Ctrl+C, if it looks at [Keyboard::KillCommand()](../API/Keyboard.md#ctrlc) and has no forms. Close the others |
-| Leave it | Alt+F1 goes to the first shell, also from the desktop. When the desktop starts with TediOS, `start` applications from *Cmd* instead |
+| Leave it | Alt+F1 goes to the first shell, also from the desktop. When the desktop starts with TightOS, `start` applications from *Cmd* instead |
 | End it | `ps` displays all processes, `kill <id>` terminates one |
 
-## Applications that test TediOS
+## Applications that test TightOS
 
 | Application | What it tests |
 |---|---|

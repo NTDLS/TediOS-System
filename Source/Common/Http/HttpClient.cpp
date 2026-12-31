@@ -27,7 +27,7 @@
 
 HttpClient::HttpClient(void)
 {
-	CopyText(this->sAgent, sizeof(this->sAgent), "TediOS");
+	CopyText(this->sAgent, sizeof(this->sAgent), "TightOS");
 	this->uConnectTime = CONNECT_TIME;
 	this->uAnswerTime = ANSWER_TIME;
 	this->uMaxRedirects = HTTP_REDIRECTS;

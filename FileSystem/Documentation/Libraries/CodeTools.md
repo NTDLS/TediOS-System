@@ -129,7 +129,7 @@ A project has one or more configurations, and one of them is selected:
 | `const ProjectConfiguration &Configuration() const`<br>`uint ConfigurationIndex() const` | The one that is selected |
 | `String OutputPath() const`<br>`String ObjectsPath() const`<br>`bool IsLibrary() const` | What it makes, and the directory for its objects. It is a library when the output ends with `PROJECT_LIBRARY` (`.bxl`) |
 | `List<String> AllDefines() const`<br>`String AllCompilerOptions() const`<br>`String AllLinkerOptions() const` | Those of the project together with those of the configuration |
-| `List<String> AllHeaders() const` | The directories for `-I`, for a part of TediOS also those of its source |
+| `List<String> AllHeaders() const` | The directories for `-I`, for a part of TightOS also those of its source |
 | `CODEOPTIONS CodeOptions() const` | For the code that [FormFiles](FormFiles.md) makes |
 | `static List<String> ConfigurationNames()` | Those of a new project: *Debug* and *Release* |
 
@@ -150,7 +150,7 @@ Its files are those that are in its directory now:
 | Setting | What it is |
 |---|---|
 | `String Path`<br>`String Name`<br>`String Intermediate` | The `.vdproj` file (`PROJECT_EXTENSION`), the name, and the directory for the objects |
-| `bool bSystem` | It is a part of TediOS, or built like one |
+| `bool bSystem` | It is a part of TightOS, or built like one |
 | `List<String> Headers`<br>`List<String> Defines`<br>`List<String> Libraries`<br>`List<String> LibraryDirectories` | Where `#include` looks, `NAME` or `NAME=value`, and libraries that are not in the SDK |
 | `bool bWarnings`<br>`String Standard` | All useful warnings, and the version of C++, like `gnu++17` |
 | `String CompilerOptions`<br>`String LinkerOptions`<br>`String Arguments` | As they are typed. The arguments are for running it |

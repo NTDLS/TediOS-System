@@ -45,7 +45,7 @@ FileCommands::FileCommands(void)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Makes sure that the current directory still exists, the disk could have been formatted. Otherwise it is the first hard disk, or without one the
-//	disk or CD that TediOS started from, also while the disc is out. It is empty if there is nothing.
+//	disk or CD that TightOS started from, also while the disc is out. It is empty if there is nothing.
 void FileCommands::CheckDirectory(void)
 {
 	SYSFILEINFO Info;

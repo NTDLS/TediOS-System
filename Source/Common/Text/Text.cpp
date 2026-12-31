@@ -629,7 +629,7 @@ const char *DataDocument::ErrorText(uint uError)
 		case DATA_OK: return "No error";
 		case DATA_ERROR_FILE: return "The file could not be read";
 		case DATA_ERROR_SYNTAX: return "The text is not written right";
-		case DATA_ERROR_UNSUPPORTED: return "It uses something that TediOS does not read";
+		case DATA_ERROR_UNSUPPORTED: return "It uses something that TightOS does not read";
 		case DATA_ERROR_DEPTH: return "It is nested too deep";
 		case DATA_ERROR_SIZE: return "The file is too large";
 		case DATA_ERROR_MEMORY: return "There is not enough memory";

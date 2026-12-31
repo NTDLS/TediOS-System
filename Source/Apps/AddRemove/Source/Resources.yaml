@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "AddRemove"
+  publisher: "NetworkDLS"
+  description: "Add / Remove Programs."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/AddRemove_16.png, Icons/AddRemove_32.png]

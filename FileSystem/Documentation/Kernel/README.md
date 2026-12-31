@@ -1,6 +1,6 @@
 # Kernel
 
-The kernel of TediOS is `KERNEL.BIN`, in `Source/Kernel/Source`. File systems, the network, the
+The kernel of TightOS is `KERNEL.BIN`, in `Source/Kernel/Source`. File systems, the network, the
 desktops and the drivers for disks, screens and keyboards are in it. The [drivers](Drivers.md) for network cards and sound are files of their own, which it loads when the PC has the device. It is 64-bit, like the applications. These run in user mode, and ask it for everything with [system calls](../API/SystemCalls.md).
 
 | Page | What is in it |
@@ -10,10 +10,10 @@ desktops and the drivers for disks, screens and keyboards are in it. The [driver
 | [Drivers](Drivers.md) | `System\Drivers`: how the kernel finds and loads them, and how to write one for a network card or a sound card |
 | [Boot](Boot.md) | From the BIOS or UEFI to the kernel: CD, hard disk and USB stick |
 | [Libraries](Libraries.md) | The files of applications and libraries, and how processes share libraries |
-| [Compatibility](Compatibility.md) | Applications on a newer TediOS: the version numbers, what may change, and how to add something |
+| [Compatibility](Compatibility.md) | Applications on a newer TightOS: the version numbers, what may change, and how to add something |
 | [Scheduler](Scheduler-Design.md) | Threads, processes, waiting, and several CPUs |
 | [Kernel on every CPU](Multi-CPU-Kernel-Design.md) | Design: locks, the big kernel lock, and spreading the interrupts |
-| [A compiler in TediOS](Compiler-Design.md) | Design, not built yet: GCC inside of TediOS |
+| [A compiler in TightOS](Compiler-Design.md) | Design, not built yet: GCC inside of TightOS |
 | [Simple File System](SFS-Format.md) | The format of the disks |
 | [Disk cache](DiskCache.md) | What is read from the disks stays in memory, what is written waits there, `System\IOCache.yaml`, and syncing |
 | [Networking](Networking.md) | The network cards and TCP/IP |
@@ -57,7 +57,7 @@ desktops and the drivers for disks, screens and keyboards are in it. The [driver
 | | `Backlight` | The brightness of the screen of a laptop, see [ACPI](ACPI.md) |
 | | `SerialPort` | COM1 and COM2, and the log |
 | | `IDE`, `AHCI`, `ATADisks`, `CDDrive`, `BiosDisks`, `PCI` | Disks |
-| `FileSystems` | `SimpleFileSystem`, `CDFileSystem`, `FileManager` | Disks of TediOS, CDs, and the one that picks between them by the letter |
+| `FileSystems` | `SimpleFileSystem`, `CDFileSystem`, `FileManager` | Disks of TightOS, CDs, and the one that picks between them by the letter |
 | | `DiskCache` | The [cache](DiskCache.md) under the file system |
 | `USB` | `USB`, `Hub`, `UsbInput`, `UsbDisks`, and a file for each kind of controller | See [USB](USB.md) |
 | `HyperV` | `VMBus`, `Integration`, `SyntheticDisks`, `SyntheticKeyboard`, `SyntheticMouse`, `SyntheticVideo` | See [Hyper-V](HyperV.md) |
@@ -76,7 +76,7 @@ desktops and the drivers for disks, screens and keyboards are in it. The [driver
    scheduler, the threads for consoles and ended processes, and the desktops.
 4. The keyboard and the mouse. Interrupts are turned on.
 5. ATA disks, the devices of Hyper-V, USB, other disks through the BIOS, the CD drive, and the file system.
-6. The boot disk: the disk or CD that TediOS started from. If the kernel can not read it, `X:`, from the files that the [boot loader](Boot.md#when-there-is-an-x) left in memory.
+6. The boot disk: the disk or CD that TightOS started from. If the kernel can not read it, `X:`, from the files that the [boot loader](Boot.md#when-there-is-an-x) left in memory.
 7. The other CPUs, the thread that shuts down, then the network.
 8. The shell, `Apps\shell.bxe` of the boot disk. After a crash it is started again. When it ends normally, the PC restarts.
 
@@ -129,7 +129,10 @@ Some things must be below 4 GB, because they have only 32 bits:
 | The attributes of the memory manager | Until `Paging_Install()`, only the first 4 GB are mapped |
 
 The space between the application and its stack is not mapped, so a stack that grows too large is caught. `malloc()` in the kernel gives out
-multiples of 128 bytes (`MEMORY_MANAGER_PAGE_SIZE`), always the lowest free place that is large enough (`MemoryManager::FindFree()`).
+multiples of 128 bytes (`MEMORY_MANAGER_PAGE_SIZE`), always the lowest free place that is large enough (`MemoryManager::FindFree()`). It counts what is used in each 64 KB, to skip those that are full.
+
+Processes get their memory a page of 4 KB at a time (`AllocPage()`). So that the CPUs do not all wait for the memory's lock for each page, every CPU keeps up
+to `MEMORY_CPU_PAGES` free pages of its own. They count as free memory, and all of them are given back before an allocation fails.
 
 When memory is taken away from a process, the other CPUs can still remember where it was. `Smp::FlushOthers()` makes them forget it before the
 memory is used again.

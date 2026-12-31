@@ -1,3 +1,9 @@
+version:
+  number: 1.0.0
+  name: "Paint"
+  publisher: "NetworkDLS"
+  description: "Defacto TightOS image editor."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Paint_16.png, Icons/Paint_32.png]
 images:
   Pencil: Icons/Pencil_16.png

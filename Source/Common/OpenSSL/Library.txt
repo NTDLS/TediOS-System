@@ -25,7 +25,7 @@ include Original\providers\common\include
 include Original\providers\implementations\include
 include Original\providers\fips\include
 
-define __TediOS__=1
+define __TightOS__=1
 define NO_SYSLOG=1
 define AES_ASM
 define BSAES_ASM

@@ -157,9 +157,9 @@ LoadFromSfs:
 	JNE Fail
 	CMP WORD [SB_VERSION], SFS_VERSION
 	JNE Fail
-	CMP DWORD [SB_SIGNATURE], 'Tedi'
+	CMP DWORD [SB_SIGNATURE], 'Tigh'
 	JNE Fail
-	CMP DWORD [SB_SIGNATURE + 4], 'SFS'
+	CMP DWORD [SB_SIGNATURE + 4], 'tFS'
 	JNE Fail
 	MOV AX, [SB_SECTORSPERBLOCK]
 	OR AX, AX
@@ -726,13 +726,13 @@ PrintChar:
 
 ; ============================================================
 
-StartText		DB "Starting TediOS", 0
+StartText		DB "Starting TightOS", 0
 DoneText		DB 13, 10, 0
 A20Text			DB 13, 10, "The memory above 1 MB could not be turned on.", 0
 ReadErrorText	DB 13, 10, "The boot disk could not be read.", 0
-NoSfsText		DB 13, 10, "This disk is not formatted by TediOS.", 0
+NoSfsText		DB 13, 10, "This disk is not formatted by TightOS.", 0
 NoFileText		DB 13, 10, "This file is not on the disk: /", 0
-BadKernelText	DB 13, 10, "KERNEL.BIN is not a TediOS kernel.", 0
+BadKernelText	DB 13, 10, "KERNEL.BIN is not a TightOS kernel.", 0
 BrokenText		DB 13, 10, "A file on this disk is damaged.", 0
 TooLargeText	DB 13, 10, "The files do not fit in the memory below 4 MB.", 0
 TooManyText		DB 13, 10, "There are too many files to load.", 0
@@ -741,7 +741,7 @@ KernelName		DB "kernel.bin", 0
 
 ; For disk X:. ImageBuilder has the same files for the CD, see BootFiles in its ImageFiles.cpp.
 SfsFiles		DB "apps/shell.bxe", 0
-				DB "system/libraries/tedios.bxl", 0
+				DB "system/libraries/tightos.bxl", 0
 				DB 0
 
 BootDrive		DB 0

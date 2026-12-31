@@ -108,7 +108,7 @@ The rows are counted from 0, in the order in which they are displayed. A row bel
 | F2, a letter, or a double click | Edits. Enter takes the text, Escape does not |
 | Alt+Down | Clicks the button of the row |
 
-*Variables* and *Watch* of [Visual Dev](../Guide/VisualDev.md#debugging) are made with it, see `Source\Apps\VisualDev\IDE\Source\ValueList.cpp` in the repository `TediOS-VisualDev`.
+*Variables* and *Watch* of [Visual Dev](../Guide/VisualDev.md#debugging) are made with it, see `Source\Apps\VisualDev\IDE\Source\ValueList.cpp` in the repository `TightOS-VisualDev`.
 
 ## From Control
 

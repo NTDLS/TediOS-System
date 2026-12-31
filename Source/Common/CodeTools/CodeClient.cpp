@@ -140,10 +140,10 @@ static String WithSlashes(const String &Path)
 //What gcc has inside: the SDK is there without any option.
 static void AddSDK(List<String> *pOut, const String &Development, bool bCpp)
 {
-	static const char * const gDirectories[] = { "/Includes/c++", "/Includes/c++/x86_64-tedios", "/Includes/Newlib", "/Includes" };
+	static const char * const gDirectories[] = { "/Includes/c++", "/Includes/c++/x86_64-tightos", "/Includes/Newlib", "/Includes" };
 	const String Start = String("-isystem") + WithSlashes(Development);
 	pOut->Add("--target=x86_64-elf");
-	pOut->Add("-D__TediOS__");
+	pOut->Add("-D__TightOS__");
 	//What only gcc knows is not wrong: that is what builds it.
 	pOut->Add("-Wno-unknown-warning-option");
 	pOut->Add("-Wno-unknown-attributes");

@@ -160,7 +160,7 @@ const char *Image::ErrorText(uint uError)
 		case IMAGE_ERROR_DAMAGED:
 			return "The picture is damaged.";
 		case IMAGE_ERROR_UNSUPPORTED:
-			return "The picture uses something that TediOS does not read.";
+			return "The picture uses something that TightOS does not read.";
 		case IMAGE_ERROR_SIZE:
 			return "The picture is too large.";
 		case IMAGE_ERROR_MEMORY:

@@ -1,8 +1,8 @@
 /*
     For code that names it. There are no sockets with a path, only socketpair().
 */
-#ifndef _TEDIOS_SYS_UN_H_
-#define _TEDIOS_SYS_UN_H_
+#ifndef _TIGHTOS_SYS_UN_H_
+#define _TIGHTOS_SYS_UN_H_
 
 #include <sys/socket.h>
 

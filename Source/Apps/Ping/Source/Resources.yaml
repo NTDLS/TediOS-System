@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "Ping"
+  publisher: "NetworkDLS"
+  description: "UDP ping utility."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Ping_16.png, Icons/Ping_32.png]

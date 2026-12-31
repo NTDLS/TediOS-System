@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "Ssh"
+  publisher: "NetworkDLS"
+  description: "Terminal of another system, over SSH."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Ssh_16.png, Icons/Ssh_32.png]

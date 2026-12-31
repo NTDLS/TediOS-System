@@ -7,7 +7,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <RootNamespace>FileTransfer.Cli</RootNamespace>
         <AssemblyName>tft</AssemblyName>
-        <AssemblyTitle>tft: TediOS file transfer</AssemblyTitle>
+        <AssemblyTitle>tft: TightOS file transfer</AssemblyTitle>
     </PropertyGroup>
 
     <ItemGroup>

@@ -1,9 +1,9 @@
-# Applications on a newer TediOS
+# Applications on a newer TightOS
 
-An application that was built for TediOS 1.3 runs on 1.7 without being built again. A change that would break that is still possible: it raises
+An application that was built for TightOS 1.3 runs on 1.7 without being built again. A change that would break that is still possible: it raises
 the Major version, everything is built again, and older applications are refused with a message that says why.
 
-This covers the [system calls](../API/SystemCalls.md) and the [libraries](Libraries.md) of TediOS.
+This covers the [system calls](../API/SystemCalls.md) and the [libraries](Libraries.md) of TightOS.
 
 **The promise has not started yet.** Until the first release, [the check of the build is off](#turning-the-check-on-and-off): classes and functions
 change as needed, and everything is built together. The reserved members and spare virtual functions of existing classes are kept for after it.
@@ -13,18 +13,18 @@ change as needed, and everything is built together. The reserved members and spa
 `Source/Common/Version.h` has the only two numbers:
 
 ```c
-#define TEDIOS_ABI_MAJOR	1	//Raise for a change that breaks older applications. Minor goes back to 0.
-#define TEDIOS_ABI_MINOR	0	//Raise when something is only added.
+#define TIGHTOS_ABI_MAJOR	1	//Raise for a change that breaks older applications. Minor goes back to 0.
+#define TIGHTOS_ABI_MINOR	0	//Raise when something is only added.
 ```
 
-The build writes both into every application and library, in the `TediOS` note. A library of TediOS has its Major version as the version of its
+The build writes both into every application and library, in the `TightOS` note. A library of TightOS has its Major version as the version of its
 symbols, like `FORMS_1`. `GetSystemVersion()` gives the version of the system that runs, see [Memory and system](../API/System.md#the-version).
 
 | Built for | System | Result |
 |---|---|---|
 | 1.3 | 1.3 or 1.7 | Runs |
-| 1.7 | 1.3 | Refused, `PROCESS_TOO_NEW`: "needs TediOS 1.7 or newer" |
-| 1.x | 2.x | Refused, `PROCESS_TOO_OLD`: "was built for an older TediOS than 2, build it again" |
+| 1.7 | 1.3 | Refused, `PROCESS_TOO_NEW`: "needs TightOS 1.7 or newer" |
+| 1.x | 2.x | Refused, `PROCESS_TOO_OLD`: "was built for an older TightOS than 2, build it again" |
 
 An application asks for the version that it was built on. It can not be built for an older one: build it on that one.
 
@@ -56,7 +56,7 @@ A change in a `.cpp` file that changes none of this needs no new number.
 
 ## How to add something
 
-After each of these, the build asks for a higher `TEDIOS_ABI_MINOR` if it has not been raised since the last [record](#the-check-of-the-build), and
+After each of these, the build asks for a higher `TIGHTOS_ABI_MINOR` if it has not been raised since the last [record](#the-check-of-the-build), and
 writes the new record. Add a line to [what each version added](#what-each-version-added), and `Since 1.x` where it is documented.
 
 ### A system call
@@ -115,32 +115,32 @@ application does not. This check finds those.
 
 ### Turning the check on and off
 
-`TEDIOS_ABI_CHECK` in `Source/Common/Version.h` is the switch: `0` is off, `1` is on. The next *Release* build obeys it. It only turns off the
-check: applications still carry the version, and TediOS still refuses one that needs a newer system.
+`TIGHTOS_ABI_CHECK` in `Source/Common/Version.h` is the switch: `0` is off, `1` is on. The next *Release* build obeys it. It only turns off the
+check: applications still carry the version, and TightOS still refuses one that needs a newer system.
 
 While it is off, nothing compares and nothing writes `Source/Abi`, so the records there get out of date.
 
 To turn it on, like for a release:
 
 1. Delete the directory `Source/Abi`.
-2. Set `TEDIOS_ABI_MAJOR` and `TEDIOS_ABI_MINOR` to the version of the release.
-3. Set `TEDIOS_ABI_CHECK` to `1`.
+2. Set `TIGHTOS_ABI_MAJOR` and `TIGHTOS_ABI_MINOR` to the version of the release.
+3. Set `TIGHTOS_ABI_CHECK` to `1`.
 4. Build. The records are written again, and are what later builds compare with. Commit them.
 
-To turn it off, set `TEDIOS_ABI_CHECK` to `0`.
+To turn it off, set `TIGHTOS_ABI_CHECK` to `0`.
 
 ### What it does when it is on
 
-A rule that only depends on memory gets broken. `Source/Abi` has a record for each library of TediOS: the names that it exports, the sizes of its
+A rule that only depends on memory gets broken. `Source/Abi` has a record for each library of TightOS: the names that it exports, the sizes of its
 public classes and structures, where their members and virtual functions are, and the values of its constants. The headers that count are those of
-the [SDK](../Guide/SDK.md). `TEDIOS.abi` includes the system calls and their structures.
+the [SDK](../Guide/SDK.md). `TIGHTOS.abi` includes the system calls and their structures.
 
 A *Release* build compares each library with its record, and stops:
 
 | Message | What to do |
 |---|---|
-| `This change to FORMS breaks applications that are already built` | Make it another way, which the message lists, or raise `TEDIOS_ABI_MAJOR` and set `TEDIOS_ABI_MINOR` to 0 |
-| `FORMS has something new` | Raise `TEDIOS_ABI_MINOR` |
+| `This change to FORMS breaks applications that are already built` | Make it another way, which the message lists, or raise `TIGHTOS_ABI_MAJOR` and set `TIGHTOS_ABI_MINOR` to 0 |
+| `FORMS has something new` | Raise `TIGHTOS_ABI_MINOR` |
 
 With the right number, it writes the record again. Commit it with the change. Reserved members and spare virtual functions may disappear from a
 record, the names of the spare functions for the linker may not.
@@ -148,7 +148,7 @@ record, the names of the spare functions for the linker may not.
 A private member or function is only in the record when a header uses its name more than once: through an inline function, an application can depend
 on it. All other private things can change freely, as long as the size of the class stays.
 
-The check reads the debug information with `readelf`, so it runs on Windows, not when [TediOS builds itself](../Guide/Building.md#in-tedios).
+The check reads the debug information with `readelf`, so it runs on Windows, not when [TightOS builds itself](../Guide/Building.md#in-tightos).
 
 ## The test
 
@@ -161,3 +161,4 @@ pass it. It is the only test of the promise itself. After a new Major version, t
 |---|---|
 | 1.0 | The start |
 | 1.2 | The control [PathBar](../Controls/PathBar.md), also at the top of the file dialogs |
+| 1.3 | [`FileVersion` and `ElfSection`](../API/Files.md#the-version-of-a-file) |

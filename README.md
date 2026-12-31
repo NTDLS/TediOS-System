@@ -1,19 +1,19 @@
-# TediOS
+# TightOS
 
-TediOS (pronounced tedious, because it was a pain in the a$$ to write taking me over 26 years), is a 64bit hybrid GUI/console-based operating system that is so simple that you can literally read the kernel source-code, in its entirety, inside of a few hours.
+TightOS (pronounced tedious, because it was a pain in the a$$ to write taking me over 26 years), is a 64bit hybrid GUI/console-based operating system that is so simple that you can literally read the kernel source-code, in its entirety, inside of a few hours.
 
-🔥 I've been asksed, so lets get this out of the way: NO! This is NOT a Linux fork. TediOS was developed from the ground up and every decision was intentional - as in no API or feature is a work-around of some Windows or Linux quirk.
+🔥 I've been asksed, so lets get this out of the way: NO! This is NOT a Linux fork. TightOS was developed from the ground up and every decision was intentional - as in no API or feature is a work-around of some Windows or Linux quirk.
 
 
 ### Highlights 😎
-- TediOS has been tested on most HyperVisors and includes support for all their native hardware, and has been tested on a very limited set of bare-metal.
+- TightOS has been tested on most HyperVisors and includes support for all their native hardware, and has been tested on a very limited set of bare-metal.
 - It come bundled with a C/C++ compiler, a robust development IDE (we call Visual Dev), full API documentation in `C:\Documentation`.
-- Includes a full HTTP MCP for building, debugging, and much more with your favorite LLM. TediOS loves Qwen 4!
+- Includes a full HTTP MCP for building, debugging, and much more with your favorite LLM. TightOS loves Qwen 4!
 - Comes bundled with a port of Git, SSH and SCP.
 - Supports standard Remote Desktop protocol, just run `RdpServ password` to set the RDP password then connect with a tool like MSTSC.exe.
   - Even supports connecting drives and clipboard!
 
-__TediOS building itself, yeah - it can do that__
+__TightOS building itself, yeah - it can do that__
 
 <img width="1020" height="764" alt="image" src="https://github.com/user-attachments/assets/7f1710be-fbc9-4d40-9c59-f63c1475bd45" />
 
@@ -30,15 +30,15 @@ __It now serves as:__
 - Just good fun for those of us with a proper fixation.
 
 ## Building 🔨
-Want to compile it yourself? Just grab the [Compilers and Linkers](https://networkdls.com/File/Entity/tedios-system/tosbuildtools.zip) and extract them to `C:\tOSBuildTools`, then all of the build scripts will work.
+Want to compile it yourself? Just grab the [Compilers and Linkers](https://networkdls.com/File/Entity/tightos-system/tosbuildtools.zip) and extract them to `C:\tOSBuildTools`, then all of the build scripts will work.
 
 ## Apps and Making Changes 😎
-We used Qwen to generate a ton of documentation for anyone that wants to make changes, write apps, or just peruse the API. So be sure to check out the [documentation](https://github.com/NTDLS/TediOS/tree/main/Documentation).
+We used Qwen to generate a ton of documentation for anyone that wants to make changes, write apps, or just peruse the API. So be sure to check out the [documentation](https://github.com/NTDLS/TightOS/tree/main/Documentation).
 
 ## A note about the releases
-The full release notes are available at [NetworkDLS.com](https://networkdls.com/Entity/tedios-system/Releases) and I want to be forthcoming: I started on this project when I was 17 years old. I did not keep release notes, I did not know what MM.mm.pp version numbers meant. The whole project went in a hundred different directions; the version jumped to v55 back down to v1 (now under 0). The point being: I had to use some of the zipped archives of the project that I kept over the years to reconstruct the changelog, so it may appear wonky in places.
+The full release notes are available at [NetworkDLS.com](https://networkdls.com/Entity/tightos-system/Releases) and I want to be forthcoming: I started on this project when I was 17 years old. I did not keep release notes, I did not know what MM.mm.pp version numbers meant. The whole project went in a hundred different directions; the version jumped to v55 back down to v1 (now under 0). The point being: I had to use some of the zipped archives of the project that I kept over the years to reconstruct the changelog, so it may appear wonky in places.
 
-😧 Some of the archives are available from 2002-2008 at [vkernel.zip](https://networkdls.com/File/Entity/tedios-system/vkernel.zip) and [xkernel.zip](https://networkdls.com/File/Entity/tedios-system/xkernel.zip).
+😧 Some of the archives are available from 2002-2008 at [vkernel.zip](https://networkdls.com/File/Entity/tightos-system/vkernel.zip) and [xkernel.zip](https://networkdls.com/File/Entity/tightos-system/xkernel.zip).
 
 ## Screenshots
 

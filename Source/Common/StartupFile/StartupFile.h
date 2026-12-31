@@ -3,7 +3,7 @@
 #define _STARTUPFILE_STARTUPFILE_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    StartupFile: reads and changes System\Startup.yaml, the applications that the shell starts when TediOS starts. The shell runs them, and the
+    StartupFile: reads and changes System\Startup.yaml, the applications that the shell starts when TightOS starts. The shell runs them, and the
         application Startup displays them.
 
             StartupFile Startup;
@@ -73,7 +73,7 @@ public:
 	StartupFile(void);
 	~StartupFile(void);
 
-	//The file is on the disk that TediOS started from, or else on C:. False if there is
+	//The file is on the disk that TightOS started from, or else on C:. False if there is
 	//	none: sOut is the first of these then. It must have room for APPLICATION_MAX_PATH characters.
 	static bool FindFile(char *sOut);
 

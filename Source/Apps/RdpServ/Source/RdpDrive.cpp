@@ -817,7 +817,7 @@ void RdpDrive::ReadList(JOB *pJob, RdpReader *pIn)
 	this->SendList(pJob, false);
 }
 
-//False if it is damaged, or there are too many. A name that TediOS can not have at all is left out.
+//False if it is damaged, or there are too many. A name that TightOS can not have at all is left out.
 bool RdpDrive::AddToList(JOB *pJob, RdpReader *pEntry)
 {
 	LISTING *pList = &pJob->List;

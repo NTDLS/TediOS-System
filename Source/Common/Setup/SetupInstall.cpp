@@ -20,6 +20,9 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//Below the directory of the application, where a file is unpacked before it replaces the one that is there.
+#define STAGING_DIRECTORY	"$new"
+
 //What one installation has at hand.
 typedef struct _tag_Installation {
 	char sDirectory[APPLICATION_MAX_PATH];
@@ -28,6 +31,8 @@ typedef struct _tag_Installation {
 	SetupActions New;		//Of this one.
 	File Log;				//Each action is added when it is done.
 	char *sWhy;
+	const DataDocument *pManifest;
+	const SetupActions *pReplace;	//The files that may be replaced, of those of "replace: ask".
 } INSTALLATION;
 
 static const char *TextOf(const DataNode *pItem, const char *sName)
@@ -40,6 +45,7 @@ SetupPackage::SetupPackage(void)
 {
 	this->pZip = new ZipReader();
 	this->pManifest = new DataDocument();
+	this->pReplace = new SetupActions();
 	memset(&this->About, 0, sizeof(this->About));
 	this->sRunAfter[0] = '\0';
 	this->sReadme[0] = '\0';
@@ -53,6 +59,7 @@ SetupPackage::~SetupPackage(void)
 {
 	delete this->pZip;
 	delete this->pManifest;
+	delete this->pReplace;
 	free(this->sLicense);
 }
 
@@ -229,9 +236,10 @@ static bool MakeDirectories(INSTALLATION *pInstall, const char *sFile)
 	return true;
 }
 
-static bool IsKept(const DataDocument *pManifest, const char *sTarget)
+//Is the file of the setup in the list sList of the manifest?
+static bool IsListed(const DataDocument *pManifest, const char *sList, const char *sTarget)
 {
-	const DataNode *pList = pManifest->Find("keep");
+	const DataNode *pList = pManifest->Find(sList);
 	for(const DataNode *pItem = pList ? pList->First() : NULL; pItem; pItem = pItem->Next())
 	{
 		if(pItem->Text() && strcmpi(pItem->Text(), sTarget) == 0)
@@ -240,6 +248,76 @@ static bool IsKept(const DataDocument *pManifest, const char *sTarget)
 		}
 	}
 	return false;
+}
+
+//Where the file sEntry of the setup goes. sOut must have room for APPLICATION_MAX_PATH.
+static void TargetOf(const char *sEntry, const char *sDirectory, char *sOut)
+{
+	if(strnicmp(sEntry, SETUP_SYSTEM_PREFIX, strlen(SETUP_SYSTEM_PREFIX)) == 0)
+	{
+		snprintf(sOut, APPLICATION_MAX_PATH, "%c:\\%s", SetupFiles::BootDisk(), sEntry + strlen(SETUP_SYSTEM_PREFIX));
+	}
+	else{
+		snprintf(sOut, APPLICATION_MAX_PATH, "%s\\%s", sDirectory, sEntry);
+	}
+}
+
+//Is sNew a newer file than sOld? By their versions, and without them by when they were changed, which a setup file has to 2 seconds.
+static bool IsNewer(const char *sNew, const char *sOld)
+{
+	FILEVERSION New;
+	FILEVERSION Old;
+	if(FileVersion::Read(sNew, &New) && FileVersion::Read(sOld, &Old))
+	{
+		return FileVersion::Compare(New.sNumber, Old.sNumber) > 0;
+	}
+	SYSFILEINFO NewInfo;
+	SYSFILEINFO OldInfo;
+	if(!FileSystem::GetFileInfo(sNew, &NewInfo) || !FileSystem::GetFileInfo(sOld, &OldInfo))
+	{
+		return false;
+	}
+	const SYSFILETIME &A = NewInfo.Modified;
+	const SYSFILETIME &B = OldInfo.Modified;
+	const ui64 uNew = ((((ui64)A.uYear * 13 + A.uMonth) * 32 + A.uDay) * 24 + A.uHour) * 3600 + A.uMinute * 60 + A.uSecond;
+	const ui64 uOld = ((((ui64)B.uYear * 13 + B.uMonth) * 32 + B.uDay) * 24 + B.uHour) * 3600 + B.uMinute * 60 + B.uSecond;
+	return uNew > uOld + 2;
+}
+
+//Puts the file of the setup where it goes, unless one is there that "replace:" says to leave. It is unpacked below sStaging first.
+static bool Place(INSTALLATION *pInstall, ZipReader *pZip, uint uIndex, const char *sEntry, const char *sPath)
+{
+	const bool bThere = SetupFiles::Exists(sPath);
+	if(bThere && (IsListed(pInstall->pManifest, "never", sEntry)
+		|| (IsListed(pInstall->pManifest, "ask", sEntry) && pInstall->pReplace->Find(sPath) < 0)))
+	{
+		return true;
+	}
+	const bool bShared = strnicmp(sEntry, SETUP_SYSTEM_PREFIX, strlen(SETUP_SYSTEM_PREFIX)) == 0;
+	char sUnpack[APPLICATION_MAX_PATH];
+	char sStaged[APPLICATION_MAX_PATH];
+	snprintf(sUnpack, sizeof(sUnpack), "%s%s", pInstall->sDirectory, (bShared || !bThere) ? "" : "\\" STAGING_DIRECTORY);
+	snprintf(sStaged, sizeof(sStaged), "%s\\%s", sUnpack, sEntry);
+	if(pZip->Extract(uIndex, sUnpack) != ZIP_OK)
+	{
+		snprintf(pInstall->sWhy, SETUP_WHY_SIZE, "%s could not be written: %s.", sPath, pZip->ErrorText());
+		return false;
+	}
+	if(strcmpi(sStaged, sPath) == 0)
+	{
+		return true;
+	}
+	if(bThere && IsListed(pInstall->pManifest, "newer", sEntry) && !IsNewer(sStaged, sPath))
+	{
+		(void)FileSystem::DeleteFile(sStaged);
+		return true;
+	}
+	if(!FileSystem::Replace(sStaged, sPath))
+	{
+		snprintf(pInstall->sWhy, SETUP_WHY_SIZE, "%s could not be written: %s.", sPath, FileSystem::LastErrorText());
+		return false;
+	}
+	return true;
 }
 
 static bool AddShortcut(INSTALLATION *pInstall, const DataNode *pItem)
@@ -252,7 +330,7 @@ static bool AddShortcut(INSTALLATION *pInstall, const DataNode *pItem)
 	{
 		return true;
 	}
-	const char *sPlaceDirectory = (strcmp(sPlace, "desktop") == 0) ? "Contents" : (strcmp(sPlace, "taskbar") == 0) ? "Taskbar" : "Menu";
+	const char *sPlaceDirectory = (strcmp(sPlace, "desktop") == 0) ? "Desktop" : (strcmp(sPlace, "taskbar") == 0) ? "Taskbar" : "TaskMenu";
 	const bool bMenu = strcmp(sPlace, "task_menu") == 0 && sMenu && sMenu[0];
 	char sExplore[APPLICATION_MAX_PATH];
 	char sPath[APPLICATION_MAX_PATH];
@@ -296,34 +374,21 @@ static bool AddShortcut(INSTALLATION *pInstall, const DataNode *pItem)
 	return bOk && Record(pInstall, SETUP_FILE, sPath);
 }
 
-//A file that goes outside the directory of the application, to sRelative on the disk that TediOS started from. It is unpacked in the directory of
+//A file that goes outside the directory of the application, to sRelative on the disk that TightOS started from. It is unpacked in the directory of
 //	the application first. One that was there and that no setup brought is replaced, and stays when the application is removed.
 static bool CopyShared(INSTALLATION *pInstall, ZipReader *pZip, uint uIndex, const char *sEntry, bool bKeep, const char *sName)
 {
-	const char *sRelative = sEntry + strlen(SETUP_SYSTEM_PREFIX);
 	char sPath[APPLICATION_MAX_PATH];
-	char sStaged[APPLICATION_MAX_PATH];
-	snprintf(sPath, sizeof(sPath), "%c:\\%s", SetupFiles::BootDisk(), sRelative);
-	snprintf(sStaged, sizeof(sStaged), "%s\\%s", pInstall->sDirectory, sEntry);
+	TargetOf(sEntry, pInstall->sDirectory, sPath);
 	const bool bThere = SetupFiles::Exists(sPath);
 	if(bThere && bKeep)
 	{
 		return true;
 	}
-	//A kept file is never taken away.
+	//A kept file is never taken away. One that is left as it is stays ours if a setup brought it.
 	const bool bOurs = !bKeep && (!bThere || pInstall->Old.Find(sPath, SETUP_SHARED) >= 0 || SetupFiles::UsedByOthers(sPath, sName));
-	if(!MakeDirectories(pInstall, sPath))
+	if(!MakeDirectories(pInstall, sPath) || !Place(pInstall, pZip, uIndex, sEntry, sPath))
 	{
-		return false;
-	}
-	if(pZip->Extract(uIndex, pInstall->sDirectory) != ZIP_OK)
-	{
-		snprintf(pInstall->sWhy, SETUP_WHY_SIZE, "%s could not be written: %s.", sPath, pZip->ErrorText());
-		return false;
-	}
-	if(!FileSystem::Replace(sStaged, sPath))
-	{
-		snprintf(pInstall->sWhy, SETUP_WHY_SIZE, "%s could not be written: %s.", sPath, FileSystem::LastErrorText());
 		return false;
 	}
 	return !bOurs || Record(pInstall, SETUP_SHARED, sPath);
@@ -359,16 +424,19 @@ static bool Copy(INSTALLATION *pInstall, ZipReader *pZip, const DataDocument *pM
 		}
 		if(bShared)
 		{
-			bOk = CopyShared(pInstall, pZip, uIndex, pEntry->sName, IsKept(pManifest, pEntry->sName), sName);
+			bOk = CopyShared(pInstall, pZip, uIndex, pEntry->sName, IsListed(pManifest, "keep", pEntry->sName), sName);
 			continue;
 		}
 		snprintf(sPath, sizeof(sPath), "%s\\%s", pInstall->sDirectory, pEntry->sName);
-		const bool bKeep = IsKept(pManifest, pEntry->sName);
+		const bool bKeep = IsListed(pManifest, "keep", pEntry->sName);
+		const bool bNew = !SetupFiles::Exists(sPath);
 		bOk = MakeDirectories(pInstall, sPath);
-		if(bOk && !(bKeep && SetupFiles::Exists(sPath)) && pZip->Extract(uIndex, pInstall->sDirectory) != ZIP_OK)
+		if(bOk && !(bKeep && !bNew) && !Place(pInstall, pZip, uIndex, pEntry->sName, sPath))
 		{
-			snprintf(pInstall->sWhy, SETUP_WHY_SIZE, "%s could not be written: %s.", sPath, pZip->ErrorText());
-			(void)FileSystem::DeleteFile(sPath);
+			if(bNew)
+			{
+				(void)FileSystem::DeleteFile(sPath);
+			}
 			bOk = false;
 		}
 		bOk = bOk && Record(pInstall, bKeep ? SETUP_KEPT : SETUP_FILE, sPath);
@@ -377,6 +445,11 @@ static bool Copy(INSTALLATION *pInstall, ZipReader *pZip, const DataDocument *pM
 	//Where the files for outside were unpacked, empty by now unless something failed.
 	char sStaging[APPLICATION_MAX_PATH];
 	snprintf(sStaging, sizeof(sStaging), "%s\\%.*s", pInstall->sDirectory, (int)strlen(SETUP_SYSTEM_PREFIX) - 1, SETUP_SYSTEM_PREFIX);
+	if(SetupFiles::IsDirectory(sStaging))
+	{
+		(void)FileSystem::DeleteTree(sStaging);
+	}
+	snprintf(sStaging, sizeof(sStaging), "%s\\" STAGING_DIRECTORY, pInstall->sDirectory);
 	if(SetupFiles::IsDirectory(sStaging))
 	{
 		(void)FileSystem::DeleteTree(sStaging);
@@ -653,9 +726,9 @@ static bool CanInstall(const DataNode *pRoot, ZipReader *pZip, const char *sName
 	const char *sRequires = TextOf(pRoot, "requires");
 	uint uMajor;
 	uint uMinor;
-	if(sRequires && (!SetupFiles::ReadVersion(sRequires, &uMajor, &uMinor) || GetSystemVersion() < TEDIOS_VERSION(uMajor, uMinor)))
+	if(sRequires && (!SetupFiles::ReadVersion(sRequires, &uMajor, &uMinor) || GetSystemVersion() < TIGHTOS_VERSION(uMajor, uMinor)))
 	{
-		snprintf(sWhy, SETUP_WHY_SIZE, "%s needs TediOS %s or later.", sName, sRequires);
+		snprintf(sWhy, SETUP_WHY_SIZE, "%s needs TightOS %s or later.", sName, sRequires);
 		return false;
 	}
 	ui64 uNeeded = 0;
@@ -740,15 +813,42 @@ static void Undo(INSTALLATION *pInstall, const SETUPINFO *pInfo)
 	(void)FileSystem::DeleteDirectory(pInstall->sDirectory);
 }
 
+void SetupPackage::AskAbout(SETUPASK Ask, void *pUser)
+{
+	const DataNode *pList = this->pManifest->Find("ask");
+	char sDirectory[APPLICATION_MAX_PATH];
+	Setup::DirectoryOf(this->About.sName, sDirectory);
+	for(const DataNode *pItem = pList ? pList->First() : NULL; pItem; pItem = pItem->Next())
+	{
+		char sPath[APPLICATION_MAX_PATH];
+		if(!pItem->Text())
+		{
+			continue;
+		}
+		TargetOf(pItem->Text(), sDirectory, sPath);
+		if(!SetupFiles::Exists(sPath) || this->pReplace->Find(sPath) >= 0)
+		{
+			continue;
+		}
+		FILEVERSION Version;
+		if(Ask(pUser, sPath, FileVersion::Read(sPath, &Version) ? Version.sNumber : ""))
+		{
+			(void)this->pReplace->Add(SETUP_FILE, sPath);
+		}
+	}
+}
+
 bool SetupPackage::Install(bool bOptional, SETUPPROGRESS Progress, void *pUser, char *sWhy)
 {
 	sWhy[0] = '\0';
 	INSTALLATION *pInstall = new INSTALLATION();
 	pInstall->sWhy = sWhy;
+	pInstall->pManifest = this->pManifest;
+	pInstall->pReplace = this->pReplace;
 	Setup::DirectoryOf(this->About.sName, pInstall->sDirectory);
 	snprintf(pInstall->sLog, sizeof(pInstall->sLog), "%s\\" SETUP_UNINSTALL_FILE, pInstall->sDirectory);
 
-	//Never over an application that no setup installed, like those that come with TediOS.
+	//Never over an application that no setup installed, like those that come with TightOS.
 	char sBeside[APPLICATION_MAX_PATH];
 	snprintf(sBeside, sizeof(sBeside), "%s.bxe", pInstall->sDirectory);
 	const bool bOwn = SetupFiles::Exists(pInstall->sLog);		//A setup made the directory.

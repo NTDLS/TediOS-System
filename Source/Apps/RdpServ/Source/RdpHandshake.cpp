@@ -54,7 +54,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//Two bytes for each character. False if one of them is not ASCII: TediOS has no way to type those, or it is too long.
+//Two bytes for each character. False if one of them is not ASCII: TightOS has no way to type those, or it is too long.
 static bool ToAscii(RdpReader Text, char *sOut, uint uSize)
 {
 	uint uLength = 0;

@@ -3,9 +3,9 @@
 #define _WINDOWSAPI_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The part of the API of TediOS that ApplicationBuilder and ImageBuilder use, on Windows. So BuildTools.bat makes these two for Windows from the same source
-        as those of TediOS, in Source\Apps. The headers are those of TediOS, and say what each function does. What is missing here is missing when the
-        tools are linked. Paths and texts have the same limits as in TediOS.
+    The part of the API of TightOS that ApplicationBuilder and ImageBuilder use, on Windows. So BuildTools.bat makes these two for Windows from the same source
+        as those of TightOS, in Source\Apps. The headers are those of TightOS, and say what each function does. What is missing here is missing when the
+        tools are linked. Paths and texts have the same limits as in TightOS.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -95,7 +95,7 @@ const char *GetArguments(void)
 	return HostArguments();
 }
 
-//As in TediOS: a word with spaces is in double quotes, and a \ is only a \. That is also right for "C:\TediOS\", which applications of Windows read as a
+//As in TightOS: a word with spaces is in double quotes, and a \ is only a \. That is also right for "C:\TightOS\", which applications of Windows read as a
 //	word that has not ended.
 bool NextArgument(const char **sArguments, char *sOut, uint uMaxSize)
 {
@@ -414,7 +414,7 @@ uint FileSystem::LastError(void)
 	return HostIsInUse(HostError()) ? SFSERROR_IN_USE : SFSERROR_DISK_ERROR;
 }
 
-//Says more than the texts of TediOS do. Finding a variable of a thread (__thread) makes the error of Windows 0, so that comes after getting it.
+//Says more than the texts of TightOS do. Finding a variable of a thread (__thread) makes the error of Windows 0, so that comes after getting it.
 const char *FileSystem::LastErrorText(void)
 {
 	static __thread char sText[512];
@@ -439,7 +439,7 @@ static void SetTime(SYSFILETIME *pOut, const ushort Time[6])
 	pOut->uSecond = (byte)Time[5];
 }
 
-//False if the name is too long for TediOS.
+//False if the name is too long for TightOS.
 static bool SetInfo(SYSFILEINFO *pOut, const HOSTFILE *pFile)
 {
 	memset(pOut, 0, sizeof(SYSFILEINFO));
@@ -461,7 +461,7 @@ bool FileSystem::GetFileInfo(const char *sPath, SYSFILEINFO *pOut)
 	return HostGetInfo(sPath, &Found) && SetInfo(pOut, &Found);
 }
 
-//As in TediOS, *uPosition says where to go on. A thread has one listing open: when a call is for another place, like after the directories below this
+//As in TightOS, *uPosition says where to go on. A thread has one listing open: when a call is for another place, like after the directories below this
 //	one, it is opened again and read up to there.
 uint FileSystem::ReadDirectory(const char *sPath, uint *uPosition, SYSFILEINFO *pOut, uint uMaxCount)
 {
@@ -495,7 +495,7 @@ uint FileSystem::ReadDirectory(const char *sPath, uint *uPosition, SYSFILEINFO *
 	{
 		if(!SetInfo(&pOut[uCount++], &Next))
 		{
-			printf("The name is too long for TediOS: %s\\%s\n", sPath, Next.sName);
+			printf("The name is too long for TightOS: %s\\%s\n", sPath, Next.sName);
 			HostExit(1);
 		}
 		if(!HostFindNext(pFind, &Next))
@@ -543,7 +543,7 @@ const char *GetCurrentDirectory(void)
 	return NULL;
 }
 
-//A name of its own on each call, as in TediOS.
+//A name of its own on each call, as in TightOS.
 bool FileSystem::MakeTemporary(const char *sPath, char *sOut)
 {
 	static uint uCount;

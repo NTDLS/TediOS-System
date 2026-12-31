@@ -17,7 +17,7 @@
 struct CODEOPTIONS {
 	CODEOPTIONS(void) { this->bSystem = false; this->bLibrary = false; }
 
-	bool bSystem;		//For the build of TediOS itself, which finds the headers in Source: "Common/Forms/Forms.h" instead of <TediOS/Forms/Forms.h>.
+	bool bSystem;		//For the build of TightOS itself, which finds the headers in Source: "Common/Forms/Forms.h" instead of <TightOS/Forms/Forms.h>.
 	bool bLibrary;		//A library of it: its headers are also in the SDK, so they find the others as "../Forms/Forms.h".
 };
 

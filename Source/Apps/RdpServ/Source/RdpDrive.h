@@ -3,7 +3,7 @@
 #define _RDPSERV_RDPDRIVE_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    One drive of the client as a drive of TediOS, with a DriveServer. What applications here want becomes one or several requests to the client: "Server
+    One drive of the client as a drive of TightOS, with a DriveServer. What applications here want becomes one or several requests to the client: "Server
         Drive I/O Request" of the document MS-RDPEFS. They have the shape of those that a file system of Windows gets.
 
     Several can wait for their answers at once, and the thread of the session never waits for one of them. A job is what one application wants.

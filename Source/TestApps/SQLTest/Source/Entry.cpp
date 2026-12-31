@@ -198,12 +198,12 @@ static void TestValues(void)
 	Check(pDb, "SELECT length('h\xC3\xA9llo')", "5");
 	Check(pDb, "SELECT unicode('\xE2\x82\xAC')", "8364");
 	Check(pDb, "SELECT hex(char(8364))", "E282AC");
-	Check(pDb, "SELECT substr('TediOS', 2, 3)", "edi");
+	Check(pDb, "SELECT substr('TightOS', 2, 3)", "igh");
 	Check(pDb, "SELECT replace('a-b-c', '-', '+')", "a+b+c");
 	Check(pDb, "SELECT instr('database', 'base')", "5");
 	Check(pDb, "SELECT trim('  x  ') || '|'", "x|");
-	Check(pDb, "SELECT 'TediOS' LIKE 'tedi%', 'TediOS' GLOB 'tedi*'", "1");
-	Check(pDb, "SELECT 'TediOS' GLOB 'tedi*'", "0");
+	Check(pDb, "SELECT 'TightOS' LIKE 'tight%', 'TightOS' GLOB 'tight*'", "1");
+	Check(pDb, "SELECT 'TightOS' GLOB 'tight*'", "0");
 	Check(pDb, "SELECT quote('it''s')", "'it''s'");
 	Check(pDb, "SELECT hex(zeroblob(3))", "000000");
 	Check(pDb, "SELECT length(randomblob(1000))", "1000");

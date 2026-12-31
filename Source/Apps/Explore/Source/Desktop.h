@@ -48,8 +48,8 @@
 
 #define EXPLORE			"Explore"
 
-#define DESKTOP_CONTENTS	"Contents"
-#define DESKTOP_MENU		"Menu"
+#define DESKTOP_DIRECTORY	"Desktop"
+#define DESKTOP_TASKMENU	"TaskMenu"
 #define DESKTOP_TASKBAR		"Taskbar"
 #define DESKTOP_LAYOUT		"Layout.yaml"
 #define DESKTOP_SETTINGS	"Settings.yaml"
@@ -82,7 +82,7 @@ struct DesktopEntry {
 };
 
 namespace DesktopFiles {
-	//A directory next to Explore.bxe, like "C:\Apps\Explore\Menu". sSub NULL for the one that they are all in.
+	//A directory next to Explore.bxe, like "C:\Apps\Explore\TaskMenu". sSub NULL for the one that they are all in.
 	void Directory(const char *sSub, char *sOut);
 
 	//The volume in Settings.yaml. What it does not say stays as it is.

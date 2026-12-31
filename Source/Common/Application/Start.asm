@@ -1,4 +1,4 @@
-; Start of every TediOS application.
+; Start of every TightOS application.
 [BITS 64]
 DEFAULT REL
 SECTION .text

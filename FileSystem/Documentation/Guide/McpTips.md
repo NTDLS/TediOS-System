@@ -1,24 +1,24 @@
-# Tips for a language model on TediOS
+# Tips for a language model on TightOS
 
-What goes wrong most often when a language model works on TediOS, and how to avoid it. [McpServ](McpServ.md) has the tools themselves. The server tells every
+What goes wrong most often when a language model works on TightOS, and how to avoid it. [McpServ](McpServ.md) has the tools themselves. The server tells every
 model that connects to read this first.
 
 ## A test machine with the server on
 
-The MCP server is off as TediOS comes, and a model has no tools until it runs. By hand: type `start mcpserv` in Cmd.
+The MCP server is off as TightOS comes, and a model has no tools until it runs. By hand: type `start mcpserv` in Cmd.
 
 For tests without anybody at the keyboard, make an image with a `Startup.yaml` of its own. Build as usual first (`BuildEverything.bat`), then, in
-`TediOS-System`:
+`TightOS-System`:
 
 ```bat
-MD "%TEMP%\TediOSTest\System"
-COPY FileSystem\System\Startup.yaml "%TEMP%\TediOSTest\System\"
+MD "%TEMP%\TightOSTest\System"
+COPY FileSystem\System\Startup.yaml "%TEMP%\TightOSTest\System\"
 ```
 
 In that copy, set `enabled: true` for `McpServ.bxe`. Then:
 
 ```bat
-Tools\Bin\ImageBuilder.exe usb "%TEMP%\TediOSTest\test.img" 900 FileSystem ..\TediOS-Compilers\FileSystem ..\TediOS-Clangd\FileSystem ..\TediOS-VisualDev\FileSystem --over "%TEMP%\TediOSTest"
+Tools\Bin\ImageBuilder.exe usb "%TEMP%\TightOSTest\test.img" 900 FileSystem ..\TightOS-Compilers\FileSystem ..\TightOS-Clangd\FileSystem ..\TightOS-VisualDev\FileSystem --over "%TEMP%\TightOSTest"
 ```
 
 The directories are combined into the disk, and the files after `--over` replace those with the same name. No repository is changed.

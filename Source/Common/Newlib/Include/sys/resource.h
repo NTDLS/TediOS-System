@@ -1,8 +1,8 @@
 /*
     sys/resource.h of newlib, with the limits of a process. They can be read, but not changed. See Unix.cpp.
 */
-#ifndef _TEDIOS_SYS_RESOURCE_H_
-#define _TEDIOS_SYS_RESOURCE_H_
+#ifndef _TIGHTOS_SYS_RESOURCE_H_
+#define _TIGHTOS_SYS_RESOURCE_H_
 
 #include_next <sys/resource.h>
 

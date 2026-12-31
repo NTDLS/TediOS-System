@@ -17,7 +17,7 @@
 
 class Builder {
 public:
-	Builder(const String &Root, bool bDebug);	//The directory of TediOS, and which of the two builds.
+	Builder(const String &Root, bool bDebug);	//The directory of TightOS, and which of the two builds.
 	//bAll: the targets are all applications that exist, others in FileSystem are deleted. bClean: compiles everything in the repositories of the targets again.
 	void Build(List<BuildTarget *> &Targets, bool bAll, bool bClean);
 	//Those on demand that Build() left out with bAll, but that are there and can not start with the libraries as they are now. Their bDebug is the build that
@@ -54,6 +54,7 @@ private:
 	String GetCommonObjects(const String &Objects, const char *sObjectDirectory, const String &Name);
 	COMPILEROPTIONS GetSystemOptions(void);
 	bool MakeCode(const String &Directory);
+	void RequireVersion(const String &Directory, const char *sName);
 	String GetMadeOptions(void);
 	List<String> AddSources(const Toolchain &Tools, const String &Base, const String &Name, const String &ObjectDirectory, const COMPILEROPTIONS &Options,
 		const String &LastOptions = String(), const StringSet *pExcluded = NULL);
@@ -68,7 +69,7 @@ private:
 	bool IsArchiveCurrent(const Library *pLibrary);
 	String GetArchiveList(const Library *pLibrary);
 	Job *GetArchiveJob(const Library *pLibrary);
-	uint GetAbiNumber(const char *sName);			//TEDIOS_ABI_MAJOR, MINOR or CHECK.
+	uint GetAbiNumber(const char *sName);			//TIGHTOS_ABI_MAJOR, MINOR or CHECK.
 	String GetInterface(const Library *pLibrary);
 	String GetInterface(const BuildTarget *pKernel);
 	void AddSymbols(BuildTarget *pKernel);
@@ -99,7 +100,7 @@ private:
 	const Toolchain DriverTools;
 	String SourceDirectory;
 	String CommonDirectory;
-	List<String> CommonDirectories;	//That of TediOS, and those of applications outside of it.
+	List<String> CommonDirectories;	//That of TightOS, and those of applications outside of it.
 	String SharedDirectory;			//The objects that both builds use. All others are below it.
 	String ObjectsDirectory;
 	String SystemOptions;			//How the kernel, the drivers and the libraries are optimized. Projects say it themselves.
@@ -118,6 +119,7 @@ private:
 	List<BuildTarget *> Old;		//See OldTargets().
 	List<Job *> CompileJobs;
 	StringSet CompileOutputs;		//The index in CompileJobs of each object.
+	StringSet Versioned;			//The directories whose Resources.yaml has a version.
 	List<Job *> AssembleJobs;
 };
 

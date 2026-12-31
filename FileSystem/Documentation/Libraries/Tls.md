@@ -69,7 +69,7 @@ has to be told that it is the right one.
 #include "Common/Tls/TlsCertificate.h"
 
 TlsCertificate Certificate;
-if(!Certificate.Load(sCertificateFile, sKeyFile) && !(Certificate.Make("TediOS") && Certificate.Save(sCertificateFile, sKeyFile)))
+if(!Certificate.Load(sCertificateFile, sKeyFile) && !(Certificate.Make("TightOS") && Certificate.Save(sCertificateFile, sKeyFile)))
 {
 	printf("\n%s", Certificate.ErrorText());
 	return 1;
@@ -104,7 +104,7 @@ Encryption is only worth something if the other side is who it says it is. `Conn
 
 There is no way around it, not even for a test. Certificates that were withdrawn before their time (revoked) are not noticed.
 
-**The clock and the time zone must be right.** The dates are in UTC, which TediOS calculates with `timeZone` and `summerTime` in
+**The clock and the time zone must be right.** The dates are in UTC, which TightOS calculates with `timeZone` and `summerTime` in
 [Preferences.yaml](../API/Preferences.md). With a wrong zone, a certificate that was made a few hours ago can seem to be from the future.
 `ntptime` sets the clock.
 
@@ -128,4 +128,4 @@ application reads it with its first connection. Everybody who has the key of a r
 
 `Source/Common/OpenSSL` is the library itself, also for applications with [Newlib](Newlib.md) that want all of it, like [curl](../Guide/Applications.md#curl):
 their `Library.txt` or `Application.txt` has the line `uses OpenSSL`. It is an archive, so what uses it gets its own copy of the parts that it needs.
-`README.txt` there has the version, the two changes for TediOS and how to update it.
+`README.txt` there has the version, the two changes for TightOS and how to update it.

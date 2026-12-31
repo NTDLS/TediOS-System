@@ -1,8 +1,8 @@
 /*
     How large a disk is, and how much of it is free. See Unix.cpp.
 */
-#ifndef _TEDIOS_SYS_STATVFS_H_
-#define _TEDIOS_SYS_STATVFS_H_
+#ifndef _TIGHTOS_SYS_STATVFS_H_
+#define _TIGHTOS_SYS_STATVFS_H_
 
 #include <sys/types.h>
 

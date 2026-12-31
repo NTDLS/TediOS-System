@@ -29,7 +29,7 @@ uint ListProcesses(PROCESSINFO *pOut, uint uMaxCount);		//All of them, also thos
 uint GetProcessId(void);
 bool IsFormApplication(const char *sPath);		//The file is an application with forms, for a desktop: it uses the library Forms.
 
-//Why an application did not start, to put after its name: "was built for another version of TediOS". uResult is what RunApplication() or
+//Why an application did not start, to put after its name: "was built for another version of TightOS". uResult is what RunApplication() or
 //	StartApplication() returned. The text is replaced by the next call.
 const char *StartErrorText(uint uResult);
 
@@ -78,11 +78,11 @@ bool FindApplication(const char *sName, char *sOut);
 //The same for a batch file, which the shell runs. BATCH_EXTENSION (".BAT") is added if the name has no extension.
 bool FindBatchFile(const char *sName, char *sOut);
 
-//Finds a file or directory that comes with TediOS, like "System\Fonts": next to one of the directories that this application is in
-//	("D:\Apps\Paint\Paint.bxe" gives "D:\System\Fonts"), or else on the disk that TediOS started from, C:, the CD or X:. sOut must have room for APPLICATION_MAX_PATH characters.
+//Finds a file or directory that comes with TightOS, like "System\Fonts": next to one of the directories that this application is in
+//	("D:\Apps\Paint\Paint.bxe" gives "D:\System\Fonts"), or else on the disk that TightOS started from, C:, the CD or X:. sOut must have room for APPLICATION_MAX_PATH characters.
 bool FindSystemFile(const char *sName, char *sOut);
 
-//An application that comes with TediOS by its name: "Paint" is Apps\Paint\Paint.bxe, and "Edit" is Apps\Edit.bxe, on a disk of
+//An application that comes with TightOS by its name: "Paint" is Apps\Paint\Paint.bxe, and "Edit" is Apps\Edit.bxe, on a disk of
 //	FindSystemFile(). Those with forms have a directory of their own. Then in Services: "WebServ" is Services\WebServ\WebServ.bxe, and "SshServ" is Services\SshServ.bxe.
 bool FindSystemApplication(const char *sName, char *sOut);
 

@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "ImageBuilder"
+  publisher: "NetworkDLS"
+  description: "Makes the images that TightOS starts from."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/ImageBuilder_16.png, Icons/ImageBuilder_32.png]

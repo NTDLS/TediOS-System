@@ -85,7 +85,7 @@ bool ScanScreen::Run(void)
 bool ScanScreen::Check(void)
 {
 	char sText[64];
-	this->DrawBackground("TediOS ScanDisk");
+	this->DrawBackground("TightOS ScanDisk");
 	snprintf(sText, sizeof(sText), "ScanDisk is now checking the following areas of drive %c:", this->pChecker->Drive());
 	this->DrawText(4, WHITE, sText);
 	this->ClearButtons();
@@ -160,7 +160,7 @@ uint ScanScreen::ShowResult(void)
 	char sText[96];
 	const uint uProblems = this->pChecker->ProblemCount();
 
-	this->DrawBackground("TediOS ScanDisk");
+	this->DrawBackground("TightOS ScanDisk");
 	snprintf(sText, sizeof(sText), "ScanDisk has checked the following areas of drive %c:", this->pChecker->Drive());
 	this->DrawText(4, WHITE, sText);
 	this->DrawAreas();
@@ -227,7 +227,7 @@ uint ScanScreen::Ask(uint uProblem)
 
 	char sTitle[64];
 	snprintf(sTitle, sizeof(sTitle), "Problem on drive %c", this->pChecker->Drive());
-	this->DrawBackground("TediOS ScanDisk");
+	this->DrawBackground("TightOS ScanDisk");
 	this->ClearButtons();
 	if(bLost)
 	{
@@ -260,7 +260,7 @@ void ScanScreen::ShowError(uint uProblem, const char *sError)
 {
 	char sText[128];
 	snprintf(sText, sizeof(sText), "This was not repaired: %s.", sError);
-	this->DrawBackground("TediOS ScanDisk");
+	this->DrawBackground("TightOS ScanDisk");
 	this->ClearButtons();
 	this->AddButton("OK");
 	this->ShowBox("Not repaired", this->pChecker->GetProblem(uProblem)->sText, sText);
@@ -271,11 +271,11 @@ void ScanScreen::ShowError(uint uProblem, const char *sError)
 bool ScanScreen::AskRecover(char cDrive, const char *sDisk)
 {
 	char sText[256];
-	snprintf(sText, sizeof(sText), "There is no drive %c. But %s looks like a TediOS disk with a damaged superblock. That is why it has no letter.",
+	snprintf(sText, sizeof(sText), "There is no drive %c. But %s looks like a TightOS disk with a damaged superblock. That is why it has no letter.",
 		cDrive, sDisk);
 
 	Console::HideCursor();
-	this->DrawBackground("TediOS ScanDisk");
+	this->DrawBackground("TightOS ScanDisk");
 	this->ClearButtons();
 	this->AddButton("Fix It");
 	this->AddButton("Don't Fix It");
@@ -298,7 +298,7 @@ bool ScanScreen::ScanSurface(void)
 	}
 
 	char sText[96];
-	this->DrawBackground("TediOS ScanDisk");
+	this->DrawBackground("TightOS ScanDisk");
 	snprintf(sText, sizeof(sText), "ScanDisk is now reading every block of drive %c.", this->pChecker->Drive());
 	this->DrawText(4, WHITE, sText);
 
@@ -417,7 +417,7 @@ void ScanScreen::DrawSurfaceCell(SurfaceScan *pScan, uint uCell, bool bDone)
 void ScanScreen::ShowDetails(void)
 {
 	char sTitle[64];
-	snprintf(sTitle, sizeof(sTitle), "TediOS ScanDisk: details of drive %c:", this->pChecker->Drive());
+	snprintf(sTitle, sizeof(sTitle), "TightOS ScanDisk: details of drive %c:", this->pChecker->Drive());
 	const uint uRows = this->uHeight - DETAILS_TOP - 3;
 	uint uTop = 0;
 

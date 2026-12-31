@@ -3,19 +3,19 @@
 #define _INSTALLER_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Puts TediOS on a formatted disk, so that the PC can start from it. The Install application uses it, with a screen or from the
+    Puts TightOS on a formatted disk, so that the PC can start from it. The Install application uses it, with a screen or from the
         command line, and so can any other tool. It has no screen of its own, and does not ask anything. To install on a new disk, format it
         first with PhysicalDisks::Format().
 
-        - Everything that is on the disk of TediOS is copied, with all directories.
+        - Everything that is on the disk of TightOS is copied, with all directories.
         - In System, Development and Documentation the files that are there already are replaced. Only Startup.yaml, Associations.yaml, Network.yaml, Wifi.yaml and
           Preferences.yaml stay as they are: those are the user's. So do the files of System\Themes.
         - In Apps and Services the applications are replaced, but not what is with them, like their settings and the shortcuts of Desktop. Of that, and in all other
           directories, only the files that are not there yet are copied: the others are the user's now.
         - The kernel goes to \KERNEL.BIN.
         - The boot loader, boot\DISKBOOT.BIN, goes to the space that the disk reserves for it.
-    Everything comes from the TediOS CD if it is in the drive, and otherwise from another disk that has TediOS, like the USB stick that
-        it started from. It can also be used to update TediOS.
+    Everything comes from the TightOS CD if it is in the drive, and otherwise from another disk that has TightOS, like the USB stick that
+        it started from. It can also be used to update TightOS.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -37,10 +37,10 @@ typedef void (*INSTALLPROGRESS)(uint uPercent, const char *sWhat, void *pUserDat
 
 class Installer {
 public:
-	//Does the disk have what TediOS is installed from: the kernel and the boot loader?
-	static bool HasTediOS(char cDisk);
+	//Does the disk have what TightOS is installed from: the kernel and the boot loader?
+	static bool HasTightOS(char cDisk);
 
-	//Where TediOS comes from: the CD if it is in the drive, otherwise the first other disk that has it, not cTarget. 0 if there is none.
+	//Where TightOS comes from: the CD if it is in the drive, otherwise the first other disk that has it, not cTarget. 0 if there is none.
 	static char FindSource(char cTarget);
 
 	//Copies everything from cSource to the formatted disk cTarget. pProgress can be NULL. False with the reason in sError.

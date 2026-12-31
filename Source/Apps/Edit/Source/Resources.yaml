@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "Edit"
+  publisher: "NetworkDLS"
+  description: "Video mode text edit for the console. Remember msedit?"
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Edit_16.png, Icons/Edit_32.png]

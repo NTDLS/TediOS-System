@@ -37,7 +37,7 @@ typedef struct _tag_Task {
 	uint uForm;						//The one to bring to the front, 0 if it has none.
 	char sTitle[FORM_TITLE_SIZE];	//Of that form.
 	int iCpu;						//Thousandths of all CPUs together, since the last time.
-	bool bSystem;					//The desktop and what started it: TediOS needs them.
+	bool bSystem;					//The desktop and what started it: TightOS needs them.
 } TASK;
 
 class Tasks {

@@ -7,7 +7,7 @@
         Desktop, which Desktop and Explore both write:
 
         pinned:
-          - path: 'Menu\Browser.lnk'        A path without a disk is in the directory of Explore.
+          - path: 'TaskMenu\Browser.lnk'        A path without a disk is in the directory of Explore.
           - path: 'C:\Files\Notes.txt'
             name: 'My notes'                Displayed instead of the name of the file.
 

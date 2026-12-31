@@ -1,6 +1,6 @@
 # FileServ protocol
 
-`fileserv` lets another system manage the files of TediOS over the network. FileTransfer, in `Tools/FileTransfer`,
+`fileserv` lets another system manage the files of TightOS over the network. FileTransfer, in `Tools/FileTransfer`,
 is the application for Windows that uses it.
 
 ```
@@ -35,7 +35,7 @@ says it in words. Paths are complete, like `C:\Folder\File.txt`; a backslash at 
 | 13 | `MSG_WRITE` | uint handle, block of bytes (at most 65,536) | nothing |
 | 14 | `MSG_CLOSE` | uint handle, bool keep | nothing |
 | 15 | `MSG_HASH` | string path | 20 bytes, the SHA1 of the file |
-| 16 | `MSG_SYSTEM` | nothing | uint version of TediOS (Major in the upper 16 bits, Minor in the lower), string address, uint CPUs, 8 bytes memory, 8 bytes memory used, uint milliseconds since the start, uint clients |
+| 16 | `MSG_SYSTEM` | nothing | uint version of TightOS (Major in the upper 16 bits, Minor in the lower), string address, uint CPUs, 8 bytes memory, 8 bytes memory used, uint milliseconds since the start, uint clients |
 
 A disk type is 1 for a hard disk, 2 for a CD and 3 for the boot disk. An entry is: string name, uint attributes (1 used,
 2 directory, 4 read-only), 8 bytes size (0 for directories), then the times it was created and modified, 8 bytes each: `ushort`
@@ -90,28 +90,28 @@ In `Source/Apps/FileServ/Source/Protocol.h`:
 
 `Tools/FileTransfer` is in the .NET 10 solution `Tools/TOSTools.slnx`. `BuildTools.bat` builds it into `Tools\Bin`.
 
-- `Protocol` is a library with `TediConnection`: `ConnectAsync()`, then a method for each message, and `DownloadAsync()`
+- `Protocol` is a library with `TightConnection`: `ConnectAsync()`, then a method for each message, and `DownloadAsync()`
   and `UploadAsync()` with progress and cancelling. One request at a time.
 - `App` is the application, laid out like Explorer: disks and directories on the left, the directory on the right, transfers below.
   Download, upload (files, directories, by dragging them from Explorer, or by pasting files copied in Explorer), new directory,
-  rename in place (F2), delete, cut, copy and paste on TediOS (copies on the server), dragging inside it to move (Ctrl
+  rename in place (F2), delete, cut, copy and paste on TightOS (copies on the server), dragging inside it to move (Ctrl
   to copy), opening a file with its Windows application, and the system information. Transfers use a second connection,
   so browsing goes on meanwhile. `FileTransfer [address[:port] [directory]]` connects at the start. It remembers the
   addresses, never the password. Dragging files out of it into Explorer is not possible yet: use Download.
 - `Cli` is `tft.exe`, for scripts and builds: `tft [options] <command> [arguments]`, one command per run, or
   `tft script <file>` for many on one connection. The commands are `disks`, `ls`, `info`, `get`, `put`, `update`, `mkdir`, `rm`,
   `mv`, `cp`, `hash`, `sysinfo` and `script`; `tft help` explains them. The system comes from `--server host[:port]`
-  or `TEDIOS_SERVER`, the password from `--password` or `TEDIOS_PASSWORD`.
+  or `TIGHTOS_SERVER`, the password from `--password` or `TIGHTOS_PASSWORD`.
   - `-r` takes directories with everything in them.
   - Something that is there already is an error, unless `-y` replaces it or `-n` skips it.
   - `--verify` compares the SHA1 on both sides after each file.
-  - `*` and `?` work in the last part of a path, on TediOS and on Windows.
+  - `*` and `?` work in the last part of a path, on TightOS and on Windows.
   - A target that is a directory, or ends with `\`, gets what is copied into it, and missing directories are created.
   - A download goes to `name.tft-part` first, so a broken one never replaces a file.
   - `update` copies what is not the same from the `FileSystem` of a repository, but only if its applications can start there, see
-    [Running](../Guide/Running.md#a-new-application-in-a-running-tedios).
+    [Running](../Guide/Running.md#a-new-application-in-a-running-tightos).
   - Exit codes: 0 done, 1 wrong usage, 2 failed, 3 could not connect, 130 Ctrl+C. Example:
     `tft -s 192.168.1.50 -p secret put -r -y FileSystem\Apps\*.bxe C:\Apps`.
-- `Test` tries every message against a TediOS that runs `fileserv`:
+- `Test` tries every message against a TightOS that runs `fileserv`:
   `dotnet run --project Test -- <address> [port] [password] [--keep]`. It works in `C:\TFTEST`, which it deletes at the
   end unless `--keep` is given, and its exit code is the number of checks that failed.

@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "DiskMan"
+  publisher: "NetworkDLS"
+  description: "Disk and partiton manager."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/DiskMan_16.png, Icons/DiskMan_32.png]

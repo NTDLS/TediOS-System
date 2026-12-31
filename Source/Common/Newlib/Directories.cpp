@@ -70,7 +70,7 @@ bool Newlib::GetPath(const char *sPath, char *sOut)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//A number for the file. TediOS has none, so it comes from the path: the same file has the same one, and two files nearly always have another.
+//A number for the file. TightOS has none, so it comes from the path: the same file has the same one, and two files nearly always have another.
 static ino_t GetNumber(const char *sFullPath)
 {
 	ui64 uHash = 0xCBF29CE484222325ull;
@@ -149,7 +149,7 @@ int access(const char *sPath, int iMode)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//TediOS can not change if a file is read-only, and an application needs no permission to run. So this only fails if the file is not there, or if it
+//TightOS can not change if a file is read-only, and an application needs no permission to run. So this only fails if the file is not there, or if it
 //	should become read-only.
 int chmod(const char *sPath, mode_t iMode)
 {
@@ -179,7 +179,7 @@ mode_t umask(mode_t iMask)
 }
 
 //There are no links to read.
-//TediOS has no links. This is the error of POSIX for that.
+//TightOS has no links. This is the error of POSIX for that.
 int link(const char *, const char *)
 {
 	return Newlib::Fail(EPERM);
@@ -311,7 +311,7 @@ int fstatat(int iDirectory, const char *__restrict sPath, struct stat *__restric
 	return PathAt(iDirectory, sPath, sFullPath, sizeof(sFullPath)) ? stat(sFullPath, pOut) : -1;
 }
 
-//TediOS keeps when a file was changed, the second of the two times. The file must be closed.
+//TightOS keeps when a file was changed, the second of the two times. The file must be closed.
 int utimensat(int iDirectory, const char *sPath, const struct timespec pTimes[2], int)
 {
 	char sFullPath[APPLICATION_MAX_PATH];
@@ -494,7 +494,7 @@ extern "C" char *realpath(const char *__restrict sPath, char *__restrict sOut)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-struct __TediOS_Directory {
+struct __TightOS_Directory {
 	char sPath[APPLICATION_MAX_PATH];
 	uint uPosition;			//For the kernel: after the entries that were read.
 	SYSFILEINFO Entries[READ_ENTRIES];

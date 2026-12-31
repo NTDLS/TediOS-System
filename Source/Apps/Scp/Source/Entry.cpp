@@ -6,7 +6,7 @@
     Copies files from and to another system, over SSH: "scp [-r] [-p] [-P port] from... to". One side has the name of the server before a colon:
         "scp C:\Notes.txt user@host:Documents/". It uses SFTP, like the scp of OpenSSH since 9.0. See SshLogin.h for what it keeps.
 
-    A single letter before the colon is a disk of this system. After "host:" the path is one of the server, also with a disk if that is a TediOS:
+    A single letter before the colon is a disk of this system. After "host:" the path is one of the server, also with a disk if that is a TightOS:
         "scp host:C:/Apps/Calc/Calc.bxe ."
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -63,7 +63,7 @@ static int ShowUsage(void)
 		"  scp C:\\Notes.txt user@host:Documents/\n"
 		"  scp -r user@host:project C:\\Temp\n"
 		"  scp user@host:*.txt .\n"
-		"  scp Edit.bxe user@tedios:C:/Apps/\n");
+		"  scp Edit.bxe user@tightos:C:/Apps/\n");
 	return 1;
 }
 

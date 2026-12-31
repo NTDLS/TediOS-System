@@ -9,7 +9,7 @@ option -ffunction-sections
 option -fdata-sections
 option -Wa,-mrelax-relocations=no
 
-define __TediOS__=1
+define __TightOS__=1
 
 user-include Config
 user-include Original\include

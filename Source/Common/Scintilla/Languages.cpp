@@ -58,7 +58,7 @@ static const char gBashWords[] =
 	"case cd do done echo elif else esac eval exec exit export false fi for function if in local printf read readonly return select set "
 	"shift source test then trap true until unset while";
 
-//Of TediOS and of Windows, with what follows an IF or a FOR.
+//Of TightOS and of Windows, with what follows an IF or a FOR.
 static const char gBatchWords[] =
 	"assoc call cd chdir choice cli cls cmd color copy date defined del delims dir disabledelayedexpansion disableextensions do "
 	"driver drivers echo else enabledelayedexpansion enableextensions endlocal eol equ erase errorlevel exist exit fc find findstr "

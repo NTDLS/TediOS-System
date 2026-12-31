@@ -27,7 +27,7 @@
 #define ANSWER_FAILED			0x0002
 
 #define FORMAT_UNICODE			13		//CF_UNICODETEXT of Windows.
-#define FORMAT_FILES			0xC0F1	//Of TediOS. Names count for formats above 0xC000, and not numbers.
+#define FORMAT_FILES			0xC0F1	//Of TightOS. Names count for formats above 0xC000, and not numbers.
 #define FORMAT_FILES_NAME		"FileGroupDescriptorW"
 #define FORMAT_SHORT_NAME		32		//Bytes of the name of a format, if not both sides know long ones. Too short for that of files.
 #define CAPABILITY_CLIPBOARD	1
@@ -187,7 +187,7 @@ void RdpClipboard::Ask(void)
 	this->uAskAt = 0;
 }
 
-//Tells the client when somebody has copied something in TediOS.
+//Tells the client when somebody has copied something in TightOS.
 void RdpClipboard::CheckOwn(void)
 {
 	const uint uNow = Clipboard::Changes();
@@ -549,7 +549,7 @@ void RdpClipboard::HandleFormats(void)
 	}
 	if(!uFound)
 	{
-		return; //A picture. What is in the clipboard of TediOS stays.
+		return; //A picture. What is in the clipboard of TightOS stays.
 	}
 	this->uTellAt = 0;
 	this->uFormat = uFound;

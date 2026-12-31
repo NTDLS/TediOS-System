@@ -627,7 +627,7 @@ bool HttpSession::Begin(uint uNewStatus, const char *sType, ui64 uLength, const 
 		snprintf(sLength, sizeof(sLength), "Content-Length: %llu\r\n", uLength);
 	}
 	const bool bType = sType && !bEmpty;
-	const uint uHeader = snprintf((char *)this->OutBuffer, HTTP_HEADER_BUFFER, "HTTP/1.1 %u %s\r\nServer: TediOS\r\n%s%s%s%s%sConnection: %s\r\n\r\n",
+	const uint uHeader = snprintf((char *)this->OutBuffer, HTTP_HEADER_BUFFER, "HTTP/1.1 %u %s\r\nServer: TightOS\r\n%s%s%s%s%sConnection: %s\r\n\r\n",
 		uNewStatus, HttpStatusText(uNewStatus), bType ? "Content-Type: " : "", bType ? sType : "", bType ? "\r\n" : "", sLength,
 		sMore ? sMore : "", this->bKeepAlive ? "keep-alive" : "close");
 	if(uHeader >= HTTP_HEADER_BUFFER)

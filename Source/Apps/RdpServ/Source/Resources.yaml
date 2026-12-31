@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "RdpServ"
+  publisher: "NetworkDLS"
+  description: "Remote Desktop server, to use this system from another one."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/RdpServ_16.png, Icons/RdpServ_32.png]

@@ -24,10 +24,15 @@
 #define SETUP_STUB_MAX		(32 * 1024 * 1024)
 #define SETUP_ICON_MAX		(1024 * 1024)		//Of all sizes together.
 
+//The ways of "replace:", other than "always".
+#define REPLACE_MODES	3
+static const char *const gReplaceModes[REPLACE_MODES] = { "newer", "never", "ask" };
+
 typedef struct _tag_Compiler {
 	ZipWriter Zip;
 	SetupActions Targets;		//The paths in the application's directory, to find one that is there twice.
 	DataText Keep;				//The lines of "keep:" of the manifest.
+	DataText Replace[REPLACE_MODES];	//Those of "newer:", "never:" and "ask:".
 	SETUPMESSAGE Message;
 	void *pUser;
 	char *sWhy;
@@ -69,8 +74,13 @@ static bool OnlyKeys(COMPILER *pCompiler, const DataNode *pNode, const char *con
 	return true;
 }
 
-//sSource is a file, sTarget its path in the directory of the application.
-static bool AddFile(COMPILER *pCompiler, const char *sSource, const char *sTarget, bool bKeep)
+static bool AddListed(DataText *pList, const char *sTarget)
+{
+	return SetupFiles::AddText(pList, "  - ") && SetupFiles::AddQuoted(pList, sTarget) && SetupFiles::AddText(pList, "\r\n");
+}
+
+//sSource is a file, sTarget its path in the directory of the application. iReplace: an index of gReplaceModes, -1 for always.
+static bool AddFile(COMPILER *pCompiler, const char *sSource, const char *sTarget, bool bKeep, int iReplace)
 {
 	if(!SetupFiles::ValidTarget(sTarget) || strcmpi(sTarget, SETUP_MANIFEST) == 0 || strcmpi(sTarget, SETUP_LICENSE) == 0 || strcmpi(sTarget, SETUP_UNINSTALL_FILE) == 0)
 	{
@@ -90,8 +100,8 @@ static bool AddFile(COMPILER *pCompiler, const char *sSource, const char *sTarge
 	{
 		return Fail(pCompiler, pCompiler->Zip.ErrorText(), sSource);
 	}
-	if(!pCompiler->Targets.Add(SETUP_FILE, sTarget) || (bKeep && !(SetupFiles::AddText(&pCompiler->Keep, "  - ")
-		&& SetupFiles::AddQuoted(&pCompiler->Keep, sTarget) && SetupFiles::AddText(&pCompiler->Keep, "\r\n"))))
+	if(!pCompiler->Targets.Add(SETUP_FILE, sTarget) || (bKeep && !AddListed(&pCompiler->Keep, sTarget))
+		|| (iReplace >= 0 && !AddListed(&pCompiler->Replace[iReplace], sTarget)))
 	{
 		return Fail(pCompiler, "there is not enough memory", sTarget);
 	}
@@ -99,7 +109,7 @@ static bool AddFile(COMPILER *pCompiler, const char *sSource, const char *sTarge
 }
 
 //Every file in sSource that fits sPattern, NULL for all of them and those in its directories. sTarget can be "".
-static bool AddDirectory(COMPILER *pCompiler, const char *sSource, const char *sTarget, const char *sPattern, bool bKeep, uint uDepth)
+static bool AddDirectory(COMPILER *pCompiler, const char *sSource, const char *sTarget, const char *sPattern, bool bKeep, int iReplace, uint uDepth)
 {
 	if(uDepth > SETUP_MAX_DEPTH)
 	{
@@ -120,12 +130,12 @@ static bool AddDirectory(COMPILER *pCompiler, const char *sSource, const char *s
 		snprintf(sTo, sizeof(sTo), "%s%s%s", sTarget, sTarget[0] ? "\\" : "", Info.sName);
 		if(Info.uAttributes & FILEATTRIB_DIRECTORY)
 		{
-			if(!sPattern && !AddDirectory(pCompiler, sFrom, sTo, NULL, bKeep, uDepth + 1))
+			if(!sPattern && !AddDirectory(pCompiler, sFrom, sTo, NULL, bKeep, iReplace, uDepth + 1))
 			{
 				return false;
 			}
 		}
-		else if((!sPattern || FileSystem::MatchesPattern(Info.sName, sPattern)) && !AddFile(pCompiler, sFrom, sTo, bKeep))
+		else if((!sPattern || FileSystem::MatchesPattern(Info.sName, sPattern)) && !AddFile(pCompiler, sFrom, sTo, bKeep, iReplace))
 		{
 			return false;
 		}
@@ -147,7 +157,7 @@ static void SourcePath(const char *sScriptDirectory, const char *sPath, char *sO
 	{
 		*pChar = (*pChar == '/') ? '\\' : *pChar;	//As scripts written on Windows may have it.
 	}
-	//Without "." and "..": TediOS does not take them in a path, the shell takes them out before it asks for a file.
+	//Without "." and "..": TightOS does not take them in a path, the shell takes them out before it asks for a file.
 	char sNormal[APPLICATION_MAX_PATH];
 	if(FullPath(sOut, sNormal))
 	{
@@ -158,7 +168,7 @@ static void SourcePath(const char *sScriptDirectory, const char *sPath, char *sO
 //One item of "files:".
 static bool AddFiles(COMPILER *pCompiler, const DataNode *pItem, const char *sScriptDirectory)
 {
-	static const char *const sKeys[] = { "from", "to", "keep", NULL };
+	static const char *const sKeys[] = { "from", "to", "keep", "replace", NULL };
 	const char *sFrom = TextOf(pItem, "from");
 	const char *sTo = TextOf(pItem, "to");
 	const bool bKeep = IsTrue(TextOf(pItem, "keep"));
@@ -169,6 +179,23 @@ static bool AddFiles(COMPILER *pCompiler, const DataNode *pItem, const char *sSc
 	if(!sFrom || !sFrom[0])
 	{
 		snprintf(pCompiler->sWhy, SETUP_WHY_SIZE, "Line %u: an item of files has no \"from\".", pItem->Line());
+		return false;
+	}
+
+	const char *sReplace = TextOf(pItem, "replace");
+	int iReplace = -1;
+	for(int iMode = 0; sReplace && iMode < REPLACE_MODES; iMode++)
+	{
+		iReplace = (strcmpi(sReplace, gReplaceModes[iMode]) == 0) ? iMode : iReplace;
+	}
+	if(sReplace && iReplace < 0 && strcmpi(sReplace, "always") != 0)
+	{
+		snprintf(pCompiler->sWhy, SETUP_WHY_SIZE, "Line %u: \"replace\" is always, newer, never or ask.", pItem->Line());
+		return false;
+	}
+	if(sReplace && bKeep)
+	{
+		snprintf(pCompiler->sWhy, SETUP_WHY_SIZE, "Line %u: a kept file is never replaced, leave \"replace\" or \"keep\" out.", pItem->Line());
 		return false;
 	}
 
@@ -189,7 +216,7 @@ static bool AddFiles(COMPILER *pCompiler, const DataNode *pItem, const char *sSc
 
 	char sTarget[APPLICATION_MAX_PATH];
 	snprintf(sTarget, sizeof(sTarget), "%s", sTo ? sTo : "");
-	//"\..." is a place on the disk that TediOS started from, outside the directory of the application.
+	//"\..." is a place on the disk that TightOS started from, outside the directory of the application.
 	if(sTarget[0] == '\\')
 	{
 		const char *sRelative = sTarget + 1;
@@ -208,12 +235,12 @@ static bool AddFiles(COMPILER *pCompiler, const DataNode *pItem, const char *sSc
 	}
 	if(SetupFiles::IsDirectory(sPath))
 	{
-		return AddDirectory(pCompiler, sPath, sTarget, (sPattern[0] && strcmp(sPattern, "*") != 0) ? sPattern : NULL, bKeep, 0);
+		return AddDirectory(pCompiler, sPath, sTarget, (sPattern[0] && strcmp(sPattern, "*") != 0) ? sPattern : NULL, bKeep, iReplace, 0);
 	}
 	//One file: "to" is its directory.
 	char sFile[APPLICATION_MAX_PATH];
 	snprintf(sFile, sizeof(sFile), "%s%s%s", sTarget, uLength ? "\\" : "", sPath + LastIndexOf(sPath, '\\') + 1);
-	return AddFile(pCompiler, sPath, sFile, bKeep);
+	return AddFile(pCompiler, sPath, sFile, bKeep, iReplace);
 }
 
 //"readme:" is installed next to the application, unless "files:" has it already. "license:" only goes into the setup file.
@@ -228,7 +255,7 @@ static bool AddTexts(COMPILER *pCompiler, const char *sReadme, const char *sLice
 		{
 			return Fail(pCompiler, "it is not there", sReadme);
 		}
-		if(pCompiler->Targets.Find(sName) < 0 && !AddFile(pCompiler, sPath, sName, false))
+		if(pCompiler->Targets.Find(sName) < 0 && !AddFile(pCompiler, sPath, sName, false, -1))
 		{
 			return false;
 		}
@@ -610,7 +637,7 @@ static bool AddRegistrations(COMPILER *pCompiler, const DataNode *pRoot, DataTex
 	uint uMinor;
 	if(sRequires && !SetupFiles::ReadVersion(sRequires, &uMajor, &uMinor))
 	{
-		return Fail(pCompiler, "\"requires\" is a version of TediOS, like 1.2", sRequires);
+		return Fail(pCompiler, "\"requires\" is a version of TightOS, like 1.2", sRequires);
 	}
 	for(uint uScript = 5; uScript < 7; uScript++)
 	{
@@ -727,6 +754,15 @@ static bool CompileScript(COMPILER *pCompiler, const DataDocument *pDocument, co
 	if(bOk && pCompiler->Keep.uLength)
 	{
 		bOk = SetupFiles::AddText(&Manifest, "keep:\r\n") && Manifest.Add(pCompiler->Keep.sText, pCompiler->Keep.uLength);
+	}
+	for(uint uMode = 0; uMode < REPLACE_MODES && bOk; uMode++)
+	{
+		const DataText *pList = &pCompiler->Replace[uMode];
+		if(pList->uLength)
+		{
+			bOk = SetupFiles::AddText(&Manifest, gReplaceModes[uMode]) && SetupFiles::AddText(&Manifest, ":\r\n")
+				&& Manifest.Add(pList->sText, pList->uLength);
+		}
 	}
 	bOk = bOk && FileSystem::MakeTemporary(sBeside, sManifest) && SetupFiles::WriteText(sManifest, &Manifest);
 	Manifest.Free();

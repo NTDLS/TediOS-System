@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "Notes"
+  publisher: "NetworkDLS"
+  description: "Notes."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Notes_16.png, Icons/Notes_32.png]

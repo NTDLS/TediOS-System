@@ -67,7 +67,7 @@ void Taskbar::OnBarShowDesktop(Component *pSender)
 void Taskbar::OnBarOpenMenuDirectory(Component *pSender)
 {
 	char sDirectory[APPLICATION_MAX_PATH];
-	DesktopFiles::Directory(DESKTOP_MENU, sDirectory);
+	DesktopFiles::Directory(DESKTOP_TASKMENU, sDirectory);
 	this->OpenPath(sDirectory);
 }
 

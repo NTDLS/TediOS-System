@@ -47,7 +47,7 @@ static const char gInstructions[] =
 	"the system and its API as .md files: start with C:\\Documentation\\Guide\\README.md, and use search_files there before you guess.\n"
 	"- run_command runs any command of the shell and gives its text: dir, copy, del, git, g++ and so on. \"help\" lists its commands.\n"
 	"- To build an application in the system: With Visual Dev installed: g++ Main.cpp @\\Apps\\VisualDev\\Development\\SDK.rsp -o Main.bxe (with -g to debug it by lines). Its headers are "
-	"<TediOS/API.h>, <TediOS/Forms/Forms.h> and so on, C:\\Apps\\VisualDev\\Development\\Examples has an example, and a normal main() with the C and C++ library works too.\n"
+	"<TightOS/API.h>, <TightOS/Forms/Forms.h> and so on, C:\\Apps\\VisualDev\\Development\\Examples has an example, and a normal main() with the C and C++ library works too.\n"
 	"- The graphical interface consists of forms (windows). Read them with read_form, which is faster and more exact than screenshot. Click by text where you can.\n"
 	"- Source code: outline_file and read_section read a part of a large file. For C and C++, find_definition, find_references and list_symbols know what a name means, and "
 	"check_file has the errors without a build. edit_files changes several places at once, all or none.\n"
@@ -257,7 +257,7 @@ void McpSession::Initialize(const DataNode *pParameters, JsonWriter *pJson)
 	pJson->EndObject();
 	pJson->EndObject();
 	pJson->BeginObject("serverInfo");
-	pJson->AddText("name", "tedios");
+	pJson->AddText("name", "tightos");
 	pJson->AddText("title", OS_NAME);
 	pJson->AddText("version", OS_VERSION);
 	pJson->EndObject();

@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "ImageView"
+  publisher: "NetworkDLS"
+  description: "Defacto TightOS image viewer."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/ImageView_16.png, Icons/ImageView_32.png]

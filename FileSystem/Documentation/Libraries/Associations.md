@@ -13,10 +13,6 @@ associations:
   - extensions: [wav]
     applications: [Player]
 
-  # SQLite databases
-  - extensions: [db]
-    applications: [SQLStudio]
-
   # Markdown
   - extensions: [md]
     applications: [MarkDown, Notepad]
@@ -38,7 +34,7 @@ associations:
 The first association that has the extension is used. To add one, add another `- extensions:` with its `applications:` below the others. The file is
 read again each time something is opened, so a change works at once.
 
-It is `System\Associations.yaml` on the disk of the application, or else the one on the disk that TediOS started from, `C:`, the CD or the boot
+It is `System\Associations.yaml` on the disk of the application, or else the one on the disk that TightOS started from, `C:`, the CD or the boot
 disk. It comes from `FileSystem\System` of the source. `install` does not replace one that is there.
 
 ## The icons of files
@@ -67,7 +63,7 @@ A double click on a file that has no application displays the same form. So does
 `Associations.yaml` has a mistake, after a message that says what is wrong and on which line.
 
 With *Always use this app* the choice goes into `Associations.yaml`: the app becomes the first one for the extension, and the applications that it
-had stay in the submenu. TediOS writes the whole file again for that, so comments and anything else that you added to it are lost. A file with a
+had stay in the submenu. TightOS writes the whole file again for that, so comments and anything else that you added to it are lost. A file with a
 mistake is not replaced, and nothing can be saved on a CD. The box is gray for files without an extension and for applications.
 
 ## In an application

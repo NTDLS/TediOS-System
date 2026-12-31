@@ -60,7 +60,7 @@ The file is read each time a menu opens, like `Associations.yaml`: a change work
 Both write the file again, without its comments, as *Open with* does with `Associations.yaml`. Packages will use them when they install and
 uninstall. Editing the file by hand works too.
 
-The file that ships is `FileSystem\Apps\Explore\ContextMenu.yaml` of TediOS-System. Other repositories can not have a file of that name of
+The file that ships is `FileSystem\Apps\Explore\ContextMenu.yaml` of TightOS-System. Other repositories can not have a file of that name of
 their own, so their items are listed in it.
 
 ## 3. Code

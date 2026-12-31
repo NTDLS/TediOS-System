@@ -906,7 +906,7 @@ extern "C" void SysCall_Handler(struct regs *r)
 static bool NameCall(struct regs *r, uintptr_t *uResult)
 {
 	const bool bInfo = (r->rax == SYS_FILE_GETINFO);
-	if((!bInfo && (r->rax != SYS_FILE_OPEN || r->rdx != FILE_READ)) || CurrentProcess()->uLiveThreads > 1)
+	if((!bInfo && (r->rax != SYS_FILE_OPEN || (r->rdx & ~(uintptr_t)FILE_SHARED) != FILE_READ)) || CurrentProcess()->uLiveThreads > 1)
 	{
 		return false;
 	}
@@ -1849,7 +1849,7 @@ static uintptr_t Dispatch(struct regs *r)
 			GetFailedLibrary((char *)uP1, uP2);
 			break;
 		case SYS_SYSTEM_GETVERSION:
-			uResult = TEDIOS_VERSION(TEDIOS_ABI_MAJOR, TEDIOS_ABI_MINOR);
+			uResult = TIGHTOS_VERSION(TIGHTOS_ABI_MAJOR, TIGHTOS_ABI_MINOR);
 			break;
 		case SYS_PROCESS_GETFAILEDVERSION:
 			uResult = GetFailedVersion();

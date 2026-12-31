@@ -112,7 +112,7 @@ bool TextDocument::SetText(const char *pText, int iLength)
 			iCRLF += (iPos > 0 && pText[iPos - 1] == '\r') ? 1 : 0;
 		}
 	}
-	this->bCRLF = (iLines == 1) || iCRLF * 2 >= iLines - 1; //New files get CRLF, like the other files of TediOS.
+	this->bCRLF = (iLines == 1) || iCRLF * 2 >= iLines - 1; //New files get CRLF, like the other files of TightOS.
 
 	this->pLines = (TEXTLINE *)calloc(iLines, sizeof(TEXTLINE));
 	if(!this->pLines)

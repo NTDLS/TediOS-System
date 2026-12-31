@@ -1,8 +1,8 @@
 /*
     Options of TCP. The system chooses all of these itself, setsockopt() accepts them.
 */
-#ifndef _TEDIOS_NETINET_TCP_H_
-#define _TEDIOS_NETINET_TCP_H_
+#ifndef _TIGHTOS_NETINET_TCP_H_
+#define _TIGHTOS_NETINET_TCP_H_
 
 
 #ifdef __cplusplus

@@ -204,7 +204,7 @@ PAGEENTRY *Paging_KernelSpace(void)
 //What processes can get, in bytes.
 static ui64 GetFreeMemory(void)
 {
-	const ui64 uFreeBytes = (Mem->Pages.uCount - Mem->Pages.uHardware - Mem->Pages.uUsed) * Mem->Pages.uSize;
+	const ui64 uFreeBytes = (Mem->Pages.uCount - Mem->Pages.uHardware - Mem->UsedPages()) * Mem->Pages.uSize;
 	return (uFreeBytes > KERNEL_RESERVE) ? uFreeBytes - KERNEL_RESERVE : 0;
 }
 

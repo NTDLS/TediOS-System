@@ -12,7 +12,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "Commands.h"
-#include "TOSVersion.H"
+#include "Resources.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -86,7 +86,7 @@ static int RunCommand(void)
 	}
 	if(strcmp(sName, "--version") == 0 || strcmp(sName, "version") == 0)
 	{
-		Output::Print("git version %s (TediOS)\n", TOS_APP_VERSION);
+		Output::Print("git version %s (TightOS)\n", TOS_APP_VERSION);
 		return COMMAND_OK;
 	}
 	for(uint uCommand = 0; uCommand < sizeof(gCommands) / sizeof(gCommands[0]); uCommand++)

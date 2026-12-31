@@ -1,0 +1,7 @@
+# What is compiled into it, see Documentation/Guide/Resources.md.
+version:
+  number: 1.0.0
+  name: "StartupFile"
+  publisher: "NetworkDLS"
+  description: "The StartupFile library."
+  url: "https://github.com/NTDLS/TightOS-System"

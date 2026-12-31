@@ -3,13 +3,13 @@ using FileTransfer.Protocol;
 namespace FileTransfer.Cli
 {
     /// <summary>
-    /// tft: copies files to and from TediOS, for scripts and builds. It connects to FILESERV, runs one command, or a
+    /// tft: copies files to and from TightOS, for scripts and builds. It connects to FILESERV, runs one command, or a
     /// script of them on the same connection, and ends with an exit code that says how it went (see ExitCode).
     /// </summary>
     internal static class Program
     {
         private const string HelpText = """
-            tft: copies files to and from TediOS, which runs fileserv.
+            tft: copies files to and from TightOS, which runs fileserv.
 
             Usage: tft [options] <command> [arguments]
 
@@ -25,18 +25,18 @@ namespace FileTransfer.Cli
                                            System, Development and Documentation, are replaced.
               mkdir <directory...>            Creates directories, and the directories they are in. Also: md.
               rm <path...>                 Deletes. -r for directories. Also: del.
-              mv <from...> <to>            Moves or renames on TediOS. Also: move, ren.
-              cp <from...> <to>            Copies on TediOS. -r for directories. Also: copy.
-              hash <file...>               The SHA1 of files on TediOS, worked out by TediOS.
-              sysinfo                      The address, CPUs, memory and uptime of TediOS.
+              mv <from...> <to>            Moves or renames on TightOS. Also: move, ren.
+              cp <from...> <to>            Copies on TightOS. -r for directories. Also: copy.
+              hash <file...>               The SHA1 of files on TightOS, worked out by TightOS.
+              sysinfo                      The address, CPUs, memory and uptime of TightOS.
               script <file|->              Runs the commands in a file, or from the input with -, one per line, on
                                            one connection. # starts a comment. The first error ends it.
               help                         This text.
 
             Options:
-              -s, --server <host[:port]>   The TediOS system. Or set TEDIOS_SERVER.
+              -s, --server <host[:port]>   The TightOS system. Or set TIGHTOS_SERVER.
                   --port <port>            The port of fileserv, 2424 if not given.
-              -p, --password <password>    The password that fileserv was started with. Or set TEDIOS_PASSWORD.
+              -p, --password <password>    The password that fileserv was started with. Or set TIGHTOS_PASSWORD.
               -r, --recursive              Directories too, with everything in them.
               -y, --replace                Replaces what is there already.
               -n, --skip-existing          Skips what is there already.
@@ -45,7 +45,7 @@ namespace FileTransfer.Cli
               -q, --quiet                  Only errors, and what was asked for (lists, hashes).
               --                           Everything after it is a name, even if it starts with -.
 
-            Paths on TediOS start with a disk, like C:\APPS\NOTES.TXT, and / works for \. * and ? work in the last
+            Paths on TightOS start with a disk, like C:\APPS\NOTES.TXT, and / works for \. * and ? work in the last
             part of a path, on both sides. Without -y or -n, something that is there already is an error. A path that
             ends with \ or /, or a directory that is there, gets what is copied into it; directories are created as needed.
 
@@ -53,8 +53,8 @@ namespace FileTransfer.Cli
 
             Examples:
               tft -s 192.168.1.50 put -r -y Build\Apps C:\APPS
-              tft -s tedios:2424 -p secret get --verify C:\LOGS\*.TXT logs\
-              tft -s 192.168.1.50 update ..\TediOS-VisualDev\FileSystem
+              tft -s tightos:2424 -p secret get --verify C:\LOGS\*.TXT logs\
+              tft -s 192.168.1.50 update ..\TightOS-VisualDev\FileSystem
               tft -s 192.168.1.50 script deploy.txt
             """;
 
@@ -84,12 +84,12 @@ namespace FileTransfer.Cli
                 Commands.CheckKnown(line.Command);
                 output.Quiet = line.Quiet;
                 (string host, int port) = GetServer(line);
-                string? password = line.Password ?? Environment.GetEnvironmentVariable("TEDIOS_PASSWORD");
+                string? password = line.Password ?? Environment.GetEnvironmentVariable("TIGHTOS_PASSWORD");
 
-                TediConnection connection;
+                TightConnection connection;
                 try
                 {
-                    connection = await TediConnection.ConnectAsync(host, port, password, cancel.Token);
+                    connection = await TightConnection.ConnectAsync(host, port, password, cancel.Token);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -113,13 +113,13 @@ namespace FileTransfer.Cli
             }
         }
 
-        /// <summary>From --server and --port, or else TEDIOS_SERVER, which can have the port after a colon.</summary>
+        /// <summary>From --server and --port, or else TIGHTOS_SERVER, which can have the port after a colon.</summary>
         private static (string Host, int Port) GetServer(CommandLine line)
         {
-            string? server = line.Server ?? Environment.GetEnvironmentVariable("TEDIOS_SERVER");
+            string? server = line.Server ?? Environment.GetEnvironmentVariable("TIGHTOS_SERVER");
             if (string.IsNullOrWhiteSpace(server))
             {
-                throw new UsageException("Name the TediOS system with --server, or set TEDIOS_SERVER.");
+                throw new UsageException("Name the TightOS system with --server, or set TIGHTOS_SERVER.");
             }
             server = server.Trim();
             int port = ProtocolInfo.DefaultPort;

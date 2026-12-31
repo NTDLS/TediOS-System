@@ -3,7 +3,7 @@
 #define _ELF_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The files of applications (.bxe), libraries (.BXL) and drivers (.bxd) are ordinary 64-bit ELF files for x86-64. This has the parts of that format that TediOS
+    The files of applications (.bxe), libraries (.BXL) and drivers (.bxd) are ordinary 64-bit ELF files for x86-64. This has the parts of that format that TightOS
         uses. The linker makes the files, with Source/Common/Application/link.ld, and Core/ElfImage.cpp of the kernel loads them.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -80,9 +80,9 @@ typedef struct _tag_Elf_Note {
 	uint uType;
 } ELFNOTE;
 
-#define ELFNOTE_TEDIOS		"TediOS"
-#define ELFNOTE_VERSION		1		//Of ELFNOTE_TEDIOS: TEDIOS_ABI_MAJOR and TEDIOS_ABI_MINOR as two uints, see Application/Note.cpp.
-#define ELFNOTE_DRIVER		2		//Of ELFNOTE_TEDIOS, only in drivers: which devices it is for, see DRIVERNOTE in Core/Driver.h of the kernel.
+#define ELFNOTE_TIGHTOS		"TightOS"
+#define ELFNOTE_VERSION		1		//Of ELFNOTE_TIGHTOS: TIGHTOS_ABI_MAJOR and TIGHTOS_ABI_MINOR as two uints, see Application/Note.cpp.
+#define ELFNOTE_DRIVER		2		//Of ELFNOTE_TIGHTOS, only in drivers: which devices it is for, see DRIVERNOTE in Core/Driver.h of the kernel.
 #define ELFNOTE_GNU			"GNU"
 #define ELFNOTE_BUILD_ID	3		//Of ELFNOTE_GNU: files with the same number are the same.
 
@@ -132,7 +132,7 @@ typedef struct _tag_Elf_Relocation {
 	ui64 uAddend;				//Added to the address.
 } ELFRELOCATION;
 
-//Others are not possible in code that was compiled and linked for TediOS.
+//Others are not possible in code that was compiled and linked for TightOS.
 #define ELFRELOCATION_SYMBOL	1	//The address of the symbol, in data.
 #define ELFRELOCATION_TABLE		6	//The same, in the table that code uses.
 #define ELFRELOCATION_CALL		7	//The same, in the table for calls.

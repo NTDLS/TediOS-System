@@ -1,6 +1,6 @@
 # Simple File System
 
-The disk format of TediOS. The driver is `Source/Kernel/Source/FileSystems/SimpleFileSystem.cpp`.
+The disk format of TightOS. The driver is `Source/Kernel/Source/FileSystems/SimpleFileSystem.cpp`.
 
 ## Layout
 
@@ -42,9 +42,9 @@ For the two Bochs disks:
 | 428 | 2 | `uChecksum` | Sum of all 256 words in the sector, calculated with this field as 0 |
 | 430 | 4 | `uUID` | |
 | 434 | 4 | Reserved | 0 |
-| 438 | 8 | `sSignature` | `"TediSFS"` and a null |
+| 438 | 8 | `sSignature` | `"TightFS"` and a null |
 | 446 | 64 | Reserved | Partition table, see [Boot.md](Boot.md#a-usb-stick) |
-| 510 | 2 | `uBootSignature` | `0xAA55` if the disk starts TediOS, the BIOS and UEFI need it |
+| 510 | 2 | `uBootSignature` | `0xAA55` if the disk starts TightOS, the BIOS and UEFI need it |
 
 A disk is only used if the magic number, signature, version and checksum are all correct, and the layout fits on
 the disk.
@@ -82,7 +82,7 @@ another directory, so directories can be nested. There are no entries for `.` an
 | 264 | 8 | `uSize` | In bytes, 64 bits. Not used for directories, their size follows from their blocks |
 | 272 | 8 | `Created` | In UTC: `ushort` year, then one byte each for month, day, hour, minute, second and 0 |
 | 280 | 8 | `Modified` | The same |
-| 288 | 4 | `uOwner` | For users and permissions, which TediOS does not have yet: 0, and ignored |
+| 288 | 4 | `uOwner` | For users and permissions, which TightOS does not have yet: 0, and ignored |
 | 292 | 4 | `uGroup` | The same |
 | 296 | 4 | `uPermissions` | The same |
 | 300 | 212 | Reserved | 0 |

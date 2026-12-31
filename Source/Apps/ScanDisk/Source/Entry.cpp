@@ -281,7 +281,7 @@ extern "C" int ApplicationMain(void)
 		}
 		else if(!bFix)
 		{
-			printf("\nThere is no drive %c. But %s looks like a TediOS disk with a damaged superblock. -f repairs it.\n", cDrive, sDisk);
+			printf("\nThere is no drive %c. But %s looks like a TightOS disk with a damaged superblock. -f repairs it.\n", cDrive, sDisk);
 			return RESULT_FAILED;
 		}
 		if(!bRecover)

@@ -1,6 +1,6 @@
 # The cache of the disks
 
-What was read from a disk stays in memory, so that it is there at once the next time: a compiler reads the same headers for each file. With this, TediOS compiles
+What was read from a disk stays in memory, so that it is there at once the next time: a compiler reads the same headers for each file. With this, TightOS compiles
 five times faster.
 
 Each write to a disk is a command that takes about as long for 512 bytes as for 64 KB. So the kernel keeps what is written to a disk in memory
@@ -19,7 +19,7 @@ What was written stays in the cache until one of these happens:
 | The cache is full of what was not written yet | Everything |
 | `iocache /off`, `/reload`, or `SYS_SFS_SETCACHE` | Everything |
 | A disk is unmounted, formatted, or zeroed with `SYS_ATA_ZEROSECTORS` | Everything of that disk, first |
-| TediOS turns off or restarts | Everything, after the file system was locked |
+| TightOS turns off or restarts | Everything, after the file system was locked |
 
 It writes in the order in which the pieces were first changed, so the blocks of a file go to the disk before the map and the directory entry
 that point to them, as the file system wrote them. Pieces that are next to each other on the disk go in one command of up to 128 KB.
@@ -37,7 +37,7 @@ committed transaction is never lost, and the journal puts back one that was not 
 
 ## System\IOCache.yaml
 
-Read when TediOS starts, and by `iocache /reload`. Without the file, the cache is on with an automatic size and 2 seconds. With an error in it, the
+Read when TightOS starts, and by `iocache /reload`. Without the file, the cache is on with an automatic size and 2 seconds. With an error in it, the
 defaults are used, and the error is displayed while the system starts. `Common/IOCacheSettings.cpp` reads it, for the kernel and `iocache`.
 
 ```yaml
@@ -51,7 +51,7 @@ exclude: [D:, E:]   # drive letters that are never cached
 
 | Command | What it does |
 |---|---|
-| `iocache` | Displays the settings, and how much was written to it, by it, and read from it since TediOS started |
+| `iocache` | Displays the settings, and how much was written to it, by it, and read from it since TightOS started |
 | `iocache /reload` | Uses `C:\System\IOCache.yaml` again |
 | `iocache /on`, `iocache /off` | Until the system restarts |
 | `iocache /sync [drive]` | Writes what it has now |
@@ -62,6 +62,10 @@ exclude: [D:, E:]   # drive letters that are never cached
 MB of memory. Without it, each search goes through the
 whole directory: a compiler looks for a header in one directory after the other, and most of them do not have it. An entry is read again before it is used,
 because the file can have been deleted. A new name replaces what was known about it, and when a directory is deleted, or a disk is repaired, everything of the disk is forgotten.
+
+The details of a file are remembered with its name, so that asking what a path is (`SYS_FILE_GETINFO`), and opening one for reading that is not there, do not
+need `gStorageLock` (`CachedLookup()`). That is only for a process with one thread. Every write of a directory entry gives it another version, and what was
+remembered of an older one is not used.
 
 ## For applications
 

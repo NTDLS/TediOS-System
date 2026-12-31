@@ -81,7 +81,7 @@ namespace RunVirtualBox
         {
             string name = _options.Name;
             _virtualBox.Run("createvm", "--name", name, "--ostype", "Other_64", "--basefolder", _options.Directory, "--register");
-            //The provider "minimal" tells TediOS how fast the clock of the CPU is.
+            //The provider "minimal" tells TightOS how fast the clock of the CPU is.
             //The tablet is a mouse that enters and leaves the window by itself.
             _virtualBox.Run("modifyvm", name, "--memory", "256", "--vram", "32", "--ioapic", "on", "--paravirt-provider", "minimal",
                 "--audio-enabled", "on", "--audio-out", "on", "--audio-controller", "hda", "--audio-codec", "stac9221",

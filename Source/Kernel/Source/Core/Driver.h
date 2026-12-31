@@ -68,7 +68,7 @@ typedef struct _tag_Driver_Device {
 
 #define DRIVER_MAX_DEVICES		80
 
-//The note of ELFNOTE_TEDIOS and ELFNOTE_DRIVER.
+//The note of ELFNOTE_TIGHTOS and ELFNOTE_DRIVER.
 typedef struct _tag_Driver_Note {
 	ELFNOTE Note;
 	char sOwner[8];
@@ -77,8 +77,8 @@ typedef struct _tag_Driver_Note {
 	DRIVERDEVICE Devices[DRIVER_MAX_DEVICES];
 } DRIVERNOTE;
 
-#define DRIVER_HEADER	{ sizeof(ELFNOTE_TEDIOS), sizeof(DRIVERNOTE) - sizeof(ELFNOTE) - 8, ELFNOTE_DRIVER }, ELFNOTE_TEDIOS
-#define DRIVER_NOTE		__attribute__((section(".note.tedios"), aligned(4), used))
+#define DRIVER_HEADER	{ sizeof(ELFNOTE_TIGHTOS), sizeof(DRIVERNOTE) - sizeof(ELFNOTE) - 8, ELFNOTE_DRIVER }, ELFNOTE_TIGHTOS
+#define DRIVER_NOTE		__attribute__((section(".note.tightos"), aligned(4), used))
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

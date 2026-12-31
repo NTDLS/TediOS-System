@@ -17,8 +17,8 @@
             }
             //Disks[0].cLetter is the new drive letter now.
 
-    The disk that TediOS runs from (the drive of the application) is never formatted or wiped: bSystem is true for it, and the two
-        functions fail with a text that says so. Start TediOS from the CD or another disk to erase it.
+    The disk that TightOS runs from (the drive of the application) is never formatted or wiped: bSystem is true for it, and the two
+        functions fail with a text that says so. Start TightOS from the CD or another disk to erase it.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -34,7 +34,7 @@ struct PHYSICALDISK {
 	ushort uChannel;
 	ushort uDisk;
 	char cLetter;			//The drive letter of the file system on it, 0 if it is not formatted.
-	bool bSystem;			//TediOS runs from it.
+	bool bSystem;			//TightOS runs from it.
 	ATADISKINFO Info;
 };
 
@@ -49,7 +49,7 @@ public:
 	//Finds a disk by a drive letter, "D" or "D:", or by its number in List() counted from 1, like "2". False if there is none.
 	static bool Find(const char *sName, PHYSICALDISK *pOut);
 
-	//Erases the disk and makes it an empty TediOS disk. Calls pCallback with the percent done, if it is not NULL. False with the
+	//Erases the disk and makes it an empty TightOS disk. Calls pCallback with the percent done, if it is not NULL. False with the
 	//	reason in sError: not for the disk of the system, or the disk reported an error. pDisk->cLetter is the new letter after it.
 	static bool Format(PHYSICALDISK *pDisk, DISKPROGRESSCALLBACK pCallback, void *pUserData, char *sError, uint uErrorSize);
 

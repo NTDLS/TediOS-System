@@ -746,7 +746,7 @@ bool HttpTransport::Push(PodList<REFCHANGE> *pChanges, PackWriter *pPack)
 	const bool bBands = this->HasFeature("side-band-64k");
 	if(!this->HasFeature("report-status"))
 	{
-		return Fail("This server is too old for Git on TediOS.");
+		return Fail("This server is too old for Git on TightOS.");
 	}
 	for(uint uChange = 0; uChange < pChanges->Count(); uChange++)
 	{

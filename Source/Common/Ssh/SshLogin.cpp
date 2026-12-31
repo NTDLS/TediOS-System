@@ -331,13 +331,13 @@ bool SshLogin::ShowKey(void)
 	char sLine[SSH_KEY_LINE];
 	bool bMade;
 	if(!SshKeys::LoadOrMake(SSH_USER_NAME, KEY_FILE, PUBLIC_FILE,
-		"The secret key of ssh and scp. Who has it can log in everywhere where its public half is.", "TediOS", Key, &bMade))
+		"The secret key of ssh and scp. Who has it can log in everywhere where its public half is.", "TightOS", Key, &bMade))
 	{
 		return false;
 	}
 	SshKeys::MakeLine(SshKeys::PublicOf(Key), sLine);
 	WipeBytes(Key, sizeof(Key));
-	printf("%s TediOS\n", sLine);
+	printf("%s TightOS\n", sLine);
 	return true;
 }
 

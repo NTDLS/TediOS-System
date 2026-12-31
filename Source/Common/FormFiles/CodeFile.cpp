@@ -128,7 +128,7 @@ bool CodeFile::IsName(const char *sText)
 
 String CodeFile::Include(const char *sHeader, const CODEOPTIONS &Options)
 {
-	return Options.bSystem ? String("#include \"Common/") + sHeader + "\"\r\n" : String("#include <TediOS/") + sHeader + ">\r\n";
+	return Options.bSystem ? String("#include \"Common/") + sHeader + "\"\r\n" : String("#include <TightOS/") + sHeader + ">\r\n";
 }
 
 String CodeFile::EmbedPragmas(void)

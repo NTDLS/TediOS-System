@@ -65,11 +65,11 @@ DEFINE_RUN_ONCE_STATIC(do_openssldir_setup)
 }
 #endif
 
-#if defined(__TediOS__)
+#if defined(__TightOS__)
 #include <unistd_np.h>
 
-/* The roots that TediOS trusts, on the disk that it started from. */
-static char x509_tedios_file[] = "?:/System/TrustedRoots.pem";
+/* The roots that TightOS trusts, on the disk that it started from. */
+static char x509_tightos_file[] = "?:/System/TrustedRoots.pem";
 #endif
 
 const char *X509_get_default_private_dir(void)
@@ -107,9 +107,9 @@ const char *X509_get_default_cert_file(void)
 #if defined(_WIN32)
     RUN_ONCE(&openssldir_setup_init, do_openssldir_setup);
     return x509_cert_fileptr;
-#elif defined(__TediOS__)
-    x509_tedios_file[0] = getbootdisk_np();
-    return x509_tedios_file[0] ? x509_tedios_file : x509_tedios_file + 2;
+#elif defined(__TightOS__)
+    x509_tightos_file[0] = getbootdisk_np();
+    return x509_tightos_file[0] ? x509_tightos_file : x509_tightos_file + 2;
 #else
     return X509_CERT_FILE;
 #endif

@@ -114,7 +114,7 @@ bool DiskChecker::Start(char cDrive)
 	SYSSFSDISKINFO Info;
 	if(!FileSystem::GetDisk(this->sRoot, &Info))
 	{
-		this->Fail("There is no TediOS disk with this letter");
+		this->Fail("There is no TightOS disk with this letter");
 		return false;
 	}
 	if(!(this->pBuffer = (byte *)malloc(CHECK_BUFFER_SIZE)))

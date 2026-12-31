@@ -355,7 +355,7 @@ bool WorkTree::Scan(bool bAllFiles)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//Can a disk of TediOS have a file with this path? The name of a repository from another system can have more.
+//Can a disk of TightOS have a file with this path? The name of a repository from another system can have more.
 static bool CanHaveName(const char *sRoot, const char *sPath)
 {
 	uint uName = 0;
@@ -403,7 +403,7 @@ bool WorkTree::SkipBadNames(FileList *pFiles)
 		{
 			if(uSkipped++ < MAX_LISTED)
 			{
-				Output::Print("Left out, a disk of TediOS can not have it: ");
+				Output::Print("Left out, a disk of TightOS can not have it: ");
 				Output::PrintText((*pFiles)[uEntry].sPath);
 				Output::Print("\n");
 			}

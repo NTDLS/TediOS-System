@@ -1,3 +1,9 @@
+version:
+  number: 1.0.0
+  name: "Explore"
+  publisher: "NetworkDLS"
+  description: "Defacto TightOS file explorer."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Explore_16.png, Icons/Explore_32.png]
 images:
   TaskButton: Icons/TaskButton_24.png

@@ -1,11 +1,11 @@
 # Source map
 
-This is the directory `TediOS-System`. `TediOS-Compilers`, `TediOS-Clangd`, `TediOS-VisualDev` and `TediOS-Games` are [next to it](Building.md#the-repositories), with a `FileSystem` and a `Source` like it.
+This is the directory `TightOS-System`. `TightOS-Compilers`, `TightOS-Clangd`, `TightOS-VisualDev` and `TightOS-Games` are [next to it](Building.md#the-repositories), with a `FileSystem` and a `Source` like it.
 
 ```
 Build.bat, BuildTools.bat, ...   See Building
 Emulators                        The settings and logs of Bochs and Hyper-V
-FileSystem                       What is on the disks of TediOS
+FileSystem                       What is on the disks of TightOS
     Documentation                This
 Images                           The boot loaders, and the CD and USB images
 Obj                              Compiled objects, can be deleted
@@ -15,7 +15,7 @@ Source
     Apps                         A directory for each application, and Apps.vdsln with all of them
         Shell                    The command line
         ...
-    TestApps                     The same for applications that test TediOS
+    TestApps                     The same for applications that test TightOS
         DataTest
         ...
     Common                       What applications share
@@ -50,11 +50,11 @@ A directory for each [driver](../Kernel/Drivers.md) that the kernel loads from `
 
 ## Source\TestApps
 
-Applications that only test TediOS, like `datatest`, `formtest` and `iostress`. They are built like the others, and are in the same directories on the disk.
+Applications that only test TightOS, like `datatest`, `formtest` and `iostress`. They are built like the others, and are in the same directories on the disk.
 
 ## Source\Common
 
-`TEDIOS.BXL`, the [library](../Kernel/Libraries.md) of every application, and most of it is also compiled into the kernel:
+`TIGHTOS.BXL`, the [library](../Kernel/Libraries.md) of every application, and most of it is also compiled into the kernel:
 
 | File | What is in it | Page |
 |---|---|---|
@@ -73,19 +73,19 @@ Libraries, which an application names in its [project](Building.md#the-project-o
 
 | Directory | What is in it | Page |
 |---|---|---|
-| `Application` | `Start.asm`, `Note.cpp` and `link.ld` of every application, and `API`, which is in `TEDIOS.BXL`. Always there, not named | [API](../API/README.md) |
+| `Application` | `Start.asm`, `Note.cpp` and `link.ld` of every application, and `API`, which is in `TIGHTOS.BXL`. Always there, not named | [API](../API/README.md) |
 | `Forms` | Forms and controls | [Forms](../Forms/README.md) |
 | `Imaging` | PNG and BMP pictures, icons | [Imaging](../Libraries/Imaging.md) |
 | `Sound` | WAV files | [Sound](../Libraries/Sound.md) |
 | `ImageWriter` | Saving pictures | [Imaging](../Libraries/Imaging.md#saving) |
 | `Text` | JSON, YAML and XML. `JsonWriter` makes JSON | [Text](../Libraries/Text.md) |
-| `DiskTools` | `DiskChecker` finds and repairs problems on a disk. `BlockMap` reads the map of a disk in pieces. `PhysicalDisks` lists the hard disks and formats or wipes one, with the check that TediOS does not erase the disk it runs from. `Installer` copies TediOS to a formatted disk and marks it as installed | [Checking a disk](../Kernel/SFS-Format.md#checking-a-disk) |
+| `DiskTools` | `DiskChecker` finds and repairs problems on a disk. `BlockMap` reads the map of a disk in pieces. `PhysicalDisks` lists the hard disks and formats or wipes one, with the check that TightOS does not erase the disk it runs from. `Installer` copies TightOS to a formatted disk and marks it as installed | [Checking a disk](../Kernel/SFS-Format.md#checking-a-disk) |
 | `TextUI` | `TextScreen`, the base of full screen applications in text mode: buttons, boxes and a progress bar, like the tools of MS-DOS | [scandisk](Applications.md#scandisk), [defrag](Applications.md#defrag) |
 | `Zip`, `Zlib` | Zip files. [zlib](https://zlib.net/) is from others, unchanged | [Zip](../Libraries/Zip.md) |
-| `SQLite` | Databases. `Original` is [SQLite](https://sqlite.org) from others, unchanged, `SQLite.c` has the settings and `SQLiteFiles.cpp` the files of TediOS | [SQLite](../Libraries/SQLite.md) |
+| `SQLite` | Databases. `Original` is [SQLite](https://sqlite.org) from others, unchanged, `SQLite.c` has the settings and `SQLiteFiles.cpp` the files of TightOS | [SQLite](../Libraries/SQLite.md) |
 | `Trash` | The Trash Bin. `FileTools` has what the user sees of it | [Trash Bin](../API/Trash.md) |
 | `CRuntime` | The C functions and headers that `.c` files from others need | [CRuntime](../Libraries/CRuntime.md) |
-| `Newlib` | The whole C library, for applications from others. `Original` is newlib, the rest connects it with TediOS | [Newlib](../Libraries/Newlib.md) |
+| `Newlib` | The whole C library, for applications from others. `Original` is newlib, the rest connects it with TightOS | [Newlib](../Libraries/Newlib.md) |
 | `Scintilla` | The editor for source code, from others, and its control | [ScintillaEditor](../Controls/ScintillaEditor.md) |
 | `LibStdCxx` | The C++ library, from others | [GCC](../Libraries/GCC.md) |
 | `Packets` | Messages over TCP | [Packets](../Libraries/Packets.md) |
@@ -106,21 +106,21 @@ Libraries, which an application names in its [project](Building.md#the-project-o
 | `FormFiles` | Reads `.form` files and `Resources.yaml`, and makes C++ from them, for `ApplicationBuilder` and Visual Dev | [FormFiles](../Libraries/FormFiles.md) |
 | `BuildTools` | Runs compilers, for `ApplicationBuilder`, `ImageBuilder` and Visual Dev | [BuildTools](../Libraries/BuildTools.md) |
 | `Debugger` | Debugs by the source, for Visual Dev and `mcpserv` | [Debugger](../Libraries/Debugger.md) |
-| `StartupFile` | What runs when TediOS starts | [StartupFile](../Libraries/StartupFile.md) |
+| `StartupFile` | What runs when TightOS starts | [StartupFile](../Libraries/StartupFile.md) |
 | `UI` | The whole screen, without forms | [UI](../Libraries/UI.md) |
-| `TccRuntime` | `TCCRUNTIME.BXL`: what code of `tcc` calls. In TediOS, so that such applications run without the compilers | [TinyCC](../Libraries/TinyCC.md) |
-| `SDK` | Not a library: what goes in `\Apps\VisualDev\Development` of TediOS, for applications that are made there | [The SDK](SDK.md) |
+| `TccRuntime` | `TCCRUNTIME.BXL`: what code of `tcc` calls. In TightOS, so that such applications run without the compilers | [TinyCC](../Libraries/TinyCC.md) |
+| `SDK` | Not a library: what goes in `\Apps\VisualDev\Development` of TightOS, for applications that are made there | [The SDK](SDK.md) |
 
 Those of the other repositories, in their `Source\Common`:
 
 | Directory | What is in it | Page |
 |---|---|---|
-| `TediOS-Compilers`: `Binutils` | What the GNU assembler and linker share. `Original` is from others | [Binutils](../Libraries/Binutils.md) |
-| `TediOS-Compilers`: `Gcc`, `Gmp` | The compiler, and what it calculates with. `Original` is from others, `Generated` was made by GCC. Not files of their own in TediOS | [GCC](../Libraries/GCC.md) |
-| `TediOS-Clangd`: `Llvm` | What `clangd` consists of. `Original` is from others, `Generated` was made by LLVM. Only built with `Source\Apps\Clangd` there | [clangd](../Libraries/Clangd.md) |
-| `TediOS-Games`: `Game` | What games need | [Game](../Libraries/Game.md) |
-| `TediOS-Games`: `Game3D` | 3D objects | [Game3D](../Libraries/Game3D.md) |
-| `TediOS-Games`: `Cards` | Card games for one player | [Cards](../Libraries/Cards.md) |
+| `TightOS-Compilers`: `Binutils` | What the GNU assembler and linker share. `Original` is from others | [Binutils](../Libraries/Binutils.md) |
+| `TightOS-Compilers`: `Gcc`, `Gmp` | The compiler, and what it calculates with. `Original` is from others, `Generated` was made by GCC. Not files of their own in TightOS | [GCC](../Libraries/GCC.md) |
+| `TightOS-Clangd`: `Llvm` | What `clangd` consists of. `Original` is from others, `Generated` was made by LLVM. Only built with `Source\Apps\Clangd` there | [clangd](../Libraries/Clangd.md) |
+| `TightOS-Games`: `Game` | What games need | [Game](../Libraries/Game.md) |
+| `TightOS-Games`: `Game3D` | 3D objects | [Game3D](../Libraries/Game3D.md) |
+| `TightOS-Games`: `Cards` | Card games for one player | [Cards](../Libraries/Cards.md) |
 
 Each library is compiled in a directory of its own, so the names of its files never get in the way of those of an application.
 
@@ -128,9 +128,9 @@ Each library is compiled in a directory of its own, so the names of its files ne
 
 | Directory | What it is |
 |---|---|
-| `WindowsApi` | The functions of TediOS that `ApplicationBuilder` and `ImageBuilder` use, for Windows. The two themselves are in `Source\Apps` |
-| `RunHyperV` | Starts TediOS in Hyper-V |
-| `RunVirtualBox` | Starts TediOS in VirtualBox |
+| `WindowsApi` | The functions of TightOS that `ApplicationBuilder` and `ImageBuilder` use, for Windows. The two themselves are in `Source\Apps` |
+| `RunHyperV` | Starts TightOS in Hyper-V |
+| `RunVirtualBox` | Starts TightOS in VirtualBox |
 | `SendFile` | Sends a file over a serial port |
 | `FileTransfer` | The client of `fileserv`: `App` with forms, `Cli` for the command line (`tft`), `Protocol` for both |
 | `Bin` | All of them, built |

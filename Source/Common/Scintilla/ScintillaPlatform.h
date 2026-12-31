@@ -3,7 +3,7 @@
 #define _SCINTILLA_SCINTILLAPLATFORM_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    SurfaceTediOS: how Scintilla draws, with a Painter of the Forms library. Scintilla has classes with the names of ours, like Font and ListBox: those are
+    SurfaceTightOS: how Scintilla draws, with a Painter of the Forms library. Scintilla has classes with the names of ours, like Font and ListBox: those are
         SI::Font and SI::ListBox here.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -41,18 +41,18 @@ namespace SI = Scintilla::Internal;
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //What SI::Font::Allocate() found. NULL is the font of the BIOS.
-class FontTediOS : public SI::Font {
+class FontTightOS : public SI::Font {
 public:
-	explicit FontTediOS(const ::Font *pFont) noexcept : pFont(pFont) { }
+	explicit FontTightOS(const ::Font *pFont) noexcept : pFont(pFont) { }
 	const ::Font *const pFont;
 };
 
-class SurfaceTediOS : public SI::Surface {
+class SurfaceTightOS : public SI::Surface {
 public:
-	SurfaceTediOS(void) noexcept = default;
+	SurfaceTightOS(void) noexcept = default;
 	//iX and iY are where the area of Scintilla is, for the painter and in the form.
-	SurfaceTediOS(Painter *pPainter, const Rect &rArea);
-	~SurfaceTediOS(void) noexcept override;
+	SurfaceTightOS(Painter *pPainter, const Rect &rArea);
+	~SurfaceTightOS(void) noexcept override;
 
 	void Init(SI::WindowID wid) override { }
 	void Init(SI::SurfaceID sid, SI::WindowID wid) override { }

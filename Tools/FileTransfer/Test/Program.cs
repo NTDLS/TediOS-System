@@ -1,7 +1,7 @@
 namespace FileTransfer.Test
 {
     /// <summary>
-    /// Tries everything FILESERV does, against a TediOS that runs it:
+    /// Tries everything FILESERV does, against a TightOS that runs it:
     ///     dotnet run --project Test -- &lt;host&gt; [port] [password] [--keep]
     /// It works in C:\TFTEST, which it deletes at the end, but for --keep. The exit code is the number of checks that
     /// failed.

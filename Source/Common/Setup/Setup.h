@@ -9,7 +9,7 @@
     A setup file is the application Apps\SetupStub with a zip file after it. The zip file has the files of the application, with their paths
         in its directory, "$setup.yaml", which has the rest of the script, and "$license.txt" when there is a license.
 
-    What is installed goes to Apps\{Name} of the disk that TediOS started from. Each thing that the setup does is written to
+    What is installed goes to Apps\{Name} of the disk that TightOS started from. Each thing that the setup does is written to
         Apps\{Name}\Uninstall.yaml, which is what removing it undoes. Apps\Explore\InstallLog.yaml lists the installed applications.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -29,6 +29,8 @@
 
 //uDone of uTotal files, sName is the one that is next. False stops it.
 typedef bool (*SETUPPROGRESS)(void *pUser, const char *sName, uint uDone, uint uTotal);
+//Whether sPath, a file of "replace: ask" that is there already, may be replaced. sVersion is that of the file, "" if it has none.
+typedef bool (*SETUPASK)(void *pUser, const char *sPath, const char *sVersion);
 //A line about what the compiler does.
 typedef void (*SETUPMESSAGE)(void *pUser, const char *sText);
 
@@ -47,7 +49,7 @@ typedef struct _tag_Setup_Installed {
 
 namespace Setup {
 	//Compiles the script into sOutput, or with "" into {Name}-Setup.bxe next to it, which sOutput then gets (room for APPLICATION_MAX_PATH).
-	//	sStub is the application in front, NULL for the one that comes with TediOS. All paths must be complete.
+	//	sStub is the application in front, NULL for the one that comes with TightOS. All paths must be complete.
 	bool Compile(const char *sScript, const char *sStub, char *sOutput, SETUPMESSAGE Message, void *pUser, char *sWhy);
 
 	//Installed applications, by the order in InstallLog.yaml. *ppOut is for free(). False if the list can not be read.
@@ -56,7 +58,7 @@ namespace Setup {
 	//Removes an application that a setup installed. With bData also what it made in its directory, and the files that were kept.
 	bool Remove(const char *sName, bool bData, SETUPPROGRESS Progress, void *pUser, char *sWhy);
 
-	//Apps\{Name} of the disk that TediOS started from. sOut must have room for APPLICATION_MAX_PATH.
+	//Apps\{Name} of the disk that TightOS started from. sOut must have room for APPLICATION_MAX_PATH.
 	void DirectoryOf(const char *sName, char *sOut);
 }
 
@@ -64,6 +66,7 @@ namespace Setup {
 
 class ZipReader;
 class DataDocument;
+class SetupActions;
 
 //A setup file that is opened, to install it.
 class SetupPackage {
@@ -79,6 +82,9 @@ public:
 	uint LicenseLength(void) { return this->uLicense; }
 	bool HasOptionalShortcuts(void) { return this->bOptional; }	//Shortcuts that the user can leave out.
 	const char *Installed(void) { return this->sInstalled; }	//The version that is there already, "" if it is not installed.
+
+	//Asks about each file of "replace: ask" that is there already. Call it before Install(), which does not replace one without a yes.
+	void AskAbout(SETUPASK Ask, void *pUser);
 
 	//With bOptional also the shortcuts that can be left out. A new installation that fails is undone.
 	bool Install(bool bOptional, SETUPPROGRESS Progress, void *pUser, char *sWhy);
@@ -96,6 +102,7 @@ private:
 	uint uLicense;
 	char sInstalled[SETUP_TEXT_SIZE];
 	bool bOptional;
+	SetupActions *pReplace;		//The files that AskAbout() got a yes for.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

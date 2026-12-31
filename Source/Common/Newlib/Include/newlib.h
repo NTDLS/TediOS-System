@@ -42,7 +42,7 @@
 #define _READ_WRITE_RETURN_TYPE _ssize_t
 #define _READ_WRITE_BUFSIZE_TYPE __size_t
 
-/* What TediOS has: clock_gettime() and nanosleep(). */
+/* What TightOS has: clock_gettime() and nanosleep(). */
 #define _POSIX_TIMERS 1
 #define _POSIX_MONOTONIC_CLOCK 200112L
 #define _POSIX_CPUTIME 200112L

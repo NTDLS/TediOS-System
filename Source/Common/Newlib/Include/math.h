@@ -1,8 +1,8 @@
 /*
     math.h of newlib, for tcc too. Without the functions that GCC has itself, its macros for the kind of a number only work for float and double.
 */
-#ifndef _TEDIOS_MATH_H_
-#define _TEDIOS_MATH_H_
+#ifndef _TIGHTOS_MATH_H_
+#define _TIGHTOS_MATH_H_
 
 #include_next <math.h>
 

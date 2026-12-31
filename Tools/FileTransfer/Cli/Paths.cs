@@ -3,10 +3,10 @@ using FileTransfer.Protocol;
 
 namespace FileTransfer.Cli
 {
-    /// <summary>A file or directory on TediOS, with its complete path.</summary>
+    /// <summary>A file or directory on TightOS, with its complete path.</summary>
     internal sealed record RemoteItem(string Path, RemoteEntry Entry);
 
-    /// <summary>Paths on TediOS as tft takes them: / for \, any case for the disk, no \ at the end but for a disk.</summary>
+    /// <summary>Paths on TightOS as tft takes them: / for \, any case for the disk, no \ at the end but for a disk.</summary>
     internal static class RemotePaths
     {
         public static string Normalize(string path)
@@ -18,7 +18,7 @@ namespace FileTransfer.Cli
             }
             if (text.Length < 2 || !char.IsAsciiLetter(text[0]) || text[1] != ':' || (text.Length > 2 && text[2] != '\\'))
             {
-                throw new UsageException($"\"{path}\" is not a complete TediOS path: it starts with a disk, like C:\\APPS.");
+                throw new UsageException($"\"{path}\" is not a complete TightOS path: it starts with a disk, like C:\\APPS.");
             }
             text = char.ToUpperInvariant(text[0]) + text[1..];
             return text.Length <= 3 ? text[..2] + "\\" : text.TrimEnd('\\');
@@ -60,7 +60,7 @@ namespace FileTransfer.Cli
         public static string NameOf(string path) => Path.GetFileName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(path)));
     }
 
-    /// <summary>* for any characters, ? for one, without regard to case, as TediOS compares names.</summary>
+    /// <summary>* for any characters, ? for one, without regard to case, as TightOS compares names.</summary>
     internal static class Wildcard
     {
         public static bool Has(string text) => text.IndexOfAny(['*', '?']) >= 0;

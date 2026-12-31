@@ -13,8 +13,8 @@
 
 #include "BatchFile.h"
 
-#define SYSTEM_NAME		"TediOS"				//%OS%
-#define TEMP_DIRECTORY	APPS_DIRECTORY "\\Shell" APPLICATION_EXTENSION ".Temp"	//%TEMP%, on the disk that TediOS started from, or on C:.
+#define SYSTEM_NAME		"TightOS"				//%OS%
+#define TEMP_DIRECTORY	APPS_DIRECTORY "\\Shell" APPLICATION_EXTENSION ".Temp"	//%TEMP%, on the disk that TightOS started from, or on C:.
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

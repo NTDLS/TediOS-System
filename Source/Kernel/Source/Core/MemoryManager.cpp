@@ -16,6 +16,8 @@
 #include "MemoryManager.h"
 #include "BSOD.h"
 #include "Locks.h"
+#include "GDT.H"
+#include "Scheduler.h"
 #include "Ports.h"
 #include "Startup.h"
 
@@ -28,6 +30,32 @@
 //For the attributes of the pages, how many are used and where the searches start. Every CPU can allocate and free, with or without the kernel
 //	lock. Interrupts are off meanwhile, so what takes long (clearing and copying memory) happens without it: the pages belong to one caller then.
 static KLOCK gMemoryLock;
+
+/*
+	AllocPage() is what processes get their heap from, a page at a time: with all CPUs after gMemoryLock for each one, most of their time went into
+		waiting for it. So each CPU keeps some free pages, and takes the lock only to get the next lot. To the rest of the manager they are in use
+		(and protected, so that they cannot be freed), to everybody else they are free (UsedPages()). Before an allocation fails they are all
+		given back. The lock of a stock comes after gMemoryLock, and is only held to move pages in or out.
+*/
+typedef struct __attribute__((aligned(64))) _tag_CpuPages {
+	volatile uint uLock;
+	volatile uint uCount;
+	void *pPages[MEMORY_CPU_PAGES];
+} CPUPAGES;
+static CPUPAGES gCpuPages[MAX_CPUS];
+
+static void LockCpuPages(CPUPAGES *pStock)
+{
+	while(AtomicExchange(&pStock->uLock, 1))
+	{
+		__asm__ __volatile__ ("pause" : : : "memory");
+	}
+}
+
+static void UnlockCpuPages(CPUPAGES *pStock)
+{
+	__atomic_store_n(&pStock->uLock, 0, __ATOMIC_RELEASE);
+}
 
 MemoryManager gMem;
 MemoryManager *Mem = (MemoryManager *) &gMem;
@@ -48,7 +76,7 @@ void MemoryManager::GetStatusInfo(MEMORYSTATUSINFO *pMSI)
 {
 	pMSI->uBytesTotal = MPI.uTotal;
 	//The manager only accounts for pages at/above the 4MB base, so "used" is measured from there.
-	pMSI->uBytesUsed = (Pages.uUsed * Pages.uSize);
+	pMSI->uBytesUsed = (this->UsedPages() * Pages.uSize);
 	pMSI->uBytesFree = pMSI->uBytesTotal - pMSI->uBytesUsed;
 }
 
@@ -64,6 +92,19 @@ void MemoryManager::GetPhysicalInfo(MEMORYPHYSICALINFO *pMPI)
 void MemoryManager::GetPageInfo(MEMORYMANAGERPAGES *pMMP)
 {
 	memcpy(pMMP, &this->Pages, sizeof(MEMORYMANAGERPAGES));
+	pMMP->uUsed = this->UsedPages();
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+uint MemoryManager::UsedPages(void) const
+{
+	uint uKept = 0;
+	for(uint uCpu = 0; uCpu < MAX_CPUS; uCpu++)
+	{
+		uKept += gCpuPages[uCpu].uCount;
+	}
+	return Pages.uUsed - uKept * (MEMORY_PAGE_SIZE / Pages.uSize);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -216,14 +257,14 @@ bool MemoryManager::Initialize(BootStatusMsg bootStatusMsg, const BOOTINFO *pBoo
 	Pages.uCount = (uEnd - BASE_MEMORY_ADDRESS) / Pages.uSize;
 	Pages.uBaseAddress = (uintptr_t)pBaseMemAddress;
 	Pages.uAttribs = (byte *)(uintptr_t)uAttributes;
-	Pages.uManagerPages = ((sizeof(byte) * Pages.uCount) / Pages.uSize);
-	if(((sizeof(byte) * Pages.uCount) % Pages.uSize) > 0)
-	{
-		Pages.uManagerPages++;
-	}
+	const uint uCountsAt = (Pages.uCount + 1) & ~1u; //The counts of the blocks are behind the attributes.
+	const uint uBlocks = (Pages.uCount + MEMORY_BLOCK_PAGES - 1) / MEMORY_BLOCK_PAGES;
+	const uint uOwnBytes = uCountsAt + uBlocks * sizeof(ushort);
+	this->uBlockUsed = (ushort *)(uintptr_t)(uAttributes + uCountsAt);
+	Pages.uManagerPages = (uOwnBytes + Pages.uSize - 1) / Pages.uSize;
 
 	//Behind them is the log of the kernel. The map of the memory is the same after a restart, so this is the same place then.
-	const ui64 uLog = (uAttributes + Pages.uCount + MEMORY_PAGE_SIZE - 1) & ~(ui64)(MEMORY_PAGE_SIZE - 1);
+	const ui64 uLog = (uAttributes + uOwnBytes + MEMORY_PAGE_SIZE - 1) & ~(ui64)(MEMORY_PAGE_SIZE - 1);
 	this->pKeptMemory = NULL;
 	if(uLog + KERNELLOG_MEMORY + ONEMEGABYTE < uAttributes + uRoom)
 	{
@@ -271,6 +312,12 @@ bool MemoryManager::Initialize(BootStatusMsg bootStatusMsg, const BOOTINFO *pBoo
 
 	//Mark the last block in a chain of pages as the "End of Chain".
 	Pages.uAttribs[uFirstPage + Pages.uManagerPages - 1] |= MEMORY_PAGE_ATTRIB_ENDOFCHAIN;
+
+	memset(this->uBlockUsed, 0, uBlocks * sizeof(ushort));
+	for(uint uPage = 0; uPage < Pages.uCount; uPage++)
+	{
+		this->uBlockUsed[uPage / MEMORY_BLOCK_PAGES] += (Pages.uAttribs[uPage] & MEMORY_PAGE_ATTRIB_USED) ? 1 : 0;
+	}
 
 	strcpy(sText, FriendlySize(sBuf, sizeof(sBuf), Mem->MPI.uTotal, 0));
 	strcat(sText, " available memory in ");
@@ -410,6 +457,7 @@ const char *MemoryManager::FreeLocked(void *pAddress)
 	for(; uPage < Pages.uCount; uPage++)
 	{
 		Pages.uUsed--;
+		this->uBlockUsed[uPage / MEMORY_BLOCK_PAGES]--;
 		if(Pages.uAttribs[uPage] &MEMORY_PAGE_ATTRIB_ENDOFCHAIN)
 		{
 			Pages.uAttribs[uPage] = 0;
@@ -550,6 +598,7 @@ const char *MemoryManager::GrowLocked(void *pAddress, size_t uTotalBytes, uint u
 		{
 			Pages.uAttribs[uLastPage + uOffset] = MEMORY_PAGE_ATTRIB_USED | uAttributes;
 			Pages.uUsed++;
+			this->uBlockUsed[(uLastPage + uOffset) / MEMORY_BLOCK_PAGES]++;
 		}
 		Pages.uAttribs[uLastPage + uAddPages] |= (MEMORY_PAGE_ATTRIB_ENDOFCHAIN | uAttributes);
 	}
@@ -578,7 +627,13 @@ uint MemoryManager::FindFree(uint uRequired, uint uAlignment)
 	uint uFree = 0; //Free pages in a row, up to this one.
 	for(uint uPage = this->uSearchFrom[uSize]; uPage < Pages.uCount; uPage++)
 	{
-		//Eight at a time through what is in use: with a lot of memory that can be millions.
+		//A whole block or eight at a time through what is in use: with a lot of memory that can be millions.
+		if(uPage % MEMORY_BLOCK_PAGES == 0 && this->uBlockUsed[uPage / MEMORY_BLOCK_PAGES] == MEMORY_BLOCK_PAGES)
+		{
+			uFree = 0;
+			uPage += MEMORY_BLOCK_PAGES - 1;
+			continue;
+		}
 		if(uPage % 8 == 0 && uPage + 8 <= Pages.uCount
 			&& (*(const ui64 *)&Pages.uAttribs[uPage] & ALL_EIGHT_USED) == ALL_EIGHT_USED)
 		{
@@ -638,7 +693,11 @@ void *MemoryManager::Alloc(size_t uBytes, uint uAttributes)
 	//Figure out how many pages we need.
 	uint uPagesRequired = (uBytes / Pages.uSize) + ((uBytes % Pages.uSize) > 0);
 	const uint uFlags = KLock_Acquire(&gMemoryLock);
-	const uint uFirst = this->FindFree(uPagesRequired, 1);
+	uint uFirst = this->FindFree(uPagesRequired, 1);
+	if(uFirst >= Pages.uCount && this->ReturnCpuPagesLocked())
+	{
+		uFirst = this->FindFree(uPagesRequired, 1);
+	}
 	if(uFirst >= Pages.uCount)
 	{
 		KLock_Release(&gMemoryLock, uFlags);
@@ -649,6 +708,7 @@ void *MemoryManager::Alloc(size_t uBytes, uint uAttributes)
 	for(uint uOffset = 0; uOffset < uPagesRequired; uOffset++)
 	{
 		Pages.uAttribs[uFirst + uOffset] = MEMORY_PAGE_ATTRIB_USED | uAttributes;
+		this->uBlockUsed[(uFirst + uOffset) / MEMORY_BLOCK_PAGES]++;
 	}
 	Pages.uAttribs[uFirst + uPagesRequired - 1] |= MEMORY_PAGE_ATTRIB_ENDOFCHAIN;
 	Pages.uUsed += uPagesRequired;
@@ -688,18 +748,38 @@ void *MemoryManager::AllocZ(size_t uElementCount, size_t uElementSize, uint uAtt
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void *MemoryManager::AllocPage(uint uAttributes)
+//The attributes of the parts of a page of MEMORY_PAGE_SIZE that is in use. It is a block of its own.
+void MemoryManager::SetStepLocked(void *pPage, uint uAttributes)
+{
+	const uint uStep = MEMORY_PAGE_SIZE / Pages.uSize;
+	const uint uFirst = ((uintptr_t)pPage - Pages.uBaseAddress) / Pages.uSize;
+	for(uint uOffset = 0; uOffset < uStep; uOffset++)
+	{
+		Pages.uAttribs[uFirst + uOffset] = MEMORY_PAGE_ATTRIB_USED | uAttributes | (uOffset == uStep - 1 ? MEMORY_PAGE_ATTRIB_ENDOFCHAIN : 0);
+	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Hands out a page that was taken for a stock. Without the lock: it is the caller's alone, and it stays in use with the same end all along.
+void *MemoryManager::UseStep(void *pPage, uint uAttributes)
+{
+	this->SetStepLocked(pPage, uAttributes);
+	memset(pPage, 0, MEMORY_PAGE_SIZE);
+	return pPage;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Takes up to uCount free pages of MEMORY_PAGE_SIZE for a stock, and returns how many. gMemoryLock must be held.
+uint MemoryManager::TakeFreeSteps(void **ppPages, uint uCount)
 {
 	const uint uStep = MEMORY_PAGE_SIZE / Pages.uSize; //The base address is aligned, so every uStep pages are too.
-
 	const uint uSteps = Pages.uCount / uStep;
-
 	static uint uNextStep = 0; //Continue after the last page, searching from the start every time is very slow.
 
-	const uint uFlags = KLock_Acquire(&gMemoryLock);
-	for(uint uSearched = 0; uSearched < uSteps; uSearched++)
+	uint uFound = 0;
+	for(uint uSearched = 0; uSearched < uSteps && uFound < uCount; uSearched++)
 	{
-		uint uFirst = uNextStep * uStep;
+		const uint uFirst = uNextStep * uStep;
 		uNextStep = (uNextStep + 1) % uSteps;
 
 		uint uOffset = 0;
@@ -710,22 +790,82 @@ void *MemoryManager::AllocPage(uint uAttributes)
 
 		if(uOffset == uStep)
 		{
-			for(uOffset = 0; uOffset < uStep; uOffset++)
-			{
-				Pages.uAttribs[uFirst + uOffset] = MEMORY_PAGE_ATTRIB_USED | uAttributes;
-				Pages.uUsed++;
-			}
-			Pages.uAttribs[uFirst + uStep - 1] |= MEMORY_PAGE_ATTRIB_ENDOFCHAIN;
-			KLock_Release(&gMemoryLock, uFlags);
-
-			void *pPage = ((byte *)Pages.uBaseAddress) + (uFirst * Pages.uSize);
-			memset(pPage, 0, MEMORY_PAGE_SIZE);
-			return pPage;
+			ppPages[uFound] = ((byte *)Pages.uBaseAddress) + (uFirst * Pages.uSize);
+			this->SetStepLocked(ppPages[uFound++], MEMORY_PAGE_ATTRIB_POTECTED);
+			Pages.uUsed += uStep;
+			this->uBlockUsed[uFirst / MEMORY_BLOCK_PAGES] += uStep;
 		}
 	}
+	return uFound;
+}
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//Frees the pages that all CPUs keep, for when there is nothing else left. Returns whether there were any. gMemoryLock must be held.
+bool MemoryManager::ReturnCpuPagesLocked(void)
+{
+	if(Locks_InPanic())
+	{
+		return false; //A stopped CPU may have the lock of its stock.
+	}
+	bool bAny = false;
+	for(uint uCpu = 0; uCpu < MAX_CPUS; uCpu++)
+	{
+		CPUPAGES *pStock = &gCpuPages[uCpu];
+		LockCpuPages(pStock);
+		while(pStock->uCount)
+		{
+			void *pPage = pStock->pPages[--pStock->uCount];
+			this->SetStepLocked(pPage, 0);
+			(void)this->FreeLocked(pPage); //Nothing can be wrong with it.
+			bAny = true;
+		}
+		UnlockCpuPages(pStock);
+	}
+	return bAny;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void *MemoryManager::AllocPage(uint uAttributes)
+{
+	uint uFlags = Irq_Save(); //Stays on this CPU.
+	CPUPAGES *pStock = &gCpuPages[GDT_CpuIndex()];
+	LockCpuPages(pStock);
+	void *pPage = pStock->uCount ? pStock->pPages[--pStock->uCount] : NULL;
+	UnlockCpuPages(pStock);
+	Irq_Restore(uFlags);
+	if(pPage)
+	{
+		return this->UseStep(pPage, uAttributes);
+	}
+
+	void *pTaken[MEMORY_CPU_PAGES];
+	uFlags = KLock_Acquire(&gMemoryLock);
+	uint uTaken = this->TakeFreeSteps(pTaken, MEMORY_CPU_PAGES);
+	if(!uTaken && this->ReturnCpuPagesLocked())
+	{
+		uTaken = this->TakeFreeSteps(pTaken, 1);
+	}
+	if(uTaken)
+	{
+		pPage = pTaken[--uTaken];
+		pStock = &gCpuPages[GDT_CpuIndex()]; //It may be another one by now.
+		LockCpuPages(pStock);
+		while(uTaken && pStock->uCount < MEMORY_CPU_PAGES)
+		{
+			pStock->pPages[pStock->uCount++] = pTaken[--uTaken];
+		}
+		UnlockCpuPages(pStock);
+		while(uTaken)
+		{
+			void *pRest = pTaken[--uTaken];
+			this->SetStepLocked(pRest, 0);
+			(void)this->FreeLocked(pRest);
+		}
+	}
 	KLock_Release(&gMemoryLock, uFlags);
-	return NULL;
+
+	return pPage ? this->UseStep(pPage, uAttributes) : NULL;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -740,7 +880,11 @@ void *MemoryManager::AllocPages(uint uPages, uint uAttributes)
 
 	const uint uRequired = uPages * uStep;
 	const uint uFlags = KLock_Acquire(&gMemoryLock);
-	const uint uFirst = this->FindFree(uRequired, uStep);
+	uint uFirst = this->FindFree(uRequired, uStep);
+	if(uFirst >= Pages.uCount && this->ReturnCpuPagesLocked())
+	{
+		uFirst = this->FindFree(uRequired, uStep);
+	}
 	if(uFirst >= Pages.uCount)
 	{
 		KLock_Release(&gMemoryLock, uFlags);
@@ -751,6 +895,7 @@ void *MemoryManager::AllocPages(uint uPages, uint uAttributes)
 	{
 		const bool bLast = (uOffset % uStep) == uStep - 1;
 		Pages.uAttribs[uFirst + uOffset] = MEMORY_PAGE_ATTRIB_USED | uAttributes | (bLast ? MEMORY_PAGE_ATTRIB_ENDOFCHAIN : 0);
+		this->uBlockUsed[(uFirst + uOffset) / MEMORY_BLOCK_PAGES]++;
 	}
 	Pages.uUsed += uRequired;
 	KLock_Release(&gMemoryLock, uFlags);

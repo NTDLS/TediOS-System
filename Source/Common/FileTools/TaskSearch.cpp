@@ -108,7 +108,7 @@ void TaskFolderPath(const char *sFolder, char *sOut)
 		return;
 	}
 	char sOwn[APPLICATION_MAX_PATH];
-	AppSettings::GetPath("Explore", "Contents", sOwn);
+	AppSettings::GetPath("Explore", "Desktop", sOwn);
 	if(sFolder[0] == '\\')
 	{
 		snprintf(sOut, APPLICATION_MAX_PATH, "%.2s%s", sOwn, sFolder);

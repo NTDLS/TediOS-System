@@ -1,5 +1,5 @@
 @ECHO OFF
-REM Makes the images with TediOS and the repositories next to it, like TediOS-Games, from what has been built already. Nothing is compiled, so
+REM Makes the images with TightOS and the repositories next to it, like TightOS-Games, from what has been built already. Nothing is compiled, so
 REM build what you changed first, with its own Build.bat. See Source\Common\FindRepositories.bat.
 REM   ImageEverything.bat [debug]
 REM With "debug", it is the images of the Debug build instead of Release, see Build.bat.

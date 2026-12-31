@@ -29,7 +29,9 @@
 //BOKS Memory Manager Defines:
 #define MEMORY_MANAGER_PAGE_SIZE		128u    //Memory allocation granularity.
 
+#define MEMORY_BLOCK_PAGES				512u    //The used pages are counted for each block of so many (64 KB), so that a search can skip the full ones.
 #define MEMORY_SEARCH_SIZES				26u     //Powers of two, up to 4 GB of pages. See MemoryManager::FindFree().
+#define MEMORY_CPU_PAGES				64u     //Free pages of MEMORY_PAGE_SIZE that each CPU keeps for AllocPage().
 
 #define MEMORY_PAGE_ATTRIB_USED			0x0001u //Pages that are allocated.
 #define MEMORY_PAGE_ATTRIB_ENDOFCHAIN	0x0002u //Pages that are the tail of a "chain" of pages.
@@ -93,6 +95,7 @@ public:
 	void GetStatusInfo(MEMORYSTATUSINFO *pMSI);
 	void GetPhysicalInfo(MEMORYPHYSICALINFO *pMPI);
 	void GetPageInfo(MEMORYMANAGERPAGES *pMMP);
+	uint UsedPages(void) const;		//Pages.uUsed without the free pages that the CPUs keep.
 	void *KeptMemory(void) const { return this->pKeptMemory; }	//For the log, see KernelLog.h. NULL if there was not enough.
 
 	void *AllocPage(uint uAttributes);	//Allocates one zeroed and aligned page of MEMORY_PAGE_SIZE bytes, for use with paging.
@@ -112,6 +115,10 @@ private:
 	int PortByteExch(int iPort);
 	void SetRange(ui64 uStart, ui64 uEnd, bool bUsable);
 	uint FindFree(uint uRequired, uint uAlignment);
+	uint TakeFreeSteps(void **ppPages, uint uCount);
+	bool ReturnCpuPagesLocked(void);
+	void SetStepLocked(void *pPage, uint uAttributes);
+	void *UseStep(void *pPage, uint uAttributes);
 	const char *FreeLocked(void *pAddress);
 	const char *GrowLocked(void *pAddress, size_t uTotalBytes, uint uAttributes, size_t *pOldBytes);
 
@@ -122,6 +129,7 @@ private:
 	byte *pBaseMemAddress;		//Base of system memory.
 	byte *pKernelEndAddress;
 	uint uSearchFrom[MEMORY_SEARCH_SIZES];	//No 2^n free pages in a row start below uSearchFrom[n].
+	ushort *uBlockUsed;		//The used pages of each block of MEMORY_BLOCK_PAGES, behind the attributes. Changed with every MEMORY_PAGE_ATTRIB_USED.
 };
 
 extern MemoryManager gMem;

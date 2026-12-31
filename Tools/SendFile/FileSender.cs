@@ -4,7 +4,7 @@ using System.Diagnostics;
 namespace SendFile
 {
     /// <summary>
-    /// Sends a file in parts, and each part again until TediOS confirms it. See Source\Apps\ComRecv\Source\Entry.cpp for the
+    /// Sends a file in parts, and each part again until TightOS confirms it. See Source\Apps\ComRecv\Source\Entry.cpp for the
     /// format.
     /// </summary>
     internal sealed class FileSender
@@ -37,7 +37,7 @@ namespace SendFile
             _cancel = cancel;
         }
 
-        /// <summary>Waits until comrecv runs, and returns when TediOS has saved the file.</summary>
+        /// <summary>Waits until comrecv runs, and returns when TightOS has saved the file.</summary>
         public async Task SendAsync(byte[] file)
         {
             try
@@ -61,11 +61,11 @@ namespace SendFile
 
                 if (reply == Reply.Refused)
                 {
-                    throw new IOException("TediOS stopped, the reason is on its screen.");
+                    throw new IOException("TightOS stopped, the reason is on its screen.");
                 }
                 if (reply != Reply.Saved)
                 {
-                    throw new IOException("TediOS no longer responds.");
+                    throw new IOException("TightOS no longer responds.");
                 }
             }
             catch (OperationCanceledException)
@@ -75,14 +75,14 @@ namespace SendFile
             }
         }
 
-        /// <summary>Sends a part until TediOS confirms it. Returns None if it does not.</summary>
+        /// <summary>Sends a part until TightOS confirms it. Returns None if it does not.</summary>
         private async Task<Reply> SendPartAsync(char type, uint number, byte[] data, int tries)
         {
             byte[] part = GetPart(type, number, data);
             Task? writing = null;
             for (int attempt = 0; attempt < tries; attempt++)
             {
-                //A virtual machine only accepts data while TediOS reads it, so the previous try can still be waiting.
+                //A virtual machine only accepts data while TightOS reads it, so the previous try can still be waiting.
                 if (writing == null || writing.IsCompleted)
                 {
                     writing = _stream.WriteAsync(part, 0, part.Length, CancellationToken.None);
@@ -99,7 +99,7 @@ namespace SendFile
             return Reply.None;
         }
 
-        /// <summary>Returns the reply to a part, or None if there is none in time. Everything else that TediOS sends is its log.</summary>
+        /// <summary>Returns the reply to a part, or None if there is none in time. Everything else that TightOS sends is its log.</summary>
         private async Task<Reply> ReadReplyAsync(uint number)
         {
             byte expected = (byte)(0x80 | (number & 0x7F));
@@ -133,7 +133,7 @@ namespace SendFile
             return Reply.None;
         }
 
-        /// <summary>Tells TediOS that the rest will not come.</summary>
+        /// <summary>Tells TightOS that the rest will not come.</summary>
         private async Task SendCancelAsync()
         {
             try

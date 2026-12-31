@@ -3,7 +3,7 @@
 #define _UNISTD_NP_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    What TediOS has and POSIX does not.
+    What TightOS has and POSIX does not.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -11,7 +11,7 @@
 extern "C" {
 #endif
 
-//The drive letter of the disk that TediOS started from, 0 if the kernel does not know.
+//The drive letter of the disk that TightOS started from, 0 if the kernel does not know.
 char getbootdisk_np(void);
 
 #ifdef __cplusplus

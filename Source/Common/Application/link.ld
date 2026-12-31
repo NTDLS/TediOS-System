@@ -14,7 +14,7 @@ SECTIONS
   . = SEGMENT_START("text-segment", 0x8000000000) + SIZEOF_HEADERS;
 
   /* What the kernel needs to load the file. */
-  .note : { *(.note.gnu.build-id) *(.note.tedios) } :shared :note
+  .note : { *(.note.gnu.build-id) *(.note.tightos) } :shared :note
   .hash : { *(.hash) } :shared
   .dynsym : { *(.dynsym) }
   .dynstr : { *(.dynstr) }

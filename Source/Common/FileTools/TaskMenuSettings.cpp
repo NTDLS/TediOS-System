@@ -55,7 +55,7 @@ TaskMenuSettings::TaskMenuSettings(void)
 	this->bSearchPlaces = true;
 	this->uShutdown = TASKMENU_SHUTDOWN;
 	this->bSearchMore = true;
-	strcpy(this->sFolders, "Contents;\\Files");
+	strcpy(this->sFolders, "Desktop;\\Files");
 }
 
 void TaskMenuSettings::Load(void)

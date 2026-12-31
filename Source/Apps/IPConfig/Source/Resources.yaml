@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "IPConfig"
+  publisher: "NetworkDLS"
+  description: "IP configuration utility."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/IPConfig_16.png, Icons/IPConfig_32.png]

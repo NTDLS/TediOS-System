@@ -5,9 +5,9 @@
 /*
     Displays and sets the cache of the disks, see Documentation/Kernel/DiskCache.md.
 
-        IOCACHE                     Displays the settings, and how much the cache has done since TediOS started.
+        IOCACHE                     Displays the settings, and how much the cache has done since TightOS started.
         IOCACHE /RELOAD             Uses C:\System\IOCache.yaml again, after changing it.
-        IOCACHE /ON  or  /OFF       Turns it on or off until TediOS starts again. /OFF writes what it has first.
+        IOCACHE /ON  or  /OFF       Turns it on or off until TightOS starts again. /OFF writes what it has first.
         IOCACHE /SYNC [drive]       Writes what it has of a disk, or of all of them, to the disks now.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

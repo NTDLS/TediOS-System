@@ -1,9 +1,9 @@
 /*
-    What TediOS has for threads beyond POSIX: stopping another thread and reading its registers, for a garbage collector. A thread that is stopped
+    What TightOS has for threads beyond POSIX: stopping another thread and reading its registers, for a garbage collector. A thread that is stopped
     can hold a lock, also that of the heap: do not allocate or print until it goes on. See SuspendThread() in Application/API/Threads.h.
 */
-#ifndef _TEDIOS_PTHREAD_NP_H_
-#define _TEDIOS_PTHREAD_NP_H_
+#ifndef _TIGHTOS_PTHREAD_NP_H_
+#define _TIGHTOS_PTHREAD_NP_H_
 
 #include <pthread.h>
 #include <stdint.h>

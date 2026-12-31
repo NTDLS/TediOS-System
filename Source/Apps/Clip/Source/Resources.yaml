@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "Clip"
+  publisher: "NetworkDLS"
+  description: "Copies text to the clipboard, or displays what is in it."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Clip_16.png, Icons/Clip_32.png]

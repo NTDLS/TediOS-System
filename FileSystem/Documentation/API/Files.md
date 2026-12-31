@@ -145,7 +145,7 @@ Data.Lock(0, 1, FILE_LOCK_NONE);
 | `bool MakeTemporary(const char *sPath, char *sOut)`<br>`bool Replace(const char *sTemporary, const char *sPath)` | [Saving safely](#saving-without-losing-the-old-file) |
 | `uint LastError()`<br>`const char *LastErrorText()`<br>`const char *ErrorText(uint uError)` | Why the last call failed, see [Errors](#errors) |
 | `uint ListDisks(SYSDISKINFO *pOut, uint uMaxCount)` | All disks with a letter, as `SYSDISKINFO`. Returns how many |
-| `char GetBootDisk()` | The drive letter of the disk that TediOS started from: the CD, or the disk with the files of the boot loader. 0 if it is not known |
+| `char GetBootDisk()` | The drive letter of the disk that TightOS started from: the CD, or the disk with the files of the boot loader. 0 if it is not known |
 | `bool GetFreeSpace(const char *sPath, ui64 *uBytes)` | The free space of the disk of a path |
 | `bool Sync(const char *sPath = NULL)` | Returns when what was written to the disk of a path is on it. NULL: all disks |
 | `void GetCache(SYSIOCACHEINFO *pOut)`<br>`bool SetCache(const SYSIOCACHESETTINGS *pSettings)` | The [write cache](../Kernel/DiskCache.md): its settings and counters, and new settings until the system restarts |
@@ -363,3 +363,26 @@ or deleting anything: each call changes it. Each thread has its own.
 Up to 255 bytes of UTF-8. `\` and `/` separate directories, so a name can not have them, and neither a `:` or control characters. `.` and `..` are not
 names for the kernel: `FullPath()` takes them out. Capitals are kept, but `Notes.txt` and `NOTES.TXT` are the same file. The
 [format of the disk](../Kernel/SFS-Format.md) has the details.
+
+## The version of a file
+
+Since 1.3. What an application, library or driver says about itself, from `version` in its [Resources.yaml](../Guide/Resources.md#the-version). From
+`Common/Application/API.h`.
+
+```cpp
+FILEVERSION Version;
+if(FileVersion::Read("C:\\System\\Libraries\\FORMS.BXL", &Version))
+{
+	printf("%s %s\n", Version.sName, Version.sNumber);
+}
+```
+
+| Function | |
+|---|---|
+| `bool FileVersion::Read(const char *sPath, FILEVERSION *pOut)` | Without starting or loading the file. `false` if it can not be read or has no version. A text that is longer than its room is cut off |
+| `int FileVersion::Compare(const char *sLeft, const char *sRight)` | Negative if `sLeft` is older, positive if it is newer, 0 if they are the same. Each part is a number, so 1.10.0 is newer than 1.9.0 |
+| `byte *ElfSection::Read(File *pFile, const char *sName, uint uMaximum, uint *pBytes)` | A section of an ELF file that is not loaded into memory, like `FILEVERSION_SECTION`, for `free()`, with a 0 after it. `NULL` if there is none, or it is larger than `uMaximum` |
+
+| Type | |
+|---|---|
+| `FILEVERSION` | `char sNumber[FILEVERSION_NUMBER_SIZE]`, `sName[FILEVERSION_TEXT_SIZE]`, `sPublisher[FILEVERSION_TEXT_SIZE]`, `sDescription[FILEVERSION_LONG_SIZE]`, `sUrl[FILEVERSION_LONG_SIZE]` |

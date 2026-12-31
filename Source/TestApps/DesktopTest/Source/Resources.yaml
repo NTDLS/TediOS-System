@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "DesktopTest"
+  publisher: "NetworkDLS"
+  description: "Test app: forms."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Test_16.png, Icons/Test_32.png]

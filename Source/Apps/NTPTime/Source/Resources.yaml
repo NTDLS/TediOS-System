@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "NTPTime"
+  publisher: "NetworkDLS"
+  description: "Network time protocol utility."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/NTPTime_16.png, Icons/NTPTime_32.png]

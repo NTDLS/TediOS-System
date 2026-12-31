@@ -1,0 +1,7 @@
+# What is compiled into it, see Documentation/Guide/Resources.md.
+version:
+  number: 8.24.0
+  name: "curl"
+  publisher: "NetworkDLS"
+  description: "Gets and sends what a URL names."
+  url: "https://github.com/NTDLS/TightOS-System"

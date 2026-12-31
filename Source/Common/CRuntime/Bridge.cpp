@@ -1,7 +1,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The parts of the C runtime that TediOS does: memory, text, the time and the end of the process. The names of the C functions are
-        given with asm(), because TediOS has C++ functions with the same names, like malloc().
+    The parts of the C runtime that TightOS does: memory, text, the time and the end of the process. The names of the C functions are
+        given with asm(), because TightOS has C++ functions with the same names, like malloc().
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

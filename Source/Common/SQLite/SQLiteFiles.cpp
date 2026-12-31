@@ -1,14 +1,14 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The VFS of SQLite for TediOS: how it opens, reads, writes and locks files. SQLite calls sqlite3_os_init() once, which registers it.
+    The VFS of SQLite for TightOS: how it opens, reads, writes and locks files. SQLite calls sqlite3_os_init() once, which registers it.
 
     Every file is opened with FILE_SHARED, so that several connections, also of other processes, can have a database. They agree who
         reads and who writes with the locks of SYS_FILE_LOCK, on the same bytes that SQLite uses on Unix, past the end of a database
         of 1 GB (PENDING_BYTE): see Lock(). A connection that does not get a lock gets SQLITE_BUSY, unless it has
         sqlite3_busy_timeout(): then Lock() waits for the locks that can not keep two connections waiting for each other, and the
-        busy handler waits for the others to be given back, see TediosBusyWait().
+        busy handler waits for the others to be given back, see TightosBusyWait().
 
-    What else TediOS does differently:
+    What else TightOS does differently:
         - The kernel has a write cache, so xSync() calls SYS_FILE_SYNC, which writes all that the disk of the file has in the
             cache. That is also the journal, which SQLite syncs at the same times.
         - A file that is open can not be deleted. Another connection opens the journal for a moment to see if it is needed, so
@@ -23,11 +23,11 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define SQLITE_TEDIOS_VFS		"tedios"
+#define SQLITE_TIGHTOS_VFS		"tightos"
 #define ZERO_CHUNK				4096
 #define UNIX_EPOCH_JULIAN_MS	210866760000000ll	//1970-01-01 as a Julian day, in milliseconds.
 #define DELETE_TRIES			10			//With 10 ms more to wait each time: half a second in all.
-#define BUSY_SLOTS				32			//Connections that can wait at the same time, see TediosBusyWait().
+#define BUSY_SLOTS				32			//Connections that can wait at the same time, see TightosBusyWait().
 #define BUSY_MAX_WAIT			100			//Milliseconds: the busy handler tries again at least this often.
 #define BUSY_GAVE_UP			50			//Milliseconds that the busy handler still knows that Lock() waited the whole time.
 
@@ -37,15 +37,15 @@
 #define SHARED_FIRST			(PENDING_BYTE + 2)	//Readers have a shared lock on these, the writer an exclusive one.
 #define SHARED_SIZE				510
 
-typedef struct _tag_Tedios_File {
+typedef struct _tag_Tightos_File {
 	sqlite3_file Base;		//Must be first: SQLite only knows this part.
 	uint uHandle;
 	int iLock;				//SQLITE_LOCK_NONE, SHARED, RESERVED, PENDING or EXCLUSIVE.
 	char *sDeleteOnClose;	//The path, for SQLITE_OPEN_DELETEONCLOSE. From sqlite3_malloc().
-	void *pBusyArg;			//From SQLITE_FCNTL_BUSYHANDLER, only for a database, see TediosConnection().
-} TEDIOSFILE;
+	void *pBusyArg;			//From SQLITE_FCNTL_BUSYHANDLER, only for a database, see TightosConnection().
+} TIGHTOSFILE;
 
-//A connection that waits for a lock, see TediosBusyWait(). Found by its address: two in one slot only make one wait longer.
+//A connection that waits for a lock, see TightosBusyWait(). Found by its address: two in one slot only make one wait longer.
 typedef struct _tag_Busy_Slot {
 	void *pDb;
 	uint uStart;		//When its busy handler started.
@@ -55,7 +55,7 @@ typedef struct _tag_Busy_Slot {
 
 static BUSYSLOT gBusy[BUSY_SLOTS];
 
-extern "C" void *TediosConnection(void *pBusyArg, int *pTimeout);	//SQLite.c
+extern "C" void *TightosConnection(void *pBusyArg, int *pTimeout);	//SQLite.c
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -72,7 +72,7 @@ static int ErrorOf(int iDefault)
 	}
 }
 
-static bool LockBytes(TEDIOSFILE *pFile, ui64 uStart, ui64 uLength, uint uMode, uint uTimeout = 0)
+static bool LockBytes(TIGHTOSFILE *pFile, ui64 uStart, ui64 uLength, uint uMode, uint uTimeout = 0)
 {
 	return SysCall(SYS_FILE_LOCK, pFile->uHandle, uStart, uLength, uMode, uTimeout) != 0;
 }
@@ -85,7 +85,7 @@ static BUSYSLOT *SlotOf(void *pDb)
 //The busy handler of sqlite3_busy_timeout(), from SQLite.c. It waits until any handle gives back a lock, at most BUSY_MAX_WAIT
 //	(a lock that goes just before it waits is not seen), and then SQLite tries again. Gives up when the time is over, or right away
 //	when Lock() already waited all of it.
-extern "C" int TediosBusyWait(void *pDb, int iTimeout, int iCount)
+extern "C" int TightosBusyWait(void *pDb, int iTimeout, int iCount)
 {
 	BUSYSLOT *pSlot = SlotOf(pDb);
 	const uint uNow = GetTickCount();
@@ -111,10 +111,10 @@ extern "C" int TediosBusyWait(void *pDb, int iTimeout, int iCount)
 }
 
 //How long Lock() may wait. When it waited that long in vain, the busy handler should not wait again.
-static uint TimeoutOf(TEDIOSFILE *pFile, void **ppDb)
+static uint TimeoutOf(TIGHTOSFILE *pFile, void **ppDb)
 {
 	int iTimeout = 0;
-	*ppDb = pFile->pBusyArg ? TediosConnection(pFile->pBusyArg, &iTimeout) : NULL;
+	*ppDb = pFile->pBusyArg ? TightosConnection(pFile->pBusyArg, &iTimeout) : NULL;
 	return *ppDb && iTimeout > 0 ? (uint)iTimeout : 0;
 }
 
@@ -132,7 +132,7 @@ static int TimedOut(void *pDb, uint uTimeout)
 }
 
 //Now: another connection can have changed it.
-static ui64 SizeOf(TEDIOSFILE *pFile)
+static ui64 SizeOf(TIGHTOSFILE *pFile)
 {
 	return (ui64)SysCall(SYS_FILE_GETSIZE, pFile->uHandle);
 }
@@ -142,7 +142,7 @@ static ui64 SizeOf(TEDIOSFILE *pFile)
 
 static int Close(sqlite3_file *pBase)
 {
-	TEDIOSFILE *pFile = (TEDIOSFILE *)pBase;
+	TIGHTOSFILE *pFile = (TIGHTOSFILE *)pBase;
 	if(pFile->uHandle)
 	{
 		SysCall(SYS_FILE_CLOSE, pFile->uHandle); //Also its locks.
@@ -160,7 +160,7 @@ static int Close(sqlite3_file *pBase)
 //Past the end, SQLite expects zeros and SQLITE_IOERR_SHORT_READ.
 static int Read(sqlite3_file *pBase, void *pOut, int iBytes, sqlite3_int64 iOffset)
 {
-	TEDIOSFILE *pFile = (TEDIOSFILE *)pBase;
+	TIGHTOSFILE *pFile = (TIGHTOSFILE *)pBase;
 	uint uRead = 0;
 	if(iOffset >= 0 && SysCall(SYS_FILE_SEEK, pFile->uHandle, (ui64)iOffset))
 	{
@@ -179,7 +179,7 @@ static int Read(sqlite3_file *pBase, void *pOut, int iBytes, sqlite3_int64 iOffs
 }
 
 //Writes at the current position.
-static int WriteHere(TEDIOSFILE *pFile, const void *pIn, uint uBytes)
+static int WriteHere(TIGHTOSFILE *pFile, const void *pIn, uint uBytes)
 {
 	if((uint)SysCall(SYS_FILE_WRITE, pFile->uHandle, (uintptr_t)pIn, uBytes) != uBytes)
 	{
@@ -189,7 +189,7 @@ static int WriteHere(TEDIOSFILE *pFile, const void *pIn, uint uBytes)
 }
 
 //Fills the file with zeros up to uSize. A position can not be past the end of a file.
-static int Extend(TEDIOSFILE *pFile, ui64 uSize)
+static int Extend(TIGHTOSFILE *pFile, ui64 uSize)
 {
 	static const byte Zeros[ZERO_CHUNK] = { 0 };
 	ui64 uNow = SizeOf(pFile);
@@ -220,7 +220,7 @@ static int Extend(TEDIOSFILE *pFile, ui64 uSize)
 
 static int Write(sqlite3_file *pBase, const void *pIn, int iBytes, sqlite3_int64 iOffset)
 {
-	TEDIOSFILE *pFile = (TEDIOSFILE *)pBase;
+	TIGHTOSFILE *pFile = (TIGHTOSFILE *)pBase;
 	if(iOffset < 0)
 	{
 		return SQLITE_IOERR_WRITE;
@@ -235,7 +235,7 @@ static int Write(sqlite3_file *pBase, const void *pIn, int iBytes, sqlite3_int64
 
 static int Truncate(sqlite3_file *pBase, sqlite3_int64 iSize)
 {
-	TEDIOSFILE *pFile = (TEDIOSFILE *)pBase;
+	TIGHTOSFILE *pFile = (TIGHTOSFILE *)pBase;
 	if(iSize < 0)
 	{
 		return SQLITE_IOERR_TRUNCATE;
@@ -255,12 +255,12 @@ static int Truncate(sqlite3_file *pBase, sqlite3_int64 iSize)
 //The write cache of the kernel writes the whole disk of the file, which is what SQLite needs: also the journal.
 static int Sync(sqlite3_file *pBase, int)
 {
-	return SysCall(SYS_FILE_SYNC, ((TEDIOSFILE *)pBase)->uHandle) ? SQLITE_OK : SQLITE_IOERR_FSYNC;
+	return SysCall(SYS_FILE_SYNC, ((TIGHTOSFILE *)pBase)->uHandle) ? SQLITE_OK : SQLITE_IOERR_FSYNC;
 }
 
 static int FileSize(sqlite3_file *pBase, sqlite3_int64 *pSize)
 {
-	const ui64 uSize = SizeOf((TEDIOSFILE *)pBase);
+	const ui64 uSize = SizeOf((TIGHTOSFILE *)pBase);
 	*pSize = (uSize == FILE_NO_SIZE) ? 0 : (sqlite3_int64)uSize;
 	return (uSize == FILE_NO_SIZE) ? SQLITE_IOERR_FSTAT : SQLITE_OK;
 }
@@ -278,7 +278,7 @@ static int FileSize(sqlite3_file *pBase, sqlite3_int64 *pSize)
 //	SHARED, for a journal that has to be undone: two connections could do that at once.
 static int Lock(sqlite3_file *pBase, int iLock)
 {
-	TEDIOSFILE *pFile = (TEDIOSFILE *)pBase;
+	TIGHTOSFILE *pFile = (TIGHTOSFILE *)pBase;
 	if(pFile->iLock >= iLock)
 	{
 		return SQLITE_OK;
@@ -333,7 +333,7 @@ static int Lock(sqlite3_file *pBase, int iLock)
 //To SHARED or NONE.
 static int Unlock(sqlite3_file *pBase, int iLock)
 {
-	TEDIOSFILE *pFile = (TEDIOSFILE *)pBase;
+	TIGHTOSFILE *pFile = (TIGHTOSFILE *)pBase;
 	if(pFile->iLock <= iLock)
 	{
 		return SQLITE_OK;
@@ -356,7 +356,7 @@ static int Unlock(sqlite3_file *pBase, int iLock)
 //Does a connection have RESERVED or more? A shared lock on RESERVED_BYTE only works when none does.
 static int CheckReservedLock(sqlite3_file *pBase, int *pResult)
 {
-	TEDIOSFILE *pFile = (TEDIOSFILE *)pBase;
+	TIGHTOSFILE *pFile = (TIGHTOSFILE *)pBase;
 	*pResult = 1;
 	if(pFile->iLock < SQLITE_LOCK_RESERVED && LockBytes(pFile, RESERVED_BYTE, 1, FILE_LOCK_SHARED))
 	{
@@ -371,7 +371,7 @@ static int FileControl(sqlite3_file *pBase, int iOperation, void *pArgument)
 {
 	if(iOperation == SQLITE_FCNTL_BUSYHANDLER)
 	{
-		((TEDIOSFILE *)pBase)->pBusyArg = ((void **)pArgument)[1];
+		((TIGHTOSFILE *)pBase)->pBusyArg = ((void **)pArgument)[1];
 		return SQLITE_OK;
 	}
 	return SQLITE_NOTFOUND;
@@ -397,8 +397,8 @@ static const sqlite3_io_methods gFileMethods = {
 //zName is a complete path, from FullPathname(). Without a name, SQLite wants a temporary file: SQLITE_TEMP_STORE keeps those in memory.
 static int Open(sqlite3_vfs *, const char *zName, sqlite3_file *pBase, int iFlags, int *pOutFlags)
 {
-	TEDIOSFILE *pFile = (TEDIOSFILE *)pBase;
-	memset(pFile, 0, sizeof(TEDIOSFILE));
+	TIGHTOSFILE *pFile = (TIGHTOSFILE *)pBase;
+	memset(pFile, 0, sizeof(TIGHTOSFILE));
 	if(!zName)
 	{
 		return SQLITE_CANTOPEN;
@@ -471,7 +471,7 @@ static int Access(sqlite3_vfs *, const char *zName, int iFlags, int *pResult)
 	return SQLITE_OK;
 }
 
-//Relative to the current directory, like everywhere in TediOS.
+//Relative to the current directory, like everywhere in TightOS.
 static int FullPathname(sqlite3_vfs *, const char *zName, int iMaxSize, char *zOut)
 {
 	char sPath[APPLICATION_MAX_PATH];
@@ -518,7 +518,7 @@ static int GetLastError(sqlite3_vfs *, int, char *)
 }
 
 static sqlite3_vfs gVfs = {
-	2, sizeof(TEDIOSFILE), APPLICATION_MAX_PATH, NULL, SQLITE_TEDIOS_VFS, NULL,
+	2, sizeof(TIGHTOSFILE), APPLICATION_MAX_PATH, NULL, SQLITE_TIGHTOS_VFS, NULL,
 	Open, Delete, Access, FullPathname, NULL, NULL, NULL, NULL, Randomness, SleepFor, CurrentTime, GetLastError, CurrentTimeInt64,
 	NULL, NULL, NULL
 };

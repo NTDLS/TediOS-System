@@ -3,7 +3,7 @@ using FileTransfer.Protocol;
 
 namespace FileTransfer.Cli
 {
-    /// <summary>update: brings the FileSystem of a repository to a TediOS that is running.</summary>
+    /// <summary>update: brings the FileSystem of a repository to a TightOS that is running.</summary>
     internal sealed partial class Commands
     {
         private const string LibrariesDirectory = @"System\Libraries";
@@ -32,7 +32,7 @@ namespace FileTransfer.Cli
             }
             if (problems.Count > 0 && !line.Force)
             {
-                throw new IOException("Nothing was copied, because it could not start there. Install TediOS there from the new image first, or copy it anyway with --force.");
+                throw new IOException("Nothing was copied, because it could not start there. Install TightOS there from the new image first, or copy it anyway with --force.");
             }
 
             int copied = 0;
@@ -60,7 +60,7 @@ namespace FileTransfer.Cli
         }
 
         /// <summary>
-        /// Compares what the applications and libraries were linked with to what is on TediOS, or what comes along with them. Returns a message for
+        /// Compares what the applications and libraries were linked with to what is on TightOS, or what comes along with them. Returns a message for
         /// each difference.
         /// </summary>
         private async Task<List<string>> FindWrongVersionsAsync(string local, List<string> files, string disk)
@@ -79,7 +79,7 @@ namespace FileTransfer.Cli
                 //The same Major version, and at most the Minor version of the system.
                 if (versions.System is uint needed && (needed >> 16 != system >> 16 || needed > system))
                 {
-                    problems.Add($"{file} needs TediOS {needed >> 16}.{needed & 0xFFFF}, and there is {system >> 16}.{system & 0xFFFF}.");
+                    problems.Add($"{file} needs TightOS {needed >> 16}.{needed & 0xFFFF}, and there is {system >> 16}.{system & 0xFFFF}.");
                 }
                 foreach (var (library, version) in versions.Needed)
                 {
@@ -88,14 +88,14 @@ namespace FileTransfer.Cli
                         ?? await FindVersionAsync(Path.Combine(LibrariesDirectory, library), disk, libraries);
                     if (there != version)
                     {
-                        problems.Add(there == null ? $"{file} needs {library}, which is not on TediOS." : $"{file} needs another version of {library} than the one on TediOS.");
+                        problems.Add(there == null ? $"{file} needs {library}, which is not on TightOS." : $"{file} needs another version of {library} than the one on TightOS.");
                     }
                 }
             }
             return problems;
         }
 
-        /// <summary>The version of a library in the update or else on TediOS. Null if it is in neither.</summary>
+        /// <summary>The version of a library in the update or else on TightOS. Null if it is in neither.</summary>
         /// <param name="known">Those that were looked up already, also the ones that are not there.</param>
         private async Task<string?> FindVersionAsync(string file, string disk, Dictionary<string, string?> known)
         {

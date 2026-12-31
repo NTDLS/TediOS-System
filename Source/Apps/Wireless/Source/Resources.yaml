@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "Wireless"
+  publisher: "NetworkDLS"
+  description: "Connects to a Wi-Fi network."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Wireless_16.png, Icons/Wireless_32.png]

@@ -6,7 +6,7 @@
     Global types.
 
     An application that has a C library, Newlib, can use these headers together with those of it, like <stdio.h>. Then HAS_C_LIBRARY is defined, and what both
-        have, like malloc() and printf(), only comes from the C library. Without one, like in TediOS itself, it is all from here.
+        have, like malloc() and printf(), only comes from the C library. Without one, like in TightOS itself, it is all from here.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

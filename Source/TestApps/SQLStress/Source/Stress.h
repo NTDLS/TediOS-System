@@ -33,7 +33,7 @@
 enum {
 	BANK_OK = 0,
 	BANK_BUSY,			//It could not read: others wrote all the time.
-	BANK_WRONG,			//The sums do not add up: SQLite or TediOS lost or mixed up something.
+	BANK_WRONG,			//The sums do not add up: SQLite or TightOS lost or mixed up something.
 	BANK_ERROR			//Any other error.
 };
 

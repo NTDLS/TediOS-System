@@ -1,6 +1,6 @@
 # Themes
 
-A theme is a file with the colors of all forms. TediOS comes with *Light* and *Dark*. Choose one in *Preferences*, in the Task menu or with the right
+A theme is a file with the colors of all forms. TightOS comes with *Light* and *Dark*. Choose one in *Preferences*, in the Task menu or with the right
 button where the desktop is empty: every open form has it at once. The rest of that form is in [Desktop](Desktop.md#preferences).
 
 ## A theme of your own
@@ -32,7 +32,7 @@ accent: "#107C10"
 
 When there is no such theme, the forms are light. The color of the desktop does not belong to the theme, it is in `Apps\Explore\Settings.yaml`.
 
-`install` keeps the themes that are on the disk already. To get the ones of a newer TediOS, delete them before.
+`install` keeps the themes that are on the disk already. To get the ones of a newer TightOS, delete them before.
 
 ## The colors
 

@@ -15,7 +15,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//Files of TediOS have no owner or rights, but clients display them. This is how Unix says it: directory or file, and what each kind of
+//Files of TightOS have no owner or rights, but clients display them. This is how Unix says it: directory or file, and what each kind of
 //	user can do.
 #define MODE_DIRECTORY		040755
 #define MODE_FILE			0100644
@@ -101,7 +101,7 @@ void SftpServer::Handle(byte uType)
 		case SFTP_RENAME:	this->OnRename(false); break;
 		case SFTP_EXTENDED:	this->OnExtended(); break;
 		default:
-			this->SendStatus(SFTP_STATUS_UNSUPPORTED, "TediOS can not do that");
+			this->SendStatus(SFTP_STATUS_UNSUPPORTED, "TightOS can not do that");
 			break;
 	}
 }
@@ -198,7 +198,7 @@ void SftpServer::PutAttributes(const SYSFILEINFO *pInfo)
 	this->Writer.Number(bDirectory ? MODE_DIRECTORY : (pInfo->uAttributes & FILEATTRIB_READONLY) ? MODE_READONLY : MODE_FILE);
 	if(uTime)
 	{
-		this->Writer.Number(uTime); //When it was read, which TediOS does not know.
+		this->Writer.Number(uTime); //When it was read, which TightOS does not know.
 		this->Writer.Number(uTime);
 	}
 }
@@ -217,7 +217,7 @@ static bool IsDiskName(const char *sName)
 	return cLetter >= 'A' && cLetter <= 'Z' && sName[1] == ':' && sName[2] == '\0';
 }
 
-//From a path of SFTP to one of TediOS. "." and ".." are worked out here, and never get to the file system.
+//From a path of SFTP to one of TightOS. "." and ".." are worked out here, and never get to the file system.
 static bool MakePath(const char *sIn, char *sOut)
 {
 	char sFull[APPLICATION_MAX_PATH + 8];
@@ -455,7 +455,7 @@ void SftpServer::OnRead(void)
 	this->Send();
 }
 
-//Beyond the end of the file, what is between becomes zeros: a file of TediOS has no holes.
+//Beyond the end of the file, what is between becomes zeros: a file of TightOS has no holes.
 bool SftpServer::WriteAt(OPEN *pTo, ui64 uPosition, const void *pData, uint uBytes)
 {
 	static const byte Zeros[512] = { 0 };
@@ -601,7 +601,7 @@ void SftpServer::OnSetStat(bool bHandle)
 	{
 		return;
 	}
-	//WinSCP says the path of a file that it still has open, which TediOS does not change by its path.
+	//WinSCP says the path of a file that it still has open, which TightOS does not change by its path.
 	pFile = bHandle ? pFile : this->FindWritten(sPath);
 	const uint uWhich = this->Reader.Number();
 	const ui64 uSize = (uWhich & SFTP_ATTR_SIZE) ? this->Reader.Long() : 0;
@@ -722,7 +722,7 @@ static void MakeLine(const Preferences *pPreferences, const SYSFILEINFO *pInfo, 
 	strcpy(sSpaces, "          ");
 	const uint uDigits = strlen(sSize);
 	sSpaces[(uDigits < 10) ? 10 - uDigits : 0] = '\0'; //Sizes line up up to 10 digits.
-	snprintf(sOut, uSize, "%s    1 tedios   tedios   %s%s %04u-%02u-%02u %02u:%02u %s", sMode, sSpaces, sSize, pTime->uYear,
+	snprintf(sOut, uSize, "%s    1 tightos   tightos   %s%s %04u-%02u-%02u %02u:%02u %s", sMode, sSpaces, sSize, pTime->uYear,
 		pTime->uMonth, pTime->uDay, pTime->uHour, pTime->uMinute, pInfo->sName);
 }
 
@@ -908,7 +908,7 @@ void SftpServer::OnExtended(void)
 		this->OnLimits();
 	}
 	else{
-		this->SendStatus(SFTP_STATUS_UNSUPPORTED, "TediOS can not do that");
+		this->SendStatus(SFTP_STATUS_UNSUPPORTED, "TightOS can not do that");
 	}
 }
 

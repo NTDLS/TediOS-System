@@ -20,7 +20,7 @@
 #define WINDOW_STEP			1024	//The client is only told about so many bytes or more.
 #define READ_SIZE			16384
 
-#define MIN_COLUMNS			80		//Of the console. Applications of TediOS expect at least this.
+#define MIN_COLUMNS			80		//Of the console. Applications of TightOS expect at least this.
 #define MIN_ROWS			25
 #define MAX_COLUMNS			240
 
@@ -373,7 +373,7 @@ void SshChannel::RunCommand(void)
 	char sPath[APPLICATION_MAX_PATH];
 	if(!this->sArguments)
 	{
-		this->SendError("A shell of TediOS needs a terminal: use ssh -t, or give it a command.\r\n");
+		this->SendError("A shell of TightOS needs a terminal: use ssh -t, or give it a command.\r\n");
 		this->Finish(EXIT_NOT_STARTED);
 		return;
 	}

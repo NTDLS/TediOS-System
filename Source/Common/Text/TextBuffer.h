@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     TextBuffer: text or bytes that grow, always with a null at the end.
-    Charset: the text of TediOS is UTF-8. What comes from elsewhere can also be Windows-1252, which ToText() takes care of.
+    Charset: the text of TightOS is UTF-8. What comes from elsewhere can also be Windows-1252, which ToText() takes care of.
 
     An application that uses it names the directory in its Build.bat: BuildApplication.bat "%~dp0" NAME Text
 */

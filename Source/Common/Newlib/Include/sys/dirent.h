@@ -13,7 +13,7 @@ extern "C" {
 #define MAXNAMLEN	255
 #define _DIRENT_HAVE_D_TYPE
 
-/* TediOS only has the first three. Code for other systems also names the others. */
+/* TightOS only has the first three. Code for other systems also names the others. */
 #define DT_UNKNOWN	0
 #define DT_DIR		4
 #define DT_REG		8
@@ -30,7 +30,7 @@ struct dirent {
 	char d_name[MAXNAMLEN + 1];
 };
 
-typedef struct __TediOS_Directory DIR;
+typedef struct __TightOS_Directory DIR;
 
 DIR *opendir(const char *__path);
 struct dirent *readdir(DIR *__directory);

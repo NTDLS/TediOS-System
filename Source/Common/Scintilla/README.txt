@@ -9,7 +9,7 @@ Windows, GTK, Qt and macOS.
 Ours are:
   ScintillaEditor        The control, the only thing that applications use.
   Languages              The keywords, the extensions, and which kind of text each style of each lexer is.
-  ScintillaEngine        Scintilla with the keys, the mouse, the clipboard and the timers of TediOS.
+  ScintillaEngine        Scintilla with the keys, the mouse, the clipboard and the timers of TightOS.
   ScintillaPlatform      What Scintilla draws with, and its lists.
   Bridge.h               What the control and the engine know of each other. The control has no exceptions and no type information,
                          like the Forms library. The engine has both. No exception goes through a function of Bridge.h.
@@ -23,4 +23,4 @@ The table of styles in Languages.cpp comes from the comments in Original/lexilla
 those of SQLite.
 
 To update: replace the directories in Original with those of a newer release, compare Original/lexilla/include/LexicalStyles.iface
-for new styles, and run "editortest /test" in TediOS.
+for new styles, and run "editortest /test" in TightOS.

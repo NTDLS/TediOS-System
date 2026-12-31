@@ -3,13 +3,13 @@
 #define _INSTALL_ENTRY_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Installs TediOS on a disk, so that the PC can start from it.
+    Installs TightOS on a disk, so that the PC can start from it.
 
         Install                    A text mode screen, white on blue. The user chooses to install or to leave (Exit),
-                                   chooses a hard disk and confirms. The disk is formatted, TediOS is copied to it with a progress
+                                   chooses a hard disk and confirms. The disk is formatted, TightOS is copied to it with a progress
                                    bar, and then the user can restart, or exit.
-        Install C:                 Without the screen, copies TediOS to the formatted disk C:. The disk is not formatted. For a
-                                   disk that has TediOS already this is an update. See Installer.h for what is copied.
+        Install C:                 Without the screen, copies TightOS to the formatted disk C:. The disk is not formatted. For a
+                                   disk that has TightOS already this is an update. See Installer.h for what is copied.
 
     The copying is that of the DiskTools library (Installer.h), and the formatting is that of PhysicalDisks.h.
 */
@@ -37,20 +37,20 @@ static void PrintProgress(uint uPercent, const char *sWhat, void *pUserData)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//Copies TediOS to a formatted disk, and prints how it went.
+//Copies TightOS to a formatted disk, and prints how it went.
 static int InstallOn(char cTarget)
 {
 	char sError[160];
 	const char cSource = Installer::FindSource(cTarget);
 
-	if(!cSource && Installer::HasTediOS(cTarget))
+	if(!cSource && Installer::HasTightOS(cTarget))
 	{
-		printf("\n%c: is the disk with TediOS, it can not be installed on itself. Name another disk, like Install D:\n", cTarget);
+		printf("\n%c: is the disk with TightOS, it can not be installed on itself. Name another disk, like Install D:\n", cTarget);
 		return 1;
 	}
 	if(!cSource)
 	{
-		printf("\nThere is no other disk with TediOS. Put the TediOS CD in the drive.\n");
+		printf("\nThere is no other disk with TightOS. Put the TightOS CD in the drive.\n");
 		return 1;
 	}
 
@@ -60,7 +60,7 @@ static int InstallOn(char cTarget)
 		printf("\n%s\n", sError);
 		return 1;
 	}
-	printf("%c: now starts TediOS.\n", cTarget);
+	printf("%c: now starts TightOS.\n", cTarget);
 	if(cTarget != 'C')
 	{
 		printf("Type \"path %c:\\%s;%c:\\%s;%%PATH%%\" to start its applications from any directory.\n", cTarget, APPS_DIRECTORY,

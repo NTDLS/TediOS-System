@@ -1,6 +1,6 @@
-# TediOS developer guide
+# TightOS developer guide
 
-TediOS is an operating system for the PC, written in C++ and assembly. It needs a 64-bit processor: the kernel and the applications are 64-bit. It has its own boot loader, kernel and file system, runs
+TightOS is an operating system for the PC, written in C++ and assembly. It needs a 64-bit processor: the kernel and the applications are 64-bit. It has its own boot loader, kernel and file system, runs
 applications in user mode on every CPU, and has TCP/IP and a desktop with forms. It started as a way to reverse SHA1 hashes on bare metal,
 without the overhead of an operating system. Pre-emptive scheduling turned out to be better than expected.
 
@@ -11,9 +11,9 @@ This guide is for writing applications for it, and for changing it.
 | You want to | Read |
 |---|---|
 | Write an application with forms | [Building](Building.md), [Running](Running.md), [Your first app](FirstApp.md), then [Forms](../Forms/README.md) and [Controls](../Controls/README.md) |
-| Write an application in TediOS itself | [Visual Dev](VisualDev.md), and [the SDK](SDK.md) for the command line |
+| Write an application in TightOS itself | [Visual Dev](VisualDev.md), and [the SDK](SDK.md) for the command line |
 | Write an application for the command line | [Building](Building.md), [Running](Running.md), [Your first app](FirstApp.md#an-application-for-the-command-line), then the [API](../API/README.md) |
-| Put TediOS on a PC | [Installing](Installing.md) |
+| Put TightOS on a PC | [Installing](Installing.md) |
 | Change the kernel | [Building](Building.md), then [Kernel](../Kernel/README.md) |
 
 Everything about the kernel can be skipped when writing an application.
@@ -26,15 +26,15 @@ Everything about the kernel can be skipped when writing an application.
 |---|---|
 | [Building](Building.md) | The tools, the batch files, the directory `FileSystem` |
 | [Installing](Installing.md) | Virtual machines, a USB stick, a hard disk, the drive letters |
-| [Running and debugging](Running.md) | Emulators, the log, crashes, putting a new application in a running TediOS |
+| [Running and debugging](Running.md) | Emulators, the log, crashes, putting a new application in a running TightOS |
 | [Your first app](FirstApp.md) | Step by step: an application with a form, and one for the command line |
-| [The SDK](SDK.md) | Applications made in TediOS, in `C:\Apps\VisualDev\Development` |
-| [McpServ](McpServ.md) | A language model debugs TediOS and develops for it, over the network |
+| [The SDK](SDK.md) | Applications made in TightOS, in `C:\Apps\VisualDev\Development` |
+| [McpServ](McpServ.md) | A language model debugs TightOS and develops for it, over the network |
 | [McpTips](McpTips.md) | What a language model should know before it starts, like how to make a test machine with the server on |
 | [Visual Dev](VisualDev.md) | Writes, builds and runs them, with projects and the keys of Visual C++ 6.0 |
 | [Forms](Forms.md) | A form as a file, from which Visual Dev makes the code |
 | [Resources](Resources.md) | Pictures, strings and other files in the application itself, and its icon |
-| [Programming for TediOS](Programming.md) | What every application has to know: the compiler, memory, limits, paths |
+| [Programming for TightOS](Programming.md) | What every application has to know: the compiler, memory, limits, paths |
 | [Code style](CodeStyle.md) | Names, files and comments |
 | [The shell](Shell.md) | All commands, variables, `Startup.yaml` |
 | [Batch files](BatchFiles.md) | `.bat` files: `if`, `for`, `call`, and what is different from Windows |
@@ -43,7 +43,7 @@ Everything about the kernel can be skipped when writing an application.
 | [Themes](Themes.md) | The colors of all forms: light, dark, or your own |
 | [Items in the context menus](ContextMenus.md) | How an application adds items to the menus for files |
 | [Setups](../Libraries/Setup.md) | How an application is packaged, installed and removed |
-| [Applications](Applications.md) | Every application that comes with TediOS, and what its source displays |
+| [Applications](Applications.md) | Every application that comes with TightOS, and what its source displays |
 | [Source map](SourceMap.md) | What is in each directory |
 
 ### [Forms](../Forms/README.md)
@@ -114,8 +114,8 @@ Everything about the kernel can be skipped when writing an application.
 | [Packets](../Libraries/Packets.md) | Messages over TCP |
 | [Associations](../Libraries/Associations.md) | Which application opens a file, "Open with" |
 | [FileTools](../Libraries/FileTools.md) | The menu for files, shortcuts, the properties of a disk |
-| [StartupFile](../Libraries/StartupFile.md) | What runs when TediOS starts |
-| [DiskTools](../Libraries/DiskTools.md) | Checking, repairing and formatting disks, installing TediOS |
+| [StartupFile](../Libraries/StartupFile.md) | What runs when TightOS starts |
+| [DiskTools](../Libraries/DiskTools.md) | Checking, repairing and formatting disks, installing TightOS |
 | [FormFiles](../Libraries/FormFiles.md) | Forms and resources as files, and the C++ that is made from them |
 | [BuildTools](../Libraries/BuildTools.md) | Runs compilers, and knows what has changed |
 | [Debugger](../Libraries/Debugger.md) | Debugs by the source |

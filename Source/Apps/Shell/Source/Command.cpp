@@ -610,7 +610,7 @@ Command *CommandParser::ParseSimple(void)
 }
 
 /*
-	"<", ">" or ">>" with the name of the file. 1 or 2 before it is the text or the errors in Windows, if it is a word of its own. In TediOS both are the same text: "1>" is
+	"<", ">" or ">>" with the name of the file. 1 or 2 before it is the text or the errors in Windows, if it is a word of its own. In TightOS both are the same text: "1>" is
 		">", and "2>nul" and "2>&1" do nothing.
 */
 bool CommandParser::ParseRedirection(Command *pCommand, TextBuffer *pText)

@@ -3,7 +3,7 @@
 #define _WINDOWSAPI_PACKAGE_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    What only package needs, on top of Api.cpp. The applications that come with TediOS, and SetupStub, are those that are built in FileSystem, two
+    What only package needs, on top of Api.cpp. The applications that come with TightOS, and SetupStub, are those that are built in FileSystem, two
         directories up from Tools\Bin.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

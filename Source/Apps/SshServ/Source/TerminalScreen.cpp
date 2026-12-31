@@ -100,7 +100,7 @@ void TerminalScreen::MoveTo(uint uColumn, uint uRow)
 	this->uCursorY = uRow;
 }
 
-//TediOS has blue as bit 0 and red as bit 2, a terminal the other way around. The bright ones have numbers of their own.
+//TightOS has blue as bit 0 and red as bit 2, a terminal the other way around. The bright ones have numbers of their own.
 void TerminalScreen::SetColors(uint uColors)
 {
 	static const byte Order[8] = { 0, 4, 2, 6, 1, 5, 3, 7 };

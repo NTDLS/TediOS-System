@@ -51,7 +51,7 @@ byte *FatImage::CreateForCd(const ImageItem *pLoader, const List<ImageItem *> &L
 	free(pData);
 
 	//A second directory in the root, after EFI. Its files fit in one sector of entries.
-	const uint uDirectory = Fat.AddDirectory(Fat.pImage + Fat.RootOffset() + ENTRY_SIZE, "TEDIOS", 0);
+	const uint uDirectory = Fat.AddDirectory(Fat.pImage + Fat.RootOffset() + ENTRY_SIZE, "TIGHTOS", 0);
 	byte *pEntry = Fat.pImage + Fat.ClusterOffset(uDirectory) + 2 * ENTRY_SIZE;
 	for(uint uFile = 0; uFile < Loaded.Count(); uFile++, pEntry += ENTRY_SIZE)
 	{
@@ -83,7 +83,7 @@ FatImage::FatImage(uint uSectors)
 	}
 
 	byte *pBoot = this->pImage;
-	memcpy(pBoot, "\xEB\x3C\x90TEDIOS  ", 11);
+	memcpy(pBoot, "\xEB\x3C\x90TIGHTOS ", 11);
 	Put16(pBoot + 11, SECTOR_SIZE);
 	pBoot[13] = 1; //Sectors per cluster.
 	Put16(pBoot + 14, RESERVED_SECTORS);
@@ -103,7 +103,7 @@ FatImage::FatImage(uint uSectors)
 	pBoot[36] = 0x80;
 	pBoot[38] = 0x29; //There are a number, a label and the type.
 	Put32(pBoot + 39, 0x54454449);
-	memcpy(pBoot + 43, "TEDIOS EFI FAT16   ", 19);
+	memcpy(pBoot + 43, "TIGHTOS EFIFAT16   ", 19);
 	Put16(pBoot + 62, 0xFEEB); //A BIOS does not start this. If one did, it would stop here.
 	Put16(pBoot + 510, SFS_BOOT_SIGNATURE);
 

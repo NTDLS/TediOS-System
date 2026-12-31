@@ -9,7 +9,7 @@
 
 #include "SourcesFile.h"
 
-#define SYSTEM_LIBRARY	"TEDIOS"	//The files in Common itself and the application library: every application uses that one.
+#define SYSTEM_LIBRARY	"TIGHTOS"	//The files in Common itself and the application library: every application uses that one.
 
 //A library that applications share: a directory in a Source\Common, like Forms.
 class Library {
@@ -18,14 +18,14 @@ public:
 	~Library(void) { delete this->ExcludedFiles; }
 
 	String Name;						//The name of its file without the extension, in upper case.
-	String CommonDirectory;				//Source\Common of TediOS, or that of the applications that bring it.
+	String CommonDirectory;				//Source\Common of TightOS, or that of the applications that bring it.
 	List<SOURCEPATH> Directories;		//In CommonDirectory. An empty path is Common itself.
 	List<String> HeaderDirectories;		//What applications include from it, in CommonDirectory.
 	String CompilerOptions;
 	COMPILEROPTIONS LastOptions;		//After those of the libraries that it uses.
 	List<SOURCEPATH> SourceFiles;		//Single files with their options.
 	bool bArchive;						//What uses it gets a copy of the parts that it needs, instead of sharing it. Its file is an archive, .a.
-	String ArchivePath;					//Where the archive goes for the linker in TediOS, from FileSystem. Empty when it does not.
+	String ArchivePath;					//Where the archive goes for the linker in TightOS, from FileSystem. Empty when it does not.
 	bool bSeparate;						//Only used by what names it: a C library has the same names as CRuntime.
 	bool bConstructors;					//It calls the constructors of its global objects itself. In all others nothing would.
 	bool bLinked;
@@ -53,13 +53,13 @@ class Project;
 class BuildTarget {
 public:
 	//Adds what a line of the list says: a project or all projects of a solution, with options after it, or else the kernel or an application that has no
-	//	project: "C:\TediOS\Source\Apps\Notepad\" Notepad Forms Imaging
+	//	project: "C:\TightOS\Source\Apps\Notepad\" Notepad Forms Imaging
 	//bDebug: which of the two builds it is when the line does not say it.
 	static void Read(const String &Line, bool bDebug, List<BuildTarget *> *pOut);
 	~BuildTarget(void);
 	bool IsKernel(void) const { return this->Name.IsSameName("Kernel"); }
 	String SourceDirectory(void) const { return this->Directory + "\\Source"; }
-	//The directory Source that it is in, with Apps and Common. An application outside of TediOS has another one than TediOS.
+	//The directory Source that it is in, with Apps and Common. An application outside of TightOS has another one than TightOS.
 	String SourceRoot(void) const;
 
 	Project *pProject;				//Its settings and files. NULL without one.
@@ -83,7 +83,7 @@ private:
 	void CheckOutputs(void);
 };
 
-//The part of the disk that a repository brings, which gets what is built from its Source: TediOS has one, and so have applications outside of it.
+//The part of the disk that a repository brings, which gets what is built from its Source: TightOS has one, and so have applications outside of it.
 //	Images\Build.bat combines them. For Debug it only has what is built, and the image takes the rest from the one of Release.
 String FileSystemOf(const String &SourceDirectory, bool bDebug);
 

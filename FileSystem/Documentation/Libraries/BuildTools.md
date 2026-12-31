@@ -114,7 +114,7 @@ Texts that are found fast, each with a number. `StringSet(true)` is for names of
 
 ## Files
 
-Paths can have any length up to the limit of TediOS. All of these end the application when something fails.
+Paths can have any length up to the limit of TightOS. All of these end the application when something fails.
 
 | Function | What it does |
 |---|---|

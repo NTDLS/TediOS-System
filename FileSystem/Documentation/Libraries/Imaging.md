@@ -151,7 +151,7 @@ An application can have an [icon in its own file](../Guide/Resources.md#the-icon
 | `const Image *ApplicationIcon::Get(const char *sPath, int iSize)` | The same for lists: it is only read again when the file has changed. `NULL` if there is none. Do not change or delete it |
 | `const Image *ApplicationIcon::GetNamed(const char *sSmall, const char *sLarge, const char *sNamedIn, int iSize)` | The PNG files that the file `sNamedIn` names, the one that is best for `iSize`. `sLarge` is `""` for none. A path that starts with `\` is on the disk of `sNamedIn` |
 
-In the file it is the section `.tedios.icon` (`APPLICATIONICON_SECTION`), which is not loaded into memory with the application. It has a PNG file for each size, each after
+In the file it is the section `.tightos.icon` (`APPLICATIONICON_SECTION`), which is not loaded into memory with the application. It has a PNG file for each size, each after
 its size in bytes as a `uint`. Each of them starts at a multiple of 8 (`APPLICATIONICON_ALIGNMENT`).
 
 ## Inflate

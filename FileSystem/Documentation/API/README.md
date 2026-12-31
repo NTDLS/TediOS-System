@@ -1,6 +1,6 @@
 # API reference
 
-What an application can ask of TediOS, with or without forms. One header has all of it, and [Forms.h](../Forms/README.md) includes it:
+What an application can ask of TightOS, with or without forms. One header has all of it, and [Forms.h](../Forms/README.md) includes it:
 
 ```cpp
 #include "Common/Application/API.h"

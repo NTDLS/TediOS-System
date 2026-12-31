@@ -630,7 +630,7 @@ static void SendDhcp(byte uType)
 		}
 	}
 	*pOption++ = 55; *pOption++ = 3; *pOption++ = 1; *pOption++ = 3; *pOption++ = 6; //Mask, gateway and DNS.
-	*pOption++ = 12; *pOption++ = 6; memcpy(pOption, "TediOS", 6); pOption += 6; //Our name.
+	*pOption++ = 12; *pOption++ = 7; memcpy(pOption, "TightOS", 7); pOption += 7; //Our name.
 	*pOption++ = 255;
 
 	//DHCP always comes from 0.0.0.0, also when it renews.
@@ -1723,7 +1723,7 @@ uint Network::Ping(uint uAddress, uint uTimeout, uint uSequence)
 		return NET_TIMEOUT;
 	}
 
-	static const char sPayload[] = "TediOS ping, 32 bytes of data!!";
+	static const char sPayload[] = "TightOS ping, 32 bytes of data!!";
 	byte *pData = gTxFrame + IP_DATA_OFFSET;
 	ICMPHEADER *pIcmp = (ICMPHEADER *)pData;
 	pIcmp->uType = 8;

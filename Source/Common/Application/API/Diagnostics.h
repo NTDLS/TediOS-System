@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     Looking into the system while it runs: the log of the kernel, crashes, threads, memory and hardware. McpServ uses all of it. Every application can do this,
-        TediOS does not keep it from anybody.
+        TightOS does not keep it from anybody.
 
     What an address is, a function or a line, is in the symbols of the file that it belongs to: see ListModules(), and System\Kernel.sym for the kernel. DebugFile of
         the library Debugger reads those.

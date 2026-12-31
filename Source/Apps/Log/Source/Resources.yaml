@@ -1,1 +1,7 @@
+version:
+  number: 1.0.0
+  name: "Log"
+  publisher: "NetworkDLS"
+  description: "Displays the log of the kernel."
+  url: "https://github.com/NTDLS/TightOS-System"
 icon: [Icons/Log_16.png, Icons/Log_32.png]

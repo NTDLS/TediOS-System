@@ -1,0 +1,7 @@
+# What is compiled into it, see Documentation/Guide/Resources.md.
+version:
+  number: 1.0.0
+  name: "UI"
+  publisher: "NetworkDLS"
+  description: "The UI library."
+  url: "https://github.com/NTDLS/TightOS-System"

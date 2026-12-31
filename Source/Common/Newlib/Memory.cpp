@@ -1,8 +1,8 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    malloc() and the others of C, with the heap of TediOS: an application has only one heap, also when C and C++ code are mixed in it. The names of
-        the C functions are given with asm(), because TediOS has C++ functions with the same names.
-    malloc(0) returns an address here, like on other systems. That of TediOS returns NULL, which C code from others takes for an error.
+    malloc() and the others of C, with the heap of TightOS: an application has only one heap, also when C and C++ code are mixed in it. The names of
+        the C functions are given with asm(), because TightOS has C++ functions with the same names.
+    malloc(0) returns an address here, like on other systems. That of TightOS returns NULL, which C code from others takes for an error.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

@@ -6,7 +6,7 @@
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <RootNamespace>RunHyperV</RootNamespace>
-        <AssemblyTitle>RunHyperV: starts TediOS in a Hyper-V virtual machine</AssemblyTitle>
+        <AssemblyTitle>RunHyperV: starts TightOS in a Hyper-V virtual machine</AssemblyTitle>
     </PropertyGroup>
 
 </Project>

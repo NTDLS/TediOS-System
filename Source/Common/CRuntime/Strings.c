@@ -1,5 +1,5 @@
 /*
-    The functions of string.h, except memcpy(), memmove() and memset(), which are in TEDIOS.BXL.
+    The functions of string.h, except memcpy(), memmove() and memset(), which are in TIGHTOS.BXL.
 */
 #include "string.h"
 

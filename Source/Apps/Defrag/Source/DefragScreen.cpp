@@ -317,7 +317,7 @@ void DefragScreen::DrawStatus(const char *sStatus)
 	Console::SetColor(WHITE, RED);
 	Console::FillLine(0, this->uHeight - 1, ' ', this->uWidth);
 	printf(2, this->uHeight - 1, "%s", sStatus);
-	printf(this->uWidth - 15, this->uHeight - 1, "TediOS Defrag");
+	printf(this->uWidth - 15, this->uHeight - 1, "TightOS Defrag");
 
 	const uint uPercent = this->bDone ? 100 : this->bStarted ? this->pOptimizer->Percent() : 0;
 	const uint uSeconds = this->bStarted ? (GetTickCount() - this->uStartTime) / 1000 : 0;

@@ -30,7 +30,7 @@ namespace FileTransfer.Test
         {
             try
             {
-                await using var c = await TediConnection.ConnectAsync(_host, _port, _password);
+                await using var c = await TightConnection.ConnectAsync(_host, _port, _password);
                 Check(true, $"connected to {c.ServerName}, version {c.ServerVersion}");
                 var disks = await ShowServerAsync(c);
                 await FilesAsync(c);
@@ -84,7 +84,7 @@ namespace FileTransfer.Test
             return data;
         }
 
-        private static async Task<byte[]> DownloadAsync(TediConnection c, string path)
+        private static async Task<byte[]> DownloadAsync(TightConnection c, string path)
         {
             using var memory = new MemoryStream();
             await c.DownloadAsync(path, memory);
@@ -94,7 +94,7 @@ namespace FileTransfer.Test
         // ------------------------------------------------------------------------------------------------------------
 
         /// <summary>The system and the disks, and a new C:\TFTEST.</summary>
-        private async Task<IReadOnlyList<RemoteDisk>> ShowServerAsync(TediConnection c)
+        private async Task<IReadOnlyList<RemoteDisk>> ShowServerAsync(TightConnection c)
         {
             var system = await c.GetSystemAsync();
             Console.WriteLine($"      {system.Ip}, {system.Cpus} CPUs, {system.MemoryUsedBytes / 1024} of {system.MemoryBytes / 1024} KB used, up {system.Uptime}, {system.Clients} clients");
@@ -117,7 +117,7 @@ namespace FileTransfer.Test
         }
 
         /// <summary>Upload, hash, download, replace, and a cancelled upload. Leaves DATA.BIN, EMPTY.TXT and BIG.BIN.</summary>
-        private async Task FilesAsync(TediConnection c)
+        private async Task FilesAsync(TightConnection c)
         {
             byte[] data = RandomBytes(300_000, 1);
             string file = Root + @"\DATA.BIN";
@@ -171,7 +171,7 @@ namespace FileTransfer.Test
         }
 
         /// <summary>Directories, copy, rename, move, also to another disk if there is one that can be written.</summary>
-        private async Task DirectoriesAsync(TediConnection c, IReadOnlyList<RemoteDisk> disks)
+        private async Task DirectoriesAsync(TightConnection c, IReadOnlyList<RemoteDisk> disks)
         {
             byte[] data = RandomBytes(300_000, 1);
             string file = Root + @"\DATA.BIN";
@@ -213,7 +213,7 @@ namespace FileTransfer.Test
             }
         }
 
-        private async Task MistakesAsync(TediConnection c)
+        private async Task MistakesAsync(TightConnection c)
         {
             await ExpectAsync(RemoteError.PathNotFound, "list a directory that is not there", () => c.ListAsync(@"C:\NOPE\NOPE"));
             await ExpectAsync(RemoteError.BadRequest, "a path that is not complete", () => c.ListAsync(@"TFTEST"));
@@ -222,22 +222,22 @@ namespace FileTransfer.Test
         }
 
         /// <summary>The most clients at once, many bare connections, and a wrong password.</summary>
-        private async Task ClientsAsync(TediConnection c)
+        private async Task ClientsAsync(TightConnection c)
         {
             // This one, then 7 more is 8; the next is refused.
-            var more = new List<TediConnection>();
+            var more = new List<TightConnection>();
             try
             {
                 for (int i = 0; i < 7; i++)
                 {
-                    more.Add(await TediConnection.ConnectAsync(_host, _port, _password));
+                    more.Add(await TightConnection.ConnectAsync(_host, _port, _password));
                 }
                 var lists = await Task.WhenAll(more.Select(m => m.ListAsync(Root)));
                 Check(lists.All(l => l.Count == lists[0].Count), "8 clients at once, each lists the directory");
                 Check((await c.GetSystemAsync()).Clients == 8, "the server counts 8 clients");
                 await ExpectAsync(RemoteError.TooManyOpen, "a ninth client", async () =>
                 {
-                    await using var ninth = await TediConnection.ConnectAsync(_host, _port, _password);
+                    await using var ninth = await TightConnection.ConnectAsync(_host, _port, _password);
                 });
             }
             finally
@@ -275,7 +275,7 @@ namespace FileTransfer.Test
             {
                 await ExpectAsync(RemoteError.WrongPassword, "a wrong password", async () =>
                 {
-                    await using var wrong = await TediConnection.ConnectAsync(_host, _port, _password + "x");
+                    await using var wrong = await TightConnection.ConnectAsync(_host, _port, _password + "x");
                 });
             }
         }

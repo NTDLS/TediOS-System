@@ -17,7 +17,7 @@
 
 #include "Common/UI/Canvas.h"
 #include "Common/UI/Dialogs.h"
-#include "TOSVersion.H"
+#include "Resources.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -80,7 +80,7 @@ static void DrawTestPicture(const GRAPHICSMODE *pMode)
 	Screen.DrawRect(0, 0, iWidth, iHeight, PICTURE_TEXT);
 
 	Screen.FillRect(4, 4, iWidth - 8, 40, PICTURE_TITLE);
-	Screen.DrawText(16, 8, "TediOS VidTest", PICTURE_TEXT, 2);
+	Screen.DrawText(16, 8, "TightOS VidTest", PICTURE_TEXT, 2);
 	snprintf(sText, sizeof(sText), "%u x %u, %u bits per pixel", pMode->uWidth, pMode->uHeight, pMode->uBitsPerPixel);
 	Screen.DrawText(16, 56, sText, PICTURE_TEXT, 1);
 

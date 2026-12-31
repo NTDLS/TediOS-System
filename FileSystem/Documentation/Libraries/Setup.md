@@ -1,22 +1,22 @@
 # Setups
 
-A setup is one file, `{Name}-Setup.bxe`, that installs an application to `Apps\{Name}` of the disk that TediOS started from. The user does not choose where.
+A setup is one file, `{Name}-Setup.bxe`, that installs an application to `Apps\{Name}` of the disk that TightOS started from. The user does not choose where.
 [Add / Remove Programs](../Guide/Applications.md#addremove) removes it again.
 
 It is made from a script, `{Name}.setup`, with [Setup Editor](../Guide/Applications.md#setupeditor) or with `package {Name}.setup [output]`. No
 compiler for C or C++ is involved: the script is read, the files are zipped, and the zip file is put behind a copy of the application `SetupStub`.
 
 **On Windows**, `Tools\Bin\package.exe {Name}.setup [output]` does the same, from the same source. `BuildTools.bat` makes it. The setup file is for
-TediOS, not for Windows.
+TightOS, not for Windows.
 
 ```
 Tools\Bin\package.exe C:\Projects\Snake\Snake.setup
 ```
 
-- It takes `SetupStub` from `FileSystem\Apps` of the TediOS-System that it is in, so build TediOS first. The applications that it warns about, when
+- It takes `SetupStub` from `FileSystem\Apps` of the TightOS-System that it is in, so build TightOS first. The applications that it warns about, when
   one is missing, are looked for there too.
 - Complete paths in `license`, `readme`, `icon` and `from` are those of Windows. Relative ones work the same on both, with `\` or `/`.
-- The paths in `to`, in shortcuts and in what is registered are those of TediOS, with `\`.
+- The paths in `to`, in shortcuts and in what is registered are those of TightOS, with `\`.
 
 ## The script
 
@@ -77,7 +77,7 @@ before_uninstall: Cleanup.bat
 | `files` | What is installed, see below |
 | `shortcuts` | See below |
 | `run_after` | A file of the application that the last page offers to start |
-| `requires` | The oldest version of TediOS it installs on, like `1.2` |
+| `requires` | The oldest version of TightOS it installs on, like `1.2` |
 | `associations`, `context_menu`, `path`, `startup` | What is registered, see below |
 | `after_install`, `before_uninstall` | Batch files among `files`, see below |
 
@@ -87,9 +87,20 @@ Paths of files that go into the setup (`license`, `readme`, `icon`, `from`) are 
 files that fit it). `to` is a directory in `Apps\{Name}`, or with a `\` in front [one outside it](#outside-the-application). With `keep: true` a file that is there already is not replaced, and it stays when the
 application is removed without its data.
 
+**Replacing.** `replace` says what happens to a file that is there already:
+
+| `replace` | |
+|---|---|
+| `always` | It is replaced. This is what happens without `replace` |
+| `newer` | Only if the file of the setup is newer: by their [versions](../Guide/Resources.md#the-version), and if one of them has none, by when they were changed. The same version is not newer |
+| `never` | It stays as it is |
+| `ask` | The user is asked, before anything is installed. `/silent` leaves it as it is |
+
+Unlike a kept file, one that a setup brought is removed with the last application that has it. `replace` and `keep: true` can not be used together.
+
 #### Outside the application
 
-A `to` that starts with `\` is a directory of the disk that TediOS started from, for what has to be in a certain place, like data that a library reads
+A `to` that starts with `\` is a directory of the disk that TightOS started from, for what has to be in a certain place, like data that a library reads
 from `System`:
 
 ```yaml
@@ -99,9 +110,9 @@ files:
 ```
 
 - `\Apps` is not possible there: an application only installs to its own directory.
-- The setup makes the directories that are missing. A file that is there already is replaced, or with `keep: true` left as it is.
+- The setup makes the directories that are missing. A file that is there already is replaced, unless `replace` or `keep: true` says otherwise.
 - Removing the application deletes what the setup added, and the directories that are empty then. A file that was there before, like one that comes with
-  TediOS, stays, and so does one with `keep: true`. A file that another installed application brought too stays until the last of them is removed.
+  TightOS, stays, and so does one with `keep: true`. A file that another installed application brought too stays until the last of them is removed.
 - A new version of the application deletes what it does not have anymore, by the same rules.
 
 **Shortcuts** go to `task_menu`, `taskbar` or `desktop`. Each has `name` and `application`, a file of the application or one that is installed. It can have
@@ -116,7 +127,7 @@ the [default](Associations.md) for them; after removing, the one before is again
 The `application` of an association and of an item is a file of the setup (without it, `{name}.bxe`), since registering replaces what that
 application has.
 
-**PATH.** `path: true` puts `Apps\{Name}` in `path:` of `System\Startup.yaml`. It counts from the next start of TediOS.
+**PATH.** `path: true` puts `Apps\{Name}` in `path:` of `System\Startup.yaml`. It counts from the next start of TightOS.
 
 **Startup.** Entries of [System\Startup.yaml](StartupFile.md): `name` (without it, the name of the application), `application`, `arguments`,
 `directory`, `wait`, `enabled`. A new one goes before the first that the start waits for, like the desktop. An entry of the same name that this
@@ -134,7 +145,7 @@ Three pages: what it is, with the license (*Next* or *Agree*); the options (*Ins
 `{Name}-Setup.bxe /silent` installs right away, with all shortcuts and without asking about the license. It has forms, so on a desktop the shell does not
 wait for it, and what it prints is not seen. `\apps\addremove\addremove /remove {Name}` is the same for removing, and keeps the data.
 
-A setup refuses to install when TediOS is older than `requires`, when the disk has too little room, and to install over a directory or application that no setup installed, and while the application runs. A new installation that fails is
+A setup refuses to install when TightOS is older than `requires`, when the disk has too little room, and to install over a directory or application that no setup installed, and while the application runs. A new installation that fails is
 undone. Installing again over an installed application replaces it: files, shortcuts and registrations that the new version does not have are
 deleted.
 
@@ -173,11 +184,13 @@ A `SetupPackage` is a setup file that is opened, to install it:
 | `const char *License(void)`, `uint LicenseLength(void)` | The license, `NULL` for none |
 | `bool HasOptionalShortcuts(void)` | Whether the user can leave shortcuts out |
 | `const char *Installed(void)` | The version that is installed, `""` for none |
+| `void AskAbout(SETUPASK Ask, void *pUser)` | Asks about each file of `replace: ask` that is there already. Call it before `Install()`, which does not replace one without a yes |
 | `bool Install(bool bOptional, SETUPPROGRESS Progress, void *pUser, char *sWhy)` | Installs, with `bOptional` also the optional shortcuts |
 
 | Type | |
 |---|---|
 | `bool (*SETUPPROGRESS)(void *pUser, const char *sName, uint uDone, uint uTotal)` | The file that is next. `false` stops installing |
+| `bool (*SETUPASK)(void *pUser, const char *sPath, const char *sVersion)` | May this file be replaced? `sVersion` is its version, `""` without one |
 | `void (*SETUPMESSAGE)(void *pUser, const char *sText)` | A file or a warning of the compiler |
 | `SETUPINFO` | `char sName[SETUP_TEXT_SIZE]`, `sVersion[SETUP_TEXT_SIZE]`, `sPublisher[SETUP_TEXT_SIZE]`, `sWebsite[APPLICATION_MAX_PATH]` |
 | `SETUPINSTALLED` | `SETUPINFO Info`, `char sUninstall[APPLICATION_MAX_PATH]` |

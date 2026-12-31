@@ -27,7 +27,7 @@
 #define SETUP_KINDS		10
 
 //The name in the setup file of a file that goes outside the directory of the application starts with this, then comes its path on the disk
-//	that TediOS started from.
+//	that TightOS started from.
 #define SETUP_SYSTEM_PREFIX		"$system\\"
 
 typedef struct _tag_Setup_Action {

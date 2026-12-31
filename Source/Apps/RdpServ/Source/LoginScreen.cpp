@@ -67,7 +67,7 @@ void LoginScreen::Draw(Surface *pSurface, const Font *pFont, const Font *pLargeF
 	this->Place(pSurface, &iX, &iY);
 	pSurface->FillRect(iX, iY, PANEL_WIDTH, PANEL_HEIGHT, COLOR_FACE);
 	pSurface->DrawRect(iX, iY, PANEL_WIDTH, PANEL_HEIGHT, COLOR_FRAME);
-	pSurface->DrawText(pLargeFont, iX + PANEL_MARGIN, iY + TITLE_TOP, "TediOS", COLOR_TEXT);
+	pSurface->DrawText(pLargeFont, iX + PANEL_MARGIN, iY + TITLE_TOP, "TightOS", COLOR_TEXT);
 	pSurface->DrawText(pFont, iX + PANEL_MARGIN, iY + LABEL_TOP, "Password for Remote Desktop:", COLOR_TEXT);
 
 	const int iBoxWidth = PANEL_WIDTH - 2 * PANEL_MARGIN;

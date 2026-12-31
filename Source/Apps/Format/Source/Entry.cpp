@@ -5,7 +5,7 @@
 /*
     Formats a hard disk: "Format [/Y] [disk]". The disk is a drive letter, like D:, or its number in the list that "Format" displays,
         which is also how a disk that has no letter yet is named. Everything on the disk is erased, so it must be confirmed by typing
-        YES, unless /Y is there. The disk that TediOS runs from is not formatted.
+        YES, unless /Y is there. The disk that TightOS runs from is not formatted.
     The work is that of the DiskTools library (PhysicalDisks.h), which other applications can use too.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -37,7 +37,7 @@ static void ListDisks(void)
 	{
 		char sText[96];
 		PhysicalDisks::Describe(&Disks[uIndex], sText, sizeof(sText));
-		printf("  %u) %s%s\n", uIndex + 1, sText, Disks[uIndex].bSystem ? "  (TediOS runs from it)" : "");
+		printf("  %u) %s%s\n", uIndex + 1, sText, Disks[uIndex].bSystem ? "  (TightOS runs from it)" : "");
 	}
 	printf("\nFormat <drive or number> formats one, and erases everything on it. Like: format 2\n");
 }
@@ -96,7 +96,7 @@ extern "C" int ApplicationMain(void)
 
 	if(Disk.bSystem)
 	{
-		printf("%s\nTediOS runs from this disk, it can not be formatted. Start TediOS from the CD or from another disk.\n", sText);
+		printf("%s\nTightOS runs from this disk, it can not be formatted. Start TightOS from the CD or from another disk.\n", sText);
 		return 1;
 	}
 	if(!bYes)

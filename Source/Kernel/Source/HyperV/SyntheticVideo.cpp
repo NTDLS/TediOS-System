@@ -10,7 +10,7 @@
         too (3), but do not send that one: the memory is gone for a moment then, and the text that the kernel displays meanwhile is a fault.
     What changed: while a window to the machine is open, Hyper-V wants to know which parts of the picture changed. In the size of UEFI it finds
         out by itself, but after another size was set it misses most of what is not told: old pointers and halves of menus stay in the window.
-    The pointer: Hyper-V always draws one where the mouse of Windows is, a small dot until the system says what else. TediOS draws its own
+    The pointer: Hyper-V always draws one where the mouse of Windows is, a small dot until the system says what else. TightOS draws its own
         pointer, so Hyper-V gets one that can not be seen.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

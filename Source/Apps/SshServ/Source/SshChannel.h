@@ -3,8 +3,8 @@
 #define _SSHSERV_SSHCHANNEL_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    A channel: one application for the client, of which a connection can have several. "ssh tedios" makes one with the shell on a
-        terminal, and "ssh tedios dir" one that runs a command and gets its text.
+    A channel: one application for the client, of which a connection can have several. "ssh tightos" makes one with the shell on a
+        terminal, and "ssh tightos dir" one that runs a command and gets its text.
 
     Two threads use it. That of the session passes on what the client sends, and the one of the channel waits for the process. Each
         side can only send as many bytes as the other one allowed, which is the window: so a client that does not read stops

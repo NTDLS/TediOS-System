@@ -59,7 +59,7 @@ extern "C" int ApplicationMain(void)
 
 	Keyboard::KillCommand(false);
 	HttpClient Client;
-	Client.SetAgent("TediOS-Fetch");
+	Client.SetAgent("TightOS-Fetch");
 	Client.SetTimeouts(CONNECT_TIMEOUT, ANSWER_TIMEOUT);
 	printf("Connecting to %s\n", sUrl);
 	if(!Client.Get(sUrl))

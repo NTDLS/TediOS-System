@@ -1,6 +1,6 @@
 /*
-    SQLite, from https://sqlite.org: the amalgamation in Original, as it came, with the settings for TediOS. SQLiteFiles.cpp is
-    the part that SQLite calls the VFS: how it reads and writes files on TediOS.
+    SQLite, from https://sqlite.org: the amalgamation in Original, as it came, with the settings for TightOS. SQLiteFiles.cpp is
+    the part that SQLite calls the VFS: how it reads and writes files on TightOS.
 
     To update: replace Original/sqlite3.c and sqlite3.h with those of a newer amalgamation.
 */
@@ -25,17 +25,17 @@
 
 //SQLite has mutexes for Unix and Windows, and else ones that do nothing: sqlite3NoopMutex(). Its definition has (void) and the calls
 //	have (), so this macro can tell them apart: the definition keeps its code under another name, and the calls get the mutexes of
-//	TediOS. That way sqlite3.c stays as it came.
+//	TightOS. That way sqlite3.c stays as it came.
 struct sqlite3_mutex_methods;
-const struct sqlite3_mutex_methods *TediosMutexMethods(void);	//SQLiteMutex.cpp
+const struct sqlite3_mutex_methods *TightosMutexMethods(void);	//SQLiteMutex.cpp
 #define sqlite3NoopMutex(x)			SQLITE_NOOP_MUTEX_##x
 #define SQLITE_NOOP_MUTEX_void		NoopMutexUnused(void)
-#define SQLITE_NOOP_MUTEX_			TediosMutexMethods()
+#define SQLITE_NOOP_MUTEX_			TightosMutexMethods()
 
-//The busy handler of sqlite3_busy_timeout() counts the time that it means to sleep, not the time that went by. The one of TediOS
-//	waits until a lock is given back, which is often sooner, so it counts the real time: TediosBusyWait() in SQLiteFiles.cpp. The
+//The busy handler of sqlite3_busy_timeout() counts the time that it means to sleep, not the time that went by. The one of TightOS
+//	waits until a lock is given back, which is often sooner, so it counts the real time: TightosBusyWait() in SQLiteFiles.cpp. The
 //	macro renames the definition in sqlite3.c, which has "(", and leaves the name where sqlite3_busy_timeout() takes its address.
-int TediosBusyWait(void *pDb, int iTimeout, int iCount);
+int TightosBusyWait(void *pDb, int iTimeout, int iCount);
 #define sqliteDefaultBusyCallback(...)	DefaultBusyCallbackUnused(__VA_ARGS__)
 static int (sqliteDefaultBusyCallback)(void *pDb, int iCount);
 
@@ -44,12 +44,12 @@ static int (sqliteDefaultBusyCallback)(void *pDb, int iCount);
 static int (sqliteDefaultBusyCallback)(void *pDb, int iCount)
 {
 	(void)DefaultBusyCallbackUnused;
-	return TediosBusyWait(pDb, ((sqlite3 *)pDb)->busyTimeout, iCount);
+	return TightosBusyWait(pDb, ((sqlite3 *)pDb)->busyTimeout, iCount);
 }
 
 //For SQLiteFiles.cpp: the connection that uses a database file now, and how long it may wait for a lock (sqlite3_busy_timeout(),
 //	0 if it may not). pBusyArg is what SQLite gave the file with SQLITE_FCNTL_BUSYHANDLER: the BtShared of the database.
-void *TediosConnection(void *pBusyArg, int *pTimeout)
+void *TightosConnection(void *pBusyArg, int *pTimeout)
 {
 	sqlite3 *pDb = ((BtShared *)pBusyArg)->db;
 	*pTimeout = pDb ? pDb->busyTimeout : 0;

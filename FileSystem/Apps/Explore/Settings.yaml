@@ -32,4 +32,4 @@ taskMenuSearchPlaces: true
 taskMenuSearchMore: true
 taskMenuRecent: 5
 taskMenuShutdown: shutdown
-taskMenuSearchFolders: Contents;\Files
+taskMenuSearchFolders: Desktop;\Files

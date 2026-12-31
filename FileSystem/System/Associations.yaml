@@ -1,7 +1,7 @@
 # Which applications open which files, for Desktop and Explore. It is read each time a file is opened, so a change works at once.
 #
 # extensions:   the ends of the names, without the dot. Capitals do not matter. The first association that fits is used.
-# applications: names of those that come with TediOS or are in PATH, or complete paths. The first one opens the file, all of them are
+# applications: names of those that come with TightOS or are in PATH, or complete paths. The first one opens the file, all of them are
 #               in the menu "Open with". The application gets the path of the file.
 # icons:        the icon of the files with these extensions, one PNG file or [small, large]. Directories, applications and shortcuts
 #               are not in it.
@@ -25,10 +25,6 @@ associations:
   # The setup of the Browser puts it in front of Notepad.
   - extensions: [html, htm]
     applications: [Notepad]
-
-  # SQLite databases
-  - extensions: [db]
-    applications: [SQLStudio]
 
   # Setup scripts
   - extensions: [setup]

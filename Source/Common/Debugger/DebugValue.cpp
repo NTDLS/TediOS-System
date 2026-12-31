@@ -1048,7 +1048,7 @@ String ValueReader::TextAt(ui64 uAddress, ui64 uMaxLength, bool bExact)
 	return (uChar == MAX_TEXT && uMaxLength > MAX_TEXT) ? Text + "..." : Text;
 }
 
-//Without zeros at the end. TediOS has no %g.
+//Without zeros at the end. TightOS has no %g.
 static String FormatFloat(double fValue, bool bShort)
 {
 	ui64 uBits;

@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     What the client shares with this system: the channel "rdpdr" of the document MS-RDPEFS. Its user chooses the drives, before it connects or while it is
-        connected. Each becomes a drive of TediOS, see RdpDrive.h. Printers, ports and smart cards are refused.
+        connected. Each becomes a drive of TightOS, see RdpDrive.h. Printers, ports and smart cards are refused.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

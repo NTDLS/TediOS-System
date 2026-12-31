@@ -1,6 +1,6 @@
 # Drivers
 
-The kernel loads drivers from `\System\Drivers`, on the disk that TediOS started from. Each is one file, `.bxd`, and says itself which devices it is for. The kernel compares that with what is
+The kernel loads drivers from `\System\Drivers`, on the disk that TightOS started from. Each is one file, `.bxd`, and says itself which devices it is for. The kernel compares that with what is
 in the PC, and only loads those that it needs. There is no list to add a driver to: put a file there, and it is used after the next start.
 
 `drivers` displays them:
@@ -28,7 +28,7 @@ Tulip.bxd              network  not needed  DEC 21140 and 21143 (Tulip), Hyper-V
 | Mouse | `VirtualBoxMouse`, for the [mouse integration](VirtualBox.md) of VirtualBox |
 
 Not everything can be a file. What is needed to read `System\Drivers` has to be in the kernel already: PCI, and the disks on SATA, NVMe, IDE, USB and Hyper-V. The screen and the keyboard are in it too, so that the
-kernel can say what went wrong. When TediOS started from disk `X:` because it has [no driver for the disk](Boot.md), there are no drivers at all.
+kernel can say what went wrong. When TightOS started from disk `X:` because it has [no driver for the disk](Boot.md), there are no drivers at all.
 
 ## How the kernel finds the driver
 
@@ -54,7 +54,7 @@ everything that a header of the kernel has, and nothing has to be prepared for i
 A driver knows the structures of the kernel from its headers. When one of those changes, an old driver would write to the wrong places. So the build gives both a number that is made of all headers, like
 `KERNEL_CDE3464B1FF04722`, and the kernel does not load a driver with another one: `it was built for another version of the kernel`.
 
-A driver stays in memory until TediOS ends.
+A driver stays in memory until TightOS ends.
 
 ## A new driver
 

@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The mutexes of SQLite, with Mutex of TediOS. SQLite asks for them with TediosMutexMethods(), see SQLite.c. SQLite wants
+    The mutexes of SQLite, with Mutex of TightOS. SQLite asks for them with TightosMutexMethods(), see SQLite.c. SQLite wants
         recursive ones: the thread that has one can lock it again, and it is free after as many unlocks. Mutex itself is not, so this
         counts. The static ones are global and zero, which is unlocked, so they need no constructor.
 */
@@ -100,7 +100,7 @@ static int NotHeld(sqlite3_mutex *pMutex)
 	return !Held(pMutex);
 }
 
-extern "C" const sqlite3_mutex_methods *TediosMutexMethods(void)
+extern "C" const sqlite3_mutex_methods *TightosMutexMethods(void)
 {
 	static const sqlite3_mutex_methods Methods = { Init, End, Alloc, Free, Enter, Try, Leave, Held, NotHeld };
 	return &Methods;

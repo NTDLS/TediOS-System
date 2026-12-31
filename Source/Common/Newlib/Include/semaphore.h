@@ -1,8 +1,8 @@
 /*
     Semaphores between the threads of one process. There are none with a name, or between processes. See Pthreads.cpp.
 */
-#ifndef _TEDIOS_SEMAPHORE_H_
-#define _TEDIOS_SEMAPHORE_H_
+#ifndef _TIGHTOS_SEMAPHORE_H_
+#define _TIGHTOS_SEMAPHORE_H_
 
 #include <pthread.h>
 #include <time.h>

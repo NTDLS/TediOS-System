@@ -1137,7 +1137,7 @@ UNITTEST CURLUcode parse_file(const char *url, size_t urllen, CURLU *u,
     pathlen = urllen - (ptr - url);
   }
 
-#if !defined(_WIN32) && !defined(MSDOS) && !defined(__CYGWIN__) && !defined(__TediOS__)
+#if !defined(_WIN32) && !defined(MSDOS) && !defined(__CYGWIN__) && !defined(__TightOS__)
   /* Do not allow Windows drive letters when not in Windows.
    * This catches both "file:/c:" and "file:c:" */
   if(('/' == path[0] && STARTS_WITH_URL_DRIVE_PREFIX(&path[1])) ||

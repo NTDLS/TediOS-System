@@ -17,7 +17,7 @@ namespace FileTransfer
         private readonly string? _startHost;
         private string? _startDirectory;
 
-        private TediConnection? _connection;
+        private TightConnection? _connection;
         private TransferQueue? _queue;
         private string _host = "";
         private int _port;
@@ -27,7 +27,7 @@ namespace FileTransfer
         private bool _syncingTree;
         private int _sortColumn;
         private bool _sortDescending;
-        private (string[] Paths, bool Move)? _clipboard;    //Cut or copied on TediOS, for Paste.
+        private (string[] Paths, bool Move)? _clipboard;    //Cut or copied on TightOS, for Paste.
 
         public MainForm()
             : this(null, null)
@@ -231,7 +231,7 @@ namespace FileTransfer
                 //From the command line: try it without asking, and ask if it needs a password or fails.
                 try
                 {
-                    Connected(await TediConnection.ConnectAsync(h, p, null), h, p, "");
+                    Connected(await TightConnection.ConnectAsync(h, p, null), h, p, "");
                     return;
                 }
                 catch (Exception)
@@ -245,7 +245,7 @@ namespace FileTransfer
             }
         }
 
-        private void Connected(TediConnection connection, string host, int port, string password)
+        private void Connected(TightConnection connection, string host, int port, string password)
         {
             Disconnect();
             _connection = connection;
@@ -253,7 +253,7 @@ namespace FileTransfer
             _port = port;
             _password = password;
             _settings.Remember(host, port);
-            var queue = new TransferQueue(cancel => TediConnection.ConnectAsync(host, port, password, cancel));
+            var queue = new TransferQueue(cancel => TightConnection.ConnectAsync(host, port, password, cancel));
             queue.Changed += ShowTransfer;
             var uploadedInto = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             queue.Finished += async item =>
@@ -319,7 +319,7 @@ namespace FileTransfer
         /// Runs something on the connection. What the server refuses is displayed; a lost connection is made again once,
         /// and the action tried again.
         /// </summary>
-        private async Task<bool> RunAsync(Func<TediConnection, Task> action)
+        private async Task<bool> RunAsync(Func<TightConnection, Task> action)
         {
             if (_connection == null)
             {
@@ -337,7 +337,7 @@ namespace FileTransfer
                     }
                     catch (RemoteException ex)
                     {
-                        MessageBox.Show(this, ex.Message, "TediOS says no", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show(this, ex.Message, "TightOS says no", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return false;
                     }
                     catch (Exception ex) when (_connection != null && !_connection.IsConnected && attempt == 0)
@@ -345,7 +345,7 @@ namespace FileTransfer
                         connectionStatusLabel.Text = $"Connecting again: {ex.Message}";
                         try
                         {
-                            var again = await TediConnection.ConnectAsync(_host, _port, _password);
+                            var again = await TightConnection.ConnectAsync(_host, _port, _password);
                             _connection.Dispose();
                             _connection = again;
                             connectionStatusLabel.Text = $"Connected to {again.ServerName} {again.ServerVersion} on {_host} port {_port}";
@@ -691,7 +691,7 @@ namespace FileTransfer
         }
 
         // ------------------------------------------------------------------------------------------------------------
-        // Changing things on TediOS.
+        // Changing things on TightOS.
 
         private async Task OpenSelectedAsync()
         {
@@ -807,7 +807,7 @@ namespace FileTransfer
             }
         }
 
-        /// <summary>What was cut or copied on TediOS goes here; files copied in Windows are uploaded.</summary>
+        /// <summary>What was cut or copied on TightOS goes here; files copied in Windows are uploaded.</summary>
         private async Task PasteAsync()
         {
             if (_directory == null)
@@ -868,7 +868,7 @@ namespace FileTransfer
         }
 
         /// <summary>"Name - Copy.txt", "Name - Copy 2.txt"...: the first that is not taken.</summary>
-        private static async Task<string> FreeNameAsync(TediConnection c, string directory, string name)
+        private static async Task<string> FreeNameAsync(TightConnection c, string directory, string name)
         {
             string stem = Path.GetFileNameWithoutExtension(name);
             string extension = Path.GetExtension(name);
@@ -889,8 +889,8 @@ namespace FileTransfer
             {
                 MessageBox.Show(this,
                     $"Address: {system.Ip}\nProcessors: {system.Cpus}\nMemory: {FormatSize(system.MemoryUsedBytes)} used of {FormatSize(system.MemoryBytes)}\n" +
-                    $"Running for: {system.Uptime:d\\.hh\\:mm\\:ss}\nClients of FILESERV: {system.Clients}\nTediOS version: {system.SystemVersion >> 16}.{system.SystemVersion & 0xFFFF}",
-                    $"TediOS on {_host}", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    $"Running for: {system.Uptime:d\\.hh\\:mm\\:ss}\nClients of FILESERV: {system.Clients}\nTightOS version: {system.SystemVersion >> 16}.{system.SystemVersion & 0xFFFF}",
+                    $"TightOS on {_host}", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
@@ -1018,7 +1018,7 @@ namespace FileTransfer
             }
         }
 
-        /// <summary>Files and directories of this PC go into a directory on TediOS. The directories are made here, the files queued.</summary>
+        /// <summary>Files and directories of this PC go into a directory on TightOS. The directories are made here, the files queued.</summary>
         private async Task UploadAsync(string[] localPaths, string target)
         {
             if (_queue == null)
@@ -1158,7 +1158,7 @@ namespace FileTransfer
         }
 
         // ------------------------------------------------------------------------------------------------------------
-        // Dragging: files from Windows are uploaded, items of TediOS are moved (or copied with Ctrl) to another directory.
+        // Dragging: files from Windows are uploaded, items of TightOS are moved (or copied with Ctrl) to another directory.
 
         private static DataObject RemoteData(string[] paths)
         {

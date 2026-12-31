@@ -25,7 +25,7 @@
 1. **`Source/Common/SysCall.H`**: add the call to `SYSCALLNUMBER`, at the end of its group, with the next free number of it, and its parameters and
    result as a comment. Never use a number again, and never change one. Add its structures: a structure that goes in gets `uint uReserved[...]` at
    its end. The group also says which lock the kernel takes: a call for disks or files has to be in one of the storage groups, one of the network in
-   the network group. Without the lock, two processes at once can damage a disk. Raise `TEDIOS_ABI_MINOR` in `Version.h`, see
+   the network group. Without the lock, two processes at once can damage a disk. Raise `TIGHTOS_ABI_MINOR` in `Version.h`, see
    [Compatibility](Compatibility.md).
 
    ```cpp
@@ -54,7 +54,7 @@
    }
    ```
 
-4. Build everything with `Build.bat`, which writes the new record of `TEDIOS.BXL`, see [Compatibility](Compatibility.md#the-check-of-the-build).
+4. Build everything with `Build.bat`, which writes the new record of `TIGHTOS.BXL`, see [Compatibility](Compatibility.md#the-check-of-the-build).
    Applications that are already built keep running.
 5. Add it to [System calls](../API/SystemCalls.md), and the function to its page of the API.
 
@@ -137,7 +137,7 @@ Commands are in `Source/Apps/Shell`, see [The shell](../Guide/Shell.md#in-the-so
 ## Testing
 
 - `Serial->Log()` writes to the [log](../Guide/Running.md#the-log), also where nothing can be displayed.
-- `procstress` starts, kills and crashes processes from many threads, and `iostress` and `sqlstress` use the files, `netstress` the network, `memtest` the memory of processes, and `suspendtest` suspending threads. Run them after every change of the kernel. `frozentest` runs applications that were built for an earlier TediOS, which shows that they still run, see [Compatibility](Compatibility.md#the-test).
+- `procstress` starts, kills and crashes processes from many threads, and `iostress` and `sqlstress` use the files, `netstress` the network, `memtest` the memory of processes, and `suspendtest` suspending threads. Run them after every change of the kernel. `frozentest` runs applications that were built for an earlier TightOS, which shows that they still run, see [Compatibility](Compatibility.md#the-test).
 - Test with one and with several CPUs: `Emulators\HyperV\Run.bat --cpus 1`, and without.
 - `ps` before and after displays threads and memory that were not freed. `memory` does too.
 - `desktoptest`, `vidtest` and `formtest` test the desktop, graphics and forms. `hashcol` keeps every CPU busy.

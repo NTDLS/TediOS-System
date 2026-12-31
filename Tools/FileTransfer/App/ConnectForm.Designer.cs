@@ -82,7 +82,7 @@ namespace FileTransfer
 			hintLabel.Name = "hintLabel";
 			hintLabel.Size = new Size(340, 34);
 			hintLabel.TabIndex = 4;
-			hintLabel.Text = "An address, or address:port. Run FILESERV on TediOS first: port 2424, and a password only if it was given one.";
+			hintLabel.Text = "An address, or address:port. Run FILESERV on TightOS first: port 2424, and a password only if it was given one.";
 			//
 			// statusLabel
 			//
@@ -135,7 +135,7 @@ namespace FileTransfer
 			Name = "ConnectForm";
 			ShowInTaskbar = false;
 			StartPosition = FormStartPosition.CenterParent;
-			Text = "Connect to TediOS";
+			Text = "Connect to TightOS";
 			FormClosing += ConnectForm_FormClosing;
 			ResumeLayout(false);
 			PerformLayout();

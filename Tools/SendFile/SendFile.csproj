@@ -6,7 +6,7 @@
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <RootNamespace>SendFile</RootNamespace>
-        <AssemblyTitle>SendFile: sends a file to TediOS over a serial port</AssemblyTitle>
+        <AssemblyTitle>SendFile: sends a file to TightOS over a serial port</AssemblyTitle>
     </PropertyGroup>
 
     <ItemGroup>

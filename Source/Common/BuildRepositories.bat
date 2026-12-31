@@ -4,7 +4,7 @@ REM kernel in Source\Kernel, and the libraries.
 REM   BuildRepositories.bat [debug | release] [clean] <directories of the repositories>
 REM What is built goes to the FileSystem of each, or with "debug" to Obj\Debug\FileSystem. With "clean", everything in them is compiled again.
 REM
-REM A repository with a directory Setup is not part of the images of TediOS, see FindRepositories.bat. It is installed with a setup:
+REM A repository with a directory Setup is not part of the images of TightOS, see FindRepositories.bat. It is installed with a setup:
 REM   Setup\{Name}.setup   A setup script. It is compiled to Setup\Output\{Name}-Setup.bxe after a Release build.
 REM   Setup\Needs.txt      What is built too, one on each line, from the directory that the repositories are in: another repository, or a
 REM                        Build.bat of an application that no build of everything has, like that of clangd.
@@ -13,7 +13,7 @@ CALL "%~dp0Toolchain.bat"
 SET SYSTEM=%~dp0..\..
 SET APPLICATIONBUILDER=%SYSTEM%\Tools\Bin\ApplicationBuilder.exe
 IF NOT EXIST "%APPLICATIONBUILDER%" CALL "%SYSTEM%\BuildTools.bat" builders || EXIT /B 1
-SET TEDIOS_SYSTEM=%SYSTEM%
+SET TIGHTOS_SYSTEM=%SYSTEM%
 
 SET CLEAN=
 SET DEBUG=
@@ -37,7 +37,7 @@ GOTO NextWord
 
 REM With BUILD_LIST, each Build.bat only adds its application to that file. They are then built together.
 :Start
-SET BUILD_LIST=%TEMP%\TediOS-%RANDOM%.txt
+SET BUILD_LIST=%TEMP%\TightOS-%RANDOM%.txt
 IF EXIST "%BUILD_LIST%" Del "%BUILD_LIST%"
 SET SETUPS=
 SET ALONE=

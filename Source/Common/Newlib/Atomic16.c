@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Atomic operations on 16 bytes, which the compiler calls a function for. libatomic has them elsewhere. Every CPU of 64 bits that TediOS
+    Atomic operations on 16 bytes, which the compiler calls a function for. libatomic has them elsewhere. Every CPU of 64 bits that TightOS
         runs on has CMPXCHG16B, so they need no lock.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

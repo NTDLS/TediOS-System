@@ -13,7 +13,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define OUR_VERSION		"SSH-2.0-TediOS_1.0"
+#define OUR_VERSION		"SSH-2.0-TightOS_1.0"
 
 #define KEX_NAME			"curve25519-sha256"
 #define KEX_OLD_NAME		"curve25519-sha256@libssh.org"		//The same, before it was in a standard.

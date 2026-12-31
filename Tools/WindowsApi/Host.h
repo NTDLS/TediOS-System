@@ -3,8 +3,8 @@
 #define _HOST_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    What Api.cpp needs of Windows. windows.h and the headers of TediOS have the same names for different things, so no file can include both: Host.cpp has
-        windows.h, and Api.cpp the headers of TediOS. Texts are UTF-8. A function that fails leaves the reason for HostError().
+    What Api.cpp needs of Windows. windows.h and the headers of TightOS have the same names for different things, so no file can include both: Host.cpp has
+        windows.h, and Api.cpp the headers of TightOS. Texts are UTF-8. A function that fails leaves the reason for HostError().
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

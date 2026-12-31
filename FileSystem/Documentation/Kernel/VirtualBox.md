@@ -1,10 +1,10 @@
 # VirtualBox
 
-TediOS uses the normal devices of a PC in VirtualBox, and one that only VirtualBox has: the PCI device `80EE:CAFE`, "VMMDev". It tells where the pointer of Windows is, which VirtualBox
+TightOS uses the normal devices of a PC in VirtualBox, and one that only VirtualBox has: the PCI device `80EE:CAFE`, "VMMDev". It tells where the pointer of Windows is, which VirtualBox
 calls mouse integration. So the pointer enters and leaves the window by itself. The [driver](Drivers.md) is `Source\Drivers\VirtualBoxMouse`.
 Its sound card, AC'97 or Intel HD Audio, has a driver too, see [Drivers](Drivers.md#sound).
 
-[Running](../Guide/Running.md#virtualbox) says how to start TediOS there.
+[Running](../Guide/Running.md#virtualbox) says how to start TightOS there.
 
 ## The device
 

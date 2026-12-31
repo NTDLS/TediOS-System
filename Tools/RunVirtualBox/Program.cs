@@ -4,16 +4,16 @@ using System.Text;
 namespace RunVirtualBox
 {
     /// <summary>
-    /// Starts TediOS in a VirtualBox virtual machine (see Machine), and displays its log until the machine is turned off.
+    /// Starts TightOS in a VirtualBox virtual machine (see Machine), and displays its log until the machine is turned off.
     /// </summary>
     internal static class Program
     {
         private const string HelpText = """
-            RunVirtualBox: starts TediOS in a VirtualBox virtual machine, and displays its log.
+            RunVirtualBox: starts TightOS in a VirtualBox virtual machine, and displays its log.
 
             Usage: RunVirtualBox <directory for the files of the machine> [options]
 
-              --from-disk      Starts from its hard disk, after "install" has put TediOS on it. The CD stays in the drive.
+              --from-disk      Starts from its hard disk, after "install" has put TightOS on it. The CD stays in the drive.
               --usb            Starts from the USB image, as a USB stick. With UEFI, because the BIOS of VirtualBox can not start from
                                one.
               --uefi           With UEFI instead of a BIOS.
@@ -22,7 +22,7 @@ namespace RunVirtualBox
               --cpus <n>       The number of processors, 4 if not given.
               --debug          Starts the Debug build, from Images\Debug, instead of Release.
               --no-window      Does not open the screen of the machine.
-              --name <name>    The name of the machine, TediOS if not given.
+              --name <name>    The name of the machine, TightOS if not given.
 
             The machine is created if it does not exist, and turned off first if it is running.
             Exit codes: 0 done, 1 failed.

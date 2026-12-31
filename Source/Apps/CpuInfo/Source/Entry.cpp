@@ -5,8 +5,8 @@
 /*
     Displays how busy the CPUs are, and which of them handles the interrupts of which device.
 
-        CPUINFO                     Displays the CPUs and the interrupts since TediOS started.
-        CPUINFO /MOVE irq cpu       That CPU handles the interrupts of the device from now on, until TediOS starts again.
+        CPUINFO                     Displays the CPUs and the interrupts since TightOS started.
+        CPUINFO /MOVE irq cpu       That CPU handles the interrupts of the device from now on, until TightOS starts again.
         CPUINFO /SHUFFLE seconds    Moves all interrupts that can move, again and again. A test: everything has to go on working.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

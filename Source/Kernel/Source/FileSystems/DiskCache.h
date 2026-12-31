@@ -8,7 +8,7 @@
         - Flush() for SYS_FILE_SYNC and SYS_SFS_SYNC, which SQLite calls when a transaction must be on the disk.
         - When a piece waited SYSIOCACHESETTINGS.uFlushAfter, from the thread of this cache.
         - When the cache is full of pieces that the disk does not have yet.
-        - Before TediOS turns off or restarts, and before a disk is changed directly.
+        - Before TightOS turns off or restarts, and before a disk is changed directly.
     It writes in the order in which the pieces were first changed, so the blocks of a file go before the map and the directory
         entry that point to them, as SimpleFileSystem writes them. Pieces next to each other on the disk go in one command.
 
