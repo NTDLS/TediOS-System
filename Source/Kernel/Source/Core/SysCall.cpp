@@ -906,7 +906,7 @@ extern "C" void SysCall_Handler(struct regs *r)
 static bool NameCall(struct regs *r, uintptr_t *uResult)
 {
 	const bool bInfo = (r->rax == SYS_FILE_GETINFO);
-	if((!bInfo && (r->rax != SYS_FILE_OPEN || r->rdx != FILE_READ)) || CurrentProcess()->uLiveThreads > 1)
+	if((!bInfo && (r->rax != SYS_FILE_OPEN || (r->rdx & ~(uintptr_t)FILE_SHARED) != FILE_READ)) || CurrentProcess()->uLiveThreads > 1)
 	{
 		return false;
 	}

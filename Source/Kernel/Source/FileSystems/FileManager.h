@@ -9,6 +9,8 @@
     The disk drivers wait in the middle of their work, so only one thread at a time may use the disks: whoever uses
         Files, SFS, CDFS, ATA or CD must have gStorageLock. The system calls take it for those calls.
 
+    The one exception is CachedLookup(): it only reads the names that SFS remembers, which are changed so that a reader can tell, and no disk.
+
     Those system calls do not have the kernel lock (see Locks.h), so gStorageLock is all that keeps others out. Code in these classes and
         drivers must not use anything else of the kernel, except what has a lock itself: malloc() and free(), the scheduler, the clock,
         the serial log and the BIOS calls. The reverse too: the kernel lock is not enough to use the disks.

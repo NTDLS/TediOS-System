@@ -63,6 +63,10 @@ MB of memory. Without it, each search goes through the
 whole directory: a compiler looks for a header in one directory after the other, and most of them do not have it. An entry is read again before it is used,
 because the file can have been deleted. A new name replaces what was known about it, and when a directory is deleted, or a disk is repaired, everything of the disk is forgotten.
 
+The details of a file are remembered with its name, so that asking what a path is (`SYS_FILE_GETINFO`), and opening one for reading that is not there, do not
+need `gStorageLock` (`CachedLookup()`). That is only for a process with one thread. Every write of a directory entry gives it another version, and what was
+remembered of an older one is not used.
+
 ## For applications
 
 | Call | What it does |
