@@ -1,9 +1,8 @@
 # TightOS
 
-TightOS (pronounced tedious, because it was a pain in the a$$ to write taking me over 26 years), is a 64bit hybrid GUI/console-based operating system that is so simple that you can literally read the kernel source-code, in its entirety, inside of a few hours.
+TightOS, is a 64bit hybrid GUI/console-based operating system that is so simple that you can literally read the kernel source-code, in its entirety, inside of a few hours.
 
 🔥 I've been asksed, so lets get this out of the way: NO! This is NOT a Linux fork. TightOS was developed from the ground up and every decision was intentional - as in no API or feature is a work-around of some Windows or Linux quirk.
-
 
 ### Highlights 😎
 - TightOS has been tested on most HyperVisors and includes support for all their native hardware, and has been tested on a very limited set of bare-metal.
@@ -20,7 +19,7 @@ __TightOS building itself, yeah - it can do that__
 (more screenshots below)
 
 ## History Lesson 📜
-Originally designed to reverse SHA1 hashes on bare metal instead of dealing with OS overhead, turns out that Microsoft's pre-emptive scheduling was better than I had anticipated. ¯\\(ツ)/¯
+Originally named TediOS (pronounced tedious, because it was a pain in the a$$ to write taking me over 26 years), it was designed to reverse SHA1 hashes on bare metal instead of dealing with OS overhead, turns out that Microsoft's pre-emptive scheduling was better than I had anticipated. ¯\\(ツ)/¯
 
 __It now serves as:__
 - An excellent academic study from bootloader-to-desktop implementation.
@@ -30,7 +29,7 @@ __It now serves as:__
 - Just good fun for those of us with a proper fixation.
 
 ## Building 🔨
-Want to compile it yourself? Just grab the [Compilers and Linkers](https://networkdls.com/File/Entity/tightos-system/tosbuildtools.zip) and extract them to `C:\tOSBuildTools`, then all of the build scripts will work.
+Want to compile it yourself? Just grab the [Compilers and Linkers](https://networkdls.com/File/Entity/tightos-system/tosbuildtools.7z) and extract them to `C:\tOSBuildTools`, then all of the build scripts will work.
 
 ## Apps and Making Changes 😎
 We used Qwen to generate a ton of documentation for anyone that wants to make changes, write apps, or just peruse the API. So be sure to check out the [documentation](https://github.com/NTDLS/TightOS/tree/main/Documentation).
