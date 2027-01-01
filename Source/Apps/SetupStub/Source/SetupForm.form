@@ -2,46 +2,51 @@ Text: Setup
 BorderStyle: Fixed
 ClientSize: [500, 360]
 CanMaximize: false
-AcceptButton: Next
-CancelButton: Cancel
 Controls:
-  Next:
-    Type: Button
-    Text: Next
-    Location: [304, 324]
-    Click: OnNext
-  Cancel:
-    Type: Button
-    Text: Cancel
-    Location: [400, 324]
-    Click: OnCancel
-  Title:
-    Type: Label
-    Location: [16, 16]
-  First:
-    Type: Label
-    Location: [16, 44]
-  Second:
-    Type: Label
-    Location: [16, 66]
-  Third:
-    Type: Label
-    Location: [16, 88]
-  Website:
-    Type: LinkLabel
-    Location: [16, 66]
-  License:
-    Type: TextEditor
-    Location: [16, 114]
-    Size: [468, 196]
-  Desktop:
-    Type: CheckBox
-    Text: "Create a shortcut on the desktop"
-    Location: [16, 114]
-  RunNow:
-    Type: CheckBox
-    Location: [16, 82]
-  ShowReadme:
-    Type: CheckBox
-    Text: "Open the readme"
-    Location: [16, 112]
+  IntroPage:
+    Type: Panel
+    Location: [0, 65]
+    Size: [500, 247]
+    Controls:
+      Publisher:
+        Type: Label
+        Location: [16, 10]
+      Website:
+        Type: LinkLabel
+        Location: [16, 32]
+      License:
+        Type: TextEditor
+        Location: [16, 58]
+        Size: [468, 178]
+  OptionsPage:
+    Type: Panel
+    Location: [0, 65]
+    Size: [500, 247]
+    Controls:
+      Replaces:
+        Type: Label
+        Location: [16, 40]
+      Ready:
+        Type: Label
+        Text: "Click Install to start."
+        Location: [16, 16]
+      Desktop:
+        Type: CheckBox
+        Text: "Create a shortcut on the desktop"
+        Location: [16, 74]
+  FinishPage:
+    Type: Panel
+    Location: [0, 65]
+    Size: [500, 247]
+    Controls:
+      Done:
+        Type: Label
+        Text: "Click Finish to close the setup."
+        Location: [16, 16]
+      RunNow:
+        Type: CheckBox
+        Location: [16, 50]
+      ShowReadme:
+        Type: CheckBox
+        Text: "Open the readme"
+        Location: [16, 80]

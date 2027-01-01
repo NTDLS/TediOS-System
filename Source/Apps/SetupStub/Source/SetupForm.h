@@ -3,7 +3,8 @@
 #define _SETUPSTUB_SETUPFORM_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    SetupForm: a wizard of three pages: what it is, with the license, then the options, then what to do at the end.
+    SetupForm: a Wizard of three pages: what it is, with the license, then the options, then what to do at the end. The controls
+        of each page are on a Panel of its own, see SetupForm.form.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -21,17 +22,18 @@ class SetupForm : public SetupFormDesign {
 public:
 	SetupForm(SetupPackage *pPackage);
 
-protected:
-	virtual void OnNext(Component *pSender);
-	virtual void OnCancel(Component *pSender);
-
 private:
-	void Show(uint uPage);
+	void AddIntroPage(void);
+	void AddOptionsPage(void);
+	void AddFinishPage(void);
+	void OnNext(Component *pSender);
+	void OnCancel(Component *pSender);
+	void ShowFinishPage(void);
 	static bool OnAsk(void *pUser, const char *sPath, const char *sVersion);
 	void Install(void);
 	void Finish(void);
 	SetupPackage *pPackage;
-	uint uPage;
+	Wizard Steps;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

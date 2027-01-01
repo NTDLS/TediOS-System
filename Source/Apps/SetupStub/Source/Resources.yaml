@@ -4,4 +4,6 @@ version:
   publisher: "NetworkDLS"
   description: "The application in front of every setup file."
   url: "https://github.com/NTDLS/TightOS-System"
+images:
+  Setup: Icons/Setup_48.png
 icon: [Icons/SetupStub_16.png, Icons/SetupStub_32.png]

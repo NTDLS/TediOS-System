@@ -8,6 +8,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "SetupForm.h"
+#include "Resources.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -32,39 +33,95 @@ static void InstallWork(FileJob *pJob, void *pArgument)
 	}
 }
 
-#define PAGE_INTRO		0
-#define PAGE_OPTIONS	1
-#define PAGE_FINISH		2
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 SetupForm::SetupForm(SetupPackage *pPackage)
 {
 	this->pPackage = pPackage;
-	char sText[SETUP_TEXT_SIZE + 16];
-	snprintf(sText, sizeof(sText), "%s - Setup", pPackage->Info()->sName);
+	const SETUPINFO *pInfo = pPackage->Info();
+	char sText[SETUP_TEXT_SIZE * 2 + 16];
+	snprintf(sText, sizeof(sText), "Setup - %s %s", pInfo->sName, pInfo->sVersion);
 	this->SetText(sText);
+
+	this->Steps.SetBounds(0, 0, this->ClientWidth(), this->ClientHeight());
+	this->Steps.SetImage(Resources::Setup.GetImage());
+	this->AddIntroPage();
+	this->AddOptionsPage();
+	this->AddFinishPage();
+	this->Steps.NextClicked.Add(this, &SetupForm::OnNext);
+	this->Steps.CancelClicked.Add(this, &SetupForm::OnCancel);
+	this->Add(&this->Steps);
+	this->SetAcceptButton(this->Steps.NextButton());
+	this->SetCancelButton(this->Steps.CancelButton());
+	(void)this->Steps.NextButton()->Focus();	//Not the link of the first page.
+}
+
+//Who made it, and the license to agree to if there is one.
+void SetupForm::AddIntroPage(void)
+{
+	const SETUPINFO *pInfo = this->pPackage->Info();
+	const bool bLicense = this->pPackage->License() != NULL;
+	this->Publisher.SetText(pInfo->sPublisher);
+	this->Website.SetText(pInfo->sWebsite);
+	this->Website.SetVisible(pInfo->sWebsite[0] != 0);
 	this->License.SetReadOnly(true);
-	if(pPackage->License())
+	this->License.SetVisible(bLicense);
+	if(bLicense)
 	{
-		(void)this->License.LoadText(pPackage->License(), (int)pPackage->LicenseLength());
+		(void)this->License.LoadText(this->pPackage->License(), (int)this->pPackage->LicenseLength());
+	}
+	char sDescription[SETUP_TEXT_SIZE * 2 + 64];
+	if(bLicense)
+	{
+		snprintf(sDescription, sizeof(sDescription), "Read the license. Agree to go on.");
+	}
+	else{
+		snprintf(sDescription, sizeof(sDescription), "This installs %s %s on your system.", pInfo->sName, pInfo->sVersion);
+	}
+	(void)this->Steps.AddPage(&this->IntroPage, bLicense ? "License Agreement" : "Welcome", sDescription, bLicense ? "&Agree" : "&Next");
+}
+
+//What can be chosen before it is installed.
+void SetupForm::AddOptionsPage(void)
+{
+	const SETUPINFO *pInfo = this->pPackage->Info();
+	char sText[SETUP_TEXT_SIZE * 2 + 64];
+	if(this->pPackage->Installed()[0])
+	{
+		snprintf(sText, sizeof(sText), "Replaces version %s.", this->pPackage->Installed());
+		this->Replaces.SetText(sText);
 	}
 	this->Desktop.SetChecked(true);
-	this->Show(PAGE_INTRO);
+	this->Desktop.SetVisible(this->pPackage->HasOptionalShortcuts());
+	snprintf(sText, sizeof(sText), "%s %s is ready to be installed.", pInfo->sName, pInfo->sVersion);
+	(void)this->Steps.AddPage(&this->OptionsPage, "Ready to Install", sText, "&Install");
 }
+
+//Its check boxes are set up by ShowFinishPage(), as their files are only there then.
+void SetupForm::AddFinishPage(void)
+{
+	char sText[SETUP_TEXT_SIZE + 32];
+	snprintf(sText, sizeof(sText), "%s is installed.", this->pPackage->Info()->sName);
+	(void)this->Steps.AddPage(&this->FinishPage, "Completed", sText, "&Finish");
+}
+
+#define PAGE_INTRO		0
+#define PAGE_OPTIONS	1
+#define PAGE_FINISH		2
 
 void SetupForm::OnNext(Component *pSender)
 {
-	if(this->uPage == PAGE_INTRO)
+	switch(this->Steps.CurrentPage())
 	{
-		this->Show(PAGE_OPTIONS);
-	}
-	else if(this->uPage == PAGE_OPTIONS)
-	{
-		this->Install();
-	}
-	else{
-		this->Finish();
+		case PAGE_INTRO:
+			this->Steps.ShowNext();
+			break;
+		case PAGE_OPTIONS:
+			this->Install();
+			break;
+		case PAGE_FINISH:
+			this->Finish();
+			break;
 	}
 }
 
@@ -73,64 +130,22 @@ void SetupForm::OnCancel(Component *pSender)
 	this->Close();
 }
 
-void SetupForm::Show(uint uPage)
+//There is no way back from here, and nothing left to cancel.
+void SetupForm::ShowFinishPage(void)
 {
-	this->uPage = uPage;
-	const SETUPINFO *pInfo = this->pPackage->Info();
-	char sTitle[SETUP_TEXT_SIZE * 2 + 32];
-	char sTarget[APPLICATION_MAX_PATH + 64];
-	const char *sFirst = "";
-	const char *sSecond = "";
-	const char *sThird = "";
-	const char *sButton = "Finish";
-	if(uPage == PAGE_INTRO)
-	{
-		snprintf(sTitle, sizeof(sTitle), "%s %s", pInfo->sName, pInfo->sVersion);
-		sFirst = pInfo->sPublisher;
-		sThird = this->pPackage->License() ? "Read the license. Agree to go on." : "Click Next to go on.";
-		sButton = this->pPackage->License() ? "Agree" : "Next";
-	}
-	else if(uPage == PAGE_OPTIONS)
-	{
-		char sDirectory[APPLICATION_MAX_PATH];
-		Setup::DirectoryOf(pInfo->sName, sDirectory);
-		snprintf(sTitle, sizeof(sTitle), "Options");
-		if(this->pPackage->Installed()[0])
-		{
-			snprintf(sTarget, sizeof(sTarget), "Replaces version %s in %s", this->pPackage->Installed(), sDirectory);
-		}
-		else{
-			snprintf(sTarget, sizeof(sTarget), "Installs to %s", sDirectory);
-		}
-		sFirst = sTarget;
-		sSecond = "Click Install to start.";
-		sButton = "Install";
-	}
-	else{
-		snprintf(sTitle, sizeof(sTitle), "%s is installed.", pInfo->sName);
-		sFirst = "Click Finish to close the setup.";
-	}
-	this->Title.SetText(sTitle);
-	this->First.SetText(sFirst);
-	this->Second.SetText(sSecond);
-	this->Third.SetText(sThird);
-	this->Next.SetText(sButton);
-	this->Website.SetText(pInfo->sWebsite);
-	this->Website.SetVisible(uPage == PAGE_INTRO && pInfo->sWebsite[0]);
-
 	SYSFILEINFO Info;
-	const bool bFinish = uPage == PAGE_FINISH;
-	const bool bRun = bFinish && this->pPackage->RunAfter()[0] && FileSystem::GetFileInfo(this->pPackage->RunAfter(), &Info);
-	const bool bReadme = bFinish && this->pPackage->Readme()[0] && FileSystem::GetFileInfo(this->pPackage->Readme(), &Info);
-	snprintf(sTitle, sizeof(sTitle), "Run %s", pInfo->sName);
-	this->RunNow.SetText(sTitle);
+	const bool bRun = this->pPackage->RunAfter()[0] && FileSystem::GetFileInfo(this->pPackage->RunAfter(), &Info);
+	const bool bReadme = this->pPackage->Readme()[0] && FileSystem::GetFileInfo(this->pPackage->Readme(), &Info);
+	char sText[SETUP_TEXT_SIZE + 8];
+	snprintf(sText, sizeof(sText), "Run %s", this->pPackage->Info()->sName);
+	this->RunNow.SetText(sText);
 	this->RunNow.SetVisible(bRun);
 	this->RunNow.SetChecked(bRun);
 	this->ShowReadme.SetVisible(bReadme);
 	this->ShowReadme.SetChecked(bReadme);
-	this->License.SetVisible(uPage == PAGE_INTRO && this->pPackage->License());
-	this->Desktop.SetVisible(uPage == PAGE_OPTIONS && this->pPackage->HasOptionalShortcuts());
-	this->Cancel.SetVisible(!bFinish);
+	this->Steps.SetCanGoBack(false);
+	this->Steps.SetCanCancel(false);
+	this->Steps.ShowNext();
 }
 
 //pUser is the form.
@@ -148,7 +163,7 @@ void SetupForm::Install(void)
 	bool bCanceled = false;
 	if(FileJob::Run(this, "Installing", InstallWork, &Work, &bCanceled))
 	{
-		this->Show(PAGE_FINISH);
+		this->ShowFinishPage();
 	}
 }
 
