@@ -40,6 +40,7 @@ ToolBarButton::ToolBarButton(ToolBar *pBar, const Image *pImage, const char *sHi
 	this->bEnabled = true;
 	this->bVisible = true;
 	this->bDropDown = false;
+	this->bChecked = false;
 	this->pNext = NULL;
 }
 
@@ -97,6 +98,15 @@ void ToolBarButton::SetDropDown(bool bDropDown)
 {
 	this->bDropDown = bDropDown;
 	this->pBar->Invalidate();
+}
+
+void ToolBarButton::SetChecked(bool bChecked)
+{
+	if(bChecked != this->bChecked)
+	{
+		this->bChecked = bChecked;
+		this->pBar->Invalidate();
+	}
 }
 
 Rect ToolBarButton::Area(void)
@@ -310,6 +320,11 @@ void ToolBar::OnPaint(Painter *pPainter)
 			continue;
 		}
 		const bool bHot = pButton == this->pHot && pButton->bEnabled && (!this->pPressed || this->pPressed == pButton);
+		if(pButton->bChecked && !bHot)
+		{
+			pPainter->FillRect(rArea.iX, rArea.iY, rArea.iWidth, rArea.iHeight, COLOR_BUTTON_PRESSED);
+			pPainter->DrawRect(rArea.iX, rArea.iY, rArea.iWidth, rArea.iHeight, COLOR_SELECT);
+		}
 		if(bHot)
 		{
 			pPainter->FillRect(rArea.iX, rArea.iY, rArea.iWidth, rArea.iHeight, this->pPressed ? COLOR_BORDER : COLOR_CONTENT);

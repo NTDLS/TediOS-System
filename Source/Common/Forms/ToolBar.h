@@ -13,6 +13,8 @@
         HintChanged is raised when the mouse goes to another one, and Hint() is the text, or "". The bar never gets the focus, so the control that
         has it keeps it.
 
+    SetChecked() displays a button as pressed. The button does not change that itself: the form does, in its Click or when the setting changes.
+
     A button can have a text at the right of its picture, with SetText(). When the bar is too narrow for all of them, only the pictures are
         displayed. SetVisible() takes a button away, and SetDropDown() gives it an arrow, for one that opens a menu:
 
@@ -40,6 +42,8 @@ public:
 	void SetText(const char *sText);			//At the right of the picture, "" for none.
 	void SetHint(const char *sHint);
 	void SetDropDown(bool bDropDown);			//A small arrow at the right.
+	void SetChecked(bool bChecked);				//Displayed as pressed, for something that is on.
+	bool Checked(void) { return this->bChecked; }
 	Rect Area(void);							//In the bar. Empty when it is not visible.
 
 	EventHandler Click;
@@ -60,6 +64,7 @@ private:
 	bool bDropDown;
 	Rect rArea;				//Of ToolBar::Arrange().
 	ToolBarButton *pNext;
+	bool bChecked;
 
 protected:
 	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
@@ -67,7 +72,7 @@ protected:
 	virtual void ReservedToolBarButton2(void);
 
 private:
-	void *pReserved[4];	//Room for new members, see Documentation\Kernel\Compatibility.md.
+	void *pReserved[3];	//Room for new members, see Documentation\Kernel\Compatibility.md.
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

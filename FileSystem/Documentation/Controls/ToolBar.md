@@ -50,6 +50,7 @@ The pictures are [resources](../Guide/Resources.md) of the application. A [form]
 | `void SetText(const char *sText)` | A text at the right of the picture, `""` for none. When they do not all fit, the bar displays only the pictures |
 | `void SetHint(const char *sHint)` | Another hint than the one that `Add()` got |
 | `void SetDropDown(bool bDropDown)` | A small arrow at the right, for a button that opens a menu. Without a picture and a text, only the arrow is displayed |
+| `void SetChecked(bool bChecked)`<br>`bool Checked()` | Displayed as pressed, for something that is on. A click does not change it. Since 1.4 |
 | `Rect Area()` | Where it is, in the bar. Empty when it is not visible |
 
 | Event | When |
