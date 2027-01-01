@@ -12,7 +12,8 @@
     When a form moves, opens or closes, its area is made again (Compose()). When a process draws in its form, only
         the visible parts of that form change (DrawForm()).
     The process and the kernel share the pixels of a form, see Paging_MapShared(). They belong to the address space of
-        the process: when it exits they are freed with it, so only its own calls free them before that.
+        the process: when it exits they are freed with it, so only its own calls free them before that. The view that the
+        kernel has of them goes with the form, see Paging_UnmapView().
     The forms of a desktop are in one list from the bottom up, in three layers: FORM_BOTTOM, normal, FORM_TOPMOST.
     gDisplayLock (see Consoles.h) covers all of it, except the queues of events: those have a KLOCK, because a console tells its host about new text,
         and that has only the lock of the text. A process makes its queue itself, and it goes with the process.
@@ -704,13 +705,14 @@ static void FreeIcon(KFORM *pForm)
 	pForm->uIcon = 0;
 }
 
-//Its pixels are not freed, see the top of this file.
+//Its pixels are not freed, see the top of this file. Only the view of the kernel goes.
 static void FreeForm(KFORM *pForm)
 {
 	DESKTOP *pDesktop = pForm->pDesktop;
 	const uint uId = pForm->uId;
 	Forget(pForm);
 	ComposeForm(pForm);
+	Paging_UnmapView(pForm->pPixels, pForm->uWidth * pForm->uHeight * sizeof(uint));
 	FreeIcon(pForm);
 	free(pForm);
 	gFormCount--;
@@ -1632,6 +1634,7 @@ bool Desktops::SetBounds(uint uForm, int iX, int iY, uint uWidth, uint uHeight)
 		{
 			memcpy(pPixels + uLine * uWidth, pForm->pPixels + uLine * pForm->uWidth, uCopyWidth * sizeof(uint));
 		}
+		Paging_UnmapView(pForm->pPixels, pForm->uWidth * pForm->uHeight * sizeof(uint));
 		FreePixels(pForm->uProcessPixels, pForm->uWidth, pForm->uHeight);
 		pForm->pPixels = pPixels;
 		pForm->uProcessPixels = uProcessPixels;

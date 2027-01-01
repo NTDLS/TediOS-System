@@ -614,41 +614,72 @@ void Paging_UnmapPages(PAGEENTRY *pSpace, uintptr_t uStart, uintptr_t uEnd)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void *Paging_MapShared(PAGEENTRY *pSpace, uint uBytes, uintptr_t *pProcessAddress)
+//The first place from uStart to uLimit that has room for uPages pages, and 0 if there is none. The tables that are missing are made on the way.
+static uintptr_t FindRoom(PAGEENTRY *pSpace, uintptr_t uStart, uintptr_t uLimit, uint uPages)
 {
-	const uint uPages = (uBytes + MEMORY_PAGE_SIZE - 1) / MEMORY_PAGE_SIZE;
-	if(uBytes < 1 || uBytes > PROCESS_FORMS_LIMIT - PROCESS_FORMS_ADDRESS || uPages * MEMORY_PAGE_SIZE > GetFreeMemory())
-	{
-		return NULL;
-	}
-
-	//The first place in the address space that is large enough. The tables that are missing are made on the way.
-	uintptr_t uStart = PROCESS_FORMS_ADDRESS;
 	for(uintptr_t uAddress = uStart; uAddress < uStart + (uPages * MEMORY_PAGE_SIZE); uAddress += MEMORY_PAGE_SIZE)
 	{
-		PAGEENTRY *pEntry = (uAddress < PROCESS_FORMS_LIMIT) ? GetEntry(pSpace, uAddress, true) : NULL;
+		PAGEENTRY *pEntry = (uAddress < uLimit) ? GetEntry(pSpace, uAddress, true) : NULL;
 		if(!pEntry)
 		{
-			return NULL;
+			return 0;
 		}
 		if(*pEntry & PAGE_PRESENT)
 		{
 			uStart = uAddress + MEMORY_PAGE_SIZE;
 		}
 	}
+	return uStart;
+}
 
-	byte *pMemory = (byte *)Mem->AllocPages(uPages, MEMORY_PAGE_ATTRIB_PROCESS);
-	if(!pMemory)
+//The pages can be anywhere in physical memory: a large form can not count on that much of it in one piece. Both the kernel and the process
+//	have them one after the other. The tables of the views of the kernel are under an entry of the first table that every address space has,
+//	see Paging_Install(), so all of them see a view. Only gDisplayLock changes those.
+void *Paging_MapShared(PAGEENTRY *pSpace, uint uBytes, uintptr_t *pProcessAddress)
+{
+	const uint uPages = (uBytes + MEMORY_PAGE_SIZE - 1) / MEMORY_PAGE_SIZE;
+	if(uBytes < 1 || uBytes > PROCESS_FORMS_LIMIT - PROCESS_FORMS_ADDRESS || !Paging_HasFreeMemory(uPages * MEMORY_PAGE_SIZE))
 	{
 		return NULL;
 	}
+
+	const uintptr_t uStart = FindRoom(pSpace, PROCESS_FORMS_ADDRESS, PROCESS_FORMS_LIMIT, uPages);
+	const uintptr_t uView = FindRoom(pKernelSpace, SHARED_VIEW_ADDRESS, SHARED_VIEW_LIMIT, uPages);
+	if(!uStart || !uView)
+	{
+		return NULL;
+	}
+
 	for(uint uPage = 0; uPage < uPages; uPage++)
 	{
-		*GetEntry(pSpace, uStart + (uPage * MEMORY_PAGE_SIZE), false)
-			= (PointerToPhysical(pMemory) + (uPage * MEMORY_PAGE_SIZE)) | PAGE_PRESENT | PAGE_WRITABLE | PAGE_USER;
+		void *pPage = Mem->AllocPage(MEMORY_PAGE_ATTRIB_PROCESS); //Zeroed.
+		if(!pPage)
+		{
+			if(uPage)
+			{
+				Paging_UnmapView((void *)uView, uPage * MEMORY_PAGE_SIZE);
+				Paging_UnmapShared(pSpace, uStart, uPage * MEMORY_PAGE_SIZE);
+			}
+			return NULL;
+		}
+		*GetEntry(pSpace, uStart + (uPage * MEMORY_PAGE_SIZE), false) = PointerToPhysical(pPage) | PAGE_PRESENT | PAGE_WRITABLE | PAGE_USER;
+		*GetEntry(pKernelSpace, uView + (uPage * MEMORY_PAGE_SIZE), false) = PointerToPhysical(pPage) | PAGE_PRESENT | PAGE_WRITABLE;
 	}
 	*pProcessAddress = uStart;
-	return pMemory; //Nothing was there before, so no CPU can remember an old entry.
+	return (void *)uView; //Nothing was there before, so no CPU can remember an old entry.
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void Paging_UnmapView(void *pView, uint uBytes)
+{
+	const uint uPages = (uBytes + MEMORY_PAGE_SIZE - 1) / MEMORY_PAGE_SIZE;
+	for(uint uPage = 0; uPage < uPages; uPage++)
+	{
+		*GetEntry(pKernelSpace, (uintptr_t)pView + (uPage * MEMORY_PAGE_SIZE), false) = 0;
+	}
+	FlushTLB();
+	Smp::FlushOthers();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -656,10 +687,9 @@ void *Paging_MapShared(PAGEENTRY *pSpace, uint uBytes, uintptr_t *pProcessAddres
 void Paging_UnmapShared(PAGEENTRY *pSpace, uintptr_t uProcessAddress, uint uBytes)
 {
 	const uint uPages = (uBytes + MEMORY_PAGE_SIZE - 1) / MEMORY_PAGE_SIZE;
-	const uintptr_t uMemory = *GetEntry(pSpace, uProcessAddress, false) & PAGE_ADDRESS_MASK; //It is contiguous.
 	for(uint uPage = 0; uPage < uPages; uPage++)
 	{
-		*GetEntry(pSpace, uProcessAddress + (uPage * MEMORY_PAGE_SIZE), false) = 0;
+		*GetEntry(pSpace, uProcessAddress + (uPage * MEMORY_PAGE_SIZE), false) &= ~(PAGEENTRY)PAGE_PRESENT; //Still says which page.
 	}
 
 	//Other threads of the process can run on other CPUs, which remember the old entries. Only then it can be used again.
@@ -667,7 +697,9 @@ void Paging_UnmapShared(PAGEENTRY *pSpace, uintptr_t uProcessAddress, uint uByte
 	Smp::FlushOthers();
 	for(uint uPage = 0; uPage < uPages; uPage++)
 	{
-		Mem->Free(PhysicalToPointer(uMemory + (uPage * MEMORY_PAGE_SIZE)));
+		PAGEENTRY *pEntry = GetEntry(pSpace, uProcessAddress + (uPage * MEMORY_PAGE_SIZE), false);
+		Mem->Free(PhysicalToPointer(*pEntry & PAGE_ADDRESS_MASK));
+		*pEntry = 0;
 	}
 }
 
