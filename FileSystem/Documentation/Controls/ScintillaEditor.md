@@ -86,7 +86,7 @@ The text is UTF-8, like everywhere in TightOS.
 
 These have keywords: `cpp`, `csharp`, `java`, `javascript`, `json`, `sql`, `markdown`, `yaml`, `html`, `xml`, `css`, `scss`, `less`, `python`, `lua`,
 `rust`, `bash`, `batch`, `asm` (NASM), `gas` (the assembler of GNU), `makefile`, `diff`, `ini`, `toml`, `powershell`, `cmake`, `docker`, `registry`, `resource` (`.rc`), `linker` (`.ld`),
-`go`, `kotlin`, `swift`, `php`, `perl`, `ruby`, `vb`, `pascal`, `fsharp`, `dart`, `zig`, `r`, `tcl`, `latex`, `shader` (GLSL and HLSL) and `protobuf`. The colors are those of the [theme](../Forms/README.md), and change with it.
+`go`, `kotlin`, `swift`, `php`, `perl`, `ruby`, `vb`, `pascal`, `fsharp`, `dart`, `zig`, `r`, `tcl`, `latex`, `shader` (GLSL and HLSL), `protobuf`, `fortran`, `ada`, `cobol`, `d`, `haskell`, `erlang`, `vhdl`, `verilog`, `matlab`, `nsis`, `lisp`, `nim` and `julia`. The colors are those of the [theme](../Forms/README.md), and change with it.
 
 ## Marks
 

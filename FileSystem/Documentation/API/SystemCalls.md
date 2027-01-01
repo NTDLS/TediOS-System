@@ -105,6 +105,7 @@ See [Desktop and forms](Desktop.md). A process belongs to the desktop of the pro
 | 0x0418 | `SYS_FORM_SETICON` | `(uint uForm, const uint *pIn)` -> bool. `FORM_ICON_SIZE * FORM_ICON_SIZE` pixels of 0xAARRGGBB, for the taskbar. `NULL` for none. |
 | 0x0419 | `SYS_FORM_GETICON` | `(uint uForm, uint *pOut)` -> bool, `false` if it has none. Any form of the desktop. |
 | 0x041A | `SYS_FORM_SETPOINTER` | `(uint uForm, uint uShape)` -> bool. What the [pointer](Mouse.md#pointer-shapes), `POINTER_*`, looks like while this form of the process gets the mouse. |
+| 0x041B | `SYS_FORM_SETLAYER` | `(uint uForm, uint uLayer)` -> bool. 0, `FORM_BOTTOM` or `FORM_TOPMOST`: the form of the process goes to the top of that layer. |
 | 0x040F | `SYS_DESKTOP_SETSIZE` | `(uint uWidth, uint uHeight)` -> bool. For the owner of the desktop: another size of `SYS_GRAPHICS_GETMODE`. The forms stay, and get a `FORMEVENT_SCREENSIZE`. False if it could not be set: it keeps the size that it had. |
 | 0x0410 | `SYS_DESKTOP_PREFERENCES` | `()` -> bool, false if this process is on no desktop. Each process with a form on it gets a `FORMEVENT_PREFERENCES`. |
 | 0x040E | `SYS_DESKTOP_JOIN` | `(bool bJoin)` -> bool, false if no desktop runs. With `bJoin`, a process that is on no desktop gets on the one that runs, else it only looks. |

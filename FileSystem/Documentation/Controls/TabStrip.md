@@ -58,6 +58,11 @@ For pages with more than one control, put the controls of each page on a [Panel]
 | `void SetTabText(int iIndex, const char *sText)`<br>`const char *TabText(int iIndex)` | |
 | `void SetCloseButtons(bool bShow)` | The selected tab and the one under the mouse have a "x". `false` by default |
 | `int ClosingIndex()` | During `CloseClicked`: which one |
+| `void SetTabColor(int iIndex, uint uColor)`<br>`uint TabColor(int iIndex)` | A line in this color at the top of the tab, 0 for none |
+| `void SetTabPinned(int iIndex, bool bPinned)`<br>`bool TabPinned(int iIndex)` | A pin instead of the "x", and the middle button does not close it |
+| `void Move(int iFrom, int iTo)` | Moves a tab. The selected one stays selected. Raises `TabMoved` |
+| `void SetMovable(bool bMovable)` | The user drags tabs to another order with the left button. `false` by default |
+| `int MovedFrom()`<br>`int MovedTo()` | During `TabMoved` |
 | `void Clear()` | Removes all tabs. The first one that is added after it is selected |
 | `int Count()` | How many there are |
 | `int TabsWidth()` | Of all tabs together, in pixels |
@@ -66,6 +71,7 @@ For pages with more than one control, put the controls of each page on a [Panel]
 | Event | When |
 |---|---|
 | `SelectedIndexChanged` | Another tab was selected, also by `SetSelectedIndex()` |
+| `TabMoved` | A tab went to another place, by the user or `Move()` |
 | `CloseClicked` | The "x" of a tab was clicked, or the tab with the middle button. The form decides: `Remove(ClosingIndex())` |
 
 When there is no room for all tabs, there are two arrows at the right, and the wheel moves the tabs too. A right click also selects the tab, before the menu.

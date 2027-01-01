@@ -76,7 +76,7 @@ Set these in the constructor. They are used when the form is opened.
 | `void SetCanMaximize(bool bCan)` | The button to maximize, and a double click on the title | `true` |
 | `void SetCanClose(bool bCan)` | The button to close, and Alt+F4. `Close()` still works | `true` |
 | `void SetShowInTaskbar(bool bShow)` | A button on the taskbar. Dialogs use `false` | `true` |
-| `void SetLayer(uint uLayer)` | 0, or `FORM_BOTTOM` (below all others, like the background of Desktop) or `FORM_TOPMOST` (above all others, like a menu) | 0 |
+| `void SetLayer(uint uLayer)`<br>`uint Layer()` | 0, or `FORM_BOTTOM` (below all others, like the background of Desktop) or `FORM_TOPMOST` (above all others, like a menu). Also while it is open | 0 |
 | `void SetCanActivate(bool bCan)` | `false`: a click leaves the keys where they are, like the taskbar does | `true` |
 | `void SetMinimumSize(int iWidth, int iHeight)` | The user can not make it smaller, and neither can `SetBounds()`. Includes the frame | Room for the title bar |
 | `void SetIcon(const Image *pIcon)`<br>`const Image *Icon()` | The [picture](../Libraries/Imaging.md) at the left of the title and on the taskbar. It also works later. The form does not own it: it has to stay, like that of a [resource](../Guide/Resources.md) | That of the application, `NULL` for a form that is not on the taskbar |
@@ -90,7 +90,8 @@ An icon has `FORM_ICON_SIZE` (16) pixels, and others are drawn in that size. A f
 | `FORMBORDER_FIXED` | 1 | Can not be resized |
 | `FORMBORDER_SIZABLE` | 2 | Can be resized by its frame and corners |
 
-`SetBorderStyle()` comes before `SetClientSize()`, which adds the size of the frame.
+`SetBorderStyle()` comes before `SetClientSize()`, which adds the size of the frame. It also works while the form is open, like for a full screen:
+`SetBorderStyle(FORMBORDER_NONE)` and `SetBounds()` of the whole screen. `SetLayer()` does too.
 
 ## Size and place
 
