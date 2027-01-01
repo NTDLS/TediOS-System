@@ -7,6 +7,7 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include "../Utf8.H"
 #include "../STDLib.H"
 #include "TreeView.h"
 #include "Application.h"
@@ -944,6 +945,31 @@ bool TreeView::OnKeyDown(const KEYPRESS *pKey)
 				return true;
 			}
 			return false;
+		default:
+		{
+			//A letter: the next row that starts with it, after the current one. Closed nodes are not searched.
+			const uint uTyped = pKey->uCharacter;
+			if(uTyped <= ' ')
+			{
+				return false;
+			}
+			const uint uLower = (uTyped >= 'A' && uTyped <= 'Z') ? uTyped - 'A' + 'a' : uTyped;
+			TreeNode *pFound = pNode;
+			do
+			{
+				pFound = NextShown(pFound);
+				pFound = pFound ? pFound : this->Root.pFirstChild;
+				uint uByte = 0;
+				uint uFirst = Utf8Next(pFound->Text(), &uByte);
+				uFirst = (uFirst >= 'A' && uFirst <= 'Z') ? uFirst - 'A' + 'a' : uFirst;
+				if(uFirst == uLower)
+				{
+					this->Select(pFound, TREESELECT_ONLY);
+					break;
+				}
+			} while(pFound != pNode);
+			return true;
+		}
 	}
 	return false;
 }

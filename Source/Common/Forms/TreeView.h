@@ -13,6 +13,7 @@
     Children can be added when a node is opened: SetHasChildren(true) displays the "+" before there are any, and
         BeforeExpand tells which node is opening (ExpandingNode()).
     The arrow keys move the selection, Right and Left open and close, Enter or a double click raises NodeActivated.
+    A letter selects the next row that starts with it.
 
     With SetMultiSelect(true) more than one node can be selected, like the items of a ListBox: Ctrl+click adds or
         removes a node, Shift+click and Shift with the arrows select the rows from the node clicked before, Ctrl+A

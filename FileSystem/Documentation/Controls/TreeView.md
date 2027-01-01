@@ -162,6 +162,7 @@ for(TreeNode *pNode = this->Tree.NextSelected(NULL); pNode; pNode = this->Tree.N
 | Up, Down, Page Up, Page Down, Home, End | Moves the selection |
 | Right | Opens the node, or goes to its first child when it is open |
 | Left | Closes the node, or goes to its parent when it is closed |
+| A letter | The next row that starts with it, after the current one, and from the top after the last. Closed nodes are not searched |
 | Enter | Raises `NodeActivated`. If that has no handler, the key goes to the form |
 | A click on the `+` or `-` | Opens or closes it |
 | A double click on a node | Raises `NodeActivated`. If that has no handler, it opens or closes the node |
