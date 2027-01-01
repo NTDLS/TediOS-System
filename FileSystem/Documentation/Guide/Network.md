@@ -49,7 +49,7 @@ wifi
 
 TightOS can join networks with WPA2 (AES, "Personal") and open ones, on 2.4 and 5 GHz. Not those that only have WPA3, WEP or the old WPA with TKIP, and not WPA2 "Enterprise" with a user name. The speed is that of 802.11a and 802.11g, 54 MBit/s at most.
 
-A network that has worked is saved in `C:\System\Wifi.yaml`, and TightOS joins it by itself from then on: the one that was used last, or if it is not there, another one that is. *Forget* removes it. The file has the key that is made of the password
+A network that has worked is saved in `System\Wifi.yaml` on the disk that TightOS started from, and TightOS joins it by itself from then on: the one that was used last, or if it is not there, another one that is. *Forget* removes it. The file has the key that is made of the password
 and the name. With this key, others can join the network too, so do not give the file away. Delete it to forget all networks.
 
 If an adapter with a cable is connected too, the cable is used. With several for Wi-Fi, it is the one that was plugged in last.

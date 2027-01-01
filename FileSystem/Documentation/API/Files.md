@@ -3,7 +3,8 @@
 `API/File.h` reads and writes a file. `API/FileSystem.h` has everything else: copying, moving, deleting, directories,
 names, sizes and disks.
 
-Paths are complete, like `C:\Folder\File.txt`. [FullPath()](Applications.md#paths) makes one of what the user typed.
+A path can be complete, like `C:\Folder\File.txt`, or relative to the current directory of the application, like `File.txt` or `..\File.txt`. One that starts
+with `\` is from the root of the current disk. [FullPath()](Applications.md#paths) makes a complete one, for example to display or to keep it.
 
 ## Example
 

@@ -8,6 +8,7 @@ What the kernel has to find out why something hangs or crashes, also without a s
 | `KernelLog` | The log in memory |
 | `Diagnostics` | Crashes, call stacks, memory and hardware for a process |
 | `BSOD` | The blue screen |
+| `Watchdog` | Finds where the kernel hangs |
 
 ## The log
 
@@ -29,6 +30,25 @@ The addresses are numbers there, because the kernel does not have its own names.
 ```bat
 x86_64-elf-addr2line -f -C -e FileSystem\System\Kernel.sym 0x10A2F0
 ```
+
+## A hang
+
+The watchdog finds where the kernel stops without a blue screen. Each CPU counts its timer interrupts, and a thread counts how often it runs. When a CPU
+takes none for 5 seconds, or no thread has run for that long, the CPU that sees it asks the others with a non-maskable interrupt (NMI) where they are,
+and writes that in white on red at the top of the screen, and in the log. Only the first hang is written.
+
+With `KERNEL_HEARTBEAT` 1 in `Watchdog.h`, the top line of a UEFI screen displays the counts all the time: `CPU0` and so on are the timer interrupts of
+each CPU, `T` the runs of the thread. They are drawn straight from the timer interrupt, so they also say something when nothing else does:
+
+| On the screen | What it means |
+|---|---|
+| One CPU stands still, the others count | That CPU has its interrupts off, in a loop or waiting for a lock |
+| `T` stands still, the CPUs count | Interrupts arrive, but no threads are run |
+| Only `CPU0` stands still | Its timer chip interrupts no longer |
+| All stand still, without a report | All CPUs stopped at once, or the firmware or the hardware did |
+
+The report shows for each CPU whether it is idle or in a process, how many KLOCKs it holds, and the addresses where it is and was called from, which
+`addr2line` turns into names, see [below](#the-blue-screen). It needs the screen of UEFI. With a text mode of a BIOS it is only in the log.
 
 ## Crashes of processes
 

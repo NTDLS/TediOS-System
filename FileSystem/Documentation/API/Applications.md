@@ -227,7 +227,7 @@ if(Input.Create() && Process.StartWithInput(sPath, "", Input.Id()) == PROCESS_EX
 |---|---|
 | `const char *GetApplicationPath()` | The file of this application, like `C:\Apps\Edit.bxe` |
 | `const char *GetCurrentDirectory()` | The current directory. Empty if there is none |
-| `bool SetCurrentDirectory(const char *sPath)` | Changes it, for this application only. A complete path. It gets the capitals that it has on the disk |
+| `bool SetCurrentDirectory(const char *sPath)` | Changes it, for this application only. The path can be relative. It gets the capitals that it has on the disk |
 | `bool FullPath(const char *sPath, char *sOut)` | Makes a complete path of one that can be relative to the current directory, with `.` and `..`. Does not look if it exists |
 | `bool FindApplication(const char *sName, char *sOut)` | Finds an application like the shell: a path, or a name in the current directory and in the `PATH`, or a service with a directory of its own like `webserv`. Adds `.bxe`. `x86_64-elf-ld.exe` finds `ld`, see [Batch files](../Guide/BatchFiles.md#different-from-windows) |
 | `bool FindBatchFile(const char *sName, char *sOut)` | The same for a [batch file](../Guide/BatchFiles.md). Only the shell can run it |

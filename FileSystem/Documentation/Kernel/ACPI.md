@@ -19,12 +19,20 @@ the mains adapter, the lid and the keys for the brightness, so TightOS runs them
 The thread waits 1.5 seconds, so that the start takes no longer. A battery is read again when the firmware says that it changed, and every
 10 seconds.
 
+## Macs
+
+A PC whose host bridge or bridge to the old devices is from Apple (`106B`) is treated differently in two ways:
+
+- The programs of a Mac ask whether macOS runs them (`_OSI("Darwin")`). They are told `Darwin` and no version of Windows, as Linux does.
+- `\_SB._INI`, the main set up program of the firmware, is not run: a MacBook Pro hangs a few seconds after it, with all CPUs stopped. What in it
+  does that is not known. It is removed from the namespace before the devices are started.
+
 ## Without it
 
 Until uACPI is ready, and if it does not start, the system turns off with one value of the tables, and only a "fixed" power button works:
 `Power` looks at that bit 5 times per second. With the other kind of button, ACPI stays off then, and the BIOS turns the system off at once.
 
-A PC that does not get along with uACPI can run without it: create the file `System\NoAcpi.txt` on the system disk. If it hangs before
+A PC that does not get along with uACPI can run without it: create the file `System\NoAcpi.txt` on the disk that TightOS starts from. If it hangs before
 that can be done, create the file from another PC.
 
 ## What happens

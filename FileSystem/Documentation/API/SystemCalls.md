@@ -190,7 +190,8 @@ Only in graphics mode.
 
 ### Files and directories
 
-Paths look like "C:\Folder\File.txt", and always start at the root directory.
+Paths look like "C:\Folder\File.txt". A path without a drive letter is relative to the current directory of the process, with "." and "..", and one that starts
+with '\' is from the root of that disk. The kernel completes it, for these calls, for `SYS_SFS_*` and for the application that a call starts.
 
 | Number | Call | Parameters, result and notes |
 |---|---|---|
@@ -222,7 +223,7 @@ Paths look like "C:\Folder\File.txt", and always start at the root directory.
 | 0x0802 | `SYS_PROCESS_GETARGUMENTS` | `(char *sOut, uint uMaxSize)` the text that `SYS_PROCESS_RUN` was called with. Returns its whole length, also when it did not fit |
 | 0x0803 | `SYS_PROCESS_GETPATH` | `(char *sOut, uint uMaxSize)` the file of the process, like "C:\Apps\FileMan.bxe". |
 | 0x0804 | `SYS_PROCESS_GETDIRECTORY` | `(char *sOut, uint uMaxSize)` the current directory, like "C:\Folder". Empty if it has none. |
-| 0x0805 | `SYS_PROCESS_SETDIRECTORY` | `(const char *sPath)` -> bool, a complete path of a directory that exists. A process starts in the current directory of the process that started it, unless that one says another when it starts it. |
+| 0x0805 | `SYS_PROCESS_SETDIRECTORY` | `(const char *sPath)` -> bool, the path of a directory that exists. A process starts in the current directory of the process that started it, unless that one says another when it starts it. |
 | 0x0806 | `SYS_PROCESS_START` | `(const char *sPath, const char *sArguments, uint *pId, 0, const char *sDirectory)` -> PROCESSRESULT, `PROCESS_EXITED` if it started. It runs at the same time, on a console of its own: see `SYS_PROCESS_SHOW`. |
 | 0x0807 | `SYS_PROCESS_WAIT` | `(uint uId, uint uTimeout, int *pExitCode)` -> PROCESSRESULT of the process when it exited, `PROCESS_RUNNING` if the time was up or CTRL+C came first. `PROCESS_NOT_FOUND` once the kernel has freed a started process: wait before it exits to get its result. |
 | 0x0808 | `SYS_PROCESS_KILL` | `(uint uId)` -> bool. Terminates the process, and the processes that it runs and waits for. For a process that exited and whose console this one hosts: throws that away. |

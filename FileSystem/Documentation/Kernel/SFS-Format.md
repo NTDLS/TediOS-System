@@ -182,7 +182,8 @@ The boot code in the superblock can not be made again this way. If it was damage
 ## Programming interface
 
 Processes use [File and FileSystem](../API/Files.md), which make the [system calls](../API/SystemCalls.md#files-and-directories) `SYS_FILE_*`, `SYS_DIR_*` and
-`SYS_SFS_*`. Paths must be complete, like `C:\Folder\File.txt`. `/` also works, and a path without a letter is on the first disk.
+`SYS_SFS_*`. Paths are like `C:\Folder\File.txt`, and `/` also works. The kernel completes a path of a process that has no drive letter from its current directory. One of the kernel itself
+is on the disk that TightOS started from.
 
 The kernel closes all files of a process when it exits or crashes.
 
