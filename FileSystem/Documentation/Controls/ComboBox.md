@@ -1,7 +1,7 @@
 # ComboBox
 
-`Forms/ComboBox.h`. Displays the item that is chosen, and opens a list of them all to choose another. The user can not type a text of their
-own in it. Everything of [Control](Control.md) works on it.
+`Forms/ComboBox.h`. Displays the item that is chosen, and opens a list of them all to choose another. With `SetEditable(true)` the user
+can also type a text of their own. Everything of [Control](Control.md) works on it.
 
 ## Example
 
@@ -62,6 +62,9 @@ extern "C" int ApplicationMain(void)
 | `int IndexOf(const char *sText)` | The index of the item with this text, -1 if there is none. Capitals do not matter |
 | `void SetSelectedIndex(int iIndex)`<br>`int SelectedIndex()` | The item that is chosen, -1 for none |
 | `const char *SelectedText()` | Its text, `""` for none |
+| `void SetEditable(bool bEditable)`<br>`bool Editable() const` | A text can be typed. `Text()` is what is there and `SetText(sText)` changes it. Choosing an item puts its text there, and `SelectedIndex()` is -1 while the text is a typed one. `TextChanged` is raised for each change. Off at first |
+| `void SelectAll()` | Selects all of the text of an editable one |
+| `bool Focus()` | Of an editable one, the text gets the keys |
 | `void Open()`<br>`void CloseList()`<br>`bool IsOpen()` | The list |
 | `SelectedIndexChanged` | Event: another item was chosen, by the user or by the application |
 
@@ -74,6 +77,8 @@ The icons are the `ICON_*` of [Painter](../Forms/Painter.md#icons).
 | A click, F4, Alt+Down | Opens the list |
 | Up, Down, Home, End | Chooses without opening it |
 | The wheel | Chooses the previous or next one, while the control has the focus |
+
+In an editable one Home and End move in the text, and a click in the text does not open the list.
 
 In the open list:
 
@@ -89,7 +94,7 @@ In the open list:
 
 | For | Members |
 |---|---|
-| [Text, not displayed by this control](Control.md#state) | `SetText(sText)`, `Text()` |
+| [Text, displayed by an editable one](Control.md#state) | `SetText(sText)`, `Text()` |
 | [Position and size](Control.md#position-and-size) | `SetBounds(iX, iY, iWidth, iHeight)`, `Bounds()`, `SetLocation(iX, iY)`, `Left()`, `Top()`, `SetSize(iWidth, iHeight)`, `Width()`, `Height()`, `SetAnchor(uAnchor)`, `Anchor()`, `ClientRect()`, `ClientWidth()`, `ClientHeight()`, `FormX()`, `FormY()` |
 | [Displayed and enabled](Control.md#state) | `SetVisible(bVisible)`, `Visible()`, `IsShown()`, `SetEnabled(bEnabled)`, `Enabled()` |
 | [Colors](Control.md#state) | `SetBackColor(uColor)`, `BackColor()`, `SetForeColor(uColor)`, `ForeColor()` |

@@ -82,6 +82,7 @@ static const PROPERTYTYPE gColorPicker[] = {
 };
 
 static const PROPERTYTYPE gComboBox[] = {
+	{ "Editable", PROPERTY_BOOL, NULL, "false" },
 	{ "Items", PROPERTY_LINES, NULL, NULL },
 	{ "SelectedIndex", PROPERTY_NUMBER, NULL, "-1" },
 	LAST_PROPERTY

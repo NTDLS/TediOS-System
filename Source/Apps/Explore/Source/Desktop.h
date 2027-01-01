@@ -112,11 +112,13 @@ namespace DesktopFiles {
 class RunForm : public RunFormDesign {
 public:
 	RunForm(Taskbar *pTaskbar);
-	void Open(void);			//Empty, in the middle of the screen.
+	void Open(void);			//With the last command, near the left end of the taskbar, above it.
 
 private:
 	void OnOk(Component *pSender);
 	void OnCancel(Component *pSender);
+	void LoadHistory(void);						//Into the list of Command.
+	void AddHistory(const char *sCommand);		//The newest one now, and saves the list.
 
 	Taskbar *pTaskbar;
 };

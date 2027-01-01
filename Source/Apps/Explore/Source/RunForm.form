@@ -12,7 +12,8 @@ Controls:
     Text: "The application and its arguments:"
     Location: [12, 12]
   Command:
-    Type: TextBox
+    Type: ComboBox
+    Editable: true
     Location: [12, 36]
     Size: [356, 24]
   Error:
