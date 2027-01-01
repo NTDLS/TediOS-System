@@ -23,6 +23,8 @@
         - What the process reserves itself is from PROCESS_MEMORY_ADDRESS, see VirtualMemory.h.
         - The pixels of the forms of the process are at PROCESS_FORMS_ADDRESS. The kernel has the same pages at
             SHARED_VIEW_ADDRESS.
+        - The files of applications and libraries that are loaded are at SHARED_VIEW_ADDRESS too, for the kernel, see
+            Paging_AllocView(). Neither they nor forms need memory in one piece.
         - The memory of the video card is at DEVICE_ADDRESS, for the kernel only.
 
     The kernel parts point to the same page tables in every address space, and all of those tables are made at the start, so
@@ -49,8 +51,8 @@ inline uintptr_t PointerToPhysical(const volatile void *pMemory) { return (uintp
 //	at their own address when that is below the processes, as with nearly all PCs, otherwise that far above it. A processor that has more than 64 TB of addresses
 //	does not put devices up there.
 #define DEVICE_ADDRESS		PROCESS_FORMS_LIMIT
-#define SHARED_VIEW_ADDRESS	(DEVICE_ADDRESS + 0x4000000000ull)	//See Paging_MapShared(). 256 GB above, in the same entry of the first table.
-#define SHARED_VIEW_LIMIT	(SHARED_VIEW_ADDRESS + 0x100000000ull)	//4 GB of addresses.
+#define SHARED_VIEW_ADDRESS	(DEVICE_ADDRESS + 0x4000000000ull)	//See Paging_AllocView(). 256 GB above, in the same entry of the first table.
+#define SHARED_VIEW_LIMIT	(SHARED_VIEW_ADDRESS + 0x1000000000ull)	//64 GB of addresses.
 #define REGISTERS_OFFSET	0x400000000000ull	//64 TB.
 inline void *RegistersToPointer(uintptr_t uPhysicalAddress)
 {
@@ -116,6 +118,10 @@ bool Paging_HasFreeMemory(ui64 uBytes);
 bool Paging_MapPages(PAGEENTRY *pSpace, uintptr_t uStart, void *const *ppPages, uint uCount, uint uAccess);
 //Takes them away again, with the lock of the process. Only a copy that Paging_WriteSpace() made is freed here.
 void Paging_UnmapPages(PAGEENTRY *pSpace, uintptr_t uStart, uintptr_t uEnd);
+//Zeroed memory for the kernel that has one address after the other, made of pages from anywhere. Not for devices: they need the physical
+//	address, which is not that of the view. NULL if there is not enough memory. Free it with the same size.
+void *Paging_AllocView(uint uBytes);
+void Paging_FreeView(void *pView, uint uBytes);
 //Memory that a process shares with the kernel, for the pixels of a form. The kernel has it at the address that this
 //	returns, and the process at *pProcessAddress, one page after the other for both. Zeroed. NULL if there is not enough memory.
 void *Paging_MapShared(PAGEENTRY *pSpace, uint uBytes, uintptr_t *pProcessAddress);

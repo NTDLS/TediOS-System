@@ -44,6 +44,7 @@ typedef struct _tag_Elf_Library {
 //The memory of a file, as it is when it starts. All texts and tables are in pMemory.
 typedef struct _tag_Elf_Image {
 	byte *pMemory;							//uDataBytes, in whole pages. Zeros after that, up to uMemoryBytes. See ReadElfImage().
+	bool bOnePiece;							//pMemory is one physically, otherwise a view of Paging_AllocView().
 	uint uPages;							//That pMemory has.
 	ui64 uBase;								//The address of the first page in the file.
 	uint uSharedBytes;						//The code and what else never changes. Whole pages.

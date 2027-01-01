@@ -13,6 +13,7 @@
 #include "ElfImage.h"
 #include "LoadFiles.h"
 #include "MemoryManager.h"
+#include "Paging.H"
 
 #include "../Drivers/SerialPort.h"
 
@@ -403,7 +404,10 @@ static uint ReadMemory(const ELFFILE *pFile, ELFIMAGE *pImage, bool bAll)
 		pImage->uEntry = (uint)uEntry;
 	}
 	pImage->uPages = WholePages(bAll ? pImage->uMemoryBytes : pImage->uDataBytes);
-	pImage->pMemory = (byte *)Mem->AllocPages(pImage->uPages, 0); //Zeroed.
+	//Zeroed. The memory of a large application is not there in one piece once others have run. Only a driver, which is loaded whole, needs
+	//	that: it can give its memory to a device.
+	pImage->bOnePiece = bAll;
+	pImage->pMemory = (byte *)(bAll ? Mem->AllocPages(pImage->uPages, 0) : Paging_AllocView(pImage->uPages * MEMORY_PAGE_SIZE));
 	if(!pImage->pMemory)
 	{
 		return PROCESS_NO_MEMORY;
@@ -441,7 +445,11 @@ void FreeElfImage(ELFIMAGE *pImage)
 {
 	if(pImage->pMemory)
 	{
-		for(uint uPage = 0; uPage < pImage->uPages; uPage++)
+		if(!pImage->bOnePiece)
+		{
+			Paging_FreeView(pImage->pMemory, pImage->uPages * MEMORY_PAGE_SIZE);
+		}
+		for(uint uPage = 0; pImage->bOnePiece && uPage < pImage->uPages; uPage++)
 		{
 			Mem->Free(pImage->pMemory + (uPage * MEMORY_PAGE_SIZE));
 		}

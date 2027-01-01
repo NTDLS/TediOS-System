@@ -63,6 +63,14 @@
 			see HandleFault() in ISR.cpp.
 */
 static PAGEENTRY *pKernelSpace = NULL; //The first table.
+static MUTEX gViewLock;		//For the views of the kernel, see Paging_AllocView(). Others, like gDisplayLock, come before it.
+
+//A zeroed page for a table, the lowest that is free. Tables stay as long as their address space, also when the memory under them was freed
+//	long ago. Pages of AllocPage() come from all over memory, so that such tables would leave no large piece of it anywhere.
+static PAGEENTRY *AllocTable(void)
+{
+	return (PAGEENTRY *)Mem->AllocPages(1, 0);
+}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -90,7 +98,7 @@ static PAGEENTRY *GetLevelEntry(PAGEENTRY *pSpace, uintptr_t uAddress, uint uLev
 		PAGEENTRY *pEntry = &pTable[(uAddress >> uShift) % ENTRIES_PER_TABLE];
 		if(!(*pEntry & PAGE_PRESENT))
 		{
-			PAGEENTRY *pNewTable = bCreate ? (PAGEENTRY *)Mem->AllocPage(0) : NULL;
+			PAGEENTRY *pNewTable = bCreate ? AllocTable() : NULL;
 			if(!pNewTable)
 			{
 				return NULL;
@@ -131,7 +139,7 @@ static bool IsLargeMemory(uintptr_t uAddress)
 
 bool Paging_Install(BootStatusMsg bootStatusMsg)
 {
-	if(!(pKernelSpace = (PAGEENTRY *)Mem->AllocPage(0)))
+	if(!(pKernelSpace = AllocTable()))
 	{
 	    bootStatusMsg(BMS_FAIL, "Not enough memory for the top page table of the kernel.");
 		return false;
@@ -241,7 +249,7 @@ PAGEENTRY *Paging_CreateSpace(uint uBytes)
 	}
 
 	//The first table of the kernel, so everything else of the kernel is shared.
-	PAGEENTRY *pSpace = (PAGEENTRY *)Mem->AllocPage(0);
+	PAGEENTRY *pSpace = AllocTable();
 	if(!pSpace)
 	{
 		return NULL;
@@ -267,7 +275,8 @@ bool Paging_MapImage(PAGEENTRY *pSpace, uintptr_t uAddress, const byte *pMemory,
 		{
 			return false;
 		}
-		*pEntry = PointerToPhysical(pMemory + uOffset) | PAGE_PRESENT | PAGE_USER | PAGE_SHARED;
+		//pMemory is a view, so its pages are not one after the other, see Paging_AllocView().
+		*pEntry = (*GetEntry(pKernelSpace, (uintptr_t)pMemory + uOffset, false) & PAGE_ADDRESS_MASK) | PAGE_PRESENT | PAGE_USER | PAGE_SHARED;
 	}
 
 	if(!MapProcessPages(pSpace, uAddress + uSharedBytes, uAddress + uMemoryBytes))
@@ -632,47 +641,101 @@ static uintptr_t FindRoom(PAGEENTRY *pSpace, uintptr_t uStart, uintptr_t uLimit,
 	return uStart;
 }
 
+//Takes the pages of a view away and frees them. With gViewLock.
+static void FreeViewPages(uintptr_t uView, uint uPages)
+{
+	for(uint uPage = 0; uPage < uPages; uPage++)
+	{
+		*GetEntry(pKernelSpace, uView + (uPage * MEMORY_PAGE_SIZE), false) &= ~(PAGEENTRY)PAGE_PRESENT; //Still says which page.
+	}
+	FlushTLB();
+	Smp::FlushOthers();
+	for(uint uPage = 0; uPage < uPages; uPage++)
+	{
+		PAGEENTRY *pEntry = GetEntry(pKernelSpace, uView + (uPage * MEMORY_PAGE_SIZE), false);
+		Mem->Free(PhysicalToPointer(*pEntry & PAGE_ADDRESS_MASK));
+		*pEntry = 0;
+	}
+}
+
+//Takes zeroed pages from anywhere, and gives the kernel them one after the other. Returns 0 without memory. With gViewLock. The tables
+//	of the views are under an entry of the first table that every address space has, see Paging_Install(), so all of them see a view.
+static uintptr_t MakeView(uint uPages, uint uAttributes)
+{
+	const uintptr_t uView = Paging_HasFreeMemory((ui64)uPages * MEMORY_PAGE_SIZE)
+		? FindRoom(pKernelSpace, SHARED_VIEW_ADDRESS, SHARED_VIEW_LIMIT, uPages) : 0;
+	for(uint uPage = 0; uView && uPage < uPages; uPage++)
+	{
+		void *pPage = Mem->AllocPage(uAttributes); //Zeroed.
+		if(!pPage)
+		{
+			FreeViewPages(uView, uPage);
+			return 0;
+		}
+		*GetEntry(pKernelSpace, uView + (uPage * MEMORY_PAGE_SIZE), false) = PointerToPhysical(pPage) | PAGE_PRESENT | PAGE_WRITABLE;
+	}
+	return uView; //Nothing was there before, so no CPU can remember an old entry.
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void *Paging_AllocView(uint uBytes)
+{
+	const uint uPages = (uBytes + MEMORY_PAGE_SIZE - 1) / MEMORY_PAGE_SIZE;
+	if(uBytes < 1 || uBytes > SHARED_VIEW_LIMIT - SHARED_VIEW_ADDRESS)
+	{
+		return NULL;
+	}
+	MutexGuard Guard(&gViewLock);
+	return (void *)MakeView(uPages, 0);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void Paging_FreeView(void *pView, uint uBytes)
+{
+	MutexGuard Guard(&gViewLock);
+	FreeViewPages((uintptr_t)pView, (uBytes + MEMORY_PAGE_SIZE - 1) / MEMORY_PAGE_SIZE);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 //The pages can be anywhere in physical memory: a large form can not count on that much of it in one piece. Both the kernel and the process
-//	have them one after the other. The tables of the views of the kernel are under an entry of the first table that every address space has,
-//	see Paging_Install(), so all of them see a view. Only gDisplayLock changes those.
+//	have them one after the other.
 void *Paging_MapShared(PAGEENTRY *pSpace, uint uBytes, uintptr_t *pProcessAddress)
 {
 	const uint uPages = (uBytes + MEMORY_PAGE_SIZE - 1) / MEMORY_PAGE_SIZE;
-	if(uBytes < 1 || uBytes > PROCESS_FORMS_LIMIT - PROCESS_FORMS_ADDRESS || !Paging_HasFreeMemory(uPages * MEMORY_PAGE_SIZE))
+	if(uBytes < 1 || uBytes > PROCESS_FORMS_LIMIT - PROCESS_FORMS_ADDRESS)
 	{
 		return NULL;
 	}
 
 	const uintptr_t uStart = FindRoom(pSpace, PROCESS_FORMS_ADDRESS, PROCESS_FORMS_LIMIT, uPages);
-	const uintptr_t uView = FindRoom(pKernelSpace, SHARED_VIEW_ADDRESS, SHARED_VIEW_LIMIT, uPages);
-	if(!uStart || !uView)
+	if(!uStart)
 	{
 		return NULL;
 	}
 
+	MutexGuard Guard(&gViewLock);
+	const uintptr_t uView = MakeView(uPages, MEMORY_PAGE_ATTRIB_PROCESS);
+	if(!uView)
+	{
+		return NULL;
+	}
 	for(uint uPage = 0; uPage < uPages; uPage++)
 	{
-		void *pPage = Mem->AllocPage(MEMORY_PAGE_ATTRIB_PROCESS); //Zeroed.
-		if(!pPage)
-		{
-			if(uPage)
-			{
-				Paging_UnmapView((void *)uView, uPage * MEMORY_PAGE_SIZE);
-				Paging_UnmapShared(pSpace, uStart, uPage * MEMORY_PAGE_SIZE);
-			}
-			return NULL;
-		}
-		*GetEntry(pSpace, uStart + (uPage * MEMORY_PAGE_SIZE), false) = PointerToPhysical(pPage) | PAGE_PRESENT | PAGE_WRITABLE | PAGE_USER;
-		*GetEntry(pKernelSpace, uView + (uPage * MEMORY_PAGE_SIZE), false) = PointerToPhysical(pPage) | PAGE_PRESENT | PAGE_WRITABLE;
+		const PAGEENTRY uEntry = *GetEntry(pKernelSpace, uView + (uPage * MEMORY_PAGE_SIZE), false);
+		*GetEntry(pSpace, uStart + (uPage * MEMORY_PAGE_SIZE), false) = (uEntry & PAGE_ADDRESS_MASK) | PAGE_PRESENT | PAGE_WRITABLE | PAGE_USER;
 	}
 	*pProcessAddress = uStart;
-	return (void *)uView; //Nothing was there before, so no CPU can remember an old entry.
+	return (void *)uView;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 void Paging_UnmapView(void *pView, uint uBytes)
 {
+	MutexGuard Guard(&gViewLock);
 	const uint uPages = (uBytes + MEMORY_PAGE_SIZE - 1) / MEMORY_PAGE_SIZE;
 	for(uint uPage = 0; uPage < uPages; uPage++)
 	{
