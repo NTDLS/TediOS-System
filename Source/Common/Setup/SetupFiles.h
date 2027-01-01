@@ -24,7 +24,8 @@
 #define SETUP_PATH		7	//A directory in PATH.
 #define SETUP_STARTUP	8	//The name of an entry of System\Startup.yaml.
 #define SETUP_BEFORE	9	//A batch file to run before removing.
-#define SETUP_KINDS		10
+#define SETUP_PIN		10	//The path of a shortcut that is pinned to the Task menu.
+#define SETUP_KINDS		11
 
 //The name in the setup file of a file that goes outside the directory of the application starts with this, then comes its path on the disk
 //	that TightOS started from.

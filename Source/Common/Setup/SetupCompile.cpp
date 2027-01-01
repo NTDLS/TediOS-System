@@ -284,11 +284,13 @@ static bool AddTexts(COMPILER *pCompiler, const char *sReadme, const char *sLice
 	return true;
 }
 
+static bool LineError(COMPILER *pCompiler, const DataNode *pNode, const char *sWhat);
+
 //"shortcuts:" as it goes into the manifest.
 static bool AddShortcuts(COMPILER *pCompiler, const DataNode *pShortcuts, DataText *pOut)
 {
 	static const char *const sPlaces[] = { "task_menu", "taskbar", "desktop", NULL };
-	static const char *const sKeys[] = { "name", "application", "arguments", "menu", "icon", "optional", NULL };
+	static const char *const sKeys[] = { "name", "application", "arguments", "menu", "icon", "optional", "pinned", NULL };
 	if(!pShortcuts)
 	{
 		return true;
@@ -314,10 +316,15 @@ static bool AddShortcuts(COMPILER *pCompiler, const DataNode *pShortcuts, DataTe
 					"\"application\". \"menu\" is a directory.", pItem->Line());
 				return false;
 			}
+			if(IsTrue(TextOf(pItem, "pinned")) && strcmp(pPlace->Name(), "task_menu") != 0)
+			{
+				return LineError(pCompiler, pItem, "only a shortcut of the Task menu can be \"pinned\"");
+			}
 			if(!(SetupFiles::AddText(pOut, "  - place: ") && SetupFiles::AddQuoted(pOut, pPlace->Name()) && SetupFiles::AddText(pOut, "\r\n")
 				&& SetupFiles::AddKey(pOut, "    name: ", sName) && SetupFiles::AddKey(pOut, "    application: ", sApplication)
 				&& SetupFiles::AddKey(pOut, "    arguments: ", TextOf(pItem, "arguments")) && SetupFiles::AddKey(pOut, "    menu: ", sMenu) && SetupFiles::AddKey(pOut, "    icon: ", TextOf(pItem, "icon"))
-				&& (!IsTrue(TextOf(pItem, "optional")) || SetupFiles::AddText(pOut, "    optional: true\r\n"))))
+				&& (!IsTrue(TextOf(pItem, "optional")) || SetupFiles::AddText(pOut, "    optional: true\r\n"))
+				&& (!IsTrue(TextOf(pItem, "pinned")) || SetupFiles::AddText(pOut, "    pinned: true\r\n"))))
 			{
 				return Fail(pCompiler, "there is not enough memory", sName);
 			}

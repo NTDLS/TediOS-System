@@ -19,6 +19,7 @@
 #include "../Drivers/GraphicsScreen.h"
 #include "../Drivers/Keyboard.h"
 #include "../Drivers/Mouse.h"
+#include "../Drivers/PointerShapes.h"
 #include "../Drivers/PS2Controller.h"
 #include "../Drivers/SerialPort.h"
 
@@ -278,6 +279,7 @@ bool RemoteScreen::Read(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint u
 		pOut->uWidth = gWidth;
 		pOut->uHeight = gHeight;
 		pOut->bPointer = Graphics->IsPointerShown();
+		pOut->uPointerShape = Graphics->PointerShape();
 		if(uWidth == gWidth && uHeight == gHeight)
 		{
 			CopyTiles(pPixels, pOut->uTiles);
@@ -315,6 +317,7 @@ bool RemoteScreen::Capture(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uin
 		return ReadText(pOut, pText);
 	}
 	pOut->bPointer = Graphics->IsPointerShown();
+	pOut->uPointerShape = Graphics->PointerShape();
 	if(uWidth != pOut->uWidth || uHeight != pOut->uHeight || Desktops::ReadScreen(Consoles::Front(), &uWidth, &uHeight, pPixels))
 	{
 		return true;
@@ -322,6 +325,24 @@ bool RemoteScreen::Capture(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uin
 	Graphics->ShowPointer(false);
 	Graphics->ReadPixels(pPixels);
 	Graphics->ShowPointer(pOut->bPointer);
+	return true;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+bool RemoteScreen::Pointer(uint uShape, SYSPOINTERIMAGE *pOut)
+{
+	if(uShape >= POINTER_COUNT)
+	{
+		return false;
+	}
+	const POINTERSHAPE *pShape = PointerShapes::Get(uShape);
+	memset(pOut, 0, sizeof(*pOut));
+	pOut->uWidth = pShape->uWidth;
+	pOut->uHeight = pShape->uHeight;
+	pOut->uHotX = pShape->uHotX;
+	pOut->uHotY = pShape->uHotY;
+	memcpy(pOut->uPixels, pShape->uPixels, sizeof(pOut->uPixels));
 	return true;
 }
 

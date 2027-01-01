@@ -292,7 +292,7 @@ See [A disk of your own](DriveServer.md).
 
 ### Remote screen
 
-See [Remote screen](RemoteScreen.md).
+See [Remote screen](RemoteScreen.md). `SYS_REMOTE_POINTER` (0x0D07) is `(uint uShape, SYSPOINTERIMAGE *pOut)` -> bool, the picture of the mouse pointer.
 
 | Number | Call | Parameters, result and notes |
 |---|---|---|

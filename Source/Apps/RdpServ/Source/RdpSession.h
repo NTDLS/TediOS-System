@@ -53,6 +53,7 @@ private:
 	void FollowWindow(void);
 	bool Resize(uint uWidth, uint uHeight);
 	bool SendPointer(bool bShow);
+	bool SendPointerShape(uint uShape);
 	bool TryPassword(const char *sPassword);
 	void DrawLogin(void);
 
@@ -93,6 +94,8 @@ private:
 	bool bNoAlpha;					//And without the fourth byte of a pixel.
 	bool bReady;					//It has said everything, and wants the picture. Not while the size changes.
 	bool bPointer;					//The client displays its pointer.
+	uint uShape;					//The POINTER_* that it looks like there.
+	uint uShapeCache;				//How many pictures of pointers the client keeps, 0 if it takes none.
 	bool bMore;						//Not all of the picture was sent.
 	INPUTEVENT Pending;				//The system has no room for it yet.
 	bool bPending;

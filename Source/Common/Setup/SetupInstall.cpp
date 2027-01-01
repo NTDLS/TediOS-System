@@ -14,6 +14,7 @@
 #include "../Zip/ZipReader.h"
 #include "../Associations/FileAssociations.h"
 #include "../FileTools/AppMenus.h"
+#include "../FileTools/TaskPins.h"
 #include "../StartupFile/StartupFile.h"
 
 #include "SetupFiles.h"
@@ -320,6 +321,17 @@ static bool Place(INSTALLATION *pInstall, ZipReader *pZip, uint uIndex, const ch
 	return true;
 }
 
+//Pins the shortcut sPath to the Task menu. With a full Task menu it is left unpinned.
+static bool AddPin(INSTALLATION *pInstall, const char *sPath)
+{
+	//One that the user unpinned since the version before stays so.
+	if(pInstall->Old.Find(sPath, SETUP_PIN) < 0 && !TaskPins::Pin(sPath))
+	{
+		return true;
+	}
+	return Record(pInstall, SETUP_PIN, sPath);
+}
+
 static bool AddShortcut(INSTALLATION *pInstall, const DataNode *pItem)
 {
 	const char *sPlace = TextOf(pItem, "place");
@@ -371,7 +383,7 @@ static bool AddShortcut(INSTALLATION *pInstall, const DataNode *pItem)
 		bOk = false;
 	}
 	Text.Free();
-	return bOk && Record(pInstall, SETUP_FILE, sPath);
+	return bOk && Record(pInstall, SETUP_FILE, sPath) && (!TextOf(pItem, "pinned") || AddPin(pInstall, sPath));
 }
 
 //A file that goes outside the directory of the application, to sRelative on the disk that TightOS started from. It is unpacked in the directory of

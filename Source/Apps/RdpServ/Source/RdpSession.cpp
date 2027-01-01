@@ -62,6 +62,9 @@
 #define PICTURE_COMPRESSED	0x0401	//"BITMAP_COMPRESSION", without a header of its own.
 #define UPDATE_COMPRESSED	0x80	//All of the update, by a BulkCompressor.
 #define UPDATE_NO_POINTER	5
+#define UPDATE_NEW_POINTER	11
+#define POINTER_PICTURE		8
+#define CAPABILITY_POINTER	8
 #define UPDATE_POINTER		6
 #define POINTER_SYSTEM		1
 #define POINTER_DEFAULT		0x7F00
@@ -102,6 +105,8 @@ RdpSession::RdpSession(void) : Clip(&this->Transport), WindowSize(&this->Transpo
 	this->pText = (SCREENCELL *)malloc(SCREEN_TEXT_BYTES);
 	this->bReady = false;
 	this->bPointer = true;
+	this->uShape = POINTER_ARROW;
+	this->uShapeCache = 0;
 	this->bMore = false;
 	this->bPending = false;
 	this->uPendingSince = 0;
@@ -349,6 +354,11 @@ void RdpSession::ReadAnswer(RdpReader *pIn)
 			const uint uExtra = Set.Word();
 			this->bFastPicture = (uExtra & GENERAL_FAST) != 0;
 			this->bNoHeader = (uExtra & GENERAL_NO_HEADER) != 0;
+		}
+		else if(uNumber == CAPABILITY_POINTER && uLength >= 10)
+		{
+			Set.Skip(4);
+			this->uShapeCache = Set.Word();
 		}
 		else if(uNumber == CAPABILITY_BITMAP)
 		{
@@ -609,7 +619,12 @@ bool RdpSession::UpdateScreen(void)
 	}
 	this->View.Draw(&this->Picture, &State, this->pText);
 	const bool bShow = State.bText || State.bPointer;
-	return bShow == this->bPointer || this->SendPointer(bShow);
+	if(bShow != this->bPointer && !this->SendPointer(bShow))
+	{
+		return false;
+	}
+	const uint uShape = State.bText ? POINTER_ARROW : State.uPointerShape;
+	return !bShow || uShape == this->uShape || this->SendPointerShape(uShape);
 }
 
 //False if the client has gone.
@@ -649,6 +664,7 @@ bool RdpSession::Resize(uint uWidth, uint uHeight)
 	RdpTransport::EndData(&Writer);
 	this->bReady = false;
 	this->bPointer = true;
+	this->uShape = POINTER_ARROW;
 	this->bMore = false;
 	this->Bulk.Forget();
 	this->Client.uWidth = uWidth;
@@ -662,6 +678,7 @@ bool RdpSession::SendPointer(bool bShow)
 	byte Message[64];
 	RdpWriter Writer(Message, sizeof(Message));
 	this->bPointer = bShow;
+	this->uShape = POINTER_ARROW;	//That is what showing it gives.
 	if(this->bFastPicture)
 	{
 		Writer.Byte(0);
@@ -675,6 +692,70 @@ bool RdpSession::SendPointer(bool bShow)
 	Writer.Word(0);
 	Writer.Dword(bShow ? POINTER_DEFAULT : 0);
 	return this->SendShare(&Writer);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//Gives the pointer of the client the picture that it has here. The arrow stays the client's own.
+bool RdpSession::SendPointerShape(uint uShape)
+{
+	SYSPOINTERIMAGE Image;
+	if(uShape == POINTER_ARROW || uShape >= this->uShapeCache || !RemoteScreen::Pointer(uShape, &Image)
+		|| !Image.uWidth || !Image.uHeight || Image.uWidth > SCREEN_POINTER_SIZE || Image.uHeight > SCREEN_POINTER_SIZE)
+	{
+		//Back to its own one, if it has another.
+		const bool bSent = this->uShape == POINTER_ARROW || this->SendPointer(true);
+		this->uShape = uShape;
+		return bSent;
+	}
+	this->uShape = uShape;
+
+	//32 bits per pixel, and a mask with a bit for each pixel that is not there at all. Both from the bottom up, lines of an even number of bytes.
+	const uint uMaskLine = (Image.uWidth + 15) / 16 * 2;
+	const uint uMaskBytes = uMaskLine * Image.uHeight;
+	const uint uColorBytes = Image.uWidth * Image.uHeight * sizeof(uint);
+	const uint uData = 16 + uColorBytes + uMaskBytes;
+
+	RdpWriter Writer(this->pPacket, PICTURE_BUFFER);
+	if(this->bFastPicture)
+	{
+		const uint uTotal = 6 + uData;		//With this header, and that of the update.
+		Writer.Byte(0);
+		Writer.Byte(0x80 | (uTotal >> 8));
+		Writer.Byte(uTotal & 0xFF);
+		Writer.Byte(UPDATE_NEW_POINTER);
+		Writer.Word(uData);
+	}
+	else{
+		this->BeginShare(&Writer, DATA_POINTER);
+		Writer.Word(POINTER_PICTURE);
+		Writer.Word(0);
+	}
+	Writer.Word(32);
+	Writer.Word(uShape);				//Where the client keeps it.
+	Writer.Word(Image.uHotX);
+	Writer.Word(Image.uHotY);
+	Writer.Word(Image.uWidth);
+	Writer.Word(Image.uHeight);
+	Writer.Word(uMaskBytes);
+	Writer.Word(uColorBytes);
+	for(uint uLine = Image.uHeight; uLine > 0; uLine--)
+	{
+		Writer.Bytes(&Image.uPixels[(uLine - 1) * Image.uWidth], Image.uWidth * sizeof(uint));
+	}
+	for(uint uLine = Image.uHeight; uLine > 0; uLine--)
+	{
+		byte Mask[(SCREEN_POINTER_SIZE + 15) / 16 * 2] = { 0 };
+		for(uint uX = 0; uX < Image.uWidth; uX++)
+		{
+			if(!(Image.uPixels[(uLine - 1) * Image.uWidth + uX] >> 24))
+			{
+				Mask[uX / 8] |= 0x80 >> (uX % 8);
+			}
+		}
+		Writer.Bytes(Mask, uMaskLine);
+	}
+	return this->bFastPicture ? this->Transport.Send(&Writer) : this->SendShare(&Writer);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

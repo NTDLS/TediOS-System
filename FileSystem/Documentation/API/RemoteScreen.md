@@ -41,6 +41,7 @@ extern "C" int ApplicationMain(void)
 | `bool Read(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText)` | What is on the screen now. It does not wait for a change. `false` without `Start()` or without memory |
 | `bool Capture(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText)` | All of the screen as it is now, without `Start()` and also while another application has it. The pixels only if the size is right. `pPixels` and `pText` can be `NULL`. `uTiles` is not used |
 | `bool SetSize(uint uWidth, uint uHeight)` | Gives the desktops this size, from 200 x 200 to 4096 x 4096. 0, 0 gives them their own size again, and so does `Stop()` |
+| `bool Pointer(uint uShape, SYSPOINTERIMAGE *pOut)` | The picture of the mouse pointer for a `POINTER_*`: up to 32 x 32 pixels of 0xAARRGGBB, and the pixel that points |
 | `bool Send(const SCREENINPUT *pIn, bool bForce = false)` | A key or the mouse. `false` if nobody has taken the last ones yet: try it again soon. With `bForce`, the oldest is lost then |
 
 ## The picture
@@ -57,7 +58,8 @@ Then everything has changed.
 
 In text mode, `bText` is set, and `pText` always gets all characters with their colors.
 
-The pointer of the mouse is not in the pixels, because the other side has its own. `bPointer` says whether an application displays it.
+The pointer of the mouse is not in the pixels, because the other side has its own. `bPointer` says whether an application displays it,
+and `uPointerShape` what it looks like now, like `POINTER_SIZEWE` at the edge of a form. `Pointer()` has the picture for that.
 
 ## The keys and the mouse
 

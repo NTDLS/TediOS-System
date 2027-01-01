@@ -343,6 +343,7 @@ enum SYSCALLNUMBER {
 												//	also when SYS_GRAPHICS_GETMODE does not have it. 0 and 0, or the end of the process, gives it back its own.
 	SYS_REMOTE_CAPTURE             = 0x0D06,	//(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText) -> bool. All of the screen as it is now, with
 												//	the parameters of SYS_REMOTE_READ, but without SYS_REMOTE_START. The pixels only if the size is right. uTiles is not used.
+	SYS_REMOTE_POINTER             = 0x0D07,	//(uint uShape, SYSPOINTERIMAGE *pOut) -> bool. What the pointer of the mouse looks like as POINTER_*, false for another value.
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//Sound: 0x0Exx.
@@ -1137,8 +1138,20 @@ typedef struct _tag_Sys_Screen_State {
 	uint uCursor;		//In text mode: the character with the cursor, or SCREEN_NO_CURSOR.
 	uint uTiles[SCREEN_TILE_WORDS];	//In graphics mode: a bit for each tile that has changed, bit (n % 32) of uTiles[n / 32]. A row at a time, from the
 									//	top left. The last ones of a row and a column can be smaller.
-	uint uReserved[4];
+	uint uPointerShape;	//POINTER_* of the pointer of the mouse, in graphics mode. Its picture is that of SYS_REMOTE_POINTER.
+	uint uReserved[3];
 } SYSSCREENSTATE, *LPSYSSCREENSTATE;
+
+#define SCREEN_POINTER_SIZE		32		//The largest width and height of the picture of the pointer.
+
+typedef struct _tag_Sys_Pointer_Image {
+	uint uWidth;
+	uint uHeight;
+	uint uHotX;			//The pixel that points.
+	uint uHotY;
+	uint uPixels[SCREEN_POINTER_SIZE * SCREEN_POINTER_SIZE];	//0xAARRGGBB, line by line, uWidth in each.
+	uint uReserved[4];
+} SYSPOINTERIMAGE;
 
 #define SCREENINPUT_KEY			1	//uKey is a KEY_*, also Shift and the others, and bDown. When it repeats, it is down again.
 #define SCREENINPUT_CHARACTER	2	//uKey is a character that was typed without a key.

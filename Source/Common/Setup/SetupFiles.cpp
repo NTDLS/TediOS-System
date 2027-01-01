@@ -13,6 +13,7 @@
 #include "../Text/Text.h"
 #include "../Associations/FileAssociations.h"
 #include "../FileTools/AppMenus.h"
+#include "../FileTools/TaskPins.h"
 #include "../StartupFile/StartupFile.h"
 
 #include "SetupFiles.h"
@@ -21,7 +22,7 @@
 
 #define INSTALL_LOG		"InstallLog.yaml"
 
-static const char *const gKinds[SETUP_KINDS] = { "file", "kept", "shared", "directory", "association", "icon", "menu", "path", "startup", "before" };
+static const char *const gKinds[SETUP_KINDS] = { "file", "kept", "shared", "directory", "association", "icon", "menu", "path", "startup", "before", "pin" };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -117,6 +118,10 @@ void SetupFiles::Unregister(const SETUPACTION *pAction)
 	else if(pAction->uKind == SETUP_MENU)
 	{
 		(void)AppMenus::Unregister(sValue);
+	}
+	else if(pAction->uKind == SETUP_PIN)
+	{
+		(void)TaskPins::Unpin(sValue);
 	}
 	else if(pAction->uKind == SETUP_PATH || pAction->uKind == SETUP_STARTUP)
 	{

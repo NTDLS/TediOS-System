@@ -36,6 +36,11 @@ bool RemoteScreen::Capture(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uin
 	return SysCall(SYS_REMOTE_CAPTURE, (uintptr_t)pOut, (uintptr_t)pPixels, uWidth, uHeight, (uintptr_t)pText) != 0;
 }
 
+bool RemoteScreen::Pointer(uint uShape, SYSPOINTERIMAGE *pOut)
+{
+	return SysCall(SYS_REMOTE_POINTER, uShape, (uintptr_t)pOut) != 0;
+}
+
 bool RemoteScreen::Send(const SCREENINPUT *pIn, bool bForce)
 {
 	return SysCall(SYS_REMOTE_INPUT, (uintptr_t)pIn, bForce) != 0;

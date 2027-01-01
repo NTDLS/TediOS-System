@@ -31,6 +31,9 @@ namespace RemoteScreen {
 	//All of the screen as it is now, without Start(). With the same parameters as Read(), and also only if the size is right. uTiles is not used.
 	bool Capture(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uint uHeight, SCREENCELL *pText);
 
+	//The picture of the pointer of the mouse for uShape, a POINTER_* like uPointerShape of the state. It is not in the pixels.
+	bool Pointer(uint uShape, SYSPOINTERIMAGE *pOut);
+
 	//False if nobody has taken the last keys yet: try it again soon. With bForce, the oldest key is lost then.
 	bool Send(const SCREENINPUT *pIn, bool bForce = false);
 }

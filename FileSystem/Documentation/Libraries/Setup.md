@@ -119,6 +119,9 @@ files:
 `arguments`, `icon`, `menu` (a submenu of the Task menu) and `optional: true`: the user can leave those out. A shortcut that is there already, and that
 this application did not make, is not replaced.
 
+One of `task_menu` with `pinned: true` is also [pinned to the Task menu](../Guide/Desktop.md#pinned-items), at the end. Removing the application unpins it. A new
+version does not pin it again when the user has unpinned it. With a full Task menu it is left unpinned.
+
 **Associations.** Each has `extensions` (without dots), `application` and `icon` (one PNG file, or the small and the large one). The application becomes
 the [default](Associations.md) for them; after removing, the one before is again.
 
@@ -153,7 +156,7 @@ deleted.
 
 | File | |
 |---|---|
-| `Apps\{Name}\Uninstall.yaml` | Each thing that the setup did, written when it is done: `file`, `kept`, `shared` (a file outside) or `directory` with its path, and `association`, `icon`, `menu`, `path`, `startup` and `before` |
+| `Apps\{Name}\Uninstall.yaml` | Each thing that the setup did, written when it is done: `file`, `kept`, `shared` (a file outside) or `directory` with its path, and `association`, `icon`, `menu`, `path`, `startup`, `before` and `pin` |
 | `Apps\Explore\InstallLog.yaml` | The installed applications: `name`, `version`, `publisher`, `website` and `uninstall`, the path of the file above |
 
 Removing undoes what `Uninstall.yaml` has, registrations first. It only deletes in `Apps\{Name}`, in the directories of the shortcuts, the `shared` files, and empty directories that it made. Without *Also delete its data*,

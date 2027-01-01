@@ -267,7 +267,8 @@ BuildProject.bat Source\Apps\Notepad\Notepad.vdproj debug /define TEST=1
 
 The full build finds the applications by their `Build.bat`. A new application also has to be in the solution to be displayed in Visual Dev.
 
-In TightOS, Visual Dev and `vdbuild` link with the libraries that TightOS runs with, and only compile the application. `Build.bat` compiles the libraries too, so use that one after a change in `Source\Common`.
+In TightOS, Visual Dev and `vdbuild` link with the libraries that TightOS runs with, and only compile the application. For the libraries they make only the source of their forms and resources, which their headers
+include. `Build.bat` compiles the libraries too, so use that one after a change in `Source\Common`.
 
 Applications from others with an [`Application.txt`](../Libraries/README.md#sources-in-several-directories), like those of `TightOS-Compilers`, have no project. Their `Build.bat` has the directory, the
 name and the libraries: `BuildApplication.bat "%~dp0" Ar Binutils Newlib`.

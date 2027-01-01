@@ -1201,6 +1201,10 @@ static uintptr_t Dispatch(struct regs *r)
 			}
 			uResult = RemoteScreen::Read((SYSSCREENSTATE *)uP1, (uint *)uP2, uP3, uP4, (SCREENCELL *)uP5);
 			break;
+		case SYS_REMOTE_POINTER:
+			RequireOutput(r, uP2, sizeof(SYSPOINTERIMAGE));
+			uResult = RemoteScreen::Pointer(uP1, (SYSPOINTERIMAGE *)uP2);
+			break;
 		case SYS_REMOTE_SETSIZE:
 			uResult = RemoteScreen::SetSize(uP1, uP2);
 			break;

@@ -40,6 +40,7 @@ public:
 	void ReadPixels(uint *pOut);	//The whole screen as 0x00RRGGBB, without a pointer on it. Slow.
 	void Changed(uint uX, uint uY, uint uWidth, uint uHeight);	//Something was drawn there, for Hyper-V.
 	bool IsPointerShown(void) { return this->bPointerVisible; }
+	uint PointerShape(void) { return this->uPointerShape; }	//POINTER_*
 
 	bool GetCurrentMode(GRAPHICSMODE *pOut);		//Returns false in text mode.
 	bool IsValid(const GRAPHICSIMAGE *pImage);		//Is this a part of the screen, and are we in graphics mode?
