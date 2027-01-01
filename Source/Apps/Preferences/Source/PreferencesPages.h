@@ -9,6 +9,7 @@
     MousePage        The double click and the wheel.
     ClockPage        The formats of the time and the date, and the time zone.
     TaskMenuPage     The Task menu.
+    WallpaperPage    The picture on the desktop, where it is and how strong, with a preview. See WallpaperPage.cpp.
     FilesPage        How Explore and the desktop display and handle files, see ViewSettings.h.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -17,6 +18,7 @@
 #include "Common/FileTools/TaskMenuSettings.h"
 #include "Common/FileTools/TaskPins.h"
 #include "Common/FileTools/ViewSettings.h"
+#include "Common/FileTools/Wallpaper.h"
 #include "Common/STDLib.H"
 #include "KeepFormDesign.h"
 
@@ -240,6 +242,52 @@ private:
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//The desktop as it would look, small.
+class WallpaperPreview : public Control {
+public:
+	WallpaperPreview(void);
+	void SetWallpaper(const WALLPAPER *pWallpaper, uint uColor);	//Reads the picture when it is another one.
+	bool IsReadable(void) { return !this->Picture.IsEmpty(); }
+
+protected:
+	virtual void OnPaint(Painter *pPainter);
+
+private:
+	Image Picture;						//The file, as it is.
+	Image Screen;						//The small desktop.
+	char sLoaded[APPLICATION_MAX_PATH];
+	uint uColor;
+};
+
+class WallpaperPage : public PreferencesPage {
+public:
+	WallpaperPage(void);
+	virtual void Load(Preferences *pPrefs);
+	virtual const char *Check(void);
+	virtual void Store(Preferences *pPrefs) { }	//It is not in Preferences.yaml.
+	bool StoreDesktop(void);					//Writes what was changed here. False with FileSystem::LastErrorText().
+
+private:
+	void Read(WALLPAPER *pOut);			//What the controls say.
+	void OnChanged(Component *pSender);
+	void OnBrowse(Component *pSender);
+	void OnNone(Component *pSender);
+
+	Label PictureLabel;
+	TextBox PathBox;
+	Button BrowseButton;
+	Button NoneButton;
+	Label ModeLabel;
+	ChoiceBox ModeBox;
+	Label OpacityLabel;
+	ChoiceBox OpacityBox;
+	WallpaperPreview Preview;
+	Label Hint;
+	WALLPAPER Loaded;
+};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //The check boxes are those of VIEW_* in ViewSettings.h. See FilesPage.cpp.
 class FilesPage : public PreferencesPage {

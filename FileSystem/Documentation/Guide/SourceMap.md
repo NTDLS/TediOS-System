@@ -75,7 +75,7 @@ Libraries, which an application names in its [project](Building.md#the-project-o
 |---|---|---|
 | `Application` | `Start.asm`, `Note.cpp` and `link.ld` of every application, and `API`, which is in `TIGHTOS.BXL`. Always there, not named | [API](../API/README.md) |
 | `Forms` | Forms and controls | [Forms](../Forms/README.md) |
-| `Imaging` | PNG and BMP pictures, icons | [Imaging](../Libraries/Imaging.md) |
+| `Imaging` | PNG, JPEG and BMP pictures, icons | [Imaging](../Libraries/Imaging.md) |
 | `Sound` | WAV files | [Sound](../Libraries/Sound.md) |
 | `ImageWriter` | Saving pictures | [Imaging](../Libraries/Imaging.md#saving) |
 | `Text` | JSON, YAML and XML. `JsonWriter` makes JSON | [Text](../Libraries/Text.md) |

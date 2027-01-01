@@ -14,7 +14,7 @@ shortcuts and a clock. Its settings are files next to it, in `Apps\Explore`. Tha
 | `Apps\Explore\Seen.yaml` | The items of `TaskMenu` that are not [new](#new-applications). |
 | `Apps\Explore\Habits.yaml` | How often each thing was [chosen from the menu](#what-is-chosen-most-and-short-forms). |
 | `Apps\Explore\Layout.yaml` | Where each icon is. Desktop writes it. |
-| `Apps\Explore\Settings.yaml` | The color and the size of the desktop, and the [volume](#volume). |
+| `Apps\Explore\Settings.yaml` | The color, the [wallpaper](#wallpaper) and the size of the desktop, and the [volume](#volume). |
 
 The color is red, green and blue, each from `00` to `FF`, in quotes because `#` starts a comment. Desktop sees a change within two seconds:
 
@@ -29,6 +29,31 @@ have the one that it says:
 ```yaml
 hideExtensions: false
 ```
+
+### Wallpaper
+
+A picture over the color of the desktop, a PNG, JPEG or BMP file. [The tab *Wallpaper*](#preferences) chooses it, and it can be written in `Settings.yaml`:
+
+```yaml
+wallpaper: C:\Pictures\Logo.png
+wallpaperMode: bottomRight
+wallpaperOpacity: 35
+```
+
+| `wallpaperMode` | Position | |
+|---|---|---|
+| `fill` | Fill | Covers the whole desktop, what is too much is cut off. Its shape stays. The one without the setting |
+| `fit` | Fit | All of it, as large as fits. Its shape stays |
+| `stretch` | Stretch | The size of the desktop |
+| `center` | Center | Its own size, in the middle |
+| `tile` | Tile | Its own size, again and again from the top left |
+| `bottomRight` | Bottom right | Its own size, in the corner |
+
+TightOS comes with `\\Wallpaper\\TightOS for Dark.png`, in the middle, and `TightOS for Light.png` for a light color. A path that starts with `\\` is on the disk of
+`Settings.yaml`.
+
+Where the picture is transparent, and beside it, the desktop has its color. With `wallpaperOpacity`, 1 to 100, all of the picture is more transparent, so that
+any picture can be a faint watermark. A picture can have up to 16 million pixels. Desktop sees a change of the settings or of the picture within two seconds.
 
 ### Hidden files
 
@@ -65,6 +90,7 @@ View menu of Explore. *Apply* and *OK* change everything at once, in all open fo
 | Display | The sizes that the screen has |
 | Mouse | The time between the clicks of a double click, with a place to try it, and the lines that a step of the wheel scrolls. A directory with your own [pointer shapes](../API/Mouse.md#pointer-shapes) |
 | Clock | How the time and the date are displayed, with 9:05 on March 25 as the example, the time zone, and the summer time |
+| Wallpaper | The [picture on the desktop](#wallpaper), its position and opacity, with a preview |
 | Task menu | *Pinned items*: what is [pinned](#pinned-items), add, remove, rename and move. *Options*: the [options of the Task menu](#options-of-the-task-menu). *Search*: [what the search looks in](#searching) |
 
 A color is one of the squares, or typed like `#306080`.

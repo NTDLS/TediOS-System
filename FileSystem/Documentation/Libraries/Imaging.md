@@ -1,6 +1,6 @@
 # Imaging: pictures and icons
 
-`Source/Common/Imaging` reads PNG and BMP files into an `Image`, the icons of applications, and unpacks deflate data.
+`Source/Common/Imaging` reads PNG, JPEG and BMP files into an `Image`, the icons of applications, and unpacks deflate data.
 `Source/Common/ImageWriter` saves an `Image`. The Forms library uses Imaging, so an application with forms always names it:
 
 ```json
@@ -54,7 +54,7 @@ extern "C" int ApplicationMain(void)
 
 | Member | What it does |
 |---|---|
-| `bool Load(const char *sPath)` | Reads a PNG or BMP file. `false` if it failed, and the image is empty |
+| `bool Load(const char *sPath)` | Reads a PNG, JPEG or BMP file. `false` if it failed, and the image is empty |
 | `bool LoadMemory(const void *pData, uint uSize)` | The same from the bytes of a file, like one built into an application |
 | `bool Create(int iWidth, int iHeight, uint uColor = 0)` | Makes one to draw on. 0 is transparent |
 | `void Clear()`<br>`bool IsEmpty() const` | Frees the pixels |
@@ -82,7 +82,7 @@ a control displays, call `Invalidate()` of the control.
 |---|---|---|
 | `IMAGE_OK` | 0 | It worked |
 | `IMAGE_ERROR_FILE` | 1 | The file could not be opened or read |
-| `IMAGE_ERROR_FORMAT` | 2 | It is not a PNG or BMP file |
+| `IMAGE_ERROR_FORMAT` | 2 | It is not a PNG, JPEG or BMP file |
 | `IMAGE_ERROR_DAMAGED` | 3 | It is one, but something in it is wrong or missing |
 | `IMAGE_ERROR_UNSUPPORTED` | 4 | It uses something that is not read |
 | `IMAGE_ERROR_SIZE` | 5 | It has no pixels, or too many |
@@ -99,10 +99,15 @@ so colors are taken as they are. A 640 x 480 RGBA picture takes about 60 ms.
 **BMP**: 1, 4 and 8 bits with a palette, and 16, 24 and 32 bits, also with masks and alpha, from the bottom up or the top down. Not the
 compressed ones (RLE).
 
-There is no JPEG or GIF. `IsPNG()`, `DecodePNG()`, `IsBMP()` and `DecodeBMP()` are the readers themselves. `Load()` calls them.
+**JPEG**: baseline, extended and progressive ones with 8 bits, in color, gray or CMYK. The orientation that a camera writes into the file is applied. Not those
+with arithmetic coding, lossless ones or with 12 bits. A file that was cut off displays what is there. A 4000 x 3000 photo takes about 0.2 seconds on a
+fast processor. Writing JPEG is not there: applications with [Newlib](Newlib.md) have [libjpeg-turbo](Graphics.md).
 
-Both were checked against files of every kind with known pixels, also from .NET and Pillow, and against damaged files, and fuzzed with
+There is no GIF. `IsPNG()`, `DecodePNG()`, `IsJPG()`, `DecodeJPG()`, `IsBMP()` and `DecodeBMP()` are the readers themselves. `Load()` calls them.
+
+PNG and BMP were checked against files of every kind with known pixels, also from .NET and Pillow, and against damaged files, and fuzzed with
 AddressSanitizer.
+JPEG was compared with Pillow on 368 pictures, never more than 2 of 255 apart, and given 1500 damaged files.
 
 ## Saving
 

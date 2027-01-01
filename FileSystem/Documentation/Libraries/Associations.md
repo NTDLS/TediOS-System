@@ -6,7 +6,7 @@ Desktop not for shortcuts.
 ```yaml
 associations:
   # Pictures
-  - extensions: [png, bmp]
+  - extensions: [png, jpg, jpeg, bmp]
     applications: [ImageView, Paint]
 
   # Sound
@@ -41,7 +41,7 @@ disk. It comes from `FileSystem\System` of the source. `install` does not replac
 
 ```yaml
 icons:
-  - extensions: [png, bmp]
+  - extensions: [png, jpg, jpeg, bmp]
     icon: [\System\Icons\FileTypes\Picture_16.png, \System\Icons\FileTypes\Picture_32.png]
 ```
 

@@ -102,7 +102,7 @@ Everything about the kernel can be skipped when writing an application.
 
 | Page | What is in it |
 |---|---|
-| [Imaging](../Libraries/Imaging.md) | PNG and BMP pictures, icons, saving |
+| [Imaging](../Libraries/Imaging.md) | PNG, JPEG and BMP pictures, icons, saving |
 | [Fonts](../Libraries/Fonts.md) | TrueType fonts |
 | [Sound](../Libraries/Sound.md) | WAV files, and sounds for games |
 | [Text](../Libraries/Text.md) | JSON, YAML and XML |

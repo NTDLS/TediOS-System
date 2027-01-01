@@ -15,7 +15,7 @@
             ...
             pPainter->DrawImage(10, 10, &Logo);
 
-    Load() and LoadMemory() read PNG and BMP, see PNG.h and BMP.h. "../ImageWriter" saves them.
+    Load() and LoadMemory() read PNG, JPEG and BMP, see PNG.h, JPG.h and BMP.h. "../ImageWriter" saves them.
         Create() makes one to draw on, with SetPixel() or Pixels().
     An application that uses it names the directory in its Build.bat: BuildApplication.bat "%~dp0" NAME Imaging (the Forms
         library needs it too: Forms Imaging).
@@ -71,6 +71,7 @@ public:
 
 private:
 	friend uint DecodePNG(const byte *pData, uint uSize, Image *pImage);
+	friend uint DecodeJPG(const byte *pData, uint uSize, Image *pImage);
 
 	//Not copied: two objects would free the same pixels.
 	Image(const Image &);

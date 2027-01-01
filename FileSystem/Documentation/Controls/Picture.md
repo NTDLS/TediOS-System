@@ -1,6 +1,6 @@
 # Picture
 
-`Forms/Picture.h`. Displays an [Image](../Libraries/Imaging.md), like a PNG or BMP file. Transparent parts display the `BackColor()`, which is
+`Forms/Picture.h`. Displays an [Image](../Libraries/Imaging.md), like a PNG, JPEG or BMP file. Transparent parts display the `BackColor()`, which is
 the color of the parent unless it is set. To zoom and scroll there is [ImageBox](ImageBox.md). Everything of [Control](Control.md) works
 on it.
 

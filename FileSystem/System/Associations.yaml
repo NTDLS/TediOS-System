@@ -9,7 +9,7 @@
 
 associations:
   # Pictures
-  - extensions: [png, bmp]
+  - extensions: [png, jpg, jpeg, bmp]
     applications: [ImageView, Paint]
 
   # Sound
@@ -45,7 +45,7 @@ associations:
 
 # The icons of files, by extension. A path that starts with \ is on the disk of this file.
 icons:
-  - extensions: [png, bmp]
+  - extensions: [png, jpg, jpeg, bmp]
     icon: [\System\Icons\FileTypes\Picture_16.png, \System\Icons\FileTypes\Picture_32.png]
   - extensions: [wav]
     icon: [\System\Icons\FileTypes\Sound_16.png, \System\Icons\FileTypes\Sound_32.png]

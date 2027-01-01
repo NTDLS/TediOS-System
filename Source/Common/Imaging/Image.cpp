@@ -9,6 +9,7 @@
 
 #include "Image.h"
 #include "PNG.h"
+#include "JPG.h"
 #include "BMP.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -75,6 +76,7 @@ bool Image::LoadMemory(const void *pData, uint uSize)
 	this->Clear();
 	const byte *pBytes = (const byte *)pData;
 	this->uError = IsPNG(pBytes, uSize) ? DecodePNG(pBytes, uSize, this)
+		: IsJPG(pBytes, uSize) ? DecodeJPG(pBytes, uSize, this)
 		: IsBMP(pBytes, uSize) ? DecodeBMP(pBytes, uSize, this) : IMAGE_ERROR_FORMAT;
 	if(this->uError != IMAGE_OK)
 	{
@@ -156,7 +158,7 @@ const char *Image::ErrorText(uint uError)
 		case IMAGE_ERROR_FILE:
 			return "The file could not be read.";
 		case IMAGE_ERROR_FORMAT:
-			return "It is not a PNG or BMP picture.";
+			return "It is not a PNG, JPEG or BMP picture.";
 		case IMAGE_ERROR_DAMAGED:
 			return "The picture is damaged.";
 		case IMAGE_ERROR_UNSUPPORTED:

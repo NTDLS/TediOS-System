@@ -13,6 +13,7 @@
 | `FilePaths.h` | Parts of paths, and lists of them |
 | `ViewSettings.h` | How the user wants files to be displayed and handled |
 | `DesktopSettings.h` | The color and the size of the desktop, and opening *Preferences* |
+| `Wallpaper.h` | [The picture on the desktop](#the-wallpaper) |
 | `TaskMenuSettings.h` | What the user chose about the Task menu |
 | `TaskSearch.h` | What the search of the Task menu knows |
 | `TrashView.h` | The list with what is in the Trash Bin |
@@ -301,11 +302,37 @@ DesktopSettings::OpenPreferences(PREFERENCES_PAGE_FILES, &uId);
 | `uint OpenPreferences(int iPage, uint *pId)` | Starts *Preferences* on a tab, -1 for any. One that runs comes to the front with that tab. `PROCESS_EXITED` if it started |
 
 The tabs are `PREFERENCES_PAGE_APPEARANCE`, `PREFERENCES_PAGE_DISPLAY`, `PREFERENCES_PAGE_MOUSE`, `PREFERENCES_PAGE_CLOCK`, `PREFERENCES_PAGE_TASKMENU` and
-`PREFERENCES_PAGE_FILES`, `PREFERENCES_PAGES` of them. `PREFERENCES_REQUEST_FILE` is how the second start of *Preferences* tells the first one which tab.
+`PREFERENCES_PAGE_FILES` and `PREFERENCES_PAGE_WALLPAPER`, `PREFERENCES_PAGES` of them. `PREFERENCES_REQUEST_FILE` is how the second start of *Preferences* tells the first one which tab.
 
 `TaskMenuSettings` in `TaskMenuSettings.h` is what the tab *Task menu* chooses: `Load(void)`, `Save(void) const`, `static const char *Text(uint uCommand)` and its members, one
 for each setting in [the Task menu](../Guide/Desktop.md). `TaskSearch.h` has what its search uses: `TaskScore()`, `IsCommandLine()`, `IsTypedPath()`, `TaskFolderPath()`,
 `TaskHabits` and `TaskIndex`.
+
+## The wallpaper
+
+`Wallpaper.h` is what Desktop draws the [wallpaper](../Guide/Desktop.md#wallpaper) with, and the preview in *Preferences*:
+
+```cpp
+#include "Common/FileTools/Wallpaper.h"
+
+WALLPAPER Chosen;
+Wallpaper::Load(&Chosen);
+Image Screen;
+if(Wallpaper::Render(&Screen, iWidth, iHeight, &Chosen, uColor, iWidth))
+{
+	pPainter->DrawPixels(Rect(0, 0, iWidth, iHeight), Screen.Pixels(), iWidth, iHeight);
+}
+```
+
+`WALLPAPER` has `char sPath[APPLICATION_MAX_PATH]` (`""` for none), `uint uMode` and `uint uOpacity` (1 to 100). The modes are `WALLPAPER_FILL`, `WALLPAPER_FIT`,
+`WALLPAPER_STRETCH`, `WALLPAPER_CENTER`, `WALLPAPER_TILE` and `WALLPAPER_BOTTOMRIGHT`, `WALLPAPER_MODES` of them.
+
+| Function | What it does |
+|---|---|
+| `void Load(WALLPAPER *pOut)`<br>`bool Save(const WALLPAPER *pWallpaper)` | From and to `Settings.yaml` of Desktop |
+| `const char *ModeName(uint uMode)` | What the user reads, like `Bottom right`. `""` for a number that is none |
+| `bool Render(Image *pOut, int iWidth, int iHeight, const WALLPAPER *pWallpaper, uint uColor, int iScreenWidth)` | The color with the wallpaper, as `0x00RRGGBB` for `Painter::DrawPixels()`. For a preview, `iScreenWidth` is the width of the real screen and `iWidth` is smaller. `false` without a wallpaper, or if it can not be read |
+| `bool Render(Image *pOut, int iWidth, int iHeight, const Image *pPicture, uint uMode, uint uOpacity, uint uColor, int iScreenWidth)` | The same with a picture that is read already |
 
 ## Work that takes long
 

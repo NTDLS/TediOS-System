@@ -68,6 +68,12 @@ IconView::IconView(Taskbar *pTaskbar)
 	this->iPressedEntry = -1;
 	this->uSettingsSize = 0;
 	memset(&this->SettingsTime, 0, sizeof(this->SettingsTime));
+	memset(&this->Chosen, 0, sizeof(this->Chosen));
+	this->uPictureSize = 0;
+	memset(&this->PictureTime, 0, sizeof(this->PictureTime));
+	this->sRendered[0] = '\0';
+	this->iRenderedWidth = this->iRenderedHeight = 0;
+	this->bRender = true;
 	this->SetBackColor(COLOR_DESKTOP);
 	this->CheckSettings();
 	this->SetTabStop(true);
@@ -566,13 +572,60 @@ void IconView::CheckSettings(void)
 		this->uSettingsSize = Info.uSize;
 		this->SettingsTime = Info.Modified;
 		this->SetBackColor(DesktopSettings::Color());
+		Wallpaper::Load(&this->Chosen);
+		this->bRender = true;
 		this->Invalidate();
+	}
+	//The file of the picture itself can be saved again.
+	if(!this->Chosen.sPath[0] || !FileSystem::GetFileInfo(this->Chosen.sPath, &Info))
+	{
+		memset(&Info, 0, sizeof(Info));
+	}
+	if(Info.uSize != this->uPictureSize || memcmp(&Info.Modified, &this->PictureTime, sizeof(this->PictureTime)) != 0)
+	{
+		this->uPictureSize = Info.uSize;
+		this->PictureTime = Info.Modified;
+		this->bRender = true;
+		this->Invalidate();
+	}
+}
+
+//The color, and the wallpaper over it. The wallpaper is made once for the size of the desktop, and the picture is not kept. The other
+//	settings are in the same file, so it is only made again when what it is made from has changed.
+void IconView::DrawBackground(Painter *pPainter)
+{
+	if(this->bRender || (this->Chosen.sPath[0] && (this->iRenderedWidth != this->iWidth || this->iRenderedHeight != this->iHeight)))
+	{
+		char sFrom[APPLICATION_MAX_PATH + 96];
+		snprintf(sFrom, sizeof(sFrom), "%s|%u|%u|%u|%dx%d|%u|%u:%u:%u", this->Chosen.sPath, this->Chosen.uMode, this->Chosen.uOpacity,
+			this->BackColor(), this->iWidth, this->iHeight, (uint)this->uPictureSize, (uint)this->PictureTime.uDay,
+			(uint)(this->PictureTime.uHour * 60 + this->PictureTime.uMinute), (uint)this->PictureTime.uSecond);
+		if(strcmp(sFrom, this->sRendered) != 0)
+		{
+			strcpy(this->sRendered, sFrom);
+			if(!Wallpaper::Render(&this->Screen, this->iWidth, this->iHeight, &this->Chosen, this->BackColor(), this->iWidth)
+				&& this->Chosen.sPath[0])
+			{
+				printf("Desktop: the wallpaper %s could not be read.\n", this->Chosen.sPath);
+			}
+		}
+		this->iRenderedWidth = this->iWidth;
+		this->iRenderedHeight = this->iHeight;
+		this->bRender = false;
+	}
+	if(this->Screen.IsEmpty())
+	{
+		pPainter->FillRect(0, 0, this->iWidth, this->iHeight, this->BackColor());
+	}
+	else{
+		pPainter->DrawPixels(Rect(0, 0, this->Screen.Width(), this->Screen.Height()), this->Screen.Pixels(), this->Screen.Width(),
+			this->Screen.Height());
 	}
 }
 
 void IconView::OnPaint(Painter *pPainter)
 {
-	pPainter->FillRect(0, 0, this->iWidth, this->iHeight, this->BackColor());
+	this->DrawBackground(pPainter);
 	//const char *sName = "TightOS Desktop";
 	//pPainter->DrawText(this->iWidth - Painter::TextWidth(sName) - 12, this->iHeight - Painter::LineHeight() - 8, sName,
 	//	NameColor(this->BackColor()));

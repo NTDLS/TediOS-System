@@ -15,7 +15,7 @@ These need the desktop: start them from its Task menu, or by their name with *Ru
 | `browser [address or file]` | [Web browser](Browser.md), HTTP and HTTPS | Threads that load, a layout of its own, forms inside a page |
 | `notepad [file]` | Text editor | `TextEditor`, menus with shortcuts, saving safely |
 | `markdown [file]` | [Markdown](#markdown) viewer and editor | `ScintillaEditor`, `TabStrip`, a control with a layout of its own |
-| `imageview [file]` | Displays PNG and BMP pictures | `ImageBox`, full screen views |
+| `imageview [file]` | Displays PNG, JPEG and BMP pictures | `ImageBox`, full screen views |
 | `player [file]` | [Plays WAV files](#player) | A timer that fills a `SoundStream`, `Slider`, `ToolBar` |
 | `modelview [file]` | Displays 3D models, from OBJ files | Loading a [Mesh](../Libraries/Game3D.md#mesh), dragging it around |
 | `paint [file]` | Picture editor | Drawing in an `Image`, custom controls, undo |
@@ -146,7 +146,7 @@ HTML `b`, `strong`, `i`, `em`, `code`, `kbd`, `s`, `del`, `strike`, `br`, `a` an
 comments are not displayed. Code has no colors. It has the [font](../Libraries/Fonts.md) of all forms, and Cascadia Mono for code.
 
 A click on a link goes to a heading of the same text (`#tables-and-more`), opens the address in the Browser, or opens the file like Explore
-does. Pictures are PNG and BMP files, from the directory of the text. The ones of the web only display their text, and so do those after the
+does. Pictures are PNG, JPEG and BMP files, from the directory of the text. The ones of the web only display their text, and so do those after the
 first 64 (`MDVIEW_MAX_IMAGES`).
 
 Characters that the font does not have are replaced by similar ones, like `(c)`. *Edit* displays the bytes of the file, as Notepad does, so
@@ -185,7 +185,7 @@ rocket and a teapot. A picture next to the model with the same name, like `Rocke
 Pencil, eraser, line, rectangle, ellipse, fill and a color picker, five line widths, undo and redo. The left button draws with the first
 color and the right button with the second, which is also the one of the eraser. The palette and the picker set the first color with the
 left button and the second with the right one. The last color of the palette is transparent. Shift makes squares, circles and straight
-lines, and Esc stops what is being drawn. *Edit*, *Picture size* makes the picture larger or cuts it off. It saves PNG and BMP files.
+lines, and Esc stops what is being drawn. *Edit*, *Picture size* makes the picture larger or cuts it off. It saves PNG and BMP files. It also opens JPEG files, and saves what was opened from one under a new name.
 
 Ctrl+C copies the whole picture. Ctrl+V pastes one at the top left, like a [screenshot](Desktop.md#keys), and makes the picture larger if it has to. An empty
 new picture gets the size of what is pasted.

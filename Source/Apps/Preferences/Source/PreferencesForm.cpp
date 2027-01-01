@@ -388,6 +388,7 @@ PreferencesForm::PreferencesForm(void)
 	this->pPages[3] = &this->Clock;
 	this->pPages[PREFERENCES_PAGE_TASKMENU] = &this->TaskMenu;
 	this->pPages[PREFERENCES_PAGE_FILES] = &this->Files;
+	this->pPages[PREFERENCES_PAGE_WALLPAPER] = &this->Wallpaper;
 
 	this->Display.Activated.Add(this, &PreferencesForm::OnApply);
 }
@@ -471,7 +472,8 @@ bool PreferencesForm::Save(void)
 		this->pPages[iPage]->Store(&Prefs);
 	}
 
-	const bool bSaved = Prefs.Save() && this->Appearance.StoreDesktop() && this->TaskMenu.StoreDesktop() && this->Files.StoreDesktop();
+	const bool bSaved = Prefs.Save() && this->Appearance.StoreDesktop() && this->TaskMenu.StoreDesktop() && this->Files.StoreDesktop()
+		&& this->Wallpaper.StoreDesktop();
 	if(!bSaved)
 	{
 		snprintf(sError, sizeof(sError), "Not saved: %s", FileSystem::LastErrorText());

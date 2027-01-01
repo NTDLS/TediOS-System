@@ -21,7 +21,8 @@
 #define PREFERENCES_PAGE_CLOCK		3
 #define PREFERENCES_PAGE_TASKMENU	4	//The tab "Task menu".
 #define PREFERENCES_PAGE_FILES		5
-#define PREFERENCES_PAGES			6
+#define PREFERENCES_PAGE_WALLPAPER	6
+#define PREFERENCES_PAGES			7
 
 #define PREFERENCES_REQUEST_FILE	"Page.txt"	//In the directory of Preferences: the tab that the one which runs should display.
 

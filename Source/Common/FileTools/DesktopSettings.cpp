@@ -20,7 +20,7 @@
 #define MIN_DESKTOP_WIDTH	640
 #define MIN_DESKTOP_HEIGHT	480
 
-static const char * const gPages[PREFERENCES_PAGES] = { "Appearance", "Display", "Mouse", "Clock", "Task menu", "Files" };
+static const char * const gPages[PREFERENCES_PAGES] = { "Appearance", "Display", "Mouse", "Clock", "Task menu", "Files", "Wallpaper" };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

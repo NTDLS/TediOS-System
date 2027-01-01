@@ -138,7 +138,9 @@ static char *ChangeValue(char *sText, const char *sName, const char *sValue)
 		pLine = Line.pNext;
 	}
 
-	const char *sQuote = !NeedsQuotes(sValue) ? "" : (IndexOf(sValue, '"') >= 0) ? "'" : "\"";
+	//Between double quotes, YAML reads a backslash as the start of an escape, which a path must not be.
+	const bool bSingle = IndexOf(sValue, '"') >= 0 || (IndexOf(sValue, '\\') >= 0 && IndexOf(sValue, '\'') < 0);
+	const char *sQuote = !NeedsQuotes(sValue) ? "" : bSingle ? "'" : "\"";
 	char *sNew = new char[uLength + uName + strlen(sValue) + 12];
 	if(bFound)
 	{

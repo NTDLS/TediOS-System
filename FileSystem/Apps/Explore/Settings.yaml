@@ -4,6 +4,12 @@
 # The Preferences form writes it here, and the size below. Desktop sees a change of the file within two seconds.
 color: "#1E3A5F"
 
+# The wallpaper: a PNG, JPEG or BMP file over the color, "" or nothing for none. A path that starts with \ is on the disk of this file.
+# wallpaperMode is fill, fit, stretch, center, tile or bottomRight, and wallpaperOpacity 1 to 100. The Preferences form writes these too.
+wallpaper: \Wallpaper\TightOS for Dark.png
+wallpaperMode: center
+wallpaperOpacity: 100
+
 # The width and height of the desktop in pixels, when Desktop starts. When the screen does not have this size, it is the
 # largest one that fits in it. "vidtest modes" lists the sizes of the screen.
 resolution: 1024x768

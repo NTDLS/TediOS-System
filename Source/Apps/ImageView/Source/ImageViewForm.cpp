@@ -83,7 +83,8 @@ static const char *NameOf(const char *sPath)
 static bool IsPictureName(const char *sName)
 {
 	const int iDot = LastIndexOf(sName, '.');
-	return iDot >= 0 && (strcmpi(sName + iDot, ".png") == 0 || strcmpi(sName + iDot, ".bmp") == 0);
+	return iDot >= 0 && (strcmpi(sName + iDot, ".png") == 0 || strcmpi(sName + iDot, ".bmp") == 0
+		|| strcmpi(sName + iDot, ".jpg") == 0 || strcmpi(sName + iDot, ".jpeg") == 0);
 }
 
 //A picture that can not be displayed is still the current one: the arrows go on from there.
@@ -187,7 +188,7 @@ void ImageViewForm::OnFilesDropped(Component *pSender)
 void ImageViewForm::OnOpen(Component *pSender)
 {
 	OpenFileDialog Dialog;
-	Dialog.SetExtensions(".png;.bmp;*");
+	Dialog.SetExtensions(".png;.jpg;.jpeg;.bmp;*");
 	if(this->sPath[0])
 	{
 		char sDirectory[APPLICATION_MAX_PATH];

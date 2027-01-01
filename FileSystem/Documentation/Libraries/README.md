@@ -11,7 +11,7 @@ Directories of `Source/Common` that an application can use, next to the [API](..
 |---|---|---|---|
 | [Forms](../Forms/README.md) | Forms and controls | `Forms Imaging` | `Forms/Forms.h` |
 | [Scintilla](../Controls/ScintillaEditor.md) | An editor for source code | `Forms Imaging Scintilla` | `Scintilla/ScintillaEditor.h` |
-| [Imaging](Imaging.md) | Reads PNG and BMP pictures, icons | `Imaging` | `Imaging/Imaging.h` |
+| [Imaging](Imaging.md) | Reads PNG, JPEG and BMP pictures, icons | `Imaging` | `Imaging/Imaging.h` |
 | [Sound](Sound.md) | Plays WAV files | `Sound` | `Sound/SoundEffect.h`, `Sound/WaveFile.h` |
 | [Fonts](Fonts.md) | TrueType fonts | `Forms Imaging Fonts` | `Fonts/Font.h` |
 | [ImageWriter](Imaging.md#saving) | Saves pictures | `Imaging ImageWriter Zip Zlib` | `ImageWriter/ImageWriter.h` |

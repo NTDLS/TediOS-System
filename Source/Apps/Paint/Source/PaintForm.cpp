@@ -133,7 +133,7 @@ bool PaintForm::AskToSave(void)
 	snprintf(sText, sizeof(sText), "Save the changes to %s?", this->FileName());
 	switch(MessageBox::Show(this, sText, "Paint", MB_YESNOCANCEL, ICON_QUESTION))
 	{
-		case DIALOG_YES:	return this->sPath[0] ? this->SaveFile(this->sPath) : this->SaveAs();
+		case DIALOG_YES:	return ImageWriter::CanSave(this->sPath) ? this->SaveFile(this->sPath) : this->SaveAs();
 		case DIALOG_NO:		return true;
 		default:			return false;
 	}
@@ -210,7 +210,15 @@ bool PaintForm::SaveAs(void)
 		sNew[LastIndexOf(sNew, '\\') + 1] = '\0';
 		Dialog.SetDirectory(sNew);
 	}
-	Dialog.SetFileName(this->sPath[0] ? this->FileName() : "Untitled.png");
+	//The name of the file, with .png when that kind can not be written.
+	char sName[APPLICATION_MAX_PATH];
+	snprintf(sName, sizeof(sName), "%s", this->sPath[0] ? this->FileName() : "Untitled.png");
+	if(!ImageWriter::CanSave(sName))
+	{
+		const int iDot = LastIndexOf(sName, '.');
+		snprintf(sName + ((iDot >= 0) ? iDot : (int)strlen(sName)), 8, ".png");
+	}
+	Dialog.SetFileName(sName);
 	if(Dialog.ShowDialog(this) != DIALOG_OK)
 	{
 		return false;
@@ -245,7 +253,7 @@ void PaintForm::OnOpen(Component *pSender)
 		return;
 	}
 	OpenFileDialog Dialog;
-	Dialog.SetExtensions(".png;.bmp;*");
+	Dialog.SetExtensions(".png;.jpg;.jpeg;.bmp;*");
 	if(Dialog.ShowDialog(this) == DIALOG_OK)
 	{
 		this->LoadFile(Dialog.FileName());
@@ -254,7 +262,7 @@ void PaintForm::OnOpen(Component *pSender)
 
 void PaintForm::OnSave(Component *pSender)
 {
-	if(this->sPath[0])
+	if(ImageWriter::CanSave(this->sPath))	//Not a picture without a name, and not a JPEG file.
 	{
 		this->SaveFile(this->sPath);
 	}

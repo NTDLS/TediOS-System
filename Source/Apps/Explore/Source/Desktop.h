@@ -34,6 +34,7 @@
 #include "Common/FileTools/FileCommands.h"
 #include "Common/FileTools/Shortcut.h"
 #include "Common/FileTools/DesktopSettings.h"
+#include "Common/FileTools/Wallpaper.h"
 #include "SwitcherForm.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -530,6 +531,7 @@ private:
 	void Place(void);							//Gives the entries without a place the first free cells.
 	void LoadLayout(void);
 	bool SaveLayout(void);
+	void DrawBackground(Painter *pPainter);	//The color and the wallpaper.
 	void CheckSettings(void);					//Reads Settings.yaml if it has changed.
 	void DrawEntry(Painter *pPainter, const DesktopEntry *pEntry, int iX, int iY, bool bSelected, uint uOpacity);
 	void OnCheck(Component *pSender);
@@ -549,6 +551,14 @@ private:
 	bool bTrashEmpty;
 	ui64 uSettingsSize;		//Of Settings.yaml when it was read, 0 without the file.
 	SYSFILETIME SettingsTime;
+	WALLPAPER Chosen;			//From Settings.yaml.
+	ui64 uPictureSize;			//Of its picture when it was read, 0 without one.
+	SYSFILETIME PictureTime;
+	Image Screen;				//The desktop with the wallpaper, empty without one.
+	char sRendered[APPLICATION_MAX_PATH + 96];	//What Screen was made from.
+	int iRenderedWidth;
+	int iRenderedHeight;
+	bool bRender;				//Something may have changed.
 	Timer Checker;			//Looks for new files in Contents, and at Settings.yaml.
 	ContextMenu Menu;		//Of the icons that are selected.
 	ContextMenu EmptyMenu;	//Where there is no icon.
