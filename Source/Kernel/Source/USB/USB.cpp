@@ -895,7 +895,7 @@ static void UsbThread(void *pArgument)
 		for(uint uHost = 0; uHost < gHostCount; uHost++)
 		{
 			USBPORTS *pPorts = &gHosts[uHost].Ports;
-			if(gHosts[uHost].bRunning && (bScan || pPorts->bChanged))
+			if(gHosts[uHost].bRunning && !gHosts[uHost].bPaused && (bScan || pPorts->bChanged))
 			{
 				pPorts->bChanged = false;
 				bMore = UsbScan(pPorts) || bMore;
@@ -1266,6 +1266,33 @@ void USB::Wake(void)
 		Scheduler::WakeAll(&gQueue);
 	}
 }
+
+void USB::PauseUhci(bool bPause)
+{
+	for(uint uHost = 0; uHost < gHostCount; uHost++)
+	{
+		HOST *pHost = &gHosts[uHost];
+		if(pHost->pDriver != &gUhciDriver)
+		{
+			continue;
+		}
+		while(!pHost->bStarted)
+		{
+			Sleep(1); //The thread is still taking it from the BIOS.
+		}
+		if(pHost->bRunning)
+		{
+			if(bPause)
+			{
+				pHost->bPaused = true;
+			}
+			Uhci_Pause(pHost, bPause);
+			pHost->bPaused = bPause;
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 void USB::Stop(void)
 {

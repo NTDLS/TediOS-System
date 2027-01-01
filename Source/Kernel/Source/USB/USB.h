@@ -40,6 +40,9 @@ namespace USB {
 	void Poll(void);		//Looks for what the devices have sent. For where interrupts are off.
 	void Wake(void);		//The thread has something to do. Also from interrupt handlers.
 	void Stop(void);		//Before the PC restarts or is turned off: the controllers do nothing anymore.
+	//Around what can switch off controllers of USB 1.1 (UHCI), like a program of ACPI: one that is switched off while it reads the memory hangs the
+	//	chipset. With true, they stop, and with false, those that are still there go on.
+	void PauseUhci(bool bPause);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

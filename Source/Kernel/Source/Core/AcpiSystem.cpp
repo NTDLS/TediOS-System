@@ -25,6 +25,7 @@
 #include "../Drivers/PCI.h"
 #include "../Drivers/SerialPort.h"
 #include "../Drivers/Timer.H"
+#include "../USB/USB.h"
 #include "../FileSystems/FileManager.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -140,21 +141,6 @@ static void TellInterfaces(void)
 	Serial->Log("ACPI: a Mac, its programs are told Darwin");
 }
 
-//The main set up program of the firmware, \_SB._INI, hangs a MacBook Pro a few seconds after it ran: all CPUs stop. Without it, the Mac
-//	runs, and so it is taken out before the devices are started. What in it does that is not known.
-static void RemoveSetup(void)
-{
-	uacpi_namespace_node *pMethod = NULL;
-	if(!IsApple() || uacpi_namespace_node_find(uacpi_namespace_get_predefined(UACPI_PREDEFINED_NAMESPACE_SB), "_INI", &pMethod) != UACPI_STATUS_OK
-		|| !Check("locking the names", uacpi_namespace_write_lock()))
-	{
-		return;
-	}
-	(void)Check("removing \\_SB._INI", uacpi_namespace_node_uninstall(pMethod));
-	(void)uacpi_namespace_write_unlock();
-	Serial->Log("ACPI: a Mac, \\_SB._INI is not run");
-}
-
 //Loads the programs of the tables and takes over the events.
 static bool Start(void)
 {
@@ -167,9 +153,12 @@ static bool Start(void)
 	{
 		return false;
 	}
-	RemoveSetup();
 	EmbeddedController::Setup();
-	if(!Check("starting the devices", uacpi_namespace_initialize()))
+	//The programs that set up the devices can switch off controllers of the chipset: that of a MacBook Pro does it with those of USB 1.1.
+	USB::PauseUhci(true);
+	const uacpi_status Status = uacpi_namespace_initialize();
+	USB::PauseUhci(false);
+	if(!Check("starting the devices", Status))
 	{
 		return false;
 	}

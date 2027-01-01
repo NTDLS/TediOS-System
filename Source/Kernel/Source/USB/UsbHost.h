@@ -217,6 +217,7 @@ typedef struct _tag_Usb_Host {
 	uint uRegisterBytes;
 	uint uIoBase;
 	void *pData;				//Of the driver.
+	volatile bool bPaused;		//USB::PauseUhci(): its ports are not looked at.
 	KLOCK Lock;
 	MUTEX CommandLock;			//For the driver, for what only one thread may do at a time.
 	uint uPorts;
@@ -245,6 +246,9 @@ extern const USBHOSTDRIVER gXhciDriver;
 extern const USBHOSTDRIVER gEhciDriver;
 extern const USBHOSTDRIVER gOhciDriver;
 extern const USBHOSTDRIVER gUhciDriver;
+
+//For USB::PauseUhci().
+void Uhci_Pause(HOST *pHost, bool bPause);
 
 //Zeroed pages below 4 GB, one after the other, and not across 64 KB if there are 16 or less. NULL if there are not enough. Only in the USB thread.
 byte *UsbPages(uint uPages);

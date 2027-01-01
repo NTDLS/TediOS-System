@@ -49,6 +49,9 @@
 #define PORT_KEEP			0x1245	//What stays as it is when the register is written.
 
 #define PCI_LEGACY			0xC0	//How the BIOS makes PS/2 devices of USB ones.
+#define PCI_COMMAND			0x04
+#define PCI_IO				0x0001	//Its I/O ports answer.
+#define PCI_BUS_MASTER		0x0004	//It may access the memory.
 
 #define LINK_END			1u
 #define LINK_QUEUE			2u		//It leads to a queue.
@@ -240,6 +243,33 @@ static void Uhci_Stop(HOST *pHost)
 		Sleep(1);
 	}
 }
+
+//Stopped, and without its I/O ports and access to the memory. It keeps what it was doing, and goes on with it after this. A MacBook Pro still hangs
+//	when a controller that only is stopped, with its I/O ports on, is switched off.
+void Uhci_Pause(HOST *pHost, bool bPause)
+{
+	const uint uBase = pHost->uIoBase;
+	const uint uCommand = PCI::Read(&pHost->Pci, PCI_COMMAND) & 0xFFFF; //The other half is the status, writing ones there clears it.
+	if(uCommand == 0xFFFF)
+	{
+		return; //Switched off: it is not there anymore.
+	}
+	if(bPause)
+	{
+		outportw(uBase + REG_COMMAND, inportw(uBase + REG_COMMAND) & ~COMMAND_RUN);
+		for(uint uWait = 0; uWait < 10 && !(inportw(uBase + REG_STATUS) & STATUS_HALTED); uWait++)
+		{
+			Sleep(1); //It ends the millisecond that it is in.
+		}
+		PCI::Write(&pHost->Pci, PCI_COMMAND, uCommand & ~(PCI_IO | PCI_BUS_MASTER));
+	}
+	else{
+		PCI::Write(&pHost->Pci, PCI_COMMAND, uCommand | PCI_IO | PCI_BUS_MASTER);
+		outportw(uBase + REG_COMMAND, inportw(uBase + REG_COMMAND) | COMMAND_RUN);
+	}
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 static bool Uhci_Start(HOST *pHost)
 {
