@@ -63,7 +63,7 @@ It has a sound card, Intel HD Audio. In a machine that you made yourself, AC'97 
 In your own machine, choose *System > Acceleration > Paravirtualization Interface > Minimal*. VirtualBox then tells how fast the CPU is. Without it, TightOS has to measure that at the start,
 and if the PC is busy at that moment, its clock can be some percent wrong until the next start.
 
-- TightOS gets the address 10.0.2.15. Port 12424 of Windows leads to its port 2424, like in Bochs, so `tft -s 127.0.0.1:12424 ls C:\` reaches `fileserv`.
+- TightOS gets the address 10.0.2.15.
 - A machine that you make yourself needs a type with 64 bits, like "Other Windows (64-bit)". With one of 32 bits, UEFI does not find the boot loader and says "Not Found".
 - UEFI does not follow the boot order of the machine. So the variables that it remembers are erased at each start, and the CD drive is empty with `--uefi --from-disk`.
 
@@ -74,8 +74,7 @@ and if the PC is busy at that moment, its clock can be some percent wrong until 
 
 - Ctrl and the middle button give the mouse to TightOS, and take it back.
 - Close Bochs before building again: it keeps the CD image open.
-- TightOS gets the address 10.0.2.15. Port 12424 of Windows leads to its port 2424, so `tft -s 127.0.0.1:12424 ls C:\` reaches
-  `fileserv`.
+- TightOS gets the address 10.0.2.15.
 
 ## The log
 
@@ -132,26 +131,7 @@ When the kernel itself fails, the screen displays the reason and the registers, 
 
 Starting again after every change is not needed.
 
-**Over the network.** The fastest way. On TightOS, run `fileserv`: it displays its address, and runs until Ctrl+C. On Windows:
-
-```bat
-..\TightOS-Build\Tools\Bin\tft -s 192.168.1.50 put -y FileSystem\Apps\MyApp\MyApp.bxe C:\Apps\MyApp\
-```
-
-For all of a repository, `tft update` copies what is not the same there, from its `FileSystem`:
-
-```bat
-..\TightOS-Build\Tools\Bin\tft -s 192.168.1.50 update FileSystem
-```
-
-First it compares the [versions of the libraries](../Kernel/Libraries.md): if an application could not start there, it says why and copies nothing. Install TightOS
-from the new image then. Like `install`, it replaces the applications in `Apps` and `Services`, but keeps the other files that are there already, unless `-y` replaces them. `BuildAndCopy.bat` of
-[Visual Dev](VisualDev.md#in-the-source) builds it and then does this.
-
-`Tools\Bin\FileTransfer.exe` of `TightOS-Build` copies files too, with forms. On the desktop, start *Cmd* from the Task menu and run `fileserv` there. See
-[FileServ protocol](../Protocols/FileServ-Protocol.md).
-
-When [`sshserv`](Applications.md#sshserv) runs, the `scp` of Windows does it too, encrypted:
+**Over the network.** The fastest way. When [`sshserv`](Applications.md#sshserv) runs on TightOS, the `scp` of Windows copies to it, encrypted:
 
 ```bat
 scp FileSystem\Apps\MyApp\MyApp.bxe tightos@192.168.1.50:C:/Apps/MyApp/

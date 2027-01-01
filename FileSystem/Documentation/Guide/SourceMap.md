@@ -131,5 +131,4 @@ Each library is compiled in a directory of its own, so the names of its files ne
 | `RunHyperV` | Starts TightOS in Hyper-V |
 | `RunVirtualBox` | Starts TightOS in VirtualBox |
 | `SendFile` | Sends a file over a serial port |
-| `FileTransfer` | The client of `fileserv`: `App` with forms, `Cli` for the command line (`tft`), `Protocol` for both |
 | `Bin` | All of them, built |

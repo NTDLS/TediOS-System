@@ -72,7 +72,7 @@ of a class says how to use it, with an example. `//Like this.`, without a space.
 
 Only for what is just for Windows, in `Tools`. What TightOS can use too is an application of TightOS, in C++, like the [two that build it](Building.md#the-tools).
 
-.NET 10, with a class `Program` and a `Main()` method: no top-level statements. The forms of FileTransfer are made in the WinForms
+.NET 10, with a class `Program` and a `Main()` method: no top-level statements. Forms are made in the WinForms
 designer, not in code.
 
 ## Documentation

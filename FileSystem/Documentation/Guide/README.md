@@ -141,11 +141,10 @@ Everything about the kernel can be skipped when writing an application.
 | [Diagnostics](../Kernel/Diagnostics.md) | The log, the blue screen, crashes |
 | [Networking](../Kernel/Networking.md) | The drivers and TCP/IP |
 
-### [Protocols](../Protocols/FileServ-Protocol.md)
+### [Protocols](../Protocols/Serial-Transfer.md)
 
 | Page | What is in it |
 |---|---|
-| [FileServ protocol](../Protocols/FileServ-Protocol.md) | Files over the network: `fileserv`, `tft` and FileTransfer. For `scp` and `sftp`, see [`sshserv`](Applications.md#sshserv) and [`scp`](Applications.md#scp) |
 | [Serial file transfer](../Protocols/Serial-Transfer.md) | `comrecv` and `SendFile` |
 
 ## License

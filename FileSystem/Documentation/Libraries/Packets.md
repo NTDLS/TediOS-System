@@ -7,8 +7,7 @@ begins. It is opt-in: an application names it in its project, and `SHA1` too if 
 "linker": { "libraries": ["Packets", "SHA1"] }
 ```
 
-and includes `Common/Packets/Packets.h`. FILESERV is the application that uses it, see
-[FileServ-Protocol.md](../Protocols/FileServ-Protocol.md).
+and includes `Common/Packets/Packets.h`.
 
 | Class | What it does |
 |---|---|
@@ -160,7 +159,7 @@ Every packet is a header of `PACKET_HEADER_SIZE` (12) bytes and then its data. A
 
 In the data, a `ushort` is 2 bytes, a `uint` 4, a `bool` 1 byte (0 or 1). A string is a `uint` with its length and then
 its bytes, without a 0; TightOS knows no Unicode, so they are Latin-1. A block is a `uint` with its size and then the
-bytes. `Tools/FileTransfer/Protocol/Packet.cs` of `TightOS-Build` reads and writes the same format in C#.
+bytes.
 
 ## TCP in the kernel
 

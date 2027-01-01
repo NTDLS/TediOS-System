@@ -171,7 +171,7 @@ of the disk that TightOS started from, `C:`, `D:` and `X:`.
 - With *Desktop* disabled, TightOS starts with the shell.
 - An application with forms needs the desktop, so it starts as soon as there is one, wherever it is in the list. A second shell in the background waits
   for that: `ps` displays it as long as there is no desktop.
-- For shell commands, like `ipconfig /static ... && fileserv`, make a batch file and add that, before *Desktop*.
+- For shell commands, like `ipconfig /static ... && webserv`, make a batch file and add that, before *Desktop*.
 - `sshserv` needs [a password or a key](Applications.md#sshserv) first, and `rdpserv` [a password](Applications.md#rdpserv).
 - An application that is not there, or does not start, is skipped. The first shell displays why: Alt+F1.
 - A mistake in the file, like a setting that does not exist, starts nothing: the shell displays what is wrong, and its prompt. Correct it with `edit`.

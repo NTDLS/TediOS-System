@@ -447,7 +447,6 @@ The exit code is 0 if it is done, 1 if you stopped it, and 2 if it was not possi
 | <a id="curl"></a>`curl [options] url` | [curl](https://curl.se/docs/manpage.html), for transfers to and from servers, with all its options. Only IPv4. It trusts what is in [`System\TrustedRoots.pem`](../Libraries/Tls.md#the-trusted-roots). | `curl --help all` |
 | `git <command>` | [Git](#git): gets repositories, and keeps the history of files | A pack format, `Zlib`, `SHA1`, [HTTP](../Libraries/Http.md) with a login, comparing and merging texts |
 | `ntptime [server]` | Asks a time server for the time, and displays it in [your time zone](../API/Preferences.md). Without a server, it is the one of `Apps\NTPTime.bxe.yaml`: `pool.ntp.org` | `UdpSocket` |
-| `fileserv [port] [password]` | Lets other systems manage the files, up to 8 at once. Port 2424 if not given | [Packets](../Libraries/Packets.md), see the [protocol](../Protocols/FileServ-Protocol.md) |
 | `scheduler [list]`, `scheduler run <name>` | [Runs applications at set times](#scheduler) | Cron expressions, waiting for processes in threads |
 | `webserv` | [Web server](#webserv) | [Http](../Libraries/Http.md): a server. Reading `YAML` settings, and what an application prints |
 | `mcpserv` | [For a language model](McpServ.md) that debugs TightOS and develops for it. No password: only on your own network | [Http](../Libraries/Http.md), [Diagnostics](../API/Diagnostics.md), [Debugger](../Libraries/Debugger.md), [FormDescription](../Forms/FormDescription.md) |
@@ -615,9 +614,6 @@ The settings are in `Services\SshServ.bxe.yaml`, and are read at the start:
 - `cp` in `sftp` copies on TightOS itself, without the network. Older clients do not have it.
 - A file that an application is writing can not be opened. And a process that runs can not be replaced while its file is open.
 
-[`fileserv`](../Protocols/FileServ-Protocol.md) is the other way to copy files, with a protocol of its own. It is not encrypted. Its source is a good
-example of how to write a server.
-
 What works in the terminal, and what does not:
 
 - All text applications work, with colors, arrows, function keys and Ctrl+C. The console gets the size of the window at the start, at least 80 x 25.
@@ -630,8 +626,7 @@ What works in the terminal, and what does not:
 
 **Security.** It uses Curve25519, Ed25519 and ChaCha20-Poly1305, what current versions of OpenSSH use too. Each wrong password makes the next answer to that
 address slower, up to 10 seconds, and 6 end the connection. But nobody has checked this code the way OpenSSH is checked: use it in your own
-network, and do not open its port to the internet. Applications on TightOS can read every file, also the key of the server. So can everybody who uses `fileserv`, so give that a
-password too.
+network, and do not open its port to the internet. Applications on TightOS can read every file, also the key of the server.
 
 In the source, `Source\Apps\SshServ\Source`:
 

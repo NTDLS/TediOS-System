@@ -408,7 +408,7 @@ Without a `.setup` file the repository is only left out: another one packages it
 | `TightOS-7Zip` | `7Zip-Setup.bxe`: [7-Zip](Applications.md#7-zip) |
 | `TightOS-SQLStudio` | `SQLStudio-Setup.bxe`: [SQL Studio](Applications.md#sql-studio) |
 
-Copy the setup to TightOS, for example with `tft`, and run it.
+Copy the setup to TightOS, for example with `scp`, and run it.
 
 **Libraries of an installable application** go next to it in the setup, not to `System\Libraries`, like `BINUTILS.BXL` of the compilers: the kernel looks for
 a library next to the application, and then in `System\Libraries` of the directories above it. A library that other applications need when they run, like
@@ -478,8 +478,6 @@ The others are only for Windows, in C#, in `Tools\TOSTools.slnx`:
 | `RunHyperV <directory> [options]` | Starts the virtual machine, see [Running](Running.md#hyper-v) |
 | `RunVirtualBox <directory> [options]` | The same in VirtualBox, see [Running](Running.md#virtualbox) |
 | `SendFile <file> [port]` | Sends a file over a serial port |
-| `tft [options] <command>` | Files over the network, from the command line |
-| `FileTransfer` | The same, with forms |
 
 ## In TightOS
 
@@ -488,7 +486,7 @@ TightOS builds itself: the kernel, all applications and libraries, the boot load
 `VisualDev-Setup.bxe`, see [setups](#setups-of-other-repositories): install it first.
 
 1. [Install](Installing.md#on-a-hard-disk) TightOS on a hard disk with 2.5 GB or more. The USB image has no room for the source.
-2. Get the source of all repositories, next to each other, with [`git clone`](Applications.md#git), or with [`tft`](Applications.md#the-network) from the PC.
+2. Get the source of all repositories, next to each other, with [`git clone`](Applications.md#git), or with [`scp`](Applications.md#sshserv) from the PC.
 3. Build it:
 
 ```bat
@@ -544,7 +542,7 @@ The files are the same as those of the PC, byte for byte, with these exceptions:
 | The compiler or `nasm.exe` is not found | Compare the directories with [the table above](#what-you-need), or set `GCC_HOME` and `NASM_EXE` |
 | `mingw-w64 is missing` | The same, or set `MINGW_HOME` |
 | `The .NET 10 SDK is missing` | Install it, and open a new command prompt |
-| `*** BUILD FAILED *** Close the tool first if it is running` | FileTransfer, or another tool, is open |
+| `*** BUILD FAILED *** Close the tool first if it is running` | A tool is still running |
 | `<Name> has not been built yet` | The name of the `.vdproj` file is not that of the application, or the `output` of its *Release* is not in `FileSystem\Apps` or `FileSystem\Services` |
 | `Warning: the CD does not have this file` | Its name has a space or another character that is not a letter, a digit, `_`, `-`, `+` or a dot. The CD is made without it, or without the whole directory. The USB image has it |
 | `The image can only have one ...` | Two [repositories](#images-with-several-repositories) have the same file in `FileSystem` |
