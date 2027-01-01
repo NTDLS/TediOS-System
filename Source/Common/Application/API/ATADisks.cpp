@@ -103,6 +103,23 @@ bool ATADisks::ZeroDisk(ushort uChannel, ushort uDisk, DISKPROGRESSCALLBACK pCal
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+bool ATADisks::ReadSectors(ushort uChannel, ushort uDisk, uint uStartSector, uint uCount, void *pOut)
+{
+	return SysCall(SYS_ATA_READSECTORS, uChannel, uDisk, uStartSector, uCount, (uintptr_t)pOut) != 0;
+}
+
+bool ATADisks::WriteSectors(ushort uChannel, ushort uDisk, uint uStartSector, uint uCount, const void *pData)
+{
+	return SysCall(SYS_ATA_WRITESECTORS, uChannel, uDisk, uStartSector, uCount, (uintptr_t)pData) != 0;
+}
+
+bool ATADisks::Rescan(ushort uChannel, ushort uDisk)
+{
+	return SysCall(SYS_ATA_RESCAN, uChannel, uDisk) != 0;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 void ATADisks::Debug(void)
 {
 	SysCall(SYS_ATA_DEBUG);

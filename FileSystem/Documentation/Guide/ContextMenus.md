@@ -12,6 +12,7 @@ items:
   - text: 'Edit with &Notepad'
     application: Notepad
     for: [file]
+    extensions: [txt, md, html, htm]
     single: true
     arguments: '{file}'
 ```

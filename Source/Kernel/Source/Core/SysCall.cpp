@@ -130,6 +130,7 @@ static bool GetATADisk(ushort uChannel, ushort uDisk, ATADISKINFO *pOut)
 		return false;
 	}
 	memcpy(pOut, pDisk, sizeof(ATADISKINFO));
+	pOut->uReserved[ATADISK_BUS] = ATA->Kind(uChannel); //ATAKIND has the values of ATADISKBUS_*.
 	return true;
 }
 
@@ -148,6 +149,60 @@ static bool ZeroATASectors(ushort uChannel, ushort uDisk, uint uStartSector, uin
 	bool bResult = ATA->ZeroSectors(uChannel, uDisk, uStartSector, uCount);
 	SFS->DiskChanged(uChannel, uDisk); //This can destroy its file system.
 	return bResult;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//Reads or writes sectors of a disk as they are. Through a buffer of the kernel: drivers need memory that does not move.
+static bool RawATASectors(ushort uChannel, ushort uDisk, uint uStartSector, uint uCount, byte *pMemory, bool bWrite)
+{
+	static byte *pBuffer = NULL; //With gStorageLock.
+	ATADISKINFO *pDisk = ATA->Disk(uChannel, uDisk);
+	if(!pDisk || uCount < 1 || uCount > ATA_RAW_SECTORS
+		|| uStartSector >= pDisk->uSectors || uCount > pDisk->uSectors - uStartSector)
+	{
+		return false;
+	}
+	if(!pBuffer && !(pBuffer = (byte *)malloc(ATA_RAW_SECTORS * SECTOR_SIZE)))
+	{
+		return false;
+	}
+
+	(void)SFS->SyncDisk(uChannel, uDisk); //What the write cache has is read, and is not written over what comes now.
+	if(!bWrite)
+	{
+		if(!ATA->ReadSectors(uChannel, uDisk, uStartSector, uCount, pBuffer))
+		{
+			return false;
+		}
+		memcpy(pMemory, pBuffer, uCount * SECTOR_SIZE);
+		return true;
+	}
+
+	SFSENUMDISK *pVolume = SFS->GetDisk(uChannel, uDisk);
+	if(pVolume && pVolume->cIdentifier && pVolume->cIdentifier == SFS->BootDisk())
+	{
+		return false;
+	}
+	SFS->DetachDisk(uChannel, uDisk); //Its file system is no longer what the kernel knows of it.
+	memcpy(pBuffer, pMemory, uCount * SECTOR_SIZE);
+	return ATA->WriteSectors(uChannel, uDisk, uStartSector, uCount, pBuffer);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//Looks for a file system on the disk again.
+static bool RescanATADisk(ushort uChannel, ushort uDisk)
+{
+	ATADISKINFO *pDisk = ATA->Disk(uChannel, uDisk);
+	SFSENUMDISK *pVolume = SFS->GetDisk(uChannel, uDisk);
+	if(!pDisk || (pVolume && pVolume->cIdentifier && pVolume->cIdentifier == SFS->BootDisk()))
+	{
+		return false;
+	}
+	SFS->DetachDisk(uChannel, uDisk);
+	SFS->AttachDisk(uChannel, uDisk, pDisk->uSectors);
+	return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1432,6 +1487,26 @@ static uintptr_t Dispatch(struct regs *r)
 			break;
 		case SYS_ATA_ZEROSECTORS:
 			uResult = ZeroATASectors(uP1, uP2, uP3, uP4);
+			break;
+		case SYS_ATA_READSECTORS:
+		case SYS_ATA_WRITESECTORS:
+		{
+			const bool bWrite = r->rax == SYS_ATA_WRITESECTORS;
+			if(uP4 >= 1 && uP4 <= ATA_RAW_SECTORS)
+			{
+				if(bWrite)
+				{
+					RequireInput(r, uP5, uP4 * SECTOR_SIZE);
+				}
+				else{
+					RequireOutput(r, uP5, uP4 * SECTOR_SIZE);
+				}
+			}
+			uResult = RawATASectors(uP1, uP2, uP3, uP4, (byte *)uP5, bWrite);
+			break;
+		}
+		case SYS_ATA_RESCAN:
+			uResult = RescanATADisk(uP1, uP2);
 			break;
 		case SYS_ATA_DEBUG:
 			ATA->Debug();

@@ -428,6 +428,12 @@ enum SYSCALLNUMBER {
 	SYS_ATA_ZEROSECTORS            = 0x2004,	//(ushort uChannel, ushort uDisk, uint uStartSector, uint uCount) -> bool, uCount <= 255. Disks have
 												//	at most 2^32 sectors of 512 bytes: 2 TB.
 	SYS_ATA_DEBUG                  = 0x2005,	//()
+	SYS_ATA_READSECTORS            = 0x2006,	//(ushort uChannel, ushort uDisk, uint uStartSector, uint uCount, void *pOut) -> bool.
+												//	uCount is at most ATA_RAW_SECTORS, sectors have 512 bytes.
+	SYS_ATA_WRITESECTORS           = 0x2007,	//(ushort uChannel, ushort uDisk, uint uStartSector, uint uCount, const void *pData) ->
+												//	bool. The same limits. The disk loses its drive letter until SYS_ATA_RESCAN. Not for the disk that TightOS
+												//	started from.
+	SYS_ATA_RESCAN                 = 0x2008,	//(ushort uChannel, ushort uDisk) -> bool. Looks for a file system on the disk again.
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//File systems: 0x21xx.
@@ -1229,6 +1235,15 @@ typedef struct SystemDate_Tag{
 //Disks:
 
 #define ATA_DISKS_PER_CHANNEL	2
+#define ATA_RAW_SECTORS			128		//The most of one SYS_ATA_READSECTORS or SYS_ATA_WRITESECTORS.
+
+//ATADISKINFO.uReserved[ATADISK_BUS]: how the disk is connected.
+#define ATADISK_BUS				0
+#define ATADISKBUS_IDE			0
+#define ATADISKBUS_SATA			1
+#define ATADISKBUS_NVME			2
+#define ATADISKBUS_USB			3
+#define ATADISKBUS_VIRTUAL		4		//Of Hyper-V.
 
 typedef struct _tag_Hard_Drive_Information {
 	char sModel[40];

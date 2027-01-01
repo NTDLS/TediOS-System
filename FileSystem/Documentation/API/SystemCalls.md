@@ -165,6 +165,9 @@ Only in graphics mode.
 | 0x2003 | `SYS_ATA_GETDISK` | `(ushort uChannel, ushort uDisk, ATADISKINFO *pOut)` -> bool |
 | 0x2004 | `SYS_ATA_ZEROSECTORS` | `(ushort uChannel, ushort uDisk, uint uStartSector, uint uCount)` -> bool, uCount <= 255 |
 | 0x2005 | `SYS_ATA_DEBUG` | `()` |
+| 0x2006 | `SYS_ATA_READSECTORS` | `(ushort uChannel, ushort uDisk, uint uStartSector, uint uCount, void *pOut)` -> bool, uCount <= ATA_RAW_SECTORS |
+| 0x2007 | `SYS_ATA_WRITESECTORS` | `(ushort uChannel, ushort uDisk, uint uStartSector, uint uCount, const void *pData)` -> bool. The disk loses its drive letter until `SYS_ATA_RESCAN`. Not for the disk that TightOS started from |
+| 0x2008 | `SYS_ATA_RESCAN` | `(ushort uChannel, ushort uDisk)` -> bool, looks for a file system on the disk again |
 
 ### File system
 

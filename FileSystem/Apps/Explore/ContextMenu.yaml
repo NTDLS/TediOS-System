@@ -8,5 +8,6 @@ items:
   - text: 'Edit with &Notepad'
     application: 'Notepad'
     for: [file]
+    extensions: [txt, md, html, htm, css, js, log, ini, csv, lnk, json, yaml, yml, xml, c, cc, cpp, cxx, h, hh, hpp, inl, asm, s, py, sh, bat, setup, vdsln, vdproj, form]
     single: true
     arguments: '{file}'

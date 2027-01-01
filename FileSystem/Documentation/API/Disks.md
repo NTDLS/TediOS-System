@@ -2,7 +2,7 @@
 
 `API/ATADisks.h`: the physical IDE, SATA, NVMe and USB disks, and those on a SCSI controller of Hyper-V, for applications like `diskman`. Channels 0 and 1 are IDE with up to two disks each, and each other disk is disk 0 of a further channel. A disk on USB or of Hyper-V can be taken out: its channel is empty then. To use files on them, see [Files](Files.md).
 
-**`ZeroDisk()` and `FormatDisk()` erase a disk. Ask the user first.**
+**`ZeroDisk()`, `WriteSectors()` and `FormatDisk()` erase a disk. Ask the user first.**
 
 ## ATADisks
 
@@ -12,6 +12,9 @@
 | `void GetADI(ATAATTACHEDINFO *pADI)`<br>`void DestroyADI(ATAATTACHEDINFO *pADI)` | All channels and their disks, and freeing that again |
 | `bool ZeroDisk(ushort uChannel, ushort uDisk, DISKPROGRESSCALLBACK pCallback, void *pUserData)` | Writes zeros everywhere. Ctrl+C stops it: it then returns `false`, and `Keyboard::KillCommand()` is `true` |
 | `void Debug()` | Prints what the driver knows about the controller |
+| `bool ReadSectors(ushort uChannel, ushort uDisk, uint uStartSector, uint uCount, void *pOut)` | Sectors of 512 bytes as they are on the disk, at most `ATA_RAW_SECTORS` (128) at once |
+| `bool WriteSectors(ushort uChannel, ushort uDisk, uint uStartSector, uint uCount, const void *pData)` | Writes them. The disk loses its drive letter, and open files on it are closed, until `Rescan()`. `false` for the disk that TightOS started from |
+| `bool Rescan(ushort uChannel, ushort uDisk)` | Looks for a file system on the disk again, which gives it a drive letter |
 
 ```cpp
 #include "Common/Application/API.h"
@@ -52,7 +55,7 @@ extern "C" int ApplicationMain(void)
 
 | Structure | Members |
 |---|---|
-| `ATADISKINFO` | `sModel`, `sSerialNumber`, `sFirmwareRev`, `uHeads`, `uSectorsPerTrack`, `uBytesPerSector`, `uCylinders`, `uSectors`, `uCapacity` in bytes, `bPresent` |
+| `ATADISKINFO` | `sModel`, `sSerialNumber`, `sFirmwareRev`, `uHeads`, `uSectorsPerTrack`, `uBytesPerSector`, `uCylinders`, `uSectors`, `uCapacity` in bytes, `bPresent`, and `uReserved[ATADISK_BUS]`: how it is connected, `ATADISKBUS_IDE`, `_SATA`, `_NVME`, `_USB` or `_VIRTUAL` |
 
 `ATA_DISKS_PER_CHANNEL` is 2. Disks that are used through the BIOS are not in here.
 
