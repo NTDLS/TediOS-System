@@ -25,11 +25,17 @@
 #define BAY_TRAIL_VENDOR	0x8086
 #define BAY_TRAIL_CONTROL	0x1E1254
 
+//Intel Sandy Bridge and Ivy Bridge in laptops: how much of the backlight is on, and how often it is switched.
+#define SANDY_DUTY			0x48254		//The lower 16 bits.
+#define SANDY_PERIOD		0xC8254		//The upper 16 bits, the most that the duty can be.
+
 #define MAX_LEVELS			101
 #define KEY_STEP			10
 
 static MUTEX gLock;
 static volatile uint *gRegister;		//NULL without it.
+static volatile uint *gDuty;			//Of Sandy Bridge, with gPeriod. NULL without it.
+static uint gPeriod;
 static uacpi_namespace_node *gScreen;	//With _BCM, NULL without it.
 static byte gLevels[MAX_LEVELS];		//Of _BCL, from small to large.
 static uint gLevelCount;
@@ -51,6 +57,30 @@ static void FindRegister(void)
 	if(pRegister && (*(volatile uint *)pRegister >> 16))
 	{
 		gRegister = (volatile uint *)pRegister;
+	}
+}
+
+static void FindSandyBridge(void)
+{
+	static const ushort uDevices[] = { 0x0106, 0x0116, 0x0126, 0x0156, 0x0166, 0 };
+	PCIDEVICE Device;
+	if(!PCI::Find(BAY_TRAIL_VENDOR, uDevices, &Device))
+	{
+		return;
+	}
+	const uintptr_t uBase = PCI::MemoryBase(&Device);
+	volatile uint *pDuty = uBase ? (volatile uint *)Paging_MapRegisters(uBase + SANDY_DUTY) : NULL;
+	volatile uint *pPeriod = uBase ? (volatile uint *)Paging_MapRegisters(uBase + SANDY_PERIOD) : NULL;
+	if(!pDuty || !pPeriod)
+	{
+		return;
+	}
+	const uint uPeriod = *pPeriod >> 16;
+	Serial->Log("Backlight: duty %x, period %x", *pDuty, uPeriod);
+	if(uPeriod && (*pDuty & 0xFFFF) && (*pDuty & 0xFFFF) <= uPeriod)	//Else the firmware sets the brightness in another way.
+	{
+		gDuty = pDuty;
+		gPeriod = uPeriod;
 	}
 }
 
@@ -100,6 +130,11 @@ static void Apply(uint uPercent)
 		*gRegister = (uValue & 0xFFFF0000u) | (uFrequency * uPercent / 100);
 		return;
 	}
+	if(gDuty)
+	{
+		*gDuty = (*gDuty & 0xFFFF0000u) | (gPeriod * uPercent / 100);
+		return;
+	}
 	if(!gScreen)
 	{
 		return;
@@ -127,7 +162,8 @@ void Backlight::Setup(void)
 {
 	MutexGuard Guard(&gLock);
 	FindRegister();
-	if(!gRegister && uacpi_namespace_root())
+	FindSandyBridge();
+	if(!gRegister && !gDuty && uacpi_namespace_root())
 	{
 		(void)uacpi_namespace_for_each_child(uacpi_namespace_root(), TakeScreen, NULL, UACPI_OBJECT_DEVICE_BIT, UACPI_MAX_DEPTH_ANY, NULL);
 	}
@@ -138,20 +174,24 @@ void Backlight::Setup(void)
 		gPercent = ((uValue & 0xFFFF) * 100 + (uValue >> 16) / 2) / (uValue >> 16);
 		gPercent = (gPercent > 100) ? 100 : gPercent;
 	}
-	Serial->Log("Backlight: %s", gRegister ? "register of the graphics" : gScreen ? "ACPI" : "can not be set");
+	else if(gDuty)
+	{
+		gPercent = ((*gDuty & 0xFFFF) * 100 + gPeriod / 2) / gPeriod;
+	}
+	Serial->Log("Backlight: %s", gRegister || gDuty ? "register of the graphics" : gScreen ? "ACPI" : "can not be set");
 }
 
 bool Backlight::Get(uint *pPercent)
 {
 	MutexGuard Guard(&gLock);
 	*pPercent = gPercent;
-	return gRegister || gScreen;
+	return gRegister || gDuty || gScreen;
 }
 
 bool Backlight::Set(uint uPercent)
 {
 	MutexGuard Guard(&gLock);
-	if(!gRegister && !gScreen)
+	if(!gRegister && !gDuty && !gScreen)
 	{
 		return false;
 	}
@@ -175,7 +215,7 @@ void Backlight::Step(bool bUp)
 void Backlight::Blank(bool bBlank)
 {
 	MutexGuard Guard(&gLock);
-	if((gRegister || gScreen) && bBlank != gBlank)
+	if((gRegister || gDuty || gScreen) && bBlank != gBlank)
 	{
 		gBlank = bBlank;
 		Apply(bBlank ? 0 : gPercent);

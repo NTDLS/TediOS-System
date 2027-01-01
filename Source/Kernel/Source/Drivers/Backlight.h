@@ -3,7 +3,7 @@
 #define _BACKLIGHT_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The brightness of the screen of a laptop. Through a register of the graphics for those that we know (Intel Bay Trail), and
+    The brightness of the screen of a laptop. Through a register of the graphics for those that we know (Intel Bay Trail, Sandy and Ivy Bridge), and
         else through the programs of ACPI (_BCM). Firmware for Windows 8 and newer does nothing in _BCM and expects the
         register to be written, so the register comes first.
 */
