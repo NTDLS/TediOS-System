@@ -25,13 +25,6 @@ Resources.cpp
 # uACPI's own files have such names too.
 !Source/Common/Uacpi/Original/**
 
-Emulators/HyperV/*.iso
-Emulators/HyperV/*.vhdx
-Emulators/HyperV/*.avhdx
-
-Emulators/VirtualBox/*
-!Emulators/VirtualBox/Run.bat
-
 *.iso
 
 *.img

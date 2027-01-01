@@ -3,9 +3,9 @@
 #define _ENTRY_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Creates the bootable images of TightOS, for Images\Build.bat: a CD (see CdImage.h) or a USB stick (see UsbImage.h). Both start on PCs with a BIOS and with
+    Creates the bootable images of TightOS, for Images\Build.bat of TightOS-Build: a CD (see CdImage.h) or a USB stick (see UsbImage.h). Both start on PCs with a BIOS and with
         UEFI (see FatImage.h). The same files always give exactly the same image. Also creates empty disks for Bochs (see BochsDisk.h).
-    It is built for TightOS and, with Tools\WindowsApi, for Windows.
+    It is built for TightOS and, with Tools\WindowsApi of TightOS-Build, for Windows.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -30,7 +30,7 @@ static const char HelpText[] =
 	"\n"
 	"For cd and usb, the contents of the directories are combined into the root of the image, without two of the same file. Only those\n"
 	"after --over replace files of the others: that is how the Debug build is put over that of Release. They must have the kernel, the shell, its library and\n"
-	"the boot loaders, see Images\\Build.bat.\n"
+	"the boot loaders, see Images\\Build.bat of TightOS-Build.\n"
 	"efi makes the partition for UEFI from bootx64.efi. Install also writes it to a disk.\n"
 	"A disk for Bochs is empty and not formatted. It never replaces one that is there.\n"
 	"\n"

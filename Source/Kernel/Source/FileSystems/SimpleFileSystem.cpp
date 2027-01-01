@@ -514,7 +514,7 @@ bool SimpleFileSystem::FindBootDisk(const BOOTINFO *pBoot)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
 	Writes a boot loader to the space that a disk reserves for it, so that the BIOS can start TightOS from the disk. It is
-		"boot\diskboot.bin" on the CD (Images/Source/DiskBoot.asm and Loader.asm), whole sectors, the first one with the
+		"boot\diskboot.bin" on the CD (Images/Source/DiskBoot.asm and Loader.asm of TightOS-Build), whole sectors, the first one with the
 		boot signature. Of the first sector only the code is used, the rest of the superblock stays.
 */
 bool SimpleFileSystem::WriteBootCode(const char *sPath, const byte *pCode, uint uBytes)

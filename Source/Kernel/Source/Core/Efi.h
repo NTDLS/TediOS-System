@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     A PC that has started with UEFI has no BIOS: nothing can be called in real mode, the area where it keeps its data has other things in it, and
-        there is no text mode. What the kernel needs to know instead comes from the loader (Images/Source/EfiLoader.cpp) in a BOOTEFI.
+        there is no text mode. What the kernel needs to know instead comes from the loader (Images/Source/EfiLoader.cpp of TightOS-Build) in a BOOTEFI.
 
     The firmware itself is gone by then, except for a few functions. The kernel only uses the one that restarts or turns off the PC, when nothing
         else does.

@@ -1,7 +1,7 @@
 # Serial file transfer
 
 How `comrecv` on TightOS receives a file from `SendFile` on Windows, over a serial port. [Running](../Guide/Running.md#a-new-application-in-a-running-tightos)
-says how to use it. The code is in `Source/Apps/ComRecv` and `Tools/SendFile`.
+says how to use it. The code is in `Source/Apps/ComRecv`, and `Tools/SendFile` of `TightOS-Build`.
 
 The line is 115,200 bits per second, 8 bits, no parity, 1 stop bit. `comrecv` listens on COM1 and COM2, and uses the first one that receives something.
 

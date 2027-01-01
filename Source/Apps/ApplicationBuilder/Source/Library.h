@@ -84,7 +84,7 @@ private:
 };
 
 //The part of the disk that a repository brings, which gets what is built from its Source: TightOS has one, and so have applications outside of it.
-//	Images\Build.bat combines them. For Debug it only has what is built, and the image takes the rest from the one of Release.
+//	Images\Build.bat of TightOS-Build combines them. For Debug it only has what is built, and the image takes the rest from the one of Release.
 String FileSystemOf(const String &SourceDirectory, bool bDebug);
 
 //A driver that the kernel loads: a directory in Source\Drivers.

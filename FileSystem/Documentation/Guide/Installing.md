@@ -1,6 +1,6 @@
 # Installing
 
-[Build](Building.md) it first: that makes `Images\TightOS.iso`, the boot CD, and `Images\TightOS.img`, for a USB stick.
+[Build](Building.md) it first, with `BuildImages.bat` of `TightOS-Build`, where all batch files of this page are: that makes `Images\TightOS.iso`, the boot CD, and `Images\TightOS.img`, for a USB stick.
 
 | You want to | Do this |
 |---|---|

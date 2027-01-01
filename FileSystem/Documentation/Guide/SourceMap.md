@@ -3,11 +3,9 @@
 This is the directory `TightOS-System`. `TightOS-Compilers`, `TightOS-Clangd`, `TightOS-VisualDev` and `TightOS-Games` are [next to it](Building.md#the-repositories), with a `FileSystem` and a `Source` like it.
 
 ```
-Build.bat, BuildTools.bat, ...   See Building
-Emulators                        The settings and logs of Bochs and Hyper-V
+Build.bat                        Builds this directory, see Building
 FileSystem                       What is on the disks of TightOS
     Documentation                This
-Images                           The boot loaders, and the CD and USB images
 Obj                              Compiled objects, can be deleted
 Source
     Kernel                       The operating system itself
@@ -22,7 +20,6 @@ Source
         Application              The library for applications: the start, and API
         Forms                    Forms and controls
         ...
-Tools                            The tools for Windows
 ```
 
 ## Source\Kernel\Source
@@ -125,6 +122,8 @@ Those of the other repositories, in their `Source\Common`:
 Each library is compiled in a directory of its own, so the names of its files never get in the way of those of an application.
 
 ## Tools
+
+`Tools`, `Images` with the boot loaders, and `Emulators` are in `TightOS-Build`, next to this directory. In its `Tools`:
 
 | Directory | What it is |
 |---|---|

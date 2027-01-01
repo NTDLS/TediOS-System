@@ -57,11 +57,13 @@ virtual machine or copy files to it. Building TightOS does not need it. It needs
 
 ## The repositories
 
-TightOS is in eight directories next to each other, and each can be built without the others, except that all of them need `TightOS-System`:
+TightOS is in directories next to each other, and each can be built without the others, except that all of them need `TightOS-System`, and
+`TightOS-Build` for the tools:
 
 | Directory | What is in it |
 |---|---|
 | `TightOS-System` | The kernel, the drivers, the libraries with the C and C++ runtime, the desktop, the shell, the everyday applications and the tests |
+| `TightOS-Build` | The batch files that make images, setups and virtual machines, the boot loaders in `Images`, the [tools for Windows](#the-tools) in `Tools`, and `Emulators` |
 | `TightOS-Compilers` | [GCC](../Libraries/GCC.md), [binutils](../Libraries/Binutils.md), [NASM](../Libraries/Nasm.md) and [TinyCC](../Libraries/TinyCC.md) |
 | `TightOS-Clangd` | [clangd](../Libraries/Clangd.md), with the parts of LLVM that it is made of |
 | `TightOS-VisualDev` | [Visual Dev](VisualDev.md) and its project builder |
@@ -74,6 +76,7 @@ Get all of them into one directory:
 
 ```bat
 git clone https://github.com/NTDLS/TightOS-System.git
+git clone https://github.com/NTDLS/TightOS-Build.git
 git clone https://github.com/NTDLS/TightOS-Compilers.git
 git clone https://github.com/NTDLS/TightOS-Clangd.git
 git clone https://github.com/NTDLS/TightOS-VisualDev.git
@@ -83,10 +86,13 @@ git clone https://github.com/NTDLS/TightOS-7Zip.git
 git clone https://github.com/NTDLS/TightOS-SQLStudio.git
 ```
 
-Paths on these pages are those in `TightOS-System`, when they do not say another one. How the others find it is in
+Paths on these pages are those in `TightOS-System`, when they do not say another one. `Images`, `Tools`, `Emulators` and the batch files that make
+images and setups or start a virtual machine are in `TightOS-Build`. How the others find it is in
 [Applications in another directory](#applications-in-another-directory).
 
 ## Build everything
+
+In `TightOS-Build`:
 
 ```bat
 BuildEverything.bat
@@ -99,7 +105,7 @@ BuildImages.bat
 ```
 
 That compiles the kernel and every application of `TightOS-System` and of the repositories next to it that have no directory `Setup`, and makes the images with all of them.
-`Build.bat` does the same with `TightOS-System` alone:
+`Build.bat` in `TightOS-System` only compiles its kernel and applications. What is built, and the images:
 
 | File | What it is |
 |---|---|
@@ -112,13 +118,13 @@ That compiles the kernel and every application of `TightOS-System` and of the re
 | `Images\TightOS.img` | The image for a USB stick, also a hard disk for a virtual machine |
 
 It compiles several files at the same time, each shared file only once, and only what has changed since the last build, also when that
-is a header. With `clean`, both compile everything again. `Build.bat` of another repository builds only that one, with the libraries, and does not make
+is a header. With `clean`, everything is compiled again. A `Build.bat` of a repository builds only that one, with the libraries, and does not make
 images.
 
 [clangd](../Libraries/Clangd.md) is not built with the rest, because it is larger than all of it. `Source\Apps\Clangd\Build.bat` in `TightOS-Clangd` builds it. If it is there and a library
 has changed so that it could not start anymore, it is built again after the rest.
 
-The first time, it also builds the [two tools](#the-tools) that do all this.
+The first time, it also builds the [tools](#the-tools) that do all this.
 
 ## Release and Debug
 
@@ -148,8 +154,8 @@ files with `#pragma GCC optimize`, which draw, encrypt or calculate hashes. The 
 
 | File | What it does |
 |---|---|
-| `Build.bat [debug] [clean]` | Builds `TightOS-System`, but not the tools, and makes the images with it alone |
-| `BuildImages.bat [debug] [clean]` | The same with all repositories next to it, except those with [a setup](#setups-of-other-repositories) |
+| `Build.bat [debug] [clean]`, in `TightOS-System` | Builds the kernel and the applications of `TightOS-System`. No images |
+| `BuildImages.bat [debug] [clean]` | Builds `TightOS-System` and all repositories next to it, except those with [a setup](#setups-of-other-repositories), and makes the images |
 | `BuildEverything.bat [debug] [clean]` | `BuildImages.bat`, and then the [setups](#setups-of-other-repositories). With `debug`, only the images |
 | `BuildSetups.bat [clean]` | Builds `TightOS-System` and every repository with a [setup](#setups-of-other-repositories), and makes the setups |
 | `ImageEverything.bat [debug]` | Makes the images with all of them from what is built already, and compiles nothing: build what you changed first. After changing what a shared library offers, use `BuildImages.bat`, so that no application is left with the old one |
@@ -372,7 +378,7 @@ Images\Build.bat ..\MyRepository ..\AnotherOne
 ```
 
 Directories that are in several of them become one, like `Apps`. A file can only be in one of them: the build fails and says which two there are. It also fails when an
-application of any of them has not been built. Without directories, the images have TightOS alone. So do those that `Build.bat` makes. `BuildImages.bat` names all repositories next to it that have no directory `Setup`.
+application of any of them has not been built. Without directories, the images have TightOS alone. `BuildImages.bat` names all repositories next to it that have no directory `Setup`.
 
 With `debug` as the first word, a file in `Obj\Debug\FileSystem` of a repository takes the place of the same one in its `FileSystem`.
 
@@ -486,7 +492,7 @@ TightOS builds itself: the kernel, all applications and libraries, the boot load
 3. Build it:
 
 ```bat
-cd \TightOS\TightOS-System
+cd \TightOS\TightOS-Build
 BuildEverything.bat
 ```
 
@@ -526,6 +532,8 @@ The files are the same as those of the PC, byte for byte, with these exceptions:
 | `GCC_HOME` | `Toolchain.bat` | Where the compiler is |
 | `NASM_EXE` | `Toolchain.bat` | The assembler |
 | `MINGW_HOME` | `Toolchain.bat` | Where the compiler for Windows is, for `BuildTools.bat` |
+| `TIGHTOS_SYSTEM` | `TightOS-Build` and the other repositories | Where TightOS is, when it is not the directory `TightOS-System` next to them |
+| `TIGHTOS_BUILD` | `TightOS-System` | Where the tools are made, when it is not the directory `TightOS-Build` next to it |
 | `USB_SIZE` | `Images\Build.bat` | The size of the USB image in MB, 512 if not set, and at least 640 for *Debug* |
 | `BUILD_LIST` | `Build.bat` | Only for itself. Do not set it |
 

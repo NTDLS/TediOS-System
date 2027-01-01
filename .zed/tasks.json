@@ -9,15 +9,6 @@
     "save": "all"
   },
   {
-    "label": "TightOS: Build everything",
-    "command": "cmd",
-    "args": ["/c", ".\\BuildEverything.bat"],
-    "cwd": "$ZED_WORKTREE_ROOT",
-    "allow_concurrent_runs": false,
-    "reveal": "always",
-    "save": "all"
-  },
-  {
     "label": "TightOS: Build kernel only",
     "command": "cmd",
     "args": ["/c", ".\\Build.bat"],
@@ -31,35 +22,6 @@
     "command": "cmd",
     "args": ["/c", ".\\Build.bat"],
     "cwd": "$ZED_WORKTREE_ROOT/Source/Apps/Shell",
-    "allow_concurrent_runs": false,
-    "reveal": "always",
-    "save": "all"
-  },
-  {
-    "label": "TightOS: Build and run in Hyper-V",
-    "command": "cmd",
-    "args": ["/c", ".\\BuildAndRunHyperV.bat"],
-    "cwd": "$ZED_WORKTREE_ROOT",
-    // It runs until the virtual machine is turned off, and starting it again does that.
-    "allow_concurrent_runs": true,
-    "reveal": "always",
-    "save": "all"
-  },
-  {
-    "label": "TightOS: Build and run in VirtualBox",
-    "command": "cmd",
-    "args": ["/c", ".\\BuildAndRunVirtualBox.bat"],
-    "cwd": "$ZED_WORKTREE_ROOT",
-    // It runs until the virtual machine is turned off, and starting it again does that.
-    "allow_concurrent_runs": true,
-    "reveal": "always",
-    "save": "all"
-  },
-  {
-    "label": "TightOS: Build and run in Bochs",
-    "command": "cmd",
-    "args": ["/c", ".\\BuildAndRunBOCHS.bat"],
-    "cwd": "$ZED_WORKTREE_ROOT",
     "allow_concurrent_runs": false,
     "reveal": "always",
     "save": "all"

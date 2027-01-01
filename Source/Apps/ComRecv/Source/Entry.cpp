@@ -4,10 +4,10 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     Receives a file from another system over a serial port: "ComRecv [name]". The other system sends it with
-        "SendFile.bat". Listens on COM1 and COM2, the first one that receives something is used.
+        "SendFile.bat" of TightOS-Build. Listens on COM1 and COM2, the first one that receives something is used.
 
     The file arrives in numbered parts, each with a checksum. This confirms every part, and the sender repeats a part that
-        is not confirmed within a second. See "Tools/SendFile" for the other side.
+        is not confirmed within a second. See "Tools/SendFile" there for the other side.
 
         Part:   0xA5 0x5A, type (1 byte), number (4), size (2), data, CRC-32 of everything after the first 2 bytes (4).
         Types:  'S' = start, the data is the size of the file (4). 'D' = data. 'E' = end. 'C' = the sender gives up.
@@ -325,7 +325,7 @@ extern "C" int ApplicationMain(void)
 		printf(" a serial port, but this system has none.\n");
 		return 1;
 	}
-	printf(".\nSend it from the other system with SendFile.bat. Ctrl+C stops.\n");
+	printf(".\nSend it from the other system with SendFile.bat of TightOS-Build. Ctrl+C stops.\n");
 
 	Keyboard::KillCommand(false);
 	const bool bResult = ReceiveFile(sPath);

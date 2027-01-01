@@ -1,6 +1,6 @@
 # Boot
 
-TightOS has its own boot loader, in `Images/Source`. It starts from a CD, a USB stick, or a hard disk that `install` has
+TightOS has its own boot loader, in `Images/Source` of `TightOS-Build`. It starts from a CD, a USB stick, or a hard disk that `install` has
 prepared, on a PC with a BIOS and on one with [UEFI](#uefi). With a BIOS, all three use the same second stage, `Loader.asm`:
 
 | Starts from | First stage | The loader finds the files | Disk `X:` has |

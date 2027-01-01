@@ -4,15 +4,18 @@ REM kernel in Source\Kernel, and the libraries.
 REM   BuildRepositories.bat [debug | release] [clean] <directories of the repositories>
 REM What is built goes to the FileSystem of each, or with "debug" to Obj\Debug\FileSystem. With "clean", everything in them is compiled again.
 REM
-REM A repository with a directory Setup is not part of the images of TightOS, see FindRepositories.bat. It is installed with a setup:
+REM The tools that it uses are made by TightOS-Build, which is where TIGHTOS_BUILD says, or else in the directory next to TightOS.
+REM
+REM A repository with a directory Setup is not part of the images of TightOS, see TightOS-Build. It is installed with a setup:
 REM   Setup\{Name}.setup   A setup script. It is compiled to Setup\Output\{Name}-Setup.bxe after a Release build.
 REM   Setup\Needs.txt      What is built too, one on each line, from the directory that the repositories are in: another repository, or a
 REM                        Build.bat of an application that no build of everything has, like that of clangd.
 SETLOCAL
 CALL "%~dp0Toolchain.bat"
 SET SYSTEM=%~dp0..\..
-SET APPLICATIONBUILDER=%SYSTEM%\Tools\Bin\ApplicationBuilder.exe
-IF NOT EXIST "%APPLICATIONBUILDER%" CALL "%SYSTEM%\BuildTools.bat" builders || EXIT /B 1
+IF NOT DEFINED TIGHTOS_BUILD SET TIGHTOS_BUILD=%SYSTEM%\..\TightOS-Build
+SET APPLICATIONBUILDER=%TIGHTOS_BUILD%\Tools\Bin\ApplicationBuilder.exe
+IF NOT EXIST "%APPLICATIONBUILDER%" CALL "%SYSTEM%\Source\Common\BuildTools.bat" || EXIT /B 1
 SET TIGHTOS_SYSTEM=%SYSTEM%
 
 SET CLEAN=
@@ -70,8 +73,8 @@ IF DEFINED DEBUG (
 	ECHO Setups are only made of the Release build.
 	EXIT /B 0
 )
-SET PACKAGE=%SYSTEM%\Tools\Bin\package.exe
-IF NOT EXIST "%PACKAGE%" CALL "%SYSTEM%\BuildTools.bat" builders || EXIT /B 1
+SET PACKAGE=%TIGHTOS_BUILD%\Tools\Bin\package.exe
+IF NOT EXIST "%PACKAGE%" CALL "%SYSTEM%\Source\Common\BuildTools.bat" || EXIT /B 1
 FOR %%R IN (%SETUPS%) DO CALL :MakeSetups "%%~R" || EXIT /B 1
 EXIT /B 0
 

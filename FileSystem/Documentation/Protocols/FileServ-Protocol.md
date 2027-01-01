@@ -1,6 +1,6 @@
 # FileServ protocol
 
-`fileserv` lets another system manage the files of TightOS over the network. FileTransfer, in `Tools/FileTransfer`,
+`fileserv` lets another system manage the files of TightOS over the network. FileTransfer, in `Tools/FileTransfer` of `TightOS-Build`,
 is the application for Windows that uses it.
 
 ```

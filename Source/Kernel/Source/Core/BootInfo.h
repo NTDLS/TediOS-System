@@ -6,7 +6,7 @@
     What the boot loader passes to the kernel: the memory map of the BIOS or UEFI, and the files it has loaded for disk X:.
         Start.asm passes it to main(), together with BOOTINFO_MAGIC.
 
-    The loader for a BIOS is "Images/Source/Loader.asm", and the layout must stay the same as there. The one for UEFI is EfiLoader.cpp, which
+    The loader for a BIOS is "Images/Source/Loader.asm" of TightOS-Build, and the layout must stay the same as there. The one for UEFI is EfiLoader.cpp, which
         includes this file. It adds a BOOTEFI: there is no BIOS to ask then.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -1,4 +1,4 @@
-; The entry point of the kernel. The boot loader (Images/Source/Loader.asm) loads the kernel to 1 MB and jumps here,
+; The entry point of the kernel. The boot loader (Images/Source/Loader.asm of TightOS-Build) loads the kernel to 1 MB and jumps here,
 ; in 32-bit protected mode with interrupts off. EAX is BOOTINFO_MAGIC, and EBX the address of the BOOTINFO (BootInfo.h).
 ;
 ; The first part is still 32-bit: it switches the processor to 64-bit mode, which needs page tables. These map the first

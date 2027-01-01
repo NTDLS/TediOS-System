@@ -4,7 +4,7 @@
 
 | Command | What it does |
 |---|---|
-| `BuildAndRunHyperV.bat` | Builds the images, and starts the machine `TightOS` from the CD. With `debug`, that is the [Debug build](Building.md#release-and-debug) |
+| `BuildAndRunHyperV.bat` in `TightOS-Build`, where `Emulators` is too | Builds the images, and starts the machine `TightOS` from the CD. With `debug`, that is the [Debug build](Building.md#release-and-debug) |
 | `Emulators\HyperV\Run.bat` | Starts it without building |
 | `Emulators\HyperV\Run.bat --from-disk` | Starts it from its hard disk, after `install`. The CD stays in the drive |
 | `Emulators\HyperV\Run.bat --cpus 1` | With one processor. 4 if not given |
@@ -135,20 +135,20 @@ Starting again after every change is not needed.
 **Over the network.** The fastest way. On TightOS, run `fileserv`: it displays its address, and runs until Ctrl+C. On Windows:
 
 ```bat
-Tools\Bin\tft -s 192.168.1.50 put -y FileSystem\Apps\MyApp\MyApp.bxe C:\Apps\MyApp\
+..\TightOS-Build\Tools\Bin\tft -s 192.168.1.50 put -y FileSystem\Apps\MyApp\MyApp.bxe C:\Apps\MyApp\
 ```
 
 For all of a repository, `tft update` copies what is not the same there, from its `FileSystem`:
 
 ```bat
-Tools\Bin\tft -s 192.168.1.50 update FileSystem
+..\TightOS-Build\Tools\Bin\tft -s 192.168.1.50 update FileSystem
 ```
 
 First it compares the [versions of the libraries](../Kernel/Libraries.md): if an application could not start there, it says why and copies nothing. Install TightOS
 from the new image then. Like `install`, it replaces the applications in `Apps` and `Services`, but keeps the other files that are there already, unless `-y` replaces them. `BuildAndCopy.bat` of
 [Visual Dev](VisualDev.md#in-the-source) builds it and then does this.
 
-`Tools\Bin\FileTransfer.exe` copies files too, with forms. On the desktop, start *Cmd* from the Task menu and run `fileserv` there. See
+`Tools\Bin\FileTransfer.exe` of `TightOS-Build` copies files too, with forms. On the desktop, start *Cmd* from the Task menu and run `fileserv` there. See
 [FileServ protocol](../Protocols/FileServ-Protocol.md).
 
 When [`sshserv`](Applications.md#sshserv) runs, the `scp` of Windows does it too, encrypted:
@@ -166,7 +166,7 @@ is empty.
 **Over a serial port**, also on a real PC without a network:
 
 1. On TightOS, run `comrecv myapp.bxe`. Without a path, the file goes to the current directory.
-2. On Windows, run `SendFile.bat FileSystem\Apps\MyApp\MyApp.bxe`. It uses COM2 of the running Hyper-V machine, or else the only serial port of
+2. On Windows, run `..\TightOS-Build\SendFile.bat FileSystem\Apps\MyApp\MyApp.bxe`. It uses COM2 of the running Hyper-V machine, or else the only serial port of
    the system. `SendFile.bat <file> COM3` picks another one.
 
 A cable between two PCs has to be a null modem cable. It sends about 11 KB a second, and every part is checked. The file is only saved

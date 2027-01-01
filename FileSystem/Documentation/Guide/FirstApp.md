@@ -266,7 +266,7 @@ Or only this application, with `Source\Apps\Todo\Build.bat`. That makes `FileSys
 
 ## 4. Run it
 
-`BuildAndRunHyperV.bat` builds and starts TightOS.
+`BuildAndRunHyperV.bat` of `TightOS-Build` builds and starts TightOS.
 
 - When it starts with the desktop: the Task button, *Run...*, `todo`.
 - When it starts with the shell: type `\apps\desktop\desktop` first. An application with forms only runs on the desktop.

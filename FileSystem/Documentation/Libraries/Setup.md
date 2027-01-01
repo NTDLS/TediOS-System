@@ -6,11 +6,11 @@ A setup is one file, `{Name}-Setup.bxe`, that installs an application to `Apps\{
 It is made from a script, `{Name}.setup`, with [Setup Editor](../Guide/Applications.md#setupeditor) or with `package {Name}.setup [output]`. No
 compiler for C or C++ is involved: the script is read, the files are zipped, and the zip file is put behind a copy of the application `SetupStub`.
 
-**On Windows**, `Tools\Bin\package.exe {Name}.setup [output]` does the same, from the same source. `BuildTools.bat` makes it. The setup file is for
+**On Windows**, `Tools\Bin\package.exe {Name}.setup [output]` of `TightOS-Build` does the same, from the same source. `BuildTools.bat` makes it. The setup file is for
 TightOS, not for Windows.
 
 ```
-Tools\Bin\package.exe C:\Projects\Snake\Snake.setup
+..\TightOS-Build\Tools\Bin\package.exe C:\Projects\Snake\Snake.setup
 ```
 
 - It takes `SetupStub` from `FileSystem\Apps` of the TightOS-System that it is in, so build TightOS first. The applications that it warns about, when
