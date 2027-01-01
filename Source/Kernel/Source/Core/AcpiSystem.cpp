@@ -232,6 +232,12 @@ static void AcpiThread(void *pArgument)
 	}
 }
 
+void Acpi::PressBrightness(bool bUp)
+{
+	(void)AtomicAdd(bUp ? &gBrighter : &gDimmer, 1);
+	Scheduler::WakeAll(&gQueue);
+}
+
 bool Acpi::StartSystem(void)
 {
 	return Scheduler::CreateThread("ACPI", AcpiThread, NULL, ACPI_STACK_SIZE) != NULL;

@@ -96,3 +96,13 @@ Hyper-V has no USB controller for a generation 1 machine. VirtualBox has all but
 - A keyboard or mouse on UHCI, or on the slower controller next to EHCI, stops working after a while. Disks there do work.
 - Devices behind a hub on xHCI are not found.
 - Its keyboard sends Shift too late when keys are typed fast.
+
+## MacBooks
+
+The keyboard and the touchpad of a MacBook are on USB.
+
+- **Keyboard** (every keyboard of Apple with an Fn key): F1 and F2 set the brightness, with Fn they are F1 and F2.
+- **Touchpad** (`05ac:0252` to `0254`, MacBook Pro 13" of 2011): one finger moves the pointer, two scroll, with the page following the fingers. Pressing it down
+  with two fingers on it is the right button. A thumb that rests on it counts as a finger. Tapping it without pressing does not click. What it sends is
+  from the driver `bcm5974` of Linux. It starts as a plain mouse with one button, and only sends its fingers after it was told to be a mouse and then to
+  send them. As long as it does not, it stays a mouse.

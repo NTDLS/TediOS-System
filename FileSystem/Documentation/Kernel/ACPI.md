@@ -44,12 +44,13 @@ that can be done, create the file from another PC.
 |---|---|
 | Power button | Shuts down, like the Task menu |
 | Lid shut | Turns the backlight off. Everything keeps running |
-| Brightness keys | 10% up or down, not below 5% |
+| Brightness keys | 10% up or down, not below 5%. On the keyboards of MacBooks, these are F1 and F2 without Fn, see [USB](USB.md#macbooks) |
 | Turning off and restarting | Through the programs. The older ways are used when that does not work |
 
 ## Brightness
 
-The register of the graphics is used for those that TightOS knows: **Intel Bay Trail** (`8086:0F31`). Others are set through the programs
+The register of the graphics is used for those that TightOS knows: **Intel Bay Trail** (`8086:0F31`), and
+**Intel Sandy Bridge and Ivy Bridge** in laptops (`8086:0106`, `0116`, `0126`, `0156` and `0166`), like a MacBook Pro 13" of 2011. Others are set through the programs
 (`_BCL`, `_BCM`), if they have them. Firmware that expects Windows 8 or newer often does nothing there.
 
 ## The log

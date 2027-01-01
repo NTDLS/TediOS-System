@@ -19,6 +19,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 namespace Acpi {
+	void PressBrightness(bool bUp);						//A brightness key that does not come through ACPI. Also from interrupt handlers.
 	bool Initialize(BootStatusMsg bootStatusMsg);			//Finds the tables. Before paging, which does not map them.
 	const byte *FindTable(const char *sSignature); //Like "APIC". NULL if there is none. Only before paging.
 

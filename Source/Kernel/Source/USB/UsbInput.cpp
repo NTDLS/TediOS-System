@@ -20,6 +20,7 @@
 #include "UsbHost.h"
 #include "UsbInput.h"
 
+#include "../Core/Acpi.h"
 #include "../Core/MemoryManager.h"
 #include "../Desktop/Desktops.h"
 #include "../Drivers/Keyboard.h"
@@ -30,6 +31,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#define HID_GET_REPORT		1
 #define HID_SET_REPORT		9
 #define HID_SET_IDLE		10
 #define HID_SET_PROTOCOL	11
@@ -76,6 +78,30 @@
 #define FIELD_VARIABLE		2		//Else it is a list: which usages are on.
 #define FIELD_RELATIVE		4
 
+#define VENDOR_APPLE		0x05AC
+#define USAGE_FN			0x00FF0003u	//The Fn key of Apple's keyboards, and the same on Microsoft's page.
+#define USAGE_FN_OTHER		0xFF000003u
+#define USAGE_F1			0x3A		//Of PAGE_KEYS, F2 follows.
+
+//The touchpad of a MacBook Pro 13" of 2011 ("wellspring 5A"). What its reports look like is from the driver bcm5974 of Linux.
+#define PAD_FIRST_PRODUCT	0x0252		//ANSI, ISO and JIS keyboard.
+#define PAD_LAST_PRODUCT	0x0254
+#define PAD_ENDPOINT		0x81		//That sends the fingers.
+#define PAD_MODE_REPORT		0x0300
+#define PAD_MODE_BYTES		8
+#define PAD_MODE_MOUSE		0x08
+#define PAD_TRIES			5
+#define PAD_MODE_FINGERS	0x01		//It sends each finger, instead of being a mouse.
+#define PAD_HEADER			30			//Bytes in front of the fingers.
+#define PAD_BUTTON			15			//The byte that says whether the pad is pressed down.
+#define PAD_FINGER_BYTES	28
+#define PAD_FINGERS			16
+#define PAD_BYTES			(PAD_HEADER + PAD_FINGERS * PAD_FINGER_BYTES)
+#define PAD_X				2			//In a finger, two bytes each. There are about 95 units in a millimeter.
+#define PAD_Y				4			//Grows away from the user.
+#define PAD_TOUCH			16			//0 for a finger that does not touch.
+#define PAD_SCROLL_STEP		250			//Units for one step of the wheel.
+
 #define MAX_FIELDS			64
 #define MAX_USAGES			32
 #define MAX_KEY_REPORTS		4		//Of one device, with keys in them.
@@ -121,6 +147,21 @@ typedef struct _tag_Input {
 	uint uLedBytes;				//Of that report.
 	int iLedBits[3];			//Where each one is: Num Lock, Caps Lock and Scroll Lock. -1 if there is none.
 	uint uLedsSent;
+
+	int iFnBit;					//Of an Apple keyboard, -1 without an Fn key.
+	byte uFnReport;
+	byte uFunctionDown;			//F1 and F2 that are down as brightness keys, a bit each.
+
+	bool bTouchpad;				//Its reports have the fingers, not what a mouse sends.
+	uint uFingers;				//Of the last report, and where they were.
+	int iFingerX[PAD_FINGERS];
+	int iFingerY[PAD_FINGERS];
+	int iRestX;					//Movement that was not a whole pixel, in 1/256.
+	int iRestY;
+	int iScroll;				//Movement that was not a whole step.
+	volatile bool bAsMouse;		//It sent what a mouse sends.
+	uint uSwitches;				//How often it was asked again.
+	uint uAskedAt;
 
 	uint uErrors;
 	volatile bool bFailed;		//The last report did not arrive. Work() starts it again.
@@ -332,6 +373,31 @@ static void HandleKeys(INPUT *pInput, byte uReport, const byte *pData, uint uByt
 	{
 		return;
 	}
+	//F1 and F2 are the brightness keys, unless Fn is held.
+	if(pInput->iFnBit >= 0)
+	{
+		const bool bFn = uReport == pInput->uFnReport && BitsOf(pData, uBytes, pInput->iFnBit, 1) != 0;
+		for(uint uKey = 0; uKey < 2; uKey++)
+		{
+			const uint uUsage = USAGE_F1 + uKey;
+			const uint uBit = 1u << (uUsage % 32);
+			const bool bDown = (uDown[uUsage / 32] & uBit) != 0;
+			if(!bDown)
+			{
+				pInput->uFunctionDown &= ~(1u << uKey);
+				continue;
+			}
+			if(!bFn && !(pInput->uFunctionDown & (1u << uKey)))
+			{
+				pInput->uFunctionDown |= 1u << uKey;
+				Acpi::PressBrightness(uKey == 1);
+			}
+			if(pInput->uFunctionDown & (1u << uKey))
+			{
+				uDown[uUsage / 32] &= ~uBit;
+			}
+		}
+	}
 	for(uint uIndex = 0; uIndex < MAX_KEY_REPORTS; uIndex++)
 	{
 		KEYREPORT *pKeys = &pInput->Keys[uIndex];
@@ -432,6 +498,113 @@ static void HandleMouse(INPUT *pInput, byte uReport, const byte *pData, uint uBy
 	PS2Controller::WakeWaiters();
 }
 
+static int Word(const byte *pData)
+{
+	return (short)(pData[0] | (pData[1] << 8));
+}
+
+//Pixels for a movement on the pad: fast movements go further. The rest is kept for the next one.
+static int Pixels(int iMove, int *pRest)
+{
+	const int iSpeed = (iMove < 0) ? -iMove : iMove;
+	const int iScaled = iMove * (24 + ((iSpeed > 192) ? 48 : iSpeed / 4)) + *pRest;
+	*pRest = iScaled % 256;
+	return iScaled / 256;
+}
+
+//One finger moves the pointer, two scroll. Pressing the pad down with two fingers on it is the right button.
+static void HandleTouchpad(INPUT *pInput, const byte *pData, uint uBytes)
+{
+	if(uBytes == 8 && pData[0] == 2)
+	{
+		//It is a mouse (still): buttons and movement.
+		pInput->uButtons = pData[1] & 1;
+		Mouse->HandleMovement((signed char)pData[2], (signed char)pData[3], pInput->uButtons, 0);
+		PS2Controller::WakeWaiters();
+		pInput->bAsMouse = true;
+		USB::Wake();
+		return;
+	}
+	if(uBytes < PAD_HEADER || (uBytes - PAD_HEADER) % PAD_FINGER_BYTES)
+	{
+		return;
+	}
+	int iX[PAD_FINGERS];
+	int iY[PAD_FINGERS];
+	uint uFingers = 0;
+	for(uint uAt = PAD_HEADER; uAt < uBytes && uFingers < PAD_FINGERS; uAt += PAD_FINGER_BYTES)
+	{
+		if(Word(pData + uAt + PAD_TOUCH))
+		{
+			iX[uFingers] = Word(pData + uAt + PAD_X);
+			iY[uFingers] = Word(pData + uAt + PAD_Y);
+			uFingers++;
+		}
+	}
+
+	//The button is the one that it was when it was pressed, also when fingers come or go while it is held.
+	byte uButtons = pData[PAD_BUTTON] ? (pInput->uButtons ? pInput->uButtons : (uFingers >= 2) ? 2 : 1) : 0;
+
+	//The finger that moved furthest. With other fingers than before, there is nothing to compare with.
+	int iMoveX = 0;
+	int iMoveY = 0;
+	if(uFingers == pInput->uFingers)
+	{
+		for(uint uFinger = 0; uFinger < uFingers; uFinger++)
+		{
+			const int iDx = iX[uFinger] - pInput->iFingerX[uFinger];
+			const int iDy = iY[uFinger] - pInput->iFingerY[uFinger];
+			if(iDx * iDx + iDy * iDy > iMoveX * iMoveX + iMoveY * iMoveY)
+			{
+				iMoveX = iDx;
+				iMoveY = iDy;
+			}
+		}
+	}
+	pInput->uFingers = uFingers;
+	memcpy(pInput->iFingerX, iX, uFingers * sizeof(int));
+	memcpy(pInput->iFingerY, iY, uFingers * sizeof(int));
+
+	int iRight = 0;
+	int iDown = 0;
+	int iWheel = 0;
+	if(uFingers >= 2 && !uButtons)
+	{
+		//The text follows the fingers, as on a Mac.
+		pInput->iScroll += iMoveY;
+		iWheel = -(pInput->iScroll / PAD_SCROLL_STEP);
+		pInput->iScroll %= PAD_SCROLL_STEP;
+	}
+	else{
+		pInput->iScroll = 0;
+		iRight = Pixels(iMoveX, &pInput->iRestX);
+		iDown = Pixels(-iMoveY, &pInput->iRestY);
+	}
+	if(iRight || iDown || iWheel || uButtons != pInput->uButtons)
+	{
+		pInput->uButtons = uButtons;
+		Mouse->HandleMovement(iRight, iDown, uButtons, iWheel);
+		PS2Controller::WakeWaiters();
+	}
+}
+
+//Asks the touchpad to send its fingers.
+static bool StartTouchpad(INPUT *pInput)
+{
+	USBDEVICE *pDevice = pInput->pDevice;
+	byte uMode[PAD_MODE_BYTES];
+	if(UsbControl(pDevice, USB_IN | USB_CLASS_INTERFACE, HID_GET_REPORT, PAD_MODE_REPORT, 0, uMode, sizeof(uMode)) != sizeof(uMode))
+	{
+		return false;
+	}
+	//Only asking for the fingers is accepted, but the pad stays a mouse. It has to be told to be a mouse first.
+	uMode[0] = PAD_MODE_MOUSE;
+	(void)UsbControl(pDevice, USB_CLASS_INTERFACE, HID_SET_REPORT, PAD_MODE_REPORT, 0, uMode, sizeof(uMode));
+	Sleep(50);
+	uMode[0] = PAD_MODE_FINGERS;
+	return UsbControl(pDevice, USB_CLASS_INTERFACE, HID_SET_REPORT, PAD_MODE_REPORT, 0, uMode, sizeof(uMode)) == sizeof(uMode);
+}
+
 //A report arrived, or it failed. With HOST::Lock.
 static void Reported(USBTRANSFER *pTransfer)
 {
@@ -449,7 +622,11 @@ static void Reported(USBTRANSFER *pTransfer)
 	pInput->uErrors = 0;
 	const byte *pData = pTransfer->pData;
 	uint uBytes = pTransfer->uMoved;
-	if(uBytes > (pInput->bNumbers ? 1u : 0u))
+	if(pInput->bTouchpad)
+	{
+		HandleTouchpad(pInput, pData, uBytes);
+	}
+	else if(uBytes > (pInput->bNumbers ? 1u : 0u))
 	{
 		const byte uReport = pInput->bNumbers ? *pData++ : 0;
 		uBytes -= pInput->bNumbers ? 1 : 0;
@@ -520,6 +697,18 @@ static void AddInput(INPUT *pInput, PARSER *pParser, uint uKind)
 	const ITEMSTATE *pNow = &pParser->Now;
 	const uint uBit = pParser->uInputBits[pNow->uReport];
 	pParser->uInputBits[pNow->uReport] += pNow->uSize * pNow->uCount;
+	if(pInput->pDevice->uVendor == VENDOR_APPLE && (uKind & FIELD_VARIABLE) && !(uKind & FIELD_CONSTANT))
+	{
+		for(uint uIndex = 0; uIndex < pNow->uCount && uIndex < 256; uIndex++)
+		{
+			const uint uUsage = UsageOf(pParser, uIndex);
+			if(uUsage == USAGE_FN || uUsage == USAGE_FN_OTHER)
+			{
+				pInput->iFnBit = uBit + uIndex * pNow->uSize;
+				pInput->uFnReport = pNow->uReport;
+			}
+		}
+	}
 	if((uKind & FIELD_CONSTANT) || !pNow->uSize || pNow->uSize > 32)
 	{
 		return;
@@ -779,6 +968,12 @@ static uint PrepareReports(INPUT *pInput, const USBINTERFACE *pInterface)
 
 bool UsbInput_Attach(USBDEVICE *pDevice, const USBINTERFACE *pInterface)
 {
+	//The touchpad of a MacBook has two interfaces: the fingers come from one, and the other one says it is a mouse, which is not used.
+	const bool bPadDevice = pDevice->uVendor == VENDOR_APPLE && pDevice->uProduct >= PAD_FIRST_PRODUCT && pDevice->uProduct <= PAD_LAST_PRODUCT;
+	if(bPadDevice && pInterface->uProtocol == HID_BOOT_MOUSE)
+	{
+		return true;
+	}
 	INPUT *pInput = (INPUT *)calloc(sizeof(INPUT), 1);
 	if(!pInput)
 	{
@@ -787,17 +982,21 @@ bool UsbInput_Attach(USBDEVICE *pDevice, const USBINTERFACE *pInterface)
 	pInput->pDevice = pDevice;
 	pInput->uInterface = pInterface->uNumber;
 	pInput->uLedsSent = ~0u;
+	pInput->iFnBit = -1;
 	for(uint uLed = 0; uLed < 3; uLed++)
 	{
 		pInput->iLedBits[uLed] = -1;
 	}
-	const uint uLongest = pInterface->InterruptIn.uMaxPacket ? PrepareReports(pInput, pInterface) : 0;
+	pInput->bTouchpad = bPadDevice && pInterface->InterruptIn.uEndpoint == PAD_ENDPOINT;
+	pInput->bMouse = pInput->bTouchpad;
+	const uint uLongest = pInput->bTouchpad ? PAD_BYTES : pInterface->InterruptIn.uMaxPacket ? PrepareReports(pInput, pInterface) : 0;
 	if(!uLongest || !(pInput->Report.pData = UsbPages(1)))
 	{
 		free(pInput);
 		return false;
 	}
-	(void)UsbControl(pDevice, USB_CLASS_INTERFACE, HID_SET_IDLE, 0, pInput->uInterface, NULL, 0); //Only a report when something has changed. Some do not know that.
+	if(!pInput->bTouchpad)
+		(void)UsbControl(pDevice, USB_CLASS_INTERFACE, HID_SET_IDLE, 0, pInput->uInterface, NULL, 0); //Only a report when something has changed. Some do not know that.
 	if(!UsbOpen(&pInput->Pipe, pDevice, &pInterface->InterruptIn) || !UsbAddFunction(pDevice, UsbInput_Detach, pInput))
 	{
 		UsbClose(&pInput->Pipe);
@@ -813,6 +1012,10 @@ bool UsbInput_Attach(USBDEVICE *pDevice, const USBINTERFACE *pInterface)
 	pInput->Report.pContext = pInput;
 	pInput->pNext = gInputs;
 	gInputs = pInput;
+	if(pInput->iFnBit >= 0)
+	{
+		Serial->Log("USB: the keyboard has an Fn key, F1 and F2 set the brightness.");
+	}
 	Serial->Log("USB: a %s%s, %04x:%04x.", pInput->bKeyboard ? "keyboard" : "mouse", (pInput->bKeyboard && pInput->bMouse) ? " with a mouse" : "",
 		(uint)pDevice->uVendor, (uint)pDevice->uProduct);
 	if(pInput->bMouse && Mouse->Arrived())
@@ -820,6 +1023,11 @@ bool UsbInput_Attach(USBDEVICE *pDevice, const USBINTERFACE *pInterface)
 		Desktops::MouseArrived();
 	}
 	(void)UsbSubmit(&pInput->Report);
+	if(pInput->bTouchpad)
+	{
+		pInput->uAskedAt = GetTickCount();
+		Serial->Log(StartTouchpad(pInput) ? "USB: the touchpad is asked for its fingers." : "USB: the touchpad can not be asked for its fingers.");
+	}
 	return true;
 }
 
@@ -885,6 +1093,14 @@ void UsbInput::Work(void)
 				Serial->Log("USB: a %s does not work anymore.", pInput->bKeyboard ? "keyboard" : "mouse");
 				ReleaseKeys(pInput);
 			}
+		}
+		//It still is a mouse: ask again.
+		if(pInput->bAsMouse && pInput->uSwitches < PAD_TRIES && GetTickCount() - pInput->uAskedAt >= 1000)
+		{
+			pInput->uSwitches++;
+			pInput->uAskedAt = GetTickCount();
+			pInput->bAsMouse = false;
+			(void)StartTouchpad(pInput);
 		}
 		const uint uLeds = gLeds;
 		if(pInput->bLeds && pInput->uLedsSent != uLeds)
