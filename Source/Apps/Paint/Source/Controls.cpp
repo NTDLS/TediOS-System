@@ -43,7 +43,6 @@ static const uint gColors[] = {
 
 PaintView::PaintView(void)
 {
-	this->SetPointer(POINTER_CROSS);
 	this->pDrawing = NULL;
 	this->uTool = TOOL_PENCIL;
 	this->iLineWidth = 1;
@@ -54,6 +53,18 @@ PaintView::PaintView(void)
 	this->uButton = 0;
 	this->iStartX = this->iStartY = 0;
 	this->iLastX = this->iLastY = 0;
+}
+
+uint PaintView::PointerAt(int, int)
+{
+	switch(this->uTool)
+	{
+		case TOOL_PENCIL:	return POINTER_PENCIL;
+		case TOOL_ERASER:	return POINTER_ERASER;
+		case TOOL_FILL:		return POINTER_FILL;
+		case TOOL_PICK:		return POINTER_DROPPER;
+		default:			return POINTER_CROSS;	//The shapes, that start at a point.
+	}
 }
 
 void PaintView::Refresh(void)

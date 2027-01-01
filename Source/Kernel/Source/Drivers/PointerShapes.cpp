@@ -66,6 +66,42 @@ static const byte sFileHelp[] = {
 static const byte sFileUp[] = {
 #embed "Pointers/Up.cur"
 };
+static const byte sFilePencil[] = {
+#embed "Pointers/Pencil.cur"
+};
+static const byte sFileFill[] = {
+#embed "Pointers/Fill.cur"
+};
+static const byte sFileDropper[] = {
+#embed "Pointers/Dropper.cur"
+};
+static const byte sFileEraser[] = {
+#embed "Pointers/Eraser.cur"
+};
+static const byte sFileGrabOpen[] = {
+#embed "Pointers/GrabOpen.cur"
+};
+static const byte sFileGrabClosed[] = {
+#embed "Pointers/GrabClosed.cur"
+};
+static const byte sFileZoomIn[] = {
+#embed "Pointers/ZoomIn.cur"
+};
+static const byte sFileZoomOut[] = {
+#embed "Pointers/ZoomOut.cur"
+};
+static const byte sFileSplitColumn[] = {
+#embed "Pointers/SplitColumn.cur"
+};
+static const byte sFileSplitRow[] = {
+#embed "Pointers/SplitRow.cur"
+};
+static const byte sFileDragCopy[] = {
+#embed "Pointers/DragCopy.cur"
+};
+static const byte sFileDragLink[] = {
+#embed "Pointers/DragLink.cur"
+};
 
 typedef struct _tag_Built_In_Shape {
 	const char *sName;
@@ -89,6 +125,18 @@ static const BUILTINSHAPE gBuiltIn[POINTER_COUNT] = {
 	{ "Cross", sFileCross, sizeof(sFileCross) },
 	{ "Help", sFileHelp, sizeof(sFileHelp) },
 	{ "Up", sFileUp, sizeof(sFileUp) },
+	{ "Pencil", sFilePencil, sizeof(sFilePencil) },
+	{ "Fill", sFileFill, sizeof(sFileFill) },
+	{ "Dropper", sFileDropper, sizeof(sFileDropper) },
+	{ "Eraser", sFileEraser, sizeof(sFileEraser) },
+	{ "GrabOpen", sFileGrabOpen, sizeof(sFileGrabOpen) },
+	{ "GrabClosed", sFileGrabClosed, sizeof(sFileGrabClosed) },
+	{ "ZoomIn", sFileZoomIn, sizeof(sFileZoomIn) },
+	{ "ZoomOut", sFileZoomOut, sizeof(sFileZoomOut) },
+	{ "SplitColumn", sFileSplitColumn, sizeof(sFileSplitColumn) },
+	{ "SplitRow", sFileSplitRow, sizeof(sFileSplitRow) },
+	{ "DragCopy", sFileDragCopy, sizeof(sFileDragCopy) },
+	{ "DragLink", sFileDragLink, sizeof(sFileDragLink) },
 };
 
 static POINTERSHAPE gShapes[POINTER_COUNT];

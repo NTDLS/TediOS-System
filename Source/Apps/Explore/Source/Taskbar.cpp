@@ -588,7 +588,7 @@ void Taskbar::OpenPath(const char *sPath)
 
 void Taskbar::OnTaskOver(Component *pSender)
 {
-	this->SetDragEffect(DRAG_COPY);
+	this->SetDragEffect(DRAG_LINK);
 }
 
 void Taskbar::OnTaskDrop(Component *pSender)

@@ -219,6 +219,7 @@ private:
 	uint uPointerShown;		//What the kernel has, POINTER_*.
 	void UpdatePointer(const MOUSEEVENT *pMouse);
 	void ShowPointer(uint uShape);
+	uint DragPointer(void);							//What the pointer looks like while dragging.
 	Control *pMouseOwner;	//SetMouseOwner()
 	Control *pCapture;		//A button was pressed on it, and is still down.
 	bool bCaptureLeft;		//With the left button.

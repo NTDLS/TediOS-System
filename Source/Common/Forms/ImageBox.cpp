@@ -27,6 +27,7 @@ ImageBox::ImageBox(void)
 	this->iZoom = IMAGEBOX_ACTUAL;
 	this->bFit = false;
 	this->bPanning = false;
+	this->bGrabbed = false;
 	this->iPanX = 0;
 	this->iPanY = 0;
 	this->SetTabStop(true);
@@ -302,6 +303,22 @@ void ImageBox::OnMouseDown(const MOUSEEVENT *pMouse)
 	this->Focus();
 	this->iPanX = pMouse->iX;
 	this->iPanY = pMouse->iY;
+	this->bGrabbed = this->bPanning && (pMouse->uButtons & MOUSEBUTTON_LEFT);
+}
+
+void ImageBox::OnMouseUp(const MOUSEEVENT *pMouse)
+{
+	this->bGrabbed = this->bGrabbed && (pMouse->uButtons & MOUSEBUTTON_LEFT);
+}
+
+//A hand, when there is something to drag it to.
+uint ImageBox::PointerAt(int iX, int iY)
+{
+	if(this->bPanning && (this->Horizontal.Visible() || this->Vertical.Visible()))
+	{
+		return this->bGrabbed ? POINTER_GRABBING : POINTER_GRAB;
+	}
+	return Control::PointerAt(iX, iY);
 }
 
 void ImageBox::OnMouseMove(const MOUSEEVENT *pMouse)

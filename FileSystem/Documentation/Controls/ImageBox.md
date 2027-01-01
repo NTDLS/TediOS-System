@@ -74,7 +74,7 @@ extern "C" int ApplicationMain(void)
 | `void SetZoom(int iZoom)` | The zoom in eighths: 8 is 100%. The middle stays in the middle |
 | `void ZoomIn()`<br>`void ZoomOut()` | Twice as large, or half |
 | `int Percent()` | The zoom as a percentage, also when it fits |
-| `void SetPanning(bool bPanning)` | The left button drags the picture around, and the wheel zooms without Ctrl. `false` by default |
+| `void SetPanning(bool bPanning)` | The left button drags the picture around, and the wheel zooms without Ctrl. The pointer is a hand over a picture that is larger than the control. `false` by default |
 | `Rect ImageRect()` | Where the image is in the control, with the parts that can not be seen |
 | `bool PixelAt(int iX, int iY, int *pX, int *pY)` | The pixel of the image at a place in the control. `false` if that is beside the image. The pixel is then outside of it, which is useful for a line that is drawn past the edge |
 | `ZoomChanged` | Event: the zoom changed |

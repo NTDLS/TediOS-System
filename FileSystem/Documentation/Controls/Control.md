@@ -117,6 +117,7 @@ Every event is an [EventHandler](../Forms/Events.md). Handlers get the control a
 | `DRAG_NONE` (0) | Nothing |
 | `DRAG_COPY` (1) | Copies |
 | `DRAG_MOVE` (2) | Moves |
+| `DRAG_LINK` (3) | Opens or refers to it, and leaves it as it is |
 
 ## Defaults
 

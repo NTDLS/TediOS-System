@@ -119,7 +119,7 @@ The control under the mouse gets the same events, in whichever form it is, when 
 ```cpp
 void OnDragOver(Component *pSender)
 {
-	this->SetDragEffect(DRAG_COPY);
+	this->SetDragEffect(DRAG_LINK);
 	this->SetDragText("Open it here");			//At the pointer.
 }
 
@@ -150,7 +150,7 @@ The kernel sends the mouse to the form under the pointer meanwhile, see [`Deskto
 | `uint DragButton()` | `MOUSEBUTTON_LEFT` or `MOUSEBUTTON_RIGHT` |
 | `int DragX()`<br>`int DragY()` | The mouse, in the control under it |
 | `uint DragModifiers()` | The `KEYMOD_*` that are down: `KEYMOD_CTRL` and `KEYMOD_SHIFT` |
-| `void SetDragEffect(uint uEffect)`<br>`uint DragEffect()` | `DRAG_NONE`, `DRAG_COPY` or `DRAG_MOVE` |
+| `void SetDragEffect(uint uEffect)`<br>`uint DragEffect()` | `DRAG_NONE`, `DRAG_COPY`, `DRAG_MOVE` or `DRAG_LINK`. The pointer shows which; with the right button it stays the arrow |
 
 ## Members of the controls
 
@@ -182,7 +182,7 @@ The menu is still open when the handler returns, so remember what was dropped, a
 
 ## Good to know
 
-- There is no special mouse pointer while dragging. `SetDragText()` says what a drop would do.
+- The pointer shows what a drop would do: a sign when nothing would happen, and otherwise the one of the [drag effect](../API/Mouse.md#pointer-shapes). `SetDragText()` says more.
 - With several items selected, pressing one of them keeps the selection, so that all can be dragged.
 - A control of your own raises `ItemDrag` when its `OnMouseDown()` sets `bItemPressed`. Override `OnDragOver()` and `OnDragLeave()`, and
   use `DropShown()` in `OnPaint()`, to display where a drop goes.

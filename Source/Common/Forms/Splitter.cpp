@@ -89,7 +89,7 @@ void Splitter::ReservedSplitter2(void) {}
 
 uint Splitter::PointerAt(int , int )
 {
-	return this->bVertical ? POINTER_SIZEWE : POINTER_SIZENS;
+	return this->bVertical ? POINTER_SPLITCOLUMN : POINTER_SPLITROW;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////

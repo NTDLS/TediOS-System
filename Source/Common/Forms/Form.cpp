@@ -1020,7 +1020,7 @@ void Form::HandleEvent(const FORMEVENT *pEvent)
 			this->HandleDrag(pEvent);
 			if(pEvent->uType == FORMEVENT_DRAG)
 			{
-				this->ShowPointer((this->uDragEffect == DRAG_NONE) ? POINTER_NOTALLOWED : POINTER_ARROW);
+				this->ShowPointer(this->DragPointer());
 			}
 			else{
 				this->ShowPointer(POINTER_ARROW);
@@ -1138,13 +1138,27 @@ const char *const *Form::DragFiles(void)
 }
 
 //While files are dragged, this comes instead of the mouse. The form can be the one that they are dragged from, or any other.
+//With the right button, a menu asks what the drop does.
+uint Form::DragPointer(void)
+{
+	if(this->uDragEffect == DRAG_NONE)
+	{
+		return POINTER_NOTALLOWED;
+	}
+	if(this->uDragButton == MOUSEBUTTON_RIGHT)
+	{
+		return POINTER_ARROW;
+	}
+	return (this->uDragEffect == DRAG_COPY) ? POINTER_DRAGCOPY : (this->uDragEffect == DRAG_LINK) ? POINTER_DRAGLINK : POINTER_ARROW;
+}
+
 //What the pointer looks like, after the mouse did something.
 void Form::UpdatePointer(const MOUSEEVENT *pMouse)
 {
 	uint uShape = POINTER_ARROW;
 	if(this->bDragging)
 	{
-		uShape = (this->uDragEffect == DRAG_NONE) ? POINTER_NOTALLOWED : POINTER_ARROW;
+		uShape = this->DragPointer();
 	}
 	else{
 		const uint uHit = (this->uFrameAction != HIT_NONE) ? this->uFrameAction
@@ -1267,7 +1281,7 @@ void Form::DragTo(const MOUSEEVENT *pMouse)
 		pUnder->DragOver.Raise(pUnder);
 		if(bForForm)
 		{
-			this->uDragEffect = DRAG_COPY;
+			this->uDragEffect = DRAG_LINK;
 			this->SetDragText("Open");
 		}
 		pUnder->Invalidate();

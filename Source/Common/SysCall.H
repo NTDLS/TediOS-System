@@ -1017,7 +1017,19 @@ typedef struct _tag_Graphics_Image {
 #define POINTER_CROSS	11		//To point at a pixel.
 #define POINTER_HELP	12		//What is this?
 #define POINTER_UP		13		//An arrow that points up.
-#define POINTER_COUNT			14
+#define POINTER_PENCIL	14		//Draws freehand.
+#define POINTER_FILL	15		//Fills an area.
+#define POINTER_DROPPER	16		//Picks a color.
+#define POINTER_ERASER	17		//Erases.
+#define POINTER_GRAB	18		//An open hand: it can be dragged around.
+#define POINTER_GRABBING	19		//A closed hand: it is dragged around.
+#define POINTER_ZOOMIN	20		//A click zooms in.
+#define POINTER_ZOOMOUT	21		//A click zooms out.
+#define POINTER_SPLITCOLUMN	22		//The line between two columns, or an upright splitter.
+#define POINTER_SPLITROW	23		//A level splitter.
+#define POINTER_DRAGCOPY	24		//A drop copies.
+#define POINTER_DRAGLINK	25		//A drop opens or refers to it.
+#define POINTER_COUNT			26
 
 //Flags of a form.
 #define FORM_BOTTOM				0x0001	//Always below the others, like the background of Desktop.

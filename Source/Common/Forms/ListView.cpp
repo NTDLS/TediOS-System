@@ -1003,7 +1003,7 @@ void ListView::ReservedListView4(void) {}
 
 uint ListView::PointerAt(int iX, int iY)
 {
-	return (this->iSizing >= 0 || this->BorderAt(iX, iY) >= 0) ? POINTER_SIZEWE : Control::PointerAt(iX, iY);
+	return (this->iSizing >= 0 || this->BorderAt(iX, iY) >= 0) ? POINTER_SPLITCOLUMN : Control::PointerAt(iX, iY);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////

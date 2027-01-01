@@ -61,6 +61,7 @@ protected:
 	virtual void OnMouseUp(const MOUSEEVENT *pMouse);
 	virtual void OnMouseLeave(void);
 	virtual bool OnKeyDown(const KEYPRESS *pKey);
+	virtual uint PointerAt(int iX, int iY);	//The one of uTool.
 
 private:
 	void Draw(bool bFirst, bool bShift);	//To iPixelX and iPixelY.

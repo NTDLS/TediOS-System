@@ -11,7 +11,8 @@
 
     The application owns the image. It calls ImageChanged() when the image has another size, and InvalidateImage() when only pixels
         changed. Transparent parts display a pattern of gray squares.
-    The wheel scrolls, and zooms with Ctrl. With SetPanning(true) it always zooms, and the left button drags the picture around.
+    The wheel scrolls, and zooms with Ctrl. With SetPanning(true) it always zooms, and the left button drags the picture around. The pointer is
+        then a hand over a picture that is larger than the control.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -55,6 +56,8 @@ protected:
 	virtual void OnResize(void);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
 	virtual void OnMouseMove(const MOUSEEVENT *pMouse);
+	virtual void OnMouseUp(const MOUSEEVENT *pMouse);
+	virtual uint PointerAt(int iX, int iY);
 	virtual bool OnMouseWheel(const MOUSEEVENT *pMouse);
 	virtual bool OnKeyDown(const KEYPRESS *pKey);
 
@@ -71,6 +74,7 @@ private:
 	int iZoom;
 	bool bFit;
 	bool bPanning;
+	bool bGrabbed;			//The left button drags it now.
 	int iPanX;				//The last place of the mouse while it drags the picture.
 	int iPanY;
 	ScrollBar Horizontal;

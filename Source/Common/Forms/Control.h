@@ -43,6 +43,7 @@ class ApplicationLoop;
 #define DRAG_NONE		0
 #define DRAG_COPY		1
 #define DRAG_MOVE		2
+#define DRAG_LINK		3	//It is opened or referred to, and stays as it is.
 
 #define COLOR_PARENT	0xFF000000u	//The color of the parent: the default BackColor.
 

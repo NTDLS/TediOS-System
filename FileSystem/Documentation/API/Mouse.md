@@ -64,8 +64,8 @@ A press is `(uChanged & uButtons & MOUSEBUTTON_LEFT)`, a release is `(uChanged &
 
 ## Pointer shapes
 
-The pointer of a form changes by itself: an I-beam over text, a double arrow over the frame of a form, a splitter or the line between two columns,
-a hand over a link, and a sign when files can not be dropped. A control of your own uses [`SetPointer()` or `PointerAt()`](../Controls/Control.md).
+The pointer of a form changes by itself: an I-beam over text, a double arrow over the frame of a form, a divider over a splitter or the line between
+two columns, a hand over a link, and what a drop does while something is dragged. A control of your own uses [`SetPointer()` or `PointerAt()`](../Controls/Control.md).
 Without forms, the pointer is the arrow.
 
 | Shape | Value | File | Where the forms use it |
@@ -75,19 +75,31 @@ Without forms, the pointer is the arrow.
 | `POINTER_HAND` | 2 | `Hand.cur` | Links in MarkDown |
 | `POINTER_BUSY` | 3 | `Busy.cur` | [`Form::SetBusy()`](../Forms/Form.md) |
 | `POINTER_WORKING` | 4 | `Working.cur` | Only when you set it |
-| `POINTER_SIZEWE` | 5 | `SizeWE.cur` | Frames, splitters, columns |
-| `POINTER_SIZENS` | 6 | `SizeNS.cur` | Frames and splitters |
+| `POINTER_SIZEWE` | 5 | `SizeWE.cur` | Frames |
+| `POINTER_SIZENS` | 6 | `SizeNS.cur` | Frames |
 | `POINTER_SIZENWSE` | 7 | `SizeNWSE.cur` | Corners of a frame |
 | `POINTER_SIZENESW` | 8 | `SizeNESW.cur` | Corners of a frame |
 | `POINTER_MOVE` | 9 | `Move.cur` | Only when you set it |
 | `POINTER_NOTALLOWED` | 10 | `NotAllowed.cur` | A drag over something that does not take it |
-| `POINTER_CROSS` | 11 | `Cross.cur` | The picture in Paint |
+| `POINTER_CROSS` | 11 | `Cross.cur` | The line, rectangle and ellipse of Paint |
 | `POINTER_HELP` | 12 | `Help.cur` | Only when you set it |
 | `POINTER_UP` | 13 | `Up.cur` | Only when you set it |
+| `POINTER_PENCIL` | 14 | `Pencil.cur` | The pencil of Paint |
+| `POINTER_FILL` | 15 | `Fill.cur` | Fill in Paint |
+| `POINTER_DROPPER` | 16 | `Dropper.cur` | The color picker of Paint |
+| `POINTER_ERASER` | 17 | `Eraser.cur` | The eraser of Paint |
+| `POINTER_GRAB` | 18 | `GrabOpen.cur` | A picture that can be dragged around, as in ImageView |
+| `POINTER_GRABBING` | 19 | `GrabClosed.cur` | The same, while it is dragged |
+| `POINTER_ZOOMIN` | 20 | `ZoomIn.cur` | Only when you set it |
+| `POINTER_ZOOMOUT` | 21 | `ZoomOut.cur` | Only when you set it |
+| `POINTER_SPLITCOLUMN` | 22 | `SplitColumn.cur` | The lines between columns, upright splitters |
+| `POINTER_SPLITROW` | 23 | `SplitRow.cur` | Level splitters |
+| `POINTER_DRAGCOPY` | 24 | `DragCopy.cur` | A drag that copies |
+| `POINTER_DRAGLINK` | 25 | `DragLink.cur` | A drag that opens something |
 
 The shapes are in the kernel. To replace some, put `.cur` files with the names above in a directory, and choose it on the *Mouse* tab of
 [Preferences](../Guide/Desktop.md#preferences), or with [`pointers`](Preferences.md). A file can be up to 32 x 32 pixels, with 1, 4, 8, 24 or 32 bits.
-Pictures stored as PNG are not read. A shape without a usable file stays the one of the kernel. A Remote Desktop client always shows its own arrow.
+Pictures stored as PNG are not read. A shape without a usable file stays the one of the kernel. A Remote Desktop client shows its own arrow, and gets these pictures for the other shapes.
 
 ## Looking around
 
