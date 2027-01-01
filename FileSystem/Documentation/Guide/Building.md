@@ -157,7 +157,7 @@ files with `#pragma GCC optimize`, which draw, encrypt or calculate hashes. The 
 | `Build.bat [debug] [clean]`, in `TightOS-System` | Builds the kernel and the applications of `TightOS-System`. No images |
 | `BuildImages.bat [debug] [clean]` | Builds `TightOS-System` and all repositories next to it, except those with [a setup](#setups-of-other-repositories), and makes the images |
 | `BuildEverything.bat [debug] [clean]` | `BuildImages.bat`, and then the [setups](#setups-of-other-repositories). With `debug`, only the images |
-| `BuildSetups.bat [clean]` | Builds `TightOS-System` and every repository with a [setup](#setups-of-other-repositories), and makes the setups |
+| `BuildSetups.bat [clean]` | Builds `TightOS-System` and every repository with a [setup](#setups-of-other-repositories), and makes the setups. Copies them to `Setups` in `TightOS-Build` |
 | `ImageEverything.bat [debug]` | Makes the images with all of them from what is built already, and compiles nothing: build what you changed first. After changing what a shared library offers, use `BuildImages.bat`, so that no application is left with the old one |
 | `BuildTools.bat [builders]` | Builds the [tools for Windows](#the-tools) into `Tools\Bin`. With `builders`, only `ApplicationBuilder`, `ImageBuilder` and `package`. The others only do this when a tool is missing: run it again after changing one, or one of the libraries `BuildTools`, `CodeTools`, `FormFiles` and `Text`, or for `package` `Setup` and `Zip` |
 | `BuildProject.bat <file> [options]` | Builds a [project or a solution](#the-project-of-an-application), in the configuration that you want, like `vdbuild` in TightOS |
@@ -390,7 +390,7 @@ A repository with a directory `Setup` is not part of TightOS as it is installed.
 BuildSetups.bat
 ```
 
-A setup takes files of TightOS, like the SDK and `SetupStub`, so TightOS is built first. `BuildSetups.bat` does that, and then each `Build.bat`. `BuildEverything.bat` makes the images too.
+A setup takes files of TightOS, like the SDK and `SetupStub`, so TightOS is built first. `BuildSetups.bat` does that, and then each `Build.bat`, and copies the setups to `TightOS-Build\Setups`. `BuildEverything.bat` makes the images too.
 
 | In `Setup` | What it is |
 |---|---|
