@@ -65,6 +65,7 @@
 #include "MainMenu.h"
 #include "StatusBar.h"
 #include "Panel.h"
+#include "Wizard.h"
 #include "Picture.h"
 #include "ImageBox.h"
 #include "ConsoleView.h"
