@@ -12,8 +12,7 @@ desktops and the drivers for disks, screens and keyboards are in it. The [driver
 | [Libraries](Libraries.md) | The files of applications and libraries, and how processes share libraries |
 | [Compatibility](Compatibility.md) | Applications on a newer TightOS: the version numbers, what may change, and how to add something |
 | [Scheduler](Scheduler-Design.md) | Threads, processes, waiting, and several CPUs |
-| [Kernel on every CPU](Multi-CPU-Kernel-Design.md) | Design: locks, the big kernel lock, and spreading the interrupts |
-| [A compiler in TightOS](Compiler-Design.md) | Design, not built yet: GCC inside of TightOS |
+| [Kernel on every CPU](Multi-CPU-Kernel-Design.md) | Locks, and the interrupts of the devices |
 | [Simple File System](SFS-Format.md) | The format of the disks |
 | [Disk cache](DiskCache.md) | What is read from the disks stays in memory, what is written waits there, `System\IOCache.yaml`, and syncing |
 | [Networking](Networking.md) | The network cards and TCP/IP |

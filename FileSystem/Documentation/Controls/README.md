@@ -34,6 +34,7 @@ Start with [Control](Control.md): what is there works on every other control.
 | [Splitter](Splitter.md) | A bar between two controls, to give one of them more room |
 | [PathBar](PathBar.md) | A path whose directories can be clicked, or typed with completion |
 | [Panel](Panel.md) | Holds other controls, with or without a border |
+| [Wizard](Wizard.md) | Pages that are gone through one after the other, like in a setup |
 | [ProgressBar](ProgressBar.md) | How far something is |
 | [LineChart](LineChart.md) | A value that changes with the time |
 | [ScrollBar](ScrollBar.md) | For a control that displays a part of something larger |

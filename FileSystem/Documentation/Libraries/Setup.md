@@ -143,7 +143,8 @@ The compiler stops at a mistake, and warns about a `run_after`, an application o
 
 ## The setup
 
-Three pages: what it is, with the license (*Next* or *Agree*); the options (*Install*); and *Run* and *Open the readme* (*Finish*).
+A [Wizard](../Controls/Wizard.md) of three pages: what it is, with the license (*Next* or *Agree*); the options (*Install*); and *Run* and
+*Open the readme* (*Finish*). The title is `Setup - {name} {version}`, and the title bar and the task bar have the `icon` of the script.
 
 `{Name}-Setup.bxe /silent` installs right away, with all shortcuts and without asking about the license. It has forms, so on a desktop the shell does not
 wait for it, and what it prints is not seen. `\apps\addremove\addremove /remove {Name}` is the same for removing, and keeps the data.
