@@ -1,13 +1,18 @@
 @ECHO OFF
-REM Builds everything, then starts the boot CD in Bochs.
+REM Builds the images (BuildImages.bat), then starts the boot CD in Bochs.
 REM With "debug", it is the Debug build instead of Release, see Build.bat.
 SETLOCAL
 CD /D "%~dp0"
 SET PATH=%PATH%;C:\Program Files\Bochs-3.1
+WHERE bochs.exe >NUL 2>NUL
+IF ERRORLEVEL 1 (
+	Echo Bochs is missing: install Bochs 3.1, or put bochs.exe in the PATH.
+	GOTO Failed
+)
 
 SET CD_IMAGE=../../Images/TightOS.iso
 FOR %%W IN (release %*) DO IF /I "%%~W"=="debug" SET CD_IMAGE=../../Images/Debug/TightOS.iso
-CALL "%~dp0BuildEverything.bat" %* || GOTO Failed
+CALL "%~dp0BuildImages.bat" %* || GOTO Failed
 
 REM Empty disks, not formatted. The cylinders, heads and sectors must be the same as in Bochs.bxrc.
 CD Emulators\BOCHS

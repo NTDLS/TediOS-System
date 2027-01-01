@@ -1,14 +1,16 @@
 @ECHO OFF
-REM Builds TightOS together with the repositories next to it, like TightOS-Games, and makes the images with all of it, see
-REM Source\Common\FindRepositories.bat. Without any, this is the same as Build.bat. Those with a directory Setup are left out.
+REM Builds all of TightOS: the images, see BuildImages.bat, and then the setups of the repositories next to it that are not on them, see
+REM BuildSetups.bat. That takes far longer than the images alone, most of all the first time.
 REM   BuildEverything.bat [debug] [clean]
-REM With "debug", it is the Debug build instead of Release, see Build.bat.
+REM With "debug", it is the Debug build instead of Release, see Build.bat. That only makes the images: setups are only made of the Release build.
 SETLOCAL
 
 SET CONFIGURATION=
 FOR %%W IN (release %*) DO IF /I "%%~W"=="debug" SET CONFIGURATION=debug
-CALL "%~dp0Source\Common\FindRepositories.bat"
-IF DEFINED OTHERS ECHO Building TightOS with%NAMES%...
-CALL "%~dp0Source\Common\BuildRepositories.bat" %* "%~dp0." %OTHERS% || EXIT /B 1
-CALL "%~dp0Images\Build.bat" %CONFIGURATION% %OTHERS%
+CALL "%~dp0BuildImages.bat" %* || EXIT /B 1
+IF DEFINED CONFIGURATION (
+	ECHO Setups are only made of the Release build.
+	EXIT /B 0
+)
+CALL "%~dp0Source\Common\BuildSetupRepositories.bat" %*
 EXIT /B %ERRORLEVEL%

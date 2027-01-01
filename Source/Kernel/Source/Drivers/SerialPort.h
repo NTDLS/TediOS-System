@@ -21,7 +21,7 @@
 //*** THE SWITCH FOR THE LOG ON THE SERIAL PORT ***
 //	1: the kernel sends its log to COM1, in Release and in Debug. This is the default.
 //	0: it does not, and the code, the buffer and the thread for that are not compiled. TightOS.log of the emulators stays empty then.
-//	After changing it, run Source\Kernel\Build.bat and Images\Build.bat, or BuildEverything.bat.
+//	After changing it, run Source\Kernel\Build.bat and Images\Build.bat, or BuildImages.bat.
 //	Either way the log is also in memory, where mcpserv reads it, see KernelLog.h. Applications can use the ports either way too.
 #define KERNEL_LOG_TO_SERIAL	1
 

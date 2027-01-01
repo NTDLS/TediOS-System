@@ -92,8 +92,14 @@ Paths on these pages are those in `TightOS-System`, when they do not say another
 BuildEverything.bat
 ```
 
-That compiles the kernel and every application of `TightOS-System` and of the repositories next to it, and makes the images with all of them. `Build.bat` does the
-same with `TightOS-System` alone:
+That builds the images and then the [setups](#setups-of-other-repositories) of the other repositories, which takes far longer the first time. For the images alone:
+
+```bat
+BuildImages.bat
+```
+
+That compiles the kernel and every application of `TightOS-System` and of the repositories next to it that have no directory `Setup`, and makes the images with all of them.
+`Build.bat` does the same with `TightOS-System` alone:
 
 | File | What it is |
 |---|---|
@@ -143,15 +149,16 @@ files with `#pragma GCC optimize`, which draw, encrypt or calculate hashes. The 
 | File | What it does |
 |---|---|
 | `Build.bat [debug] [clean]` | Builds `TightOS-System`, but not the tools, and makes the images with it alone |
-| `BuildEverything.bat [debug] [clean]` | The same with all repositories next to it, except those with [a setup](#setups-of-other-repositories) |
+| `BuildImages.bat [debug] [clean]` | The same with all repositories next to it, except those with [a setup](#setups-of-other-repositories) |
+| `BuildEverything.bat [debug] [clean]` | `BuildImages.bat`, and then the [setups](#setups-of-other-repositories). With `debug`, only the images |
 | `BuildSetups.bat [clean]` | Builds `TightOS-System` and every repository with a [setup](#setups-of-other-repositories), and makes the setups |
-| `ImageEverything.bat [debug]` | Makes the images with all of them from what is built already, and compiles nothing: build what you changed first. After changing what a shared library offers, use `BuildEverything.bat`, so that no application is left with the old one |
-| `BuildTools.bat [builders]` | Builds the [tools for Windows](#the-tools) into `Tools\Bin`. With `builders`, only `ApplicationBuilder` and `ImageBuilder`. The others only do this when a tool is missing: run it again after changing one, or one of the libraries `BuildTools`, `CodeTools`, `FormFiles` and `Text`, or for `package` `Setup` and `Zip` |
+| `ImageEverything.bat [debug]` | Makes the images with all of them from what is built already, and compiles nothing: build what you changed first. After changing what a shared library offers, use `BuildImages.bat`, so that no application is left with the old one |
+| `BuildTools.bat [builders]` | Builds the [tools for Windows](#the-tools) into `Tools\Bin`. With `builders`, only `ApplicationBuilder`, `ImageBuilder` and `package`. The others only do this when a tool is missing: run it again after changing one, or one of the libraries `BuildTools`, `CodeTools`, `FormFiles` and `Text`, or for `package` `Setup` and `Zip` |
 | `BuildProject.bat <file> [options]` | Builds a [project or a solution](#the-project-of-an-application), in the configuration that you want, like `vdbuild` in TightOS |
-| `BuildAndRunHyperV.bat [debug]` | Builds everything and starts it in Hyper-V |
-| `BuildAndChangeCD.bat [debug]` | Builds everything and puts the new CD in the running Hyper-V machine |
-| `BuildAndRunVirtualBox.bat [debug]` | Builds everything and starts it in VirtualBox |
-| `BuildAndRunBOCHS.bat [debug]` | Builds everything and starts it in Bochs |
+| `BuildAndRunHyperV.bat [debug]` | Builds the images and starts them in Hyper-V |
+| `BuildAndChangeHyperVCD.bat [debug]` | Builds the images and puts the new CD in the running Hyper-V machine |
+| `BuildAndRunVirtualBox.bat [debug]` | Builds the images and starts them in VirtualBox |
+| `BuildAndRunBOCHS.bat [debug]` | Builds the images and starts them in Bochs |
 | `SendFile.bat <file> [port]` | Sends a file to TightOS over a serial port |
 | `Source\Apps\<Name>\Build.bat`<br>`Source\TestApps\<Name>\Build.bat` | Builds only that application, or what `BuildProject.bat` could with the same options. Not the images |
 | `Source\Kernel\Build.bat [debug]` | Builds only the kernel and its drivers. Not the images |
@@ -321,7 +328,7 @@ same directories:
 | `Source\Apps\<Name>` | The applications, each with a [project](#the-project-of-an-application) and a `Build.bat` that are no different. `Source\TestApps\<Name>` works too |
 | `Source\Common\<Name>` | Libraries of its own, if there are any. The applications name them like the others. The name must be a new one |
 | `Source\Common\BuildApplication.bat` | Passes everything on to TightOS, see below |
-| `Build.bat` | Builds all of it, like the one of `TightOS-Games`. `BuildEverything.bat` includes the directories that have it, and a name that starts with `TightOS-`, but [not those with a `Setup`](#setups-of-other-repositories) |
+| `Build.bat` | Builds all of it, like the one of `TightOS-Games`. `BuildImages.bat` includes the directories that have it, and a name that starts with `TightOS-`, but [not those with a `Setup`](#setups-of-other-repositories) |
 | `FileSystem` | Its part of the disk, see below |
 
 ```bat
@@ -364,20 +371,20 @@ Images\Build.bat ..\MyRepository ..\AnotherOne
 ```
 
 Directories that are in several of them become one, like `Apps`. A file can only be in one of them: the build fails and says which two there are. It also fails when an
-application of any of them has not been built. Without directories, the images have TightOS alone. So do those that `Build.bat` makes. `BuildEverything.bat` names all repositories next to it that have no directory `Setup`.
+application of any of them has not been built. Without directories, the images have TightOS alone. So do those that `Build.bat` makes. `BuildImages.bat` names all repositories next to it that have no directory `Setup`.
 
 With `debug` as the first word, a file in `Obj\Debug\FileSystem` of a repository takes the place of the same one in its `FileSystem`.
 
 ## Setups of other repositories
 
-A repository with a directory `Setup` is not part of TightOS as it is installed. `BuildEverything.bat` and `ImageEverything.bat` leave it out, and its own
+A repository with a directory `Setup` is not part of TightOS as it is installed. `BuildImages.bat` and `ImageEverything.bat` leave it out, and its own
 `Build.bat` makes a [setup](../Libraries/Setup.md) of it. Nothing else lists these repositories: a new one only needs the directory.
 
 ```bat
 BuildSetups.bat
 ```
 
-A setup takes files of TightOS, like the SDK and `SetupStub`, so TightOS is built first. `BuildSetups.bat` does that, and then each `Build.bat`.
+A setup takes files of TightOS, like the SDK and `SetupStub`, so TightOS is built first. `BuildSetups.bat` does that, and then each `Build.bat`. `BuildEverything.bat` makes the images too.
 
 | In `Setup` | What it is |
 |---|---|
@@ -480,10 +487,9 @@ TightOS builds itself: the kernel, all applications and libraries, the boot load
 ```bat
 cd \TightOS\TightOS-System
 BuildEverything.bat
-BuildSetups.bat
 ```
 
-`BuildEverything.bat` builds TightOS and makes the images, `BuildSetups.bat` the setups, with clangd and the Browser: that takes far longer.
+`BuildEverything.bat` builds TightOS and makes the images, and then the setups, with clangd and the Browser: those take far longer. `BuildImages.bat` stops before them.
 When the memory is not enough for the files that are compiled at once, those files are compiled one at a time at the end.
 
 With 22 CPUs and 24 GB, the compilers and clangd of the VisualDev setup took about 70 minutes, and the build used up to 20 GB of memory.

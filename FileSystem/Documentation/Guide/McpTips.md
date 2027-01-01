@@ -7,7 +7,7 @@ model that connects to read this first.
 
 The MCP server is off as TightOS comes, and a model has no tools until it runs. By hand: type `start mcpserv` in Cmd.
 
-For tests without anybody at the keyboard, make an image with a `Startup.yaml` of its own. Build as usual first (`BuildEverything.bat`), then, in
+For tests without anybody at the keyboard, make an image with a `Startup.yaml` of its own. Build as usual first (`BuildImages.bat`), then, in
 `TightOS-System`:
 
 ```bat

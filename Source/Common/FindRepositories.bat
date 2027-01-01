@@ -1,6 +1,6 @@
 @ECHO OFF
 REM Sets OTHERS to the directories of the repositories next to TightOS that have applications, and NAMES to their names. Their names start with
-REM "TightOS-", and they have a Build.bat and a Source\Common\BuildApplication.bat. BuildEverything.bat and ImageEverything.bat use it, so it
+REM "TightOS-", and they have a Build.bat and a Source\Common\BuildApplication.bat. BuildImages.bat and ImageEverything.bat use it, so it
 REM has no SETLOCAL: the two variables stay set for them.
 REM One with a directory Setup is left out: it is installed with a setup, and is not part of the images, see BuildRepositories.bat.
 SET OTHERS=

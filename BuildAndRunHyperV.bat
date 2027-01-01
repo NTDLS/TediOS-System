@@ -1,11 +1,11 @@
 @ECHO OFF
-REM Builds everything, then starts the boot CD in the Hyper-V virtual machine "TightOS" and displays its log.
+REM Builds the images (BuildImages.bat), then starts the boot CD in the Hyper-V virtual machine "TightOS" and displays its log.
 REM With "debug", it is the Debug build instead of Release, see Build.bat.
 SETLOCAL
 
 SET OPTION=
 FOR %%W IN (release %*) DO IF /I "%%~W"=="debug" SET OPTION=--debug
-CALL "%~dp0BuildEverything.bat" %* || GOTO Failed
+CALL "%~dp0BuildImages.bat" %* || GOTO Failed
 
 Echo Starting Hyper-V...
 CALL "%~dp0Emulators\HyperV\Run.bat" %OPTION% || GOTO Failed

@@ -51,7 +51,7 @@ About 17 pages name Desktop or Explore. `Guide\Desktop.md` stays as the page abo
 3. Ending a browsing process leaves the desktop. Ending the desktop leaves a shell, as now.
 4. Preferences changes reach the desktop and open forms.
 5. `explore` from Cmd, from the shell without a desktop, and `/select`.
-6. The images of `BuildEverything.bat` have the shortcuts of the other repositories, and no `Apps\Desktop`.
+6. The images of `BuildImages.bat` have the shortcuts of the other repositories, and no `Apps\Desktop`.
 
 ## After this
 

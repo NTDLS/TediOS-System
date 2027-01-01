@@ -4,11 +4,11 @@
 
 | Command | What it does |
 |---|---|
-| `BuildAndRunHyperV.bat` | Builds everything, and starts the machine `TightOS` from the CD. With `debug`, that is the [Debug build](Building.md#release-and-debug) |
+| `BuildAndRunHyperV.bat` | Builds the images, and starts the machine `TightOS` from the CD. With `debug`, that is the [Debug build](Building.md#release-and-debug) |
 | `Emulators\HyperV\Run.bat` | Starts it without building |
 | `Emulators\HyperV\Run.bat --from-disk` | Starts it from its hard disk, after `install`. The CD stays in the drive |
 | `Emulators\HyperV\Run.bat --cpus 1` | With one processor. 4 if not given |
-| `Emulators\HyperV\Run.bat --change-cd`, `BuildAndChangeCD.bat` | Gives the running machine the new CD |
+| `Emulators\HyperV\Run.bat --change-cd`, `BuildAndChangeHyperVCD.bat` | Gives the running machine the new CD |
 | `Emulators\HyperV\Run.bat --legacy-network` | With the legacy network adapter, which is much slower, to test its driver |
 | `Emulators\HyperV\Run.bat --no-window` | Does not open its screen |
 | `Emulators\HyperV\Run.bat --name <name>` | Another machine, next to `TightOS` |
@@ -40,7 +40,7 @@ It then starts from the CD while the disk is empty, and from the disk after you 
 
 | Command | What it does |
 |---|---|
-| `BuildAndRunVirtualBox.bat` | Builds everything, and starts the machine `TightOS` from the CD. With `debug`, that is the [Debug build](Building.md#release-and-debug) |
+| `BuildAndRunVirtualBox.bat` | Builds the images, and starts the machine `TightOS` from the CD. With `debug`, that is the [Debug build](Building.md#release-and-debug) |
 | `Emulators\VirtualBox\Run.bat` | Starts it without building |
 | `Emulators\VirtualBox\Run.bat --from-disk` | Starts it from its hard disk, after `install` |
 | `Emulators\VirtualBox\Run.bat --usb` | Starts it from the USB image, as a USB stick. With UEFI: the BIOS of VirtualBox can not start from USB |
@@ -69,7 +69,7 @@ and if the PC is busy at that moment, its clock can be some percent wrong until 
 
 ## Bochs
 
-`BuildAndRunBOCHS.bat` builds everything and starts it in Bochs. Bochs is slower, but has a debugger. It makes two empty disks in
+`BuildAndRunBOCHS.bat` builds the images and starts them in Bochs. Bochs is slower, but has a debugger. It makes two empty disks in
 `Emulators\BOCHS` if they are missing. Its settings are in `Emulators\BOCHS\Bochs.bxrc`.
 
 - Ctrl and the middle button give the mouse to TightOS, and take it back.
@@ -159,7 +159,7 @@ scp FileSystem\Apps\MyApp\MyApp.bxe tightos@192.168.1.50:C:/Apps/MyApp/
 
 To get it from TightOS instead, use its own [`scp`](Applications.md#scp), if the PC has an SSH server.
 
-**From the CD**, in Hyper-V: run `BuildAndChangeCD.bat`. Then start the application with `d:\apps\myapp\myapp`, or copy all of them to the disk with
+**From the CD**, in Hyper-V: run `BuildAndChangeHyperVCD.bat`. Then start the application with `d:\apps\myapp\myapp`, or copy all of them to the disk with
 `install`. One of `Apps` that is also on `C:` starts from there first. Right after the change, the drive can report for a moment that it
 is empty.
 
