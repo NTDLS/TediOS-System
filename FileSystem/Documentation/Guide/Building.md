@@ -179,7 +179,7 @@ the next build.
 
 | In `FileSystem` | On TightOS | What it is |
 |---|---|---|
-| `KERNEL.BIN` | `\KERNEL.BIN` | The kernel. Built, not in git |
+| `KERNEL.BIN` | `\KERNEL.BIN` | The kernel. Built, not in git. A hidden file on the images |
 | `Apps` | `\Apps` | The applications, built, and in git what they start with, like the [shortcuts of Desktop](Desktop.md): see [Where files go](Programming.md#where-files-go). `Build.bat` deletes applications that have no source any more |
 | `Services` | `\Services` | The same for what runs in the background, like `sshserv` |
 | `System\Libraries` | `\System\Libraries` | The [libraries](../Kernel/Libraries.md) that applications share. Built, not in git |

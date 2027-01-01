@@ -140,6 +140,8 @@ static uint gNextFormId = 1;
 static void *gDragData;
 static uint gDragBytes;
 static uint gDragId;
+static int gMouseX;			//Where the mouse was last, for UpdatePointer().
+static int gMouseY;
 
 //What the user at another system wants, see RemoteScreen.h. 0 if there is none.
 static uint gRemoteWidth;
@@ -482,6 +484,32 @@ static void DrawVisible(DESKTOP *pDesktop, const KFORM *pForm, const SCREENPART 
 	}
 }
 
+static KFORM *FormAt(const DESKTOP *pDesktop, int iX, int iY)
+{
+	KFORM *pFound = NULL;
+	for(KFORM *pForm = pDesktop->pBottom; pForm; pForm = pForm->pAbove)
+	{
+		if(IsVisible(pForm) && !(pForm->uFlags & FORM_NOMOUSE) && iX >= pForm->iX && iY >= pForm->iY
+			&& iX < pForm->iX + (int)pForm->uWidth && iY < pForm->iY + (int)pForm->uHeight)
+		{
+			pFound = pForm; //The last one is the highest.
+		}
+	}
+	return pFound;
+}
+
+//The pointer looks like the form that gets the mouse wants it. Also after forms opened, closed or moved below a mouse that did not.
+static void UpdatePointer(const DESKTOP *pDesktop)
+{
+	if(pDesktop->pConsole != Consoles::Front())
+	{
+		return;
+	}
+	const KFORM *pForm = pDesktop->pDragSource ? pDesktop->pDragTarget
+		: pDesktop->pCapture ? pDesktop->pCapture : FormAt(pDesktop, gMouseX, gMouseY);
+	Graphics->SetPointerShape(pForm ? pForm->uPointer : POINTER_ARROW);
+}
+
 //Makes a part of the screen again from the background and the forms, and displays it at once.
 static void Compose(DESKTOP *pDesktop, int iX, int iY, uint uWidth, uint uHeight)
 {
@@ -500,6 +528,7 @@ static void Compose(DESKTOP *pDesktop, int iX, int iY, uint uWidth, uint uHeight
 		}
 	}
 	ShowPart(pDesktop, &Area);
+	UpdatePointer(pDesktop);
 }
 
 //A part of the form changed: draws what can be seen of it. The rest of the screen stays as it is.
@@ -722,20 +751,6 @@ static void FreeForm(KFORM *pForm)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Input.
 
-static KFORM *FormAt(DESKTOP *pDesktop, int iX, int iY)
-{
-	KFORM *pFound = NULL;
-	for(KFORM *pForm = pDesktop->pBottom; pForm; pForm = pForm->pAbove)
-	{
-		if(IsVisible(pForm) && !(pForm->uFlags & FORM_NOMOUSE) && iX >= pForm->iX && iY >= pForm->iY
-			&& iX < pForm->iX + (int)pForm->uWidth && iY < pForm->iY + (int)pForm->uHeight)
-		{
-			pFound = pForm; //The last one is the highest.
-		}
-	}
-	return pFound;
-}
-
 static void PostMouse(const KFORM *pForm, uint uType, uint uData, const MOUSEEVENT *pMouse, uint uChanged)
 {
 	FORMEVENT Event;
@@ -780,20 +795,11 @@ static void RouteDrag(DESKTOP *pDesktop, const MOUSEEVENT *pMouse)
 	}
 }
 
-//The pointer looks like the form that gets the mouse wants it.
-static void UpdatePointer(const DESKTOP *pDesktop)
-{
-	if(pDesktop->pConsole != Consoles::Front())
-	{
-		return;
-	}
-	const KFORM *pForm = pDesktop->pDragSource ? pDesktop->pDragTarget : (pDesktop->pCapture ? pDesktop->pCapture : pDesktop->pHover);
-	Graphics->SetPointerShape(pForm ? pForm->uPointer : POINTER_ARROW);
-}
-
 static void RouteMouse(DESKTOP *pDesktop, const MOUSEEVENT *pMouse)
 {
 	pDesktop->uButtons = pMouse->uButtons;
+	gMouseX = pMouse->iX;
+	gMouseY = pMouse->iY;
 	if(pDesktop->pDragSource)
 	{
 		RouteDrag(pDesktop, pMouse);
