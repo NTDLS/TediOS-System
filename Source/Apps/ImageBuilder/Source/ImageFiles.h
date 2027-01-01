@@ -26,6 +26,7 @@ public:
 	String DisplayName;				//As it is on the disk: the name that the CD and the USB stick show.
 	String Path;					//From the root of the image, in lower case, like "apps\shell.bxe". Empty for the root.
 	bool bDirectory;
+	bool bHidden;					//Explore only displays it when the user wants to see hidden files.
 	uint uStart;					//Where it starts on the image: a sector of the CD, or a block of the USB stick.
 	uint uSize;						//In bytes. Of a directory: the list of its items on the image.
 

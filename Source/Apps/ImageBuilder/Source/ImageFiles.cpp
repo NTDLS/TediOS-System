@@ -22,6 +22,7 @@ const char *const BootFiles[BOOT_FILES] = { "apps\\shell.bxe", "system\\librarie
 ImageItem::ImageItem(void)
 {
 	this->bDirectory = false;
+	this->bHidden = false;
 	this->uStart = 0;
 	this->uSize = 0;
 	this->pParent = NULL;
@@ -207,6 +208,7 @@ void ImageFiles::AddItem(ImageItem *pDirectory, const String &Source, bool bDire
 	pItem->DisplayName = DisplayName;
 	pItem->Path = Path;
 	pItem->bDirectory = bDirectory;
+	pItem->bHidden = !bDirectory && Path.Is(KERNEL_FILE);
 	if(bDirectory)
 	{
 		pItem->pParent = pDirectory;

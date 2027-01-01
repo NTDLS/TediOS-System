@@ -156,7 +156,7 @@ static void WriteDescriptor(byte *pSector, byte uType)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //An entry in a directory. Returns its length.
-static uint WriteRecord(byte *pOut, const char *pName, uint uNameLength, uint uSector, uint uSize, bool bDirectory)
+static uint WriteRecord(byte *pOut, const char *pName, uint uNameLength, uint uSector, uint uSize, bool bDirectory, bool bHidden = false)
 {
 	const uint uLength = (33 + uNameLength + 1) / 2 * 2;
 	memset(pOut, 0, uLength);
@@ -166,7 +166,7 @@ static uint WriteRecord(byte *pOut, const char *pName, uint uNameLength, uint uS
 	pOut[18] = 100; //The date: 2000-01-01.
 	pOut[19] = 1;
 	pOut[20] = 1;
-	pOut[25] = bDirectory ? 2 : 0;
+	pOut[25] = (bDirectory ? 2 : 0) | (bHidden ? 1 : 0); //The flags: 2 is a directory, 1 is hidden.
 	PutBoth16(pOut + 28, 1);
 	pOut[32] = (byte)uNameLength;
 	memcpy(pOut + 33, pName, uNameLength);
@@ -195,7 +195,7 @@ byte *CdImage::GetDirectoryData(const ImageItem *pDirectory, uint *pBytes)
 			Name += (IndexOf(Name.Text(), '.') >= 0) ? ";1" : ".;1";
 		}
 		byte Record[256];
-		const uint uLength = WriteRecord(Record, Name.Text(), Name.Length(), pItem->uStart, pItem->uSize, pItem->bDirectory);
+		const uint uLength = WriteRecord(Record, Name.Text(), Name.Length(), pItem->uStart, pItem->uSize, pItem->bDirectory, pItem->bHidden);
 		const uint uLeft = CD_SECTOR - uUsed % CD_SECTOR;
 		uUsed += (uLength > uLeft) ? uLeft : 0;
 		memcpy(pData + uUsed, Record, uLength);

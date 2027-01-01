@@ -138,7 +138,7 @@ static void BuildEntry(const ImageItem *pItem, INDEXENTRY *pOut)
 		FailBuild("The name is too long: %s", pItem->Path.Text());
 	}
 	strcpy(pOut->sName, pItem->DisplayName.Text());
-	pOut->uAttributes = FILEATTRIB_USED | (pItem->bDirectory ? FILEATTRIB_DIRECTORY : 0);
+	pOut->uAttributes = FILEATTRIB_USED | (pItem->bDirectory ? FILEATTRIB_DIRECTORY : 0) | (pItem->bHidden ? FILEATTRIB_HIDDEN : 0);
 	pOut->uFirstBlock = pItem->uStart;
 	pOut->uSize = pItem->bDirectory ? 0 : pItem->uSize;
 	pOut->Created.uYear = 2000;
