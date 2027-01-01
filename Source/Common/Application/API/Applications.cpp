@@ -427,11 +427,10 @@ const char *GetCurrentDirectory(void)
 bool SetCurrentDirectory(const char *sPath)
 {
 	char sReal[APPLICATION_MAX_PATH];
-	if(strlen(sPath) >= sizeof(sReal))
+	if(!sPath[0] || !FullPath(sPath, sReal))
 	{
 		return false;
 	}
-	strcpy(sReal, sPath);
 	FileSystem::RealCase(sReal);
 	return SysCall(SYS_PROCESS_SETDIRECTORY, (uintptr_t)sReal) != 0;
 }

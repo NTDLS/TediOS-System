@@ -49,6 +49,20 @@ bool GrowFileTable(void **pTable, uint *uCount, uint uEntrySize)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//A path without a drive letter is one of the system itself, like that of a driver's firmware: it is on the disk that TightOS started from.
+//	Without this it would be on the disk with the lowest letter, which can be another installation.
+static const char *OnBootDisk(const char *sPath, char *sFull, uint uSize)
+{
+	if(!sPath[0] || sPath[1] == ':' || !SFS->BootDisk())
+	{
+		return sPath;
+	}
+	snprintf(sFull, uSize, "%c:\\%s", SFS->BootDisk(), sPath + (sPath[0] == '\\' || sPath[0] == '/'));
+	return sFull;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 bool FileManager::IsCD(const char *sPath)
 {
 	return CD->IsPresent() && ToUpper(sPath[0]) == CD_DISK_LETTER && sPath[1] == ':';
@@ -81,6 +95,8 @@ uint FileManager::LastError(void)
 
 uint FileManager::OpenFile(const char *sPath, uint uMode)
 {
+	char sFull[APPLICATION_MAX_PATH];
+	sPath = OnBootDisk(sPath, sFull, sizeof(sFull));
 	if(this->IsCD(sPath))
 	{
 		const uint uHandle = this->Result(CDFS->OpenFile(sPath, uMode), true);
@@ -205,6 +221,8 @@ bool FileManager::WaitUnlock(uint uTimeout)
 
 bool FileManager::GetFileInfo(const char *sPath, SYSFILEINFO *pOut)
 {
+	char sFull[APPLICATION_MAX_PATH];
+	sPath = OnBootDisk(sPath, sFull, sizeof(sFull));
 	if(this->IsCD(sPath))
 	{
 		return this->Result(CDFS->GetFileInfo(sPath, pOut), true);

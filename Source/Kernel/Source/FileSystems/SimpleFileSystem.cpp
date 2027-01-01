@@ -1012,7 +1012,7 @@ SFSENUMDISK *SimpleFileSystem::GetDisk(ushort uChannel, ushort uDisk)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//A path without a drive letter is on the disk with the lowest letter.
+//A path without a drive letter is on the disk that TightOS started from, or if that is not one of these, on the one with the lowest letter.
 SFSENUMDISK *SimpleFileSystem::GetDisk(const char *sPath)
 {
 	const bool bHasLetter = (sPath[0] != '\0' && sPath[1] == ':');
@@ -1032,6 +1032,10 @@ SFSENUMDISK *SimpleFileSystem::GetDisk(const char *sPath)
 			{
 				return pDisk;
 			}
+		}
+		else if(pDisk->cIdentifier == this->cBootDisk)
+		{
+			return pDisk;
 		}
 		else if(!pResult || pDisk->cIdentifier < pResult->cIdentifier)
 		{

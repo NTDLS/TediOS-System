@@ -373,6 +373,125 @@ static bool MoveDiskBlocks(struct regs *r, const char *sPath, uintptr_t uAddress
 	return bResult;
 }
 
+//The paths of a call, as the kernel uses them: complete ones stay in the memory of the process, the others are copies here.
+struct CALLPATHS
+{
+	const char *sFirst;		//The path in the first parameter, NULL if the call has none.
+	const char *sSecond;	//The new name of SYS_FILE_RENAME.
+	char sFirstFull[APPLICATION_MAX_PATH];
+	char sSecondFull[APPLICATION_MAX_PATH];
+};
+
+//A path without a drive letter is relative to the current directory of the process, or if it starts with '\', to the root of that disk. Returns
+//	the complete path in sFull, without "." and "..", or "" if it is too long. The kernel's own paths do not come through here: those without a
+//	letter are on the disk that TightOS started from.
+static const char *CompletePath(struct regs *r, uintptr_t uAddress, char *sFull)
+{
+	const uint uLength = RequireText(r, uAddress, APPLICATION_MAX_PATH);
+	const char *sPath = (const char *)uAddress;
+	if(!uLength || (uLength > 1 && sPath[1] == ':'))
+	{
+		return sPath;
+	}
+	char sCopy[APPLICATION_MAX_PATH]; //Another thread of the process could change it.
+	if(uLength >= APPLICATION_MAX_PATH)
+	{
+		sFull[0] = '\0';
+		return sFull;
+	}
+	memcpy(sCopy, sPath, uLength);
+	sCopy[uLength] = '\0';
+
+	GetProcessDirectory(sFull, APPLICATION_MAX_PATH);
+	if(!sFull[0])
+	{
+		return sCopy[0] == '\0' ? sFull : (const char *)uAddress; //No current directory: like a path of the kernel.
+	}
+	uint uOut = strlen(sFull);
+	if(sCopy[0] == '\\' || sCopy[0] == '/')
+	{
+		uOut = 2;
+	}
+	else if(sFull[uOut - 1] == '\\')
+	{
+		uOut--;
+	}
+
+	for(const char *sPart = sCopy; *sPart;)
+	{
+		uint uPart = 0;
+		while(sPart[uPart] && sPart[uPart] != '\\' && sPart[uPart] != '/')
+		{
+			uPart++;
+		}
+		if(uPart == 2 && sPart[0] == '.' && sPart[1] == '.')
+		{
+			while(uOut > 2 && sFull[--uOut] != '\\')
+			{
+			}
+		}
+		else if(uPart && !(uPart == 1 && sPart[0] == '.'))
+		{
+			if(uOut + 1 + uPart >= APPLICATION_MAX_PATH)
+			{
+				sFull[0] = '\0';
+				return sFull;
+			}
+			sFull[uOut++] = '\\';
+			memcpy(sFull + uOut, sPart, uPart);
+			uOut += uPart;
+		}
+		sPart += uPart + (sPart[uPart] ? 1 : 0);
+	}
+	if(uOut <= 2)
+	{
+		sFull[uOut++] = '\\'; //The root is "C:\".
+	}
+	sFull[uOut] = '\0';
+	return sFull;
+}
+
+//Completes the paths of the system calls that have some. All of them have their first one in the first parameter.
+static void CompletePaths(struct regs *r, CALLPATHS *pPaths)
+{
+	pPaths->sFirst = NULL;
+	pPaths->sSecond = NULL;
+	switch(r->rax)
+	{
+		case SYS_FILE_RENAME:
+			pPaths->sSecond = CompletePath(r, r->rdx, pPaths->sSecondFull);
+			//Falls through.
+		case SYS_FILE_OPEN:
+		case SYS_FILE_GETINFO:
+		case SYS_FILE_DELETE:
+		case SYS_FILE_SETTIME:
+		case SYS_FILE_SETATTRIBUTES:
+		case SYS_FILE_WATCH:
+		case SYS_DIR_CREATE:
+		case SYS_DIR_DELETE:
+		case SYS_DIR_READ:
+		case SYS_SFS_GETDISK:
+		case SYS_SFS_GETFREE:
+		case SYS_SFS_WRITEBOOT:
+		case SYS_SFS_READBLOCKS:
+		case SYS_SFS_GETCHANGES:
+		case SYS_SFS_REPAIR:
+		case SYS_SFS_MOVE:
+		case SYS_PROCESS_RUN:
+		case SYS_PROCESS_START:
+		case SYS_CONSOLE_START:
+		case SYS_PIPE_START:
+		case SYS_CHANNEL_START:
+		case SYS_PROCESS_SETDIRECTORY:
+		case SYS_DEBUG_EXPECT:
+			pPaths->sFirst = CompletePath(r, r->rsi, pPaths->sFirstFull);
+			break;
+		case SYS_SFS_SYNC: //Without a path, all disks.
+			pPaths->sFirst = r->rsi ? CompletePath(r, r->rsi, pPaths->sFirstFull) : NULL;
+			break;
+	}
+}
+
 //The directory that a call which starts a process has as its last argument, "" for NULL, in sOut (APPLICATION_MAX_PATH). False if it is too long.
 static bool CopyStartDirectory(struct regs *r, char *sOut)
 {
@@ -393,11 +512,10 @@ static bool CopyStartDirectory(struct regs *r, char *sOut)
 
 //The system calls that start a process. The texts are copied first: another thread of the process can change them or free their memory, and it
 //	may only crash for that where nothing is half done, and where the thread has what is allocated.
-static uint StartProcess(struct regs *r, const char *sArguments)
+static uint StartProcess(struct regs *r, const char *sFile, const char *sArguments)
 {
 	char sPath[APPLICATION_MAX_PATH];
-	RequireText(r, r->rsi);
-	strncpy(sPath, (const char *)r->rsi, sizeof(sPath) - 1);
+	strncpy(sPath, sFile, sizeof(sPath) - 1);
 	sPath[sizeof(sPath) - 1] = '\0';
 	char sDirectory[APPLICATION_MAX_PATH];
 	if(!CopyStartDirectory(r, sDirectory))
@@ -433,7 +551,7 @@ static uint StartProcess(struct regs *r, const char *sArguments)
 }
 
 //The same, with a copy of the arguments.
-static uint StartProcess(struct regs *r)
+static uint StartProcess(struct regs *r, const char *sFile)
 {
 	const uint uLength = RequireText(r, r->rdx, PROCESS_MAX_ARGUMENTS);
 	if(uLength >= PROCESS_MAX_ARGUMENTS)
@@ -449,17 +567,16 @@ static uint StartProcess(struct regs *r)
 	pThread->pCallMemory = sArguments;
 	memcpy(sArguments, (const void *)r->rdx, uLength);
 	sArguments[uLength] = '\0';
-	const uint uResult = StartProcess(r, sArguments);
+	const uint uResult = StartProcess(r, sFile, sArguments);
 	pThread->pCallMemory = NULL;
 	free(sArguments);
 	return uResult;
 }
 
-static uint StartChannelProcess(struct regs *r)
+static uint StartChannelProcess(struct regs *r, const char *sFile)
 {
 	char sPath[APPLICATION_MAX_PATH];
-	RequireText(r, r->rsi);
-	strncpy(sPath, (const char *)r->rsi, sizeof(sPath) - 1);
+	strncpy(sPath, sFile, sizeof(sPath) - 1);
 	sPath[sizeof(sPath) - 1] = '\0';
 	const uint uLength = RequireText(r, r->rdx, PROCESS_MAX_ARGUMENTS);
 	if(uLength >= PROCESS_MAX_ARGUMENTS)
@@ -606,7 +723,7 @@ static uint CreateForm(struct regs *r, uintptr_t uAddress)
 /*
 	Called by "syscall_entry" in "Start.asm". Whatever is left in r->rax is returned to the process.
 */
-static uintptr_t Dispatch(struct regs *r);
+static uintptr_t Dispatch(struct regs *r, const CALLPATHS *pPaths);
 
 //The system calls for files and disks. They have gStorageLock, see FileManager.h.
 static bool IsStorageCall(uintptr_t uCall)
@@ -616,7 +733,7 @@ static bool IsStorageCall(uintptr_t uCall)
 }
 
 //Is it a call for a file of a disk that another process has? Then ServedCall() does it, without gStorageLock: see Drives.h.
-static bool IsServedCall(struct regs *r)
+static bool IsServedCall(struct regs *r, const CALLPATHS *pPaths)
 {
 	switch(r->rax)
 	{
@@ -630,9 +747,7 @@ static bool IsServedCall(struct regs *r)
 		case SYS_FILE_SYNC:
 			return Drives::IsHandle(r->rsi);
 		case SYS_FILE_RENAME:
-			RequireText(r, r->rsi);
-			RequireText(r, r->rdx);
-			return Drives::Has((const char *)r->rsi) || Drives::Has((const char *)r->rdx);
+			return Drives::Has(pPaths->sFirst) || Drives::Has(pPaths->sSecond);
 		case SYS_SFS_SYNC:
 			if(!r->rsi)
 			{
@@ -649,18 +764,17 @@ static bool IsServedCall(struct regs *r)
 		case SYS_DIR_DELETE:
 		case SYS_DIR_READ:
 		case SYS_FILE_WATCH:
-			RequireText(r, r->rsi);
-			return Drives::Has((const char *)r->rsi);
+			return Drives::Has(pPaths->sFirst);
 	}
 	return false;
 }
 
-static uintptr_t ServedCall(struct regs *r)
+static uintptr_t ServedCall(struct regs *r, const CALLPATHS *pPaths)
 {
 	const uintptr_t uP1 = r->rsi;
 	const uintptr_t uP2 = r->rdx;
 	const uintptr_t uP3 = r->r10;
-	const char *sPath = (const char *)uP1; //IsServedCall() has checked it.
+	const char *sPath = pPaths->sFirst;
 	switch(r->rax)
 	{
 		case SYS_FILE_WATCH:
@@ -699,7 +813,7 @@ static uintptr_t ServedCall(struct regs *r)
 		case SYS_DIR_DELETE:
 			return Drives::DeleteDirectory(sPath);
 		case SYS_FILE_RENAME:
-			return Drives::Rename(sPath, (const char *)uP2);
+			return Drives::Rename(sPath, pPaths->sSecond);
 		case SYS_FILE_SETTIME:
 			RequireInput(r, uP2, sizeof(SYSFILETIME));
 			return Drives::SetFileTime(sPath, (const SYSFILETIME *)uP2);
@@ -870,7 +984,7 @@ static uint DebugMemory(struct regs *r, uint uId, uintptr_t uAddress, uintptr_t 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //Dispatch() for the calls that can change a file, which the watches of SYS_FILE_WATCH then learn about.
-static uintptr_t DispatchWatched(struct regs *r)
+static uintptr_t DispatchWatched(struct regs *r, const CALLPATHS *pPaths)
 {
 	const uint uCall = (uint)r->rax;
 	const char *sFirst = NULL;
@@ -878,8 +992,7 @@ static uintptr_t DispatchWatched(struct regs *r)
 	switch(uCall)
 	{
 		case SYS_FILE_RENAME:
-			RequireText(r, r->rdx);
-			sSecond = (const char *)r->rdx;
+			sSecond = pPaths->sSecond;
 			//Falls through.
 		case SYS_FILE_OPEN:
 		case SYS_FILE_DELETE:
@@ -887,19 +1000,18 @@ static uintptr_t DispatchWatched(struct regs *r)
 		case SYS_DIR_DELETE:
 		case SYS_FILE_SETTIME:
 		case SYS_FILE_SETATTRIBUTES:
-			RequireText(r, r->rsi);
-			sFirst = (const char *)r->rsi;
+			sFirst = pPaths->sFirst;
 			break;
 		case SYS_FILE_CLOSE:
 		case SYS_FILE_WRITE:
 		case SYS_FILE_SETSIZE:
 			break;
 		default:
-			return Dispatch(r);
+			return Dispatch(r, pPaths);
 	}
 	FileWatch::CHANGE Change; //A copy: the process can change its own while the call runs.
 	FileWatch::Before(&Change, uCall, r->rsi, r->rdx, sFirst, sSecond);
-	const uintptr_t uResult = Dispatch(r);
+	const uintptr_t uResult = Dispatch(r, pPaths);
 	FileWatch::After(&Change, uResult);
 	return uResult;
 }
@@ -939,7 +1051,9 @@ extern "C" void SysCall_Handler(struct regs *r)
 		{
 			const uint uCall = (uint)r->rax;
 			const ui64 uBefore = Scheduler::Current()->uMutexWaited;
-			r->rax = DispatchWatched(r);
+			CALLPATHS Paths;
+			CompletePaths(r, &Paths);
+			r->rax = DispatchWatched(r, &Paths);
 			CountCall(uCall, Scheduler::Current()->uMutexWaited - uBefore);
 			break;
 		}
@@ -958,19 +1072,18 @@ extern "C" void SysCall_Handler(struct regs *r)
 //	times, mostly about headers that are not there. False if it takes the lock after all.
 //
 //	Only for a process with one thread: another one could take the memory of the call away, which waits for gStorageLock otherwise.
-static bool NameCall(struct regs *r, uintptr_t *uResult)
+static bool NameCall(struct regs *r, const CALLPATHS *pPaths, uintptr_t *uResult)
 {
 	const bool bInfo = (r->rax == SYS_FILE_GETINFO);
 	if((!bInfo && (r->rax != SYS_FILE_OPEN || (r->rdx & ~(uintptr_t)FILE_SHARED) != FILE_READ)) || CurrentProcess()->uLiveThreads > 1)
 	{
 		return false;
 	}
-	RequireText(r, r->rsi);
 
 	SYSFILEINFO Info;
 	uint uError;
 	//A file that is there still has to be opened, with the lock.
-	if(!Files->CachedLookup((const char *)r->rsi, &Info, &uError) || (!bInfo && uError == SFSERROR_NONE))
+	if(!Files->CachedLookup(pPaths->sFirst, &Info, &uError) || (!bInfo && uError == SFSERROR_NONE))
 	{
 		return false;
 	}
@@ -986,7 +1099,7 @@ static bool NameCall(struct regs *r, uintptr_t *uResult)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //The system calls that can need a lock. This takes the ones of files, disks and the network, for the others the functions that it calls do.
-static uintptr_t Dispatch(struct regs *r)
+static uintptr_t Dispatch(struct regs *r, const CALLPATHS *pPaths)
 {
 	const uintptr_t uP1 = r->rsi;
 	const uintptr_t uP2 = r->rdx;
@@ -1002,13 +1115,13 @@ static uintptr_t Dispatch(struct regs *r)
 	//A call for a file or the network can use the pixels of a form of its process, to read a picture to it, or memory that it has committed. While one
 	//	runs in another thread, these must not go away, so the calls that free pixels or take memory away wait for it.
 	bool bStorage = IsStorageCall(r->rax);
-	if(bStorage && IsServedCall(r))
+	if(bStorage && IsServedCall(r, pPaths))
 	{
-		uResult = ServedCall(r);
+		uResult = ServedCall(r, pPaths);
 		pThread->uSysCall = NO_SYSCALL;
 		return uResult;
 	}
-	if(bStorage && NameCall(r, &uResult))
+	if(bStorage && NameCall(r, pPaths, &uResult))
 	{
 		pThread->uSysCall = NO_SYSCALL;
 		return uResult;
@@ -1063,7 +1176,7 @@ static uintptr_t Dispatch(struct regs *r)
 			uResult = Ipc::CreateChannel((uint *)uP1);
 			break;
 		case SYS_CHANNEL_START:
-			uResult = StartChannelProcess(r);
+			uResult = StartChannelProcess(r, pPaths->sFirst);
 			break;
 		case SYS_CHANNEL_GETPARENT:
 			uResult = CurrentProcess()->uParentChannel;
@@ -1514,9 +1627,8 @@ static uintptr_t Dispatch(struct regs *r)
 
 		//File system:
 		case SYS_SFS_GETDISK:
-			RequireText(r, uP1);
 			RequireRecords(r, uP2, sizeof(SYSSFSDISKINFO));
-			uResult = GetSFSDisk((const char *)uP1, (SYSSFSDISKINFO *)uP2);
+			uResult = GetSFSDisk(pPaths->sFirst, (SYSSFSDISKINFO *)uP2);
 			break;
 		case SYS_SFS_FORMATSTEP:
 			RequireOutput(r, uP4, sizeof(uint));
@@ -1527,44 +1639,34 @@ static uintptr_t Dispatch(struct regs *r)
 			uResult = Files->ListDisks((SYSDISKINFO *)uP1, (uP2 > 32) ? 32 : uP2);
 			break;
 		case SYS_SFS_GETFREE:
-			RequireText(r, uP1);
 			RequireOutput(r, uP2, sizeof(ui64));
-			uResult = Files->GetFreeSpace((const char *)uP1, (ui64 *)uP2);
+			uResult = Files->GetFreeSpace(pPaths->sFirst, (ui64 *)uP2);
 			break;
 		case SYS_SFS_WRITEBOOT:
-			RequireText(r, uP1);
 			if(uP3)
 			{
 				RequireInput(r, uP2, uP3);
 			}
-			uResult = Files->WriteBootCode((const char *)uP1, (const byte *)uP2, uP3, uP4 != 0);
+			uResult = Files->WriteBootCode(pPaths->sFirst, (const byte *)uP2, uP3, uP4 != 0);
 			break;
 
 		case SYS_SFS_READBLOCKS:
-			RequireText(r, uP1);
-			uResult = ReadDiskBlocks(r, (const char *)uP1, uP2, uP3, uP4);
+			uResult = ReadDiskBlocks(r, pPaths->sFirst, uP2, uP3, uP4);
 			break;
 		case SYS_SFS_GETCHANGES:
 		{
-			RequireText(r, uP1);
-			const SFSENUMDISK *pDisk = SFS->GetDisk((const char *)uP1);
+			const SFSENUMDISK *pDisk = SFS->GetDisk(pPaths->sFirst);
 			uResult = pDisk ? pDisk->uChanges : 0;
 			break;
 		}
 		case SYS_SFS_REPAIR:
-			RequireText(r, uP1);
-			uResult = RepairDisk(r, (const char *)uP1, uP2);
+			uResult = RepairDisk(r, pPaths->sFirst, uP2);
 			break;
 		case SYS_SFS_MOVE:
-			RequireText(r, uP1);
-			uResult = MoveDiskBlocks(r, (const char *)uP1, uP2);
+			uResult = MoveDiskBlocks(r, pPaths->sFirst, uP2);
 			break;
 		case SYS_SFS_SYNC:
-			if(uP1)
-			{
-				RequireText(r, uP1);
-			}
-			uResult = Files->Sync((const char *)uP1);
+			uResult = Files->Sync(pPaths->sFirst);
 			break;
 		case SYS_SFS_GETCACHE:
 			RequireRecords(r, uP1, sizeof(SYSIOCACHEINFO));
@@ -1583,8 +1685,7 @@ static uintptr_t Dispatch(struct regs *r)
 
 		//Files and directories:
 		case SYS_FILE_OPEN:
-			RequireText(r, uP1);
-			uResult = (uP2 & ~FILE_OPEN_FLAGS) ? 0 : Files->OpenFile((const char *)uP1, uP2);
+			uResult = (uP2 & ~FILE_OPEN_FLAGS) ? 0 : Files->OpenFile(pPaths->sFirst, uP2);
 			break;
 		case SYS_FILE_CLOSE:
 			uResult = Files->CloseFile(uP1);
@@ -1616,52 +1717,42 @@ static uintptr_t Dispatch(struct regs *r)
 			uResult = Files->WaitUnlock(uP1);
 			break;
 		case SYS_FILE_GETINFO:
-			RequireText(r, uP1);
 			RequireRecords(r, uP2, sizeof(SYSFILEINFO));
-			uResult = Files->GetFileInfo((const char *)uP1, (SYSFILEINFO *)uP2);
+			uResult = Files->GetFileInfo(pPaths->sFirst, (SYSFILEINFO *)uP2);
 			break;
 		case SYS_FILE_DELETE:
-			RequireText(r, uP1);
-			uResult = Files->DeleteFile((const char *)uP1);
+			uResult = Files->DeleteFile(pPaths->sFirst);
 			break;
 		case SYS_DIR_CREATE:
-			RequireText(r, uP1);
-			uResult = Files->CreateDirectory((const char *)uP1);
+			uResult = Files->CreateDirectory(pPaths->sFirst);
 			break;
 		case SYS_DIR_DELETE:
-			RequireText(r, uP1);
-			uResult = Files->DeleteDirectory((const char *)uP1);
+			uResult = Files->DeleteDirectory(pPaths->sFirst);
 			break;
 		case SYS_FILE_RENAME:
-			RequireText(r, uP1);
-			RequireText(r, uP2);
-			uResult = Files->Rename((const char *)uP1, (const char *)uP2);
+			uResult = Files->Rename(pPaths->sFirst, pPaths->sSecond);
 			break;
 		case SYS_FILE_SETTIME:
-			RequireText(r, uP1);
 			RequireInput(r, uP2, sizeof(SYSFILETIME));
-			uResult = Files->SetFileTime((const char *)uP1, (const SYSFILETIME *)uP2);
+			uResult = Files->SetFileTime(pPaths->sFirst, (const SYSFILETIME *)uP2);
 			break;
 		case SYS_FILE_SETATTRIBUTES:
-			RequireText(r, uP1);
-			uResult = !(uP2 & ~FILEATTRIB_ALL) && Files->SetAttributes((const char *)uP1, uP2);
+			uResult = !(uP2 & ~FILEATTRIB_ALL) && Files->SetAttributes(pPaths->sFirst, uP2);
 			break;
 		case SYS_DIR_READ:
 		{
 			const uint uMaxCount = (uP4 < 1024) ? uP4 : 1024; //The size of the buffer must not overflow.
-			RequireText(r, uP1);
 			RequireOutput(r, uP2, sizeof(uint));
 			RequireRecords(r, uP3, uMaxCount * sizeof(SYSFILEINFO));
-			uResult = Files->ReadDirectory((const char *)uP1, (uint *)uP2, (SYSFILEINFO *)uP3, uMaxCount);
+			uResult = Files->ReadDirectory(pPaths->sFirst, (uint *)uP2, (SYSFILEINFO *)uP3, uMaxCount);
 			break;
 		}
 		case SYS_FILE_WATCH:
 		{
-			RequireText(r, uP1);
 			SYSFILEINFO Info;
-			const bool bDirectory = !(uP2 & ~FILEWATCH_SUBTREE) && Files->GetFileInfo((const char *)uP1, &Info)
+			const bool bDirectory = !(uP2 & ~FILEWATCH_SUBTREE) && Files->GetFileInfo(pPaths->sFirst, &Info)
 				&& (Info.uAttributes & FILEATTRIB_DIRECTORY);
-			uResult = bDirectory ? FileWatch::Create((const char *)uP1, uP2) : 0;
+			uResult = bDirectory ? FileWatch::Create(pPaths->sFirst, uP2) : 0;
 			break;
 		}
 
@@ -1670,7 +1761,7 @@ static uintptr_t Dispatch(struct regs *r)
 		case SYS_PROCESS_START:
 		case SYS_CONSOLE_START:
 		case SYS_PIPE_START:
-			uResult = StartProcess(r);
+			uResult = StartProcess(r, pPaths->sFirst);
 			break;
 		case SYS_PROCESS_GETARGUMENTS:
 			RequireOutput(r, uP1, uP2);
@@ -1793,8 +1884,7 @@ static uintptr_t Dispatch(struct regs *r)
 			uResult = SetInstanceKey((const char *)uP1);
 			break;
 		case SYS_PROCESS_SETDIRECTORY:
-			RequireText(r, uP1);
-			uResult = SetProcessDirectory((const char *)uP1);
+			uResult = SetProcessDirectory(pPaths->sFirst);
 			break;
 		case SYS_PIPE_READ:
 			RequireOutput(r, uP2, uP3);
@@ -2089,8 +2179,7 @@ static uintptr_t Dispatch(struct regs *r)
 			break;
 		//Debugging:
 		case SYS_DEBUG_EXPECT:
-			RequireText(r, uP1, APPLICATION_MAX_PATH);
-			uResult = Debugging::Expect((const char *)uP1);
+			uResult = Debugging::Expect(pPaths->sFirst);
 			break;
 		case SYS_DEBUG_WAIT:
 		{
