@@ -32,6 +32,7 @@ An [adapter on USB](#adapters-on-usb) can take its place.
 | `AX88179` | ASIX AX88179 and AX88178A, 1 Gbit/s, on USB | Adapters from ASIX, Belkin, D-Link, Lenovo, Samsung, Sitecom and others. Not the AX88179A, which the log displays as release 2.00 |
 | `RTL8821AU` | Realtek RTL8811AU and RTL8821AU, [Wi-Fi](#the-realtek-rtl8811au) with 2.4 and 5 GHz, on USB | Adapters from Realtek, Buffalo, D-Link, Edimax, Elecom, Netgear, TP-Link and others |
 | `AR9485` | Atheros AR9485, [Wi-Fi](#the-atheros-ar9485) with 2.4 GHz, on PCI Express | Inside of many laptops from about 2011 to 2015 |
+| `BCM4331` | Broadcom BCM4331, [Wi-Fi](#the-broadcom-bcm4331) with 2.4 GHz, on PCI Express. Needs a program that is not part of TightOS | MacBooks of 2011 and 2012 |
 
 Some newer PCs have a Realtek 8126 (5 Gbit/s) or an Intel I210 or I211, and there is no driver for those yet, nor for most of the Wi-Fi cards that are built into laptops. The start screen and the log then display which card it
 is, like `Network: no driver works with the card 8086:1533.`
@@ -49,8 +50,9 @@ is, like `Network: no driver works with the card 8086:1533.`
 | `AX88179` | A real adapter in a laptop with an EHCI controller, with 1 Gbit/s, for some minutes. Also unplugged and plugged in again twice while the `RTL8821AU` was connected: the address changed each time, and nothing crashed. More changes with a model, see [below](#adapters-on-usb) |
 | `RTL8821AU` | A real adapter in the same laptop, with 5 GHz and WPA2, for some minutes. The rest with a model of the chip with 6 access points, in VirtualBox: see [below](#how-wi-fi-was-tested) |
 | `AR9485` | The card in the same laptop, with WPA2: four times 8 MB in each direction with every byte checked, at 830 to 1150 KB/s, searches during 1100 requests, and a new connection four times. Only for minutes, not for hours |
+| `BCM4331` | The card in a MacBook Pro of 2011, with WPA2: six times 4 MB in each direction with every byte checked, at 340 to 430 KB/s. Only for minutes, not for hours |
 
-The two adapters on USB and the `AR9485` are the only ones that have run on real hardware yet. The tests before December 2026 are from when the drivers were a part of the kernel. [A real PC](../Guide/Installing.md#the-network-of-a-real-pc) says what to look at.
+The two adapters on USB, the `AR9485` and the `BCM4331` are the only ones that have run on real hardware yet. The tests before December 2026 are from when the drivers were a part of the kernel. [A real PC](../Guide/Installing.md#the-network-of-a-real-pc) says what to look at.
 
 [Changing the kernel](Extending.md#a-new-network-card) says how to
 add a card.
@@ -148,6 +150,19 @@ There is no public manual for this chip either. What its registers do is from th
 - The end of a frame that is sent is a packet that is not full, so one that fills its last packet is followed by an empty one.
 - Its memory says how strong it may send on each channel, and which amplifiers it has.
 - Its light blinks while there is no connection, and is on with one. So it shows that the adapter has power and a driver.
+
+## The Broadcom BCM4331
+
+The card has a processor of its own and needs a program for it, `System\Drivers\BCM4331.fw`. That is Broadcom's and may not be passed on, so TightOS does not have it,
+and neither do its images. Without the file, the card does not work. It has the microcode 784.2 and its values, taken out of Broadcom's driver for Linux,
+version 6.30.163.46, in this order, each with its length in 4 bytes in front: `ucode29_mimo.fw`, `ht0initvals29.fw` and `ht0bsinitvals29.fw`, as `b43-fwcutter` writes them.
+
+Unlike the rest of TightOS, the driver is under the GNU General Public License, see `System\Drivers\BCM4331.license.txt`: what it does is from the drivers `b43` and
+`bcma` of Linux. `phy_ht.c`, `radio_2059.c` and `tables_phy_ht.c` are theirs, only without their `#include <...>` lines, and `b43.h` stands in for the rest of Linux.
+`Chip.cpp` starts the chip, `Radio.cpp` the radio, and `Mac.cpp` moves the frames.
+
+- 2.4 GHz with the speeds of 802.11b and 802.11g. It sends at 36 MBit/s at most: frames at 48 and 54 do not get through. Why is not known.
+- The speed in `wifi` and in the Wireless window can say more than is used for sending.
 
 ## The Atheros AR9485
 
