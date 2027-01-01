@@ -1,0 +1,33 @@
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#ifndef _WATCHDOG_H_
+#define _WATCHDOG_H_
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/*
+    Finds out where the kernel hangs, on a PC where nothing else says it, see "Documentation/Kernel/Diagnostics.md".
+
+    Each CPU counts its timer interrupts, and a thread counts how often it runs. Every CPU looks at the others and at the thread. When one of
+        them does not move for HANG_TIME, the CPU that saw it asks the others with a non-maskable interrupt where they are, and writes that on
+        the screen and to the log. This needs the screen of UEFI, see TextScreen.h, to be seen.
+*/
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+#include "../../../Common/Types.H"
+#include "Startup.h"
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//1: the top line of the screen displays the counts, all the time. 0: only a hang is displayed.
+#define KERNEL_HEARTBEAT	0
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+struct regs;
+
+namespace Watchdog {
+	bool Start(void);						//After the other CPUs and the scheduler.
+	void Tick(void);						//From the timer interrupt of each CPU: the timer chip on the first, its local APIC on the others.
+	bool HandleNmi(const struct regs *r);	//False if the watchdog did not send it.
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#endif

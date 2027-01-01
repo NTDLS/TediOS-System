@@ -22,11 +22,18 @@
 #include <uacpi/kernel_api.h>
 #include <uacpi/namespace.h>
 #include <uacpi/notify.h>
+#include <uacpi/osi.h>
 #include <uacpi/opregion.h>
 #include <uacpi/resources.h>
 #include <uacpi/sleep.h>
 #include <uacpi/uacpi.h>
 #include <uacpi/utilities.h>
+//Not part of what uACPI offers, and its header does not compile as C++: the only way to take a program out, see AcpiSystem.cpp.
+extern "C" {
+uacpi_status uacpi_namespace_write_lock(void);
+uacpi_status uacpi_namespace_write_unlock(void);
+uacpi_status uacpi_namespace_node_uninstall(uacpi_namespace_node *node);
+}
 
 #undef static_assert
 

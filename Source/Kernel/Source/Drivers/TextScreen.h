@@ -33,6 +33,9 @@ namespace TextScreen {
 
 	void Changed(const TEXTPICTURE *pPicture);	//With the lock of the console.
 	void Draw(const TEXTPICTURE *pPicture);
+	//Text straight to the screen, over what is there, without locks: for the watchdog. uAttributes is the background and the
+	//	color of the text, like in a SCREENCELL. Nothing without this screen.
+	void Overlay(uint uLine, uint uColumn, const char *sText, uint uAttributes);
 	void Clear(void);		//Makes all of it black, also what graphics has left. With gDisplayLock.
 	const byte *Font(void);	//GRAPHICS_FONT_BYTES in size.
 }

@@ -22,6 +22,7 @@
 
 #include "../Desktop/Desktops.h"
 #include "../Drivers/Backlight.h"
+#include "../Drivers/PCI.h"
 #include "../Drivers/SerialPort.h"
 #include "../Drivers/Timer.H"
 #include "../FileSystems/FileManager.h"
@@ -33,6 +34,9 @@
 #define START_DELAY			1500	//Milliseconds: the start of the system comes first.
 #define LOOK_TIME			500		//Between two looks at the controller, in case an event got lost.
 #define REFRESH_TIME		10000	//Of the battery, without a notification.
+
+#define APPLE_VENDOR		0x106B	//Of PCI.
+#define PCI_SUBSYSTEM		0x2C	//The maker of the PC in the lower half.
 
 #define NOTIFY_STATUS		0x80	//A battery, the adapter or the lid changed. For a power button: pressed.
 #define NOTIFY_INFORMATION	0x81
@@ -110,14 +114,60 @@ static bool Check(const char *sStep, uacpi_status Status)
 	return Status == UACPI_STATUS_OK;
 }
 
+//A Mac has its maker in the host bridge or the bridge to the old devices.
+static bool IsApple(void)
+{
+	PCIDEVICE Device;
+	memset(&Device, 0, sizeof(Device));
+	if((PCI::Read(&Device, PCI_SUBSYSTEM) & 0xFFFF) == APPLE_VENDOR)
+	{
+		return true;
+	}
+	Device.uDevice = 0x1F;
+	return (PCI::Read(&Device, PCI_SUBSYSTEM) & 0xFFFF) == APPLE_VENDOR;
+}
+
+//The programs of a Mac ask whether macOS runs them, and can do other things for anything else. So they are told Darwin, and no Windows,
+//	as Linux does.
+static void TellInterfaces(void)
+{
+	if(!IsApple())
+	{
+		return;
+	}
+	(void)Check("turning off Windows", uacpi_bulk_configure_interfaces(UACPI_INTERFACE_ACTION_DISABLE, UACPI_INTERFACE_KIND_VENDOR));
+	(void)Check("telling Darwin", uacpi_install_interface("Darwin", UACPI_INTERFACE_KIND_VENDOR));
+	Serial->Log("ACPI: a Mac, its programs are told Darwin");
+}
+
+//The main set up program of the firmware, \_SB._INI, hangs a MacBook Pro a few seconds after it ran: all CPUs stop. Without it, the Mac
+//	runs, and so it is taken out before the devices are started. What in it does that is not known.
+static void RemoveSetup(void)
+{
+	uacpi_namespace_node *pMethod = NULL;
+	if(!IsApple() || uacpi_namespace_node_find(uacpi_namespace_get_predefined(UACPI_PREDEFINED_NAMESPACE_SB), "_INI", &pMethod) != UACPI_STATUS_OK
+		|| !Check("locking the names", uacpi_namespace_write_lock()))
+	{
+		return;
+	}
+	(void)Check("removing \\_SB._INI", uacpi_namespace_node_uninstall(pMethod));
+	(void)uacpi_namespace_write_unlock();
+	Serial->Log("ACPI: a Mac, \\_SB._INI is not run");
+}
+
 //Loads the programs of the tables and takes over the events.
 static bool Start(void)
 {
-	if(!Acpi::RsdpAddress() || !Acpi::StartWorkThread()
-		|| !Check("starting", uacpi_initialize(0)) || !Check("loading the programs", uacpi_namespace_load()))
+	if(!Acpi::RsdpAddress() || !Acpi::StartWorkThread() || !Check("starting", uacpi_initialize(0)))
 	{
 		return false;
 	}
+	TellInterfaces(); //Before any program runs.
+	if(!Check("loading the programs", uacpi_namespace_load()))
+	{
+		return false;
+	}
+	RemoveSetup();
 	EmbeddedController::Setup();
 	if(!Check("starting the devices", uacpi_namespace_initialize()))
 	{

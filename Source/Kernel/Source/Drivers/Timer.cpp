@@ -26,6 +26,7 @@
 #include "../Core/Scheduler.h"
 #include "../Core/Smp.h"
 #include "../Core/System.h"
+#include "../Core/Watchdog.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -125,6 +126,7 @@ void Timer_Tick(void)
 		PS2->HandleInterrupt(); //In case its own interrupt got lost.
 		UsbInput::Tick();
 	}
+	Watchdog::Tick();
 	Scheduler::Tick();
 }
 

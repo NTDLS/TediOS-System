@@ -17,6 +17,7 @@
 #include "Locks.h"
 #include "Paging.H"
 #include "Scheduler.h"
+#include "Watchdog.h"
 #include "Processor.h"
 #include "SysCall.H"
 #include "Smp.h"
@@ -50,6 +51,7 @@
 #define ICR_PENDING			0x1000
 #define ICR_ASSERT			0x4000
 #define ICR_FIXED			0x000
+#define ICR_NMI				0x400
 #define ICR_INIT			0x500
 #define ICR_STARTUP			0x600
 #define ICR_OTHERS			0xC0000	//To all CPUs but this one.
@@ -545,6 +547,7 @@ void Smp::HandleInterrupt(uint uVector)
 				}
 			}
 			else{
+				Watchdog::Tick();
 				Scheduler::TickCpu();
 			}
 			break;
@@ -619,6 +622,14 @@ void Smp::Wake(uint uApicId)
 	if(gApic)
 	{
 		SendIpi(uApicId, ICR_FIXED | ICR_ASSERT | APIC_WAKE_VECTOR);
+	}
+}
+
+void Smp::SendNmi(uint uApicId)
+{
+	if(gApic)
+	{
+		SendIpi(uApicId, ICR_NMI | ICR_ASSERT);
 	}
 }
 

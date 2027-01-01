@@ -19,6 +19,7 @@
 #include "IDT.H"
 #include "Loader.H"
 #include "Paging.H"
+#include "Watchdog.h"
 #include "Scheduler.h"
 #include "Smp.h"
 #include "System.h"
@@ -104,8 +105,15 @@ void ISR_Install(BootStatusMsg bootStatusMsg)
 
 static void HandleFault(struct regs *r);
 
+#define INT_NMI			2
+
 extern "C" void ISR_FaultHandler(struct regs *r)
 {
+    if(r->int_no == INT_NMI && Watchdog::HandleNmi(r))
+    {
+        return;
+    }
+
     if(r->int_no == INT_DEVICE_NOT_AVAILABLE)
     {
         Scheduler::HandleFpuTrap(); //The first FPU instruction since a switch, see Scheduler.h.

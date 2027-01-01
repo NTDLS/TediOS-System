@@ -56,6 +56,7 @@ namespace Smp {
 	void EndOfInterrupt(void);		//Of an interrupt that the I/O APIC delivered.
 	void AllowDeviceInterrupts(void);	//Lowers the task priority of the first CPU, so that the vectors of devices get through. The others start with it.
 	void Wake(uint uApicId);
+	void SendNmi(uint uApicId);	//An interrupt that it can not turn off, for the watchdog.
 	void StopOthers(void);		//The blue screen.
 
 	//The other CPUs read the page tables again. Waits until all of them did. Only on the first CPU.

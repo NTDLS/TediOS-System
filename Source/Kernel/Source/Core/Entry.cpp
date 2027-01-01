@@ -30,6 +30,7 @@
 #include "KernelLog.h"
 #include "Processor.h"
 #include "Scheduler.h"
+#include "Watchdog.h"
 #include "Smp.h"
 #include "Startup.h"
 #include "SysCall.H"
@@ -364,6 +365,10 @@ int main(const BOOTINFO *pBootInfo, uint uMagic)
 		BeginInitText(&ist, "Mouse integration");
 		Mouse::FindHost(BootStatusMsgCallbak);
 		EndInitText(&ist, BSR_SUCCESS);
+
+		//Before what follows: the shell, and the interrupts on the other CPUs.
+		BeginInitText(&ist, "Watchdog");
+		EndInitText(&ist, Watchdog::Start() ? BSR_SUCCESS : BSR_FAIL);
 
 		//All of the drivers that use an IRQ have started now. The 8259 PIC has nothing left to do.
 		if(IoApic::ChipCount() > 0)

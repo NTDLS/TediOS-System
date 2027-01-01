@@ -165,6 +165,28 @@ static void DrawCell(uint uCell, ui64 uText, const TEXTPICTURE *pPicture)
 	}
 }
 
+void TextScreen::Overlay(uint uLine, uint uColumn, const char *sText, uint uAttributes)
+{
+	if(!gScreen || uLine >= gLines)
+	{
+		return;
+	}
+	const uint uWidth = FONT_WIDTH * gScale;
+	for(; *sText && uColumn < gColumns; sText++, uColumn++)
+	{
+		const byte *pDots = gFont8x16 + (byte)*sText * FONT_HEIGHT;
+		byte *pOut = gScreen + (gTop + uLine * FONT_HEIGHT * gScale) * gLineBytes + (gLeft + uColumn * uWidth) * sizeof(uint);
+		for(uint uRow = 0; uRow < FONT_HEIGHT * gScale; uRow++, pOut += gLineBytes)
+		{
+			volatile uint *pPixels = (volatile uint *)pOut;
+			for(uint uPixel = 0; uPixel < uWidth; uPixel++)
+			{
+				pPixels[uPixel] = gPixels[(pDots[uRow / gScale] & (0x80 >> (uPixel / gScale))) ? (uAttributes & 15) : ((uAttributes >> 4) & 15)];
+			}
+		}
+	}
+}
+
 void TextScreen::Draw(const TEXTPICTURE *pPicture)
 {
 	const uint uCells = gColumns * gLines;
