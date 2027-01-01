@@ -21,11 +21,14 @@ The thread waits 1.5 seconds, so that the start takes no longer. A battery is re
 
 ## Macs
 
-A PC whose host bridge or bridge to the old devices is from Apple (`106B`) is treated differently in two ways:
+The programs of a Mac ask whether macOS runs them (`_OSI("Darwin")`). On a PC whose host bridge or bridge to the old devices is from Apple (`106B`), they are told
+`Darwin` and no version of Windows, as Linux does.
 
-- The programs of a Mac ask whether macOS runs them (`_OSI("Darwin")`). They are told `Darwin` and no version of Windows, as Linux does.
-- `\_SB._INI`, the main set up program of the firmware, is not run: a MacBook Pro hangs a few seconds after it, with all CPUs stopped. What in it
-  does that is not known. It is removed from the namespace before the devices are started.
+## Controllers that are switched off
+
+The programs that set up the devices can switch off controllers of the chipset: `\_SB._INI` of a MacBook Pro switches off four controllers of USB 1.1 (UHCI).
+A controller that is switched off while it runs, or while its I/O ports answer, hangs the chipset: all CPUs stop a few seconds later. So the UHCI controllers
+are stopped, with their I/O ports and access to the memory off, while the devices are started. Those that are still there go on afterwards (`USB::PauseUhci()`).
 
 ## Without it
 
