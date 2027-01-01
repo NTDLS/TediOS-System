@@ -12,7 +12,7 @@ TCP/IP over the first network card. The address comes from DHCP while TightOS st
 | [UdpSocket](#udpsocket) | `API/UdpSocket.h` | Datagrams |
 
 An IP address is a `uint` whose bytes in memory are its four numbers. Ports are normal numbers, and timeouts are in milliseconds. Every wait
-also stops after Ctrl+C. To send whole messages, and to serve several clients, see [Packets](../Libraries/Packets.md). For the web, there is [Http](../Libraries/Http.md).
+also stops after Ctrl+C. For the web, there is [Http](../Libraries/Http.md).
 
 `127.0.0.1`, or any address that starts with 127, is this system. It works without a network card too, and other systems can not reach it.
 

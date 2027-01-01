@@ -294,7 +294,6 @@ name and the libraries: `BuildApplication.bat "%~dp0" Ar Binutils Newlib`.
 | Games | `Forms Imaging Game` | [Game](../Libraries/Game.md) |
 | 3D objects | `Forms Imaging Game Game3D` | [Game3D](../Libraries/Game3D.md) |
 | Card games | `Forms Imaging Game Cards` | [Cards](../Libraries/Cards.md) |
-| Messages over TCP | `Packets SHA1` | [Packets](../Libraries/Packets.md) |
 | SHA1 | `SHA1` | [Hashes](../Libraries/Hashes.md) |
 | Cryptography | `TweetNaCl Crypto` | [Crypto](../Libraries/Crypto.md) |
 | Commands and files on another system | `Ssh Text TweetNaCl Crypto` | [SSH](../Libraries/Ssh.md) |

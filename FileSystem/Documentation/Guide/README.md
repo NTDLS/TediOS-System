@@ -111,7 +111,6 @@ Everything about the kernel can be skipped when writing an application.
 | [Game](../Libraries/Game.md) | What games need: frames, held keys, sprites, several CPUs |
 | [Cards](../Libraries/Cards.md) | Card games for one player |
 | [Game3D](../Libraries/Game3D.md) | 3D objects |
-| [Packets](../Libraries/Packets.md) | Messages over TCP |
 | [Associations](../Libraries/Associations.md) | Which application opens a file, "Open with" |
 | [FileTools](../Libraries/FileTools.md) | The menu for files, shortcuts, the properties of a disk |
 | [StartupFile](../Libraries/StartupFile.md) | What runs when TightOS starts |

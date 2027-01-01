@@ -85,7 +85,6 @@ Libraries, which an application names in its [project](Building.md#the-project-o
 | `Newlib` | The whole C library, for applications from others. `Original` is newlib, the rest connects it with TightOS | [Newlib](../Libraries/Newlib.md) |
 | `Scintilla` | The editor for source code, from others, and its control | [ScintillaEditor](../Controls/ScintillaEditor.md) |
 | `LibStdCxx` | The C++ library, from others | [GCC](../Libraries/GCC.md) |
-| `Packets` | Messages over TCP | [Packets](../Libraries/Packets.md) |
 | `SHA1` | SHA1 hashes | [Hashes](../Libraries/Hashes.md) |
 | `TweetNaCl` | Keys, signatures and passwords. [TweetNaCl](https://tweetnacl.cr.yp.to/) is from others, unchanged | [Crypto](../Libraries/Crypto.md) |
 | `Tls` | Encrypted connections, with OpenSSL | [TLS](../Libraries/Tls.md) |

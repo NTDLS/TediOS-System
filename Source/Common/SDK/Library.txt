@@ -33,7 +33,6 @@ copy-headers ..\Forms Development\Includes\TightOS\Forms
 copy-headers ..\Http Development\Includes\TightOS\Http
 copy-headers ..\ImageWriter Development\Includes\TightOS\ImageWriter
 copy-headers ..\Imaging Development\Includes\TightOS\Imaging
-copy-headers ..\Packets Development\Includes\TightOS\Packets
 copy-headers ..\ServiceLog Development\Includes\TightOS\ServiceLog
 copy-headers ..\ServiceLogin Development\Includes\TightOS\ServiceLogin
 copy-headers ..\SHA1 Development\Includes\TightOS\SHA1
