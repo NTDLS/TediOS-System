@@ -1,0 +1,222 @@
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#ifndef _ASSOCIATIONS_OPENWITHDIALOG_CPP_
+#define _ASSOCIATIONS_OPENWITHDIALOG_CPP_
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/*
+    OpenWithDialog, see OpenWithDialog.h.
+*/
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+#include "../STDLib.H"
+#include "../String.H"
+#include "../sprintf.H"
+#include "OpenWith.h"
+#include "../Imaging/ApplicationIcon.h"
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+static const char *NameOf(const char *sPath)
+{
+	return sPath + LastIndexOf(sPath, '\\') + 1;
+}
+
+void OpenWithNames::ShownName(const char *sApplication, char *sOut)
+{
+	snprintf(sOut, FILE_MAX_NAME, "%s", NameOf(sApplication));
+	const int iDot = LastIndexOf(sOut, '.');
+	if(iDot > 0)
+	{
+		sOut[iDot] = '\0';
+	}
+}
+
+char *OpenWithNames::CopyOf(const char *sText)
+{
+	char *sCopy = (char *)malloc(strlen(sText) + 1);
+	if(sCopy)
+	{
+		strcpy(sCopy, sText);
+	}
+	return sCopy;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+OpenWithDialog::OpenWithDialog(const char *sFile, const DataDocument *pDocument, bool bCanKeep)
+{
+	char sText[FILE_MAX_NAME + 48];
+
+	snprintf(sText, sizeof(sText), "Choose an app to open %s:", NameOf(sFile));
+	this->Question.SetText(sText);
+
+	//Only what has an extension can be remembered, and applications start by themselves.
+	const char *sExtension = FileAssociations::ExtensionOf(sFile);
+	const bool bKind = sExtension[0] && strcmpi(sExtension, APPLICATION_EXTENSION + 1) != 0;
+	if(bKind)
+	{
+		snprintf(sText, sizeof(sText), "Always use this app for .%s files", sExtension);
+	}
+	else{
+		snprintf(sText, sizeof(sText), "Always use this app");
+	}
+	this->Always.SetText(sText);
+	this->Always.SetEnabled(bKind && bCanKeep);
+
+	//The applications for this kind of file first, then those for the others.
+	this->AddApps(FileAssociations::ApplicationsFor(pDocument, sFile));
+	const DataNode *pList = pDocument->Find("associations");
+	for(const DataNode *pItem = pList ? pList->First() : NULL; pItem; pItem = pItem->Next())
+	{
+		this->AddApps(pItem->Child("applications"));
+	}
+	if(this->Apps.Count() > 0)
+	{
+		this->Apps.SetSelectedIndex(0);
+	}
+}
+
+OpenWithDialog::~OpenWithDialog(void)
+{
+	for(int iApp = 0; iApp < this->Apps.Count(); iApp++)
+	{
+		free(this->Apps.ItemTag(iApp));
+	}
+}
+
+int OpenWithDialog::AddApp(const char *sName)
+{
+	char sPath[APPLICATION_MAX_PATH];
+	char sShown[FILE_MAX_NAME];
+	if(!FindInstalledApplication(sName, sPath))
+	{
+		return -1;
+	}
+	for(int iApp = 0; iApp < this->Apps.Count(); iApp++)
+	{
+		if(FileAssociations::SameApplication((const char *)this->Apps.ItemTag(iApp), sName))
+		{
+			return iApp;
+		}
+	}
+	char *sKept = OpenWithNames::CopyOf(sName);
+	if(!sKept)
+	{
+		return -1;
+	}
+	OpenWithNames::ShownName(sName, sShown);
+	const int iApp = this->Apps.Add(sShown, sKept, ICON_APPLICATION);
+	if(iApp < 0)
+	{
+		free(sKept);
+		return -1;
+	}
+	this->Apps.SetItemImage(iApp, ApplicationIcon::Get(sPath, ICON_SIZE));
+	return iApp;
+}
+
+void OpenWithDialog::AddApps(const DataNode *pApplications)
+{
+	for(const DataNode *pValue = FileAssociations::FirstValue(pApplications); pValue; pValue = FileAssociations::NextValue(pApplications, pValue))
+	{
+		if(pValue->Text())
+		{
+			this->AddApp(pValue->Text());
+		}
+	}
+}
+
+void OpenWithDialog::OnSelected(Component *pSender)
+{
+	this->Ok.SetEnabled(this->Apps.SelectedIndex() >= 0);
+}
+
+void OpenWithDialog::OnActivated(Component *pSender)
+{
+	this->SetDialogResult(DIALOG_OK);
+}
+
+void OpenWithDialog::OnSearch(Component *pSender)
+{
+	char sDirectory[APPLICATION_MAX_PATH];
+	OpenFileDialog Dialog;
+	Dialog.SetText("Search for app");
+	if(FindSystemFile(APPS_DIRECTORY, sDirectory))
+	{
+		Dialog.SetDirectory(sDirectory);
+	}
+	Dialog.SetExtensions(APPLICATION_EXTENSION);
+	if(Dialog.ShowDialog(this) != DIALOG_OK)
+	{
+		return;
+	}
+	const char *sPath = Dialog.FileName();
+	if(strcmpi(FileAssociations::ExtensionOf(sPath), APPLICATION_EXTENSION + 1) != 0)
+	{
+		MessageBox::Show(this, "Apps are " APPLICATION_EXTENSION " files.", "Search for app", MB_OK, ICON_WARNING);
+		return;
+	}
+
+	//One that comes with TightOS goes by its name alone, which also works when TightOS is on another disk.
+	char sName[FILE_MAX_NAME], sSystem[APPLICATION_MAX_PATH];
+	OpenWithNames::ShownName(sPath, sName);
+	const int iApp = this->AddApp((FindSystemApplication(sName, sSystem) && strcmpi(sSystem, sPath) == 0) ? sName : sPath);
+	if(iApp >= 0)
+	{
+		this->Apps.SetSelectedIndex(iApp);
+		this->Apps.EnsureVisible(iApp);
+		this->Apps.Focus();
+	}
+}
+
+bool OpenWithDialog::AskWith(Form *pOwner, const char *sFile, const DataDocument *pDocument, bool bCanKeep, char *sOut)
+{
+	OpenWithDialog Dialog(sFile, pDocument, bCanKeep);
+	if(Dialog.ShowDialog(pOwner) != DIALOG_OK || !Dialog.Selected() || !FindInstalledApplication(Dialog.Selected(), sOut))
+	{
+		return false;
+	}
+	char sWhy[ASSOCIATIONS_WHY_SIZE];
+	if(Dialog.Always.Checked() && !FileAssociations::SetDefault(sFile, Dialog.Selected(), sWhy))
+	{
+		char sText[ASSOCIATIONS_WHY_SIZE + 48];
+		snprintf(sText, sizeof(sText), "The choice could not be saved.\n\n%s", sWhy);
+		MessageBox::Show(pOwner, sText, "Open with", MB_OK, ICON_WARNING);
+	}
+	return true;
+}
+
+bool OpenWithDialog::Ask(Form *pOwner, const char *sFile, char *sOut)
+{
+	DataDocument Document;
+	char sWhy[ASSOCIATIONS_WHY_SIZE];
+	const bool bLoaded = FileAssociations::Load(&Document, sWhy);
+	if(!bLoaded)
+	{
+		MessageBox::Show(pOwner, sWhy, "Open with", MB_OK, ICON_WARNING);
+	}
+	return AskWith(pOwner, sFile, &Document, bLoaded, sOut);
+}
+
+bool OpenWithDialog::Find(Form *pOwner, const char *sFile, char *sOut)
+{
+	char sWhy[ASSOCIATIONS_WHY_SIZE];
+	if(FileAssociations::Find(sFile, sOut, sWhy))
+	{
+		return true;
+	}
+	DataDocument Document;
+	char sUnused[ASSOCIATIONS_WHY_SIZE];
+	const bool bLoaded = FileAssociations::Load(&Document, sUnused);
+	if(sWhy[0])
+	{
+		MessageBox::Show(pOwner, sWhy, "Open", MB_OK, ICON_WARNING);
+	}
+	return AskWith(pOwner, sFile, &Document, bLoaded, sOut);
+}
+
+void OpenWithDialog::ReservedOpenWithDialog1(void) {}
+
+void OpenWithDialog::ReservedOpenWithDialog2(void) {}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#endif

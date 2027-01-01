@@ -17,6 +17,7 @@
                 Always on top, and a click on it leaves the keys with the active form: a click on the button of a
                 form activates it, minimizes it when it is active, and displays it again when it is minimized.
     StatusButton  The network, sound and battery beside the clock: a click opens ControlCenterForm, the control center.
+                Its popups and dialogs have a .h and a .cpp of their own, like RunForm.h.
     RunForm     Asks for the name of an application, and starts it.
     TaskMenuForm    The menu of the Task button, see TaskMenu.h.
     Session         Exits Desktop, or restarts or shuts down the system, after a question. See EndSession.cpp.
@@ -25,11 +26,13 @@
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "RunFormDesign.h"
+#include "RunForm.h"
 #include "TaskMenu.h"
-#include "NetworkFormDesign.h"
-#include "ControlCenterFormDesign.h"
-#include "NetworkPropertiesFormDesign.h"
+#include "NetworkForm.h"
+#include "ControlCenterForm.h"
+#include "NetworkPropertiesForm.h"
+#include "NetworkState.h"
+#include "QuickTile.h"
 #include "Common/Imaging/ApplicationIcon.h"
 #include "Common/FileTools/FileCommands.h"
 #include "Common/FileTools/Shortcut.h"
@@ -109,22 +112,6 @@ namespace DesktopFiles {
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-class RunForm : public RunFormDesign {
-public:
-	RunForm(Taskbar *pTaskbar);
-	void Open(void);			//With the last command, near the left end of the taskbar, above it.
-
-private:
-	void OnOk(Component *pSender);
-	void OnCancel(Component *pSender);
-	void LoadHistory(void);						//Into the list of Command.
-	void AddHistory(const char *sCommand);		//The newest one now, and saves the list.
-
-	Taskbar *pTaskbar;
-};
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
 //Each asks first. See EndSession.cpp.
 namespace Session {
 	void Exit(void);		//Ends Desktop.
@@ -189,58 +176,6 @@ namespace PowerView {
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-//What the network is doing, for its icon and popup.
-struct NetworkState {
-	void Read(void);
-
-	SYSNETINFO Info;
-	WIFISTATUS Status;
-	bool bCard;			//There is one that is used.
-	bool bAdapter;		//There is an adapter for Wi-Fi, used or not.
-	bool bWireless;		//It is the one that is used.
-	bool bConnected;
-
-	const Image *Icon(void) const;
-	const Image *WifiIcon(void) const;	//Bars, or a cross without a connection.
-};
-
-class NetworkForm : public NetworkFormDesign {
-public:
-	NetworkForm(Taskbar *pTaskbar);
-	void Open(int iRight, int iBottom);
-	void Update(void);
-
-protected:
-	virtual void OnPaint(Painter *pPainter);
-	virtual bool OnKeyDown(const KEYPRESS *pKey);
-
-private:
-	void OnCopy(Component *pSender);
-	void OnWireless(Component *pSender);
-	void OnProperties(Component *pSender);
-	void OnDeactivated(Component *pSender);
-
-	Taskbar *pTaskbar;
-	NetworkState State;
-};
-
-//DHCP or an own address, which System\Network.yaml keeps.
-class NetworkPropertiesForm : public NetworkPropertiesFormDesign {
-public:
-	NetworkPropertiesForm(void);
-	void Open(void);
-
-private:
-	void OnChoice(Component *pSender);
-	void OnRenew(Component *pSender);
-	void OnOk(Component *pSender);
-	void OnCancel(Component *pSender);
-
-	uint uThirdDns;		//Of the file, which the form does not show and keeps.
-};
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //The control center: see ControlCenter.cpp.
 
 //The button beside the clock, with an icon for the network, the sound and the battery, as far as there are any.
@@ -268,55 +203,6 @@ private:
 
 	const Image *pShown[3];
 	uint uShown;
-};
-
-//A large button of the control center: an icon on a tile that is colored while what it stands for is on.
-class QuickTile : public Button {
-public:
-	QuickTile(void);
-	void Set(const Image *pIcon, bool bOn);
-
-protected:
-	virtual void OnPaint(Painter *pPainter);
-
-private:
-	const Image *pIcon;
-	bool bOn;
-};
-
-//Opens above the taskbar, and closes when another form is activated. It only shows the rows for what the PC has.
-class ControlCenterForm : public ControlCenterFormDesign {
-public:
-	ControlCenterForm(Taskbar *pTaskbar, StatusButton *pStatus);
-	void Open(int iRight, int iBottom);
-	void Update(void);
-
-protected:
-	virtual void OnPaint(Painter *pPainter);
-	virtual bool OnKeyDown(const KEYPRESS *pKey);
-	virtual void OnPowerChanged(void);
-
-private:
-	void OnBrightness(Component *pSender);
-	void OnLevel(Component *pSender);
-	void OnMute(Component *pSender);
-	void OnWifi(Component *pSender);
-	void OnWifiSettings(Component *pSender);
-	void OnEthernet(Component *pSender);
-	void OnSettings(Component *pSender);
-	void OnDeactivated(Component *pSender);
-
-	Taskbar *pTaskbar;
-	StatusButton *pStatus;
-	QuickTile Wifi;
-	QuickTile WifiMore;			//The ">" beside it, for its card.
-	QuickTile Ethernet;
-	QuickTile Mute;
-	QuickTile Gear;
-	int iRight;
-	int iBottom;
-	int iSoundLine;				//Lines between the parts, -1 for none.
-	int iBottomLine;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

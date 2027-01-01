@@ -15,51 +15,10 @@
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define KEEP_SECONDS		15
-
 //A size in the Tag() of an item of the list.
 #define SIZE_TAG(uWidth, uHeight)	((void *)(uintptr_t)(((uWidth) << 16) | (uHeight)))
 #define TAG_WIDTH(pTag)				((uint)(uintptr_t)(pTag) >> 16)
 #define TAG_HEIGHT(pTag)			((uint)(uintptr_t)(pTag) & 0xFFFF)
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-KeepForm::KeepForm(void)
-{
-	this->uStarted = 0;
-}
-
-int KeepForm::Ask(Form *pOwner)
-{
-	this->uStarted = GetTickCount();
-	this->ShowSeconds();
-	this->GoBack.Focus();
-	this->Ticker.Start();
-	const int iResult = this->ShowDialog(pOwner);
-	this->Ticker.Stop();
-	return iResult;
-}
-
-void KeepForm::ShowSeconds(void)
-{
-	const uint uSeconds = (GetTickCount() - this->uStarted) / 1000;
-	const uint uLeft = (uSeconds < KEEP_SECONDS) ? KEEP_SECONDS - uSeconds : 0;
-	char sText[64];
-	snprintf(sText, sizeof(sText), "The old one comes back in %u second%s.", uLeft, (uLeft == 1) ? "" : "s");
-	if(strcmp(sText, this->Remaining.Text()) != 0)
-	{
-		this->Remaining.SetText(sText);
-	}
-}
-
-void KeepForm::OnTick(Component *pSender)
-{
-	this->ShowSeconds();
-	if(GetTickCount() - this->uStarted >= KEEP_SECONDS * 1000)
-	{
-		this->SetDialogResult(DIALOG_CANCEL);
-	}
-}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

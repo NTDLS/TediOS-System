@@ -20,7 +20,7 @@
 #include "Common/FileTools/ViewSettings.h"
 #include "Common/FileTools/Wallpaper.h"
 #include "Common/STDLib.H"
-#include "KeepFormDesign.h"
+#include "KeepForm.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -85,19 +85,6 @@ private:
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-//After a change of the size: ShowDialog() returns DIALOG_OK to keep it. Without a click in KEEP_SECONDS it is DIALOG_CANCEL.
-class KeepForm : public KeepFormDesign {
-public:
-	KeepForm(void);
-	int Ask(Form *pOwner);
-
-private:
-	void OnTick(Component *pSender);
-	void ShowSeconds(void);
-
-	uint uStarted;			//GetTickCount() of Ask().
-};
 
 class DisplayPage : public PreferencesPage {
 public:

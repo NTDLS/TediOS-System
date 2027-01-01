@@ -447,7 +447,7 @@ stays after a restart. A third DNS server in the file is kept. *Renew* asks DHCP
 ## The code
 
 `Source/Apps/Explore/Source`: `Shortcut.cpp` reads the directories and the settings,
-`Background.cpp` has the icons (`IconView`), `Taskbar.cpp` the taskbar, `TaskMenu.cpp` the Task menu, `TaskbarMenus.cpp` the menus of the taskbar, `HotKeys.cpp` the keys, `SwitcherForm.cpp` the carousel of Alt+Tab, `ControlCenter.cpp` the control center and its button, `Volume.cpp` the volume, `Power.cpp` the battery, `Network.cpp` the network, `EndSession.cpp` exiting, restarting and shutting down, The preferences are in `Source/Apps/Preferences`. Shortcuts, the menu for files and dragging them
+`Background.cpp` has the icons (`IconView`), `Taskbar.cpp` the taskbar, `TaskMenu.cpp` the Task menu, `TaskbarMenus.cpp` the menus of the taskbar, `HotKeys.cpp` the keys, `SwitcherForm.cpp` the carousel of Alt+Tab, `ControlCenter.cpp` the control center and its button, `Volume.cpp` the volume, `Power.cpp` the battery, `Network.cpp` the network, `EndSession.cpp` exiting, restarting and shutting down. Each form, like `RunForm` or `NetworkForm`, is in a `.h` and a `.cpp` with its name, The preferences are in `Source/Apps/Preferences`. Shortcuts, the menu for files and dragging them
 are in the library [FileTools](../Libraries/FileTools.md). 
 
 | Constant | Where | Value | Meaning |
@@ -455,7 +455,7 @@ are in the library [FileTools](../Libraries/FileTools.md).
 | `CELL_WIDTH`, `CELL_HEIGHT` | `Background.cpp` | 88, 84 | The size of the place of an icon |
 | `CHECK_INTERVAL` | `Background.cpp` | 500 | Milliseconds between looking at Contents |
 | `TASKBAR_HEIGHT` | `Desktop.h` | 34 | Pixels |
-| `KEEP_SECONDS` | `Display.cpp` | 15 | Seconds until the old size comes back |
+| `KEEP_SECONDS` | `KeepForm.cpp` | 15 | Seconds until the old size comes back |
 | `MAX_TASK_BUTTONS` | `Desktop.h` | 32 | Buttons of forms |
 | `MAX_BUTTON_WIDTH`, `BUTTON_PADDING` | `Taskbar.cpp` | 180, 10 | Pixels of the widest button of a form, and beside its title |
 | `MENU_INTERVAL` | `Taskbar.cpp` | 2000 | Milliseconds between looking at Menu |

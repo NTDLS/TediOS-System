@@ -306,7 +306,7 @@ what scrolled off before is not there. Closing the form lets go of the console, 
 
 Select text with the mouse, and copy it with Ctrl+C, the menu *Edit* or a right click. Without a selection, Ctrl+C stops the application. Ctrl+V pastes, also
 several commands at once. `cmd <command>` only runs that command, and the form stays until a key is pressed. `cmd /run <application> [arguments]` does that for one application without
-the shell, so characters like `&` and `%` mean nothing special. The desktop, Explore and *Run...* start applications without forms that way. Closing the form ends the application. The screen has 100 x 30 characters, or fewer if the desktop is smaller. That is `SCREEN_COLUMNS` and `SCREEN_LINES` in its `Entry.cpp`.
+the shell, so characters like `&` and `%` mean nothing special. The desktop, Explore and *Run...* start applications without forms that way. Closing the form ends the application. The screen has 100 x 30 characters, or fewer if the desktop is smaller. That is `SCREEN_COLUMNS` and `SCREEN_LINES` in its `CmdForm.cpp`.
 
 ## The whole screen
 
