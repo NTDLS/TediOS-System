@@ -29,6 +29,7 @@ An [adapter on USB](#adapters-on-usb) can take its place.
 | `RTL8111` | Realtek 8111 and 8168, 1 Gbit/s, also the 8411 | On the mainboards of many PCs since about 2006 |
 | `RTL8125` | Realtek 8125, 2.5 Gbit/s, also the 8125K, the 9151A and the Killer E3000 | On the mainboards of many PCs since about 2019 |
 | `RTL8139` | Realtek RTL8139, 100 Mbit/s | PCs from about 1998 to 2008 |
+| `BCM57765` | Broadcom BCM57765, 1 Gbit/s, on PCI Express | MacBook Pros of 2011 and 2012 |
 | `AX88179` | ASIX AX88179 and AX88178A, 1 Gbit/s, on USB | Adapters from ASIX, Belkin, D-Link, Lenovo, Samsung, Sitecom and others. Not the AX88179A, which the log displays as release 2.00 |
 | `RTL8821AU` | Realtek RTL8811AU and RTL8821AU, [Wi-Fi](#the-realtek-rtl8811au) with 2.4 and 5 GHz, on USB | Adapters from Realtek, Buffalo, D-Link, Edimax, Elecom, Netgear, TP-Link and others |
 | `AR9485` | Atheros AR9485, [Wi-Fi](#the-atheros-ar9485) with 2.4 GHz, on PCI Express | Inside of many laptops from about 2011 to 2015 |
@@ -43,6 +44,7 @@ is, like `Network: no driver works with the card 8086:1533.`
 | `E1000` | VirtualBox, with several CPUs and many connections at once. Bochs |
 | `NE2000` | Bochs: DHCP, ping, and connections in both directions with every byte checked |
 | `RTL8139` | Only a model of the card on Windows: 880,000 received frames, with damaged ones between them |
+| `BCM57765` | The card in a MacBook Pro of 2011, without a cable: frames of every size sent back by the card itself and by its PHY, with every byte checked. Never on a network |
 | `I217` | Only a model of the card on Windows, for each of its 63 device numbers, with and without a management engine, asleep or awake: 6 million received and 8 million sent frames, with damaged frames, full rings, unplugged cables and a card that stops |
 | `I225` | Only a model of the card on Windows, for each of its 14 device numbers: 1.8 million received and 2.5 million sent frames, with the same trouble |
 | `RTL8111` | Only a model of the card on Windows, for each of its 17 versions: 5 million received and 8 million sent frames, with damaged frames, full rings and errors of the bus |
@@ -52,7 +54,7 @@ is, like `Network: no driver works with the card 8086:1533.`
 | `AR9485` | The card in the same laptop, with WPA2: four times 8 MB in each direction with every byte checked, at 830 to 1150 KB/s, searches during 1100 requests, and a new connection four times. Only for minutes, not for hours |
 | `BCM4331` | The card in a MacBook Pro of 2011, with WPA2: six times 4 MB in each direction with every byte checked, at 340 to 430 KB/s. Only for minutes, not for hours |
 
-The two adapters on USB, the `AR9485` and the `BCM4331` are the only ones that have run on real hardware yet. The tests before December 2026 are from when the drivers were a part of the kernel. [A real PC](../Guide/Installing.md#the-network-of-a-real-pc) says what to look at.
+The two adapters on USB, the `AR9485`, the `BCM4331` and the `BCM57765` are the only ones that have run on real hardware yet. The tests before December 2026 are from when the drivers were a part of the kernel. [A real PC](../Guide/Installing.md#the-network-of-a-real-pc) says what to look at.
 
 [Changing the kernel](Extending.md#a-new-network-card) says how to
 add a card.
@@ -153,8 +155,9 @@ There is no public manual for this chip either. What its registers do is from th
 
 ## The Broadcom BCM4331
 
-The card has a processor of its own and needs a program for it, `System\Drivers\BCM4331.fw`. That is Broadcom's and may not be passed on, so TightOS does not have it,
-and neither do its images. Without the file, the card does not work. It has the microcode 784.2 and its values, taken out of Broadcom's driver for Linux,
+The card has a processor of its own and needs a program for it, `System\Drivers\BCM4331.fw`. That is Broadcom's and may not be passed on, so it is in no repository of TightOS.
+The image build of TightOS-Build puts it on the images when the PC that builds them has `C:\tOSBuildTools\b43\BCM4331.fw`, or the file that `BCM4331_FIRMWARE`
+names: do not pass such images on. Without the file, the card does not work. It has the microcode 784.2 and its values, taken out of Broadcom's driver for Linux,
 version 6.30.163.46, in this order, each with its length in 4 bytes in front: `ucode29_mimo.fw`, `ht0initvals29.fw` and `ht0bsinitvals29.fw`, as `b43-fwcutter` writes them.
 
 Unlike the rest of TightOS, the driver is under the GNU General Public License, see `System\Drivers\BCM4331.license.txt`: what it does is from the drivers `b43` and
@@ -217,6 +220,15 @@ It is the successor of the 8111 and sends and receives in the same way. `Common\
   If a link is slower than with Windows, or gets lost, that is the first suspect.
 - The PHY always starts again with its new settings, so there is no link in the first few seconds. DHCP asks again until then.
 - It does not save power: no Energy Efficient Ethernet, and the PCI Express connection stays on.
+
+## The Broadcom BCM57765
+
+What its registers do, and in which order the chip is started, is from the drivers `bge` and `brgphy` of FreeBSD, whose licence is in `System\Drivers\BCM57765.license.txt`.
+
+- Starting the chip takes about a second, so a thread of the driver does that, and the boot does not wait for it. The thread then asks the PHY twice a second whether there is a cable.
+- The card is an adapter to the network stack: without a cable it leaves the network to another card, such as the Wi-Fi of the same computer.
+- In tests, a few frames of many thousands raised no interrupt. The network thread looks at the card every 100 ms anyway, so such a frame is that late at most.
+- Without a cable it was tried how frames get through the chip, but not the speed that it agrees on with a switch, DHCP, or how fast it is.
 
 ## The Intel I217 to I219
 
