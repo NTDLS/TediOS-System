@@ -1731,6 +1731,23 @@ bool Desktops::SetPointer(uint uForm, uint uShape)
 	return true;
 }
 
+bool Desktops::SetLayer(uint uForm, uint uLayer)
+{
+	MutexGuard Guard(&gDisplayLock);
+	KFORM *pForm = GetForm(uForm, true);
+	if(!pForm || (uLayer != 0 && uLayer != FORM_BOTTOM && uLayer != FORM_TOPMOST))
+	{
+		return false;
+	}
+	pForm->uFlags = (pForm->uFlags & ~(uint)(FORM_BOTTOM | FORM_TOPMOST)) | uLayer;
+	if(IsVisible(pForm))
+	{
+		BringToTop(pForm); //Of its new layer.
+	}
+	NotifyOwner(pForm->pDesktop, pForm->uId);
+	return true;
+}
+
 bool Desktops::SetIcon(uint uForm, const uint *pPixels)
 {
 	static uint uLastIcon;

@@ -177,7 +177,8 @@ public:
 
 	//One of Languages.cpp, with its keywords: "cpp", "csharp", "java", "javascript", "json", "sql", "markdown", "yaml", "html", "xml", "css", "scss", "less",
 	//	"python", "lua", "rust", "bash", "batch", "asm", "gas", "makefile", "diff", "ini", "toml", "powershell", "cmake", "docker", "registry", "resource",
-	//	"linker", "go", "kotlin", "swift", "php", "perl", "ruby", "vb", "pascal", "fsharp", "dart", "zig", "r", "tcl", "latex", "shader" and "protobuf". Or the name of any lexer of Lexilla, which has no keywords until SetKeywords().
+	//	"linker", "go", "kotlin", "swift", "php", "perl", "ruby", "vb", "pascal", "fsharp", "dart", "zig", "r", "tcl", "latex", "shader", "protobuf",
+	//	"fortran", "ada", "cobol", "d", "haskell", "erlang", "vhdl", "verilog", "matlab", "nsis", "lisp", "nim" and "julia". Or the name of any lexer of Lexilla, which has no keywords until SetKeywords().
 	//	NULL for none. False if there is no such language.
 	bool SetLanguage(const char *sName);
 	static const char *LanguageOfFile(const char *sFileName);	//By its extension, or a name like "Makefile". NULL if it is not known.

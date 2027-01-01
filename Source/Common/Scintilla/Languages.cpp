@@ -262,6 +262,72 @@ static const char gDockerWords[] =
 static const char gJsonWords[] =
 	"false null true";
 
+static const char gFortranWords[] =
+	"allocatable allocate assign associate block call case character class close common complex contains continue cycle data "
+	"deallocate default dimension do elemental else elseif elsewhere end enddo endif entry equivalence exit external format "
+	"function go if implicit in inout inquire integer intent interface intrinsic logical module namelist none nullify only open "
+	"optional out parameter pause pointer print private procedure program public pure read real recursive result return rewind "
+	"save select sequence stop subroutine target then to type use where while write";
+
+static const char gAdaWords[] =
+	"abort abs abstract accept access aliased all and array at begin body case constant declare delay delta digits do else elsif "
+	"end entry exception exit for function generic goto if in interface is limited loop mod new not null of or others out "
+	"overriding package pragma private procedure protected raise range record rem renames requeue return reverse select separate "
+	"some subtype synchronized tagged task terminate then type until use when while with xor";
+
+static const char gCobolWords[] =
+	"accept add call close compute configuration data delete display divide division else end environment evaluate exit fd file "
+	"giving go identification if initialize input into move multiply open output perform pic picture procedure program-id read "
+	"rewrite search section set sort start stop string subtract then to until value varying when working-storage write";
+
+static const char gDWords[] =
+	"abstract alias align asm assert auto body bool break byte case cast catch char class const continue dchar debug default "
+	"delegate delete deprecated do double else enum export extern false final finally float for foreach foreach_reverse function "
+	"goto if immutable import in inout int interface invariant is lazy long mixin module new nothrow null out override package "
+	"pragma private protected public pure real ref return scope shared short static struct super switch synchronized template this "
+	"throw true try typeid typeof ubyte uint ulong union unittest ushort version void wchar while with";
+
+static const char gHaskellWords[] =
+	"as case class data default deriving do else family forall foreign hiding if import in infix infixl infixr instance let mdo "
+	"module newtype of proc qualified rec then type where";
+
+static const char gErlangWords[] =
+	"after and andalso band begin bnot bor bsl bsr bxor case catch cond div end fun if let not of or orelse receive rem try when "
+	"xor";
+
+static const char gVhdlWords[] =
+	"access after alias all architecture array assert attribute begin block body buffer bus case component configuration constant "
+	"disconnect downto else elsif end entity exit file for function generate generic group guarded if impure in inertial inout is "
+	"label library linkage literal loop map new next null of on open others out package port postponed procedure process pure "
+	"range record register reject report return select severity shared signal subtype then to transport type unaffected units "
+	"until use variable wait when while with";
+
+static const char gVerilogWords[] =
+	"always and assign begin buf case casex casez default defparam disable edge else end endcase endfunction endmodule endtask "
+	"event for force forever fork function if initial inout input integer join logic module nand negedge nor not or output "
+	"parameter posedge primitive real reg release repeat supply0 supply1 table task time tri wait while wire";
+
+static const char gMatlabWords[] =
+	"break case catch classdef continue else elseif end enumeration events for function global if methods otherwise parfor "
+	"persistent properties return spmd switch try while";
+
+static const char gNsisWords[] =
+	"Abort Call CreateDirectory CreateShortCut Delete DetailPrint Exec ExecWait File Function FunctionEnd Goto IfFileExists Name "
+	"OutFile Page Quit ReadRegStr RMDir Section SectionEnd SetOutPath StrCmp StrCpy WriteRegStr WriteUninstaller";
+
+static const char gLispWords[] =
+	"and car cdr cond cons defconstant defmacro defparameter defstruct defun defvar do dolist dotimes eq equal eval format funcall "
+	"if lambda let list loop mapcar nil not or progn quote setf setq t unless when define begin set!";
+
+static const char gNimWords[] =
+	"addr and as asm bind block break case cast concept const continue converter defer discard distinct div do elif else end enum "
+	"except export finally for from func if import in include interface is isnot iterator let macro method mixin mod nil not notin "
+	"object of or out proc ptr raise ref return shl shr static template try tuple type using var when while xor yield";
+
+static const char gJuliaWords[] =
+	"abstract baremodule begin break catch const continue do else elseif end export false finally for function global if import in "
+	"let local macro module mutable primitive quote return struct true try type using where while";
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 static const LANGUAGE gLanguages[] = {
@@ -311,6 +377,19 @@ static const LANGUAGE gLanguages[] = {
 	{ "latex", "latex", " .tex .sty ", { NULL, NULL, NULL, NULL, NULL }, NULL },
 	{ "shader", "cpp", " .glsl .vert .frag .geom .comp .hlsl .fx ", { gShaderWords, NULL, NULL, NULL, NULL }, NULL },
 	{ "protobuf", "cpp", " .proto ", { gProtoWords, NULL, NULL, NULL, NULL }, NULL },
+	{ "fortran", "fortran", " .f90 .f95 .f03 .f08 ", { gFortranWords, NULL, NULL, NULL, NULL }, NULL },
+	{ "ada", "ada", " .ada .adb .ads ", { gAdaWords, NULL, NULL, NULL, NULL }, NULL },
+	{ "cobol", "COBOL", " .cob .cbl .cpy ", { gCobolWords, NULL, NULL, NULL, NULL }, NULL },
+	{ "d", "d", " .d .di ", { gDWords, NULL, NULL, NULL, NULL }, NULL },
+	{ "haskell", "haskell", " .hs .lhs ", { gHaskellWords, NULL, NULL, NULL, NULL }, NULL },
+	{ "erlang", "erlang", " .erl .hrl ", { gErlangWords, NULL, NULL, NULL, NULL }, NULL },
+	{ "vhdl", "vhdl", " .vhd .vhdl ", { gVhdlWords, NULL, NULL, NULL, NULL }, NULL },
+	{ "verilog", "verilog", " .v .vh .sv .svh ", { gVerilogWords, NULL, NULL, NULL, NULL }, NULL },
+	{ "matlab", "matlab", " .m ", { gMatlabWords, NULL, NULL, NULL, NULL }, NULL },
+	{ "nsis", "nsis", " .nsi .nsh ", { gNsisWords, NULL, NULL, NULL, NULL }, NULL },
+	{ "lisp", "lisp", " .lisp .lsp .cl .el .scm .ss .clj ", { gLispWords, NULL, NULL, NULL, NULL }, NULL },
+	{ "nim", "nim", " .nim .nims ", { gNimWords, NULL, NULL, NULL, NULL }, NULL },
+	{ "julia", "julia", " .jl ", { gJuliaWords, NULL, NULL, NULL, NULL }, NULL },
 };
 
 //From LexicalStyles.iface of Lexilla, by what the names of the styles say. See README.txt. The identifiers of YAML are what is before a ":".

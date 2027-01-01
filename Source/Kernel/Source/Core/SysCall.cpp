@@ -1256,6 +1256,9 @@ static uintptr_t Dispatch(struct regs *r)
 			}
 			uResult = Desktops::SetIcon(uP1, (const uint *)uP2);
 			break;
+		case SYS_FORM_SETLAYER:
+			uResult = Desktops::SetLayer(uP1, uP2);
+			break;
 		case SYS_FORM_SETPOINTER:
 			uResult = Desktops::SetPointer(uP1, uP2);
 			break;

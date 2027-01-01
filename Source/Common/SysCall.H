@@ -138,6 +138,7 @@ enum SYSCALLNUMBER {
 	SYS_FORM_SETICON               = 0x0418,	//(uint uForm, const uint *pIn) -> bool. FORM_ICON_SIZE * FORM_ICON_SIZE pixels of 0xAARRGGBB, for the taskbar. NULL for none.
 	SYS_FORM_GETICON               = 0x0419,	//(uint uForm, uint *pOut) -> bool, false if it has none. Any form of the desktop.
 	SYS_FORM_SETPOINTER            = 0x041A,	//(uint uForm, uint uShape) -> bool, POINTER_*. What the pointer looks like while this form gets the mouse.
+	SYS_FORM_SETLAYER              = 0x041B,	//(uint uForm, uint uLayer) -> bool. 0, FORM_BOTTOM or FORM_TOPMOST: it goes to the top of that layer.
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//Keyboard and mouse: 0x05xx.

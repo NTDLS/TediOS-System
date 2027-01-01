@@ -42,6 +42,7 @@ namespace Desktops {
 	bool SetState(uint uForm, uint uState);
 	bool SetTitle(uint uForm, const char *sTitle);
 	bool SetPointer(uint uForm, uint uShape);		//See SYS_FORM_SETPOINTER.
+	bool SetLayer(uint uForm, uint uLayer);			//See SYS_FORM_SETLAYER.
 	bool SetIcon(uint uForm, const uint *pPixels);	//See SYS_FORM_SETICON. NULL for none.
 	bool GetIcon(uint uForm, uint *pOut);
 	bool Activate(uint uForm);
