@@ -116,6 +116,11 @@ bool FormSurface::SetPointer(uint uShape)
 	return this->uHandle && SysCall(SYS_FORM_SETPOINTER, this->uHandle, uShape) != 0;
 }
 
+bool FormSurface::SetLayer(uint uLayer)
+{
+	return this->uHandle && SysCall(SYS_FORM_SETLAYER, this->uHandle, uLayer) != 0;
+}
+
 bool FormSurface::Activate(void)
 {
 	return this->uHandle && SysCall(SYS_FORM_ACTIVATE, this->uHandle) != 0;

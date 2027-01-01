@@ -231,6 +231,29 @@ Rect Form::ClientRect(void)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+void Form::SetBorderStyle(uint uBorder)
+{
+	if(uBorder == this->uBorder)
+	{
+		return;
+	}
+	this->uBorder = uBorder;
+	if(this->IsOpen())
+	{
+		this->OnResize(); //The client area is another one.
+		this->InvalidateAll();
+	}
+}
+
+void Form::SetLayer(uint uLayer)
+{
+	this->uLayer = uLayer;
+	if(this->IsOpen())
+	{
+		this->Surface.SetLayer(uLayer);
+	}
+}
+
 void Form::SetBounds(int iX, int iY, int iWidth, int iHeight)
 {
 	iWidth = (iWidth < this->iMinWidth) ? this->iMinWidth : iWidth;

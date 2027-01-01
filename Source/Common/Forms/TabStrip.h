@@ -14,6 +14,9 @@
             this->Tabs.SetCloseButtons(true);
             this->Tabs.CloseClicked.Add(this, &MainForm::OnCloseTab);		//... this->Tabs.Remove(this->Tabs.ClosingIndex());
 
+    A tab can have a color, and can be pinned: it then has a pin instead of the "x". With SetMovable() the user drags the tabs to another order,
+        and TabMoved says which one went where, for what the form keeps in the same order.
+
     The left and right arrow keys select another tab while it has the focus. When there is no room for all tabs there are two arrows at the
         right, and the mouse wheel moves them too.
 */
@@ -43,15 +46,25 @@ public:
 	void SetSelectedIndex(int iIndex);
 	int SelectedIndex(void) { return this->iSelected; }
 	int ClosingIndex(void) { return this->iClosing; }	//During CloseClicked.
+	void SetTabColor(int iIndex, uint uColor);		//A line at the top of the tab, 0x00RRGGBB. 0 for none.
+	uint TabColor(int iIndex);
+	void SetTabPinned(int iIndex, bool bPinned);	//A pin instead of the "x", and the middle button does not close it.
+	bool TabPinned(int iIndex);
+	void Move(int iFrom, int iTo);					//The selected one stays selected. Raises TabMoved.
+	void SetMovable(bool bMovable) { this->bMovable = bMovable; }	//The user drags tabs with the left button.
+	int MovedFrom(void) { return this->iMovedFrom; }	//During TabMoved.
+	int MovedTo(void) { return this->iMovedTo; }
 
 	EventHandler SelectedIndexChanged;	//Also by the application.
 	EventHandler CloseClicked;
+	EventHandler TabMoved;				//By the user, or Move().
 
 protected:
 	virtual void OnDescribe(FormDescription *pOut);
 	virtual void OnPaint(Painter *pPainter);
 	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
 	virtual void OnMouseMove(const MOUSEEVENT *pMouse);
+	virtual void OnMouseUp(const MOUSEEVENT *pMouse);
 	virtual void OnMouseLeave(void);
 	virtual bool OnMouseWheel(const MOUSEEVENT *pMouse);
 	virtual void OnResize(void);
@@ -73,6 +86,8 @@ private:
 
 	struct TAB {
 		char sText[TABSTRIP_TEXT_SIZE];
+		uint uColor;
+		bool bPinned;
 	};
 	TAB *pTabs;
 	int iCount;
@@ -82,6 +97,10 @@ private:
 	int iClosing;
 	int iHotClose;						//The tab with the "x" under the mouse, -1 for none.
 	bool bCloseButtons;
+	bool bMovable;
+	int iDragged;						//The tab that the mouse moves, -1 for none.
+	int iMovedFrom;
+	int iMovedTo;
 
 protected:
 	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.

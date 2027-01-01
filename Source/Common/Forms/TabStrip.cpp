@@ -32,6 +32,10 @@ TabStrip::TabStrip(void)
 	this->iClosing = -1;
 	this->iHotClose = -1;
 	this->bCloseButtons = false;
+	this->bMovable = false;
+	this->iDragged = -1;
+	this->iMovedFrom = -1;
+	this->iMovedTo = -1;
 	this->iWidth = 200;
 	this->iHeight = TABSTRIP_HEIGHT;
 	this->SetTabStop(true);
@@ -56,8 +60,76 @@ int TabStrip::Add(const char *sText)
 		this->iCapacity = iNew;
 	}
 	snprintf(this->pTabs[this->iCount].sText, TABSTRIP_TEXT_SIZE, "%s", sText);
+	this->pTabs[this->iCount].uColor = 0;
+	this->pTabs[this->iCount].bPinned = false;
 	this->Invalidate();
 	return this->iCount++;
+}
+
+void TabStrip::SetTabColor(int iIndex, uint uColor)
+{
+	if(iIndex >= 0 && iIndex < this->iCount)
+	{
+		this->pTabs[iIndex].uColor = uColor;
+		this->Invalidate();
+	}
+}
+
+uint TabStrip::TabColor(int iIndex)
+{
+	return (iIndex >= 0 && iIndex < this->iCount) ? this->pTabs[iIndex].uColor : 0;
+}
+
+void TabStrip::SetTabPinned(int iIndex, bool bPinned)
+{
+	if(iIndex >= 0 && iIndex < this->iCount)
+	{
+		this->pTabs[iIndex].bPinned = bPinned;
+		this->Invalidate();
+	}
+}
+
+bool TabStrip::TabPinned(int iIndex)
+{
+	return iIndex >= 0 && iIndex < this->iCount && this->pTabs[iIndex].bPinned;
+}
+
+void TabStrip::Move(int iFrom, int iTo)
+{
+	if(iFrom < 0 || iFrom >= this->iCount || iTo < 0 || iTo >= this->iCount || iFrom == iTo)
+	{
+		return;
+	}
+	const TAB Moved = this->pTabs[iFrom];
+	if(iFrom < iTo)
+	{
+		memmove(&this->pTabs[iFrom], &this->pTabs[iFrom + 1], (iTo - iFrom) * sizeof(TAB));
+	}
+	else{
+		memmove(&this->pTabs[iTo + 1], &this->pTabs[iTo], (iFrom - iTo) * sizeof(TAB));
+	}
+	this->pTabs[iTo] = Moved;
+	if(this->iSelected == iFrom)
+	{
+		this->iSelected = iTo;
+	}
+	else if(iFrom < this->iSelected && iTo >= this->iSelected)
+	{
+		this->iSelected--;
+	}
+	else if(iFrom > this->iSelected && iTo <= this->iSelected)
+	{
+		this->iSelected++;
+	}
+	this->iMovedFrom = iFrom;
+	this->iMovedTo = iTo;
+	this->Invalidate();
+	this->TabMoved.Raise(this);
+}
+
+void TabStrip::OnMouseUp(const MOUSEEVENT *pMouse)
+{
+	this->iDragged = -1;
 }
 
 void TabStrip::Remove(int iIndex)
@@ -194,7 +266,7 @@ int TabStrip::TabAt(int iX, int iY, bool *pOnClose)
 		if(iX >= iTabX && iX < iTabX + iTab)
 		{
 			const int iClose = iTabX + iTab - CLOSE_MARGIN - CLOSE_SIZE;
-			*pOnClose = this->bCloseButtons && Rect(iClose, (this->iHeight - CLOSE_SIZE) / 2, CLOSE_SIZE, CLOSE_SIZE).Contains(iX, iY);
+			*pOnClose = this->bCloseButtons && !this->pTabs[iIndex].bPinned && Rect(iClose, (this->iHeight - CLOSE_SIZE) / 2, CLOSE_SIZE, CLOSE_SIZE).Contains(iX, iY);
 			return iIndex;
 		}
 		iTabX += iTab;
@@ -235,9 +307,22 @@ void TabStrip::OnPaint(Painter *pPainter)
 			pPainter->DrawRect(iX, 0, iTab, this->iHeight + 1, COLOR_BORDER);
 			pPainter->FillRect(iX, 0, iTab, 2, COLOR_SELECT);
 		}
+		if(this->pTabs[iIndex].uColor)
+		{
+			pPainter->FillRect(iX + 1, 0, iTab - 2, 3, this->pTabs[iIndex].uColor);
+		}
+		if(this->bCloseButtons && this->pTabs[iIndex].bPinned)
+		{
+			//A pin: its head and its needle.
+			const int iPin = iX + iTab - CLOSE_MARGIN - CLOSE_SIZE;
+			const int iTop = (this->iHeight - CLOSE_SIZE) / 2 + 1;
+			pPainter->FillRect(iPin + 4, iTop + 2, 6, 5, this->ForeColor());
+			pPainter->FillRect(iPin + 3, iTop + 7, 8, 1, this->ForeColor());
+			pPainter->FillRect(iPin + 6, iTop + 8, 2, 4, this->ForeColor());
+		}
 		pPainter->DrawTextAligned(Rect(iX, 1, iTab - (this->bCloseButtons ? CLOSE_SIZE : 0), this->iHeight - 1), this->pTabs[iIndex].sText,
 			this->Enabled() ? this->ForeColor() : COLOR_GRAY_TEXT, TEXTALIGN_CENTER);
-		if(this->bCloseButtons && (bSelected || iIndex == this->iHotClose))
+		if(this->bCloseButtons && !this->pTabs[iIndex].bPinned && (bSelected || iIndex == this->iHotClose))
 		{
 			const int iClose = iX + iTab - CLOSE_MARGIN - CLOSE_SIZE;
 			const int iTop = (this->iHeight - CLOSE_SIZE) / 2 + 1;
@@ -272,13 +357,14 @@ void TabStrip::OnMouseDown(const MOUSEEVENT *pMouse)
 	const int iTab = this->TabAt(pMouse->iX, pMouse->iY, &bClose);
 	if(iTab >= 0)
 	{
-		if((pMouse->uChanged & MOUSEBUTTON_MIDDLE) ? this->bCloseButtons : (bClose && (pMouse->uChanged & MOUSEBUTTON_LEFT)))
+		if((pMouse->uChanged & MOUSEBUTTON_MIDDLE) ? (this->bCloseButtons && !this->pTabs[iTab].bPinned) : (bClose && (pMouse->uChanged & MOUSEBUTTON_LEFT)))
 		{
 			this->iClosing = iTab;
 			this->CloseClicked.Raise(this);
 			return;
 		}
 		this->SetSelectedIndex(iTab); //Also with the right button: a menu is for the selected one.
+		this->iDragged = (this->bMovable && (pMouse->uChanged & MOUSEBUTTON_LEFT)) ? iTab : -1;
 	}
 	else if((pMouse->uChanged & MOUSEBUTTON_LEFT) && pMouse->iX >= this->Room())
 	{
@@ -291,6 +377,21 @@ void TabStrip::OnMouseMove(const MOUSEEVENT *pMouse)
 	bool bClose;
 	const int iTab = this->TabAt(pMouse->iX, pMouse->iY, &bClose);
 	const int iHot = bClose ? iTab : -1;
+	if(this->iDragged >= 0 && (pMouse->uButtons & MOUSEBUTTON_LEFT) && iTab >= 0 && iTab != this->iDragged)
+	{
+		//Only past the middle of the other one, else two tabs of different widths swap back and forth.
+		int iLeft = -this->iScroll;
+		for(int iIndex = 0; iIndex < iTab; iIndex++)
+		{
+			iLeft += this->TabWidth(iIndex);
+		}
+		const int iMiddle = iLeft + this->TabWidth(iTab) / 2;
+		if((iTab > this->iDragged) ? pMouse->iX > iMiddle : pMouse->iX < iMiddle)
+		{
+			this->Move(this->iDragged, iTab);
+			this->iDragged = iTab;
+		}
+	}
 	if(iHot != this->iHotClose)
 	{
 		this->iHotClose = iHot;

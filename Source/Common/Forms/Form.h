@@ -43,8 +43,8 @@ public:
 	Form(void);
 	virtual ~Form(void);
 
-	//Before Show().
-	void SetBorderStyle(uint uBorder) { this->uBorder = uBorder; }	//FORMBORDER_*
+	//Also while it is open, like for full screen. The rest of these is for before Show().
+	void SetBorderStyle(uint uBorder);	//FORMBORDER_*
 	uint BorderStyle(void) { return this->uBorder; }
 	void SetCanMinimize(bool bCan) { this->bCanMinimize = bCan; }
 	void SetCanMaximize(bool bCan) { this->bCanMaximize = bCan; }
@@ -55,7 +55,8 @@ public:
 	void SetIcon(const Image *pIcon);
 	const Image *Icon(void);								//The one that it has, NULL for none.
 	void SetShowIcon(bool bShow);							//False: only the taskbar has it.
-	void SetLayer(uint uLayer) { this->uLayer = uLayer; }		//0, FORM_BOTTOM or FORM_TOPMOST.
+	void SetLayer(uint uLayer);			//0, FORM_BOTTOM or FORM_TOPMOST. Also while it is open, like for "Always on Top".
+	uint Layer(void) { return this->uLayer; }
 	void SetCanActivate(bool bCan) { this->bCanActivate = bCan; }	//False: a click leaves the keys where they are.
 
 	void SetMinimumSize(int iWidth, int iHeight);
