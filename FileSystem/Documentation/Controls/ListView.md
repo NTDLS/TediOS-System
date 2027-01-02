@@ -51,6 +51,11 @@ extern "C" int ApplicationMain(void)
 | `void SetRowCount(int iRows)`<br>`int RowCount()` | New rows are empty |
 | `void SetCell(int iRow, int iColumn, const char *sText)`<br>`const char *Cell(int iRow, int iColumn)` | The same text again draws nothing |
 | `void SetColumnWidth(int iColumn, int iWidth)`<br>`int ColumnWidth(int iColumn)` | The user changes it by dragging the line in the head |
+| `void SetScrollAcross(bool bScroll)` | A scroll bar at the bottom when the columns do not fit, and Left and Right scroll too. Dragging a line in the head then changes only the column at its left. Off at first |
+| `void SetColumnReorder(bool bReorder)` | The user can drag a column to another place. The head then sorts when the button is released. Off at first |
+| `int ColumnAt(int iPlace)`<br>`void MoveColumn(int iColumn, int iPlace)` | The column at a place, from the left, and moving one. The numbers of the columns stay the same. `MoveColumn()` raises no event |
+| `void SetGridLines(bool bLines)` | Lines between the rows and the columns. Off at first |
+| `void SetFullRowSelect(bool bFull)` | `false`: only the first column of a selected row is highlighted. On at first |
 | `void SetColumnUnits(int iColumn)` | For a column at the right with numbers like `12 KB`: the units get a column of their own |
 | `Rect ColumnArea(int iColumn)` | Its part of the head, in the control. Empty if there is no such column |
 | `void SetRowIcon(int iRow, uint uIcon)` | An `ICON_*` before the first cell |
@@ -76,6 +81,7 @@ extern "C" int ApplicationMain(void)
 | `RowCheckChanged` | The user clicked the check box of `SelectedRow()`, or pressed Space |
 | `SortClicked` | A click on the head of a column: sort by `SortColumn()` and `SortDown()` |
 | `ColumnResized` | The user dragged a line in the head, and released it |
+| `ColumnMoved` | The user dragged a column to another place, and released it |
 
 A letter selects the next row that starts with it.
 

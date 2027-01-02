@@ -51,6 +51,17 @@ not there. Directories, applications and shortcuts are not in it: an application
 it names or that of what it opens. It is a list of its own: *Always use this app* does not change it. An application gets these icons with
 [FileIcons](../Forms/FileIcons.md).
 
+## The names of kinds of files
+
+```yaml
+types:
+  - extensions: [txt]
+    name: Text Document
+```
+
+`name` is what files with these extensions are called, like in a column *Type*. An application gets it with `FileAssociations::TypeName()`, which is `NULL`
+for a kind without one.
+
 ## Open with
 
 The menu of the right button of Desktop and Explore, and the File menu of Explore, have two items for it:
@@ -167,6 +178,7 @@ Reads and changes the file, without asking anything. `FileAssociations.h` only n
 | `bool AddIcon(const char *sExtension, const char *sSmall, const char *sLarge, char *sWhy)` | The [icon](#the-icons-of-files) of these files, PNG files with complete paths, `sLarge` can be `NULL`. It goes in front of those that there are |
 | `bool RemoveIcon(const char *sExtension, const char *sSmall, char *sWhy)` | Takes the icon with this small picture out again |
 | `bool Load(DataDocument *pDocument, char *sWhy)` | The whole file, as a [DataDocument](Text.md). Empty when there is no file |
+| `const char *TypeName(const DataDocument *pDocument, const char *sFile)` | What a file of this kind is called, from `types:`, `NULL` if it has no name |
 | `const DataNode *ApplicationsFor(const DataDocument *pDocument, const char *sFile)` | The applications for a file, `NULL` if there are none |
 | `const DataNode *FirstValue(const DataNode *pNode)`<br>`const DataNode *NextValue(const DataNode *pNode, const DataNode *pValue)` | Goes through them, whether it is one value or a list |
 | `const char *ExtensionOf(const char *sFile)` | `txt` of `C:\Notes.txt` |

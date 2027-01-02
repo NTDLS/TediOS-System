@@ -106,6 +106,9 @@ See [Desktop and forms](Desktop.md). A process belongs to the desktop of the pro
 | 0x0419 | `SYS_FORM_GETICON` | `(uint uForm, uint *pOut)` -> bool, `false` if it has none. Any form of the desktop. |
 | 0x041A | `SYS_FORM_SETPOINTER` | `(uint uForm, uint uShape)` -> bool. What the [pointer](Mouse.md#pointer-shapes), `POINTER_*`, looks like while this form of the process gets the mouse. |
 | 0x041B | `SYS_FORM_SETLAYER` | `(uint uForm, uint uLayer)` -> bool. 0, `FORM_BOTTOM` or `FORM_TOPMOST`: the form of the process goes to the top of that layer. |
+| 0x041C | `SYS_FORM_SETTRAY` | `(uint uForm, const SYSTRAYICON *pIn)` -> bool. An icon of this form of the process beside the clock, also while it is hidden or minimized. `NULL` removes it. |
+| 0x041D | `SYS_FORM_GETTRAY` | `(uint uForm, SYSTRAYICON *pOut)` -> bool, `false` if it has none. Any form of the desktop. |
+| 0x041E | `SYS_FORM_CLICKTRAY` | `(uint uForm, uint uWhat, int iX, int iY)` -> bool. Only for the owner of the desktop: the form gets a `FORMEVENT_TRAY`. |
 | 0x040F | `SYS_DESKTOP_SETSIZE` | `(uint uWidth, uint uHeight)` -> bool. For the owner of the desktop: another size of `SYS_GRAPHICS_GETMODE`. The forms stay, and get a `FORMEVENT_SCREENSIZE`. False if it could not be set: it keeps the size that it had. |
 | 0x0410 | `SYS_DESKTOP_PREFERENCES` | `()` -> bool, false if this process is on no desktop. Each process with a form on it gets a `FORMEVENT_PREFERENCES`. |
 | 0x040E | `SYS_DESKTOP_JOIN` | `(bool bJoin)` -> bool, false if no desktop runs. With `bJoin`, a process that is on no desktop gets on the one that runs, else it only looks. |

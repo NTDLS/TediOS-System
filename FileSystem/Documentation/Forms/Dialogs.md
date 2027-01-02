@@ -51,6 +51,9 @@ if(MessageBox::Show(this, "Save the changes?", "Notes", MB_YESNOCANCEL, ICON_QUE
 | `MB_YESNO` | 2 | Yes, No | Yes | No |
 | `MB_YESNOCANCEL` | 3 | Yes, No, Cancel | Yes | Cancel |
 
+`| MB_DEFBUTTON2` makes the second button the one that Enter clicks, for a question where that is the safe answer:
+`MB_YESNO | MB_DEFBUTTON2` starts at No.
+
 Y and N also click Yes and No. With `MB_OK` the result does not matter. With `MB_YESNO`, the button in the title bar gives
 `DIALOG_CANCEL`: compare with `DIALOG_YES`, not with `DIALOG_NO`.
 

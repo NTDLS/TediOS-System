@@ -60,6 +60,7 @@ extern "C" int ApplicationMain(void)
 |---|---|
 | `void SetText(const char *sText)`<br>`const char *Text()` | The text at the left. It ends with `...` when it does not fit |
 | `int AddPanel(int iWidth)` | Adds a panel at the right and returns its index. The last one added is the one most to the right. -1 if there are `STATUSBAR_MAX_PANELS` already |
+| `void SetPanelWidth(int iPanel, int iWidth)` | Makes a panel that is there wider or narrower, like after the form was resized |
 | `void SetPanelText(int iPanel, const char *sText)`<br>`const char *PanelText(int iPanel)` | The text of a panel |
 | `Rect PanelArea(int iPanel)` | Where it is, in the bar. Empty if there is no such panel |
 

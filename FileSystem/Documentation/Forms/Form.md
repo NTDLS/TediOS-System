@@ -118,9 +118,12 @@ Without a place, forms are put a little further to the right and below for each 
 | `bool IsBusy()` | A dialog or a menu of it is open, or something is dragged. A timer should not change what is displayed then |
 | `void Activate()`<br>`bool IsActive()` | To the top, with the keys |
 | `void Minimize()`<br>`void Maximize()`<br>`void Restore()` | Its state |
+| `void Hide()`<br>`bool IsHidden()` | Takes an open form off the screen and the taskbar without closing it. `Show()` displays it again, as it was |
 | `uint FormState()` | `FORMSTATE_HIDDEN` (0), `FORMSTATE_NORMAL` (1), `FORMSTATE_MINIMIZED` (2), `FORMSTATE_MAXIMIZED` (3), or a side of `Dock()` |
 | `void Dock(uint uState)` | A part of the desktop: `FORMSTATE_LEFT`, `FORMSTATE_RIGHT`, `FORMSTATE_TOPLEFT`, `FORMSTATE_TOPRIGHT`, `FORMSTATE_BOTTOMLEFT` or `FORMSTATE_BOTTOMRIGHT` |
 | `bool CanDock()` | Its size can be changed, and it can be maximized |
+| `bool SetTrayIcon(const Image *pIcon, const char *sText)` | An icon of 16 pixels beside the clock, with a text that is displayed when the mouse is over it. It stays while the form is hidden or minimized, until `NULL` removes it or the form is closed. Calling it again changes both. `false` for a form that is not open |
+| `int TrayX()`<br>`int TrayY()` | During the events of that icon: where on the screen |
 
 Only an open form can be minimized, maximized and docked: do it after `Show()`. The user [docks](../Guide/Desktop.md#docking) a form by dragging its title to an edge of the screen.
 
@@ -140,6 +143,8 @@ Both stay there when the form is resized. The form does not own them: make them 
 | `Closed` | The form was closed |
 | `Activated`, `Deactivated` | It got or lost the keys |
 | `FilesDropped` | [Files](DragAndDrop.md#dropping-files-on-a-form) of any application were dropped on the form. `DragFiles()` has their paths |
+| `TrayClick`, `TrayDoubleClick` | The icon of `SetTrayIcon()` was clicked. A double click raises `TrayClick` first |
+| `TrayMenu` | It was clicked with the right button: display a [ContextMenu](../Controls/Menu.md) with `Menu.Show(this, TrayX() - Left(), TrayY() - Top())` |
 | `Resize`, `TextChanged`, ... | Those of [Control](../Controls/Control.md#events) |
 
 There is no event for the first `Show()`. Do it in the constructor, or in a public function that `ApplicationMain()` calls.

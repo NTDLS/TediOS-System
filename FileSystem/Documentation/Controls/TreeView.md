@@ -134,6 +134,7 @@ extern "C" int ApplicationMain(void)
 | `int TopRow()`<br>`void SetTopRow(int iRow)` | The first row that is displayed. For scrolling back to the same place after the nodes were made again |
 | `TreeNode *ExpandingNode()` | During `BeforeExpand`: the node that opens |
 | `TreeNode *DropNode()` | During `DragOver` and `DragDrop`: the node under the mouse, or `NULL` |
+| `void SetShowLines(bool bLines)` | Dotted lines from each node to its parent and the nodes beside it, also at the top. Off at first |
 | `void SetMultiSelect(bool bMulti)`<br>`bool MultiSelect()` | More than one node can be selected. `SelectedNode()` is then the current node |
 | `void SetNodeSelected(TreeNode *pNode, bool bSelected)` | Selects or unselects one, the others stay |
 | `int SelectedCount()` | How many are selected |

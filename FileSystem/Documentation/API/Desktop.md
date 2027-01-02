@@ -71,6 +71,9 @@ extern "C" int ApplicationMain(void)
 | `char **GetDrag(uint uId, uint *pCount)` | The paths that are dragged, `uId` is the `uData` of the event. Release them with one `free()`. `NULL` when something else is dragged since then |
 | `bool Activate(uint uForm)`<br>`bool SetState(uint uForm, uint uState)` | Any form, for the owner of the desktop, like a taskbar |
 | `bool GetIcon(uint uForm, uint *pOut)` | The icon of any form, for a taskbar: `FORM_ICON_SIZE * FORM_ICON_SIZE` pixels, `0xAARRGGBB`. `false` if it has none. `uIcon` of its `SYSFORMINFO` is another number after each change |
+| `bool SetTray(uint uForm, const SYSTRAYICON *pIcon)` | The icon of a form of this application beside the clock: 16 x 16 pixels, `0xAARRGGBB`, and a text. `NULL` removes it. [Forms](../Forms/Form.md) do this with `SetTrayIcon()` |
+| `bool GetTray(uint uForm, SYSTRAYICON *pOut)` | That of any form, for a taskbar. `false` if it has none. `uTray` of its `SYSFORMINFO` is another number after each change |
+| `bool ClickTray(uint uForm, uint uWhat, int iX, int iY)` | Only for the owner of the desktop: the form gets a `FORMEVENT_TRAY` with `TRAY_CLICK`, `TRAY_DOUBLECLICK` or `TRAY_MENU`, and the place on the screen |
 | `bool Capture(uint uForm, uint *pOut, uint uWidth, uint uHeight)` | The pixels of any form, 0x00RRGGBB, also when others cover it or when it is minimized. With 0 instead of a form: the whole screen, without the pointer. `false` if it has another size than this |
 | `bool RequestClose(uint uForm)` | Any form, as if the user closes it: it can ask a question first |
 | `uint Describe(uint uForm, char *pOut, uint uBytes, uint uTimeout)` | What is on any form, [as text](../Forms/FormDescription.md). Returns the length, also if it did not fit. 0 if its application does not answer in time, in milliseconds |
@@ -145,6 +148,7 @@ extern "C" int ApplicationMain(void)
 | `FORMEVENT_DRAGEND` | 16 | For the form that called `StartDrag()`: it is over |
 | `FORMEVENT_DESCRIBE` | 17 | Somebody wants to know what is on it. `uData` is the `uId` for `AnswerDescribe()` |
 | `FORMEVENT_POWER` | 18 | The battery, the lid or the brightness changed. Once for each process. Forms get [`OnPowerChanged()`](../Forms/Form.md) |
+| `FORMEVENT_TRAY` | 19 | Its icon beside the clock was clicked: `uData` is `TRAY_*`, `iScreenX` and `iScreenY` are where |
 
 There is no event to draw: the kernel has the pixels of every form.
 

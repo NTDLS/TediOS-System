@@ -407,6 +407,12 @@ directory every second, so a shortcut that is copied there or deleted displays a
 Before *Restart* and *Shutdown*, every form is asked to close, so Notepad asks about changes that are not saved. After 15 seconds, the system
 [goes on anyway](../Kernel/HyperV.md#shutting-down).
 
+## Icons of applications
+
+An application can put an icon of its own beside the clock, at the left of that button, for example while it works with its form out of the way.
+The mouse over it displays what it is doing, and what a click, a double click and the right button do is up to the application. See
+[Form](../Forms/Form.md#display-and-close).
+
 ### Control center
 
 One button beside the clock shows what the PC has: the network, a loudspeaker if there is somebody to hear it, and on a laptop the
