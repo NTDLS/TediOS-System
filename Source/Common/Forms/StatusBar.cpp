@@ -62,6 +62,15 @@ int StatusBar::AddPanel(int iWidth)
 	return this->iPanelCount++;
 }
 
+void StatusBar::SetPanelWidth(int iPanel, int iWidth)
+{
+	if(iPanel >= 0 && iPanel < this->iPanelCount && this->iPanelWidths[iPanel] != iWidth)
+	{
+		this->iPanelWidths[iPanel] = iWidth;
+		this->Invalidate();
+	}
+}
+
 void StatusBar::SetPanelText(int iPanel, const char *sText)
 {
 	if(iPanel < 0 || iPanel >= this->iPanelCount)

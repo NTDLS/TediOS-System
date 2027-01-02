@@ -29,6 +29,7 @@ public:
 	virtual ~StatusBar(void);
 
 	int AddPanel(int iWidth);		//Returns its index, -1 if there are too many.
+	void SetPanelWidth(int iPanel, int iWidth);	//Like when the form was resized.
 	void SetPanelText(int iPanel, const char *sText);
 	const char *PanelText(int iPanel);
 	Rect PanelArea(int iPanel);		//In the bar. Empty if there is no such panel.
