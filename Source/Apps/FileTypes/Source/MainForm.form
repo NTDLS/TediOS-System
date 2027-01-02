@@ -1,0 +1,54 @@
+Text: File Types
+ClientSize: [720, 430]
+MinimumSize: [500, 300]
+Activated: OnActivated
+Controls:
+  Status:
+    Type: StatusBar
+  Explanation:
+    Type: Label
+    Text: What opens the files with each extension, their icons and what they are called.
+    Location: [10, 10]
+  List:
+    Type: ListView
+    Location: [10, 34]
+    Size: [590, 364]
+    Anchor: [Left, Top, Right, Bottom]
+    SelectedRowChanged: OnSelected
+    RowActivated: OnEdit
+    SortClicked: OnSort
+    Columns:
+      ExtensionColumn:
+        Text: Extension
+        Width: 110
+      NameColumn:
+        Text: Type
+        Width: 200
+      OpensColumn:
+        Text: Opens with
+        Width: 0
+  AddButton:
+    Type: Button
+    Text: "&Add..."
+    Location: [610, 34]
+    Size: [100, 26]
+    Anchor: [Right, Top]
+    Click: OnAdd
+  EditButton:
+    Type: Button
+    Text: "&Edit..."
+    Location: [610, 66]
+    Size: [100, 26]
+    Anchor: [Right, Top]
+    Click: OnEdit
+  DeleteButton:
+    Type: Button
+    Text: "&Delete"
+    Location: [610, 98]
+    Size: [100, 26]
+    Anchor: [Right, Top]
+    Click: OnDelete
+  # For changes to the file by another application.
+  Watch:
+    Type: Timer
+    Tick: OnTick

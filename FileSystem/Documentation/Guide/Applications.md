@@ -21,6 +21,7 @@ These need the desktop: start them from its Task menu, or by their name with *Ru
 | `paint [file]` | Picture editor | Drawing in an `Image`, custom controls, undo |
 | `wireless` | [Wireless](#wireless): connects to a Wi-Fi network | A `ListView` that changes by itself, a dialog with a password |
 | `startup` | [Startup](#startup): what runs when TightOS starts | `ListView` with check boxes, a dialog, [StartupFile](../Libraries/StartupFile.md) |
+| `filetypes` | [File Types](#filetypes): which applications open which files, their icons and type names | A `ListView` that sorts, a dialog with a `ListBox` and `Picture` |
 | `visualdev [file]` | [Visual Dev](VisualDev.md): writes, builds, runs and debugs applications | `ToolBar`, `TabStrip` with tabs that can be closed, `ScintillaEditor` with marks, `PipedProcess` with a `Timer`, `TreeList` |
 | `cmd [command]` | The shell in a form | `ConsoleView` |
 | `calc` | Calculator for whole numbers | Many buttons with one handler, keys of the form |
@@ -222,6 +223,26 @@ once, and counts from the next start of TightOS.
 - With *Desktop* disabled, TightOS starts with the shell. The command `\apps\desktop\desktop` starts it then.
 - The comments in the file stay, except those in the lines of an entry that you edit.
 - When the file has a mistake, Startup displays which one, and does not change the file. Correct it with Notepad: Startup reads it again by itself.
+- On the CD the file can not be changed.
+
+### filetypes
+
+File Types displays and changes what [System\Associations.yaml](../Libraries/Associations.md) says, one row for each extension: its icon, what its files are
+called (`types`), and the applications that open it (`associations`). It is in the Task menu under *System*. Each change is in the file at once, and counts
+at once.
+
+| To do | How |
+|---|---|
+| Add a file type | *Add...*, or Insert. Several extensions, like `jpg, jpeg`, get the same settings |
+| Change one | *Edit...*, Enter, or a double click. Another extension in *Extensions* renames it |
+| Delete one | *Delete*, or Delete. It leaves all three lists of the file; the files on the disk stay |
+| Choose the default application | *Move up* and *Move down* in the form: the first one opens the file, all of them are in *Open with* |
+| Give it an icon | *Browse...* next to *Small* and *Large*. Choosing a small one like `Text_16.png` also takes `Text_32.png` next to it |
+| Sort the list | A click on a column head |
+
+- An extension keeps at least a type name, an application or an icon. One with nothing left is deleted.
+- Comments and entries that were not changed stay as they are written. An extension whose settings change moves to an entry with the same ones, or gets its own.
+- When the file has a mistake, File Types displays which one, and does not change the file. Correct it with Notepad: File Types reads it again by itself.
 - On the CD the file can not be changed.
 
 ### taskman

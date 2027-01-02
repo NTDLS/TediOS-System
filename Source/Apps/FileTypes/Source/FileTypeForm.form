@@ -1,0 +1,112 @@
+BorderStyle: Fixed
+ClientSize: [500, 476]
+CanMinimize: false
+CanMaximize: false
+ShowInTaskbar: false
+AcceptButton: Ok
+CancelButton: Cancel
+Controls:
+  ExtensionLabel:
+    Type: Label
+    Text: "Extensions, like txt or jpg, jpeg:"
+    Location: [12, 12]
+  ExtensionBox:
+    Type: TextBox
+    MaxLength: 500
+    Location: [12, 32]
+    Size: [476, 26]
+  NameLabel:
+    Type: Label
+    Text: "Type name, like Text Document:"
+    Location: [12, 68]
+  NameBox:
+    Type: TextBox
+    Location: [12, 88]
+    Size: [476, 26]
+  AppsLabel:
+    Type: Label
+    Text: "Opens with, the first one is the default:"
+    Location: [12, 124]
+  Apps:
+    Type: ListBox
+    Location: [12, 146]
+    Size: [350, 150]
+    SelectedIndexChanged: OnAppSelected
+  AddApp:
+    Type: Button
+    Text: "A&dd app..."
+    Location: [372, 146]
+    Size: [116, 26]
+    Click: OnAddApp
+  RemoveApp:
+    Type: Button
+    Text: "&Remove"
+    Location: [372, 178]
+    Size: [116, 26]
+    Click: OnRemoveApp
+  UpButton:
+    Type: Button
+    Text: Move &up
+    Location: [372, 210]
+    Size: [116, 26]
+    Click: OnUp
+  DownButton:
+    Type: Button
+    Text: Move d&own
+    Location: [372, 242]
+    Size: [116, 26]
+    Click: OnDown
+  IconLabel:
+    Type: Label
+    Text: "Icon, PNG files of 16 and of 32 pixels:"
+    Location: [12, 308]
+  SmallLabel:
+    Type: Label
+    Text: "Small:"
+    Location: [12, 339]
+  SmallPicture:
+    Type: Picture
+    Location: [68, 334]
+    Size: [34, 30]
+  SmallBox:
+    Type: TextBox
+    Location: [110, 336]
+    Size: [276, 26]
+    TextChanged: OnIconChanged
+  BrowseSmall:
+    Type: Button
+    Text: "&Browse..."
+    Location: [394, 336]
+    Size: [94, 26]
+    Click: OnBrowseSmall
+  LargeLabel:
+    Type: Label
+    Text: "Large:"
+    Location: [12, 379]
+  LargePicture:
+    Type: Picture
+    Location: [68, 372]
+    Size: [34, 34]
+  LargeBox:
+    Type: TextBox
+    Location: [110, 376]
+    Size: [276, 26]
+    TextChanged: OnIconChanged
+  BrowseLarge:
+    Type: Button
+    Text: "Bro&wse..."
+    Location: [394, 376]
+    Size: [94, 26]
+    Click: OnBrowseLarge
+  Ok:
+    Type: Button
+    Text: OK
+    Location: [292, 436]
+    Size: [94, 28]
+    Click: OnOk
+  Cancel:
+    Type: Button
+    Text: Cancel
+    DialogResult: Cancel
+    Location: [394, 436]
+    Size: [94, 28]

@@ -1,0 +1,7 @@
+version:
+  number: 1.0.0
+  name: "File Types"
+  publisher: "NetworkDLS"
+  description: "Changes which applications open which files, and their icons and names."
+  url: "https://github.com/NTDLS/TightOS-System"
+icon: [Icons/FileTypes_16.png, Icons/FileTypes_32.png]

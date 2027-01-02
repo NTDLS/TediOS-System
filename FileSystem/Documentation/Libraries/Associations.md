@@ -37,6 +37,8 @@ read again each time something is opened, so a change works at once.
 It is `System\Associations.yaml` on the disk of the application, or else the one on the disk that TightOS started from, `C:`, the CD or the boot
 disk. It comes from `FileSystem\System` of the source. `install` does not replace one that is there.
 
+[File Types](../Guide/Applications.md#filetypes), in the Task menu under *System*, changes all three lists of the file, and keeps its comments.
+
 ## The icons of files
 
 ```yaml

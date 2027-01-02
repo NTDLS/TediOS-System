@@ -1,0 +1,25 @@
+{
+  "name": "FileTypes",
+  "system": true,
+  "compiler": {
+    "standard": "gnu++98",
+    "warnings": false
+  },
+  "linker": {
+    "libraries": ["Forms", "Imaging", "Text", "Associations"]
+  },
+  "configurations": [
+    {
+      "name": "Debug",
+      "output": "../../../Obj/Debug/FileSystem/Apps/FileTypes/FileTypes.bxe",
+      "optimize": "none",
+      "debug": true
+    },
+    {
+      "name": "Release",
+      "output": "../../../FileSystem/Apps/FileTypes/FileTypes.bxe",
+      "optimize": "speed",
+      "debug": false
+    }
+  ]
+}
