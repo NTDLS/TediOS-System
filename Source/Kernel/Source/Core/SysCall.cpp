@@ -1434,6 +1434,20 @@ static uintptr_t Dispatch(struct regs *r, const CALLPATHS *pPaths)
 			RequireOutput(r, uP2, FORM_ICON_SIZE * FORM_ICON_SIZE * sizeof(uint));
 			uResult = Desktops::GetIcon(uP1, (uint *)uP2);
 			break;
+		case SYS_FORM_SETTRAY:
+			if(uP2)
+			{
+				RequireInput(r, uP2, sizeof(SYSTRAYICON));
+			}
+			uResult = Desktops::SetTray(uP1, (const SYSTRAYICON *)uP2);
+			break;
+		case SYS_FORM_GETTRAY:
+			RequireOutput(r, uP2, sizeof(SYSTRAYICON));
+			uResult = Desktops::GetTray(uP1, (SYSTRAYICON *)uP2);
+			break;
+		case SYS_FORM_CLICKTRAY:
+			uResult = Desktops::ClickTray(uP1, uP2, (int)uP3, (int)uP4);
+			break;
 		case SYS_FORM_ACTIVATE:
 			uResult = Desktops::Activate(uP1);
 			break;

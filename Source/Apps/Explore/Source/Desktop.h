@@ -119,6 +119,8 @@ namespace Session {
 	void ShutDown(void);
 }
 
+#define MAX_TRAY_ICONS	16
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 //A button of the taskbar that is an icon without a frame: Task, and the shortcuts. With its text if there is no icon.
@@ -207,6 +209,34 @@ private:
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//The icon that a form has beside the clock, see Form::SetTrayIcon(). The form gets what the mouse does with it.
+class TrayButton : public Button {
+public:
+	TrayButton(void);
+	void Update(const SYSFORMINFO *pInfo);
+
+	uint uForm;
+
+protected:
+	virtual void OnPaint(Painter *pPainter);
+	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
+	virtual void OnMouseMove(const MOUSEEVENT *pMouse);
+	virtual void OnMouseUp(const MOUSEEVENT *pMouse);
+	virtual void OnMouseLeave(void);
+	virtual void OnDoubleClick(void);
+
+private:
+	void Send(uint uWhat);	//TRAY_*
+
+	Image Icon;
+	uint uTray;			//See SYSFORMINFO.
+	char sTip[FORM_TITLE_SIZE];
+	int iPointerX;		//In the button.
+	ToolTip Tip;
+};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 //The button of one form on the taskbar.
 class TaskButton : public Button {
 public:
@@ -256,7 +286,8 @@ private:
 	void SetButtonCount(uint uCount);
 	bool IsStarted(uint uProcessId);
 	void UpdateClock(void);
-	void PlaceRight(void);			//The clock, and the loudspeaker and the shortcuts at its left.
+	void PlaceRight(void);			//The clock, and the loudspeaker, the tray icons and the shortcuts at its left.
+	void RefreshTray(const SYSFORMINFO *pForms, uint uCount);
 
 	//The shortcuts of the directory Taskbar.
 	void LoadShortcuts(void);
@@ -353,6 +384,8 @@ private:
 	TaskButton *pButtons[MAX_TASK_BUTTONS];
 	uint uButtonCount;
 	IconButton *pShortcuts[MAX_SHORTCUTS];	//Each has its entry as its Tag().
+	TrayButton *pTray[MAX_TRAY_ICONS];
+	uint uTrayCount;
 	uint uShortcutCount;
 	DesktopEntry *pShortcutEntries;
 	uint uShortcutEntries;

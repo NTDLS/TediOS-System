@@ -69,6 +69,8 @@ typedef struct _tag_Kernel_Form {
 	char sTitle[FORM_TITLE_SIZE];
 	uint *pIcon;				//FORM_ICON_SIZE * FORM_ICON_SIZE, NULL for none.
 	uint uIcon;					//See SYSFORMINFO.
+	SYSTRAYICON *pTray;			//NULL for none.
+	uint uTray;					//See SYSFORMINFO.
 	uint *pPixels;				//uWidth * uHeight, line by line. The process draws in them too, at uProcessPixels.
 	uintptr_t uProcessPixels;
 	struct _tag_Kernel_Form *pAbove; //The next one up, NULL for the top one.
@@ -734,6 +736,16 @@ static void FreeIcon(KFORM *pForm)
 	pForm->uIcon = 0;
 }
 
+static void FreeTray(KFORM *pForm)
+{
+	if(pForm->pTray)
+	{
+		free(pForm->pTray);
+	}
+	pForm->pTray = NULL;
+	pForm->uTray = 0;
+}
+
 //Its pixels are not freed, see the top of this file. Only the view of the kernel goes.
 static void FreeForm(KFORM *pForm)
 {
@@ -743,6 +755,7 @@ static void FreeForm(KFORM *pForm)
 	ComposeForm(pForm);
 	Paging_UnmapView(pForm->pPixels, pForm->uWidth * pForm->uHeight * sizeof(uint));
 	FreeIcon(pForm);
+	FreeTray(pForm);
 	free(pForm);
 	gFormCount--;
 	NotifyOwner(pDesktop, uId);
@@ -1291,6 +1304,7 @@ uint Desktops::List(SYSFORMINFO *pOut, uint uMaxCount)
 			pInfo->uFlags = pForm->uFlags;
 			pInfo->uState = pForm->uState;
 			pInfo->uIcon = pForm->uIcon;
+			pInfo->uTray = pForm->uTray;
 			pInfo->bActive = (pDesktop->pActive == pForm);
 			CopyTitle(pInfo->sTitle, pForm->sTitle);
 		}
@@ -1308,6 +1322,7 @@ static void CloseDesktop(DESKTOP *pDesktop)
 		KFORM *pForm = pDesktop->pBottom;
 		pDesktop->pBottom = pForm->pAbove;
 		FreeIcon(pForm);
+		FreeTray(pForm);
 		free(pForm); //The processes still run, their pixels are freed with them.
 		gFormCount--;
 	}
@@ -1796,6 +1811,67 @@ bool Desktops::GetIcon(uint uForm, uint *pOut)
 		return false;
 	}
 	memcpy(pOut, pForm->pIcon, FORM_ICON_SIZE * FORM_ICON_SIZE * sizeof(uint));
+	return true;
+}
+
+bool Desktops::SetTray(uint uForm, const SYSTRAYICON *pIcon)
+{
+	static uint uLastTray;
+	MutexGuard Guard(&gDisplayLock);
+	KFORM *pForm = GetForm(uForm, false);
+	if(!pForm)
+	{
+		return false;
+	}
+	if(!pIcon)
+	{
+		FreeTray(pForm);
+	}
+	else{
+		pForm->pTray = pForm->pTray ? pForm->pTray : (SYSTRAYICON *)malloc(sizeof(SYSTRAYICON));
+		if(!pForm->pTray)
+		{
+			pForm->uTray = 0;
+			return false;
+		}
+		memcpy(pForm->pTray, pIcon, sizeof(SYSTRAYICON));
+		pForm->pTray->sText[sizeof(pForm->pTray->sText) - 1] = '\0';
+		uLastTray += (uLastTray == 0xFFFFFFFF) ? 2 : 1;
+		pForm->uTray = uLastTray;
+	}
+	NotifyOwner(pForm->pDesktop, pForm->uId); //Also while it is hidden: that is when it matters.
+	return true;
+}
+
+bool Desktops::GetTray(uint uForm, SYSTRAYICON *pOut)
+{
+	MutexGuard Guard(&gDisplayLock);
+	const DESKTOP *pDesktop = SeenDesktop();
+	const KFORM *pForm = FindForm(uForm);
+	if(!pDesktop || !pForm || pForm->pDesktop != pDesktop || !pForm->pTray)
+	{
+		return false;
+	}
+	memcpy(pOut, pForm->pTray, sizeof(SYSTRAYICON));
+	return true;
+}
+
+bool Desktops::ClickTray(uint uForm, uint uWhat, int iX, int iY)
+{
+	MutexGuard Guard(&gDisplayLock);
+	const KFORM *pForm = FindForm(uForm);
+	if(!pForm || !pForm->pTray || pForm->pDesktop->uOwnerId != CurrentProcessId() || uWhat < TRAY_CLICK || uWhat > TRAY_MENU)
+	{
+		return false;
+	}
+	FORMEVENT Event;
+	memset(&Event, 0, sizeof(Event));
+	Event.uType = FORMEVENT_TRAY;
+	Event.uForm = pForm->uId;
+	Event.uData = uWhat;
+	Event.iScreenX = iX;
+	Event.iScreenY = iY;
+	Post(pForm->uProcessId, &Event);
 	return true;
 }
 

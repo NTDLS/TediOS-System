@@ -139,6 +139,11 @@ enum SYSCALLNUMBER {
 	SYS_FORM_GETICON               = 0x0419,	//(uint uForm, uint *pOut) -> bool, false if it has none. Any form of the desktop.
 	SYS_FORM_SETPOINTER            = 0x041A,	//(uint uForm, uint uShape) -> bool, POINTER_*. What the pointer looks like while this form gets the mouse.
 	SYS_FORM_SETLAYER              = 0x041B,	//(uint uForm, uint uLayer) -> bool. 0, FORM_BOTTOM or FORM_TOPMOST: it goes to the top of that layer.
+	SYS_FORM_SETTRAY               = 0x041C,	//(uint uForm, const SYSTRAYICON *pIn) -> bool. An icon of this form beside the clock, also while
+												//	it is hidden or minimized. NULL removes it.
+	SYS_FORM_GETTRAY               = 0x041D,	//(uint uForm, SYSTRAYICON *pOut) -> bool, false if it has none. Any form of the desktop.
+	SYS_FORM_CLICKTRAY             = 0x041E,	//(uint uForm, uint uWhat, int iX, int iY) -> bool. Only for the owner of the desktop, the taskbar: the
+												//	form gets a FORMEVENT_TRAY with TRAY_* and the place on the screen.
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//Keyboard and mouse: 0x05xx.
@@ -1085,7 +1090,8 @@ typedef struct _tag_Form_Info {
 	uint uIcon;			//Another number after each SYS_FORM_SETICON, 0 if it has none.
 	bool bActive;		//It gets the keys.
 	char sTitle[FORM_TITLE_SIZE];
-	uint uReserved[4];
+	uint uTray;			//Another number after each SYS_FORM_SETTRAY, 0 if it has no icon beside the clock.
+	uint uReserved[3];
 } SYSFORMINFO, *LPSYSFORMINFO;
 
 #define FORMEVENT_MOUSE			1	//Mouse is valid. Its position is relative to the form.
@@ -1110,6 +1116,17 @@ typedef struct _tag_Form_Info {
 #define FORMEVENT_DRAGEND		16	//For the form that the drag started from: it is over.
 #define FORMEVENT_POWER			18	//The battery, lid or brightness changed, see SYS_POWER_GETINFO. Once for each process, like PREFERENCES.
 #define FORMEVENT_DESCRIBE		17	//Somebody wants to know what is on it: SYS_FORM_ANSWER with uData as the id.
+#define FORMEVENT_TRAY			19	//Its icon beside the clock was clicked: uData is TRAY_*, iScreenX and iScreenY are where.
+
+#define TRAY_CLICK			1
+#define TRAY_DOUBLECLICK	2
+#define TRAY_MENU			3		//The right button: the time to display a menu there.
+
+//An icon beside the clock, see SYS_FORM_SETTRAY.
+typedef struct _tag_Tray_Icon {
+	uint uPixels[FORM_ICON_SIZE * FORM_ICON_SIZE];	//0xAARRGGBB.
+	char sText[FORM_TITLE_SIZE];					//What it displays when the mouse is over it.
+} SYSTRAYICON, *LPSYSTRAYICON;
 
 typedef struct _tag_Form_Event {
 	uint uType;			//FORMEVENT_*

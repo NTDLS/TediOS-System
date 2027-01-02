@@ -35,6 +35,11 @@ namespace Desktop {
 	//The icon of any form: FORM_ICON_SIZE * FORM_ICON_SIZE pixels of 0xAARRGGBB. False if it has none. SYSFORMINFO::uIcon says when it is another one.
 	bool GetIcon(uint uForm, uint *pOut);
 
+	//The icon that a form has beside the clock, see SYS_FORM_SETTRAY. ClickTray() is for the owner of the desktop: TRAY_* at a place on the screen.
+	bool SetTray(uint uForm, const SYSTRAYICON *pIcon);	//NULL removes it. Forms use Form::SetTrayIcon().
+	bool GetTray(uint uForm, SYSTRAYICON *pOut);
+	bool ClickTray(uint uForm, uint uWhat, int iX, int iY);
+
 	//The pixels of any form as 0x00RRGGBB, also when others cover it, or of the whole screen with 0. The size has to be the one that it has now.
 	bool Capture(uint uForm, uint *pOut, uint uWidth, uint uHeight);
 

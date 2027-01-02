@@ -22,6 +22,7 @@
 #define TASK_WIDTH			40
 #define TASKBAR_ICON_SIZE	24
 #define SHORTCUT_WIDTH		32
+#define TRAY_WIDTH			22
 #define MENU_INTERVAL		2000	//Milliseconds between looks at the files of the menu.
 #define CLOCK_WIDTH			80		//Wider if the format of the time needs it.
 #define CLOCK_MARGIN		8
@@ -92,6 +93,99 @@ void IconButton::OnPaint(Painter *pPainter)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+TrayButton::TrayButton(void)
+{
+	this->uForm = 0;
+	this->uTray = 0;
+	this->sTip[0] = '\0';
+	this->iPointerX = 0;
+	this->SetTabStop(false);
+}
+
+void TrayButton::Update(const SYSFORMINFO *pInfo)
+{
+	if(this->uForm == pInfo->uForm && this->uTray == pInfo->uTray)
+	{
+		return;
+	}
+	SYSTRAYICON Tray;
+	if(!Desktop::GetTray(pInfo->uForm, &Tray))
+	{
+		return;
+	}
+	const bool bText = this->uForm != pInfo->uForm || strcmp(this->sTip, Tray.sText) != 0;
+	this->uForm = pInfo->uForm;
+	this->uTray = pInfo->uTray;
+	if(this->Icon.Create(FORM_ICON_SIZE, FORM_ICON_SIZE))
+	{
+		memcpy(this->Icon.Pixels(), Tray.uPixels, sizeof(Tray.uPixels));
+	}
+	snprintf(this->sTip, sizeof(this->sTip), "%s", Tray.sText);
+	if(bText && this->Tip.IsShown())
+	{
+		this->Tip.Show(this, Rect(0, 0, this->iWidth, this->iHeight), this->sTip);
+	}
+	this->Invalidate();
+}
+
+void TrayButton::Send(uint uWhat)
+{
+	Form *pForm = this->FindForm();
+	(void)Desktop::ClickTray(this->uForm, uWhat, pForm->Left() + this->FormX() + this->iPointerX, pForm->Top() + this->FormY());
+}
+
+void TrayButton::OnPaint(Painter *pPainter)
+{
+	pPainter->FillRect(0, 0, this->iWidth, this->iHeight,
+		this->IsPressed() ? COLOR_TASKBAR_PRESSED : this->IsMouseOver() ? COLOR_TASKBAR_HOT : COLOR_TASKBAR);
+	pPainter->DrawImage((this->iWidth - FORM_ICON_SIZE) / 2, (this->iHeight - FORM_ICON_SIZE) / 2, &this->Icon);
+}
+
+void TrayButton::OnMouseDown(const MOUSEEVENT *pMouse)
+{
+	this->iPointerX = pMouse->iX;
+	this->Tip.Hide();
+	Button::OnMouseDown(pMouse);
+}
+
+void TrayButton::OnMouseMove(const MOUSEEVENT *pMouse)
+{
+	this->iPointerX = pMouse->iX;
+	if(!pMouse->uButtons && !this->Tip.IsShown())
+	{
+		this->Tip.Show(this, Rect(0, 0, this->iWidth, this->iHeight), this->sTip);
+	}
+	Button::OnMouseMove(pMouse);
+}
+
+void TrayButton::OnMouseUp(const MOUSEEVENT *pMouse)
+{
+	const bool bInside = pMouse->iX >= 0 && pMouse->iX < this->iWidth && pMouse->iY >= 0 && pMouse->iY < this->iHeight;
+	this->iPointerX = pMouse->iX;
+	Button::OnMouseUp(pMouse);
+	if(bInside && (pMouse->uChanged & MOUSEBUTTON_LEFT))
+	{
+		this->Send(TRAY_CLICK);
+	}
+	else if(bInside && (pMouse->uChanged & MOUSEBUTTON_RIGHT))
+	{
+		this->Send(TRAY_MENU);
+	}
+}
+
+void TrayButton::OnMouseLeave(void)
+{
+	this->Tip.Hide();
+	Button::OnMouseLeave();
+}
+
+void TrayButton::OnDoubleClick(void)
+{
+	this->Send(TRAY_DOUBLECLICK);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 TaskButton::TaskButton(void)
 {
 	this->uForm = 0;
@@ -158,6 +252,7 @@ void TaskButton::OnPaint(Painter *pPainter)
 Taskbar::Taskbar(void)
 	: Run(this), Center(this, &Status), NetworkPopup(this)
 {
+	this->uTrayCount = 0;
 	this->uButtonCount = 0;
 	this->uProcessCount = 0;
 	this->uRecordedCount = 0;
@@ -400,6 +495,7 @@ void Taskbar::Refresh(void)
 	{
 		this->RecordStarted(pShown[uIndex]->uProcessId);
 	}
+	this->RefreshTray(Windows, uCount);
 	this->SetButtonCount(uShown);
 	for(uint uIndex = 0; uIndex < uShown; uIndex++)
 	{
@@ -408,11 +504,56 @@ void Taskbar::Refresh(void)
 	this->PlaceButtons();
 }
 
+//In the order the forms were made, like the buttons: an icon does not move when another one changes.
+void Taskbar::RefreshTray(const SYSFORMINFO *pForms, uint uCount)
+{
+	const SYSFORMINFO *pShown[MAX_TRAY_ICONS];
+	uint uShown = 0;
+	for(uint uIndex = 0; uIndex < uCount && uShown < MAX_TRAY_ICONS; uIndex++)
+	{
+		if(!pForms[uIndex].uTray)
+		{
+			continue;
+		}
+		uint uAt = uShown++;
+		while(uAt > 0 && pShown[uAt - 1]->uForm > pForms[uIndex].uForm)
+		{
+			pShown[uAt] = pShown[uAt - 1];
+			uAt--;
+		}
+		pShown[uAt] = &pForms[uIndex];
+	}
+
+	const bool bPlace = uShown != this->uTrayCount;
+	while(this->uTrayCount > uShown)
+	{
+		TrayButton *pButton = this->pTray[--this->uTrayCount];
+		this->Remove(pButton);
+		delete pButton;
+	}
+	while(this->uTrayCount < uShown)
+	{
+		TrayButton *pButton = new TrayButton();
+		pButton->SetAnchor(ANCHOR_TOP | ANCHOR_RIGHT);
+		this->pTray[this->uTrayCount++] = pButton;
+		this->Add(pButton);
+	}
+	for(uint uIndex = 0; uIndex < uShown; uIndex++)
+	{
+		this->pTray[uIndex]->Update(pShown[uIndex]);
+	}
+	if(bPlace)
+	{
+		this->PlaceRight();
+	}
+}
+
 //Each button is as wide as its title. Without room for all of them the widest ones get smaller first, so that short titles stay whole.
 void Taskbar::PlaceButtons(void)
 {
 	const int iLeft = GAP + TASK_WIDTH + 2 * GAP;
-	const int iRoom = this->Width() - this->iClockWidth - this->Status.NeededWidth() - (int)this->uShortcutCount * SHORTCUT_WIDTH - GAP - iLeft;
+	const int iRoom = this->Width() - this->iClockWidth - this->Status.NeededWidth() - (int)this->uShortcutCount * SHORTCUT_WIDTH
+		- (int)this->uTrayCount * TRAY_WIDTH - GAP - iLeft;
 	int iWidths[MAX_TASK_BUTTONS];
 	int iLimit = MAX_BUTTON_WIDTH + 1;
 	int iTotal;
@@ -473,11 +614,16 @@ void Taskbar::PlaceRight(void)
 {
 	const int iClock = this->Width() - this->iClockWidth;
 	this->Clock.SetBounds(iClock, (TASKBAR_HEIGHT - Painter::LineHeight()) / 2, this->iClockWidth, Painter::LineHeight());
-	const int iStatus = iClock - this->Status.NeededWidth(); //The right end of the shortcuts.
+	const int iStatus = iClock - this->Status.NeededWidth();
 	this->Status.SetBounds(iStatus, BUTTON_TOP, this->Status.NeededWidth(), BUTTON_HEIGHT);
+	const int iTray = iStatus - (int)this->uTrayCount * TRAY_WIDTH;	//The right end of the shortcuts.
+	for(uint uIndex = 0; uIndex < this->uTrayCount; uIndex++)
+	{
+		this->pTray[uIndex]->SetBounds(iTray + (int)uIndex * TRAY_WIDTH, BUTTON_TOP, TRAY_WIDTH, BUTTON_HEIGHT);
+	}
 	for(uint uIndex = 0; uIndex < this->uShortcutCount; uIndex++)
 	{
-		this->pShortcuts[uIndex]->SetBounds(iStatus - (int)(this->uShortcutCount - uIndex) * SHORTCUT_WIDTH, BUTTON_TOP, SHORTCUT_WIDTH,
+		this->pShortcuts[uIndex]->SetBounds(iTray - (int)(this->uShortcutCount - uIndex) * SHORTCUT_WIDTH, BUTTON_TOP, SHORTCUT_WIDTH,
 			BUTTON_HEIGHT);
 	}
 }

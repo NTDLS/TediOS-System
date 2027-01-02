@@ -67,6 +67,21 @@ bool Desktop::Activate(uint uForm)
 	return SysCall(SYS_FORM_ACTIVATE, uForm) != 0;
 }
 
+bool Desktop::SetTray(uint uForm, const SYSTRAYICON *pIcon)
+{
+	return SysCall(SYS_FORM_SETTRAY, uForm, (uintptr_t)pIcon) != 0;
+}
+
+bool Desktop::GetTray(uint uForm, SYSTRAYICON *pOut)
+{
+	return SysCall(SYS_FORM_GETTRAY, uForm, (uintptr_t)pOut) != 0;
+}
+
+bool Desktop::ClickTray(uint uForm, uint uWhat, int iX, int iY)
+{
+	return SysCall(SYS_FORM_CLICKTRAY, uForm, uWhat, (uint)iX, (uint)iY) != 0;
+}
+
 bool Desktop::GetIcon(uint uForm, uint *pOut)
 {
 	return SysCall(SYS_FORM_GETICON, uForm, (uintptr_t)pOut) != 0;

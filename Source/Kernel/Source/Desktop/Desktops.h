@@ -45,6 +45,9 @@ namespace Desktops {
 	bool SetLayer(uint uForm, uint uLayer);			//See SYS_FORM_SETLAYER.
 	bool SetIcon(uint uForm, const uint *pPixels);	//See SYS_FORM_SETICON. NULL for none.
 	bool GetIcon(uint uForm, uint *pOut);
+	bool SetTray(uint uForm, const SYSTRAYICON *pIcon);	//See SYS_FORM_SETTRAY. NULL for none.
+	bool GetTray(uint uForm, SYSTRAYICON *pOut);
+	bool ClickTray(uint uForm, uint uWhat, int iX, int iY);	//Only for the owner, see SYS_FORM_CLICKTRAY.
 	bool Activate(uint uForm);
 	void ActivateProcess(uint uProcessId);			//Its top form, or one that is minimized. Nothing without forms.
 	uintptr_t GetPixels(uint uForm); //Where the process has them.
