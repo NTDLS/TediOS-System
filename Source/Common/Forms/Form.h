@@ -84,6 +84,14 @@ public:
 	void Activate(void);
 	bool IsActive(void) { return this->bActive; }
 
+	//Takes it off the screen and the taskbar without closing it, until Show() is called.
+	void Hide(void);
+	bool IsHidden(void) { return this->IsOpen() && this->uState == FORMSTATE_HIDDEN; }
+	//An icon beside the clock, with a text that is displayed when the mouse is over it. It stays while the form is hidden or minimized, until it is
+	//	removed or the form is closed. NULL removes it. Calling it again changes the icon and the text.
+	bool SetTrayIcon(const Image *pIcon, const char *sText);
+	int TrayX(void) { return this->iTrayX; }	//During the events of the icon: where on the screen.
+	int TrayY(void) { return this->iTrayY; }
 	void Minimize(void);
 	void Maximize(void);
 	void Restore(void);
@@ -100,6 +108,10 @@ public:
 	//Files were dropped on the form, where no control takes them itself: DragFiles() has their paths. With a handler, the whole form takes files from any
 	//	application, unless a dialog of it is open.
 	EventHandler FilesDropped;
+	//The icon of SetTrayIcon(): a click, a double click, and the right button, which is the time to display a menu at TrayX() and TrayY().
+	EventHandler TrayClick;
+	EventHandler TrayDoubleClick;
+	EventHandler TrayMenu;
 
 	//Drag and drop. A handler of ItemDrag calls DoDragDrop(): until the button is released, the control
 	//under the mouse that allows a drop gets DragOver, where SetDragEffect() says what a drop there does. When the
@@ -209,6 +221,9 @@ private:
 
 	uint uState;
 	uint uStateBeforeMinimize;
+	uint uStateBeforeHide;
+	int iTrayX;				//See TrayX().
+	int iTrayY;
 	Rect rRestore;			//The bounds before it was maximized or docked.
 	bool bActive;
 

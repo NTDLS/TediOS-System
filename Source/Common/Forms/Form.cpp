@@ -8,6 +8,8 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "../STDLib.H"
+#include "../sprintf.H"
+#include "../Application/API/Desktop.h"
 #include "RecentItems.h"
 #include "Form.h"
 #include "MainMenu.h"
@@ -72,6 +74,9 @@ Form::Form(void)
 
 	this->uState = FORMSTATE_NORMAL;
 	this->uStateBeforeMinimize = FORMSTATE_NORMAL;
+	this->uStateBeforeHide = FORMSTATE_NORMAL;
+	this->iTrayX = 0;
+	this->iTrayY = 0;
 	this->bActive = false;
 
 	this->pFocus = NULL;
@@ -300,6 +305,12 @@ bool Form::Show(void)
 {
 	if(this->IsOpen())
 	{
+		if(this->IsHidden())
+		{
+			this->uState = this->uStateBeforeHide;
+			this->Surface.SetState(this->uState);
+			this->InvalidateAll();
+		}
 		this->Activate();
 		return true;
 	}
@@ -484,6 +495,37 @@ void Form::ChangeState(uint uNew)
 		this->Surface.SetState(uNew);
 		this->EnterState(uNew);
 	}
+}
+
+//Not ChangeState(): the bounds and the state to come back to stay as they are.
+void Form::Hide(void)
+{
+	if(this->IsOpen() && this->uState != FORMSTATE_HIDDEN)
+	{
+		this->uStateBeforeHide = this->uState;
+		this->uState = FORMSTATE_HIDDEN;
+		this->Surface.SetState(FORMSTATE_HIDDEN);
+	}
+}
+
+bool Form::SetTrayIcon(const Image *pShown, const char *sText)
+{
+	if(!this->IsOpen())
+	{
+		return false;
+	}
+	if(!pShown || !pShown->Pixels())
+	{
+		return Desktop::SetTray(this->Surface.Handle(), NULL);
+	}
+	SYSTRAYICON Tray;
+	for(int iPixel = 0; iPixel < FORM_ICON_SIZE * FORM_ICON_SIZE; iPixel++)
+	{
+		Tray.uPixels[iPixel] = pShown->GetPixel((iPixel % FORM_ICON_SIZE) * pShown->Width() / FORM_ICON_SIZE,
+			(iPixel / FORM_ICON_SIZE) * pShown->Height() / FORM_ICON_SIZE);
+	}
+	snprintf(Tray.sText, sizeof(Tray.sText), "%s", sText ? sText : "");
+	return Desktop::SetTray(this->Surface.Handle(), &Tray);
 }
 
 void Form::Minimize(void)
@@ -1012,6 +1054,11 @@ void Form::HandleEvent(const FORMEVENT *pEvent)
 			break;
 		case FORMEVENT_STATE:
 			this->HandleState(pEvent->uData);
+			break;
+		case FORMEVENT_TRAY:
+			this->iTrayX = pEvent->iScreenX;
+			this->iTrayY = pEvent->iScreenY;
+			((pEvent->uData == TRAY_CLICK) ? this->TrayClick : (pEvent->uData == TRAY_DOUBLECLICK) ? this->TrayDoubleClick : this->TrayMenu).Raise(this);
 			break;
 		case FORMEVENT_DRAG:
 		case FORMEVENT_DROP:
