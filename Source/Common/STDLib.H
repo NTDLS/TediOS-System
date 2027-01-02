@@ -35,6 +35,8 @@ char memcmp(const void *_m1, const void *_m2, int n);
 int strcmp(const char *s1, const char *s2);
 int strncmp(const char *s1, const char *s2, uint n);
 char *strcpy(char *to, const char *from);
+char *strchr(const char *s, int c);		//The first c in s, the zero at the end too. NULL if there is none.
+char *strrchr(const char *s, int c);	//The last one.
 uint strlen(const char *str);
 int isalnum(int c);
 int isalpha(int c);
