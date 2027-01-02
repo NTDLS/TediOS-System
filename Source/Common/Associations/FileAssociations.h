@@ -27,6 +27,8 @@ namespace FileAssociations {
 	//"txt" of "C:\Notes.txt", "" if there is none.
 	const char *ExtensionOf(const char *sFile);
 
+	//What a file of this kind is called, like "Text Document", from "types:". NULL if it has no name there.
+	const char *TypeName(const DataDocument *pDocument, const char *sFile);
 	//The applications for a file as "name" or "[name, name]", the one that opens it first. NULL if there are none.
 	const DataNode *ApplicationsFor(const DataDocument *pDocument, const char *sFile);
 
