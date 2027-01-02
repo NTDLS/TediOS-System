@@ -24,6 +24,8 @@
 #define MIN_COLUMN		24
 #define MIN_REST_COLUMN	120						//Of the column that gets the room that the others leave, but at most half of the list.
 #define BORDER_GRAB		3						//Pixels beside a line of the head that take it too.
+#define MOVE_START		4						//Pixels that the mouse moves before a column comes along.
+#define ACROSS_STEP		16						//Of the arrows of the scroll bar at the bottom, and of the keys.
 
 #define BOX_SCROLL_TIME	40						//Milliseconds for each row.
 
@@ -36,7 +38,17 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 ListView::ListView(void)
+	: BarAcross(false)
 {
+	this->iScrollAcross = 0;
+	this->bScrollAcross = false;
+	this->bReorder = false;
+	this->bGridLines = false;
+	this->bFullRow = true;
+	this->iPressed = -1;
+	this->iPressedX = 0;
+	this->bMoving = false;
+	this->iMovingX = 0;
 	this->iColumns = 0;
 	this->pRows = NULL;
 	this->iRows = 0;
@@ -71,6 +83,10 @@ ListView::ListView(void)
 	this->Bar.Scroll.Add(this, &ListView::OnScroll);
 	this->Bar.SetVisible(false);
 	Control::Add(&this->Bar);
+	this->BarAcross.Scroll.Add(this, &ListView::OnScroll);
+	this->BarAcross.SetSmallChange(ACROSS_STEP);
+	this->BarAcross.SetVisible(false);
+	Control::Add(&this->BarAcross);
 	this->Layout();
 }
 
@@ -107,7 +123,10 @@ int ListView::AddColumn(const char *sText, int iWidth, bool bRight)
 	pColumn->bRight = bRight;
 	pColumn->bUnits = false;
 	pColumn->iUnitWidth = -1;
-	return this->iColumns++;
+	this->Order[this->iColumns] = this->iColumns;
+	const int iColumn = this->iColumns++;
+	this->Layout();
+	return iColumn;
 }
 
 void ListView::SetColumnWidth(int iColumn, int iWidth)
@@ -115,8 +134,91 @@ void ListView::SetColumnWidth(int iColumn, int iWidth)
 	if(iColumn >= 0 && iColumn < this->iColumns)
 	{
 		this->Columns[iColumn].iWidth = iWidth;
+		this->Layout();
 		this->Invalidate();
 	}
+}
+
+void ListView::SetScrollAcross(bool bScroll)
+{
+	this->bScrollAcross = bScroll;
+	this->Layout();
+	this->Invalidate();
+}
+
+void ListView::SetColumnReorder(bool bReorder)
+{
+	this->bReorder = bReorder;
+}
+
+void ListView::SetGridLines(bool bLines)
+{
+	this->bGridLines = bLines;
+	this->Invalidate();
+}
+
+void ListView::SetFullRowSelect(bool bFull)
+{
+	this->bFullRow = bFull;
+	this->Invalidate();
+}
+
+int ListView::ColumnAt(int iPlace)
+{
+	return (iPlace >= 0 && iPlace < this->iColumns) ? this->Order[iPlace] : -1;
+}
+
+void ListView::MoveColumn(int iColumn, int iPlace)
+{
+	int iFrom = 0;
+	while(iFrom < this->iColumns && this->Order[iFrom] != iColumn)
+	{
+		iFrom++;
+	}
+	if(iFrom == this->iColumns || iPlace < 0 || iPlace >= this->iColumns)
+	{
+		return;
+	}
+	for(; iFrom < iPlace; iFrom++)
+	{
+		this->Order[iFrom] = this->Order[iFrom + 1];
+	}
+	for(; iFrom > iPlace; iFrom--)
+	{
+		this->Order[iFrom] = this->Order[iFrom - 1];
+	}
+	this->Order[iPlace] = iColumn;
+	this->Invalidate();
+}
+
+int ListView::ColumnLeft(int iColumn)
+{
+	int iLeft = 1 - this->iScrollAcross;
+	for(int iPlace = 0; iPlace < this->iColumns && this->Order[iPlace] != iColumn; iPlace++)
+	{
+		iLeft += this->ColumnWidth(this->Order[iPlace]);
+	}
+	return iLeft;
+}
+
+int ListView::ColumnsWidth(void)
+{
+	int iWidth = 0;
+	for(int iColumn = 0; iColumn < this->iColumns; iColumn++)
+	{
+		iWidth += this->ColumnWidth(iColumn);
+	}
+	return iWidth;
+}
+
+int ListView::RowsHeight(void)
+{
+	return this->iHeight - HEAD_HEIGHT - 2 - (this->BarAcross.Visible() ? SCROLLBAR_SIZE : 0);
+}
+
+int ListView::RowsRight(void)
+{
+	return this->iWidth - 1 - (this->Bar.Visible() ? SCROLLBAR_SIZE : 0);
 }
 
 void ListView::SetColumnUnits(int iColumn)
@@ -447,28 +549,42 @@ void ListView::EnsureVisible(int iRow)
 
 int ListView::VisibleRows(void)
 {
-	const int iVisible = (this->iHeight - HEAD_HEIGHT - 2) / Painter::RowHeight();
+	const int iVisible = this->RowsHeight() / Painter::RowHeight();
 	return (iVisible > 0) ? iVisible : 1;
 }
 
 void ListView::Layout(void)
 {
+	//The bar at the bottom takes room of the rows, and the one at the right takes room of the columns.
+	bool bAcross = false;
+	bool bDown = this->iRows > (this->iHeight - HEAD_HEIGHT - 2) / Painter::RowHeight();
+	if(this->bScrollAcross)
+	{
+		bAcross = this->ColumnsWidth() > this->iWidth - 2 - (bDown ? SCROLLBAR_SIZE : 0);
+		if(bAcross && !bDown)
+		{
+			bDown = this->iRows > (this->iHeight - HEAD_HEIGHT - 2 - SCROLLBAR_SIZE) / Painter::RowHeight();
+		}
+	}
+	this->BarAcross.SetVisible(bAcross);
+
 	const int iVisible = this->VisibleRows();
 	this->Bar.SetVisible(this->iRows > iVisible);
-	this->Bar.SetBounds(this->iWidth - 1 - SCROLLBAR_SIZE, 1 + HEAD_HEIGHT, SCROLLBAR_SIZE, this->iHeight - 2 - HEAD_HEIGHT);
+	this->Bar.SetBounds(this->iWidth - 1 - SCROLLBAR_SIZE, 1 + HEAD_HEIGHT, SCROLLBAR_SIZE, this->RowsHeight());
 	this->Bar.SetRange(this->iRows, iVisible);
 	this->Bar.SetValue(this->iTop);
 	this->iTop = this->Bar.Value();
+
+	const int iRoom = this->RowsRight() - 1;
+	this->BarAcross.SetBounds(1, this->iHeight - 1 - SCROLLBAR_SIZE, iRoom, SCROLLBAR_SIZE);
+	this->BarAcross.SetRange(bAcross ? this->ColumnsWidth() : 0, iRoom);
+	this->BarAcross.SetValue(bAcross ? this->iScrollAcross : 0);
+	this->iScrollAcross = this->BarAcross.Value();
 }
 
 Rect ListView::ColumnArea(int iColumn)
 {
-	int iLeft = 1;
-	for(int iBefore = 0; iBefore < iColumn && iBefore < this->iColumns; iBefore++)
-	{
-		iLeft += this->ColumnWidth(iBefore);
-	}
-	return (iColumn >= 0 && iColumn < this->iColumns) ? Rect(iLeft, 1, this->ColumnWidth(iColumn), HEAD_HEIGHT) : Rect();
+	return (iColumn >= 0 && iColumn < this->iColumns) ? Rect(this->ColumnLeft(iColumn), 1, this->ColumnWidth(iColumn), HEAD_HEIGHT) : Rect();
 }
 
 //The first one with a width of 0 gets what the others leave.
@@ -491,6 +607,7 @@ int ListView::ColumnWidth(int iColumn)
 void ListView::OnScroll(Component *pSender)
 {
 	this->iTop = this->Bar.Value();
+	this->iScrollAcross = this->BarAcross.Value();
 	this->Invalidate();
 }
 
@@ -526,9 +643,10 @@ void ListView::PaintCell(Painter *pPainter, int iX, int iY, int iColumn, const c
 void ListView::PaintHead(Painter *pPainter)
 {
 	pPainter->FillRect(1, 1, this->iWidth - 2, HEAD_HEIGHT, COLOR_HEADER);
-	int iX = 1;
-	for(int iColumn = 0; iColumn < this->iColumns; iColumn++)
+	int iX = 1 - this->iScrollAcross;
+	for(int iPlace = 0; iPlace < this->iColumns; iPlace++)
 	{
+		const int iColumn = this->Order[iPlace];
 		const int iWidth = this->ColumnWidth(iColumn);
 		this->PaintCell(pPainter, iX, 1 + (HEAD_HEIGHT - Painter::LineHeight()) / 2, iColumn, this->Columns[iColumn].sText, COLOR_TEXT, NULL);
 		if(iColumn == this->iSort)
@@ -543,7 +661,32 @@ void ListView::PaintHead(Painter *pPainter)
 		const bool bHot = iColumn == ((this->iSizing >= 0) ? this->iSizing : this->iHotBorder);
 		pPainter->FillRect(bHot ? iX - 2 : iX - 1, bHot ? 1 : 4, bHot ? 3 : 1, bHot ? HEAD_HEIGHT - 1 : HEAD_HEIGHT - 6, bHot ? COLOR_SELECT : COLOR_BORDER);
 	}
+	if(this->bMoving)
+	{
+		//The head that is dragged, at the mouse.
+		const int iWidth = this->ColumnWidth(this->iPressed);
+		const int iLeft = this->ColumnLeft(this->iPressed) + this->iMovingX - this->iPressedX;
+		pPainter->FillRect(iLeft, 1, iWidth, HEAD_HEIGHT - 1, COLOR_CONTENT);
+		pPainter->DrawRect(iLeft, 1, iWidth, HEAD_HEIGHT - 1, COLOR_SELECT);
+		this->PaintCell(pPainter, iLeft, 1 + (HEAD_HEIGHT - Painter::LineHeight()) / 2, this->iPressed, this->Columns[this->iPressed].sText, COLOR_TEXT, NULL);
+	}
 	pPainter->FillRect(1, HEAD_HEIGHT, this->iWidth - 2, 1, COLOR_BORDER);
+}
+
+//A line below each row, also where there is none, and one at the right of each column.
+void ListView::PaintGrid(Painter *pPainter)
+{
+	const int iBottom = 1 + HEAD_HEIGHT + this->RowsHeight();
+	for(int iY = 1 + HEAD_HEIGHT + Painter::RowHeight() - 1; iY < iBottom; iY += Painter::RowHeight())
+	{
+		pPainter->FillRect(1, iY, this->iWidth - 2, 1, COLOR_HEADER);
+	}
+	int iX = 1 - this->iScrollAcross;
+	for(int iPlace = 0; iPlace < this->iColumns; iPlace++)
+	{
+		iX += this->ColumnWidth(this->Order[iPlace]);
+		pPainter->FillRect(iX - 1, 1 + HEAD_HEIGHT, 1, this->RowsHeight(), COLOR_HEADER);
+	}
 }
 
 void ListView::OnDescribe(FormDescription *pOut)
@@ -557,19 +700,25 @@ void ListView::OnPaint(Painter *pPainter)
 	Control::OnPaint(pPainter);
 	const bool bFocused = this->ShowsFocus();
 	const Rect rClip = pPainter->Clip();
-	const int iRight = this->iWidth - 1 - (this->Bar.Visible() ? SCROLLBAR_SIZE : 0);
+	const int iRight = this->RowsRight();
+	const int iBottom = 1 + HEAD_HEIGHT + this->RowsHeight();
 	int iY = 1 + HEAD_HEIGHT;
-	for(int iRow = this->iTop; iRow < this->iRows && iY < this->iHeight - 1; iRow++, iY += Painter::RowHeight())
+	for(int iRow = this->iTop; iRow < this->iRows && iY < iBottom; iRow++, iY += Painter::RowHeight())
 	{
 		if(iY + Painter::RowHeight() <= rClip.iY || iY >= rClip.Bottom())
 		{
 			continue;
 		}
 		uint uColor = (this->Enabled() && !this->pRows[iRow].bDim) ? this->ForeColor() : COLOR_GRAY_TEXT;
-		if(this->IsSelected(iRow))
+		const uint uPlain = uColor;
+		if(this->IsSelected(iRow) && this->bFullRow)
 		{
 			pPainter->FillRect(1, iY, iRight - 1, Painter::RowHeight(), bFocused ? COLOR_SELECT : COLOR_SELECT_DIM);
 			uColor = bFocused ? COLOR_SELECT_TEXT : uColor;
+		}
+		else if(this->IsSelected(iRow) && this->iColumns)
+		{
+			pPainter->FillRect(this->ColumnLeft(0), iY, this->ColumnWidth(0), Painter::RowHeight(), bFocused ? COLOR_SELECT : COLOR_SELECT_DIM);
 		}
 		else if(this->bMultiSelect && bFocused && iRow == this->iSelected)
 		{
@@ -582,14 +731,21 @@ void ListView::OnPaint(Painter *pPainter)
 		}
 		if(this->bCheckBoxes)
 		{
-			CheckBox::DrawBox(pPainter, 1 + CELL_LEFT, iY + (Painter::RowHeight() - CHECKBOX_SIZE) / 2, this->pRows[iRow].bChecked, this->Enabled());
+			CheckBox::DrawBox(pPainter, this->ColumnLeft(0) + CELL_LEFT, iY + (Painter::RowHeight() - CHECKBOX_SIZE) / 2, this->pRows[iRow].bChecked, this->Enabled());
 		}
-		int iX = 1;
-		for(int iColumn = 0; iColumn < this->iColumns; iColumn++)
+		int iX = 1 - this->iScrollAcross;
+		for(int iPlace = 0; iPlace < this->iColumns; iPlace++)
 		{
-			this->PaintCell(pPainter, iX, iY + (Painter::RowHeight() - Painter::LineHeight()) / 2, iColumn, this->Cell(iRow, iColumn), uColor, &this->pRows[iRow]);
+			const int iColumn = this->Order[iPlace];
+			const bool bMarked = !this->bFullRow && iColumn == 0 && this->IsSelected(iRow) && bFocused;
+			this->PaintCell(pPainter, iX, iY + (Painter::RowHeight() - Painter::LineHeight()) / 2, iColumn, this->Cell(iRow, iColumn),
+				bMarked ? COLOR_SELECT_TEXT : (this->bFullRow ? uColor : uPlain), &this->pRows[iRow]);
 			iX += this->ColumnWidth(iColumn);
 		}
+	}
+	if(this->bGridLines)
+	{
+		this->PaintGrid(pPainter);
 	}
 	this->Box.Paint(pPainter, this->iTop * Painter::RowHeight() - 1 - HEAD_HEIGHT);
 	this->PaintHead(pPainter);
@@ -608,7 +764,8 @@ bool ListView::IsOnText(int iRow, int iX)
 {
 	const int iBefore = (this->bCheckBoxes ? CHECK_WIDTH : 0) + (this->bIcons ? ICON_WIDTH : 0);
 	const int iEnd = 2 * CELL_LEFT + iBefore + Painter::TextWidth(this->Cell(iRow, 0));
-	return iX <= iEnd && iX <= this->ColumnWidth(0);
+	const int iInColumn = iX - (this->ColumnLeft(0) - 1);
+	return iInColumn >= 0 && iInColumn <= iEnd && iInColumn <= this->ColumnWidth(0);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -629,7 +786,7 @@ void ListView::MoveBox(void)
 {
 	//Not further than what can be seen: the timer scrolls to the rest.
 	const int iFirst = 1 + HEAD_HEIGHT;
-	const int iLast = this->iHeight - 2;
+	const int iLast = HEAD_HEIGHT + this->RowsHeight();
 	const int iY = (this->iBoxY < iFirst) ? iFirst : (this->iBoxY > iLast) ? iLast : this->iBoxY;
 	const int iX = (this->iBoxX < 1) ? 1 : (this->iBoxX > this->iWidth - 2) ? this->iWidth - 2 : this->iBoxX;
 	const int iHigh = Painter::RowHeight();
@@ -690,13 +847,15 @@ void ListView::EndBox(void)
 
 int ListView::BorderAt(int iX, int iY)
 {
-	int iAt = 1;
-	for(int iColumn = 0; iColumn < this->iColumns - 1 && iY >= 0 && iY <= HEAD_HEIGHT; iColumn++)
+	int iAt = 1 - this->iScrollAcross;
+	//When the list scrolls across, also the line at the right of the last one can be dragged.
+	const int iLines = this->bScrollAcross ? this->iColumns : this->iColumns - 1;
+	for(int iPlace = 0; iPlace < iLines && iY >= 0 && iY <= HEAD_HEIGHT; iPlace++)
 	{
-		iAt += this->ColumnWidth(iColumn);
+		iAt += this->ColumnWidth(this->Order[iPlace]);
 		if(iX >= iAt - BORDER_GRAB && iX <= iAt + BORDER_GRAB)
 		{
-			return iColumn;
+			return this->Order[iPlace];
 		}
 	}
 	return -1;
@@ -715,7 +874,8 @@ void ListView::OnMouseDown(const MOUSEEVENT *pMouse)
 	if(pMouse->iY > HEAD_HEIGHT)
 	{
 		const int iRow = this->RowAt(pMouse->iY);
-		const bool bOnCheck = this->bCheckBoxes && iRow >= 0 && pMouse->iX < 1 + CELL_LEFT + CHECK_WIDTH;
+		const bool bOnCheck = this->bCheckBoxes && iRow >= 0 && pMouse->iX >= this->ColumnLeft(0)
+			&& pMouse->iX < this->ColumnLeft(0) + CELL_LEFT + CHECK_WIDTH;
 		const bool bBox = this->bMultiSelect && bLeft && !bOnCheck && !(iRow >= 0 && (this->pRows[iRow].bSelected || this->IsOnText(iRow, pMouse->iX)));
 		this->bOnRow = iRow >= 0;
 		if(bBox)
@@ -764,23 +924,55 @@ void ListView::OnMouseDown(const MOUSEEVENT *pMouse)
 	this->iSizing = bLeft ? this->BorderAt(pMouse->iX, pMouse->iY) : -1;
 	if(this->iSizing >= 0)
 	{
+		int iPlace = 0;
+		while(this->Order[iPlace] != this->iSizing)
+		{
+			iPlace++;
+		}
 		this->iSizingX = pMouse->iX;
 		this->iSizingLeft = this->ColumnWidth(this->iSizing);
-		this->iSizingRight = this->ColumnWidth(this->iSizing + 1);
+		this->iSizingRight = (iPlace + 1 < this->iColumns) ? this->ColumnWidth(this->Order[iPlace + 1]) : 0;
 		return;
 	}
-	int iX = 1;
 	for(int iColumn = 0; iColumn < this->iColumns && bLeft; iColumn++)
 	{
-		const int iWidth = this->ColumnWidth(iColumn);
-		if(pMouse->iX >= iX && pMouse->iX < iX + iWidth)
+		const int iLeft = this->ColumnLeft(iColumn);
+		if(pMouse->iX >= iLeft && pMouse->iX < iLeft + this->ColumnWidth(iColumn))
 		{
-			//Again on the same one: the other direction. Numbers start with the largest.
-			this->SetSort(iColumn, (iColumn == this->iSort) ? !this->bSortDown : this->Columns[iColumn].bRight);
-			this->SortClicked.Raise(this);
+			//With columns that can be moved, it is a click only when the button is released where it was.
+			if(this->bReorder)
+			{
+				this->iPressed = iColumn;
+				this->iPressedX = pMouse->iX;
+			}
+			else{
+				this->SortBy(iColumn);
+			}
 			break;
 		}
-		iX += iWidth;
+	}
+}
+
+//Again on the same one: the other direction. Numbers start with the largest.
+void ListView::SortBy(int iColumn)
+{
+	this->SetSort(iColumn, (iColumn == this->iSort) ? !this->bSortDown : this->Columns[iColumn].bRight);
+	this->SortClicked.Raise(this);
+}
+
+//The column that is dragged goes to the place of the one under the mouse.
+void ListView::DragColumn(int iX)
+{
+	int iLeft = 1 - this->iScrollAcross;
+	for(int iPlace = 0; iPlace < this->iColumns; iPlace++)
+	{
+		iLeft += this->ColumnWidth(this->Order[iPlace]);
+		if(iX < iLeft || iPlace == this->iColumns - 1)
+		{
+			this->MoveColumn(this->iPressed, iPlace);
+			this->ColumnMoved.Raise(this);
+			return;
+		}
 	}
 }
 
@@ -791,6 +983,13 @@ void ListView::OnMouseMove(const MOUSEEVENT *pMouse)
 		this->iBoxX = pMouse->iX;
 		this->iBoxY = pMouse->iY;
 		this->MoveBox();
+		return;
+	}
+	if(this->iPressed >= 0)
+	{
+		this->bMoving = this->bMoving || pMouse->iX >= this->iPressedX + MOVE_START || pMouse->iX <= this->iPressedX - MOVE_START;
+		this->iMovingX = pMouse->iX;
+		this->Invalidate(Rect(0, 0, this->iWidth, HEAD_HEIGHT + 1));
 		return;
 	}
 	if(this->iSizing < 0)
@@ -805,13 +1004,26 @@ void ListView::OnMouseMove(const MOUSEEVENT *pMouse)
 	}
 	//One of the two columns gets what the other one loses, so that the line stays under the mouse. The one that gets the room that the others
 	//leave does that by itself.
+	if(this->bScrollAcross)
+	{
+		//Only this one changes: what does not fit is scrolled to.
+		const int iWidth = this->iSizingLeft + pMouse->iX - this->iSizingX;
+		this->SetColumnWidth(this->iSizing, (iWidth > MIN_COLUMN) ? iWidth : MIN_COLUMN);
+		return;
+	}
+	int iPlace = 0;
+	while(this->Order[iPlace] != this->iSizing)
+	{
+		iPlace++;
+	}
 	const int iMost = this->iSizingRight - MIN_COLUMN;
 	int iMove = pMouse->iX - this->iSizingX;
 	iMove = (iMove > iMost) ? iMost : iMove;
 	iMove = (iMove < MIN_COLUMN - this->iSizingLeft) ? MIN_COLUMN - this->iSizingLeft : iMove;
 	COLUMN *pLeft = &this->Columns[this->iSizing];
+	COLUMN *pRight = &this->Columns[this->Order[iPlace + 1]];
 	pLeft->iWidth = pLeft->iWidth ? this->iSizingLeft + iMove : 0;
-	pLeft[1].iWidth = pLeft[1].iWidth ? this->iSizingRight - iMove : 0;
+	pRight->iWidth = pRight->iWidth ? this->iSizingRight - iMove : 0;
 	this->Invalidate();
 }
 
@@ -827,6 +1039,20 @@ void ListView::OnMouseUp(const MOUSEEVENT *pMouse)
 		this->Select(this->iSelected, this->bClickDeselects ? SELECT_TOGGLE : SELECT_ONLY);
 	}
 	this->bClickPending = false;
+	if(this->iPressed >= 0 && (pMouse->uChanged & MOUSEBUTTON_LEFT))
+	{
+		const int iPressed = this->iPressed;
+		if(this->bMoving)
+		{
+			this->DragColumn(pMouse->iX);
+		}
+		else{
+			this->SortBy(iPressed);
+		}
+		this->iPressed = -1;
+		this->bMoving = false;
+		this->Invalidate();
+	}
 	if(this->iSizing >= 0)
 	{
 		this->iSizing = -1;
@@ -859,7 +1085,7 @@ void ListView::OnDragOver(int iX, int iY)
 	{
 		this->EnsureVisible(this->iTop - 1);
 	}
-	else if(iY >= this->iHeight - Painter::RowHeight() / 2 && this->iTop + this->VisibleRows() < this->iRows)
+	else if(iY >= 1 + HEAD_HEIGHT + this->RowsHeight() - Painter::RowHeight() / 2 && this->iTop + this->VisibleRows() < this->iRows)
 	{
 		this->EnsureVisible(this->iTop + this->VisibleRows());
 	}
@@ -909,6 +1135,12 @@ bool ListView::OnKeyDown(const KEYPRESS *pKey)
 	if(pKey->uModifiers & (KEYMOD_ALT | KEYMOD_CTRL))
 	{
 		return false;
+	}
+	if(this->BarAcross.Visible() && (pKey->uKey == KEY_ARROWLEFT || pKey->uKey == KEY_ARROWRIGHT))
+	{
+		this->BarAcross.SetValue(this->iScrollAcross + ((pKey->uKey == KEY_ARROWLEFT) ? -ACROSS_STEP : ACROSS_STEP));
+		this->OnScroll(&this->BarAcross);
+		return true;
 	}
 	int iNew = this->iSelected;
 	switch(pKey->uKey)

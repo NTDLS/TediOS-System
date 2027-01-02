@@ -20,6 +20,11 @@
         with the focus, and IsSelected() tells which are selected. Rows can be dragged (ItemDrag), and things can be dropped on them. Beside the
         text of the first column, on a row that is not selected, the mouse drags a box around the rows to select them.
 
+    With SetScrollAcross(true) columns that are wider than the list together are reached with a scroll bar at the bottom, and dragging a line in
+        the head changes only the column at its left. SetColumnReorder() lets the user drag a column to another place: the numbers of the columns
+        stay the same. SetGridLines() draws lines between the cells, and with SetFullRowSelect(false) only the first cell of a selected row is
+        highlighted.
+
     With SetCheckBoxes(true) each row starts with a check box. A click on it, or Space, changes it and raises RowCheckChanged for the selected row.
 
     Setting a cell to the text that it has already draws nothing, so all rows can be set again every second. The selection stays
@@ -53,6 +58,12 @@ public:
 	Rect ColumnArea(int iColumn);			//Its part of the head, in the control. Empty if there is no such column.
 	void SetColumnWidth(int iColumn, int iWidth);
 	void SetColumnUnits(int iColumn);
+	void SetScrollAcross(bool bScroll);		//A scroll bar at the bottom when the columns do not fit. Off at first.
+	void SetColumnReorder(bool bReorder);	//The user can drag columns to another place. Off at first.
+	int ColumnAt(int iPlace);				//The column that is at that place, from the left. -1 if there is none.
+	void MoveColumn(int iColumn, int iPlace);	//Raises no event.
+	void SetGridLines(bool bLines);			//Off at first.
+	void SetFullRowSelect(bool bFull);		//On at first. Off: only the first column of a selected row is highlighted.
 	void SetRowIcon(int iRow, uint uIcon);	//ICON_*, before the text of the first column.
 	void SetRowImage(int iRow, const Image *pImage);	//16 pixels, instead of the icon. Not owned: it has to stay. NULL for the icon.
 	void SetRowDim(int iRow, bool bDim);	//Its text is gray, like that of a hidden file.
@@ -87,6 +98,7 @@ public:
 	EventHandler RowCheckChanged;			//The user changed the check box of SelectedRow().
 	EventHandler SortClicked;				//SortColumn() and SortDown() are the new ones.
 	EventHandler ColumnResized;				//By the user, when the button is released.
+	EventHandler ColumnMoved;				//By the user.
 
 protected:
 	virtual void OnDescribe(FormDescription *pOut);
@@ -130,7 +142,14 @@ private:
 	ListView(const ListView &);
 	ListView &operator=(const ListView &);
 
-	void Layout(void);						//The scroll bar.
+	void Layout(void);						//The scroll bars.
+	int ColumnLeft(int iColumn);			//In the control, also when it is scrolled away.
+	int ColumnsWidth(void);					//All of them together.
+	int RowsHeight(void);					//Below the head, without the scroll bar at the bottom.
+	int RowsRight(void);					//Where the rows end.
+	void PaintGrid(Painter *pPainter);
+	void SortBy(int iColumn);				//A click on its head.
+	void DragColumn(int iX);
 	int VisibleRows(void);
 	int UnitWidth(int iColumn);
 	int BorderAt(int iX, int iY);			//The column at the left of the line in the head there, -1 if there is none.
@@ -177,6 +196,17 @@ private:
 	int iSizingLeft;						//The widths of the columns beside it when that started.
 	int iSizingRight;
 	ScrollBar Bar;
+	ScrollBar BarAcross;
+	int iScrollAcross;						//Pixels.
+	bool bScrollAcross;
+	bool bReorder;
+	bool bGridLines;
+	bool bFullRow;
+	int Order[LISTVIEW_MAX_COLUMNS];		//The column at each place.
+	int iPressed;							//The column of the head that the button is down on, -1 for none.
+	int iPressedX;
+	bool bMoving;							//It is dragged.
+	int iMovingX;
 
 protected:
 	//Room for new virtual functions, see Documentation\Kernel\Compatibility.md.
