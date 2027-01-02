@@ -25,6 +25,7 @@
 #define MB_OKCANCEL			1
 #define MB_YESNO			2
 #define MB_YESNOCANCEL		3
+#define MB_DEFBUTTON2		0x100	//Added to one of these: the second button is the one that Enter clicks, not the first.
 
 class MessageBox {
 public:

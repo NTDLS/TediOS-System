@@ -84,6 +84,8 @@ public:
 			{ "&Yes", "&No", "Cancel" } };
 		static const int gResults[4][3] = { { DIALOG_OK, 0, 0 }, { DIALOG_OK, DIALOG_CANCEL, 0 },
 			{ DIALOG_YES, DIALOG_NO, 0 }, { DIALOG_YES, DIALOG_NO, DIALOG_CANCEL } };
+		const bool bSecond = (uButtons & MB_DEFBUTTON2) != 0;
+		uButtons &= ~MB_DEFBUTTON2;
 		uButtons = (uButtons > MB_YESNOCANCEL) ? MB_OK : uButtons;
 		int iCount = 0;
 		while(iCount < 3 && gTexts[uButtons][iCount])
@@ -108,7 +110,12 @@ public:
 				BUTTON_WIDTH, BUTTON_HEIGHT);
 			this->Add(pButton);
 		}
-		this->SetAcceptButton(&this->Buttons[0]);
+		const int iDefault = (bSecond && iCount > 1) ? 1 : 0;
+		this->SetAcceptButton(&this->Buttons[iDefault]);
+		if(iDefault)
+		{
+			this->Buttons[iDefault].Focus();
+		}
 		//Escape: Cancel if there is one, else the last button (No), or OK.
 		this->SetCancelButton(&this->Buttons[iCount - 1]);
 	}
