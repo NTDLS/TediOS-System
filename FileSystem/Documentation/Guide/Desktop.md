@@ -130,6 +130,9 @@ directory: C:\Files     # Its current directory. Without it: the one of Desktop.
 icon: \Files\Mine.png   # The path of a PNG file, or [small, large].
 ```
 
+A path in `file`, `application`, `directory` or `icon` that starts with `\` is on the disk of the shortcut,
+so it works whichever letter that disk has. `arguments` are passed on as written.
+
 `icon` is one PNG file, or one for each size like `icon: [Mine_16.png, Mine_32.png]`, and then the one that fits best is used: 16 pixels in small menus,
 32 on the desktop, and on the taskbar the large one made smaller to 24. A path with a drive is complete, one that starts with `\` is on the disk of the
 shortcut, and any other is next to it. TightOS comes with [a package of icons](../Libraries/Imaging.md#the-icon-package) to choose from:

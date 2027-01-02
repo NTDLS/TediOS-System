@@ -16,6 +16,8 @@
 
         file: C:\Files\Notes.txt
 
+    A path of "file", "application" or "directory" that starts with "\" is on the disk of the shortcut.
+
     Opening a file:
 
         uint uId;

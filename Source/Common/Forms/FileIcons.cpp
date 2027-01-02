@@ -131,6 +131,19 @@ static void Value(const DataDocument *pDocument, const char *sName, char *sOut)
 	Trim(sOut);
 }
 
+//A path of a shortcut that starts with "\" is on the disk of the shortcut, like where FileTools opens it.
+static void OnItsDisk(char *sValue, const char *sShortcut)
+{
+	const uint uLength = strlen(sValue);
+	if(sValue[0] != '\\' || !sShortcut[0] || sShortcut[1] != ':' || uLength + 3 > APPLICATION_MAX_PATH)
+	{
+		return;
+	}
+	memmove(sValue + 2, sValue, uLength + 1);
+	sValue[0] = sShortcut[0];
+	sValue[1] = ':';
+}
+
 //The icon that a shortcut names, or else that of what it opens. NULL if it can not be read.
 static const Image *OfShortcut(const char *sPath, int iSize)
 {
@@ -152,6 +165,7 @@ static const Image *OfShortcut(const char *sPath, int iSize)
 
 	char sTarget[APPLICATION_MAX_PATH];
 	Value(&Document, "file", sTarget);
+	OnItsDisk(sTarget, sPath);
 	if(sTarget[0])
 	{
 		//A shortcut to a shortcut is not followed: it could be its own.
@@ -159,6 +173,7 @@ static const Image *OfShortcut(const char *sPath, int iSize)
 	}
 	char sApplication[APPLICATION_MAX_PATH];
 	Value(&Document, "application", sTarget);
+	OnItsDisk(sTarget, sPath);
 	return (sTarget[0] && FindInstalledApplication(sTarget, sApplication)) ? ApplicationIcon::Get(sApplication, iSize) : NULL;
 }
 

@@ -44,6 +44,19 @@ Shortcut::~Shortcut(void)
 	free(this->sArguments);
 }
 
+//A path of a shortcut that starts with "\" is on the disk of the shortcut, like its icons: not on the one that is current for who opens it.
+static void OnItsDisk(char *sValue, const char *sShortcut)
+{
+	const uint uLength = strlen(sValue);
+	if(sValue[0] != '\\' || !sShortcut[0] || sShortcut[1] != ':' || uLength + 3 > APPLICATION_MAX_PATH)
+	{
+		return;
+	}
+	memmove(sValue + 2, sValue, uLength + 1);
+	sValue[0] = sShortcut[0];
+	sValue[1] = ':';
+}
+
 bool Shortcut::Load(const char *sPath, char *sError, uint uErrorSize)
 {
 	DataDocument Document;
@@ -71,6 +84,9 @@ bool Shortcut::Load(const char *sPath, char *sError, uint uErrorSize)
 	CopyText(this->sDirectory, sizeof(this->sDirectory), Document.GetText("directory", ""));
 	Trim(this->sApplication);
 	Trim(this->sFile);
+	OnItsDisk(this->sApplication, sPath);
+	OnItsDisk(this->sFile, sPath);
+	OnItsDisk(this->sDirectory, sPath);
 	if(!this->sApplication[0] && !this->sFile[0])
 	{
 		snprintf(sError, uErrorSize, "%s does not say what to open: it needs \"application:\" or \"file:\".", sPath);
