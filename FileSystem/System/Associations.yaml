@@ -6,7 +6,7 @@
 # types:        what these files are called, like "Text Document".
 # icons:        the icon of the files with these extensions, one PNG file or [small, large]. Directories, applications and shortcuts
 #               are not in it.
-# The form "Open with" writes this file again when it remembers a choice, without the comments.
+# The application File Types, "Open with" and setups change this file, and keep the comments.
 
 associations:
   # Pictures

@@ -30,12 +30,12 @@ void FileTypeForm::ShownName(const char *sApplication, char *sOut)
 	}
 }
 
-FileTypeForm::FileTypeForm(FileTypesFile *pTypes, const char *sExtension)
+FileTypeForm::FileTypeForm(AssociationsFile *pTypes, const char *sExtension)
 {
 	this->pTypes = pTypes;
 	CopyText(this->sOld, sizeof(this->sOld), sExtension ? sExtension : "");
 
-	char sTitle[FILETYPES_EXTENSION_SIZE + 16];
+	char sTitle[ASSOCIATIONS_EXTENSION_SIZE + 16];
 	snprintf(sTitle, sizeof(sTitle), "Edit .%s", this->sOld);
 	this->SetText(sExtension ? sTitle : "Add a file type");
 	if(sExtension)
@@ -45,7 +45,7 @@ FileTypeForm::FileTypeForm(FileTypesFile *pTypes, const char *sExtension)
 	this->SmallPicture.SetSizeMode(PICTURE_CENTER);
 	this->LargePicture.SetSizeMode(PICTURE_CENTER);
 	this->ExtensionBox.SetText(this->sOld);
-	this->NameBox.SetMaxLength(FILETYPES_NAME_SIZE - 1);
+	this->NameBox.SetMaxLength(ASSOCIATIONS_NAME_SIZE - 1);
 	this->NameBox.SetText(this->Type.sName);
 	this->SmallBox.SetMaxLength(APPLICATION_MAX_PATH - 1);
 	this->SmallBox.SetText(this->Type.sSmall);
@@ -284,7 +284,7 @@ bool FileTypeForm::ReadExtensions(void)
 		{
 			pAt++;
 		}
-		char sExtension[FILETYPES_EXTENSION_SIZE];
+		char sExtension[ASSOCIATIONS_EXTENSION_SIZE];
 		uint uLength = 0;
 		for(; *pAt && *pAt != ' ' && *pAt != ',' && *pAt != ';'; pAt++)
 		{
@@ -366,7 +366,7 @@ void FileTypeForm::OnOk(Component *pSender)
 		const char *sExtension = this->Typed.Get(uTyped);
 		if(strcmpi(sExtension, this->sOld) != 0 && this->pTypes->Has(sExtension))
 		{
-			char sText[FILETYPES_EXTENSION_SIZE + 96];
+			char sText[ASSOCIATIONS_EXTENSION_SIZE + 96];
 			snprintf(sText, sizeof(sText), ".%s is in the list already. Replace what it has with this?", sExtension);
 			if(MessageBox::Show(this, sText, this->Text(), MB_YESNO, ICON_QUESTION) != DIALOG_YES)
 			{

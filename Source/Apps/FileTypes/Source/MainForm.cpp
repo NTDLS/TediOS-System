@@ -45,7 +45,7 @@ const char *MainForm::Selected(void)
 
 void MainForm::Load(void)
 {
-	char sWhy[FILETYPES_WHY_SIZE];
+	char sWhy[ASSOCIATIONS_WHY_SIZE];
 	this->bLoaded = this->Types.Load(sWhy);
 	this->Display(NULL);
 	this->Status.SetText(this->bLoaded ? this->Types.Path() : sWhy);
@@ -56,7 +56,7 @@ void MainForm::Load(void)
 }
 
 //"ImageView, Paint" of the applications, without their directories.
-static void ShownNames(const ValueList *pApplications, char *sOut, uint uSize)
+static void ShownNames(const AssociationValues *pApplications, char *sOut, uint uSize)
 {
 	sOut[0] = '\0';
 	for(uint uIndex = 0; uIndex < pApplications->Count(); uIndex++)
@@ -74,7 +74,7 @@ void MainForm::Sort(void)
 	const int iColumn = this->List.SortColumn();
 	const bool bDown = this->List.SortDown();
 	const uint uCount = this->Shown.Count();
-	char (*psKeys)[FILETYPES_NAME_SIZE] = (char (*)[FILETYPES_NAME_SIZE])malloc((uCount + 1) * FILETYPES_NAME_SIZE);
+	char (*psKeys)[ASSOCIATIONS_NAME_SIZE] = (char (*)[ASSOCIATIONS_NAME_SIZE])malloc((uCount + 1) * ASSOCIATIONS_NAME_SIZE);
 	if(!psKeys)
 	{
 		return;
@@ -85,14 +85,14 @@ void MainForm::Sort(void)
 		this->Types.Get(this->Shown.Get(uIndex), &Type);
 		if(iColumn == COLUMN_NAME)
 		{
-			CopyText(psKeys[uIndex], FILETYPES_NAME_SIZE, Type.sName);
+			CopyText(psKeys[uIndex], ASSOCIATIONS_NAME_SIZE, Type.sName);
 		}
 		else if(iColumn == COLUMN_OPENS)
 		{
-			ShownNames(&Type.Applications, psKeys[uIndex], FILETYPES_NAME_SIZE);
+			ShownNames(&Type.Applications, psKeys[uIndex], ASSOCIATIONS_NAME_SIZE);
 		}
 		else{
-			CopyText(psKeys[uIndex], FILETYPES_NAME_SIZE, this->Shown.Get(uIndex));
+			CopyText(psKeys[uIndex], ASSOCIATIONS_NAME_SIZE, this->Shown.Get(uIndex));
 		}
 	}
 	//A few hundred at most, so one after the other is fast enough.
@@ -107,10 +107,10 @@ void MainForm::Sort(void)
 				break;
 			}
 			this->Shown.Swap(uAt - 1, uAt);
-			char sKey[FILETYPES_NAME_SIZE];
-			memcpy(sKey, psKeys[uAt - 1], FILETYPES_NAME_SIZE);
-			memcpy(psKeys[uAt - 1], psKeys[uAt], FILETYPES_NAME_SIZE);
-			memcpy(psKeys[uAt], sKey, FILETYPES_NAME_SIZE);
+			char sKey[ASSOCIATIONS_NAME_SIZE];
+			memcpy(sKey, psKeys[uAt - 1], ASSOCIATIONS_NAME_SIZE);
+			memcpy(psKeys[uAt - 1], psKeys[uAt], ASSOCIATIONS_NAME_SIZE);
+			memcpy(psKeys[uAt], sKey, ASSOCIATIONS_NAME_SIZE);
 		}
 	}
 	free(psKeys);
@@ -118,7 +118,7 @@ void MainForm::Sort(void)
 
 void MainForm::Display(const char *sSelect)
 {
-	char sKept[FILETYPES_EXTENSION_SIZE];
+	char sKept[ASSOCIATIONS_EXTENSION_SIZE];
 	CopyText(sKept, sizeof(sKept), sSelect ? sSelect : this->Selected());
 	const int iOld = this->List.SelectedRow();
 
@@ -131,7 +131,7 @@ void MainForm::Display(const char *sSelect)
 		const char *sExtension = this->Shown.Get(iRow);
 		FileType Type;
 		this->Types.Get(sExtension, &Type);
-		char sText[FILETYPES_EXTENSION_SIZE + 8];
+		char sText[ASSOCIATIONS_EXTENSION_SIZE + 8];
 		snprintf(sText, sizeof(sText), ".%s", sExtension);
 		this->List.SetCell(iRow, COLUMN_EXTENSION, sText);
 		this->List.SetCell(iRow, COLUMN_NAME, Type.sName);
@@ -154,7 +154,7 @@ void MainForm::Display(const char *sSelect)
 
 void MainForm::Save(const char *sSelect)
 {
-	char sWhy[FILETYPES_WHY_SIZE];
+	char sWhy[ASSOCIATIONS_WHY_SIZE];
 	if(this->Types.Save(sWhy))
 	{
 		this->Display(sSelect);
@@ -232,7 +232,7 @@ void MainForm::OnEdit(Component *pSender)
 {
 	if(this->Selected()[0])
 	{
-		char sExtension[FILETYPES_EXTENSION_SIZE];
+		char sExtension[ASSOCIATIONS_EXTENSION_SIZE];
 		CopyText(sExtension, sizeof(sExtension), this->Selected());
 		this->Change(sExtension);
 	}
@@ -244,9 +244,9 @@ void MainForm::OnDelete(Component *pSender)
 	{
 		return;
 	}
-	char sExtension[FILETYPES_EXTENSION_SIZE];
+	char sExtension[ASSOCIATIONS_EXTENSION_SIZE];
 	CopyText(sExtension, sizeof(sExtension), this->Selected());
-	char sText[FILETYPES_EXTENSION_SIZE + 160];
+	char sText[ASSOCIATIONS_EXTENSION_SIZE + 160];
 	snprintf(sText, sizeof(sText), "Delete .%s, with what opens it, its icon and its type name? The files with this extension stay.", sExtension);
 	if(MessageBox::Show(this, sText, this->Text(), MB_YESNO, ICON_QUESTION) == DIALOG_YES)
 	{

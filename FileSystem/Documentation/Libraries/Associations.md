@@ -76,8 +76,13 @@ A double click on a file that has no application displays the same form. So does
 `Associations.yaml` has a mistake, after a message that says what is wrong and on which line.
 
 With *Always use this app* the choice goes into `Associations.yaml`: the app becomes the first one for the extension, and the applications that it
-had stay in the submenu. TightOS writes the whole file again for that, so comments and anything else that you added to it are lost. A file with a
+had stay in the submenu. The [comments](#comments) in the file stay. A file with a
 mistake is not replaced, and nothing can be saved on a CD. The box is gray for files without an extension and for applications.
+
+## Comments
+
+Everything that changes the file, File Types, *Open with* and [setups](Setup.md), does it with [AssociationsFile](#associationsfile). Comments and the
+entries that do not change stay as they are written. An extension whose settings change moves to an entry that has the same ones, or gets one of its own.
 
 ## In an application
 
@@ -187,6 +192,54 @@ Reads and changes the file, without asking anything. `FileAssociations.h` only n
 | `bool SameApplication(const char *sOne, const char *sOther)` | `Paint` and `C:\Apps\Paint\Paint.bxe` are the same |
 
 `sWhy` needs `ASSOCIATIONS_WHY_SIZE` (512) characters.
+
+### AssociationsFile
+
+The file seen by extension, in `AssociationsFile.h`, for an application that changes more of it than the functions above do. Since 1.5.
+
+| Member | What it does |
+|---|---|
+| `bool Load(char *sWhy)` | Reads the file. `false` with the reason in `sWhy` when it has a mistake: it is not to be saved then. When there is no file, it is empty |
+| `bool Save(char *sWhy)` | Writes it, through a temporary file |
+| `bool Changed()` | Another application changed the file since `Load()` or `Save()` |
+| `const char *Path()` | The file |
+| `bool Extensions(AssociationValues *pOut)` | All extensions that one of the three lists names, in small letters. `false` without memory |
+| `bool Has(const char *sExtension)` | One of the lists has it |
+| `bool Get(const char *sExtension, FileType *pOut)` | What the extension has. `false` without memory |
+| `bool Set(const char *sExtension, const FileType *pNew)` | Changes all three lists to this. `false` without memory |
+| `bool SetApplications(const char *sExtension, const AssociationValues *pApplications)` | Changes only `associations:`. Without values the extension leaves it |
+| `bool AddIcon(const char *sExtension, const char *sSmall, const char *sLarge)` | An icon in front of those that there are. `sLarge` can be `NULL` |
+| `bool RemoveIcon(const char *sExtension, const char *sSmall)` | Takes the icon with this small picture out, so the one behind it is displayed |
+| `bool Remove(const char *sExtension)` | Takes the extension out of all three lists |
+
+Only `Save()` writes the file.
+
+### FileType
+
+What one extension has.
+
+| Member | What it is |
+|---|---|
+| `char sName[ASSOCIATIONS_NAME_SIZE]` | What its files are called, `""` for no name |
+| `char sSmall[APPLICATION_MAX_PATH]`<br>`char sLarge[APPLICATION_MAX_PATH]` | The icons as they are written in the file, `""` for none |
+| `AssociationValues Applications` | The first one opens the file |
+| `bool Copy(const FileType *pFrom)` | Makes it the same. `false` without memory |
+| `bool IsEmpty()` | It has none of these |
+
+An extension has at most `ASSOCIATIONS_EXTENSION_SIZE` (64) characters with its null.
+
+### AssociationValues
+
+Texts in their order, like the values of `[a, b]`.
+
+| Member | What it does |
+|---|---|
+| `uint Count()`<br>`const char *Get(uint uIndex)` | The texts. `""` past the end |
+| `bool Add(const char *sValue)` | A copy at the end. `false` without memory |
+| `void Remove(uint uIndex)`<br>`void Swap(uint uIndex, uint uOther)`<br>`void Clear()` | Changes the list |
+| `bool Copy(const AssociationValues *pFrom)` | Makes it the same. `false` without memory |
+| `bool IsSame(const AssociationValues *pOther)` | The same texts in the same order |
+| `int Find(const char *sValue)` | Where it is, without capitals and without a dot in front. `-1` if it is not there |
 
 ### Constants of the form
 

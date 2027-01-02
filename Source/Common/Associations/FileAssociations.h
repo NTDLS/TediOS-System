@@ -44,7 +44,7 @@ namespace FileAssociations {
 	bool SameApplication(const char *sOne, const char *sOther);
 
 	//From now on all files with the extension of sFile open with sApplication, a name or a complete path. The applications that they had stay in
-	//	the menu. Writes the file again, without its comments. False if that did not work, with the reason in sWhy.
+	//	the menu. Writes the file again. False if that did not work, with the reason in sWhy.
 	bool SetDefault(const char *sFile, const char *sApplication, char *sWhy);
 
 	//Takes sApplication out of those for sExtension, like "txt". The next one opens those files again. True also when it was not there.

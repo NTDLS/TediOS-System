@@ -8,14 +8,14 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "FileTypeFormDesign.h"
-#include "FileTypesFile.h"
+#include "Common/Associations/AssociationsFile.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 class FileTypeForm : public FileTypeFormDesign {
 public:
 	//sExtension is NULL for a new one. The file is only changed by Apply().
-	FileTypeForm(FileTypesFile *pTypes, const char *sExtension);
+	FileTypeForm(AssociationsFile *pTypes, const char *sExtension);
 
 	bool Apply(void);				//After DIALOG_OK. False without memory.
 	const char *FirstExtension(void) const { return this->Typed.Get(0); }
@@ -43,10 +43,10 @@ private:
 	void OnBrowseLarge(Component *pSender);
 	void OnOk(Component *pSender);
 
-	FileTypesFile *pTypes;
-	char sOld[FILETYPES_EXTENSION_SIZE];		//"" for a new one.
+	AssociationsFile *pTypes;
+	char sOld[ASSOCIATIONS_EXTENSION_SIZE];		//"" for a new one.
 	FileType Type;
-	ValueList Typed;				//The extensions.
+	AssociationValues Typed;				//The extensions.
 	Image SmallImage;
 	Image LargeImage;
 };

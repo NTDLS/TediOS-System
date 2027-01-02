@@ -1,56 +1,65 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
-#ifndef _FILETYPES_FILETYPESFILE_CPP_
-#define _FILETYPES_FILETYPESFILE_CPP_
+#ifndef _ASSOCIATIONS_ASSOCIATIONSFILE_CPP_
+#define _ASSOCIATIONS_ASSOCIATIONSFILE_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The functions of FileTypesFile.h.
+    The functions of AssociationsFile.h.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Common/STDLib.H"
-#include "Common/String.H"
-#include "Common/sprintf.H"
-#include "Common/Text/Text.h"
-
-#include "FileTypesFile.h"
+#include "../STDLib.H"
+#include "../String.H"
+#include "../sprintf.H"
+#include "../Text/Text.h"
+#include "AssociationsFile.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define FILE_DIRECTORY	"System"
 #define FILE_NAME	FILE_DIRECTORY "\\Associations.yaml"
 
-static const char *const sSectionNames[FILETYPES_SECTIONS] = { "associations", "icons", "types" };
-static const char *const sValueNames[FILETYPES_SECTIONS] = { "applications", "icon", "name" };
+#define SECTION_APPLICATIONS	0	//The order of sSectionNames.
+#define SECTION_ICONS		1
+#define SECTION_TYPES		2
+
+//Of a file that is made.
+static const char sHeader[] =
+	"# Which applications open which files, for Desktop and Explore. It is read each time a file is opened, so a change works at once.\r\n"
+	"# The first application opens the file, all of them are in the menu \"Open with\". See Documentation/Libraries/Associations.md.\r\n"
+	"\r\n";
+
+static const char *const sSectionNames[ASSOCIATIONS_SECTIONS] = { "associations", "icons", "types" };
+static const char *const sValueNames[ASSOCIATIONS_SECTIONS] = { "applications", "icon", "name" };
 
 //One "- extensions: ..." with what follows it.
-struct FileEntry {
+struct AssociationEntry {
 	TextBuffer Comments;	//The empty lines and comments before it.
 	TextBuffer Lines;	//As it is written. Empty for one that was changed: it is written from the values.
-	ValueList Extensions;
-	ValueList Values;
+	AssociationValues Extensions;
+	AssociationValues Values;
 };
 
-struct FileSection {
-	FileSection(void) : ppEntries(NULL), uCount(0), uSize(0), iIndent(2), bPresent(false) { }
+struct AssociationSection {
+	AssociationSection(void) : ppEntries(NULL), uCount(0), uSize(0), iIndent(2), bPresent(false) { }
 
-	bool Insert(uint uAt, FileEntry *pEntry);
+	bool Insert(uint uAt, AssociationEntry *pEntry);
 	void Delete(uint uAt);
 	void Clear(void);
 
 	TextBuffer Preface;	//Everything before its entries: comments and the line with its name.
-	FileEntry **ppEntries;
+	AssociationEntry **ppEntries;
 	uint uCount;
 	uint uSize;
 	int iIndent;		//Of the dashes.
 	bool bPresent;		//The file has its line.
 };
 
-bool FileSection::Insert(uint uAt, FileEntry *pEntry)
+bool AssociationSection::Insert(uint uAt, AssociationEntry *pEntry)
 {
 	if(this->uCount == this->uSize)
 	{
 		const uint uNew = this->uSize ? this->uSize * 2 : 32;
-		FileEntry **ppNew = (FileEntry **)realloc(this->ppEntries, uNew * sizeof(FileEntry *));
+		AssociationEntry **ppNew = (AssociationEntry **)realloc(this->ppEntries, uNew * sizeof(AssociationEntry *));
 		if(!ppNew)
 		{
 			return false;
@@ -67,7 +76,7 @@ bool FileSection::Insert(uint uAt, FileEntry *pEntry)
 	return true;
 }
 
-void FileSection::Delete(uint uAt)
+void AssociationSection::Delete(uint uAt)
 {
 	delete this->ppEntries[uAt];
 	this->uCount--;
@@ -77,7 +86,7 @@ void FileSection::Delete(uint uAt)
 	}
 }
 
-void FileSection::Clear(void)
+void AssociationSection::Clear(void)
 {
 	while(this->uCount)
 	{
@@ -92,15 +101,19 @@ void FileSection::Clear(void)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
-//ValueList and FileType:
+//AssociationValues and FileType:
 
-ValueList::~ValueList(void)
+AssociationValues::AssociationValues(void) : psValues(NULL), uCount(0), uSize(0)
+{
+}
+
+AssociationValues::~AssociationValues(void)
 {
 	this->Clear();
 	free(this->psValues);
 }
 
-void ValueList::Clear(void)
+void AssociationValues::Clear(void)
 {
 	while(this->uCount)
 	{
@@ -108,7 +121,7 @@ void ValueList::Clear(void)
 	}
 }
 
-bool ValueList::Add(const char *sValue)
+bool AssociationValues::Add(const char *sValue)
 {
 	if(this->uCount == this->uSize)
 	{
@@ -130,7 +143,7 @@ bool ValueList::Add(const char *sValue)
 	return true;
 }
 
-void ValueList::Remove(uint uIndex)
+void AssociationValues::Remove(uint uIndex)
 {
 	if(uIndex >= this->uCount)
 	{
@@ -144,14 +157,14 @@ void ValueList::Remove(uint uIndex)
 	}
 }
 
-void ValueList::Swap(uint uIndex, uint uOther)
+void AssociationValues::Swap(uint uIndex, uint uOther)
 {
 	char *sValue = this->psValues[uIndex];
 	this->psValues[uIndex] = this->psValues[uOther];
 	this->psValues[uOther] = sValue;
 }
 
-bool ValueList::Copy(const ValueList *pFrom)
+bool AssociationValues::Copy(const AssociationValues *pFrom)
 {
 	this->Clear();
 	for(uint uIndex = 0; uIndex < pFrom->Count(); uIndex++)
@@ -164,7 +177,7 @@ bool ValueList::Copy(const ValueList *pFrom)
 	return true;
 }
 
-bool ValueList::IsSame(const ValueList *pOther) const
+bool AssociationValues::IsSame(const AssociationValues *pOther) const
 {
 	if(this->uCount != pOther->uCount)
 	{
@@ -180,7 +193,7 @@ bool ValueList::IsSame(const ValueList *pOther) const
 	return true;
 }
 
-int ValueList::Find(const char *sValue) const
+int AssociationValues::Find(const char *sValue) const
 {
 	for(uint uIndex = 0; uIndex < this->uCount; uIndex++)
 	{
@@ -248,10 +261,10 @@ static bool IsDash(const YAMLLINE *pLine)
 	return *pLine->pText == '-' && (pLine->pText + 1 == pLine->pEnd || pLine->pText[1] == ' ');
 }
 
-//Which section the line starts, FILETYPES_SECTIONS for none.
+//Which section the line starts, ASSOCIATIONS_SECTIONS for none.
 static uint SectionOf(const YAMLLINE *pLine)
 {
-	for(uint uSection = 0; uSection < FILETYPES_SECTIONS && pLine->pText == pLine->pStart; uSection++)
+	for(uint uSection = 0; uSection < ASSOCIATIONS_SECTIONS && pLine->pText == pLine->pStart; uSection++)
 	{
 		const uint uLength = strlen(sSectionNames[uSection]);
 		if(strncmp(pLine->pText, sSectionNames[uSection], uLength) == 0 && pLine->pText[uLength] == ':')
@@ -259,7 +272,7 @@ static uint SectionOf(const YAMLLINE *pLine)
 			return uSection;
 		}
 	}
-	return FILETYPES_SECTIONS;
+	return ASSOCIATIONS_SECTIONS;
 }
 
 //Complete lines, also when the last one of the file has no line break.
@@ -273,7 +286,7 @@ static void AddLines(TextBuffer *pOut, const char *pStart, const char *pEnd, con
 }
 
 //Gives the entries that start at pAt their text, and returns where the last one ends.
-static const char *SplitEntries(FileSection *pSection, const char *pAt, const char *sBreak)
+static const char *SplitEntries(AssociationSection *pSection, const char *pAt, const char *sBreak)
 {
 	YAMLLINE Line;
 	const char *pBlank = pAt;	//The end of the last line that has something.
@@ -330,7 +343,7 @@ static const char *SplitEntries(FileSection *pSection, const char *pAt, const ch
 	return pBlank;
 }
 
-static bool ReadValues(const DataNode *pNode, ValueList *pOut)
+static bool ReadValues(const DataNode *pNode, AssociationValues *pOut)
 {
 	for(const DataNode *pValue = FileAssociations::FirstValue(pNode); pValue; pValue = FileAssociations::NextValue(pNode, pValue))
 	{
@@ -342,31 +355,31 @@ static bool ReadValues(const DataNode *pNode, ValueList *pOut)
 	return true;
 }
 
-bool FileTypesFile::Parse(const char *sText, char *sWhy)
+bool AssociationsFile::Parse(const char *sText, char *sWhy)
 {
 	DataDocument Data;
 	if(!Data.Parse(sText, strlen(sText), DATA_FORMAT_YAML))
 	{
-		snprintf(sWhy, FILETYPES_WHY_SIZE, "%s: %s, line %u.", this->sPath, Data.ErrorText(), Data.ErrorLine());
+		snprintf(sWhy, ASSOCIATIONS_WHY_SIZE, "%s: %s, line %u.", this->sPath, Data.ErrorText(), Data.ErrorLine());
 		return false;
 	}
-	for(uint uSection = 0; uSection < FILETYPES_SECTIONS; uSection++)
+	for(uint uSection = 0; uSection < ASSOCIATIONS_SECTIONS; uSection++)
 	{
 		const DataNode *pList = Data.Find(sSectionNames[uSection]);
 		if(pList && (pList->Kind() == DATA_OBJECT || pList->Text()))
 		{
-			snprintf(sWhy, FILETYPES_WHY_SIZE, "%s: %s is not a list.", this->sPath, sSectionNames[uSection]);
+			snprintf(sWhy, ASSOCIATIONS_WHY_SIZE, "%s: %s is not a list.", this->sPath, sSectionNames[uSection]);
 			return false;
 		}
 		for(const DataNode *pItem = pList ? pList->First() : NULL; pItem; pItem = pItem->Next())
 		{
-			FileEntry *pEntry = new FileEntry();
+			AssociationEntry *pEntry = new AssociationEntry();
 			if(!ReadValues(pItem->Child("extensions"), &pEntry->Extensions)
 				|| !ReadValues(pItem->Child(sValueNames[uSection]), &pEntry->Values)
 				|| !this->pSections[uSection].Insert(this->pSections[uSection].uCount, pEntry))
 			{
 				delete pEntry;
-				snprintf(sWhy, FILETYPES_WHY_SIZE, "There is not enough memory.");
+				snprintf(sWhy, ASSOCIATIONS_WHY_SIZE, "There is not enough memory.");
 				return false;
 			}
 		}
@@ -380,12 +393,12 @@ bool FileTypesFile::Parse(const char *sText, char *sWhy)
 		YAMLLINE Line;
 		ReadLine(pAt, &Line);
 		const uint uSection = SectionOf(&Line);
-		if(uSection == FILETYPES_SECTIONS || this->pSections[uSection].bPresent)
+		if(uSection == ASSOCIATIONS_SECTIONS || this->pSections[uSection].bPresent)
 		{
 			pAt = Line.pNext;
 			continue;
 		}
-		FileSection *pSection = &this->pSections[uSection];
+		AssociationSection *pSection = &this->pSections[uSection];
 		pSection->bPresent = true;
 		this->uOrder[this->uFound++] = uSection;
 
@@ -414,9 +427,9 @@ bool FileTypesFile::Parse(const char *sText, char *sWhy)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 //The file:
 
-FileTypesFile::FileTypesFile(void)
+AssociationsFile::AssociationsFile(void)
 {
-	this->pSections = new FileSection[FILETYPES_SECTIONS];
+	this->pSections = new AssociationSection[ASSOCIATIONS_SECTIONS];
 	this->sPath[0] = '\0';
 	this->uFound = 0;
 	this->sBreak = "\r\n";
@@ -424,15 +437,15 @@ FileTypesFile::FileTypesFile(void)
 	memset(&this->FileTime, 0, sizeof(this->FileTime));
 }
 
-FileTypesFile::~FileTypesFile(void)
+AssociationsFile::~AssociationsFile(void)
 {
 	this->Clear();
 	delete[] this->pSections;
 }
 
-void FileTypesFile::Clear(void)
+void AssociationsFile::Clear(void)
 {
-	for(uint uSection = 0; uSection < FILETYPES_SECTIONS; uSection++)
+	for(uint uSection = 0; uSection < ASSOCIATIONS_SECTIONS; uSection++)
 	{
 		this->pSections[uSection].Clear();
 	}
@@ -440,7 +453,7 @@ void FileTypesFile::Clear(void)
 	this->Tail.Clear();
 }
 
-void FileTypesFile::Remember(void)
+void AssociationsFile::Remember(void)
 {
 	SYSFILEINFO Info;
 	if(FileSystem::GetFileInfo(this->sPath, &Info))
@@ -450,7 +463,7 @@ void FileTypesFile::Remember(void)
 	}
 }
 
-bool FileTypesFile::Changed(void) const
+bool AssociationsFile::Changed(void) const
 {
 	SYSFILEINFO Info;
 	if(!FileSystem::GetFileInfo(this->sPath, &Info))
@@ -460,7 +473,7 @@ bool FileTypesFile::Changed(void) const
 	return Info.uSize != this->uFileSize || memcmp(&Info.Modified, &this->FileTime, sizeof(SYSFILETIME)) != 0;
 }
 
-bool FileTypesFile::Load(char *sWhy)
+bool AssociationsFile::Load(char *sWhy)
 {
 	sWhy[0] = '\0';
 	this->Clear();
@@ -470,7 +483,7 @@ bool FileTypesFile::Load(char *sWhy)
 		if(!FindSystemFile(FILE_DIRECTORY, this->sPath) || strlen(this->sPath) + sizeof(FILE_NAME) > sizeof(this->sPath))
 		{
 			this->sPath[0] = '\0';
-			snprintf(sWhy, FILETYPES_WHY_SIZE, "There is no directory " FILE_DIRECTORY ".");
+			snprintf(sWhy, ASSOCIATIONS_WHY_SIZE, "There is no directory " FILE_DIRECTORY ".");
 			return false;
 		}
 		strcat(this->sPath, FILE_NAME + sizeof(FILE_DIRECTORY) - 1);
@@ -482,7 +495,7 @@ bool FileTypesFile::Load(char *sWhy)
 	File Input;
 	if(!Input.Open(this->sPath, FILE_READ))
 	{
-		snprintf(sWhy, FILETYPES_WHY_SIZE, "%s: %s.", this->sPath, FileSystem::LastErrorText());
+		snprintf(sWhy, ASSOCIATIONS_WHY_SIZE, "%s: %s.", this->sPath, FileSystem::LastErrorText());
 		return false;
 	}
 	const uint uSize = (uint)this->uFileSize;
@@ -496,7 +509,7 @@ bool FileTypesFile::Load(char *sWhy)
 		bRight = this->Parse(sText, sWhy);
 	}
 	else{
-		snprintf(sWhy, FILETYPES_WHY_SIZE, "%s could not be read.", this->sPath);
+		snprintf(sWhy, ASSOCIATIONS_WHY_SIZE, "%s could not be read.", this->sPath);
 	}
 	free(sText);
 	if(!bRight)
@@ -510,13 +523,13 @@ bool FileTypesFile::Load(char *sWhy)
 //What an extension has:
 
 //The entry that counts for this extension: the first one that has it and, but for an icon, also a value.
-FileEntry *FileTypesFile::Find(uint uSection, const char *sExtension) const
+AssociationEntry *AssociationsFile::Find(uint uSection, const char *sExtension) const
 {
-	const FileSection *pSection = &this->pSections[uSection];
+	const AssociationSection *pSection = &this->pSections[uSection];
 	for(uint uEntry = 0; uEntry < pSection->uCount; uEntry++)
 	{
-		FileEntry *pEntry = pSection->ppEntries[uEntry];
-		if((pEntry->Values.Count() || uSection == FILETYPES_ICONS) && pEntry->Extensions.Find(sExtension) >= 0)
+		AssociationEntry *pEntry = pSection->ppEntries[uEntry];
+		if((pEntry->Values.Count() || uSection == SECTION_ICONS) && pEntry->Extensions.Find(sExtension) >= 0)
 		{
 			return pEntry;
 		}
@@ -524,9 +537,9 @@ FileEntry *FileTypesFile::Find(uint uSection, const char *sExtension) const
 	return NULL;
 }
 
-bool FileTypesFile::Has(const char *sExtension) const
+bool AssociationsFile::Has(const char *sExtension) const
 {
-	for(uint uSection = 0; uSection < FILETYPES_SECTIONS; uSection++)
+	for(uint uSection = 0; uSection < ASSOCIATIONS_SECTIONS; uSection++)
 	{
 		if(this->Find(uSection, sExtension))
 		{
@@ -536,18 +549,18 @@ bool FileTypesFile::Has(const char *sExtension) const
 	return false;
 }
 
-bool FileTypesFile::Extensions(ValueList *pOut) const
+bool AssociationsFile::Extensions(AssociationValues *pOut) const
 {
 	pOut->Clear();
-	for(uint uSection = 0; uSection < FILETYPES_SECTIONS; uSection++)
+	for(uint uSection = 0; uSection < ASSOCIATIONS_SECTIONS; uSection++)
 	{
-		const FileSection *pSection = &this->pSections[uSection];
+		const AssociationSection *pSection = &this->pSections[uSection];
 		for(uint uEntry = 0; uEntry < pSection->uCount; uEntry++)
 		{
-			const ValueList *pList = &pSection->ppEntries[uEntry]->Extensions;
+			const AssociationValues *pList = &pSection->ppEntries[uEntry]->Extensions;
 			for(uint uValue = 0; uValue < pList->Count(); uValue++)
 			{
-				char sExtension[FILETYPES_EXTENSION_SIZE];
+				char sExtension[ASSOCIATIONS_EXTENSION_SIZE];
 				const char *sValue = pList->Get(uValue);
 				CopyText(sExtension, sizeof(sExtension), (sValue[0] == '.') ? sValue + 1 : sValue);
 				for(char *pChar = sExtension; *pChar; pChar++)
@@ -564,11 +577,11 @@ bool FileTypesFile::Extensions(ValueList *pOut) const
 	return true;
 }
 
-bool FileTypesFile::Get(const char *sExtension, FileType *pOut) const
+bool AssociationsFile::Get(const char *sExtension, FileType *pOut) const
 {
-	const FileEntry *pApplications = this->Find(FILETYPES_APPLICATIONS, sExtension);
-	const FileEntry *pIcon = this->Find(FILETYPES_ICONS, sExtension);
-	const FileEntry *pName = this->Find(FILETYPES_TYPES, sExtension);
+	const AssociationEntry *pApplications = this->Find(SECTION_APPLICATIONS, sExtension);
+	const AssociationEntry *pIcon = this->Find(SECTION_ICONS, sExtension);
+	const AssociationEntry *pName = this->Find(SECTION_TYPES, sExtension);
 	CopyText(pOut->sName, sizeof(pOut->sName), pName ? pName->Values.Get(0) : "");
 	CopyText(pOut->sSmall, sizeof(pOut->sSmall), pIcon ? pIcon->Values.Get(0) : "");
 	CopyText(pOut->sLarge, sizeof(pOut->sLarge), pIcon ? pIcon->Values.Get(1) : "");
@@ -578,22 +591,28 @@ bool FileTypesFile::Get(const char *sExtension, FileType *pOut) const
 
 //Puts the extension into an entry that has these values already, or else into one of its own, which stays where the old one was.
 //	Without values it only leaves the list.
-bool FileTypesFile::SetValues(uint uSection, const char *sExtension, const ValueList *pValues)
+bool AssociationsFile::SetValues(uint uSection, const char *sExtension, const AssociationValues *pValues)
 {
-	FileSection *pSection = &this->pSections[uSection];
-	FileEntry *pOld = this->Find(uSection, sExtension);
+	AssociationSection *pSection = &this->pSections[uSection];
+	AssociationEntry *pOld = this->Find(uSection, sExtension);
 	if(pOld ? pOld->Values.IsSame(pValues) : !pValues->Count())
 	{
 		return true;
 	}
 
-	FileEntry *pTarget = NULL;
+	//Icons behind the one that counts stay: a setup put its own in front of them, and gives them back when it is removed.
+	const bool bBehind = uSection == SECTION_ICONS && pValues->Count() && pOld;
+	AssociationEntry *pTarget = NULL;
 	for(uint uEntry = 0; uEntry < pSection->uCount && pValues->Count() && !pTarget; uEntry++)
 	{
-		FileEntry *pEntry = pSection->ppEntries[uEntry];
+		AssociationEntry *pEntry = pSection->ppEntries[uEntry];
 		if(pEntry->Values.IsSame(pValues))
 		{
 			pTarget = pEntry;
+		}
+		else if(bBehind && pEntry != pOld && pEntry->Extensions.Find(sExtension) >= 0)
+		{
+			break;	//Behind this one it would not count.
 		}
 	}
 	//The old one is changed in place when it is for this extension alone, which keeps its comment.
@@ -610,8 +629,8 @@ bool FileTypesFile::SetValues(uint uSection, const char *sExtension, const Value
 	uint uAfter = pSection->uCount;	//Where a new entry goes.
 	for(uint uEntry = 0; uEntry < pSection->uCount;)
 	{
-		FileEntry *pEntry = pSection->ppEntries[uEntry];
-		const int iAt = (pEntry == pTarget) ? -1 : pEntry->Extensions.Find(sExtension);
+		AssociationEntry *pEntry = pSection->ppEntries[uEntry];
+		const int iAt = (pEntry == pTarget || (bBehind && pEntry != pOld)) ? -1 : pEntry->Extensions.Find(sExtension);
 		if(pEntry == pOld)
 		{
 			uAfter = uEntry + 1;
@@ -651,43 +670,87 @@ bool FileTypesFile::SetValues(uint uSection, const char *sExtension, const Value
 		pTarget->Lines.Clear();
 		return pTarget->Extensions.Add(sExtension);
 	}
-	FileEntry *pNew = new FileEntry();
+	AssociationEntry *pNew = new AssociationEntry();
 	uAfter = (uAfter < pSection->uCount) ? uAfter : pSection->uCount;
 	if(!pNew->Extensions.Add(sExtension) || !pNew->Values.Copy(pValues) || !pSection->Insert(uAfter, pNew))
 	{
 		delete pNew;
 		return false;
 	}
-	if(uSection == FILETYPES_APPLICATIONS && uAfter)
+	if(uSection == SECTION_APPLICATIONS && uAfter)
 	{
 		pNew->Comments.Add(this->sBreak);	//An empty line between them.
 	}
 	return true;
 }
 
-bool FileTypesFile::Set(const char *sExtension, const FileType *pNew)
+bool AssociationsFile::Set(const char *sExtension, const FileType *pNew)
 {
-	ValueList Icons;
-	ValueList Name;
+	AssociationValues Icons;
+	AssociationValues Name;
 	if((pNew->sSmall[0] && !Icons.Add(pNew->sSmall)) || (pNew->sLarge[0] && !Icons.Add(pNew->sLarge))
 		|| (pNew->sName[0] && !Name.Add(pNew->sName)))
 	{
 		return false;
 	}
-	return this->SetValues(FILETYPES_APPLICATIONS, sExtension, &pNew->Applications)
-		&& this->SetValues(FILETYPES_ICONS, sExtension, &Icons)
-		&& this->SetValues(FILETYPES_TYPES, sExtension, &Name);
+	return this->SetValues(SECTION_APPLICATIONS, sExtension, &pNew->Applications)
+		&& this->SetValues(SECTION_ICONS, sExtension, &Icons)
+		&& this->SetValues(SECTION_TYPES, sExtension, &Name);
+}
+
+bool AssociationsFile::SetApplications(const char *sExtension, const AssociationValues *pApplications)
+{
+	return this->SetValues(SECTION_APPLICATIONS, sExtension, pApplications);
+}
+
+bool AssociationsFile::RemoveIcon(const char *sExtension, const char *sSmall)
+{
+	AssociationSection *pSection = &this->pSections[SECTION_ICONS];
+	for(uint uEntry = 0; uEntry < pSection->uCount;)
+	{
+		AssociationEntry *pEntry = pSection->ppEntries[uEntry];
+		if(strcmpi(pEntry->Values.Get(0), sSmall) != 0 || pEntry->Extensions.Find(sExtension) < 0)
+		{
+			uEntry++;
+			continue;
+		}
+		while(pEntry->Extensions.Find(sExtension) >= 0)
+		{
+			pEntry->Extensions.Remove(pEntry->Extensions.Find(sExtension));
+		}
+		pEntry->Lines.Clear();
+		if(!pEntry->Extensions.Count())
+		{
+			pSection->Delete(uEntry);
+			continue;
+		}
+		uEntry++;
+	}
+	return true;
+}
+
+bool AssociationsFile::AddIcon(const char *sExtension, const char *sSmall, const char *sLarge)
+{
+	(void)this->RemoveIcon(sExtension, sSmall);	//Not twice.
+	AssociationEntry *pNew = new AssociationEntry();
+	if(!pNew->Extensions.Add(sExtension) || !pNew->Values.Add(sSmall) || (sLarge && sLarge[0] && !pNew->Values.Add(sLarge))
+		|| !this->pSections[SECTION_ICONS].Insert(0, pNew))
+	{
+		delete pNew;
+		return false;
+	}
+	return true;
 }
 
 //Also the entries that do not count, so that nothing of the extension comes back.
-bool FileTypesFile::Remove(const char *sExtension)
+bool AssociationsFile::Remove(const char *sExtension)
 {
-	for(uint uSection = 0; uSection < FILETYPES_SECTIONS; uSection++)
+	for(uint uSection = 0; uSection < ASSOCIATIONS_SECTIONS; uSection++)
 	{
-		FileSection *pSection = &this->pSections[uSection];
+		AssociationSection *pSection = &this->pSections[uSection];
 		for(uint uEntry = 0; uEntry < pSection->uCount;)
 		{
-			FileEntry *pEntry = pSection->ppEntries[uEntry];
+			AssociationEntry *pEntry = pSection->ppEntries[uEntry];
 			bool bHad = false;
 			while(pEntry->Extensions.Find(sExtension) >= 0)
 			{
@@ -740,7 +803,7 @@ static void AddScalar(TextBuffer *pOut, const char *sText, bool bFlow)
 	pOut->Add('\'');
 }
 
-static void AddList(TextBuffer *pOut, const ValueList *pList)
+static void AddList(TextBuffer *pOut, const AssociationValues *pList)
 {
 	pOut->Add('[');
 	for(uint uIndex = 0; uIndex < pList->Count(); uIndex++)
@@ -759,16 +822,16 @@ static void AddIndent(TextBuffer *pOut, int iSpaces)
 	}
 }
 
-void FileTypesFile::MakeText(TextBuffer *pOut) const
+void AssociationsFile::MakeText(TextBuffer *pOut) const
 {
 	//The lists of the file in its order, then those that it does not have yet.
-	uint uOrder[FILETYPES_SECTIONS];
+	uint uOrder[ASSOCIATIONS_SECTIONS];
 	uint uCount = 0;
 	for(; uCount < this->uFound; uCount++)
 	{
 		uOrder[uCount] = this->uOrder[uCount];
 	}
-	for(uint uSection = 0; uSection < FILETYPES_SECTIONS; uSection++)
+	for(uint uSection = 0; uSection < ASSOCIATIONS_SECTIONS; uSection++)
 	{
 		if(!this->pSections[uSection].bPresent)
 		{
@@ -776,24 +839,28 @@ void FileTypesFile::MakeText(TextBuffer *pOut) const
 		}
 	}
 
+	if(!this->uFound && !this->Tail.Length())
+	{
+		pOut->Add(sHeader);	//The file is new.
+	}
 	for(uint uPlace = 0; uPlace < uCount; uPlace++)
 	{
 		const uint uSection = uOrder[uPlace];
-		const FileSection *pSection = &this->pSections[uSection];
+		const AssociationSection *pSection = &this->pSections[uSection];
 		if(pSection->bPresent)
 		{
 			pOut->Add(pSection->Preface.Text());
 		}
 		else if(pSection->uCount)
 		{
-			pOut->Add(pOut->Length() ? this->sBreak : "");
+			pOut->Add((pOut->Length() && this->uFound) ? this->sBreak : "");
 			pOut->Add(sSectionNames[uSection]);
 			pOut->Add(':');
 			pOut->Add(this->sBreak);
 		}
 		for(uint uEntry = 0; uEntry < pSection->uCount; uEntry++)
 		{
-			const FileEntry *pEntry = pSection->ppEntries[uEntry];
+			const AssociationEntry *pEntry = pSection->ppEntries[uEntry];
 			pOut->Add(pEntry->Comments.Text());
 			if(pEntry->Lines.Length())
 			{
@@ -807,7 +874,7 @@ void FileTypesFile::MakeText(TextBuffer *pOut) const
 			AddIndent(pOut, pSection->iIndent + 2);
 			pOut->Add(sValueNames[uSection]);
 			pOut->Add(": ");
-			if(uSection == FILETYPES_APPLICATIONS || pEntry->Values.Count() > 1)
+			if(uSection == SECTION_APPLICATIONS || pEntry->Values.Count() > 1)
 			{
 				AddList(pOut, &pEntry->Values);
 			}
@@ -821,7 +888,7 @@ void FileTypesFile::MakeText(TextBuffer *pOut) const
 }
 
 //To a temporary file first, so the old one stays when the disk is full.
-bool FileTypesFile::Save(char *sWhy)
+bool AssociationsFile::Save(char *sWhy)
 {
 	TextBuffer Text;
 	this->MakeText(&Text);
@@ -830,14 +897,14 @@ bool FileTypesFile::Save(char *sWhy)
 	File Output;
 	if(!FileSystem::MakeTemporary(this->sPath, sTemporary) || !Output.Open(sTemporary, FILE_WRITE | FILE_CREATE | FILE_TRUNCATE))
 	{
-		snprintf(sWhy, FILETYPES_WHY_SIZE, "%s: %s.", this->sPath, FileSystem::LastErrorText());
+		snprintf(sWhy, ASSOCIATIONS_WHY_SIZE, "%s: %s.", this->sPath, FileSystem::LastErrorText());
 		return false;
 	}
 	const bool bWritten = Output.Write(Text.Text(), Text.Length()) == Text.Length();
 	Output.Close();
 	if(!bWritten || !FileSystem::Replace(sTemporary, this->sPath))
 	{
-		snprintf(sWhy, FILETYPES_WHY_SIZE, "%s: %s.", this->sPath, FileSystem::LastErrorText());
+		snprintf(sWhy, ASSOCIATIONS_WHY_SIZE, "%s: %s.", this->sPath, FileSystem::LastErrorText());
 		FileSystem::DeleteFile(sTemporary);
 		return false;
 	}

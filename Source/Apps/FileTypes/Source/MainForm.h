@@ -8,7 +8,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "MainFormDesign.h"
-#include "FileTypesFile.h"
+#include "Common/Associations/AssociationsFile.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -37,8 +37,8 @@ private:
 	void OnEdit(Component *pSender);
 	void OnDelete(Component *pSender);
 
-	FileTypesFile Types;
-	ValueList Shown;				//The extensions in the order of the rows.
+	AssociationsFile Types;
+	AssociationValues Shown;				//The extensions in the order of the rows.
 	bool bLoaded;					//False when the file has a mistake: it is not replaced then.
 };
 
