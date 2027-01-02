@@ -12,10 +12,10 @@
 
 #define OS_NAME         "TightOS"
 
-//The ABI version as text, such as "1.5". Version.h has the numbers.
+//The version as text, such as "1.5.0". Version.h has the numbers.
 #define OS_TEXT_OF(Value)	#Value
 #define OS_TEXT(Macro)		OS_TEXT_OF(Macro)
-#define OS_VERSION      OS_TEXT(TIGHTOS_ABI_MAJOR) "." OS_TEXT(TIGHTOS_ABI_MINOR)
+#define OS_VERSION      OS_TEXT(TIGHTOS_ABI_MAJOR) "." OS_TEXT(TIGHTOS_ABI_MINOR) "." OS_TEXT(TIGHTOS_ABI_PATCH)
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -10,14 +10,17 @@ change as needed, and everything is built together. The reserved members and spa
 
 ## The version
 
-`Source/Common/Version.h` has the only two numbers:
+`Source/Common/Version.h` has the only version numbers:
 
 ```c
 #define TIGHTOS_ABI_MAJOR	1	//Raise for a change that breaks older applications. Minor goes back to 0.
-#define TIGHTOS_ABI_MINOR	0	//Raise when something is only added.
+#define TIGHTOS_ABI_MINOR	0	//Raise when something is only added. Patch goes back to 0.
+#define TIGHTOS_ABI_PATCH	0	//Raise for a fix that changes nothing an application is built against. Only displayed.
 ```
 
-The build writes both into every application and library, in the `TightOS` note. A library of TightOS has its Major version as the version of its
+`TIGHTOS_ABI_PATCH` does not decide what runs: TightOS displays it, like `1.5.0`, and nothing else reads it.
+
+The build writes Major and Minor into every application and library, in the `TightOS` note. A library of TightOS has its Major version as the version of its
 symbols, like `FORMS_1`. `GetSystemVersion()` gives the version of the system that runs, see [Memory and system](../API/System.md#the-version).
 
 | Built for | System | Result |
