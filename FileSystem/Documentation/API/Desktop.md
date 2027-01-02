@@ -66,7 +66,7 @@ extern "C" int ApplicationMain(void)
 | `bool WaitEvent(FORMEVENT *pOut, uint uTimeout = WAIT_FOREVER)` | The next event for any form of this application. `false` if the time was up, or after Ctrl+C |
 | `bool SetWorkArea(int iX, int iY, uint uWidth, uint uHeight)` | What maximized forms get. Only for the owner of the desktop, the application that created it |
 | `bool SetSize(uint uWidth, uint uHeight)` | Another size of `Graphics::GetMode()`, for any application on the desktop, like *Preferences*. The forms stay, and get `FORMEVENT_SCREENSIZE`. The work area leaves out as much as before. `false` if it could not be set, then the desktop keeps the size that it had |
-| `bool PreferencesChanged()` | After a change of the [preferences](Preferences.md) or the theme: each application with a form gets `FORMEVENT_PREFERENCES` |
+| `bool PreferencesChanged()` | After a change of the [preferences](Preferences.md), the theme or `path:` of [Startup.yaml](../Libraries/StartupFile.md): each application with a form gets `FORMEVENT_PREFERENCES`, and [Forms](../Forms/README.md) reads them again |
 | `bool StartDrag(uint uForm, const char *const *sPaths, uint uCount, uint uButton)` | Drags files, while this button is down on the form. Until it is released, or Esc, the forms get the drag events below instead of the mouse. [Forms](../Forms/DragAndDrop.md) do this with `DoDragFiles()` |
 | `char **GetDrag(uint uId, uint *pCount)` | The paths that are dragged, `uId` is the `uData` of the event. Release them with one `free()`. `NULL` when something else is dragged since then |
 | `bool Activate(uint uForm)`<br>`bool SetState(uint uForm, uint uState)` | Any form, for the owner of the desktop, like a taskbar |

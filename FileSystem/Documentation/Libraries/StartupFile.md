@@ -43,6 +43,7 @@ extern "C" int ApplicationMain(void)
 | `bool Add(const StartupEntry *pEntry)`<br>`bool Set(uint uIndex, const StartupEntry *pEntry)` | Copy it. False without memory, or with more than `STARTUPFILE_MAX_ENTRIES` (256) |
 | `void SetEnabled(uint uIndex, bool bEnabled)`<br>`void Remove(uint uIndex)`<br>`void Swap(uint uIndex, uint uOther)` | Change the list |
 | `bool AddPath(const char *sDirectory)`<br>`void RemovePath(const char *sDirectory)` | A directory of `path:`. The comment of the line stays |
+| `bool UpdateSearchPath() const` | Puts the directories of `path:` that the `PATH` of this application does not have in front of it. `false` if it could not be changed |
 | `static bool FindFile(char *sOut)` | The path of the file on the disk that TightOS started from, or else on `C:` |
 
 Nothing is written before `Save()`. That keeps the comments: only an entry that was changed with `Set()` is written again as a whole, and `SetEnabled()` changes one word. The

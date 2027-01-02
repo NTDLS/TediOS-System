@@ -87,6 +87,9 @@ public:
 	uint Count(void) const { return this->uCount; }
 	const StartupEntry *Entry(uint uIndex) const { return this->pEntries[uIndex]; }
 
+	//Puts those of SearchPath() that PATH of this application does not have in front of it. False if PATH could not be changed.
+	bool UpdateSearchPath(void) const;
+
 	//The directories of "path:". RemovePath() does nothing for one that is not there.
 	bool AddPath(const char *sDirectory);
 	void RemovePath(const char *sDirectory);

@@ -15,6 +15,7 @@
 #include "FormDescription.h"
 #include "Timer.h"
 #include "Menu.h"
+#include "../StartupFile/StartupFile.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -264,6 +265,18 @@ void ApplicationLoop::InvalidateAll(void)
 	}
 }
 
+//A setup can have added directories to "path:" of System\Startup.yaml. What this application starts from now on finds the applications in them.
+static void UpdateSearchPath(void)
+{
+	StartupFile *pStartup = new StartupFile(); //Too large for the stack.
+	char sWhy[STARTUPFILE_WHY_SIZE];
+	if(pStartup && pStartup->Load(sWhy))
+	{
+		(void)pStartup->UpdateSearchPath();
+	}
+	delete pStartup;
+}
+
 //Runs the timers and handles one event. Events that wait already go before the timers: a game that needs longer for a frame than the time
 //	between two frames has a timer that is always due, and would handle one key or one move of the mouse for each frame.
 bool ApplicationLoop::HandleOne(void)
@@ -310,6 +323,7 @@ bool ApplicationLoop::HandleOne(void)
 	if(Event.uType == FORMEVENT_PREFERENCES)
 	{
 		Application::RefreshPrefs(true);
+		UpdateSearchPath();
 		return true;
 	}
 	if(Event.uType == FORMEVENT_DESKTOP)

@@ -130,7 +130,9 @@ the [default](Associations.md) for them; after removing, the one before is again
 The `application` of an association and of an item is a file of the setup (without it, `{name}.bxe`), since registering replaces what that
 application has.
 
-**PATH.** `path: true` puts `Apps\{Name}` in `path:` of `System\Startup.yaml`. It counts from the next start of TightOS.
+**PATH.** `path: true` puts `Apps\{Name}` in `path:` of `System\Startup.yaml`. The setup then calls
+[`Desktop::PreferencesChanged()`](../API/Desktop.md), so that the applications on the desktop, like Explore, and what they start from then on have it without a restart.
+A shell that is open already keeps its `PATH`. Without a desktop, as over SSH, it counts from the next start of TightOS.
 
 **Startup.** Entries of [System\Startup.yaml](StartupFile.md): `name` (without it, the name of the application), `application`, `arguments`,
 `directory`, `wait`, `enabled`. A new one goes before the first that the start waits for, like the desktop. An entry of the same name that this

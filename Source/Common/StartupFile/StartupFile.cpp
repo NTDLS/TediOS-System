@@ -667,6 +667,49 @@ bool StartupFile::ChangePath(const char *sDirectory, bool bAdd)
 	return true;
 }
 
+//Whether the directory of uLength characters is one of those of sList, which has ";" between them.
+static bool HasDirectory(const char *sList, const char *sDirectory, uint uLength)
+{
+	for(const char *pAt = sList; *pAt; )
+	{
+		const int iEnd = IndexOf(pAt, ';');
+		const uint uPart = (iEnd >= 0) ? (uint)iEnd : strlen(pAt);
+		if(uPart == uLength && strnicmp(pAt, sDirectory, uLength) == 0)
+		{
+			return true;
+		}
+		pAt += uPart + ((iEnd >= 0) ? 1 : 0);
+	}
+	return false;
+}
+
+bool StartupFile::UpdateSearchPath(void) const
+{
+	char *sOld = GetEnv("PATH");
+	const char *sHas = sOld ? sOld : "";
+	TextBuffer New;
+	for(const char *pAt = this->SearchText.Text(); *pAt; )
+	{
+		const int iEnd = IndexOf(pAt, ';');
+		const uint uPart = (iEnd >= 0) ? (uint)iEnd : strlen(pAt);
+		if(uPart && !HasDirectory(sHas, pAt, uPart))
+		{
+			New.Add(New.Length() ? ";" : "");
+			New.Add(pAt, uPart);
+		}
+		pAt += uPart + ((iEnd >= 0) ? 1 : 0);
+	}
+	bool bOk = true;
+	if(New.Length())
+	{
+		New.Add(*sHas ? ";" : "");
+		New.Add(sHas);
+		bOk = SetEnv("PATH", New.Text());
+	}
+	free(sOld);
+	return bOk;
+}
+
 bool StartupFile::AddPath(const char *sDirectory)
 {
 	return this->ChangePath(sDirectory, true);

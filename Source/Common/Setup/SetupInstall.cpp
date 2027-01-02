@@ -701,6 +701,12 @@ static bool Register(INSTALLATION *pInstall, const DataDocument *pManifest, cons
 		StartupFile *pStartup = new StartupFile();
 		char sWhy[STARTUPFILE_WHY_SIZE];
 		bOk = pStartup->Load(sWhy) && pStartup->AddPath(pInstall->sDirectory) && pStartup->Save(sWhy) && Record(pInstall, SETUP_PATH, pInstall->sDirectory);
+		if(bOk)
+		{
+			//Without a restart: for what the setup starts itself, and the applications on the desktop read it again, like Explore.
+			(void)pStartup->UpdateSearchPath();
+			(void)Desktop::PreferencesChanged();
+		}
 		if(!bOk && !pInstall->sWhy[0])
 		{
 			snprintf(pInstall->sWhy, SETUP_WHY_SIZE, "PATH could not be changed. %s", sWhy);
