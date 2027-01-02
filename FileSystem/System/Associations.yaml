@@ -3,6 +3,7 @@
 # extensions:   the ends of the names, without the dot. Capitals do not matter. The first association that fits is used.
 # applications: names of those that come with TightOS or are in PATH, or complete paths. The first one opens the file, all of them are
 #               in the menu "Open with". The application gets the path of the file.
+# types:        what these files are called, like "Text Document".
 # icons:        the icon of the files with these extensions, one PNG file or [small, large]. Directories, applications and shortcuts
 #               are not in it.
 # The form "Open with" writes this file again when it remembers a choice, without the comments.
@@ -85,3 +86,46 @@ icons:
     icon: [\System\Icons\FileTypes\Settings_16.png, \System\Icons\FileTypes\Settings_32.png]
   - extensions: [csv]
     icon: [\System\Icons\FileTypes\Table_16.png, \System\Icons\FileTypes\Table_32.png]
+
+# What the files with these extensions are called, like in a column "Type".
+types:
+  - extensions: [txt]
+    name: Text Document
+  - extensions: [log]
+    name: Log File
+  - extensions: [rtf]
+    name: Rich Text Format
+  - extensions: [md]
+    name: Markdown Document
+  - extensions: [csv]
+    name: Comma Separated Values
+  - extensions: [json]
+    name: JSON File
+  - extensions: [xml]
+    name: XML Document
+  - extensions: [yaml]
+    name: YAML File
+  - extensions: [html, htm]
+    name: HTML Document
+  - extensions: [pdf]
+    name: PDF Document
+  - extensions: [png]
+    name: PNG Image
+  - extensions: [jpg, jpeg]
+    name: JPEG Image
+  - extensions: [bmp]
+    name: Bitmap Image
+  - extensions: [wav]
+    name: Wave Sound
+  - extensions: [mp3]
+    name: MP3 Sound
+  - extensions: [zip]
+    name: ZIP Archive
+  - extensions: [c, h]
+    name: C Source File
+  - extensions: [cpp, cc, cxx, hpp]
+    name: C++ Source File
+  - extensions: [bxe]
+    name: Application
+  - extensions: [saef]
+    name: Secure Archive
