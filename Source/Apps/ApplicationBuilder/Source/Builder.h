@@ -53,7 +53,7 @@ private:
 	List<String> AddCommon(const Toolchain &Tools, const char *sObjectDirectory, const String &Name);
 	String GetCommonObjects(const String &Objects, const char *sObjectDirectory, const String &Name);
 	COMPILEROPTIONS GetSystemOptions(void);
-	bool MakeCode(const String &Directory);
+	bool MakeCode(const String &Directory, const String &Shared = String());
 	void RequireVersion(const String &Directory, const char *sName);
 	String GetMadeOptions(void);
 	List<String> AddSources(const Toolchain &Tools, const String &Base, const String &Name, const String &ObjectDirectory, const COMPILEROPTIONS &Options,

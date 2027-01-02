@@ -867,7 +867,7 @@ void Builder::AddProject(BuildTarget *pTarget, const String &ObjectDirectory)
 		const String Directory = Files::Directory(pProject->FullPath(Before[uFile]));
 		if((FormFile::IsFormFile(Before[uFile]) || ResourceFile::IsResourceFile(Before[uFile])) && !Made.Has(Directory.Text()))
 		{
-			(void)this->MakeCode(Directory);
+			(void)this->MakeCode(Directory, pProject->ResourcesPath(Before[uFile]));
 			(void)Made.Add(Directory.Text());
 		}
 	}
@@ -958,8 +958,9 @@ static void FailCode(const String &Path, uint uLine, const String &Why)
 	FailBuild("%s:%u: error: %s", Path.Text(), uLine ? uLine : 1, Why.Text());
 }
 
-//Makes the sources of Resources.yaml and of all forms in a directory, next to them. False if there are none.
-bool Builder::MakeCode(const String &Directory)
+//Makes the sources of Resources.yaml and of all forms in a directory, next to them. False if there are none. Shared: the Resources.yaml for the
+//	forms when the directory has none, as in a project whose forms are in a directory of their own.
+bool Builder::MakeCode(const String &Directory, const String &Shared)
 {
 	CODEOPTIONS Options;
 	Options.bSystem = true;
@@ -988,7 +989,7 @@ bool Builder::MakeCode(const String &Directory)
 		if(FormFile::IsFormFile(Paths[uPath]))
 		{
 			FormFile Form;
-			if(!Form.Load(Paths[uPath], &Why, &uLine) || !Form.Generate(bResources ? Resources : String(), Options, &Why, &uLine))
+			if(!Form.Load(Paths[uPath], &Why, &uLine) || !Form.Generate(bResources ? Resources : Shared, Options, &Why, &uLine))
 			{
 				FailCode(Paths[uPath], uLine, Why);
 			}
