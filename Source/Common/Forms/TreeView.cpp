@@ -277,6 +277,7 @@ TreeView::TreeView(void)
 	this->pExpanding = NULL;
 	this->pDropNode = NULL;
 	this->bMultiSelect = false;
+	this->bShowLines = false;
 	this->pAnchor = NULL;
 	this->bClickPending = false;
 	this->bClickDeselects = false;
@@ -707,6 +708,43 @@ void TreeView::OnDragLeave(void)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+void TreeView::SetShowLines(bool bLines)
+{
+	this->bShowLines = bLines;
+	this->Invalidate();
+}
+
+//Every other pixel. Odd and even do not change from row to row: the dots of a line stay in step.
+static void DottedLine(Painter *pPainter, int iX, int iY, int iLength, bool bDown)
+{
+	for(int iAt = (iX + iY) & 1; iAt < iLength; iAt += 2)
+	{
+		pPainter->FillRect(bDown ? iX : iX + iAt, bDown ? iY + iAt : iY, 1, 1, COLOR_GRAY_TEXT);
+	}
+}
+
+//The lines of one row: to the node itself, and those that pass it by to later children of its parents.
+void TreeView::PaintLines(Painter *pPainter, TreeNode *pNode, int iLeft, int iY)
+{
+	const int iHigh = Painter::RowHeight();
+	const int iX = iLeft + pNode->Level() * INDENT + 7;
+	const int iMiddle = iY + iHigh / 2;
+	const int iFrom = (pNode == this->FirstNode()) ? iMiddle : iY;	//There is nothing above the first one.
+	const int iTo = pNode->Next() ? iY + iHigh : iMiddle + 1;
+	if(iTo > iFrom)
+	{
+		DottedLine(pPainter, iX, iFrom, iTo - iFrom, true);
+	}
+	DottedLine(pPainter, iX, iMiddle, GLYPH_WIDTH - 6, false);
+	for(TreeNode *pParent = pNode->Parent(); pParent; pParent = pParent->Parent())
+	{
+		if(pParent->Next())
+		{
+			DottedLine(pPainter, iLeft + pParent->Level() * INDENT + 7, iY, iHigh, true);
+		}
+	}
+}
+
 void TreeView::OnPaint(Painter *pPainter)
 {
 	Control::OnPaint(pPainter);
@@ -719,6 +757,10 @@ void TreeView::OnPaint(Painter *pPainter)
 	{
 		int iX = rInside.iX + 2 + pNode->Level() * INDENT;
 		const int iMiddle = iY + Painter::RowHeight() / 2;
+		if(this->bShowLines)
+		{
+			this->PaintLines(pPainter, pNode, rInside.iX + 2, iY);
+		}
 		if(pNode->HasChildren())
 		{
 			//A box with "+" or "-".

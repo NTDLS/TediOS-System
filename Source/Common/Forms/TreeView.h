@@ -103,6 +103,7 @@ public:
 	void SetSelectedNode(TreeNode *pNode);	//Opens its parents, selects only it. NULL for none.
 	TreeNode *SelectedNode(void) { return this->pSelected; }	//With MultiSelect(): the current node.
 
+	void SetShowLines(bool bLines);		//Dotted lines from each node to its parent. Off at first.
 	void SetMultiSelect(bool bMulti);
 	bool MultiSelect(void) { return this->bMultiSelect; }
 	void SetNodeSelected(TreeNode *pNode, bool bSelected);
@@ -136,6 +137,7 @@ protected:
 	virtual void OnDragLeave(void);
 
 private:
+	void PaintLines(Painter *pPainter, TreeNode *pNode, int iLeft, int iY);
 	friend class TreeNode;
 
 	void Changed(void);					//Nodes were added, removed, opened or closed.
@@ -157,6 +159,7 @@ private:
 	TreeNode *pExpanding;
 	TreeNode *pDropNode;
 	bool bMultiSelect;
+	bool bShowLines;
 	TreeNode *pAnchor;					//Where Shift selects from: the node clicked before.
 	bool bClickPending;					//A selected node was pressed: on release only it is selected, if not dragged.
 	bool bClickDeselects;				//When Ctrl was down with it.
