@@ -129,6 +129,7 @@ into the Forms library. An application has its other icons in its [resources](..
 | `Painter(uint *pPixels, int iWidth, int iHeight)` | Draws in these pixels. `Form` makes one, with its own pixels |
 | `static bool LoadFont()` | Static: gets the font of the BIOS from the kernel. `Application::Initialize()` does it |
 | `static bool UpdateTextFont()` | Static: reads which font the user chose. `true` if it is another one. `Application::RefreshPrefs()` does it |
+| `static void SetOwnFontSize(int iSize)` | Static: a size for this application only, 8 to 12 like `fontSize` of the preferences, for one whose forms are laid out for it. 0 goes back to that of the user. Call it before the first form is made |
 | `void SetOrigin(int iX, int iY)`<br>`void SetClip(const Rect &rClip)` | Where the control is, and what may change, both in the form |
 | `void SetRecorder(FormDescription *pRecorder)` | A [FormDescription](FormDescription.md) gets every text that is drawn. `NULL` for none |
 | `Rect Clip()` | What may change, relative to the control. A control with a lot to draw can skip what is outside of it |

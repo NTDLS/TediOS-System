@@ -15,6 +15,7 @@ const uint uColor = Theme::Color(COLOR_CONTENT);		//0x00RRGGBB. Only needed to c
 | `uint Color(uint uColor)` | The color of a `COLOR_*`, as 0x00RRGGBB. Any other color stays as it is |
 | `uint Value(uint uIndex)` | The same for a `THEME_*`, like `THEME_CONTENT` |
 | `bool Refresh(const Preferences *pPrefs, bool bAlways = false)` | Reads the theme that the [preferences](Preferences.md) name if it is another one, or if its file has changed, or always with `bAlways`. `true` if a color is another one now: draw everything again. Applications with forms do not need it, the others call it when they start |
+| `void SetOwn(const char *sTheme)` | A theme for this application only, whatever the preferences say, like `"Light"` for one whose pictures need a light background. `NULL` goes back to that of the preferences. The name is not copied. Call it before `Application::Initialize()` |
 | `uint List(THEMEINFO *pOut, uint uMaxCount)` | The themes that there are, by the name of the file. Returns how many it wrote |
 
 | Member of `THEMEINFO` | Meaning |

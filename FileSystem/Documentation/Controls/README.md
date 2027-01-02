@@ -15,6 +15,7 @@ Start with [Control](Control.md): what is there works on every other control.
 | [Label](Label.md) | Text that the user can not change |
 | [LinkLabel](LinkLabel.md) | A hyperlink |
 | [Button](Button.md) | Does something when it is clicked |
+| [ToolButton](ToolButton.md) | A large button with its picture above its text |
 | [CheckBox](CheckBox.md) | Something that is on or off |
 | [RadioButton](RadioButton.md) | One of a few things, all of which are displayed |
 | [TextBox](TextBox.md) | One line of text to type |
@@ -41,6 +42,7 @@ Start with [Control](Control.md): what is there works on every other control.
 | [SelectionBox](SelectionBox.md) | For a control where the mouse drags a box around items to select them |
 | [Slider](Slider.md) | A value that does not have to be exact, like a volume |
 | [Picture](Picture.md) | An image on a form |
+| [AnimationView](AnimationView.md) | An animation whose frames are one picture |
 | [ImageBox](ImageBox.md) | A large image, with zoom and scroll bars |
 | [ConsoleView](ConsoleView.md) | The console of a process that it starts |
 | [Timer](Timer.md) | Does something every so many milliseconds. Not a control, it can not be seen |
