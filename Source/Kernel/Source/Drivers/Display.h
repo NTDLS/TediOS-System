@@ -14,7 +14,6 @@
 #include "../../../Common/Types.H"
 #include "../../../Common/SysCall.H"
 #include "../Core/BootInfo.h"
-#include "PointerShapes.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -59,10 +58,6 @@ typedef struct _tag_Display_Device {
 	void (*Changed)(uint uX, uint uY, uint uWidth, uint uHeight);
 	//The whole screen is new, and the system halts next: no threads anymore. NULL like Changed.
 	void (*ShowAll)(void);
-	//A pointer that the screen draws itself, both NULL if it can not: then it is drawn into the memory. Both are called with gInputLock, so they
-	//	must not wait. The shape counts from the next MovePointer() on, which has the place of its top left corner on the screen.
-	void (*SetPointerShape)(const POINTERSHAPE *pShape);
-	void (*MovePointer)(bool bShow, int iX, int iY);
 } DISPLAYDEVICE;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

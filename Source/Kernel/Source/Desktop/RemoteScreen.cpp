@@ -120,12 +120,10 @@ void RemoteScreen::Restored(void)
 	{
 		return;
 	}
-	const bool bHidden = Graphics->HidePointerInMemory();
+	const bool bPointer = Graphics->IsPointerShown();
+	Graphics->ShowPointer(false);
 	Graphics->ReadPixels(gPixels);
-	if(bHidden)
-	{
-		Graphics->ShowPointer(true);
-	}
+	Graphics->ShowPointer(bPointer);
 	MarkTiles(0, 0, gWidth, gHeight);
 }
 
@@ -324,12 +322,9 @@ bool RemoteScreen::Capture(SYSSCREENSTATE *pOut, uint *pPixels, uint uWidth, uin
 	{
 		return true;
 	}
-	const bool bHidden = Graphics->HidePointerInMemory();
+	Graphics->ShowPointer(false);
 	Graphics->ReadPixels(pPixels);
-	if(bHidden)
-	{
-		Graphics->ShowPointer(true);
-	}
+	Graphics->ShowPointer(pOut->bPointer);
 	return true;
 }
 

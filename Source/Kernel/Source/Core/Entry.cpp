@@ -17,7 +17,6 @@
 #include "BSOD.h"
 #include "DriverLoader.h"
 #include "Efi.h"
-#include "../Drivers/Gpu.h"
 #include "GDT.H"
 #include "IDT.H"
 #include "IRQ.H"
@@ -362,9 +361,6 @@ int main(const BOOTINFO *pBootInfo, uint uMagic)
 
 		BeginInitText(&ist, "Sound");
 		EndInitText(&ist, SoundCard::Initialize(BootStatusMsgCallbak) ? BSR_SUCCESS : BSR_FAIL);
-
-		BeginInitText(&ist, "Graphics processor");
-		EndInitText(&ist, Gpu::Initialize(BootStatusMsgCallbak) ? BSR_SUCCESS : BSR_FAIL);
 
 		BeginInitText(&ist, "Mouse integration");
 		Mouse::FindHost(BootStatusMsgCallbak);

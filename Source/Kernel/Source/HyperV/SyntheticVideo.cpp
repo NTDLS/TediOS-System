@@ -408,7 +408,7 @@ static void SetTextMode(void)
 	(void)SetStartSize();
 }
 
-static const DISPLAYDEVICE gDisplay = { "Hyper-V", ListModes, MakeMode, SetMode, SetTextMode, Changed, ShowAll, NULL, NULL };
+static const DISPLAYDEVICE gDisplay = { "Hyper-V", ListModes, MakeMode, SetMode, SetTextMode, Changed, ShowAll };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

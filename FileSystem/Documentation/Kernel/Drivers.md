@@ -25,7 +25,6 @@ Tulip.bxd              network  not needed  DEC 21140 and 21143 (Tulip), Hyper-V
 |---|---|
 | Network | See [Networking](Networking.md#cards) |
 | Sound | [`AC97` and `HDAudio`](#sound) |
-| Graphics processor | [`IntelGraphics`](Graphics.md) |
 | Mouse | `VirtualBoxMouse`, for the [mouse integration](VirtualBox.md) of VirtualBox |
 
 Not everything can be a file. What is needed to read `System\Drivers` has to be in the kernel already: PCI, and the disks on SATA, NVMe, IDE, USB and Hyper-V. The screen and the keyboard are in it too, so that the
@@ -84,7 +83,6 @@ bool StartDriver(DRIVERSTART *pStart)
 |---|---|
 | `DRIVERKIND_NETWORK` | `pStart->pNetwork`, see [A new network card](Extending.md#a-new-network-card) |
 | `DRIVERKIND_SOUND` | `pStart->pSound`, see [A new sound card](Extending.md#a-new-sound-card) |
-| `DRIVERKIND_GRAPHICS` | `pStart->pGraphics`: a `GPUDEVICE`, see [The graphics processor](Graphics.md) |
 | `DRIVERKIND_MOUSE` | `pStart->pMouse`: a `MOUSEHOST`, for the pointer of the system that a virtual machine runs on |
 | `DRIVERKIND_WIFI` | Only the name and the address in `pStart->pNetwork`, and gives its functions to [`Wifi::Add()`](Networking.md#wi-fi). For PCI and for USB. All of these are started, not only the first |
 

@@ -664,7 +664,6 @@ typedef struct _tag_Library_Info {
 #define DRIVERKIND_SOUND		2
 #define DRIVERKIND_MOUSE		3	//The pointer of the system that a virtual machine runs on.
 #define DRIVERKIND_WIFI			4
-#define DRIVERKIND_GRAPHICS		5	//A graphics processor.
 
 #define DRIVERSTATE_UNUSED		0	//There is no device for it, or another driver of the same kind works.
 #define DRIVERSTATE_STARTED		1

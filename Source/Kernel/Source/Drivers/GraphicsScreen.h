@@ -50,8 +50,6 @@ public:
 
 	//The pointer of the mouse. Every process starts without it.
 	void ShowPointer(bool bShow);
-	//For reading the memory: takes away a pointer that is drawn into it. True if it did, then ShowPointer(true) brings it back.
-	bool HidePointerInMemory(void);
 	void MovePointer(int iX, int iY);				//With gInputLock.
 	void SetPointerShape(uint uShape);				//POINTER_*
 	void ReplacePointerShape(POINTERSHAPE *pShape, const POINTERSHAPE *pNew); //For PointerShapes: it can be the one on the screen.

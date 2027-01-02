@@ -308,11 +308,6 @@ void GraphicsScreen::ErasePointer(void)
 		return;
 	}
 	this->bPointerDrawn = false;
-	if(Display::Device()->MovePointer)
-	{
-		Display::Device()->MovePointer(false, 0, 0);
-		return;
-	}
 
 	const uint uPixelBytes = (this->pCurrent->Size.uBitsPerPixel + 7) / 8;
 	for(uint uLine = 0; uLine < this->uDrawnHeight; uLine++)
@@ -332,21 +327,7 @@ void GraphicsScreen::DrawPointer(void)
 
 	this->uDrawnPointerX = this->PointerX();
 	this->uDrawnPointerY = this->PointerY();
-	const bool bNewShape = this->bPointerStale || !this->bPointerDrawn;
 	this->bPointerStale = false;
-
-	const DISPLAYDEVICE *pDevice = Display::Device();
-	if(pDevice->MovePointer)
-	{
-		if(bNewShape)
-		{
-			pDevice->SetPointerShape(pShape);
-		}
-		pDevice->MovePointer(true, (int)(this->pCurrent->uLeft + this->uDrawnPointerX) - (int)pShape->uHotX,
-			(int)(this->pCurrent->uTop + this->uDrawnPointerY) - (int)pShape->uHotY);
-		this->bPointerDrawn = true;
-		return;
-	}
 
 	//At the left and the top, a part of the shape can be off the screen.
 	const uint uSkipX = (this->uDrawnPointerX < pShape->uHotX) ? pShape->uHotX - this->uDrawnPointerX : 0;
@@ -406,14 +387,9 @@ void GraphicsScreen::MovePointer(int iX, int iY)
 	this->iPointerX = iX;
 	this->iPointerY = iY;
 
-	//One that the screen draws is not in the memory: it moves also while something is drawn there, and does not have to be erased first.
-	const bool bBySelf = Display::Device()->MovePointer != NULL;
-	if(this->bPointerVisible && (bBySelf || !this->bDrawing))
+	if(this->bPointerVisible && !this->bDrawing)
 	{
-		if(!bBySelf)
-		{
-			this->ErasePointer();
-		}
+		this->ErasePointer();
 		this->DrawPointer();
 	}
 }
@@ -471,21 +447,9 @@ void GraphicsScreen::ShowPointer(bool bShow)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-bool GraphicsScreen::HidePointerInMemory(void)
-{
-	if(!this->bPointerVisible || Display::Device()->MovePointer)
-	{
-		return false;
-	}
-	this->ShowPointer(false);
-	return true;
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
 bool GraphicsScreen::IsUnderPointer(const GRAPHICSIMAGE *pImage)
 {
-	return this->bPointerDrawn && !Display::Device()->MovePointer
+	return this->bPointerDrawn
 		&& pImage->uX < this->uDrawnX + this->uDrawnWidth && this->uDrawnX < pImage->uX + pImage->uWidth
 		&& pImage->uY < this->uDrawnY + this->uDrawnHeight && this->uDrawnY < pImage->uY + pImage->uHeight;
 }
