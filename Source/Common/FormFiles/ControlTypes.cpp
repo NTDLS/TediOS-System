@@ -70,6 +70,24 @@ static const PROPERTYTYPE gButton[] = {
 	LAST_PROPERTY
 };
 
+static const PROPERTYTYPE gAnimationView[] = {
+	{ "Image", PROPERTY_IMAGE, NULL, NULL },
+	{ "Icon", PROPERTY_ICON, NULL, NULL },
+	{ "FrameWidth", PROPERTY_NUMBER, NULL, "0" },
+	{ "Interval", PROPERTY_NUMBER, NULL, "100" },
+	{ "Running", PROPERTY_BOOL, NULL, "true" },
+	LAST_PROPERTY
+};
+
+static const PROPERTYTYPE gToolButton[] = {
+	{ "Icon", PROPERTY_ICON, NULL, NULL },
+	{ "Image", PROPERTY_IMAGE, NULL, NULL },
+	{ "DisabledIcon", PROPERTY_ICON, NULL, NULL },
+	{ "DisabledImage", PROPERTY_IMAGE, NULL, NULL },
+	{ "FaceSize", PROPERTY_NUMBER, NULL, "50" },
+	LAST_PROPERTY
+};
+
 static const PROPERTYTYPE gCheckBox[] = {
 	{ "AutoSize", PROPERTY_BOOL, NULL, "true" },
 	{ "Checked", PROPERTY_BOOL, NULL, "false" },
@@ -124,6 +142,10 @@ static const PROPERTYTYPE gListBox[] = {
 static const PROPERTYTYPE gListView[] = {
 	{ "CheckBoxes", PROPERTY_BOOL, NULL, "false" },
 	{ "MultiSelect", PROPERTY_BOOL, NULL, "false" },
+	{ "ScrollAcross", PROPERTY_BOOL, NULL, "false" },
+	{ "ColumnReorder", PROPERTY_BOOL, NULL, "false" },
+	{ "GridLines", PROPERTY_BOOL, NULL, "false" },
+	{ "FullRowSelect", PROPERTY_BOOL, NULL, "true" },
 	LAST_PROPERTY
 };
 
@@ -202,6 +224,7 @@ static const PROPERTYTYPE gTimer[] = {
 
 static const PROPERTYTYPE gTreeView[] = {
 	{ "MultiSelect", PROPERTY_BOOL, NULL, "false" },
+	{ "ShowLines", PROPERTY_BOOL, NULL, "false" },
 	LAST_PROPERTY
 };
 
@@ -257,7 +280,7 @@ static const PROPERTYTYPE gTreeListColumn[] = {
 #define NO_PARTS		NULL, NULL, NULL, false, 0
 #define MENU_ITEMS		"Items", "MenuItem", true, 0
 
-static const CONTROLTYPE gFormType = { "Form", gForm, "Closed Activated Deactivated FilesDropped", true, true, NO_PARTS };
+static const CONTROLTYPE gFormType = { "Form", gForm, "Closed Activated Deactivated FilesDropped TrayClick TrayDoubleClick TrayMenu", true, true, NO_PARTS };
 static const CONTROLTYPE gCustomType = { "", gNone, "", false, true, NO_PARTS };
 
 static const CONTROLTYPE gPartTypes[] = {
@@ -272,6 +295,7 @@ static const CONTROLTYPE gPartTypes[] = {
 #define PART_COUNT		(sizeof(gPartTypes) / sizeof(gPartTypes[0]))
 
 static const CONTROLTYPE gTypes[] = {
+	{ "AnimationView", gAnimationView, "", false, true, NO_PARTS },
 	{ "Button", gButton, "", false, true, NO_PARTS },
 	{ "CheckBox", gCheckBox, "CheckedChanged", false, true, NO_PARTS },
 	{ "ColorPicker", gColorPicker, "ColorChanged", false, true, NO_PARTS },
@@ -284,7 +308,7 @@ static const CONTROLTYPE gTypes[] = {
 	{ "LineChart", gLineChart, "", false, true, NO_PARTS },
 	{ "LinkLabel", gLinkLabel, "", false, true, NO_PARTS },
 	{ "ListBox", gListBox, "SelectedIndexChanged ItemActivated", false, true, NO_PARTS },
-	{ "ListView", gListView, "SelectedRowChanged RowActivated RowCheckChanged SortClicked ColumnResized", false, true, NULL, "Columns", "ListViewColumn", false, 10 },
+	{ "ListView", gListView, "SelectedRowChanged RowActivated RowCheckChanged SortClicked ColumnResized ColumnMoved", false, true, NULL, "Columns", "ListViewColumn", false, 10 },
 	{ "MainMenu", gNone, "", false, true, "Text Location Size Anchor TabStop", "Items", "Menu", false, 12 },
 	{ "Panel", gPanel, "", true, true, NO_PARTS },
 	{ "PathBar", gNone, "Chosen Cancelled", false, true, NO_PARTS },
@@ -299,6 +323,7 @@ static const CONTROLTYPE gTypes[] = {
 	{ "TextBox", gTextBox, "", false, true, NO_PARTS },
 	{ "TextEditor", gTextEditor, "CursorMoved Changed", false, true, NO_PARTS },
 	{ "Timer", gTimer, "Tick", false, false, NO_PARTS },
+	{ "ToolButton", gToolButton, "", false, true, NO_PARTS },
 	{ "ToolBar", gNone, "HintChanged", false, true, "Text TabStop", "Buttons", "ToolBarButton", true, 0 },
 	{ "TreeList", gNone, "SelectedRowChanged RowActivated RowToggled CellEdited ButtonClicked", false, true, NULL, "Columns", "TreeListColumn", false, 6 },
 	{ "TreeView", gTreeView, "AfterSelect BeforeExpand NodeActivated", false, true, NO_PARTS }
@@ -313,14 +338,14 @@ static const char gColors[] = "COLOR_PARENT COLOR_DESKTOP" THEME_COLOR_LIST(THEM
 static const char gReserved[] = "Activate Activated Add AllowDrop AllowDropFiles Anchor BackColor BorderStyle Bounds CanDock CanFocus CenterToScreen Click"
 	" ClickMenu ClientHeight ClientRect ClientWidth Close Closed Contains ContentRect Control Deactivated DialogResult DoDragDrop DoDragFiles Dock DoubleClick"
 	" DragButton DragDrop DragEffect DragFileCount DragFiles DragLeave DragModifiers DragOver DragSource DragX DragY Enabled FilesDropped FindForm Focus Focused ForeColor"
-	" Form FormState FormX FormY GetContextMenu GotFocus Height Invalidate IsActive Icon IsBusy IsDrawnActive IsMouseOver IsOpen IsPressed IsShown ItemDrag"
+	" Form FormState FormX FormY GetContextMenu GotFocus Height Hide Invalidate IsActive IsHidden Icon IsBusy IsDrawnActive IsMouseOver IsOpen IsPressed IsShown ItemDrag"
 	" Left LostFocus Maximize MenuItem Minimize MouseThrough OnClick OnClosed OnClosing OnConsoleChanged OnDescribe OnDesktopChanged OnDoubleClick"
 	" OnDragLeave OnDragOver OnFontChanged OnGotFocus OnKeyDown OnLostFocus OnMnemonic OnMouseDown OnMouseEnter OnMouseLeave OnMouseMove OnMouseUp"
 	" OnMouseWheel OnPaint OnResize OnScreenSize OnSystemKey OnTextChanged Parent PerformClick Remove Resize Restore SetAcceptButton SetAllowDrop"
 	" SetAllowDropFiles SetAnchor SetBackColor SetBorderStyle SetBounds SetCanActivate SetCanClose SetCanMaximize SetCanMinimize SetCancelButton"
 	" SetClientSize SetContextMenu SetDialogResult SetDragEffect SetDragText SetEnabled SetForeColor SetIcon SetLayer SetLocation SetMainMenu SetMinimumSize"
-	" SetMouseOwner SetMouseThrough SetShowIcon SetShowInTaskbar SetSize SetStatusBar SetTabStop SetTag SetText SetVisible Show ShowDialog ShowsFocus TabStop Tag"
-	" TakesKey Text TextChanged ToolBarButton Top TypeName Visible Width";
+	" SetMouseOwner SetMouseThrough SetShowIcon SetShowInTaskbar SetSize SetStatusBar SetTabStop SetTag SetText SetTrayIcon SetVisible Show ShowDialog ShowsFocus TabStop Tag"
+	" TakesKey Text TextChanged ToolBarButton Top TrayClick TrayDoubleClick TrayMenu TrayX TrayY TypeName Visible Width";
 
 //The keys of a shortcut, as MenuItem::ShortcutText() has them. Those after the empty one are other names of keys that are there already.
 static const struct { const char *sName; const char *sCode; } gKeys[] = {
