@@ -41,6 +41,8 @@
 #include "Label.h"
 #include "LinkLabel.h"
 #include "Button.h"
+#include "ToolButton.h"
+#include "AnimationView.h"
 #include "TextBox.h"
 #include "TextEditor.h"
 #include "TextFile.h"

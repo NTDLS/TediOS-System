@@ -918,9 +918,13 @@ bool FormGenerator::AddProperty(const FormItem &Item, const PROPERTYTYPE *pType,
 	const bool bIconOfForm = &Item == &this->pForm->Form && pType->eKind == PROPERTY_IMAGE;
 	if(pType->eKind == PROPERTY_ICON || bIconOfForm)
 	{
-		this->Body += String("\t") + Object + ((&Item == &this->pForm->Form) ? "SetIcon(" : "SetImage(") + Value + ");\r\n";
-		return !Item.Find("Image") || !Item.Find("Icon")
-			|| this->Fail((Item.Name.IsEmpty() ? String("A form") : Item.Name) + " can have an Icon or an Image, not both.", Property.uLine);
+		//A ToolButton has a second picture, for when it is disabled.
+		const bool bSecond = strcmp(pType->sName, "DisabledIcon") == 0 || strcmp(pType->sName, "DisabledImage") == 0;
+		const char *sSet = (&Item == &this->pForm->Form) ? "SetIcon(" : bSecond ? "SetDisabledImage(" : "SetImage(";
+		this->Body += String("\t") + Object + sSet + Value + ");\r\n";
+		return !Item.Find(bSecond ? "DisabledImage" : "Image") || !Item.Find(bSecond ? "DisabledIcon" : "Icon")
+			|| this->Fail((Item.Name.IsEmpty() ? String("A form") : Item.Name)
+				+ (bSecond ? " can have a DisabledIcon or a DisabledImage, not both." : " can have an Icon or an Image, not both."), Property.uLine);
 	}
 	//Both at once, at the place of the first one.
 	const FormProperty *pLocation = Item.Find("Location");

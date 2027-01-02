@@ -67,6 +67,9 @@ public:
 	static const Font *TextFont(void);
 	static const Font *FixedFont(void);
 	static bool UpdateTextFont(void);	//For the library: reads what the user chose, true if it is another one.
+	//A size for this application only, 8 to 12 like "fontSize" of the preferences, for one whose forms are laid out for it. 0 goes
+	//	back to that of the user. Call it before the first form is made.
+	static void SetOwnFontSize(int iSize);
 
 	//In pixels, with that font. iScale is the one of DrawTextScaled().
 	static int TextWidth(const char *sText, int iScale = 1);	//Of the first line.

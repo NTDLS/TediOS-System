@@ -92,12 +92,14 @@ bool Painter::LoadFont(void)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+static int giOwnFontSize;	//See SetOwnFontSize().
+
 //Reads which font the user chose. Another thread can draw at the same time: a font that was used stays in memory.
 static void LoadTextFont(void)
 {
 	const Preferences *pPrefs = Application::Prefs();
 	snprintf(gTextFontName, sizeof(gTextFontName), "%s", pPrefs->FontName());
-	giTextFontSize = pPrefs->FontSize();
+	giTextFontSize = giOwnFontSize ? giOwnFontSize : pPrefs->FontSize();
 	gTextFont = Font::Get(gTextFontName, giTextFontSize);
 	for(int iScale = 0; iScale <= MAX_SCALE; iScale++)
 	{
@@ -140,11 +142,19 @@ const Font *Painter::FixedFont(void)
 	return (pFont && pFont->IsFixedWidth()) ? pFont : NULL;
 }
 
+void Painter::SetOwnFontSize(int iSize)
+{
+	giOwnFontSize = iSize;
+	gTextFontLoaded = false;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 bool Painter::UpdateTextFont(void)
 {
 	const Preferences *pPrefs = Application::Prefs();
 	const Font *pOld = TextFont();
-	if(pPrefs->FontSize() == giTextFontSize && strncmp(pPrefs->FontName(), gTextFontName, sizeof(gTextFontName) - 1) == 0)
+	if((giOwnFontSize ? giOwnFontSize : pPrefs->FontSize()) == giTextFontSize && strncmp(pPrefs->FontName(), gTextFontName, sizeof(gTextFontName) - 1) == 0)
 	{
 		return false;
 	}

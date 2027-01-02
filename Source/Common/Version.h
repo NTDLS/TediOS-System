@@ -12,7 +12,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define TIGHTOS_ABI_MAJOR	1	//Raise for a change that breaks older applications. Minor goes back to 0.
-#define TIGHTOS_ABI_MINOR	4	//Raise when something is only added.
+#define TIGHTOS_ABI_MINOR	5	//Raise when something is only added.
 
 //The check of the build that old applications keep running: 1 is on, 0 is off. It is off until the first release, as nothing has to keep
 //	running yet. To turn it on, see "Documentation/Kernel/Compatibility.md".
