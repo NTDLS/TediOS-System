@@ -35,6 +35,7 @@ static char gTheme[PREFERENCES_VALUE_SIZE];
 static char gAccent[PREFERENCES_VALUE_SIZE];
 static ui64 gFileSize;
 static SYSFILETIME gFileTime;
+static const char *gOwnTheme;	//See SetOwn().
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -111,7 +112,7 @@ static bool IsFileName(const char *sName)
 
 bool Theme::Refresh(const Preferences *pPrefs, bool bAlways)
 {
-	const char *sTheme = pPrefs->Get("theme", THEME_DEFAULT);
+	const char *sTheme = gOwnTheme ? gOwnTheme : pPrefs->Get("theme", THEME_DEFAULT);
 	const char *sAccent = pPrefs->Get("accent", "");
 	char sName[APPLICATION_MAX_PATH];
 	char sPath[APPLICATION_MAX_PATH];
@@ -147,6 +148,13 @@ bool Theme::Refresh(const Preferences *pPrefs, bool bAlways)
 	const bool bChanged = memcmp(uColors, gColors, sizeof(gColors)) != 0;
 	memcpy(gColors, uColors, sizeof(gColors)); //Another thread can draw meanwhile: everything is drawn again after this.
 	return bChanged;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void Theme::SetOwn(const char *sTheme)
+{
+	gOwnTheme = sTheme;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

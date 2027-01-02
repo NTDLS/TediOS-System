@@ -117,6 +117,10 @@ namespace Theme {
 	//	another one now: draw everything again. The Forms library calls it. Another application calls it when it starts.
 	bool Refresh(const Preferences *pPrefs, bool bAlways = false);
 
+	//A theme for this application only, whatever the preferences say, like "Light" for one whose pictures need a light background. NULL
+	//	goes back to that of the preferences. The name is not copied. Call it before Application::Initialize().
+	void SetOwn(const char *sTheme);
+
 	uint List(THEMEINFO *pOut, uint uMaxCount);	//The themes that there are, by the name of the file. Returns how many it wrote.
 }
 
