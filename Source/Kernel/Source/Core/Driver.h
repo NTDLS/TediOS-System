@@ -36,6 +36,7 @@
 #include "Scheduler.h"
 #include "Smp.h"
 
+#include "../Drivers/Gpu.h"
 #include "../Drivers/Mouse.h"
 #include "../Drivers/PCI.h"
 #include "../Drivers/PS2Controller.h"
@@ -97,6 +98,7 @@ typedef struct _tag_Driver_Start {
 	NETDEVICE *pNetwork;
 	SOUNDDEVICE *pSound;
 	MOUSEHOST *pMouse;
+	GPUDEVICE *pGraphics;
 } DRIVERSTART;
 
 //Each driver has this function. It returns true if the device works. After false, it is called again if there is another device for the driver. The

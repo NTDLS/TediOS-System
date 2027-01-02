@@ -17,6 +17,7 @@ desktops and the drivers for disks, screens and keyboards are in it. The [driver
 | [Disk cache](DiskCache.md) | What is read from the disks stays in memory, what is written waits there, `System\IOCache.yaml`, and syncing |
 | [Networking](Networking.md) | The network cards and TCP/IP |
 | [Display](Display.md) | The display driver: what sets the size of the screen |
+| [Graphics](Graphics.md) | The driver of the graphics processor, which fills and copies pictures |
 | [USB](USB.md) | Keyboards, mice, hubs, disks and network adapters on USB |
 | [Hyper-V and shutting down](HyperV.md) | The disks, keyboard, mouse, network adapter, heartbeat and shutdown of Hyper-V, and the power button |
 | [VirtualBox](VirtualBox.md) | Mouse integration |
@@ -48,6 +49,7 @@ desktops and the drivers for disks, screens and keyboards are in it. The [driver
 | | `LineEditor` | Typing a line, with the last 10 lines |
 | | `Processor`, `System`, `Startup`, `BootInfo.h`, `Ports.h` | Smaller things |
 | `Drivers` | `Console`, `Consoles` | A text screen, and one for each process |
+| | `Gpu` | Starts and checks the [driver of the graphics processor](Graphics.md) |
 | | `Display`, `FirmwareDisplay` | The [display driver](Display.md), and the one for any screen: VESA, or the screen of UEFI |
 | | `GraphicsScreen` | Graphics modes: the pictures and the pointer |
 | | `TextScreen`, `Font8x16.h` | Text on the screen of UEFI, which has no text mode |

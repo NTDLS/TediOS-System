@@ -648,7 +648,7 @@ static void ListLibrariesCommand(void)
 static void ListDriversCommand(void)
 {
 	static DRIVERLISTITEM Items[64];
-	static const char *const sKinds[] = { "", "network", "sound", "mouse" };
+	static const char *const sKinds[] = { "", "network", "sound", "mouse", "wifi", "graphics" };
 	static const char *const sStates[] = { "not needed", "started", "failed", "not valid" };
 	const uint uCount = ListDrivers(Items, 64);
 
